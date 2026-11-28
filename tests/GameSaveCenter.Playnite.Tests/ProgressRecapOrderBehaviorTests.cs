@@ -15,6 +15,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Controls;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.ViewModels;
@@ -93,8 +94,7 @@ public sealed class ProgressRecapOrderBehaviorTests
                 PumpLayout(window);
                 CaptureProgressRecapWindowIfRequested(window, theme);
 
-                var orderList = FindVisualChildren<ItemsControl>(view).Single(item =>
-                    AutomationProperties.GetName(item) == "已选进度顺序");
+                var orderList = ExpandOrderEditor(view, window);
                 Assert.Equal(3, orderList.Items.Count);
                 var movedItem = state.ProgressRecapOrderItems[2];
                 var presenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(movedItem));
@@ -118,6 +118,128 @@ public sealed class ProgressRecapOrderBehaviorTests
         });
     }
 
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits(GameSaveCenterThemeMode theme)
+    {
+        RunSta(() =>
+        {
+            var state = new GalleryState(itemCount: 9);
+            var view = CreateView(state, theme, motionEnabled: false, highContrast: false);
+            var window = new Window
+            {
+                Width = 760,
+                Height = 640,
+                Background = new SolidColorBrush(theme == GameSaveCenterThemeMode.Dark
+                    ? Color.FromRgb(23, 24, 31)
+                    : Color.FromRgb(243, 244, 248)),
+                Content = view,
+                ShowInTaskbar = false
+            };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                CaptureProgressRecapWindowIfRequested(window, theme);
+
+                var expander = FindVisualChildren<Expander>(view).Single(item =>
+                    AutomationProperties.GetName(item) == "已选进度顺序编辑器");
+                var header = FindVisualChildren<ToggleButton>(expander).Single(item => item.Name == "HeaderSite");
+                var gallery = FindVisualChildren<ListBox>(view).Single(item =>
+                    AutomationProperties.GetName(item) == "带封面的存档进度");
+
+                Assert.False(expander.IsExpanded);
+                Assert.True(header.IsTabStop);
+                Assert.NotNull(header.FocusVisualStyle);
+                Assert.Null(gallery.SelectedItem);
+                Assert.All(state.BackupGalleryItems, card => Assert.True(card.IsSelected));
+                Assert.Equal(9, gallery.Items.Count);
+                var browseHeightWhenCollapsed = gallery.ActualHeight;
+                Assert.True(browseHeightWhenCollapsed > 300);
+
+                Assert.True(header.Focus());
+                Assert.True(header.IsKeyboardFocused);
+                InvokeClick(header);
+                PumpLayout(window);
+
+                Assert.True(expander.IsExpanded);
+                Assert.True(gallery.ActualHeight < browseHeightWhenCollapsed);
+                var orderList = FindVisualChildren<ItemsControl>(expander).Single(item =>
+                    AutomationProperties.GetName(item) == "已选进度顺序");
+                Assert.Equal(9, orderList.Items.Count);
+                var orderScroll = FindVisualChildren<ScrollViewer>(expander).Single(item =>
+                    item.VerticalScrollBarVisibility == ScrollBarVisibility.Auto);
+                orderScroll.ScrollToBottom();
+                PumpLayout(window);
+
+                var eighth = state.ProgressRecapOrderItems[7];
+                Assert.Equal("第 8 项，共 9 项", eighth.PositionLabel);
+                var eighthPresenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(eighth));
+                var visibleBounds = eighthPresenter.TransformToAncestor(orderScroll).TransformBounds(new Rect(new Point(0, 0), eighthPresenter.RenderSize));
+                Assert.True(visibleBounds.IntersectsWith(new Rect(0, 0, orderScroll.ViewportWidth, orderScroll.ViewportHeight)));
+
+                var moveUp = FindVisualChildren<ButtonBase>(eighthPresenter).Single(button =>
+                    AutomationProperties.GetName(button).EndsWith("，上移", StringComparison.Ordinal));
+                Assert.True(moveUp.Focus());
+                InvokeClick(moveUp);
+                PumpLayout(window);
+                Assert.Same(eighth, state.ProgressRecapOrderItems[6]);
+                var movedPresenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(eighth));
+                Assert.True(IsAncestorOrSelf(movedPresenter, Keyboard.FocusedElement as DependencyObject));
+                Assert.True(expander.IsExpanded);
+
+                var remove = FindVisualChildren<ButtonBase>(movedPresenter).Single(button =>
+                    AutomationProperties.GetName(button).EndsWith("，移除", StringComparison.Ordinal));
+                InvokeClick(remove);
+                PumpLayout(window);
+                Assert.Equal(8, state.ProgressRecapOrderItems.Count);
+                Assert.DoesNotContain(state.ProgressRecapOrderItems, item => item.Identity.Equals(eighth.Identity));
+                Assert.False(state.BackupGalleryItems.Single(card => card.Backup.BackupId == eighth.Backup.BackupId).IsSelected);
+                Assert.True(expander.IsExpanded);
+
+                var preview = FindVisualChildren<ButtonBase>(view).Single(button => button.Content?.ToString() == "预览回顾图");
+                Assert.True(preview.IsEnabled);
+                InvokeClick(preview);
+                Assert.Equal(1, state.PreviewInvocations);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void GalleryPreviewGetsMoreRoomOnWideWindowThanCompactWindow(GameSaveCenterThemeMode theme)
+    {
+        RunSta(() =>
+        {
+            var state = new GalleryState();
+            var view = CreateView(state, theme, motionEnabled: false, highContrast: false);
+            var window = new Window { Width = 1280, Height = 720, Content = view, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                var gallery = FindVisualChildren<ListBox>(view).Single(item =>
+                    AutomationProperties.GetName(item) == "带封面的存档进度");
+                var firstCard = Assert.IsType<ListBoxItem>(gallery.ItemContainerGenerator.ContainerFromIndex(0));
+                var preview = FindVisualChildren<MediaThumbnailPreview>(firstCard).Single();
+                Assert.Equal(System.Windows.Media.Stretch.Uniform, preview.ThumbnailStretch);
+                var wideWidth = preview.ActualWidth;
+
+                window.Width = 760;
+                PumpLayout(window);
+                var compactWidth = preview.ActualWidth;
+
+                Assert.InRange(wideWidth, 250, 264);
+                Assert.InRange(compactWidth, 144, 264);
+                Assert.True(wideWidth >= compactWidth + 24, $"Expected image column to gain space when widened: {wideWidth:F1} vs {compactWidth:F1}.");
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void ReorderingAnimatesOnlyTheMovedAndAdjacentItemsWhenMotionIsEnabled()
     {
@@ -130,8 +252,7 @@ public sealed class ProgressRecapOrderBehaviorTests
             {
                 window.Show();
                 PumpLayout(window);
-                var orderList = FindVisualChildren<ItemsControl>(view).Single(item =>
-                    AutomationProperties.GetName(item) == "已选进度顺序");
+                var orderList = ExpandOrderEditor(view, window);
                 var moved = state.ProgressRecapOrderItems[2];
                 var adjacent = state.ProgressRecapOrderItems[1];
                 var untouched = state.ProgressRecapOrderItems[0];
@@ -164,8 +285,7 @@ public sealed class ProgressRecapOrderBehaviorTests
             {
                 window.Show();
                 PumpLayout(window);
-                var orderList = FindVisualChildren<ItemsControl>(view).Single(item =>
-                    AutomationProperties.GetName(item) == "已选进度顺序");
+                var orderList = ExpandOrderEditor(view, window);
                 var moved = state.ProgressRecapOrderItems[2];
 
                 var firstPresenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(moved));
@@ -204,8 +324,7 @@ public sealed class ProgressRecapOrderBehaviorTests
             {
                 window.Show();
                 PumpLayout(window);
-                var orderList = FindVisualChildren<ItemsControl>(view).Single(item =>
-                    AutomationProperties.GetName(item) == "已选进度顺序");
+                var orderList = ExpandOrderEditor(view, window);
                 var moved = state.ProgressRecapOrderItems[2];
                 var presenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(moved));
                 var moveUp = FindVisualChildren<ButtonBase>(presenter).Single(button =>
@@ -323,15 +442,28 @@ public sealed class ProgressRecapOrderBehaviorTests
         return view;
     }
 
+    private static ItemsControl ExpandOrderEditor(SaveCenterView view, Window window)
+    {
+        var expander = FindVisualChildren<Expander>(view).Single(item =>
+            AutomationProperties.GetName(item) == "已选进度顺序编辑器");
+        Assert.False(expander.IsExpanded);
+        expander.IsExpanded = true;
+        PumpLayout(window);
+        return FindVisualChildren<ItemsControl>(expander).Single(item =>
+            AutomationProperties.GetName(item) == "已选进度顺序");
+    }
+
     private sealed class GalleryState : INotifyPropertyChanged, IProgressRecapOrderMoveSource
     {
         private readonly ProgressRecapSelectionOrder order = new ProgressRecapSelectionOrder();
 
-        public GalleryState()
+        public GalleryState(int itemCount = 3)
         {
-            foreach (var (id, title) in new[] { ("a", "起点"), ("b", "王城外"), ("c", "王城前") })
+            var titles = new[] { "起点", "王城外", "王城前", "渡过旧桥", "森林深处", "月台北侧", "守卫换岗", "王城北门前的月光下，我们终于找到了刻着旧王朝徽记的石阶", "王座之间" };
+            for (var index = 0; index < itemCount; index++)
             {
-                var card = Card("game", id, title);
+                var id = ((char)('a' + index)).ToString();
+                var card = Card("game", id, titles[index]);
                 card.PropertyChanged += (_, change) =>
                 {
                     if (change.PropertyName != nameof(BackupGalleryCardViewModel.IsSelected)) return;
@@ -348,12 +480,17 @@ public sealed class ProgressRecapOrderBehaviorTests
                 item => item is ProgressRecapOrderItemViewModel entry && order.CanMove(entry, -1));
             MoveProgressRecapItemDownCommand = new RelayCommand(item => Move((ProgressRecapOrderItemViewModel)item!, 1),
                 item => item is ProgressRecapOrderItemViewModel entry && order.CanMove(entry, 1));
-            RemoveProgressRecapItemCommand = new RelayCommand(item => order.Remove(((ProgressRecapOrderItemViewModel)item!).Identity));
+            RemoveProgressRecapItemCommand = new RelayCommand(item =>
+            {
+                var selected = (ProgressRecapOrderItemViewModel)item!;
+                var card = BackupGalleryItems.First(candidate => ProgressRecapIdentity.From(candidate.Backup).Equals(selected.Identity));
+                card.IsSelected = false;
+            });
             OpenBackupGalleryVersionCommand = new RelayCommand(_ => { });
             OpenHistoryFromBackupGalleryCommand = new RelayCommand(_ => { });
             RefreshBackupGalleryCommand = new RelayCommand(_ => { });
             LoadMoreBackupGalleryCommand = new RelayCommand(_ => { });
-            PreviewProgressRecapCommand = new RelayCommand(_ => { });
+            PreviewProgressRecapCommand = new RelayCommand(_ => PreviewInvocations++, _ => order.Count >= 2);
             SaveProgressRecapCommand = new RelayCommand(_ => { });
         }
 
@@ -361,9 +498,10 @@ public sealed class ProgressRecapOrderBehaviorTests
         public ObservableCollection<BackupGalleryCardViewModel> BackupGalleryItems { get; } = new ObservableCollection<BackupGalleryCardViewModel>();
         public ObservableCollection<ProgressRecapOrderItemViewModel> ProgressRecapOrderItems => order.Items;
         public bool HasProgressRecapItems => order.Count > 0;
-        public string BackupGalleryStatus => "已载入 3/3 个进度";
+        public string BackupGalleryStatus => $"已载入 {BackupGalleryItems.Count}/{BackupGalleryItems.Count} 个进度";
         public string ProgressRecapSelectionLabel => $"已选 {order.Count}/9 个进度";
         public bool ProgressRecapKeepMissing { get; set; } = true;
+        public int PreviewInvocations { get; private set; }
         public BitmapSource? ProgressRecapPreview => null;
         public string ProgressRecapStatus => string.Empty;
         public ICommand OpenBackupGalleryVersionCommand { get; }

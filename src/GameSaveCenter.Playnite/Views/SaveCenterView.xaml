@@ -1382,13 +1382,14 @@
                             <DataTemplate>
                                 <Border Style="{DynamicResource GscRedesignSubCard}" Padding="8" Margin="0,0,0,6">
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="116"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*" MinWidth="144" MaxWidth="264"/><ColumnDefinition Width="5*" MinWidth="220"/></Grid.ColumnDefinitions>
                                         <ui:MediaThumbnailPreview SourcePath="{Binding Cover.ArchivePath}" Kind="{x:Static contracts:MediaKind.Screenshot}"
-                                                                  PreviewWidth="112" AutomationProperties.Name="进度封面"/>
+                                                                  Grid.Column="0" Height="160" VerticalAlignment="Center" PreviewWidth="256"
+                                                                  ThumbnailStretch="Uniform" NoImageText="{Binding CoverFallbackText}"
+                                                                  AutomationProperties.Name="进度封面"/>
                                         <StackPanel Grid.Column="1" Margin="10,0,0,0">
                                             <TextBlock Text="{Binding Title}" Style="{DynamicResource GscSectionTitleStyle}" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Backup.CreatedFullDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
-                                            <TextBlock Text="{Binding Backup.SourceDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Backup.LockStateDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
                                             <WrapPanel Margin="0,6,0,0">
                                                 <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="查看存档版本"
@@ -1406,14 +1407,23 @@
                     <Grid Grid.Row="2" Margin="0,8,0,0">
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <WrapPanel>
-                            <TextBlock Text="{Binding ProgressRecapSelectionLabel}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,10,4"/>
                             <CheckBox IsChecked="{Binding ProgressRecapKeepMissing}" Content="保留缺图占位" Style="{DynamicResource GscCheckBox}" VerticalAlignment="Center" Margin="0,0,8,4"/>
                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="预览回顾图" Command="{Binding PreviewProgressRecapCommand}" Margin="0,0,8,4"/>
                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="保存 PNG" Command="{Binding SaveProgressRecapCommand}" Margin="0,0,0,4"/>
                         </WrapPanel>
-                        <StackPanel Grid.Row="1" Margin="0,3,0,2">
-                            <TextBlock Text="已选顺序" Style="{DynamicResource GscCaptionStyle}" FontWeight="SemiBold"/>
-                            <TextBlock Text="选中进度后，可用上移、下移调整回顾图讲述顺序。" TextWrapping="Wrap">
+                        <Expander Grid.Row="1" Style="{DynamicResource GscDisclosureCard}" IsExpanded="False" Margin="0,2,0,4"
+                                  AutomationProperties.Name="已选进度顺序编辑器"
+                                  AutomationProperties.HelpText="按空格展开或收起。选中进度后可上移、下移或移除。">
+                            <Expander.Header>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="编辑回顾顺序" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding ProgressRecapSelectionLabel}" Style="{DynamicResource GscCaptionStyle}"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+                            </Expander.Header>
+                            <StackPanel>
+                                <TextBlock Text="选中进度后，可用上移、下移调整回顾图讲述顺序。" TextWrapping="Wrap" Margin="0,0,0,6">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -1422,10 +1432,10 @@
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
-                            </TextBlock>
-                            <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                </TextBlock>
+                                <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                           CanContentScroll="False" Margin="0,4,0,0">
-                                <ItemsControl x:Name="ProgressRecapOrderList" ItemsSource="{Binding ProgressRecapOrderItems}"
+                                    <ItemsControl x:Name="ProgressRecapOrderList" ItemsSource="{Binding ProgressRecapOrderItems}"
                                               AutomationProperties.Name="已选进度顺序">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
@@ -1460,9 +1470,10 @@
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </StackPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Expander>
                         <TextBlock Grid.Row="2" Text="{Binding ProgressRecapStatus}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
                         <Image Grid.Row="3" Source="{Binding ProgressRecapPreview}" Stretch="Uniform" MaxHeight="280" AutomationProperties.Name="进度回顾图片预览">
                             <Image.Style>

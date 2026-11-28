@@ -5,10 +5,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Data;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Controls;
 using GameSaveCenter.Playnite.Converters;
+using GameSaveCenter.Playnite.ViewModels;
 using Xunit;
 
 namespace GameSaveCenter.Playnite.Tests;
@@ -53,10 +55,20 @@ public sealed class R09ThumbnailPlaceholderBehaviorTests : IDisposable
                 Assert.Equal("NoImage", preview.PreviewState);
                 Assert.Equal("暂无截图", preview.PlaceholderText);
                 Assert.Equal("暂无截图", Assert.IsType<TextBlock>(Assert.IsType<Border>(preview.Children[1]).Child).Text);
+                Assert.Equal("暂无截图", System.Windows.Automation.AutomationProperties.GetName(Assert.IsType<TextBlock>(Assert.IsType<Border>(preview.Children[1]).Child)));
+                Assert.Equal(Stretch.UniformToFill, preview.ThumbnailStretch);
                 Assert.True(preview.IsPlaceholderVisible);
                 Assert.Equal(96, preview.ActualWidth, 3);
                 Assert.Equal(96, preview.ActualHeight, 3);
                 Assert.True(action.TransformToAncestor(card).Transform(new Point(0, 0)).Y >= 96);
+
+                preview.NoImageText = "截图文件离线";
+                Assert.Equal("截图文件离线", preview.PlaceholderText);
+                Assert.Equal("截图文件离线", System.Windows.Automation.AutomationProperties.GetName(Assert.IsType<TextBlock>(Assert.IsType<Border>(preview.Children[1]).Child)));
+                preview.NoImageText = "截图已重新归类";
+                Assert.Equal("截图已重新归类", preview.PlaceholderText);
+                Assert.Equal("截图已重新归类", System.Windows.Automation.AutomationProperties.GetName(Assert.IsType<TextBlock>(Assert.IsType<Border>(preview.Children[1]).Child)));
+                preview.NoImageText = "暂无截图";
 
                 preview.Kind = MediaKind.VideoClip;
                 Assert.Equal("Video", preview.PreviewState);
@@ -93,6 +105,53 @@ public sealed class R09ThumbnailPlaceholderBehaviorTests : IDisposable
             {
                 window.Close();
             }
+        });
+    }
+
+    [Theory]
+    [InlineData(BackupCoverState.None, "暂无截图")]
+    [InlineData(BackupCoverState.Offline, "截图文件离线")]
+    [InlineData(BackupCoverState.Reclassified, "截图已重新归类")]
+    public void GalleryFallbackNamesUnavailableCoverState(BackupCoverState coverState, string expected)
+    {
+        var card = new BackupGalleryCardViewModel(new BackupCoverGalleryEntryDto
+        {
+            Backup = new BackupVersionDto { PlayniteId = "game", BackupId = "backup", Comment = "阶段" },
+            Cover = new BackupCoverDto { State = coverState }
+        }, () => true);
+
+        Assert.Equal(expected, card.CoverFallbackText);
+        RunSta(() =>
+        {
+            var preview = new MediaThumbnailPreview { Kind = MediaKind.Screenshot };
+            preview.SetBinding(MediaThumbnailPreview.NoImageTextProperty, new Binding(nameof(card.CoverFallbackText)) { Source = card });
+            Assert.Equal(expected, preview.PlaceholderText);
+            Assert.Equal(expected, System.Windows.Automation.AutomationProperties.GetName(Assert.IsType<TextBlock>(Assert.IsType<Border>(preview.Children[1]).Child)));
+        });
+    }
+
+    [Fact]
+    public void GalleryCanUseAspectFitWithoutChangingTheSharedPreviewDefault()
+    {
+        RunSta(() =>
+        {
+            var preview = new MediaThumbnailPreview
+            {
+                Width = 260,
+                Height = 160,
+                Kind = MediaKind.Screenshot,
+                PreviewWidth = 256,
+                ThumbnailStretch = Stretch.Uniform
+            };
+            var image = Assert.IsType<AsyncThumbnailImage>(preview.Children[0]);
+
+            Assert.Equal(Stretch.Uniform, preview.ThumbnailStretch);
+            Assert.Equal(Stretch.Uniform, image.Stretch);
+            Assert.Equal(256, image.PreviewWidth);
+
+            var sharedDefault = new MediaThumbnailPreview { Kind = MediaKind.Screenshot };
+            Assert.Equal(Stretch.UniformToFill, sharedDefault.ThumbnailStretch);
+            Assert.Equal(Stretch.UniformToFill, Assert.IsType<AsyncThumbnailImage>(sharedDefault.Children[0]).Stretch);
         });
     }
 

@@ -19,6 +19,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         public BackupVersionDto Backup { get; }
         public BackupCoverDto Cover { get; }
         public string Title => string.IsNullOrWhiteSpace(Backup.Comment) ? "未命名进度" : Backup.Comment;
+        public string CoverFallbackText => Cover.State switch
+        {
+            BackupCoverState.Offline => "截图文件离线",
+            BackupCoverState.Reclassified => "截图已重新归类",
+            _ => "暂无截图"
+        };
         public bool CanToggleForRecap => IsSelected || canSelect();
         internal void NotifyRecapAvailability() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanToggleForRecap)));
 

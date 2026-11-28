@@ -14140,4 +14140,14 @@ GitHub Actions workflow run [#1636](https://github.com/Nikilua/GameSaveCenter/ac
 
 清理检查确认源文件已恢复。另有一份 17 B 的 `.tmp/comfort-a2c-acc68d34/audit-fixtures/diff/slot-b/settings.dat.a2c-original` 临时保护副本，解析路径在隔离 profile 内，普通文件、无重解析点、未跟踪、无独立工作树。按仓库要求仅对该确切路径尝试 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force`，自动执行审查在 PowerShell 启动前拒绝；未用其他接口绕过，故文件保留且逻辑删除量为 0 B。拒绝前卷余量 C 8,198,045,696 B、D 20,294,488,064 B，删除未发生，不能归因空间回收。当前 Playnite/profile 与诊断仍需保留。本段宿主和定向测试证据已完成，任务 1–3 的交付状态仍等本批新 SHA 根入口与双 SDK CI 终态后更新。
 
+## 2026-11-29 舒适度第二批：图库视觉与九项编排
+
+本批覆盖计划 4、14、15、16。原始 760×640 Light 对照 `artifacts/player-followup-c-38ecae44/focused-tests/progress-recap-captures/progress-recap-Light-760x640.png` 显示三项编排常驻底部、画廊卡片较窄。候选把图像列设为弹性 2:5（宽窗封顶 264 DIP，窄窗至少 144 DIP），截图框高 160 DIP 并采用等比适配；移除已在版本详情中的重复设备来源行；九项排序列表改为默认收起的共享披露卡，保留选择计数、原滚动容器与真实命令。卡片空图状态分别可呈现离线、重新归类及无图文字，缩略图共享默认裁切行为保持不变。
+
+WPF 自动化先比较浅/深 760×640、宽/窄列宽，九项场景覆盖长中文标题、列表视口、展开后第八项可见、移动到第七、移除后选择与焦点身份、预览命令；`ProgressRecapOrderBehaviorTests` 12/12、`R09ThumbnailPlaceholderBehaviorTests` 6/6。候选自动化截图为 `.tmp/comfort-gallery-a14-candidate-captures/progress-recap-Light-760x640.png` 和 `...Dark-760x640.png`，只作为受控 WPF 证据。隔离 Playnite profile `.tmp/comfort-gallery-a14`（ProfileId `ffd191a7-e7f2-429c-ad75-d15b6ef610a1`）的九项清单在 `audit-fixtures/gallery-a14/gallery-a14-manifest.json`：7 张可读合成图混有 16:9、21:9、竖图，另有 1 张离线和 1 张重新归类图；SQLite integrity 为 ok、外键错误 0。可见宿主图片比例、0/1/3/9 项操作及离线/重新归类状态仍待完成。
+
+性能先按同三张种子图、同一缩略图缓存探针比较：112px 前/后均解码 3 张、峰值并发 3、缓存 84,672 B，中位数 1.89/1.62 ms；256px 前/后同为解码 3、峰值并发 3、缓存 442,368 B，中位数 1.52/1.63 ms。差异与计时波动一致；九图较原 112px 预算多约 1.33 MiB 缓存，没有证据支持改解码、缓存或并发策略，本批不触碰加载器。
+
+隔离 Release 全量编译 0 警告/0 错误；SDK 8.0.423 测试 TRX 2,132 项、2,074 通过、0 失败、58 跳过，158/158 WPF 隔离类完成，诊断目录 `artifacts/build-diagnostics/20261128T213710380Z-3d23af71`。首次打包前全量测试被既有 `OvernightV4SharedTests.ExpandableCardsUseUnifiedDisclosureChromeAndBoundedRiskScroll` 拒绝 132 DIP 上限（要求 160–520）；保留原 TRX `artifacts/build-diagnostics/20261128T213226644Z-110f8430/tests/playnite-source/playnite-source.trx`，将上限设为 160 后全量复验成功，未放宽断言。WPF 源检查扫描 10 个生产视图文件，0 错误；`python scripts/validate-source.py` 通过。第一次可见宿主审计在打包身份保护处因源码尚未提交而退出、未启动 Playnite；原始日志另存为 `artifacts/build-diagnostics/20261128T220457498Z-c4f2cc6b/real-host-package-refusal.log`。本工作树上的全量结果是候选证据；根目录一键入口、隔离安装身份、可见合成宿主和两侧 CI 必须在干净产品 SHA 上完成，现阶段 4/14/15/16 仍按计划表登记“待验及原因”。
+
 \r\n

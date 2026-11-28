@@ -27,6 +27,12 @@ namespace GameSaveCenter.Playnite.Controls
         public static readonly DependencyProperty PlaceholderTextProperty = DependencyProperty.Register(
             nameof(PlaceholderText), typeof(string), typeof(MediaThumbnailPreview),
             new PropertyMetadata("暂无预览"));
+        public static readonly DependencyProperty NoImageTextProperty = DependencyProperty.Register(
+            nameof(NoImageText), typeof(string), typeof(MediaThumbnailPreview),
+            new PropertyMetadata("暂无截图", OnNoImageTextChanged));
+        public static readonly DependencyProperty ThumbnailStretchProperty = DependencyProperty.Register(
+            nameof(ThumbnailStretch), typeof(Stretch), typeof(MediaThumbnailPreview),
+            new PropertyMetadata(Stretch.UniformToFill, OnThumbnailStretchChanged));
 
         private readonly AsyncThumbnailImage image;
         private readonly Border placeholder;
@@ -37,7 +43,7 @@ namespace GameSaveCenter.Playnite.Controls
             ClipToBounds = true;
             image = new AsyncThumbnailImage
             {
-                Stretch = Stretch.UniformToFill,
+                Stretch = ThumbnailStretch,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Stretch
             };
@@ -54,6 +60,8 @@ namespace GameSaveCenter.Playnite.Controls
                 Margin = new Thickness(12)
             };
             placeholderText.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(PlaceholderText)) { Source = this });
+            placeholderText.SetBinding(System.Windows.Automation.AutomationProperties.NameProperty,
+                new System.Windows.Data.Binding(nameof(PlaceholderText)) { Source = this });
             placeholderText.SetResourceReference(TextBlock.ForegroundProperty, "GscSecondaryTextBrush");
             placeholder = new Border
             {
@@ -98,6 +106,18 @@ namespace GameSaveCenter.Playnite.Controls
             private set => SetValue(PlaceholderTextProperty, value);
         }
 
+        public string NoImageText
+        {
+            get => (string)GetValue(NoImageTextProperty);
+            set => SetValue(NoImageTextProperty, value);
+        }
+
+        public Stretch ThumbnailStretch
+        {
+            get => (Stretch)GetValue(ThumbnailStretchProperty);
+            set => SetValue(ThumbnailStretchProperty, value);
+        }
+
         internal bool IsPlaceholderVisible => placeholder.Visibility == Visibility.Visible;
 
         private static void OnSourcePathChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -108,6 +128,12 @@ namespace GameSaveCenter.Playnite.Controls
 
         private static void OnKindChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => ((MediaThumbnailPreview)d).UpdateVisualState();
+
+        private static void OnNoImageTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => ((MediaThumbnailPreview)d).UpdateVisualState();
+
+        private static void OnThumbnailStretchChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => ((MediaThumbnailPreview)d).image.Stretch = (Stretch)e.NewValue;
 
         private void OnImagePreviewStateChanged(object? sender, System.EventArgs e)
             => UpdateVisualState();
@@ -142,6 +168,7 @@ namespace GameSaveCenter.Playnite.Controls
                 "Missing" => "媒体文件不存在",
                 "Failed" => "缩略图损坏或无法读取",
                 "Ready" => string.Empty,
+                "NoImage" => string.IsNullOrWhiteSpace(NoImageText) ? "暂无截图" : NoImageText,
                 _ => "暂无截图"
             };
             image.Visibility = Visibility.Visible;
