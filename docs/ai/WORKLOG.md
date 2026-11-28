@@ -14104,6 +14104,18 @@ Playnite仅在新建隔离profile启动并随后正常关闭；未打开插件�
 清理预检确认旧包备份 `.tmp/round6-final-prerun-package-20261115` 在仓库`.tmp/`内，ACL owner为当前用户；242个文件/203,299,385 bytes、0重解析点、0 Git跟踪项、无文档/脚本引用、无进程引用、0独占锁。精确PowerShell `Remove-Item -LiteralPath -Recurse -Force` 调用被执行策略拒绝，备份保留，未绕过。当前ZIP/PEXT、隔离安装profile、根链与独立build输出、诊断及失败记录保留；未清用户TRX/TestResults或未知目录。
 ## 2026-11-28 舒适度首批执行中
 
+### a3c3 候选、根入口及精确 SHA 双 SDK 门禁（2026-11-29）
+
+候选提交 `a3c3f4cfc724e2646b0c3f1303f6dd5f839c09ab`（`补齐舒适度首批宿主验收`）已推送并由 `git ls-remote origin refs/heads/main` 核对远端同 SHA。最初漏设 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR` 的一次根入口调用落到默认 AppData 扩展目录；安装器替换并回收了旧扩展备份。本机未打开默认 Playnite 库、未操作任何真实游戏或存档。原扩展快照已被安装器删除，无法从该目录恢复或比对；当前该目录的扩展为候选 SHA。此运行不计隔离验收，报告和入口日志保存在 `artifacts/comfort-a2c-host-a3c3f4cf/first-attempt/`。
+
+随后在运行前设定隔离 profile、Playnite 可执行文件和报告路径，调用根目录 `GameSaveCenter-一键构建安装运行.cmd`。脚本调用 `GameSaveCenter-Run.cmd` 并以 exit 0 退出，安装运行 ID `20261128T200317678Z-d9c28de6`，报告 `artifacts/comfort-a2c-host-a3c3f4cf/isolation-rerun/install-report.txt`，诊断 `artifacts/build-diagnostics/20261128T200319777Z-f7d879fc`。Release 编译 0 warnings/0 errors，2,124 个测试中 2,066 passed、0 failed、58 skipped；Worker 441/441、Core 157/157，158 个 WPF 类隔离运行通过。win-x64 发布完成，ZIP 与 PEXT 各 45,832,067 B，安装目录在 `.tmp/comfort-a3c3f4cf-root-entry/Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec`；两包和六个主/Worker 程序集的 AssemblyInformationalVersion 均为 `0.6.73+a3c3f4cfc724e2646b0c3f1303f6dd5f839c09ab`，安装 Worker IPC 配置为 `GameSaveCenter.Worker.Isolated.be9509abb76149e6b9822307ed66420c`。新建 profile 第一次启动停留在 Playnite 首次配置页，不能用作主页证据。
+
+为主页复核，同 SHA `a3c3f4cf` 的 `real-host-audit.ps1` 在既有合成 profile `.tmp/comfort-a2c-acc68d34` 安装并打开可见 Playnite；profile marker ID `10fb1417-79ca-4ec8-abe5-5ff48a956f00`，扩展/Worker 安装路径和 `WorkerDataDirectory` 均在此隔离 profile，Worker 是 Playnite 子进程，Audit 私有管道为 `GameSaveCenter.Worker.Audit.22db4a3d05994bf9a12b68a42d751b74`。实际窗口一开始由持久化的插件设置页遮住；关闭该页后点击“首页”，可见状态卡、合成游戏 `GSC Audit Synthetic 001` 和八条最近任务，Worker/Ludusavi 页脚为正常。屏幕采集经 CUA 实际窗口确认，UI Automation 树为空；根入口新 profile 与此既有数据 profile 是两次独立运行，不能合并表述。嵌入式 Playnite audit 同 SHA capture 位于 `artifacts/comfort-a2c-host-a3c3f4cf/same-sha-synthetic-host/`，metadata 为 1313.33×898 DIP、1.5× DPI、Playnite 跟随深色主题，保存历史等 saves 页的 capture 均标记完整。该 profile 当时的窗口和数据均为合成环境。
+
+GitHub Actions workflow run [#1636](https://github.com/Nikilua/GameSaveCenter/actions/runs/46181379917) 精确绑定候选 SHA，status/conclusion 均为 completed/success。基线 job [`编译、测试与打包`](https://github.com/Nikilua/GameSaveCenter/actions/runs/46181379917/job/141091482328) 和 SDK 10 job [`.NET SDK 10.0.401 编译与测试复核`](https://github.com/Nikilua/GameSaveCenter/actions/runs/46181379917/job/141091482569) 均 completed/success，步骤无失败。
+
+因此 1–3 在任务表标为“已有证据满足”：交互实机故事沿用 3744f118（本候选生产源码未变化），测试、隔离包身份及候选 SHA 两侧门禁绑定 a3c3f4cf。实际窗口覆盖深色 150% 宽窗，差异键盘自动化另有 Light/Dark 900×640 和减少动效；不把这些扩成全部主题和窄窗宿主操作。最初默认 profile 误启动和被审查拒绝的 17 B 保护副本均如实保留记录，没有改用其它删除手段。
+
 任务 1–3 依照 UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md 先复用隔离宿主，不碰真实游戏库、存档、配置或云端。当前真实 Playnite profile 为 .tmp/comfort-a2c-acc68d34，ProfileId 10fb1417-79ca-4ec8-abe5-5ff48a956f00；扩展安装目录 ID GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec，旧候选版本 0.6.73+acc68d34…；Worker SQLite 位于该 profile 的 GameSaveCenter/gamesavecenter.db，私有命名管道为 GameSaveCenter.Worker.Comfort.76477b1fea624287be3a63d08e6623e5 与 .Events，云上传关闭。两个合成游戏 ID 为 16246ed8-8a3f-4a8d-87a0-be6840afbd5f 与 75658223-6718-44b4-bde0-9fc23c501a58，显示名相同。隔离游戏会启动独立空白 Notepad；原用户文档窗口未关闭。
 
 ### 1–2：带数据宿主和 A/B/C
