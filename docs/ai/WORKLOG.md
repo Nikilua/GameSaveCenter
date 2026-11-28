@@ -14144,10 +14144,30 @@ GitHub Actions workflow run [#1636](https://github.com/Nikilua/GameSaveCenter/ac
 
 本批覆盖计划 4、14、15、16。原始 760×640 Light 对照 `artifacts/player-followup-c-38ecae44/focused-tests/progress-recap-captures/progress-recap-Light-760x640.png` 显示三项编排常驻底部、画廊卡片较窄。候选把图像列设为弹性 2:5（宽窗封顶 264 DIP，窄窗至少 144 DIP），截图框高 160 DIP 并采用等比适配；移除已在版本详情中的重复设备来源行；九项排序列表改为默认收起的共享披露卡，保留选择计数、原滚动容器与真实命令。卡片空图状态分别可呈现离线、重新归类及无图文字，缩略图共享默认裁切行为保持不变。
 
-WPF 自动化先比较浅/深 760×640、宽/窄列宽，九项场景覆盖长中文标题、列表视口、展开后第八项可见、移动到第七、移除后选择与焦点身份、预览命令；`ProgressRecapOrderBehaviorTests` 12/12、`R09ThumbnailPlaceholderBehaviorTests` 6/6。候选自动化截图为 `.tmp/comfort-gallery-a14-candidate-captures/progress-recap-Light-760x640.png` 和 `...Dark-760x640.png`，只作为受控 WPF 证据。隔离 Playnite profile `.tmp/comfort-gallery-a14`（ProfileId `ffd191a7-e7f2-429c-ad75-d15b6ef610a1`）的九项清单在 `audit-fixtures/gallery-a14/gallery-a14-manifest.json`：7 张可读合成图混有 16:9、21:9、竖图，另有 1 张离线和 1 张重新归类图；SQLite integrity 为 ok、外键错误 0。可见宿主图片比例、0/1/3/9 项操作及离线/重新归类状态仍待完成。
+WPF 自动化比较浅/深 760×640、宽/窄列宽；九项场景覆盖长中文标题、浏览视口、展开后滚到第八项、移动到第七、移除后选择与焦点身份、预览命令。`ProgressRecapOrderBehaviorTests` 12/12、`R09ThumbnailPlaceholderBehaviorTests` 6/6。候选自动化截图是受控 WPF 证据：Light 44,214 B / SHA-256 `E3C54004F932AF8A1EB665D08A50D0A300E933DDB3FC52A2111778447EE5B7D1`，Dark 42,685 B / `4CE245A22E099E191E541D8F941B29B86716156F03FD44E72B6CC0562B0D1D7A`；原 Light 对照 49,830 B / `0F1AC2A19C9D31802A818414FBF428893A0053A00D00F6D6052B25C9AD424614`。这些截图验证同尺寸自动化布局，不能替代 Playnite 截图。隔离 Playnite profile `.tmp/comfort-gallery-a14`（ProfileId `ffd191a7-e7f2-429c-ad75-d15b6ef610a1`）九项清单位于 `audit-fixtures/gallery-a14/gallery-a14-manifest.json`：7 张可读合成图（3 张 16:9、2 张 21:9、2 张竖图）、1 张离线和 1 张重新归类；SQLite integrity 为 ok、外键错误 0。
 
 性能先按同三张种子图、同一缩略图缓存探针比较：112px 前/后均解码 3 张、峰值并发 3、缓存 84,672 B，中位数 1.89/1.62 ms；256px 前/后同为解码 3、峰值并发 3、缓存 442,368 B，中位数 1.52/1.63 ms。差异与计时波动一致；九图较原 112px 预算多约 1.33 MiB 缓存，没有证据支持改解码、缓存或并发策略，本批不触碰加载器。
 
-隔离 Release 全量编译 0 警告/0 错误；SDK 8.0.423 测试 TRX 2,132 项、2,074 通过、0 失败、58 跳过，158/158 WPF 隔离类完成，诊断目录 `artifacts/build-diagnostics/20261128T213710380Z-3d23af71`。首次打包前全量测试被既有 `OvernightV4SharedTests.ExpandableCardsUseUnifiedDisclosureChromeAndBoundedRiskScroll` 拒绝 132 DIP 上限（要求 160–520）；保留原 TRX `artifacts/build-diagnostics/20261128T213226644Z-110f8430/tests/playnite-source/playnite-source.trx`，将上限设为 160 后全量复验成功，未放宽断言。WPF 源检查扫描 10 个生产视图文件，0 错误；`python scripts/validate-source.py` 通过。第一次可见宿主审计在打包身份保护处因源码尚未提交而退出、未启动 Playnite；原始日志另存为 `artifacts/build-diagnostics/20261128T220457498Z-c4f2cc6b/real-host-package-refusal.log`。本工作树上的全量结果是候选证据；根目录一键入口、隔离安装身份、可见合成宿主和两侧 CI 必须在干净产品 SHA 上完成，现阶段 4/14/15/16 仍按计划表登记“待验及原因”。
+隔离 Release 全量编译 0 警告/0 错误；SDK 8.0.423 TRX 共 2,132 项、2,074 通过、0 失败、58 跳过，158/158 WPF 隔离类完成，诊断目录 `artifacts/build-diagnostics/20261128T213710380Z-3d23af71`。首次打包前全量测试被既有 `OvernightV4SharedTests.ExpandableCardsUseUnifiedDisclosureChromeAndBoundedRiskScroll` 拒绝 132 DIP 上限（要求 160–520）；原 TRX 保存在 `artifacts/build-diagnostics/20261128T213226644Z-110f8430/tests/playnite-source/playnite-source.trx`，修正期望高度为 160 后全量复验通过，没有放宽断言。WPF 源检查扫描 10 个生产视图文件、0 错误；`python scripts/validate-source.py` 通过。首次真实宿主审计在源码尚未提交时因打包身份保护退出，没有启动 Playnite；原始诊断 `artifacts/build-diagnostics/20261128T220457498Z-c4f2cc6b/real-host-package-refusal.log` 保留。随后在最终产品 SHA `c0e5b95434e9e4ad1b5c49c39d29a3464ca21396` 重跑根入口和可见宿主审计，补齐安装、Worker、IPC 与宿主验收。
+
+### 可见 Playnite 与真实交互（产品 SHA `c0e5b95434e9e4ad1b5c49c39d29a3464ca21396`）
+
+Playnite 版本 `0.6.73.0` 安装在隔离 profile `.tmp/comfort-gallery-a14`，ProfileId `ffd191a7-e7f2-429c-ad75-d15b6ef610a1`；合成游戏 ID `16246ed8-8a3f-4a8d-87a0-be6840afbd5f` 与 `75658223-6718-44b4-bde0-9fc23c501a58` 同名。Worker 数据目录、扩展安装目录都在该 profile；管道 `GameSaveCenter.Worker.Audit.2e182161a51a4a7bb819ec2aaf2da1aa` 和 `.Events` 是该审计进程专用。runner metadata、安装清单、窗口曝光与布局证据保留于 `artifacts/comfort-gallery-a14-host-final/`。实际 UI 屏幕为 1.5 DPI；宿主页在初始窄窗口 1174×480 及最大化 1707×919 中观察。只操作合成游戏与合成截图，没有触碰真实游戏库或用户存档。
+
+任务 14：宿主中观察了混排 16:9、21:9 与竖图，地平线/建筑等主体比例未拉伸；离线项显示“此图文件离线”，重新归类项保留自己的状态。九项被逐个勾选，Tab 键移动时工具栏可见独立焦点框。WPF Light/Dark 760×640 行为测试也分别覆盖图片选择、键盘焦点和等比适配。任务 15：实际打开编排区，操作第 8 项上移至第 7 项，移除第 9 项后选择计数由 9/9 降为 8/9；真实“预览回顾图”打开 3×3 拼图预览。未点“保存 PNG”，因此没有导出副作用。精确 760×640 WPF 测试另验证滚动到第 8 项后仍可见、移动后焦点跟随、移除对象身份、预览命令调用。
+
+任务 16：滚动图库时可见卡片标题从“王城域门初探·满月之后”变为“海港旧区东侧平台”，滚回后恢复原卡片；没有注入人为慢盘。合成 `gallery-a14-04.png` 原件 2,245 B / SHA-256 `3A313B77A1E8DAC7E610C7E10ACB096942AD6F48157835CB053E60A699EB0B92` 曾只在 profile 内暂时缺失，复制回目标 `gallery-a14-07.png` 并点“刷新画廊”后第 7 项恢复成图，第 8 项重新归类文字仍保持。切换至同名的另一游戏后显示无存档，再切回原 ID 后九项恢复。WPF 固定槽位用例覆盖加载、缺失、损坏、显式恢复与 UIA 名称；Worker Offline/Reclassified 归属回归及 R18 快速滚动缓存边界/过期失败丢弃回归通过。实际宿主使用自然滚动而非人为慢 I/O，图片缓存/并发策略没有修改。
+
+深色 Follow Playnite 为还原状态；中途将隔离 profile 临时切到 Light 并关闭 UI 动画，实际查看浅色 9 项页面、图像比例和工具栏键盘焦点，连续切换页面时未见明显过渡停顿。随后通过设置页保存恢复 `ThemeMode=0`（Follow Playnite）、`EnableUiAnimations=true`，回到深色并复原最初 1174×480 窗口尺寸；确认当前 Playnite 主进程 32396、Worker 20636 仍使用 `.tmp/comfort-gallery-a14`。当前辅助任务管理器窗口因提权层级无法由 UI 自动化操作，未关闭。
+
+### 同 SHA 发布门禁
+
+最终提交 `c0e5b95434e9e4ad1b5c49c39d29a3464ca21396` 在本地 `GameSaveCenter-一键构建安装运行.cmd` 入口退出码 0，入口日志确认转交 `GameSaveCenter-Run.cmd`；SDK 8.0.423 Release 编译、全量测试、发布、ZIP/PEXT、安装清单身份核对和隔离 Playnite 启动均完成。TRX 共 2,132 项：2,074 通过、0 失败、58 跳过；ZIP 与 PEXT 各 45,832,511 B、SHA-256 `48E5304F1AAD80DD3BD50D70A9B594E0ECC94140C0F03C665AED4AF37910FD84`。扩展版本 `0.6.73`，六个程序集的程序集版本均与候选 SHA 后缀 `+c0e5b95434e9e4ad1b5c49c39d29a3464ca21396` 一致，安装清单见 `artifacts/comfort-gallery-c0e5-root-entry/install-report.txt`。根入口 profile 为另一个全新隔离配置，主页受首次配置向导阻挡；图库实际 UI 证据由上面的同 SHA 合成 profile 宿主提供，未混为一次操作。
+
+GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502) 绑定相同 head SHA，两个 job 都 completed/success：基线 SDK [job 141135100597](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502/job/141135100597)，SDK 10.0.401 [job 141135100817](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502/job/141135100817)。推送后 `origin/main` 已包含产品提交。任务 14、15、16 记为“已实施并验证”；任务 4 已实现且九项宿主可见，但还缺 0/1/3 项宿主对照和同尺寸实际宿主前后截图，继续登记“待验及原因”。
+
+### 清理与空间
+
+保留最新根入口安装包、同 SHA 实际宿主审计、失败/成功测试诊断、当前运行 profile 及被 WORKLOG 引用的 Light/Dark WPF 截图。核对 `.tmp/comfort-gallery-a14-host-build`（1,001 文件、277,419,436 B）及 `...host-test`（17 文件、5,827,456 B）：两者真实路径均在仓库 `.tmp`，0 重解析点、0 tracked file、0 工作树、0 进程占用，文档/源文件无引用；可安全作为本批临时输出清理。用户指定的 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 启动被自动执行审查以 `blocked by policy` 拒绝，文件没有删除；未改用其他清理手段。逻辑待清理合计 283,246,892 B、实际回收 0 B。操作后 C/D 可用空间分别观测为 8,111,116,288 B / 17,476,845,568 B；D 相比删除前快照少 4,096 B，不能归因于被拒绝的删除。隔离 profile、候选截图、安装包与正式诊断均保留。
 
 \r\n

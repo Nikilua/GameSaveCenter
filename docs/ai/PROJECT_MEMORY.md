@@ -1,3 +1,9 @@
+## 2026-11-29 舒适度第二批图库验收
+
+产品候选 `c0e5b95434e9e4ad1b5c49c39d29a3464ca21396` 扩大回顾图库图片可视面积、等比显示横竖/超宽图，去掉重复设备行，默认收起编排区，并显示离线/重新归类占位说明。任务 14–16 已在隔离 Playnite 合成库完成图片比例、九项键选、8→7 排序、移除、3×3 预览、离线文件恢复、滚动往返和同名游戏隔离；任务 4 的 0/1/3 项宿主对照与同尺寸前后图仍待补。性能探针同三张种子图未显示稳定速度收益或缓存策略问题，因此没有改加载器/并发。
+
+最终 SHA 的中文根入口 exit 0，TRX 2,132 项中 2,074 通过、0 失败、58 跳过；ZIP/PEXT、安装程序集身份及隔离宿主核对见[第二批工作日志](WORKLOG.md#2026-11-29-舒适度第二批图库视觉与九项编排)。GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502) 的基线 SDK 与 SDK 10.0.401 job 均 completed/success。当前 Playnite 设置已还原为 Follow Playnite、动画开启，窗口尺寸还原。`.tmp/comfort-gallery-a14-host-build` 与 `...host-test` 的 PowerShell 清理被自动执行审查拒绝；未绕过，细节及可回收逻辑体积见工作日志。任务 13 冻结验收仍留到所有批次最后。
+
 ## 2026-11-29 舒适度首批验收完成
 
 任务 1–3 的既有真实宿主故事在 3744f118 已完成；候选 `a3c3f4cfc724e2646b0c3f1303f6dd5f839c09ab` 只新增回归测试和文档，产品源码未变。候选根目录一键入口 `20261128T200317678Z-d9c28de6` exit 0，2,124 项测试 2,066 通过、0 失败、58 跳过；安装身份、ZIP/PEXT 和六个程序集均为该 SHA。全新隔离 profile 进入首次配置页，随后同 SHA 合成 profile 的实际 Playnite 宿主页、子 Worker、隔离数据目录及私有 `GameSaveCenter.Worker.Audit.*` 管道已复核。Actions run #1636 的基线 SDK 与 .NET SDK 10.0.401 job 均 completed/success。首批状态与边界见[舒适度首批记录](WORKLOG.md#2026-11-28-舒适度首批执行中)和[1–30 清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。清理执行审查拒绝的 17 B 合成保护副本仍保留；此前一次未设置隔离变量的误启动替换了默认 AppData 扩展，未打开真实库或做用户操作，旧扩展快照已被安装器回收，详见工作日志。
