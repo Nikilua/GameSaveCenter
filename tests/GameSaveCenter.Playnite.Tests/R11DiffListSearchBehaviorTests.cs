@@ -242,6 +242,32 @@ public sealed class R11DiffListSearchBehaviorTests
                 Assert.False(group.IsExpanded);
                 Assert.Same(header, group.Template.FindName("HeaderSite", group));
                 Assert.DoesNotContain(FindVisualChildren<Button>(group), button => Equals(button.CommandParameter, path));
+
+                var search = FindVisualChildren<TextBox>(view).Single(box => AutomationProperties.GetName(box) == "筛选差异路径");
+                Assert.Same(search, Keyboard.Focus(search));
+                var reachedHeader = false;
+                for (var tab = 0; tab < 256; tab++)
+                {
+                    if (ReferenceEquals(Keyboard.FocusedElement, header))
+                    {
+                        reachedHeader = true;
+                        break;
+                    }
+
+                    var focused = Assert.IsAssignableFrom<UIElement>(Keyboard.FocusedElement);
+                    if (!focused.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)))
+                    {
+                        break;
+                    }
+                }
+
+                Assert.True(reachedHeader, "Tab navigation from the diff path filter must reach the directory disclosure header.");
+                PressSpace(header);
+                PumpLayout(window);
+                Assert.True(group.IsExpanded, "Space must expand the focused directory disclosure.");
+                PressSpace(header);
+                PumpLayout(window);
+                Assert.False(group.IsExpanded, "Space must collapse the focused directory disclosure.");
             }
             finally
             {
@@ -265,6 +291,21 @@ public sealed class R11DiffListSearchBehaviorTests
         window.UpdateLayout();
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
         window.UpdateLayout();
+    }
+
+    private static void PressSpace(ToggleButton target)
+    {
+        Assert.Same(target, Keyboard.FocusedElement);
+        var source = PresentationSource.FromVisual(target)
+            ?? throw new InvalidOperationException("Directory disclosure is not connected to a WPF presentation source.");
+        target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Space)
+        {
+            RoutedEvent = Keyboard.KeyDownEvent
+        });
+        target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Space)
+        {
+            RoutedEvent = Keyboard.KeyUpEvent
+        });
     }
 
     private static void RunSta(Action action)

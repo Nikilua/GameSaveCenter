@@ -14108,9 +14108,9 @@ Playnite仅在新建隔离profile启动并随后正常关闭；未打开插件�
 
 ### 1–2：带数据宿主和 A/B/C
 
-任务 1 的 scripts/seed-comfort-a2c-host.py 生成/更新两个差异目录、森林入口/水晶洞穴/港口日落三张 480×270 PNG 和一个离线媒体引用，并校验 profile marker、数据库完整性、外键和固定游戏/备份 ID。脚本语法检查通过；路径防护要求解析目标在仓库 .tmp 下且目录/输入/输出不为重解析点。Playnite/Worker 仍运行时不重写数据库。最终候选安装后仍需重新核对六个程序集、Worker 进程、主页读取及私有管道身份。
+任务 1 的 scripts/seed-comfort-a2c-host.py 生成/更新两个差异目录、森林入口/水晶洞穴/港口日落三张 480×270 PNG 和一个离线媒体引用，并校验 profile marker、数据库完整性、外键和固定游戏/备份 ID。脚本语法检查通过；路径防护要求解析目标在仓库 .tmp 下且目录/输入/输出不为重解析点。真实 Playnite 与 Worker 可见运行，主页数据来自该隔离 profile；私有 IPC 的 dashboard.get 返回两个固定游戏及各自 135/133 个归档。当前产品身份为 3744f118，精确新候选的根入口还需在本批提交后重跑并核对安装身份。
 
-任务 2 已有前序同一合成宿主的实际键盘/命令证据：A 的目录比较显示 Added 1、Modified 1、Removed 0、差异 −8 B，并经 Return/Shift+Tab/Space 操作；B 对当前游戏可见通知标记已读从 9 条降至 8 条，另一同名游戏及全局通知保留；C 将第 3 张截图移至首位并导出 956×295 PNG，21,327 bytes，SHA-256 612F8CF736D5BB892830B13490C6240A35759E54593A07E6D2AE57AD2D604F6E。本轮当前 profile 的实际 CUA 观察为 1360×900、Windows 显示比例 150%、深色主题，历史页旧安装仍选中 52 B 行，下一行 51 B；最终候选上仍需重做 A/B/C 并核导出顺序/哈希。当前对照截图在本轮 CUA 观测中显示，尚未另存为本地 PNG，不把它计为持久化截图文件。
+任务 2 在同一隔离 profile、1360×900、150% 显示比例、深色主题、可见 Playnite 中完成。A：比较结果为 0 新增、2 修改、0 删除、总差异 +28 B；键盘展开目录，A/B 交换后再交换回来，操作后方向恢复。适配器首次用小写 `space` 未发送出正确按键；改用 Playnite 键名 `Space` 后目录确实开合，归因于测试适配器输入大小写，不是产品缺陷。B：仅当前游戏通知由未读 47 降到 46，同名的另一游戏及全局通知仍未读。C：按两次上移把第三张图移到首位，PNG 为 956×295、21,327 bytes，SHA-256 `612F8CF736D5BB892830B13490C6240A35759E54593A07E6D2AE57AD2D604F6E`。操作发生在产品 SHA 3744f118 的实际宿主；此次新提交只增加测试覆盖，待入口重跑核对安装身份后绑定候选。操作记录与图像证据在本次 audit 目录；C 导出哈希记录为实际文件结果。
 
 ### 3：后台新档提示复核与修复
 
@@ -14120,6 +14120,12 @@ Playnite仅在新建隔离profile启动并随后正常关闭；未打开插件�
 
 定向测试第一次直接从全局 SDK 启动因 global.json 要求 8.0.423 而失败；仓库 SDK bootstrap 选择本机缓存 8.0.423（Bootstrapped=false）后，第一次测试因既有 GscBuildCommit 要求失败。两项原始诊断分别保存在 .tmp/comfort-a2c-acc68d34/test-results/a2c-sdk-selection-diagnostic.txt 与 a2c-r11-build-identity-diagnostic.txt。采用仓库 source-root 和 commit 身份环境变量的再次运行 21/21 通过、0 失败、0 跳过，TRX 为 .tmp/comfort-a2c-acc68d34/test-results/a2c-background-arrival-focused-with-identity.trx；此为 pre-commit 结果，须在完整候选 SHA 上复跑。
 
-三项状态均为“待验及原因”，不计交付完成：任务 1 等最终入口安装与隔离 Worker/管道核验，任务 2 等同候选 A/B/C，任务 3 等最终 SHA 上保持历史页时的双连续 GameStopped 到达、计数与旧焦点验证。根入口和 Actions 仍待提交后执行。原 profile 与可追溯日志保留。尝试用系统截屏保存对照时，Win+Shift+S 截图浮层使 CUA 输入返回 failed to activate captured window；没有改用非 CUA 桌面注入，待用户按 Esc 后继续可见宿主。
+任务 3 的本轮真实宿主复核保持历史页面打开，并通过私有 Worker 的生产会话/事件入口生成四个成功 GameStopped 备份。当前游戏前三次分别新增 159/177/195 B 版本，Worker/页面计数从 135 递增至 138；第二、三次到达时保留选中的锁定旧快照，待处理提示从 1 增至 2，计数显示 101/138。点“重新加载详情”后提示清零而旧快照仍选中；再点“最近版本”可在详情看到最新 195 B 版本。另在切换至同名游戏后，为第一游戏发出的第四次备份令第一游戏从 138 增至 139，当前页面仍为第二游戏的 100/133，未串写选择或列表。每次任务均 ExpectedTaskCount=1、SaveRecognized=true、ShouldPrompt=false，任务约 1.1–1.3 秒，带稳定 BackupVersion 来源引用。原始 `settings.dat` 在每次测试前保护，最后恢复为 17 B、SHA-256 `45DB47DB9065C7A90A5C403F8E41EDC9EC86E14AA79BD1BFC2E6D3133EDFE`。可见窗口七张截图、生产 IPC 调用脚本在 `artifacts/comfort-a2c-host-3744f118/task3-background-refresh/`；各图和活动 profile 均为合成数据。旧的 11 月 27 日停止会话行是 `IsRunning=false` 的陈旧记录，本轮未改。
+
+新增的 R11 定向回归从差异筛选框按 Tab 到目录披露控件，再以 Space 展开/折叠；现有窄窗披露用例同时覆盖 Light 900×640/动效开与 Dark 900×640/动效关、UI Automation 名称及只在展开时构造文件行。SDK 8.0.423、隔离 WPF 桌面，当前源码身份仍标为 3744f118 的定向 TRX 为 2/2 通过、0 失败、0 跳过，路径 `.tmp/comfort-a2c-acc68d34/keyboard-route-final/results/directory-keyboard-final.trx`。后台事件 R11 正反例在同一 SDK 的 TRX 为 21/21、0 失败、0 跳过，路径 `.tmp/comfort-a2c-acc68d34/test-results/a2c-background-arrival-focused-with-identity.trx`；它们均为提交前测试证据。原始 SDK 选择和 GscBuildCommit 诊断保留在同目录。
+
+截图位于 `artifacts/comfort-a2c-host-3744f118/task3-background-refresh/`：`task3-01-before-top-selected.jpg` SHA-256 `D5B1EEB2CCF5D5A1AC7DD8A4F11BF43F372A4695FC0ADDAE57D76919DFE2D4CB`；`task3-02-after-first-arrival-top.jpg` `FD686532841009ECD215599BCEA20D0BA03AC21B18BE34BDB38B09D6F6401CAB`；`task3-03-after-second-arrival-old-protected.jpg` `A6A8B369AC067C01E3E569F0088157F459720E0B0331F1658CE75F0A07C8E61D`；`task3-04-pending-two-protected.jpg` `FE23B57B79C5AFB3FE6909FBC063C895855A0CB5FCA6D30D4F1FCDD8F80BF062`；`task3-05-after-manual-refresh.jpg` `B361D1AD73C257DD15E0A71FC189301B964E74D86B05924C45DD414C0B6A2088`；`task3-06-switched-other-game-before-event.jpg` `2372F4A11F1D86CA54D7CBF1574AC259204E795611D023CBDB0D142E010511BB`；`task3-07-after-other-game-arrival.jpg` `9EFDA4116207DB7184E7A3D9DD9AF8B10A89F96C090371180E75073AA9F27807`。
+
+清理检查确认源文件已恢复。另有一份 17 B 的 `.tmp/comfort-a2c-acc68d34/audit-fixtures/diff/slot-b/settings.dat.a2c-original` 临时保护副本，解析路径在隔离 profile 内，普通文件、无重解析点、未跟踪、无独立工作树。按仓库要求仅对该确切路径尝试 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force`，自动执行审查在 PowerShell 启动前拒绝；未用其他接口绕过，故文件保留且逻辑删除量为 0 B。拒绝前卷余量 C 8,198,045,696 B、D 20,294,488,064 B，删除未发生，不能归因空间回收。当前 Playnite/profile 与诊断仍需保留。本段宿主和定向测试证据已完成，任务 1–3 的交付状态仍等本批新 SHA 根入口与双 SDK CI 终态后更新。
 
 \r\n
