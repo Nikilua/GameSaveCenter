@@ -806,6 +806,18 @@ namespace GameSaveCenter.Playnite.Views
             e.Handled = true;
         }
 
+        private void OnClearBackupHistoryFiltersClick(object sender, RoutedEventArgs e)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (IsLoaded && SaveHistoryGrid.IsVisible && SaveHistoryGrid.Items.Count > 0)
+                {
+                    SaveHistoryGrid.Focus();
+                    Keyboard.Focus(SaveHistoryGrid);
+                }
+            }));
+        }
+
         private void OnSaveHistorySearchPreviewKeyDown(object sender, KeyEventArgs e)
         {
             // Enter remains owned by TSF/IME. Candidate state is not consistently exposed

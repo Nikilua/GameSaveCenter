@@ -134,6 +134,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         public bool IsTrainerReleasesLoading { get => isTrainerReleasesLoading; private set => SetValue(ref isTrainerReleasesLoading, value); }
 
         public string SaveDetailsState => saveDetailsState.ToString();
+        public bool SaveHistoryHasNoRecords => saveDetailsState == WorkspaceDataState.Empty
+            || (saveDetailsState == WorkspaceDataState.Ready && Backups.Count == 0);
         public string SaveDetailsPresenterState => saveDetailsState == WorkspaceDataState.Stale
             ? "Degraded"
             : saveDetailsState.ToString();
@@ -375,6 +377,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             OnPropertyChanged(nameof(IsSaveHistoryLoading));
             OnPropertyChanged(nameof(SaveDetailsState));
+            OnPropertyChanged(nameof(SaveHistoryHasNoRecords));
             OnPropertyChanged(nameof(SaveDetailsPresenterState));
             OnPropertyChanged(nameof(SaveDetailsStateTitle));
             OnPropertyChanged(nameof(SaveDetailsStateMessage));
@@ -383,6 +386,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             OnPropertyChanged(nameof(SaveCandidateStateOverlayVisible));
             OnPropertyChanged(nameof(SaveDetailsStaleVisible));
             OnPropertyChanged(nameof(SaveCandidateEmptyText));
+            OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
         }
 
         /// <summary>

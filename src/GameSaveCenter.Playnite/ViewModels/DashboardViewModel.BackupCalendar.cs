@@ -125,6 +125,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             ResetBackupHistorySearch();
             backupHistoryCalendarDay = day.Date;
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
+            OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
+            OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
             RefreshBackupHistoryView();
             Observe(SearchBackupHistoryAsync(loadMore: false));
         }
@@ -136,6 +138,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             ResetBackupHistorySearch();
             RefreshBackupHistoryView();
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
+            OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
+            OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
         }
 
         private void ResetBackupCalendar()

@@ -20,7 +20,7 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class NotificationInboxViewBehaviorTests
 {
     [Fact]
-    public void ClearFiltersResetsOnlySearchAndFilterSelections()
+    public void ClearFiltersResetsSearchAndScopeToCurrentGame()
     {
         RunSta(() =>
         {
@@ -47,12 +47,12 @@ public sealed class NotificationInboxViewBehaviorTests
                 Assert.Equal(string.Empty, search.Text);
                 Assert.Equal(0, severity.SelectedIndex);
                 Assert.Equal(0, time.SelectedIndex);
-                Assert.Equal(0, gameScope.SelectedIndex);
+                Assert.Equal(1, gameScope.SelectedIndex);
                 Assert.Same(search, Keyboard.FocusedElement);
                 Assert.Equal(string.Empty, data.NotificationInboxSearchText);
                 Assert.Equal("全部级别", data.NotificationSeverityFilter);
                 Assert.Equal("全部时间", data.NotificationTimeFilter);
-                Assert.Equal("全部游戏", data.NotificationGameScopeFilter);
+                Assert.Equal("当前游戏", data.NotificationGameScopeFilter);
                 Assert.Contains("不会修改通知记录或已读状态", AutomationProperties.GetHelpText(clear));
                 Assert.Equal(0, data.MarkSelectedExecutions + data.MarkVisibleExecutions + data.ClearReadExecutions);
             }

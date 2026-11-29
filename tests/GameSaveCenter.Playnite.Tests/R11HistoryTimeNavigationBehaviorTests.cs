@@ -507,6 +507,49 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void ClearingNoMatchHistoryFiltersRestoresTheCurrentGameListAndSuppressesTransientStates()
+    {
+        RunSta(() =>
+        {
+            var older = Backup("older-than-range", DateTime.Now.Date.AddDays(-45).ToUniversalTime());
+            var viewModel = CreateBareDashboardViewModel(older);
+            SetField(viewModel, "saveDetailsState", WorkspaceDataState.Ready);
+            viewModel.BackupHistorySearchText = "no matching version";
+
+            Assert.True(viewModel.BackupHistoryHasActiveFilters);
+            Assert.True(viewModel.BackupHistoryHasNoFilterResults);
+            Assert.Empty(viewModel.BackupHistoryView.Cast<BackupVersionDto>());
+
+            viewModel.BackupHistoryRange = BackupHistoryDateRange.Last30Days;
+            SetField(viewModel, "backupHistoryCalendarDay", DateTime.Now.Date.AddDays(-10));
+            Invoke(viewModel, "RefreshBackupHistoryView");
+            Assert.True(viewModel.BackupHistoryHasNoFilterResults);
+            Assert.True(viewModel.ClearBackupHistoryFiltersCommand.CanExecute(null));
+
+            viewModel.ClearBackupHistoryFiltersCommand.Execute(null);
+
+            Assert.Equal(string.Empty, viewModel.BackupHistorySearchText);
+            Assert.Equal(BackupHistoryDateRange.All, viewModel.BackupHistoryRange);
+            Assert.Null(GetField<DateTime?>(viewModel, "backupHistoryCalendarDay"));
+            Assert.Single(viewModel.Backups);
+            Assert.Single(viewModel.BackupHistoryView.Cast<BackupVersionDto>());
+            Assert.False(viewModel.BackupHistoryHasActiveFilters);
+            Assert.False(viewModel.BackupHistoryHasNoFilterResults);
+
+            viewModel.BackupHistorySearchText = "no matching version";
+            SetField(viewModel, "saveDetailsState", WorkspaceDataState.Error);
+            Assert.False(viewModel.BackupHistoryHasNoFilterResults);
+            SetField(viewModel, "saveDetailsState", WorkspaceDataState.Ready);
+            SetField(viewModel, "backupSearchStatus", "正在读取匹配的历史版本…");
+            Assert.False(viewModel.BackupHistoryHasNoFilterResults);
+            SetField(viewModel, "backupSearchStatus", string.Empty);
+            using var request = new CancellationTokenSource();
+            SetField(viewModel, "backupSearchRequest", request);
+            Assert.False(viewModel.BackupHistoryHasNoFilterResults);
+        });
+    }
+
+    [Fact]
     public void ProductionSaveHistorySearchFiltersLoadedMetadataAndKeepsMatchingSelection()
     {
         RunSta(() =>
@@ -917,6 +960,13 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.NotNull(field);
         field!.SetValue(target, value);
+    }
+
+    private static T GetField<T>(object target, string name)
+    {
+        var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(field);
+        return (T)field!.GetValue(target)!;
     }
 
     private static KeyEventArgs RaisePreviewKey(FrameworkElement source, Window host, Key key)

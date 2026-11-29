@@ -445,17 +445,36 @@
                                     </Style>
                                 </ui:Button.Style>
                             </ui:Button>
-                            <TextBlock x:Name="SaveHistoryEmptyStateText" Grid.Row="1" Text="暂无存档历史&#xA;完成一次备份后，历史版本会显示在这里。" IsHitTestVisible="False">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}">
+                            <Border x:Name="SaveHistoryEmptyStateSurface" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" AutomationProperties.Name="暂无存档历史">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource GscRedesignEmptyStateSurface}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SaveDetailsState}" Value="Empty"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding SaveDetailsState}" Value="Ready"/><Condition Binding="{Binding Backups.Count}" Value="0"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger>
+                                            <DataTrigger Binding="{Binding SaveHistoryHasNoRecords}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                                </Border.Style>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock x:Name="SaveHistoryEmptyStateText" Text="暂无存档历史" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
+                                    <TextBlock Text="先扫描当前游戏的存档路径，查看可用位置。扫描不会创建备份或改动已有版本。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                    <ui:Button x:Name="SaveHistoryEmptyStateScanButton" Content="立即扫描存档路径" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding DetectPathsCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="扫描当前游戏的存档路径" AutomationProperties.HelpText="读取当前游戏的存档路径候选，不创建备份，也不会改动已有版本。"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="SaveHistoryNoResultsEmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" AutomationProperties.Name="没有匹配的存档版本">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource GscRedesignEmptyStateSurface}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding BackupHistoryHasNoFilterResults}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="没有匹配的存档版本" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
+                                    <TextBlock Text="清除筛选后，返回当前游戏的历史记录。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                    <ui:Button x:Name="SaveHistoryClearFiltersButton" Content="清除筛选" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ClearBackupHistoryFiltersCommand}" Click="OnClearBackupHistoryFiltersClick" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="清除存档历史筛选" AutomationProperties.HelpText="清除搜索、日期范围和日历日期，恢复当前游戏的历史列表。"/>
+                                </StackPanel>
+                            </Border>
                             <ui:WorkspaceStatePresenter x:Name="SaveHistoryStatePresenter" Grid.Row="1" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试">
                                 <ui:WorkspaceStatePresenter.Style>
                                     <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">

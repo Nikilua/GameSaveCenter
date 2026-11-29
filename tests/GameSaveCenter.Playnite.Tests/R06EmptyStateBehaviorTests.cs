@@ -4,7 +4,9 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
@@ -43,7 +45,11 @@ public sealed class R06EmptyStateBehaviorTests
 
                 var history = (DataGrid)view.FindName("SaveHistoryGrid")!;
                 var candidates = (DataGrid)view.FindName("SaveCandidateGrid")!;
+                var historyEmptySurface = (Border)view.FindName("SaveHistoryEmptyStateSurface")!;
                 var historyEmpty = (TextBlock)view.FindName("SaveHistoryEmptyStateText")!;
+                var historyScanButton = (Button)view.FindName("SaveHistoryEmptyStateScanButton")!;
+                var historyNoResults = (Border)view.FindName("SaveHistoryNoResultsEmptyState")!;
+                var clearHistoryFilters = (Button)view.FindName("SaveHistoryClearFiltersButton")!;
                 var candidateEmpty = (TextBlock)view.FindName("SaveCandidateEmptyStateText")!;
                 var historyPresenter = (WorkspaceStatePresenter)view.FindName("SaveHistoryStatePresenter")!;
                 var candidatePresenter = (WorkspaceStatePresenter)view.FindName("SaveCandidateStatePresenter")!;
@@ -57,14 +63,18 @@ public sealed class R06EmptyStateBehaviorTests
                 PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Visible, candidatePresenter.Visibility);
-                Assert.Equal(Visibility.Collapsed, historyEmpty.Visibility);
+                Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidateEmpty.Visibility);
 
                 state.SetState("Empty", historyOverlay: false, candidateOverlay: false);
                 PumpLayout(window);
                 Assert.Equal(Visibility.Collapsed, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidatePresenter.Visibility);
-                Assert.Equal(Visibility.Visible, historyEmpty.Visibility);
+                Assert.Equal(Visibility.Visible, historyEmptySurface.Visibility);
+                Assert.Contains("暂无存档历史", historyEmpty.Text);
+                Assert.Equal(Visibility.Visible, historyScanButton.Visibility);
+                Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
+                Assert.Contains("不创建备份", AutomationProperties.GetHelpText(historyScanButton));
                 Assert.Equal(Visibility.Visible, candidateEmpty.Visibility);
                 Assert.Contains("首次读取为空", candidateEmpty.Text);
 
@@ -77,7 +87,7 @@ public sealed class R06EmptyStateBehaviorTests
                 PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Visible, candidatePresenter.Visibility);
-                Assert.Equal(Visibility.Collapsed, historyEmpty.Visibility);
+                Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidateEmpty.Visibility);
 
                 Assert.Same(state.LoadDetailsCommand, historyPresenter.RetryCommand);
@@ -96,16 +106,92 @@ public sealed class R06EmptyStateBehaviorTests
                 state.SetState("Empty", false, false); PumpLayout(window);
                 Assert.True(scroll.VerticalOffset <= scroll.ScrollableHeight + 1);
                 Assert.True(scroll.ScrollableHeight <= 1, "Empty table must release the old scroll extent.");
-                Assert.Equal(Visibility.Visible, historyEmpty.Visibility);
+                Assert.Equal(Visibility.Visible, historyEmptySurface.Visibility);
                 state.SetState("Error", true, false); PumpLayout(window);
-                Assert.Equal(Visibility.Collapsed, historyEmpty.Visibility);
+                Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
                 state.Backups.Add(new BackupVersionDto { BackupId = "cached" });
                 state.SetState("Stale", false, false); PumpLayout(window);
                 Assert.Single(history.Items.Cast<object>());
-                Assert.Equal(Visibility.Collapsed, historyEmpty.Visibility);
+                Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 state.SetState("Ready", false, false); PumpLayout(window);
                 Assert.True(scroll.ViewportHeight > 0 && scroll.VerticalOffset <= scroll.ScrollableHeight + 1);
+
+                state.SetHistoryFilterEmpty(true);
+                PumpLayout(window);
+                Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
+                Assert.Equal(Visibility.Visible, historyNoResults.Visibility);
+                Assert.Equal(Visibility.Visible, clearHistoryFilters.Visibility);
+                Assert.Same(state.ClearBackupHistoryFiltersCommand, clearHistoryFilters.Command);
+                Assert.Equal("清除存档历史筛选", AutomationProperties.GetName(clearHistoryFilters));
+                Assert.True(clearHistoryFilters.Focus());
+                Keyboard.Focus(clearHistoryFilters);
+                Assert.Same(clearHistoryFilters, Keyboard.FocusedElement);
+                state.SetState("Error", true, false);
+                PumpLayout(window);
+                Assert.Equal(Visibility.Collapsed, historyNoResults.Visibility);
+                Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
+                state.SetState("Ready", false, false);
+                PumpLayout(window);
+                Assert.Equal(Visibility.Visible, historyNoResults.Visibility);
+                clearHistoryFilters.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, clearHistoryFilters));
+                clearHistoryFilters.Command!.Execute(null);
+                PumpLayout(window);
+                Assert.Equal(1, state.ClearHistoryFiltersCount);
+                Assert.Equal(Visibility.Collapsed, historyNoResults.Visibility);
+                Assert.True(history.IsKeyboardFocusWithin);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SaveHistoryRecoveryStatesRemainReadableAndKeyboardReachableInNarrowThemes(bool dark)
+    {
+        RunSta(() =>
+        {
+            var state = new SavePageState();
+            state.Backups.Add(new BackupVersionDto { BackupId = "narrow-filtered-history" });
+            state.SetState("Ready", false, false);
+            state.SetHistoryFilterEmpty(true);
+            var view = new SaveCenterView { DataContext = state, Width = 760, Height = 640 };
+            var mode = dark ? GameSaveCenter.Playnite.Settings.GameSaveCenterThemeMode.Dark : GameSaveCenter.Playnite.Settings.GameSaveCenterThemeMode.Light;
+            GameSaveCenter.Playnite.Infrastructure.AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, GameSaveCenter.Playnite.Infrastructure.AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, mode, false), true, true);
+            var window = new Window { Width = 760, Height = 640, Content = view, ShowInTaskbar = false, WindowStyle = WindowStyle.None };
+
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+
+                var noResults = (Border)view.FindName("SaveHistoryNoResultsEmptyState")!;
+                var clear = (Button)view.FindName("SaveHistoryClearFiltersButton")!;
+                var firstEmpty = (Border)view.FindName("SaveHistoryEmptyStateSurface")!;
+                Assert.Equal(Visibility.Visible, noResults.Visibility);
+                Assert.Equal(Visibility.Collapsed, firstEmpty.Visibility);
+                Assert.True(noResults.ActualWidth > 0 && noResults.ActualWidth <= 480);
+                Assert.True(clear.IsEnabled && clear.IsTabStop);
+                Assert.True(clear.Focus());
+                Keyboard.Focus(clear);
+                Assert.Same(clear, Keyboard.FocusedElement);
+
+                clear.Command!.Execute(null);
+                PumpLayout(window);
+                Assert.Equal(Visibility.Collapsed, noResults.Visibility);
+
+                state.Backups.Clear();
+                state.SetState("Empty", false, false);
+                PumpLayout(window);
+                var scan = (Button)view.FindName("SaveHistoryEmptyStateScanButton")!;
+                Assert.Equal(Visibility.Visible, firstEmpty.Visibility);
+                Assert.True(scan.IsEnabled && scan.IsTabStop);
+                Assert.True(firstEmpty.ActualWidth > 0 && firstEmpty.ActualWidth <= 480);
+                Assert.Contains("不创建备份", AutomationProperties.GetHelpText(scan));
             }
             finally
             {
@@ -150,12 +236,31 @@ public sealed class R06EmptyStateBehaviorTests
         public bool SaveHistoryStateOverlayVisible { get; private set; }
         public bool SaveCandidateStateOverlayVisible { get; private set; }
         public bool SaveDetailsStaleVisible => SaveDetailsState == "Stale";
+        public bool SaveHistoryHasNoRecords => SaveDetailsState == "Empty" || (SaveDetailsState == "Ready" && Backups.Count == 0);
+        private bool hasNoFilterResults;
+        public bool BackupHistoryHasNoFilterResults => hasNoFilterResults && (SaveDetailsState == "Ready" || SaveDetailsState == "Stale");
         public string SaveCandidateEmptyText { get; private set; } = "暂无待处理的存档路径候选\n首次读取为空；可以点击“立即扫描”重新检测候选目录。";
         public int RetryCount { get; private set; }
+        public int ClearHistoryFiltersCount { get; private set; }
+        public ICommand DetectPathsCommand { get; }
+        public ICommand ClearBackupHistoryFiltersCommand { get; }
 
         public SavePageState()
         {
             LoadDetailsCommand = new TestCommand(() => RetryCount++);
+            DetectPathsCommand = new TestCommand(() => { });
+            ClearBackupHistoryFiltersCommand = new TestCommand(() =>
+            {
+                ClearHistoryFiltersCount++;
+                hasNoFilterResults = false;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackupHistoryHasNoFilterResults)));
+            });
+        }
+
+        public void SetHistoryFilterEmpty(bool value)
+        {
+            hasNoFilterResults = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackupHistoryHasNoFilterResults)));
         }
 
         public void SetState(string state, bool historyOverlay, bool candidateOverlay)
@@ -170,7 +275,8 @@ public sealed class R06EmptyStateBehaviorTests
             {
                 nameof(SaveDetailsState), nameof(SaveDetailsPresenterState), nameof(SaveDetailsStateTitle),
                 nameof(SaveDetailsStateMessage), nameof(SaveDetailsStateDetail), nameof(SaveHistoryStateOverlayVisible),
-                nameof(SaveCandidateStateOverlayVisible), nameof(SaveDetailsStaleVisible), nameof(SaveCandidateEmptyText)
+                nameof(SaveCandidateStateOverlayVisible), nameof(SaveDetailsStaleVisible), nameof(SaveCandidateEmptyText),
+                nameof(SaveHistoryHasNoRecords), nameof(BackupHistoryHasNoFilterResults)
             })
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }

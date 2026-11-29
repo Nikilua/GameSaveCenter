@@ -14220,3 +14220,17 @@ GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/run
 这次手工可见屏幕证明来自真实隔离 Playnite；UI Automation 对顶层 Window 的暴露仍是 `EmptyWindowAutomationPeer`，不把它记成 UIA 验收。实际宿主分辨率/缩放为 1707×910、150% DPI；窄表首屏前四列另由 744 DIP WPF 行为矩阵验证，不把受控 WPF 图误写成 Playnite 截图。审计窗口显示 16 个合成游戏、0 个新增；SQLite 完整性检查通过。实际操作未触发备份、恢复或保护状态更改。候选临时外观已通过设置 UI 保存恢复 `ThemeMode=0`（跟随 Playnite）、`EnableUiAnimations=true`，回到原暗色主题后从 Playnite 菜单“退出”正常关闭；之后确认 Playnite 已无活动窗口。
 
 精确产品 SHA `5c861b9de319b5ffedbfe1ebbc626460ae3495a` 已在 `GameSaveCenter-一键构建安装运行.cmd` 本机完整链退出码 0；入口实际转交 `GameSaveCenter-Run.cmd`。SDK 8.0.423 Release 构建、2,133 项测试（2,075 通过、0 失败、58 跳过）、发布、ZIP/PEXT、隔离安装和启动均完成。扩展 0.6.73.0；六个程序集程序集版本身份后缀均为 `+5c861b9de319b5ffedbfe1ebbc626460ae3495a`，安装清单 `artifacts/comfort-history-order-root-5c861b9d/install-report.txt`。隔离 Playnite Worker 通过私有管道 `GameSaveCenter.Worker.Isolated.cd7c9966e1d24ba1a671b5d85fcc0f75`；入口与构建诊断保存在 `artifacts/build-diagnostics/20261129T012423685Z-872726e2/`。GitHub Actions [run #1640](https://github.com/Nikilua/GameSaveCenter/actions/runs/46206392953) 对同一 SHA 的基线 SDK [job 141169961093](https://github.com/Nikilua/GameSaveCenter/actions/runs/46206392953/job/141169961093) 和 SDK 10.0.401 [job 141169960883](https://github.com/Nikilua/GameSaveCenter/actions/runs/46206392953/job/141169960883) 均 completed/success。产品提交已推送，`origin/main` 已包含 `5c861b9de319b5ffedbfe1ebbc626460ae3495a`。任务 17 记为“已实施并验证”；性能加载、排序逻辑、游戏选框、滚动系统和恢复保护均未改。
+
+## 2026-11-30 舒适度第五批：空结果恢复路径
+
+计划第 21 项场景是历史、通知、媒体三页的首次空库、筛选无结果与读取失败：状态只给相关退路；清筛选回当前游戏；错误重试保留筛选；空库入口执行已有命令；连续刷新不闪空态。实际可见基线 Playnite 是隔离 profile `.tmp/comfort-a2c-acc68d34`，旧版扩展 0.6.73，窗口深色 1180×474，状态栏 Worker 正常。历史页含 100/139 个当前游戏历史；输入唯一无结果词 `gsc-comfort-no-match-20261130` 后摘要显示 0/100，但表格下方只有空白，缺少解释与返回入口。通知 0 条、媒体 0 项只是真正首次空库，媒体提示“导入截图或录像后，它们会显示在这里”，不能替代筛选/错误样本；这两页的筛选及读取失败未在旧宿主声称实测。
+
+已有覆盖复核：通知与媒体保留 WorkspaceStatePresenter 的加载、错误重试和过期数据语义；媒体已有全库无媒体与筛选无结果文案、导入/清除筛选入口；存档历史已有读取错误重试、Stale 数据保护及本地日期/元数据过滤。R06 原测试区分 Loading/Empty/Ready/Error/Stale 和空表滚动高度，但历史首次空库没有可操作入口，筛选零行时仍是空表；通知清除筛选原先回到全部游戏，和本任务“回到当前游戏”不符。
+
+本批改动：存档历史首次空库使用 Demo 共享空态样式，接入真实 `DetectPathsCommand` 的“立即扫描存档路径”，帮助文字说明扫描不创建备份或改动已有版本；筛选零命中单独显示清除搜索、日期范围及日历日期的命令，回到当前游戏当前已载入列表；读取失败、加载中及请求未完成期间不误显示过滤空态。通知清筛选改为当前游戏范围，保留搜索框焦点。媒体已有退路满足可见文案范围，没有重复维护实现。游戏选框、滚动条、排序键、真实恢复命令和恢复保护未改；未作性能收益声明。
+
+自动化与受控 WPF 证据分开：隔离 SDK 8.0.423 Release 构建 0 warning/0 error；R06EmptyStateBehaviorTests 5/5、R11HistoryTimeNavigationBehaviorTests 24/24、NotificationInboxViewBehaviorTests 7/7，合计 36 通过、0 失败、0 跳过；浅/深主题、760×640 DIP 窄窗、关闭动效覆盖及按钮键盘焦点验证；清筛按钮消失后键盘焦点回到可继续操作的历史表格。TRX/console 位于 `.tmp/comfort-query-21-candidate-3009c28/tests-final-focused/` 与该目录顶层。源码校验 `scripts/validate-source.py` 和 XAML 27 文件结构检查通过，`git diff --check` 无空白错误（R06 测试文件有既存/工作副本 CRLF 转 LF 警告）。早期错误 `dotnet test --property` 参数没有进入测试发现，另一次 XAML 缺失资源回归确实失败；两者原始日志保留，资源错误由候选已修复的共享样式 DataTrigger 取代，不计入候选通过数。
+
+本条记录写入时尚无最终产品 SHA；本地可见宿主、根入口构建/测试/发布/ZIP-PEXT/安装/启动报告和六程序集身份、隔离主页及 Worker 私有管道，以及精确 SHA 的 GitHub 两个 SDK job 都待验。候选真实宿主应使用新隔离合成 profile；旧 profile 与真实库均不复用。构建身份在最终交付门禁后回填，现状态保持“待验及原因”。本机通知和媒体为 0 条/0 项，故实际宿主不能验证它们筛选为空及错误恢复；用 WPF/业务测试单独覆盖，不把自动化说成实际 Playnite 观察。
+
+本批预检：C 盘 6.68 GiB、D 盘 6.60 GiB。提交前候选 `.tmp/comfort-query-21-candidate-3009c28` 来源为本轮 R06/R11/通知测试，解析路径在仓库 `.tmp` 内，357 文件、31,221,153 B、0 重解析点、0 Git 跟踪、0 工作树/进程引用；留存测试回归诊断到最终候选比较完成，之后按清理政策另核。根入口会替换 `artifacts/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec`，运行前还要复核其路径链、内容、引用及空间；本记录不预报清理或释放空间。

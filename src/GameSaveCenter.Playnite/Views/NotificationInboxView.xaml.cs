@@ -123,7 +123,7 @@ namespace GameSaveCenter.Playnite.Views
         private void OnClearFiltersClick(object sender, RoutedEventArgs e)
         {
             NotificationInboxSearchTextBox.SetCurrentValue(TextBox.TextProperty, string.Empty);
-            NotificationGameScopeComboBox.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
+            NotificationGameScopeComboBox.SetCurrentValue(ComboBox.SelectedIndexProperty, 1);
             NotificationSeverityFilterComboBox.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
             NotificationTimeFilterComboBox.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
             NotificationInboxSearchTextBox.Focus();
