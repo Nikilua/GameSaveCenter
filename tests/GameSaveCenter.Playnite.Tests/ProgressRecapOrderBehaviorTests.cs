@@ -240,6 +240,65 @@ public sealed class ProgressRecapOrderBehaviorTests
         });
     }
 
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void GalleryCardStacksAtNarrowWidthAndKeepsItsActionsReachable(GameSaveCenterThemeMode theme)
+    {
+        RunSta(() =>
+        {
+            var state = new GalleryState();
+            var view = CreateView(state, theme, motionEnabled: false, highContrast: false);
+            var window = new Window
+            {
+                Width = 380,
+                Height = 640,
+                Content = view,
+                ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None,
+                ResizeMode = ResizeMode.NoResize,
+                Opacity = 0.01
+            };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                var gallery = FindVisualChildren<ListBox>(view).Single(item =>
+                    AutomationProperties.GetName(item) == "带封面的存档进度");
+                var firstCard = Assert.IsType<ListBoxItem>(gallery.ItemContainerGenerator.ContainerFromIndex(0));
+                var layout = FindVisualChildren<Grid>(firstCard).Single(item => item.Name == "BackupGalleryCardLayout");
+                var preview = FindVisualChildren<MediaThumbnailPreview>(firstCard).Single();
+                var details = FindVisualChildren<StackPanel>(firstCard).Single(item => item.Name == "BackupGalleryCardDetails");
+                var openVersion = FindVisualChildren<System.Windows.Controls.Button>(details).Single(item => item.Content?.ToString() == "查看存档版本");
+                var include = FindVisualChildren<CheckBox>(details).Single(item => item.Content?.ToString() == "加入回顾");
+                var label = FindVisualChildren<AccessText>(include).Single();
+
+                CaptureProgressRecapWindowIfRequested(window, theme);
+
+                Assert.InRange(layout.ActualWidth, 1, 419.99);
+                Assert.Equal(0, Grid.GetRow(preview));
+                Assert.Equal(0, Grid.GetColumn(preview));
+                Assert.Equal(2, Grid.GetColumnSpan(preview));
+                Assert.Equal(1, Grid.GetRow(details));
+                Assert.Equal(0, Grid.GetColumn(details));
+                Assert.Equal(2, Grid.GetColumnSpan(details));
+                Assert.True(preview.ActualWidth > 0);
+                Assert.True(openVersion.IsVisible);
+                Assert.True(include.IsVisible);
+                Assert.Equal("加入回顾", label.Text);
+                Assert.True(label.ActualWidth > 0);
+                Assert.Same(state.OpenBackupGalleryVersionCommand, openVersion.Command);
+                Assert.True(include.IsChecked);
+
+                include.IsChecked = false;
+                Assert.Equal(2, state.ProgressRecapOrderItems.Count);
+                include.IsChecked = true;
+                Assert.Equal(3, state.ProgressRecapOrderItems.Count);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void ReorderingAnimatesOnlyTheMovedAndAdjacentItemsWhenMotionIsEnabled()
     {
@@ -567,10 +626,11 @@ public sealed class ProgressRecapOrderBehaviorTests
         var captureRoot = Environment.GetEnvironmentVariable("GSC_PROGRESS_RECAP_CAPTURE_DIR");
         if (string.IsNullOrWhiteSpace(captureRoot)) return;
         Directory.CreateDirectory(captureRoot);
-        var width = Math.Max(1, (int)Math.Ceiling(window.ActualWidth));
-        var height = Math.Max(1, (int)Math.Ceiling(window.ActualHeight));
+        var visual = window.Content as Visual ?? window;
+        var width = Math.Max(1, (int)Math.Ceiling(visual is FrameworkElement element ? element.ActualWidth : window.ActualWidth));
+        var height = Math.Max(1, (int)Math.Ceiling(visual is FrameworkElement frameworkElement ? frameworkElement.ActualHeight : window.ActualHeight));
         var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(window);
+        bitmap.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var stream = File.Create(Path.Combine(captureRoot, $"progress-recap-{theme}-{width}x{height}.png"));

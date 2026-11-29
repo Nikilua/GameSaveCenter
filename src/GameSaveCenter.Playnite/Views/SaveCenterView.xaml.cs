@@ -17,6 +17,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.ViewModels;
+using MediaThumbnailPreview = GameSaveCenter.Playnite.Controls.MediaThumbnailPreview;
 
 namespace GameSaveCenter.Playnite.Views
 {
@@ -112,6 +113,60 @@ namespace GameSaveCenter.Playnite.Views
             AttachColumnLayouts();
             AttachBackupArrivalModel();
             AttachProgressRecapOrder();
+        }
+
+        private void OnBackupGalleryCardLayoutSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            const double stackedCardBreakpoint = 420;
+            if (sender is not Grid layout || e.NewSize.Width <= 0)
+                return;
+
+            var compact = e.NewSize.Width < stackedCardBreakpoint;
+            if (layout.Tag is bool previous && previous == compact)
+                return;
+            if (layout.ColumnDefinitions.Count != 2)
+                return;
+
+            var preview = layout.Children.OfType<MediaThumbnailPreview>().FirstOrDefault();
+            var details = layout.Children.OfType<StackPanel>().FirstOrDefault(item => item.Name == "BackupGalleryCardDetails");
+            if (preview == null || details == null)
+                return;
+
+            layout.Tag = compact;
+            var imageColumn = layout.ColumnDefinitions[0];
+            var detailsColumn = layout.ColumnDefinitions[1];
+            if (compact)
+            {
+                imageColumn.Width = new GridLength(1, GridUnitType.Star);
+                imageColumn.MinWidth = 0;
+                imageColumn.MaxWidth = double.PositiveInfinity;
+                detailsColumn.Width = new GridLength(1, GridUnitType.Star);
+                detailsColumn.MinWidth = 0;
+                detailsColumn.MaxWidth = double.PositiveInfinity;
+                Grid.SetColumn(preview, 0);
+                Grid.SetColumnSpan(preview, 2);
+                Grid.SetRow(preview, 0);
+                Grid.SetColumn(details, 0);
+                Grid.SetColumnSpan(details, 2);
+                Grid.SetRow(details, 1);
+                details.Margin = new Thickness(0, 8, 0, 0);
+            }
+            else
+            {
+                imageColumn.Width = new GridLength(2, GridUnitType.Star);
+                imageColumn.MinWidth = 144;
+                imageColumn.MaxWidth = 264;
+                detailsColumn.Width = new GridLength(5, GridUnitType.Star);
+                detailsColumn.MinWidth = 220;
+                detailsColumn.MaxWidth = double.PositiveInfinity;
+                Grid.SetColumn(preview, 0);
+                Grid.SetColumnSpan(preview, 1);
+                Grid.SetRow(preview, 0);
+                Grid.SetColumn(details, 1);
+                Grid.SetColumnSpan(details, 1);
+                Grid.SetRow(details, 0);
+                details.Margin = new Thickness(10, 0, 0, 0);
+            }
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)

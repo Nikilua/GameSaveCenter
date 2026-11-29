@@ -14208,6 +14208,16 @@ GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/run
 
 任务 4 的改动随产品 SHA `c067e9f742717ceb5b1810eba468006ae1170e6b` 已通过既有同 SHA 根入口（exit 0）与 Actions run [#1649](https://github.com/Nikilua/GameSaveCenter/actions/runs/46295412160) 两 SDK job；门禁明细见本文件“空结果恢复路径”段落，不重复复制构建/测试绿灯。由于窄窗“加入回顾”文字裁切及缺少同尺寸浅色、减少动效/键盘宿主矩阵，本计划仍记 `待验及原因`，不把部分实机收益登记为完成。
 
+### 窄幅卡片布局补充（同一任务 4）
+
+这次补充只处理上文同一个裁切问题：候选 `c067e9f7` 在 764×640 实际 Playnite 中“加入回顾”复选框可见，但右侧文案被截断。`SaveCenterView` 现在在图库卡片实际宽度小于 420 DIP 时把等比缩略图与详情改为上下两行，达到阈值后恢复原 2:5 横向列、图片 144–264 DIP 限制和详情 220 DIP 最小宽度。复选框仍绑定 `IsSelected`，查看版本仍绑定既有 `OpenBackupGalleryVersionCommand`；未改游戏选框、滚动、选择排序与恢复保护。
+
+自动化/离屏证据：SDK 8.0.423 Release `ProgressRecapOrderBehaviorTests` 14/14 通过、0 失败、0 跳过，TRX `.tmp/comfort-task4-compact-sdk8-fa5e615a/progress-recap-sdk8.trx`。包括 Light/Dark 窄幅 380×640、关闭界面动画、卡片文案及真实命令身份、勾选 3→2→3 项、既有键盘换位与宽窄预览断言。截图位于 `.tmp/comfort-task4-compact-sdk8-fa5e615a/screenshots/`；380×640 两主题都能看清“加入回顾”和“查看存档版本”。这是受控 WPF 内容树截图，卡片图像数据为空，不计作 Playnite 或合成封面宿主证据。Release Render QA 用 SDK 8.0.423 完成构建并输出 431 文件，0 `PROBLEM`，报告 `.tmp/comfort-task4-gallery-compact-candidate-74357f48/render-qa-report.txt`；报告针对这份候选工作树，完整提交身份与根入口稍后另验。`check-xaml.ps1` 27 个 XAML 通过，生产 XAML 技能审查 27 个文件 0 error / 25 warnings / 164 info，warnings 为既有提示；`validate-source.py` 和 `git diff --check` 通过。
+
+真实宿主前后证据仍分开：上文保存的 764×640 Playnite 旧候选画面证明裁切存在；本候选实际界面尚未复核。computer-use 按恢复流程重新选中唯一 Playnite 窗口后，`activate_window` 仍返回 `failed to activate captured window`，窗口被 Windows 截图浮层覆盖；本次没有继续发键盘输入、沿用旧坐标，也没有把截图工具状态冒充产品表现。待浮层关闭后，用最终已安装 SHA 在同一隔离合成 profile 复核 764×640，补 Light/Dark、键盘与关闭动效场景，检查生成封面和长标题的截断/滚动。产品代码已准备提交；根入口 `GameSaveCenter-一键构建安装运行.cmd`、安装身份和该代码 SHA 的两 SDK Actions 尚待执行，因此任务 4 仍为“待验及原因”。
+
+本轮不是性能改造。窗口尺寸事件只在卡片跨过断点时切换布局并缓存方向，没有据此宣称响应或吞吐提升。保留最终测试 TRX、两主题截图和 Render QA 输出作为当前候选证据；本阶段未删除 `.tmp`/`artifacts` 内容。
+
 ### 清理与空间
 
 保留最新根入口安装包、同 SHA 实际宿主审计、失败/成功测试诊断、当前运行 profile 及被 WORKLOG 引用的 Light/Dark WPF 截图。核对 `.tmp/comfort-gallery-a14-host-build`（1,001 文件、277,419,436 B）及 `...host-test`（17 文件、5,827,456 B）：两者真实路径均在仓库 `.tmp`，0 重解析点、0 tracked file、0 工作树、0 进程占用，文档/源文件无引用；可安全作为本批临时输出清理。用户指定的 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 启动被自动执行审查以 `blocked by policy` 拒绝，文件没有删除；未改用其他清理手段。逻辑待清理合计 283,246,892 B、实际回收 0 B。操作后 C/D 可用空间分别观测为 8,111,116,288 B / 17,476,845,568 B；D 相比删除前快照少 4,096 B，不能归因于被拒绝的删除。隔离 profile、候选截图、安装包与正式诊断均保留。

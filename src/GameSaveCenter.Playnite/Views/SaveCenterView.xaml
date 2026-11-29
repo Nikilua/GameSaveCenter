@@ -1400,13 +1400,14 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{DynamicResource GscRedesignSubCard}" Padding="8" Margin="0,0,0,6">
-                                    <Grid>
+                                    <Grid x:Name="BackupGalleryCardLayout" SizeChanged="OnBackupGalleryCardLayoutSizeChanged">
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="2*" MinWidth="144" MaxWidth="264"/><ColumnDefinition Width="5*" MinWidth="220"/></Grid.ColumnDefinitions>
                                         <ui:MediaThumbnailPreview SourcePath="{Binding Cover.ArchivePath}" Kind="{x:Static contracts:MediaKind.Screenshot}"
-                                                                  Grid.Column="0" Height="160" VerticalAlignment="Center" PreviewWidth="256"
+                                                                  x:Name="BackupGalleryCardPreview" Grid.Row="0" Grid.Column="0" Height="160" VerticalAlignment="Center" PreviewWidth="256"
                                                                   ThumbnailStretch="Uniform" NoImageText="{Binding CoverFallbackText}"
                                                                   AutomationProperties.Name="进度封面"/>
-                                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <StackPanel x:Name="BackupGalleryCardDetails" Grid.Row="0" Grid.Column="1" Margin="10,0,0,0">
                                             <TextBlock Text="{Binding Title}" Style="{DynamicResource GscSectionTitleStyle}" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Backup.CreatedFullDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Backup.LockStateDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
