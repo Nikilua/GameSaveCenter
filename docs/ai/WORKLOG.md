@@ -1,3 +1,13 @@
+## 2026-11-29 舒适度第四批存档搜索输入法组合态
+
+计划任务 19 的真实微软拼音复核发现，旧候选 `6bb3d3b90f2f4ed4ba4e97d0766d20675b64a07b` 在存档搜索框输入 `zhongguo` 后显示候选“1 中国”，第一次 Enter 却已执行全局历史搜索；页眉为“搜索 `zhongguo`”，查询结果计数变成 0/0。Esc 能关闭组合态并留在历史页。命令目录和游戏选框在此前隔离宿主的 Enter/Esc 操作与 WPF 7/7 回归已有证据，本批不改它们。
+
+对同一个隔离 Playnite profile `.tmp/comfort-ime-ime-audit-6bb3d3b9` 运行真实宿主审计：合成库 24 款，Profile ID `b9fe5a8a-0d52-4d59-927c-fb233a3c726f`，Worker 数据目录在 profile 下，私有管道 `GameSaveCenter.Worker.Audit.018a1c64320f443cbb3685854d612c5b`。实际 Playnite 深色主题页面显示当前游戏 `GSC Audit Synthetic 001` 与 Worker 正常；WPF 宿主 metadata 记录 150% DPI、1313.33×898 DIP、FollowPlaynite、高对比关闭。该 profile 的 Worker 尚无存档版本，因此该次复现证明 Enter 提前发起了查询，但不代表有数据的历史结果筛选覆盖。现场 UI 显示的拼音候选和结果页眉为 CUA 实机观察，未伪装成离屏截图；审计脚本的 Embedded Dashboard 与 Settings 截图另存于 `artifacts/comfort-ime-6bb3d3b9/host-audit-ime-retry-2/`。
+
+修正 `SaveCenterView` 组合态判断：更新/文本输入事件按 WPF `FrameworkTextComposition.CompositionLength` 与 `ResultLength` 区分仍在预编辑的候选和已提交结果；普通 `TextComposition` 夹具使用其受保护 setter 的反射入口模拟 IME 预编辑事件。新增顺序回归覆盖候选预编辑期间的 PreviewTextInput→Enter、不发 Worker 搜索、候选结果提交后第二次 Enter 执行一次搜索，以及组合态 Escape 和随后清空。目标测试 TRX `.tmp/comfort-ime-ime-fix-results2-6bb3d3b9/R11HistoryImeComposition/R11HistoryImeComposition.trx`：1 通过、0 失败、0 跳过；候选 Release 解决方案构建 0 warning / 0 error，诊断 `artifacts/comfort-ime-6bb3d3b9/ime-fix-build2-diagnostics/20261129T042023693Z-88fa7b45/`。第一次构建因测试直接设置受保护属性失败，原诊断保留在 `artifacts/comfort-ime-6bb3d3b9/ime-fix-build-diagnostics/20261129T041918067Z-cf74431b/`，改为测试夹具反射后通过。
+
+候选工作树还未提交。尝试用 `real-host-audit.ps1` 将改动部署到隔离 profile 时，打包脚本按仓库保护拒绝 dirty tracked source，未发布或启动候选；原诊断 `artifacts/build-diagnostics/20261129T042204684Z-07ce759b/` 与输出 `artifacts/comfort-ime-6bb3d3b9/host-audit-ime-fix-preview/` 保留。旧 SHA `6bb3d3b…` 的中文根入口 exit 0、TRX 2,134 项/2,076 通过/0 失败/58 跳过及 Actions #1642 双 SDK 成功只属于旧代码；该入口的新 profile 首次配置遇到集成下载失败并弹出崩溃报告，不能替代候选的真实插件页验收。当前任务 19 状态为“待验及原因”：候选提交后的同 SHA 根入口、双 SDK Actions、可见微软拼音提交后搜索、Esc、粘贴/清空/英文仍待完成。
+
 ## 2026-11-27 开工提示词与扩展清单
 
 在原计划后补入 14–30 项场景，覆盖看图、中文输入、读屏、慢请求、缓存和升级；[计划与可复制的提示词](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)沿用同提交本地及 CI 门禁、隔离验收和清理规则。本次仅更新文档。

@@ -640,20 +640,19 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Keyboard.Focus(search);
 
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputStartEvent, "zhong");
-                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, "zhongguo");
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, "zhongguo", "zhongguo");
                 // WPF's IME pre-edit can be visible while Text is still the old value;
-                // represent the non-empty composition that enables the search command.
+                // PreviewTextInput can also report that pre-edit before the candidate is committed.
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "zhongguo", "zhongguo");
                 search.Text = "zhongguo";
                 PumpLayout(window);
 
                 var compositionEnter = RaisePreviewKey(search, window, Key.Enter);
-                var compositionEscape = RaisePreviewKey(search, window, Key.Escape);
-
                 Assert.False(compositionEnter.Handled);
-                Assert.False(compositionEscape.Handled);
                 Assert.Equal("zhongguo", search.Text);
                 Assert.Equal(0, searchRequests);
 
+                // The result text ends composition; the following plain Enter is explicit search.
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "中国");
                 search.Text = "中国";
                 var imeProcessedEnter = RaisePreviewKey(search, window, Key.ImeProcessed);
@@ -665,6 +664,15 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(1, searchRequests);
                 Assert.Equal("中国", viewModel.BackupHistorySearchText);
 
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputStartEvent, "zhong");
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, "zhongguo", "zhongguo");
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "zhongguo", "zhongguo");
+                var compositionEscape = RaisePreviewKey(search, window, Key.Escape);
+                Assert.False(compositionEscape.Handled);
+                Assert.Equal("中国", search.Text);
+                Assert.Equal(1, searchRequests);
+
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, string.Empty, string.Empty);
                 var clear = RaisePreviewKey(search, window, Key.Escape);
                 Assert.True(clear.Handled);
                 Assert.Equal(string.Empty, viewModel.BackupHistorySearchText);
@@ -866,9 +874,15 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         return args;
     }
 
-    private static void RaiseTextComposition(FrameworkElement source, Window host, RoutedEvent routedEvent, string text)
+    private static void RaiseTextComposition(FrameworkElement source, Window host, RoutedEvent routedEvent, string text, string? compositionText = null)
     {
         var composition = new TextComposition(InputManager.Current, source, text);
+        if (compositionText != null)
+        {
+            var compositionTextSetter = typeof(TextComposition).GetProperty(nameof(TextComposition.CompositionText))!
+                .GetSetMethod(nonPublic: true)!;
+            compositionTextSetter.Invoke(composition, new object[] { compositionText });
+        }
         var args = new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition)
         {
             RoutedEvent = routedEvent

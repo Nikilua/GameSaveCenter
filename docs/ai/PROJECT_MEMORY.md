@@ -1,3 +1,9 @@
+## 2026-11-29 舒适度第四批：输入法实测先行
+
+计划任务 19 在 `6bb3d3b9` 的真实微软拼音宿主测试出现自动化未覆盖的问题：候选“1 中国”尚未提交时首次 Enter 已触发 Worker 全局历史查询，页眉保留原始输入 `zhongguo`。Escape 已能取消组合态并保留历史页。生产候选改为用 `FrameworkTextComposition` 的 `CompositionLength` / `ResultLength` 保持预编辑状态，目标 WPF 私有桌面回归 1/1；测试夹具模拟 PreviewTextInput 预编辑事件。提交后必须在最终同 SHA 重新运行根入口与双 SDK CI，并在实际 Playnite 微软拼音下确认第一次 Enter只提交候选、第二次 Enter才搜索；另验 Esc、粘贴、清空与英文。候选的当前 real-host-audit 尝试因 dirty tracked source 被打包保护拒绝，没有实际加载新程序集，不能以旧运行记录代替。
+
+隔离 profile `.tmp/comfort-ime-ime-audit-6bb3d3b9` 已完成 Playnite 初始化并种入 24 款测试游戏，Worker、扩展、数据库与 `GameSaveCenter.Worker.Audit.*` 私有管道都在 profile 下。Worker 数据没有存档历史；不要扫描默认 Documents 路径，也不要把空库页面当作数据宿主完整验收。可以在提交后复用该隔离 profile，审计脚本会更换私有 IPC 名并重装当前产品 SHA。首次 bootstrap 的 IGDB 下载和关闭异常以及其 blocker 输出需要保留作诊断；Task Manager 的高完整性窗口不能由 CUA 控制，用户已协助把 Playnite 切到前台。冻结任务 13 仍留在所有计划批次最后。
+
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 
 计划第 17 项在产品 SHA `5c861b9de319b5ffedbfe1ebbc626460ae3495a` 已完成同身份三条双设备历史版本的真实 Playnite 前后核对。候选将设备/备注提前；深色、浅色及减少动效实机中能区分相似备注、空备注和保护状态，并通过键盘移动验证版本 ID 与右侧内嵌详情。WPF 主题/视口/动效用例 18/18，邻接契约回归 33/33。列序只改变展示默认，不改命令、数据、排序/列键、滚动和恢复保护；没有性能收益声明。UIA 主窗口暴露受限，故视觉与键盘证据来自实际可见 Playnite 手动操作，自动化回归另行记账。根入口与 Actions 双 SDK 对应同一产品 SHA。下一批优先任务 19，冻结任务 13 留在全部批次最后。详见[舒适度计划](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)和[第三批工作日志](WORKLOG.md#2026-11-29-舒适度第三批历史版本窄窗识别顺序)。

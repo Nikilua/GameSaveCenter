@@ -8,6 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -827,10 +828,18 @@ namespace GameSaveCenter.Playnite.Views
             => historySearchCompositionActive = true;
 
         private void OnHistorySearchCompositionUpdated(object sender, TextCompositionEventArgs e)
-            => historySearchCompositionActive = true;
+            => historySearchCompositionActive = IsHistorySearchCompositionActive(e.TextComposition);
 
         private void OnHistorySearchTextInput(object sender, TextCompositionEventArgs e)
-            => historySearchCompositionActive = false;
+            => historySearchCompositionActive = IsHistorySearchCompositionActive(e.TextComposition);
+
+        private static bool IsHistorySearchCompositionActive(TextComposition composition)
+        {
+            if (composition is FrameworkTextComposition frameworkComposition)
+                return frameworkComposition.CompositionLength > 0 && frameworkComposition.ResultLength <= 0;
+
+            return !string.IsNullOrEmpty(composition.CompositionText);
+        }
 
         private void OnSaveCandidateSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
