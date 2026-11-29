@@ -14171,3 +14171,12 @@ GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/run
 保留最新根入口安装包、同 SHA 实际宿主审计、失败/成功测试诊断、当前运行 profile 及被 WORKLOG 引用的 Light/Dark WPF 截图。核对 `.tmp/comfort-gallery-a14-host-build`（1,001 文件、277,419,436 B）及 `...host-test`（17 文件、5,827,456 B）：两者真实路径均在仓库 `.tmp`，0 重解析点、0 tracked file、0 工作树、0 进程占用，文档/源文件无引用；可安全作为本批临时输出清理。用户指定的 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 启动被自动执行审查以 `blocked by policy` 拒绝，文件没有删除；未改用其他清理手段。逻辑待清理合计 283,246,892 B、实际回收 0 B。操作后 C/D 可用空间分别观测为 8,111,116,288 B / 17,476,845,568 B；D 相比删除前快照少 4,096 B，不能归因于被拒绝的删除。隔离 profile、候选截图、安装包与正式诊断均保留。
 
 \r\n
+## 2026-11-29 舒适度第三批：历史版本窄窗识别顺序
+
+计划第 17 项要求在窄窗从同一天、两个设备、相似备注及无备注版本中选对目标，并保留完整时间、版本 ID 与自定义列选择。实际 Playnite 基线 profile `.tmp/comfort-gallery-a14`（ProfileId `ffd191a7-e7f2-429c-ad75-d15b6ef610a1`）有 133 个历史版本、当前加载 100 个，但只有设备 `SULT`。可见基线窗口为 1217×480；原列顺序是时间、类型、状态、文件数、大小、设备、备注。此前 854×480 实测中设备被挤出首屏、备注需横滚；没有目标双设备数据，不能计数详情打开次数。窗口已正常关闭，合成 profile 和 Worker 数据保留，未触发备份、恢复或保护状态变更。
+
+候选实现只调整历史表默认 DisplayIndex：时间、设备、备注、锁定状态前置，类型、文件数、大小后置；`SaveLastHeader` 随最后列移到大小列。真实命令、Binding、滚动系统、稳定列/排序键、宽度和自定义视图契约未改。WPF 合成场景用同一天三行（A 桌面锁定且有备注、B 掌机相似备注、A 桌面无备注），验证四个优先字段在 744 DIP 首屏、完整时间 tooltip、稳定 `BackupId` 选择、设备排序及按稳定键保存的可见列。浅色+动效开、深色+动效关共 18/18，TRX：`artifacts/comfort-history-order-candidate-focused/tests/viewport-theme-motion/history-order-theme-motion.trx`。相邻排序 7/7、列宽 7/7、列显隐 5/5、视图配置 3/3、列头帮助 6/6、版本备注 5/5，合计 33/33；各 TRX 在同目录 `tests/regression/<类名>/`。同一类旧基线 17/17、18 秒；候选矩阵 18 个测试、19 秒，主题/动效场景数不同，不据此声称性能提升或退化。定向结果是提交前证据，测试程序集身份仍为 HEAD `31e82857a4c46cf07e8551e34607227f3d1bfc77`，需最终 SHA 全量复验。
+
+一次手动多类测试未传 `GscBuildCommit`，三个仓库身份检查报“缺少 GscBuildCommit”；也未使用仓库脚本的 `RunConfiguration.DisableAppDomain=true`，过程超过六分钟仍未结束后中断。此不完整运行没有 TRX，不计入通过数，也不归因于产品；其后设置 source-root/commit 身份、隔离 TEMP 和结果目录，并按 WPF 类分进程运行后全部通过。
+
+候选宿主验收待做：最终 SHA 独立 Playnite profile 中准备同日双设备 Worker 版本，核对私有管道数据，浅/深主题及窄窗前四列，并实操选中目标、仅打开一次详情、返回列表和键盘/减少动效代表操作。当前同一数据的可见宿主前后证据及详情次数尚缺，所以计划第 17 项暂记“待验及原因”，不能算本批交付。性能加载、排序逻辑、游戏选框、滚动系统和恢复保护均未改。

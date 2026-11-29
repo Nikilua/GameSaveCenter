@@ -386,9 +386,9 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn x:Name="SaveHistoryFileCountColumn" Header="文件数" infra:DataGridColumnHeaderHelpBehavior.Description="文件数量；单位为个。" Binding="{Binding FileCount, Mode=OneWay}" Width="82" MinWidth="56"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-                                <DataGridTextColumn x:Name="SaveHistorySizeColumn" Header="大小" infra:DataGridColumnHeaderHelpBehavior.Description="总大小；按 1024 进制显示 B、KiB、MiB 或 GiB。" Binding="{Binding SizeDisplay, Mode=OneWay}" Width="116" MinWidth="78"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveSizeValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+                                <DataGridTextColumn x:Name="SaveHistorySizeColumn" HeaderStyle="{StaticResource SaveLastHeader}" Header="大小" infra:DataGridColumnHeaderHelpBehavior.Description="总大小；按 1024 进制显示 B、KiB、MiB 或 GiB。" Binding="{Binding SizeDisplay, Mode=OneWay}" Width="116" MinWidth="78"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveSizeValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTextColumn x:Name="SaveHistoryDeviceColumn" Header="设备" Binding="{Binding SourceDisplay, Mode=OneWay}" Width="120" MinWidth="110"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-                                <DataGridTextColumn x:Name="SaveHistoryNoteColumn" HeaderStyle="{StaticResource SaveLastHeader}" Header="备注" Binding="{Binding Comment, Mode=OneWay}" Width="*" MinWidth="116">
+                                <DataGridTextColumn x:Name="SaveHistoryNoteColumn" Header="备注" Binding="{Binding Comment, Mode=OneWay}" Width="*" MinWidth="116">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/>
                                     </DataGridTextColumn.ElementStyle>

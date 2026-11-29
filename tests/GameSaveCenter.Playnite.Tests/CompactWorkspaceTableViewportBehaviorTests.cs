@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
@@ -10,7 +11,9 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
 
@@ -19,8 +22,10 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("R09FocusWpf")]
 public sealed class CompactWorkspaceTableViewportBehaviorTests
 {
-    [Fact]
-    public void SaveHistoryKeepsRequiredStatusVisibleAndViewManagementExpandable()
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light, true)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false)]
+    public void SaveHistoryPrioritizesDateDeviceNoteAndProtectionInACompactViewport(GameSaveCenterThemeMode theme, bool motionEnabled)
     {
         RunSta(() =>
         {
@@ -29,8 +34,36 @@ public sealed class CompactWorkspaceTableViewportBehaviorTests
             {
                 var view = new SaveCenterView();
                 var type = typeof(SaveCenterView);
+                var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, theme, false);
+                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, true, motionEnabled);
                 var grid = GetField<DataGrid>(type, view, "SaveHistoryGrid");
-                grid.ItemsSource = CreateRows();
+                var timestamp = new DateTime(2026, 11, 29, 13, 24, 15, DateTimeKind.Utc);
+                var rows = new[]
+                {
+                    new BackupVersionDto
+                    {
+                        BackupId = "history-desktop-20261129T132415Z",
+                        CreatedUtc = timestamp,
+                        SourceDevice = "A-桌面主机",
+                        Comment = "Boss 战前手动保存",
+                        IsLocked = true
+                    },
+                    new BackupVersionDto
+                    {
+                        BackupId = "history-handheld-20261129T132431Z",
+                        CreatedUtc = timestamp.AddSeconds(16),
+                        SourceDevice = "B-掌机",
+                        Comment = "Boss 战前手动保存（补齐道具）"
+                    },
+                    new BackupVersionDto
+                    {
+                        BackupId = "history-desktop-empty-note-20261129T132447Z",
+                        CreatedUtc = timestamp.AddSeconds(32),
+                        SourceDevice = "A-桌面主机"
+                    }
+                };
+                var historyView = new ListCollectionView(rows);
+                grid.ItemsSource = historyView;
                 var host = MeasureInHost(view, 744, 460);
                 window = new Window { Content = host, Width = 744, Height = 460, WindowStyle = WindowStyle.None, ShowActivated = false, ShowInTaskbar = false, Opacity = 0.01 };
                 window.Show();
@@ -39,11 +72,63 @@ public sealed class CompactWorkspaceTableViewportBehaviorTests
 
                 var time = GetField<DataGridColumn>(type, view, "SaveHistoryTimeColumn");
                 var backupType = GetField<DataGridColumn>(type, view, "SaveHistoryTypeColumn");
+                var device = GetField<DataGridColumn>(type, view, "SaveHistoryDeviceColumn");
+                var note = GetField<DataGridColumn>(type, view, "SaveHistoryNoteColumn");
                 var state = GetField<DataGridColumn>(type, view, "SaveHistoryStateColumn");
-                Assert.Equal(new[] { 0, 1, 2 }, new[] { time.DisplayIndex, backupType.DisplayIndex, state.DisplayIndex });
-                var requiredWidth = time.ActualWidth + backupType.ActualWidth + state.ActualWidth;
+                var size = GetField<DataGridColumn>(type, view, "SaveHistorySizeColumn");
+                Assert.Equal(new[] { 0, 1, 2, 3 }, new[] { time.DisplayIndex, device.DisplayIndex, note.DisplayIndex, state.DisplayIndex });
+                Assert.Equal(6, size.DisplayIndex);
+                Assert.NotSame(view.FindResource("SaveLastHeader"), note.HeaderStyle);
+                Assert.Same(view.FindResource("SaveLastHeader"), size.HeaderStyle);
+
+                using (var visibility = new DataGridColumnVisibilityController(
+                    grid,
+                    GetField<Button>(type, view, "SaveHistoryColumnVisibilityButton"),
+                    "save-history",
+                    new[] { "time", "type", "file-count", "size", "device", "note", "state" },
+                    new[] { "time", "type", "state" },
+                    new GameSaveCenterSettings(),
+                    () => { }))
+                {
+                    Assert.Equal(new[] { "time", "device", "note", "state", "type", "file-count", "size" }, visibility.CaptureAllColumnKeys());
+                    visibility.ApplyVisibleColumnKeys(new[] { "time", "type", "state", "device", "note" });
+                    Assert.Equal(Visibility.Visible, time.Visibility);
+                    Assert.Equal(Visibility.Visible, device.Visibility);
+                    Assert.Equal(Visibility.Visible, note.Visibility);
+                    Assert.Equal(Visibility.Visible, state.Visibility);
+                    Assert.Equal(Visibility.Visible, backupType.Visibility);
+                    Assert.Equal(Visibility.Collapsed, size.Visibility);
+                }
+
+                var requiredWidth = time.ActualWidth + device.ActualWidth + note.ActualWidth + state.ActualWidth;
                 Assert.True(requiredWidth <= grid.ActualWidth + 1,
-                    $"The time, type, and required restore-state columns must fit in the first viewport: required={requiredWidth:0.0}, grid={grid.ActualWidth:0.0}.");
+                    $"The date, device, note, and protection columns must fit in the first viewport: required={requiredWidth:0.0}, grid={grid.ActualWidth:0.0}.");
+
+                var deviceCell = Assert.IsType<TextBlock>(device.GetCellContent(rows[0]));
+                var noteCell = Assert.IsType<TextBlock>(note.GetCellContent(rows[1]));
+                var timeCell = Assert.IsType<TextBlock>(time.GetCellContent(rows[0]));
+                var stateCell = state.GetCellContent(rows[0]);
+                Assert.NotNull(stateCell);
+                var stateLabels = FindVisualDescendant<StackPanel>(stateCell!).Children.OfType<TextBlock>().Select(label => label.Text).ToArray();
+                Assert.Equal("A-桌面主机", deviceCell.Text);
+                Assert.Equal("Boss 战前手动保存（补齐道具）", noteCell.Text);
+                Assert.Equal(rows[0].CreatedFullDisplay, timeCell.ToolTip as string);
+                Assert.Contains("✓", stateLabels);
+                Assert.Contains("已锁定 · 未验证", stateLabels);
+                grid.SelectedItem = rows[1];
+                Assert.Equal("history-handheld-20261129T132431Z", ((BackupVersionDto)grid.SelectedItem).BackupId);
+
+                using (var sort = ProductionDataGridSortProfiles.AttachSaveHistory(grid))
+                {
+                    sort.ApplySortForVerification(grid.Columns.IndexOf(device), ListSortDirection.Ascending);
+                    Assert.Equal(new[]
+                    {
+                        "history-desktop-20261129T132415Z",
+                        "history-desktop-empty-note-20261129T132447Z",
+                        "history-handheld-20261129T132431Z"
+                    }, historyView.Cast<BackupVersionDto>().Select(row => row.BackupId).ToArray());
+                    Assert.Equal("history-handheld-20261129T132431Z", ((BackupVersionDto)grid.SelectedItem).BackupId);
+                }
 
                 var viewEditor = GetField<Expander>(type, view, "SaveHistoryViewConfigurationExpander");
                 var viewName = GetField<TextBox>(type, view, "SaveHistoryViewConfigurationNameBox");

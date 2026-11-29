@@ -55,7 +55,9 @@ namespace GameSaveCenter.Playnite.Views
         public SaveCenterView()
         {
             InitializeComponent();
-            SaveHistoryStateColumn.DisplayIndex = 2;
+            SaveHistoryDeviceColumn.DisplayIndex = 1;
+            SaveHistoryNoteColumn.DisplayIndex = 2;
+            SaveHistoryStateColumn.DisplayIndex = 3;
             historyActionRowGap = new WrapPanelRowGapController(SaveHistorySummaryActions);
             historyActionRowGap.SetRowGap(ResponsiveLayoutCoordinator.CompactActionRowGap);
             historyToolbarRowGap = new WrapPanelRowGapController(SaveHistoryToolbarActions);
