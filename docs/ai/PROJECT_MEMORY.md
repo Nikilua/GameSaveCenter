@@ -1,8 +1,10 @@
-## 2026-11-29 舒适度第四批：输入法实测先行
+## 2026-11-29 舒适度第四批：输入法真实宿主修正
 
-计划任务 19 在 `6bb3d3b9` 的真实微软拼音宿主测试出现自动化未覆盖的问题：候选“1 中国”尚未提交时首次 Enter 已触发 Worker 全局历史查询，页眉保留原始输入 `zhongguo`。Escape 已能取消组合态并保留历史页。生产候选改为用 `FrameworkTextComposition` 的 `CompositionLength` / `ResultLength` 保持预编辑状态，目标 WPF 私有桌面回归 1/1；测试夹具模拟 PreviewTextInput 预编辑事件。提交后必须在最终同 SHA 重新运行根入口与双 SDK CI，并在实际 Playnite 微软拼音下确认第一次 Enter只提交候选、第二次 Enter才搜索；另验 Esc、粘贴、清空与英文。候选的当前 real-host-audit 尝试因 dirty tracked source 被打包保护拒绝，没有实际加载新程序集，不能以旧运行记录代替。
+计划任务 19 的旧微软拼音实测发现候选“1 中国”未提交时第一次 Enter 就搜索原始 `zhongguo`；Esc 留在历史页。产品 SHA `718b240725e6fe1cde8c1b43efec5f06a2052257` 的本机根入口和 Actions #1643 双 SDK 虽然通过，但在真实数据 profile 上仍失败：100/100 个合成历史版本、Worker 正常，输入候选后第一次 Enter页眉出现 `zhongguo`、结果 0/100。相同宿主已实测 Esc 取消组合、粘贴 `SULT` 显示 100/100、清空恢复、英文输入正常。
 
-隔离 profile `.tmp/comfort-ime-ime-audit-6bb3d3b9` 已完成 Playnite 初始化并种入 24 款测试游戏，Worker、扩展、数据库与 `GameSaveCenter.Worker.Audit.*` 私有管道都在 profile 下。Worker 数据没有存档历史；不要扫描默认 Documents 路径，也不要把空库页面当作数据宿主完整验收。可以在提交后复用该隔离 profile，审计脚本会更换私有 IPC 名并重装当前产品 SHA。首次 bootstrap 的 IGDB 下载和关闭异常以及其 blocker 输出需要保留作诊断；Task Manager 的高完整性窗口不能由 CUA 控制，用户已协助把 Playnite 切到前台。冻结任务 13 仍留在所有计划批次最后。
+失败根因是 WPF `FrameworkTextComposition` 的长度可以为 -1；原代码将 -1 误判为无组合。修正候选现先看 `ResultLength>0` 的提交，再看 `CompositionText`，并以 `CompositionLength>0` 兜底。定向 WPF 测试现直接构造框架对象、确认未知长度，1/1 通过；Release build 0 warning/0 error。当前修正还没有新提交，必须由新 SHA 的根目录一键入口、数据宿主微软拼音和两个 Actions job重新验收；任务 19在此之前为“待验及原因”，任务 13仍最后。
+
+数据宿主 profile 为 `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`），扩展、Worker 数据和私有管道保持在该隔离 profile。它来自先前合成备份数据，不读取默认 Documents；本次候选第一次 Enter失败日志、审计文件留在 `artifacts/comfort-ime-718b2407-host/`。根入口另用 `.tmp/comfort-ime-718b2407-rerun2-playnite`，Worker 正常的空库主页在 CUA 中实际看到，不计入数据宿主证据。首次配置时推荐 IGDB 下载失败，未启用商店集成或导入游戏；本轮关闭 Playnite时使用其正常退出菜单。冻结任务 13仍留在所有计划批次最后。
 
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 

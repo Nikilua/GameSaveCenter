@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -643,7 +644,10 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, "zhongguo", "zhongguo");
                 // WPF's IME pre-edit can be visible while Text is still the old value;
                 // PreviewTextInput can also report that pre-edit before the candidate is committed.
-                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "zhongguo", "zhongguo");
+                var frameworkPreedit = RaiseFrameworkTextComposition(
+                    search, TextCompositionManager.PreviewTextInputEvent, "zhongguo", "zhongguo");
+                Assert.Equal(-1, frameworkPreedit.CompositionLength);
+                Assert.Equal(-1, frameworkPreedit.ResultLength);
                 search.Text = "zhongguo";
                 PumpLayout(window);
 
@@ -666,7 +670,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
 
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputStartEvent, "zhong");
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, "zhongguo", "zhongguo");
-                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "zhongguo", "zhongguo");
+                RaiseFrameworkTextComposition(search, TextCompositionManager.PreviewTextInputEvent, "zhongguo", "zhongguo");
                 var compositionEscape = RaisePreviewKey(search, window, Key.Escape);
                 Assert.False(compositionEscape.Handled);
                 Assert.Equal("中国", search.Text);
@@ -888,6 +892,33 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
             RoutedEvent = routedEvent
         };
         source.RaiseEvent(args);
+    }
+
+    private static FrameworkTextComposition RaiseFrameworkTextComposition(
+        FrameworkElement source,
+        RoutedEvent routedEvent,
+        string text,
+        string? compositionText = null)
+    {
+        var constructor = typeof(FrameworkTextComposition).GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            types: new[] { typeof(InputManager), typeof(IInputElement), typeof(object) },
+            modifiers: null);
+        Assert.NotNull(constructor);
+        var composition = (FrameworkTextComposition)constructor!.Invoke(new object?[] { InputManager.Current, source, text });
+        if (compositionText != null)
+        {
+            var compositionTextSetter = typeof(TextComposition).GetProperty(nameof(TextComposition.CompositionText))!
+                .GetSetMethod(nonPublic: true)!;
+            compositionTextSetter.Invoke(composition, new object[] { compositionText });
+        }
+        var args = new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition)
+        {
+            RoutedEvent = routedEvent
+        };
+        source.RaiseEvent(args);
+        return composition;
     }
 
     private static void PumpLayout(Window window)

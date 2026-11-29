@@ -835,10 +835,15 @@ namespace GameSaveCenter.Playnite.Views
 
         private static bool IsHistorySearchCompositionActive(TextComposition composition)
         {
-            if (composition is FrameworkTextComposition frameworkComposition)
-                return frameworkComposition.CompositionLength > 0 && frameworkComposition.ResultLength <= 0;
+            if (composition is FrameworkTextComposition frameworkComposition
+                && frameworkComposition.ResultLength > 0)
+                return false;
 
-            return !string.IsNullOrEmpty(composition.CompositionText);
+            if (!string.IsNullOrEmpty(composition.CompositionText))
+                return true;
+
+            return composition is FrameworkTextComposition emptyOrUnknownFrameworkComposition
+                && emptyOrUnknownFrameworkComposition.CompositionLength > 0;
         }
 
         private void OnSaveCandidateSelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -1,8 +1,8 @@
-## 2026-11-29 舒适度第四批：存档搜索 IME 组合态修正待验
+## 2026-11-29 舒适度第四批：存档搜索 IME 修正确认待验
 
-计划任务 19 的旧产品 SHA `6bb3d3b90f2f4ed4ba4e97d0766d20675b64a07b` 已在可见隔离 Playnite 中实测出错：微软拼音候选“1 中国”仍打开时，第一次 Enter 已将原始拼音 `zhongguo` 发作全局历史搜索；Esc 能关候选并保留历史页。候选代码现依据 WPF 组合长度/结果长度更新输入状态，新增 PreviewTextInput 预编辑事件序列回归，WPF 隔离桌面目标测试 1/1、构建 0 warning/0 error。旧 SHA 的合成宿主有 24 个游戏但没有 Worker 存档版本；实际输入观察证明提前查询，尚非含历史结果数据的全场景验收。
+计划任务 19 的旧产品 SHA `6bb3d3b90f2f4ed4ba4e97d0766d20675b64a07b` 已在可见隔离 Playnite 中实测出错：微软拼音候选“1 中国”仍打开时，第一次 Enter 将原始拼音 `zhongguo` 发作全局历史搜索；Esc 能关候选并保留历史页。首个修正 SHA `718b240725e6fe1cde8c1b43efec5f06a2052257` 的根入口 exit 0、TRX 2,134 项（2,076 通过、0 失败、58 跳过）和 Actions #1643 两个 SDK job 均成功，但含 100/100 个历史版本的真实隔离 Playnite 又复现第一次 Enter 搜索原始拼音。实际候选页还验证 Esc、粘贴 `SULT`、清空及英文输入正常；该失败证明前一 WPF 事件夹具没有覆盖真实框架组合对象。
 
-当前代码与测试、计划/记忆文档尚未提交；候选根入口和双 SDK CI 待同一最终 SHA。未提交源使 `real-host-audit.ps1` 打包保护停止候选安装，诊断见 `artifacts/build-diagnostics/20261129T042204684Z-07ce759b/`。不要复用旧 SHA 的根入口/Actions #1642 结果作为候选门禁；入口旧 profile 在首次集成下载失败后弹出崩溃报告。下一步先提交/推送当前独立输入批次，再跑最终 SHA 根入口、复核 Playnite/Worker 安装身份和双 SDK CI，然后在已种入合成游戏的私有 profile 上重新运行可见微软拼音操作；如果实测仍触发查询则继续修正并按新 SHA 重跑门禁。任务 13 冻结验收留在所有批次末尾。
+根因已定位到 `System.Windows.Documents.FrameworkTextComposition`：预编辑对象可同时返回 `CompositionLength=-1`、`ResultLength=-1` 和非空 `CompositionText`。当前未提交修正优先识别最终结果长度，再把非空 `CompositionText` 当作仍在组合，最后才使用正长度兜底；回归现在直接构造 Framework 对象并断言两个未知长度，定向 WPF TRX 1/1、Release 构建 0 warning/0 error、源码校验通过。此代码尚未形成新 SHA；其根入口、最终实机 Enter/Esc、安装身份和两个 SDK job仍待复验。任务 19 在新 SHA 全链通过前保持“待验及原因”，13 号冻结验收仍最后执行。单显示器限制和其他 WPF 性能/稳定性项按计划继续记录。
 
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 
