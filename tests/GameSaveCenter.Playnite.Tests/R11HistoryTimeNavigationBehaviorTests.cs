@@ -576,7 +576,14 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                     RoutedEvent = Keyboard.PreviewKeyDownEvent
                 };
                 search.RaiseEvent(enter);
-                Assert.True(enter.Handled);
+                Assert.False(enter.Handled);
+                var enterUp = new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, Key.Enter)
+                {
+                    RoutedEvent = Keyboard.PreviewKeyUpEvent
+                };
+                search.RaiseEvent(enterUp);
+                PumpLayout(window);
+                Assert.True(enterUp.Handled);
                 Assert.Equal("not-a-match", submittedText);
 
                 var escape = new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, Key.Escape)
@@ -668,8 +675,23 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.False(imeProcessedEnter.Handled);
                 Assert.Equal(0, searchRequests);
 
+                // TSF IMEs can expose no IMM context and can commit candidate text after keydown.
+                // The first Enter must be left to the IME even when no composition signal is visible.
+                search.Text = "zhong'guo";
+                SetField(view, "historySearchCompositionActive", false);
+                var candidateEnterDown = RaisePreviewKey(search, window, Key.Enter);
+                Assert.False(candidateEnterDown.Handled);
+                search.Text = "中国";
+                var candidateEnterUp = RaisePreviewKeyUp(search, window, Key.Enter);
+                Assert.True(candidateEnterUp.Handled);
+                PumpLayout(window);
+                Assert.Equal(0, searchRequests);
+
                 var explicitSearch = RaisePreviewKey(search, window, Key.Enter);
-                Assert.True(explicitSearch.Handled);
+                Assert.False(explicitSearch.Handled);
+                var explicitSearchUp = RaisePreviewKeyUp(search, window, Key.Enter);
+                Assert.True(explicitSearchUp.Handled);
+                PumpLayout(window);
                 Assert.Equal(1, searchRequests);
                 Assert.Equal("中国", viewModel.BackupHistorySearchText);
 
@@ -895,6 +917,20 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
             key)
         {
             RoutedEvent = Keyboard.PreviewKeyDownEvent
+        };
+        source.RaiseEvent(args);
+        return args;
+    }
+
+    private static KeyEventArgs RaisePreviewKeyUp(FrameworkElement source, Window host, Key key)
+    {
+        var args = new KeyEventArgs(
+            Keyboard.PrimaryDevice,
+            PresentationSource.FromVisual(host)!,
+            Environment.TickCount,
+            key)
+        {
+            RoutedEvent = Keyboard.PreviewKeyUpEvent
         };
         source.RaiseEvent(args);
         return args;
