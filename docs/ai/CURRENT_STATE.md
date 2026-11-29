@@ -1,8 +1,8 @@
-## 2026-11-29 舒适度第四批：存档搜索 IME 修正确认待验
+## 2026-11-29 舒适度第四批：存档搜索 IME 修正待验
 
-计划任务 19 的旧产品 SHA `6bb3d3b90f2f4ed4ba4e97d0766d20675b64a07b` 已在可见隔离 Playnite 中实测出错：微软拼音候选“1 中国”仍打开时，第一次 Enter 将原始拼音 `zhongguo` 发作全局历史搜索；Esc 能关候选并保留历史页。首个修正 SHA `718b240725e6fe1cde8c1b43efec5f06a2052257` 的根入口 exit 0、TRX 2,134 项（2,076 通过、0 失败、58 跳过）和 Actions #1643 两个 SDK job 均成功，但含 100/100 个历史版本的真实隔离 Playnite 又复现第一次 Enter 搜索原始拼音。实际候选页还验证 Esc、粘贴 `SULT`、清空及英文输入正常；该失败证明前一 WPF 事件夹具没有覆盖真实框架组合对象。
+计划任务 19 已在旧产品 SHA `6bb3d3b9`、首修 `718b2407` 和根入口/双 SDK 全通过的候选 `ab3d4452` 上由可见隔离 Playnite 实测失败：微软拼音候选“1 中国”期间第一次 Enter 把原始 `zhongguo` 发作全局历史搜索，结果 0/100。先前候选已分别验证 Esc 留在历史页、粘贴 `SULT`、清空与英文搜索，但不替代本次最终 SHA 的复核。
 
-根因已定位到 `System.Windows.Documents.FrameworkTextComposition`：预编辑对象可同时返回 `CompositionLength=-1`、`ResultLength=-1` 和非空 `CompositionText`。当前未提交修正优先识别最终结果长度，再把非空 `CompositionText` 当作仍在组合，最后才使用正长度兜底；回归现在直接构造 Framework 对象并断言两个未知长度，定向 WPF TRX 1/1、Release 构建 0 warning/0 error、源码校验通过。此代码尚未形成新 SHA；其根入口、最终实机 Enter/Esc、安装身份和两个 SDK job仍待复验。任务 19 在新 SHA 全链通过前保持“待验及原因”，13 号冻结验收仍最后执行。单显示器限制和其他 WPF 性能/稳定性项按计划继续记录。
+新的工作树修正不再让 `ResultLength` 抢先判定组合结束，而是以正 `CompositionLength` 或非空 `CompositionText` 判断候选组合活动。定向 WPF 回归 2/2 通过，Release build 已编译成功，源码校验通过。真实宿主脚本先行尝试因工作树未提交被打包身份保护拒绝；它在构建后、安装/启动前退出，原始日志保存在 `artifacts/comfort-ime-overlap-host/dirty-guard-one-click-install.log`。修正候选尚待形成通过实机与门禁的最终 SHA；同数据 profile 的 IME 复验、最终根入口、安装身份及该 SHA 的双 SDK CI 均待完成。任务 19保持“待验及原因”，13 号冻结验收仍最后执行。
 
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 

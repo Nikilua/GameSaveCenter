@@ -835,15 +835,19 @@ namespace GameSaveCenter.Playnite.Views
 
         private static bool IsHistorySearchCompositionActive(TextComposition composition)
         {
-            if (composition is FrameworkTextComposition frameworkComposition
-                && frameworkComposition.ResultLength > 0)
-                return false;
+            var frameworkComposition = composition as FrameworkTextComposition;
+            return IsHistorySearchCompositionActive(
+                frameworkComposition?.CompositionLength ?? 0,
+                composition.CompositionText);
+        }
 
-            if (!string.IsNullOrEmpty(composition.CompositionText))
-                return true;
-
-            return composition is FrameworkTextComposition emptyOrUnknownFrameworkComposition
-                && emptyOrUnknownFrameworkComposition.CompositionLength > 0;
+        private static bool IsHistorySearchCompositionActive(
+            int compositionLength,
+            string? compositionText)
+        {
+            // An IME can report committed result text and a still-active composition in the same event.
+            // The composition range/text remains authoritative while the candidate is being converted.
+            return compositionLength > 0 || !string.IsNullOrEmpty(compositionText);
         }
 
         private void OnSaveCandidateSelectionChanged(object sender, SelectionChangedEventArgs e)

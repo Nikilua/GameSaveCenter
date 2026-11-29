@@ -690,6 +690,23 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap()
+    {
+        var classifier = typeof(SaveCenterView).GetMethod(
+            "IsHistorySearchCompositionActive",
+            BindingFlags.Static | BindingFlags.NonPublic,
+            binder: null,
+            types: new[] { typeof(int), typeof(string) },
+            modifiers: null);
+        Assert.NotNull(classifier);
+
+        // IMM can surface completed text and the candidate composition range together.
+        Assert.True((bool)classifier!.Invoke(null, new object[] { 4, string.Empty })!);
+        Assert.True((bool)classifier.Invoke(null, new object[] { -1, "zhongguo" })!);
+        Assert.False((bool)classifier.Invoke(null, new object[] { -1, string.Empty })!);
+    }
+
+    [Fact]
     public void ProductionSaveHistoryRangeAndNavigationControlsFilterRestoreAndSelectVersions()
     {
         RunSta(() =>

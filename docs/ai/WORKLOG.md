@@ -8,7 +8,9 @@
 
 现场显示 `System.Windows.Documents.FrameworkTextComposition` 在组合期可返回 `CompositionLength=-1` 与 `ResultLength=-1`，但 `CompositionText` 非空。首个修正只按长度判断，误将其当作“没有组合”。当前修正改为先识别 `ResultLength>0` 的已提交结果，再识别非空 `CompositionText`，最后以正 `CompositionLength` 兜底。新回归构造真实 Framework composition 类型并断言两个长度为 -1；SDK 8.0.423 隔离 Release build 0 warning/0 error，专用目标 WPF TRX `artifacts/comfort-ime-718b2407-ime-fix-build-diagnostics/tests/targeted-after-rebuild/ime-framework-composition.trx` 为 1 通过、0 失败、0 跳过。`python scripts/validate-source.py` 与 `git diff --check` 通过。此前普通 TextComposition测试仍在同一行为测试类中，没有另造 IME helper。
 
-当前 Framework composition 修正尚未提交；任务 19保持“待验及原因”，新提交后仍要在同一数据 profile重装并实测候选第一次 Enter只提交“ 中国”，再由第二次 Enter明确执行搜索；还需重新跑同一最终 SHA 的根入口、六程序集身份、双 SDK workflow。旧 SHA门禁不可代替新候选。保留首次配置期间 IGDB 下载失败提示及根入口 Playnite Chromium stderr 原件，不触碰真实游戏库；任务 13冻结验收最后执行。
+当前阶段复核又在产品 SHA `ab3d4452b2b07de3ef0d2a6b56c86c3d4c8f9ed4` 的可见数据宿主重现了相同错误：候选列表显示“1. 中国”时第一次 Enter 后文本变成 `zhongguo`，计数由 100/100 变为 0/100。先前确认过的 Esc 留页、粘贴、清空与英文行为仅属于旧候选证据，必须在修正后的最终 SHA 重测。此次宿主确认 profile ID 与 Worker 隔离身份不变，退出时使用 Playnite 正常菜单；脚本的 `host-window-exposure.json` 未能由 UIA 定位插件侧栏，本次输入过程由 CUA 对可见真实窗口手动确认，不能表述为自动化确认。
+
+新工作树修正不再读取 `ResultLength` 作为结束条件；正 `CompositionLength` 或非空 `CompositionText` 即判为仍在组合。新增重叠场景分类器回归后，SDK 8.0.423 定向 WPF TRX 为 2 通过、0 失败、0 跳过；Release build 成功，`python scripts/validate-source.py` 与 `git diff --check` 通过。根宿主审计曾在未提交树上完成构建后，被 `scripts/package.ps1:186` 的身份保护拒绝打包，未安装、未启动 Playnite；Build diagnostics 为 `artifacts/build-diagnostics/20261129T091109923Z-15f4d6b3/`，原始入口日志已复制为 `artifacts/comfort-ime-overlap-host/dirty-guard-one-click-install.log`。本次候选没有最终 SHA，也没有可见宿主结论。修正后的数据宿主复测、中文根入口 exit 0、发布/ZIP/PEXT、安装身份、隔离 Playnite 与 Worker 私有管道，以及精确 SHA 的基线 SDK 和 SDK 10 workflow 仍待完成；任务 19保持“待验及原因”，13 号冻结验收最后执行。
 
 ## 2026-11-27 开工提示词与扩展清单
 

@@ -1,8 +1,8 @@
 ## 2026-11-29 舒适度第四批：输入法真实宿主修正
 
-计划任务 19 的旧微软拼音实测发现候选“1 中国”未提交时第一次 Enter 就搜索原始 `zhongguo`；Esc 留在历史页。产品 SHA `718b240725e6fe1cde8c1b43efec5f06a2052257` 的本机根入口和 Actions #1643 双 SDK 虽然通过，但在真实数据 profile 上仍失败：100/100 个合成历史版本、Worker 正常，输入候选后第一次 Enter页眉出现 `zhongguo`、结果 0/100。相同宿主已实测 Esc 取消组合、粘贴 `SULT` 显示 100/100、清空恢复、英文输入正常。
+任务 19 在 `6bb3d3b9`、`718b2407` 与 `ab3d4452` 均由真实隔离 Playnite 复现候选期间第一次 Enter 搜索原始 `zhongguo`。最后一个 SHA 自己的根入口、安装、六程序集身份和 Actions #1644 双 SDK 已通过，但宿主输入场景仍失败；这些门禁不能作为 IME 场景通过证据。数据 profile `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`）显示 100/100 当前历史、已载入 100/133、Worker 正常。旧实测里 Esc 留在历史页，粘贴 `SULT`、清空和英文 `sult` 均返回 100/100。
 
-失败根因是 WPF `FrameworkTextComposition` 的长度可以为 -1；原代码将 -1 误判为无组合。修正候选现先看 `ResultLength>0` 的提交，再看 `CompositionText`，并以 `CompositionLength>0` 兜底。定向 WPF 测试现直接构造框架对象、确认未知长度，1/1 通过；Release build 0 warning/0 error。当前修正还没有新提交，必须由新 SHA 的根目录一键入口、数据宿主微软拼音和两个 Actions job重新验收；任务 19在此之前为“待验及原因”，任务 13仍最后。
+工作树修正移除 `ResultLength` 优先判定，以正 `CompositionLength` 或非空 `CompositionText` 保持组合态。WPF 定向回归 2/2 通过并已 Release 编译；`python scripts/validate-source.py` 和 `git diff --check` 通过。尝试的宿主审计因未提交源码触发打包身份保护，在构建后、安装启动前退出；原始 `one-click-install.log` 已复制到 `artifacts/comfort-ime-overlap-host/dirty-guard-one-click-install.log`，避免后续入口覆盖。当前修正候选尚待真实输入、根入口安装运行和同 SHA 双 SDK CI验收。任务 19继续“待验及原因”，任务 13最后。
 
 数据宿主 profile 为 `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`），扩展、Worker 数据和私有管道保持在该隔离 profile。它来自先前合成备份数据，不读取默认 Documents；本次候选第一次 Enter失败日志、审计文件留在 `artifacts/comfort-ime-718b2407-host/`。根入口另用 `.tmp/comfort-ime-718b2407-rerun2-playnite`，Worker 正常的空库主页在 CUA 中实际看到，不计入数据宿主证据。首次配置时推荐 IGDB 下载失败，未启用商店集成或导入游戏；本轮关闭 Playnite时使用其正常退出菜单。冻结任务 13仍留在所有计划批次最后。
 
