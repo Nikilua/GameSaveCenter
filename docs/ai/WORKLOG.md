@@ -14246,3 +14246,15 @@ GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/run
 定向回归：R06EmptyStateBehaviorTests 5/5、R11HistoryTimeNavigationBehaviorTests 24/24、NotificationInboxViewBehaviorTests 7/7，合计 36 通过、0 失败、0 跳过；SDK 8.0.423 Release 编译 0 警告/0 错误，源码校验与 XAML 27 文件检查通过。GitHub Actions [run #1649](https://github.com/Nikilua/GameSaveCenter/actions/runs/46295412160) 对同一 SHA `c067e9f742717ceb5b1810eba468006ae1170e6b` 的基线 job [141448156607](https://github.com/Nikilua/GameSaveCenter/actions/runs/46295412160/job/141448156607) 与 SDK 10.0.401 job [141448156806](https://github.com/Nikilua/GameSaveCenter/actions/runs/46295412160/job/141448156806) 均 completed/success。没有声称任务 21 提升性能；游戏选框、滚动、排序、真实恢复命令与恢复保护未变。
 
 本批开工空间为 C 盘 6.68 GiB、D 盘 6.60 GiB；交付后复核剩余 C 7,141,326,848 B、D 5,458,173,952 B。清理审计核对待清备份 `.tmp/comfort-task21-preserved-0.6.73` 解析在仓库 `.tmp` 内，241 文件、2 目录、203,714,417 B，路径链与内容无重解析点，Git 跟踪/工作树/运行进程/文档引用均为 0。`Remove-Item -LiteralPath ... -Recurse -Force` 在 PowerShell 启动前被自动审查以 `blocked by policy` 拒绝；没有改用其他删除方式，目录仍在，实际删除 0 B、卷余量变化 0 B。该旧包副本先保留；最新 ZIP/PEXT、根 profile、数据 profile、当前审计结果及原始失败诊断都保留。
+
+## 2026-11-30 舒适度第六批：通知页高度基线
+
+任务 5 的场景要求在 980×640 与 1040×700 看清范围、级别、时间、搜索及批量操作范围，数据同时含长游戏名和未选中游戏；1040 窗至少保留三行。已有产品修复 `ce372dbc` 调整窄窗过滤/批量布局；`NotificationInboxViewBehaviorTests` 覆盖当前游戏与无选中游戏、键盘焦点、长通知标题提示、批量范围，并在 1040×700 回归至少三行。现有证据尚未把 980×640、长游戏名与未选中样本合并成同一个视觉场景。
+
+复核当前通知页离屏基线输出 `.tmp/comfort-task5-notifications-baseline-74357f48/`：Render QA 共 357 个文件、32,032,316 bytes，0 `PROBLEM`；报告绑定 HEAD `74357f48177585400541289f6cc3518cdbccd4f7`，当时工作树因其他未跟踪诊断目录而显示非 clean。Light/Dark 的 1040×700 通知页内容区均为 `readableRows=3/3`，筛选与批量操作同屏，满足任务的 1040 窗最低行数。这个离屏样本选中了首条通知，不能证明无选中游戏或长游戏名视觉组合；RenderHarness 没有 980×640 通知截图。
+
+隔离 Playnite 在任务 21 的 1112×900 窗口有 53 条通知，实测唯一无匹配搜索从 0/53 清除后回当前游戏 45/53；该操作证明通知命令路径可用，但窗口与数据不满足任务 5 的目标矩阵。旧候选宿主有一次停在 Playnite 首次配置页，没有用它声称通知页验收。Demo 设计目录没有通知页专属样本，后续若有布局改动按 Demo 的筛选层级和列表阅读空间校对。
+
+本阶段没有改产品界面、测试、输入行为或性能路径；未据一次离屏行数结果宣称整体完成。任务 5 记为“待验及原因”：需要补 980×640 与长游戏名/未选中游戏组合，并在隔离可见 Playnite 核对浅/深主题及作用范围。纯文档阶段只做源码/链接与 diff 校验，不再为记录已完成的 SDK/Render QA 通过结果追加 CI。
+
+保留被工作计划引用的 1040×700 基线目录；本阶段没有执行清理，没有删除 `.tmp`/`artifacts` 内容，也未触碰真实游戏库、存档或其他任务输出。
