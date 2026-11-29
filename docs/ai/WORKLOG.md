@@ -14268,3 +14268,13 @@ GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/run
 本阶段没有改产品界面、测试、输入行为或性能路径；未据一次离屏行数结果宣称整体完成。任务 5 记为“待验及原因”：需要补 980×640 与长游戏名/未选中游戏组合，并在隔离可见 Playnite 核对浅/深主题及作用范围。纯文档阶段只做源码/链接与 diff 校验，不再为记录已完成的 SDK/Render QA 通过结果追加 CI。
 
 保留被工作计划引用的 1040×700 基线目录；本阶段没有执行清理，没有删除 `.tmp`/`artifacts` 内容，也未触碰真实游戏库、存档或其他任务输出。
+
+### 任务 5 组合场景补测（2026-11-30，自动化与离屏）
+
+按计划场景补齐同一数据下的 980×640 与 1040×700 通知页组合：未选择当前游戏、含长中文游戏名的错误通知与三条短通知；Light/Dark 两主题并关闭界面动效。测试使用与 RenderHarness 相同的壳层内容区尺寸映射，页面内容分别为 684×400 DIP 与 744×460 DIP。前者筛选行与批量范围均可见，列表完整可见 2 行；搜索宽 661 DIP，级别/时间筛选各 250 DIP，范围 180 DIP；后者显示 3 行，级别/时间各 280 DIP，范围 180 DIP。长标题保留完整 Tooltip 和 UIA 名称；未选中游戏时切至“当前游戏”显示空结果和“查看全部游戏”，命令身份保持原有 `ShowAllNotificationGamesCommand`。两尺寸、两主题、两状态共 8 张 WPF `RenderTargetBitmap` 截图和布局数字见 `.tmp/comfort-task5-notifications-8151d0d0/`；这些是离屏图，不记作 Playnite 屏幕证据。
+
+SDK 8.0.423 Release 的新增尺寸/数据矩阵 2/2、完整 `NotificationInboxViewBehaviorTests` 类 9/9，均 0 失败、0 跳过；TRX 分别为 `trx-targeted/task5-narrow-notifications-focused.trx` 与 `trx-class/notification-inbox-class.trx`。通过设置 `GSC_BUILD_COMMIT`、`GSC_SOURCE_ROOT` 和独立 `GscBuildOutputRoot` 绑定到 HEAD `8151d0d0e6f6168ad5beedb33cfa2fb9801b9a8e` 后运行。首次尝试的 SDK 缺失、窗口客户区高度校准及测试程序集身份失败均保留 TRX/诊断；固定条件后上述最终结果通过。合成数据夹具同时改为按通知集合数量通知空库状态，避免非空场景仍遮盖列表的假阳性。
+
+本轮没有改通知页产品布局，也没有把离屏指标推断成实际宿主响应收益。任务 5 仍为“待验及原因”：须在最终候选隔离 Playnite 实测目标宽度、浅/深主题和键盘操作。当前桌面 Playnite 被截图浮层覆盖，CUA 激活两次均返回 `failed to activate captured window`；已请求关闭浮层，未发键盘操作或把遮罩当作产品表现。该 SHA 的 Actions [run #1653](https://github.com/Nikilua/GameSaveCenter/actions/runs/46314919174) 两个 SDK job 均成功；后续测试/doc 提交 SHA 仍需重跑一键入口与双 SDK CI。
+
+本机 `dotnet` 初查只安装 SDK 9.0.302，与仓库固定的 8.0.423 不符；按仓库保留的微软官方归档元数据下载到 `.tmp/comfort-task5-sdk8-8.0.423/`，285,072,593 B ZIP 的 SHA-512 `063fcc35c136277e6fd767c66579f3b92db22a078a7f0c7177b6af1edb2c9afae1613f6cfdc01acf7421773d9ac77f0ef73a7fd8b37f469e7e3505e5c1361ba0` 校验一致，提取版报告 8.0.423。ZIP 删除调用被自动审查以 `blocked by policy` 拒绝，尝试前 shell 未启动、删除未发生；逻辑删除 0 B，无法把之后的卷余量变化归因于该请求。归档和 SDK 安装树保留复用，没有清理其他任务输出；Playnite 截图浮层仍需解除。

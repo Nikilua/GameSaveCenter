@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,8 +10,11 @@ using System.Windows.Data;
 using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.ViewModels;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
@@ -272,6 +277,166 @@ public sealed class NotificationInboxViewBehaviorTests
         });
     }
 
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(
+        GameSaveCenterThemeMode themeMode)
+    {
+        RunSta(() =>
+        {
+            var probeRoot = Environment.GetEnvironmentVariable("GSC_NOTIFICATION_PROBE_ROOT");
+            var longGameName = "星海远征·终焉回响 完整版与资料片合集 Windows PC 典藏收藏版";
+            foreach (var (windowWidth, windowHeight, contentWidth, contentHeight) in new[]
+                     {
+                         (980, 640, 684d, 400d),
+                         (1040, 700, 744d, 460d)
+                     })
+            {
+                var data = new NotificationInboxData { HasSelectedNotificationScopeGame = false };
+                for (var index = 0; index < 4; index++)
+                {
+                    var item = new NotificationInboxItem(new NotificationRecordDto
+                    {
+                        NotificationId = $"notice-shell-{index}",
+                        Severity = index == 0 ? NotificationSeverity.Error : NotificationSeverity.Warning,
+                        Title = index == 0
+                            ? $"{longGameName} · 会话退出备份失败"
+                            : $"演示游戏 {index + 1} · 后台存档检查完成",
+                        Source = "游戏会话",
+                        Summary = "已生成并保留后台任务摘要。",
+                        GameId = $"synthetic-game-{index}",
+                        CreatedUtc = DateTime.UtcNow.AddMinutes(-index * 5),
+                        IsRead = index > 0
+                    });
+                    data.NotificationInboxItems.Add(item);
+                }
+                data.SelectedNotification = data.NotificationInboxItems[0];
+
+                var view = new NotificationInboxView { DataContext = data };
+                var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
+                    view,
+                    glassEnabled: true,
+                    strengthPercent: 78,
+                    themeMode: themeMode,
+                    highContrastOverride: false);
+                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(
+                    view.Resources,
+                    palette,
+                    glassEnabled: true,
+                    motionEnabled: false);
+                AdaptiveThemePaletteFactory.SetHighContrastActive(view, false);
+                AdaptiveThemePaletteFactory.SetMotionEnabledActive(view, false);
+
+                var window = new Window
+                {
+                    Content = view,
+                    Width = contentWidth,
+                    Height = contentHeight,
+                    ShowInTaskbar = false,
+                    WindowStyle = WindowStyle.None,
+                    ShowActivated = false,
+                    Opacity = 0.01
+                };
+                try
+                {
+                    window.Show();
+                    window.UpdateLayout();
+                    var windowChromeWidth = Math.Max(0, window.ActualWidth - view.ActualWidth);
+                    var windowChromeHeight = Math.Max(0, window.ActualHeight - view.ActualHeight);
+                    window.Width += windowChromeWidth;
+                    window.Height += windowChromeHeight;
+                    window.UpdateLayout();
+                    view.ApplyResponsiveLayout(contentWidth, contentHeight);
+                    window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                    window.UpdateLayout();
+
+                    var filterGrid = Assert.IsType<Grid>(view.FindName("NotificationFilterGrid"));
+                    var searchHost = Assert.IsType<Grid>(view.FindName("NotificationInboxSearchHost"));
+                    var scopeActions = Assert.IsType<Grid>(view.FindName("NotificationScopeActionsGrid"));
+                    var search = Assert.IsType<TextBox>(view.FindName("NotificationInboxSearchTextBox"));
+                    var severity = Assert.IsType<ComboBox>(view.FindName("NotificationSeverityFilterComboBox"));
+                    var time = Assert.IsType<ComboBox>(view.FindName("NotificationTimeFilterComboBox"));
+                    var scope = Assert.IsType<ComboBox>(view.FindName("NotificationGameScopeComboBox"));
+                    var scopeDescription = Assert.IsType<TextBlock>(view.FindName("NotificationGameScopeDescription"));
+                    var markSelected = Assert.IsAssignableFrom<Button>(view.FindName("NotificationMarkSelectedReadButton"));
+                    var markVisible = Assert.IsAssignableFrom<Button>(view.FindName("NotificationMarkVisibleReadButton"));
+                    var clearRead = Assert.IsAssignableFrom<Button>(view.FindName("NotificationClearReadButton"));
+                    var grid = Assert.IsType<DataGrid>(view.FindName("NotificationGrid"));
+                    var firstItem = data.NotificationInboxItems[0];
+
+                    Assert.InRange(Math.Abs(view.ActualWidth - contentWidth), 0, 1);
+                    Assert.InRange(Math.Abs(view.ActualHeight - contentHeight), 0, 1);
+                    Assert.True(filterGrid.ActualWidth > 600, $"filter width={filterGrid.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
+                    Assert.Equal(0, Grid.GetRow(searchHost));
+                    Assert.Equal(1, Grid.GetRow(severity));
+                    Assert.Equal(1, Grid.GetRow(time));
+                    Assert.Equal(2, Grid.GetRow(scopeActions));
+                    Assert.Equal(5, Grid.GetColumnSpan(searchHost));
+                    Assert.True(search.IsVisible && search.ActualWidth >= 250, $"search={search.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
+                    Assert.True(severity.IsVisible && severity.ActualWidth >= 120, $"severity={severity.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
+                    Assert.True(time.IsVisible && time.ActualWidth >= 120, $"time={time.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
+                    Assert.True(scope.IsVisible && scope.ActualWidth >= 160, $"scope={scope.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
+                    Assert.True(markSelected.IsVisible && markVisible.IsVisible && clearRead.IsVisible);
+                    Assert.Equal("选择游戏后可以按稳定 ID 查看对应通知。", scopeDescription.Text);
+                    Assert.Equal(scopeDescription.Text, scopeDescription.ToolTip);
+                    Assert.Equal("通知游戏范围说明", AutomationProperties.GetName(scopeDescription));
+                    Assert.Equal("全部游戏", data.NotificationGameScopeFilter);
+
+                    grid.ScrollIntoView(firstItem);
+                    window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                    window.UpdateLayout();
+                    var row = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(firstItem));
+                    var titleCell = Assert.IsType<DataGridTemplateColumn>(grid.Columns[1]).GetCellContent(row);
+                    Assert.NotNull(titleCell);
+                    var titleText = Assert.IsType<TextBlock>(FindTextBlock(titleCell!, firstItem.Title));
+                    Assert.Equal(firstItem.Title, titleText.ToolTip);
+                    Assert.Equal(firstItem.Title, AutomationProperties.GetName(titleText));
+                    var visibleRows = CountFullyVisibleRows(grid);
+                    if (windowWidth == 1040)
+                        Assert.True(visibleRows >= 3, $"1040x700 should keep three complete rows visible; rows={visibleRows}, grid={grid.ActualWidth:0.##}x{grid.ActualHeight:0.##}");
+
+                    CaptureNarrowNotificationProbe(
+                        view,
+                        probeRoot,
+                        $"notifications-{themeMode.ToString().ToLowerInvariant()}-{windowWidth}x{windowHeight}-all-games.png");
+
+                    scope.SelectedIndex = 1;
+                    data.NotificationInboxHasNoFilterResults = true;
+                    var noResults = Assert.IsType<Border>(view.FindName("NotificationNoResultsEmptyState"));
+                    noResults.GetBindingExpression(UIElement.VisibilityProperty)?.UpdateTarget();
+                    var viewAll = Assert.IsAssignableFrom<Button>(view.FindName("NotificationViewAllGamesButton"));
+                    window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                    window.UpdateLayout();
+
+                    Assert.Equal("当前游戏", data.NotificationGameScopeFilter);
+                    Assert.Equal("当前没有已选游戏；此范围暂时为空。", scopeDescription.Text);
+                    Assert.Equal(Visibility.Visible, noResults.Visibility);
+                    Assert.Equal(Visibility.Visible, viewAll.Visibility);
+                    Assert.Same(data.ShowAllNotificationGamesCommand, viewAll.Command);
+                    Assert.True(search.IsVisible && severity.IsVisible && time.IsVisible && scope.IsVisible);
+                    Assert.True(markSelected.IsVisible && markVisible.IsVisible && clearRead.IsVisible);
+                    CaptureNarrowNotificationProbe(
+                        view,
+                        probeRoot,
+                        $"notifications-{themeMode.ToString().ToLowerInvariant()}-{windowWidth}x{windowHeight}-no-current-game.png");
+
+                    if (!string.IsNullOrWhiteSpace(probeRoot))
+                    {
+                        Directory.CreateDirectory(probeRoot);
+                        var metrics = FormattableString.Invariant(
+                            $"{themeMode} window={windowWidth}x{windowHeight} content={view.ActualWidth:0.##}x{view.ActualHeight:0.##} grid={grid.ActualWidth:0.##}x{grid.ActualHeight:0.##} visibleRows={visibleRows} search={search.ActualWidth:0.##} severity={severity.ActualWidth:0.##} time={time.ActualWidth:0.##} scope={scope.ActualWidth:0.##} actions={markSelected.ActualWidth:0.##}/{markVisible.ActualWidth:0.##}/{clearRead.ActualWidth:0.##}");
+                        File.AppendAllText(Path.Combine(probeRoot, "notification-layout-metrics.txt"), metrics + Environment.NewLine);
+                    }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }
+        });
+    }
+
     [Fact]
     public void ReadActionsUseBoundCommandsAndExposeTheirSafetyScopeToAutomation()
     {
@@ -409,6 +574,50 @@ public sealed class NotificationInboxViewBehaviorTests
         return null;
     }
 
+    private static int CountFullyVisibleRows(DataGrid grid)
+    {
+        var count = 0;
+        foreach (var row in FindVisualChildren<DataGridRow>(grid))
+        {
+            if (!row.IsVisible || row.ActualHeight <= 0) continue;
+            var bounds = row.TransformToAncestor(grid).TransformBounds(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
+            if (bounds.Top >= 0 && bounds.Bottom <= grid.ActualHeight + 1)
+                count++;
+        }
+        return count;
+    }
+
+    private static System.Collections.Generic.IEnumerable<T> FindVisualChildren<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is T typed) yield return typed;
+            foreach (var descendant in FindVisualChildren<T>(child)) yield return descendant;
+        }
+    }
+
+    private static void CaptureNarrowNotificationProbe(FrameworkElement view, string? probeRoot, string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(probeRoot)) return;
+        var root = Path.GetFullPath(probeRoot);
+        var allowedRoot = Path.GetFullPath(Path.Combine(TestRepositoryContext.Root, ".tmp")) + Path.DirectorySeparatorChar;
+        Assert.StartsWith(allowedRoot, root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        Directory.CreateDirectory(root);
+        var bitmap = new RenderTargetBitmap(
+            Math.Max(1, (int)Math.Ceiling(view.ActualWidth)),
+            Math.Max(1, (int)Math.Ceiling(view.ActualHeight)),
+            96,
+            96,
+            PixelFormats.Pbgra32);
+        bitmap.Render(view);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(Path.Combine(root, fileName));
+        encoder.Save(stream);
+    }
+
     private sealed class NotificationInboxData : INotifyPropertyChanged
     {
         private string notificationGameScopeFilter = "全部游戏";
@@ -457,7 +666,7 @@ public sealed class NotificationInboxViewBehaviorTests
         public string NotificationInboxSearchText { get; set; } = string.Empty;
         public int NotificationUnreadCount => 0;
         public string NotificationInboxCountSummary => "最近 30 天 · 暂无记录";
-        public bool NotificationInboxHasNoRecords => true;
+        public bool NotificationInboxHasNoRecords => NotificationInboxItems.Count == 0;
         public bool NotificationInboxHasNoFilterResults { get; set; }
         public string NotificationInboxErrorMessage => string.Empty;
         public bool HasNotificationInboxError => false;
@@ -478,6 +687,8 @@ public sealed class NotificationInboxViewBehaviorTests
 
         public NotificationInboxData()
         {
+            NotificationInboxItems.CollectionChanged += (_, _) =>
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NotificationInboxHasNoRecords)));
             MarkSelectedNotificationReadCommand = new RelayCommand(_ => MarkSelectedExecutions++);
             MarkVisibleNotificationsReadCommand = new RelayCommand(_ => MarkVisibleExecutions++);
             ClearReadNotificationRecordsCommand = new RelayCommand(_ => ClearReadExecutions++);
