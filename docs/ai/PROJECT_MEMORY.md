@@ -2,9 +2,11 @@
 
 任务 19 在 `6bb3d3b9`、`718b2407` 与 `ab3d4452` 均由真实隔离 Playnite 复现候选期间第一次 Enter 搜索原始 `zhongguo`。最后一个 SHA 自己的根入口、安装、六程序集身份和 Actions #1644 双 SDK 已通过，但宿主输入场景仍失败；这些门禁不能作为 IME 场景通过证据。数据 profile `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`）显示 100/100 当前历史、已载入 100/133、Worker 正常。旧实测里 Esc 留在历史页，粘贴 `SULT`、清空和英文 `sult` 均返回 100/100。
 
-工作树修正移除 `ResultLength` 优先判定，以正 `CompositionLength` 或非空 `CompositionText` 保持组合态。WPF 定向回归 2/2 通过并已 Release 编译；`python scripts/validate-source.py` 和 `git diff --check` 通过。尝试的宿主审计因未提交源码触发打包身份保护，在构建后、安装启动前退出；原始 `one-click-install.log` 已复制到 `artifacts/comfort-ime-overlap-host/dirty-guard-one-click-install.log`，避免后续入口覆盖。当前修正候选尚待真实输入、根入口安装运行和同 SHA 双 SDK CI验收。任务 19继续“待验及原因”，任务 13最后。
+产品 SHA `30eab1ba` 的隔离根入口 exit 0，TRX 2,135 项（2,077 通过、0 失败、58 跳过），六程序集身份一致，隔离 Playnite 空库主页已实际打开。相同 SHA 的合成数据主页显示 GSC Worker 正常，当前游戏 100/100 条、总历史 133 条；微软拼音候选“1. 中国”期间第一次 Enter 仍提交了原始 `zhongguo` 全局查询并显示 0/100，说明纯 TextComposition 状态不足。Esc 留历史页、粘贴 SULT、清空、英文 sult 与显式 Enter 搜索有正常实机画面，详情见[输入法工作日志](WORKLOG.md#2026-11-29-舒适度第四批存档搜索输入法组合态)。
 
-数据宿主 profile 为 `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`），扩展、Worker 数据和私有管道保持在该隔离 profile。它来自先前合成备份数据，不读取默认 Documents；本次候选第一次 Enter失败日志、审计文件留在 `artifacts/comfort-ime-718b2407-host/`。根入口另用 `.tmp/comfort-ime-718b2407-rerun2-playnite`，Worker 正常的空库主页在 CUA 中实际看到，不计入数据宿主证据。首次配置时推荐 IGDB 下载失败，未启用商店集成或导入游戏；本轮关闭 Playnite时使用其正常退出菜单。冻结任务 13仍留在所有计划批次最后。
+当前未提交候选在 PreviewKeyDown 查询 Windows IMM `GCS_COMPSTR`，若候选仍活跃便把按键交还输入法。SDK 8.0.423 下 R11 全类 23/23、0 失败、0 跳过，源码校验与 diff 检查通过；尚未用该候选跑实机、根目录入口或双 SDK CI，因此计划任务 19保持待验。第一次根入口曾漏设隔离变量并覆盖默认 Playnite 扩展：看到真实库主页后经正常菜单退出，没有执行游戏数据操作，但普通启动日志/设置可能改变；旧扩展备份已被安装器清理，尚未找到能确认身份的原二进制。此误启动不纳入交付证据，必须持续披露恢复状态。
+
+数据宿主 profile 为 `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`），扩展、Worker 数据和审计私有管道均隔离。`30eab1ba` 当前候选实机输入截图与审计报告留在 `artifacts/comfort-ime-30eab1ba-history-host-run2/`；可见宿主手工页面由 CUA 操作，UIA 侧栏探针没有找到插件项，但 Embedded Dashboard/Settings capture 成功。根入口隔离 profile 为 `.tmp/comfort-ime-30eab1ba-root-playnite`，其首次配置未选商店，IGDB 下载失败提示后实际到达空库主页，入口报告记录私有 Worker 管道；该主页与数据宿主不可互相替代。后续所有根入口必须先设置隔离 profile / 扩展 / Worker / 管道 / 测试和构建变量。冻结任务 13仍留在所有计划批次最后。
 
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 

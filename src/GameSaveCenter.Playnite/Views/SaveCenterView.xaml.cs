@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -10,6 +11,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -53,6 +55,7 @@ namespace GameSaveCenter.Playnite.Views
 
         internal Action? PreferencePersistenceOverrideForBehaviorTest { get; set; }
         internal Func<bool>? SystemMotionEnabledProviderForBehaviorTest { get; set; }
+        internal Func<TextBox, bool>? HistorySearchImeCompositionProviderForBehaviorTest { get; set; }
 
         public SaveCenterView()
         {
@@ -807,7 +810,10 @@ namespace GameSaveCenter.Playnite.Views
         {
             // Enter and Escape belong to the IME while a candidate is being composed.
             // In particular, do not turn the first Enter into a Worker-wide history query.
-            if (historySearchCompositionActive || e.Key == Key.ImeProcessed || e.ImeProcessedKey != Key.None)
+            if (historySearchCompositionActive
+                || (sender is TextBox imeSearchBox && IsHistorySearchImeCompositionActive(imeSearchBox))
+                || e.Key == Key.ImeProcessed
+                || e.ImeProcessedKey != Key.None)
                 return;
 
             if (e.Key == Key.Enter && DataContext is DashboardViewModel model
@@ -849,6 +855,44 @@ namespace GameSaveCenter.Playnite.Views
             // The composition range/text remains authoritative while the candidate is being converted.
             return compositionLength > 0 || !string.IsNullOrEmpty(compositionText);
         }
+
+        private bool IsHistorySearchImeCompositionActive(TextBox textBox)
+        {
+            if (HistorySearchImeCompositionProviderForBehaviorTest is Func<TextBox, bool> testProvider)
+                return testProvider(textBox);
+
+            var source = PresentationSource.FromVisual(textBox) as HwndSource;
+            if (source == null || source.Handle == IntPtr.Zero)
+                return false;
+
+            var inputContext = ImmGetContext(source.Handle);
+            if (inputContext == IntPtr.Zero)
+                return false;
+
+            try
+            {
+                // TextComposition events can report an empty pre-edit at the same time that
+                // Windows still owns an active candidate list. Read IMM's live composition
+                // state at keydown so the first Enter reaches the candidate window.
+                return ImmGetCompositionStringW(inputContext, GcsCompStr, IntPtr.Zero, 0) > 0;
+            }
+            finally
+            {
+                ImmReleaseContext(source.Handle, inputContext);
+            }
+        }
+
+        private const uint GcsCompStr = 0x0008;
+
+        [DllImport("imm32.dll", ExactSpelling = true)]
+        private static extern IntPtr ImmGetContext(IntPtr windowHandle);
+
+        [DllImport("imm32.dll", EntryPoint = "ImmGetCompositionStringW", ExactSpelling = true, CharSet = CharSet.Unicode)]
+        private static extern int ImmGetCompositionStringW(IntPtr inputContext, uint index, IntPtr buffer, uint bufferLength);
+
+        [DllImport("imm32.dll", ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ImmReleaseContext(IntPtr windowHandle, IntPtr inputContext);
 
         private void OnSaveCandidateSelectionChanged(object sender, SelectionChangedEventArgs e)
         {

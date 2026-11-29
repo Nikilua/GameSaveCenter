@@ -12,6 +12,16 @@
 
 新工作树修正不再读取 `ResultLength` 作为结束条件；正 `CompositionLength` 或非空 `CompositionText` 即判为仍在组合。新增重叠场景分类器回归后，SDK 8.0.423 定向 WPF TRX 为 2 通过、0 失败、0 跳过；Release build 成功，`python scripts/validate-source.py` 与 `git diff --check` 通过。根宿主审计曾在未提交树上完成构建后，被 `scripts/package.ps1:186` 的身份保护拒绝打包，未安装、未启动 Playnite；Build diagnostics 为 `artifacts/build-diagnostics/20261129T091109923Z-15f4d6b3/`，原始入口日志已复制为 `artifacts/comfort-ime-overlap-host/dirty-guard-one-click-install.log`。本次候选没有最终 SHA，也没有可见宿主结论。修正后的数据宿主复测、中文根入口 exit 0、发布/ZIP/PEXT、安装身份、隔离 Playnite 与 Worker 私有管道，以及精确 SHA 的基线 SDK 和 SDK 10 workflow 仍待完成；任务 19保持“待验及原因”，13 号冻结验收最后执行。
 
+### 同一任务续验：原生 IME 组合串探测（仍待验）
+
+`30eab1ba85b63641dde04e2a66bbeb580f002c07` 的隔离根目录入口在 `artifacts/comfort-ime-30eab1ba-root-isolated/entry-output.log` 退出码 0；报告 `install-report.txt` 记录安装版本 0.6.73、安装目录 `.tmp/comfort-ime-30eab1ba-root-playnite/Extensions/...`，Playnite PID 37416、Worker 数据 `.tmp/comfort-ime-30eab1ba-root-playnite/GameSaveCenter` 及私有管道 `GameSaveCenter.Worker.Isolated.dc7d682a2d98418698619e496d39f362`。六个插件/Worker/Core/Contracts 程序集均为 `0.6.73+30eab1ba85b63641dde04e2a66bbeb580f002c07`；TRX 2,135 项、2,077 通过、0 失败、58 跳过，158 个 WPF 隔离类。新 profile 首次配置未勾选商店；IGDB 下载失败提示后进入空库 Playnite 首页并正常退出。它只证明隔离启动，不作为带数据或插件页输入证据。
+
+同 SHA 的带数据宿主通过 `scripts/real-host-audit.ps1 -SkipInstallTests` 安装在 `.tmp/comfort-a2c-acc68d34`，报告身份为 `0.6.73+30eab1ba...`；`summary.json` 标记 Embedded Dashboard/Settings captured，`host-window-exposure.json` 记录 UIA 未定位侧栏，故实际页面与键盘动作由 CUA 可见 Playnite 手工确认。页面显示当前合成游戏 100/100、已载入 100/133、Worker 正常。候选“1. 中国”可见时首个 Enter 后变为原始 `zhongguo`，全局搜索结果 0/100，当前 SHA 实测失败。Esc 后候选关闭且仍在历史页、计数回到 100/100；粘贴 `SULT` 和清空留在 100/100，Shift 切英文后 `sult` 显示 100/100，显式 Enter 才触发全局历史查询并返回 100/133。截图来自实际窗口；审计脚本的 UIA 和 root profile 空库主页均单独记账。
+
+因此管理 `historySearchCompositionActive` 和 `CompositionText` 仍不足以拦住这一宿主顺序。新工作树在 `PreviewKeyDown` 通过 TextBox HWND 调用 `ImmGetContext` / `ImmGetCompositionStringW(GCS_COMPSTR)` 检查实时候选组合串，再决定是否允许历史查询；定向 R11 行为类 23/23、0 失败、0 跳过（SDK 8.0.423），TRX 已复制并校验 SHA-256，留在 `artifacts/comfort-ime-imm-candidate-test/tests/R11HistoryTimeNavigationBehaviorTests.trx`，构建日志与先前局部变量重名编译失败记录在 `artifacts/comfort-ime-imm-candidate-test/diagnostics/`。当前 IMM 候选还未提交，尚无同 SHA 实机结果与双 SDK CI。
+
+隔离事故如实登记：最初一次根入口没有设置 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR` 等环境变量，将当前候选安装到默认 Playnite 扩展目录 `C:\Users\lopmatu\AppData\Roaming\Playnite\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec` 并启动默认 profile。看到真实库主页后立即经 Playnite 正常菜单退出，没有导入游戏、恢复存档或作其他游戏数据操作；常规 profile 日志/设置仍可能写入。安装 attempt `df1d1183c86341f1a7930e4068b19269.json`（run `20261129T092111336Z-1fbe5867`）显示曾有旧扩展且成功替换；安装器随后清掉事务备份，目前仓库与已核对的 profile 备份中没有可确认的旧二进制。此运行不计入交付门禁；后续一键入口全部显式隔离。旧扩展恢复仍待核实。
+
 ## 2026-11-27 开工提示词与扩展清单
 
 在原计划后补入 14–30 项场景，覆盖看图、中文输入、读屏、慢请求、缓存和升级；[计划与可复制的提示词](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)沿用同提交本地及 CI 门禁、隔离验收和清理规则。本次仅更新文档。

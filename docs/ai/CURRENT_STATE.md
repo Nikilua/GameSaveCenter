@@ -2,7 +2,11 @@
 
 计划任务 19 已在旧产品 SHA `6bb3d3b9`、首修 `718b2407` 和根入口/双 SDK 全通过的候选 `ab3d4452` 上由可见隔离 Playnite 实测失败：微软拼音候选“1 中国”期间第一次 Enter 把原始 `zhongguo` 发作全局历史搜索，结果 0/100。先前候选已分别验证 Esc 留在历史页、粘贴 `SULT`、清空与英文搜索，但不替代本次最终 SHA 的复核。
 
-新的工作树修正不再让 `ResultLength` 抢先判定组合结束，而是以正 `CompositionLength` 或非空 `CompositionText` 判断候选组合活动。定向 WPF 回归 2/2 通过，Release build 已编译成功，源码校验通过。真实宿主脚本先行尝试因工作树未提交被打包身份保护拒绝；它在构建后、安装/启动前退出，原始日志保存在 `artifacts/comfort-ime-overlap-host/dirty-guard-one-click-install.log`。修正候选尚待形成通过实机与门禁的最终 SHA；同数据 profile 的 IME 复验、最终根入口、安装身份及该 SHA 的双 SDK CI 均待完成。任务 19保持“待验及原因”，13 号冻结验收仍最后执行。
+`30eab1ba` 的隔离根入口重跑已 exit 0，完整 TRX 2,135 项（2,077 通过、0 失败、58 跳过），发布、ZIP/PEXT、六程序集身份及隔离 Playnite 启动均通过；但其数据宿主实测仍失败：微软拼音候选“1. 中国”时第一次 Enter 把原始 `zhongguo` 作为全局查询，结果 0/100。Esc 留在历史页，粘贴 `SULT`、清空、英文 `sult` 与显式 Enter 的全局搜索均正常。详见[当前输入法复核](WORKLOG.md#2026-11-29-舒适度第四批存档搜索输入法组合态)。
+
+工作树已加 IMM 原生组合串检查：在搜索框 PreviewKeyDown 时查询窗口当前 `GCS_COMPSTR`，候选仍活跃则让首个 Enter/Esc 交给输入法；托管组合事件不再是唯一状态来源。针对 R11 行为类定向 TRX 23/23 通过，之前一次编译因测试代码局部变量重名失败，诊断保存在 `artifacts/comfort-ime-imm-candidate-test/diagnostics/targeted-compile-failure.txt`，改名后重跑成功。该 IMM 候选尚无提交 SHA，尚未跑真实宿主、最终根入口或同 SHA 双 SDK CI，任务 19仍为“待验及原因”，13 号冻结验收最后执行。
+
+隔离事故记录：第一次执行根入口时漏设隔离环境变量，安装器把 GSC 写入默认 Playnite 扩展目录并启动默认 profile；我在主页看到真实库后立即经正常菜单退出，没有执行游戏导入、恢复或其他游戏操作，但默认 profile 的运行日志/设置可能已有常规写入。安装器成功后丢弃了此前扩展的事务备份，目前尚未找到可核实的旧二进制副本；该次结果不作门禁证据。后续同 SHA 入口已显式设置仓库内 profile、构建和测试目录及唯一 Worker IPC，空库首页核验与带数据宿主证据分开记录。旧扩展恢复状态仍待核实，不能声称默认 profile 完全未变。
 
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 

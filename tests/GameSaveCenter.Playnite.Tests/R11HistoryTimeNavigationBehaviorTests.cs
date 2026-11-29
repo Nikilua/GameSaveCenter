@@ -621,7 +621,8 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 DataContext = viewModel,
                 Width = 1040,
                 Height = 700,
-                PreferencePersistenceOverrideForBehaviorTest = () => { }
+                PreferencePersistenceOverrideForBehaviorTest = () => { },
+                HistorySearchImeCompositionProviderForBehaviorTest = _ => true
             };
             var window = new Window
             {
@@ -651,12 +652,16 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 search.Text = "zhongguo";
                 PumpLayout(window);
 
+                // The host IME's live candidate state must still protect the first Enter
+                // even if its last TextComposition update cleared the managed latch.
+                SetField(view, "historySearchCompositionActive", false);
                 var compositionEnter = RaisePreviewKey(search, window, Key.Enter);
                 Assert.False(compositionEnter.Handled);
                 Assert.Equal("zhongguo", search.Text);
                 Assert.Equal(0, searchRequests);
 
                 // The result text ends composition; the following plain Enter is explicit search.
+                view.HistorySearchImeCompositionProviderForBehaviorTest = _ => false;
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "中国");
                 search.Text = "中国";
                 var imeProcessedEnter = RaisePreviewKey(search, window, Key.ImeProcessed);
