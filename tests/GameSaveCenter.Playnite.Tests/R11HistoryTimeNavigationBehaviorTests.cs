@@ -604,6 +604,80 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void SaveHistoryImeCompositionKeepsEnterAndEscapeOutOfSearchUntilCommit()
+    {
+        RunSta(() =>
+        {
+            var backup = Backup("archive-id-ime", DateTime.UtcNow);
+            var viewModel = CreateBareDashboardViewModel(backup);
+            SetField(viewModel, "selectedBackup", backup);
+            var searchRequests = 0;
+            SetField(viewModel, "<SearchAllBackupHistoryCommand>k__BackingField",
+                new RelayCommand(_ => searchRequests++));
+
+            var view = new SaveCenterView
+            {
+                DataContext = viewModel,
+                Width = 1040,
+                Height = 700,
+                PreferencePersistenceOverrideForBehaviorTest = () => { }
+            };
+            var window = new Window
+            {
+                Width = 1040,
+                Height = 700,
+                Content = view,
+                ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None
+            };
+
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                var search = FindVisualChildren<TextBox>(view)
+                    .Single(control => AutomationProperties.GetName(control) == "搜索存档历史");
+                Keyboard.Focus(search);
+
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputStartEvent, "zhong");
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputUpdateEvent, "zhongguo");
+                // WPF's IME pre-edit can be visible while Text is still the old value;
+                // represent the non-empty composition that enables the search command.
+                search.Text = "zhongguo";
+                PumpLayout(window);
+
+                var compositionEnter = RaisePreviewKey(search, window, Key.Enter);
+                var compositionEscape = RaisePreviewKey(search, window, Key.Escape);
+
+                Assert.False(compositionEnter.Handled);
+                Assert.False(compositionEscape.Handled);
+                Assert.Equal("zhongguo", search.Text);
+                Assert.Equal(0, searchRequests);
+
+                RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "中国");
+                search.Text = "中国";
+                var imeProcessedEnter = RaisePreviewKey(search, window, Key.ImeProcessed);
+                Assert.False(imeProcessedEnter.Handled);
+                Assert.Equal(0, searchRequests);
+
+                var explicitSearch = RaisePreviewKey(search, window, Key.Enter);
+                Assert.True(explicitSearch.Handled);
+                Assert.Equal(1, searchRequests);
+                Assert.Equal("中国", viewModel.BackupHistorySearchText);
+
+                var clear = RaisePreviewKey(search, window, Key.Escape);
+                Assert.True(clear.Handled);
+                Assert.Equal(string.Empty, viewModel.BackupHistorySearchText);
+                Assert.Equal(1, searchRequests);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
     public void ProductionSaveHistoryRangeAndNavigationControlsFilterRestoreAndSelectVersions()
     {
         RunSta(() =>
@@ -776,6 +850,30 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         var field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.NotNull(field);
         field!.SetValue(target, value);
+    }
+
+    private static KeyEventArgs RaisePreviewKey(FrameworkElement source, Window host, Key key)
+    {
+        var args = new KeyEventArgs(
+            Keyboard.PrimaryDevice,
+            PresentationSource.FromVisual(host)!,
+            Environment.TickCount,
+            key)
+        {
+            RoutedEvent = Keyboard.PreviewKeyDownEvent
+        };
+        source.RaiseEvent(args);
+        return args;
+    }
+
+    private static void RaiseTextComposition(FrameworkElement source, Window host, RoutedEvent routedEvent, string text)
+    {
+        var composition = new TextComposition(InputManager.Current, source, text);
+        var args = new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition)
+        {
+            RoutedEvent = routedEvent
+        };
+        source.RaiseEvent(args);
     }
 
     private static void PumpLayout(Window window)

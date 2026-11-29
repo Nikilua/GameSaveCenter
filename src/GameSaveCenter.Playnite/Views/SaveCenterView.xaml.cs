@@ -28,6 +28,7 @@ namespace GameSaveCenter.Playnite.Views
         private bool candidateInspectorOpen;
         private bool historyInspectorClosing;
         private bool candidateInspectorClosing;
+        private bool historySearchCompositionActive;
         private int historyInspectorTransitionGeneration;
         private int candidateInspectorTransitionGeneration;
         private bool? candidateViewControlsCompact;
@@ -55,6 +56,10 @@ namespace GameSaveCenter.Playnite.Views
         public SaveCenterView()
         {
             InitializeComponent();
+            TextCompositionManager.AddPreviewTextInputStartHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionStarted);
+            TextCompositionManager.AddPreviewTextInputUpdateHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionUpdated);
+            TextCompositionManager.AddPreviewTextInputHandler(SaveHistorySearchTextBox, OnHistorySearchTextInput);
+            TextCompositionManager.AddTextInputHandler(SaveHistorySearchTextBox, OnHistorySearchTextInput);
             SaveHistoryDeviceColumn.DisplayIndex = 1;
             SaveHistoryNoteColumn.DisplayIndex = 2;
             SaveHistoryStateColumn.DisplayIndex = 3;
@@ -799,6 +804,11 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnSaveHistorySearchPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // Enter and Escape belong to the IME while a candidate is being composed.
+            // In particular, do not turn the first Enter into a Worker-wide history query.
+            if (historySearchCompositionActive || e.Key == Key.ImeProcessed || e.ImeProcessedKey != Key.None)
+                return;
+
             if (e.Key == Key.Enter && DataContext is DashboardViewModel model
                 && model.SearchAllBackupHistoryCommand.CanExecute(null))
             {
@@ -812,6 +822,15 @@ namespace GameSaveCenter.Playnite.Views
             textBox.Clear();
             e.Handled = true;
         }
+
+        private void OnHistorySearchCompositionStarted(object sender, TextCompositionEventArgs e)
+            => historySearchCompositionActive = true;
+
+        private void OnHistorySearchCompositionUpdated(object sender, TextCompositionEventArgs e)
+            => historySearchCompositionActive = true;
+
+        private void OnHistorySearchTextInput(object sender, TextCompositionEventArgs e)
+            => historySearchCompositionActive = false;
 
         private void OnSaveCandidateSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
