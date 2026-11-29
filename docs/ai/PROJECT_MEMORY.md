@@ -1,12 +1,8 @@
-## 2026-11-29 舒适度第四批：输入法真实宿主修正
+## 2026-11-30 舒适度第四批：输入法保护候选复核
 
-任务 19 在 `6bb3d3b9`、`718b2407` 与 `ab3d4452` 均由真实隔离 Playnite 复现候选期间第一次 Enter 搜索原始 `zhongguo`。最后一个 SHA 自己的根入口、安装、六程序集身份和 Actions #1644 双 SDK 已通过，但宿主输入场景仍失败；这些门禁不能作为 IME 场景通过证据。数据 profile `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`）显示 100/100 当前历史、已载入 100/133、Worker 正常。旧实测里 Esc 留在历史页，粘贴 `SULT`、清空和英文 `sult` 均返回 100/100。
+任务 19 的 IMM 原生组合串保护已提交并推送至 `5919333eb6aa04699dc686acef0ddf0cf32c8a4e`。最终可见隔离 Playnite 数据宿主显示 100/100 当前历史、100/133 已载入及 Worker 正常；Sogou 中文候选可见时第一次 Enter 不再触发全历史请求，显式按钮才发起查询，Esc、粘贴、清空和英文输入正常。实际宿主里 Sogou 与 Notepad 都把候选流程提交为原始拼音，因此 Microsoft Pinyin 最终版本仍需补验，任务状态保留“待验及原因”。R11 定向 TRX 23/23；根入口 exit 0、完整测试 2,135 项（2,077 通过、0 失败、58 跳过）、ZIP/PEXT 与六程序集身份一致；GitHub Actions [run #1647](https://github.com/Nikilua/GameSaveCenter/actions/runs/46283348676) 的基线 job 141410295392 与 SDK 10.0.401 job 141410295728 均成功。完整宿主边界、隔离事故和清理阻塞见[输入法工作日志](WORKLOG.md#2026-11-29-舒适度第四批存档搜索输入法组合态)。13 号冻结验收仍留到所有任务最后。
 
-产品 SHA `30eab1ba` 的隔离根入口 exit 0，TRX 2,135 项（2,077 通过、0 失败、58 跳过），六程序集身份一致，隔离 Playnite 空库主页已实际打开。相同 SHA 的合成数据主页显示 GSC Worker 正常，当前游戏 100/100 条、总历史 133 条；微软拼音候选“1. 中国”期间第一次 Enter 仍提交了原始 `zhongguo` 全局查询并显示 0/100，说明纯 TextComposition 状态不足。Esc 留历史页、粘贴 SULT、清空、英文 sult 与显式 Enter 搜索有正常实机画面，详情见[输入法工作日志](WORKLOG.md#2026-11-29-舒适度第四批存档搜索输入法组合态)。
-
-当前未提交候选在 PreviewKeyDown 查询 Windows IMM `GCS_COMPSTR`，若候选仍活跃便把按键交还输入法。SDK 8.0.423 下 R11 全类 23/23、0 失败、0 跳过，源码校验与 diff 检查通过；尚未用该候选跑实机、根目录入口或双 SDK CI，因此计划任务 19保持待验。第一次根入口曾漏设隔离变量并覆盖默认 Playnite 扩展：看到真实库主页后经正常菜单退出，没有执行游戏数据操作，但普通启动日志/设置可能改变；旧扩展备份已被安装器清理，尚未找到能确认身份的原二进制。此误启动不纳入交付证据，必须持续披露恢复状态。
-
-数据宿主 profile 为 `.tmp/comfort-a2c-acc68d34`（ProfileId `10fb1417-79ca-4ec8-abe5-5ff48a956f00`），扩展、Worker 数据和审计私有管道均隔离。`30eab1ba` 当前候选实机输入截图与审计报告留在 `artifacts/comfort-ime-30eab1ba-history-host-run2/`；可见宿主手工页面由 CUA 操作，UIA 侧栏探针没有找到插件项，但 Embedded Dashboard/Settings capture 成功。根入口隔离 profile 为 `.tmp/comfort-ime-30eab1ba-root-playnite`，其首次配置未选商店，IGDB 下载失败提示后实际到达空库主页，入口报告记录私有 Worker 管道；该主页与数据宿主不可互相替代。后续所有根入口必须先设置隔离 profile / 扩展 / Worker / 管道 / 测试和构建变量。冻结任务 13仍留在所有计划批次最后。
+根入口 profile `.tmp/comfort-ime-5919333e-oneclick-retry-20261129-profile` 与合成数据 profile `.tmp/comfort-a2c-acc68d34` 不同；前者当前运行 Playnite/Worker 和主页只证明隔离启动及主页 IPC，后者才是 100/133 历史的输入页数据证据。手工 CUA、WPF 自动化与脚本 embedded capture 各自记录，不能互相替代。两次意外落入默认 Playnite profile 的安装均已在工作日志中留 attempt、PID 和恢复不确定性；后续根入口必须逐个显式隔离 profile、扩展、Worker、管道、构建及测试输出。临时 build/test 目录已核验但 PowerShell literal-path 清理被自动审查在启动前拒绝，逻辑占用约 290 MB，未绕过清理策略。
 
 ## 2026-11-29 舒适度第三批验收：历史窄窗识别
 
