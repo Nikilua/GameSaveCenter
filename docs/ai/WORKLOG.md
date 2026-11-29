@@ -14198,7 +14198,15 @@ Playnite 版本 `0.6.73.0` 安装在隔离 profile `.tmp/comfort-gallery-a14`，
 
 最终提交 `c0e5b95434e9e4ad1b5c49c39d29a3464ca21396` 在本地 `GameSaveCenter-一键构建安装运行.cmd` 入口退出码 0，入口日志确认转交 `GameSaveCenter-Run.cmd`；SDK 8.0.423 Release 编译、全量测试、发布、ZIP/PEXT、安装清单身份核对和隔离 Playnite 启动均完成。TRX 共 2,132 项：2,074 通过、0 失败、58 跳过；ZIP 与 PEXT 各 45,832,511 B、SHA-256 `48E5304F1AAD80DD3BD50D70A9B594E0ECC94140C0F03C665AED4AF37910FD84`。扩展版本 `0.6.73`，六个程序集的程序集版本均与候选 SHA 后缀 `+c0e5b95434e9e4ad1b5c49c39d29a3464ca21396` 一致，安装清单见 `artifacts/comfort-gallery-c0e5-root-entry/install-report.txt`。根入口 profile 为另一个全新隔离配置，主页受首次配置向导阻挡；图库实际 UI 证据由上面的同 SHA 合成 profile 宿主提供，未混为一次操作。
 
-GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502) 绑定相同 head SHA，两个 job 都 completed/success：基线 SDK [job 141135100597](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502/job/141135100597)，SDK 10.0.401 [job 141135100817](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502/job/141135100817)。推送后 `origin/main` 已包含产品提交。任务 14、15、16 记为“已实施并验证”；任务 4 已实现且九项宿主可见，但还缺 0/1/3 项宿主对照和同尺寸实际宿主前后截图，继续登记“待验及原因”。
+GitHub Actions [run #1638](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502) 绑定相同 head SHA，两个 job 都 completed/success：基线 SDK [job 141135100597](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502/job/141135100597)，SDK 10.0.401 [job 141135100817](https://github.com/Nikilua/GameSaveCenter/actions/runs/46195326502/job/141135100817)。推送后 `origin/main` 已包含产品提交。任务 14、15、16 记为“已实施并验证”。任务 4 后续在同数据、同窄窗 Playnite 补齐了 0/1/3/9 项对照与候选空间收益；但右侧“加入回顾”文字在 764×640 被截断，且没有完成同尺寸浅色、减少动效和键盘宿主矩阵，状态继续为“待验及原因”。
+
+#### 任务 4 后续宿主同尺寸对照（旧版 `38ecae44` → 候选 `c067e9f7`）
+
+同一合成 SQLite 数据 SHA-256 `98BA56E5DF1A7555FDF0A310443E28C48DBB0661941E1FED0E641AB05236F3C5`、游戏 ID `16246ed8-8a3f-4a8d-87a0-be6840afbd5f`、9 条混排缩略图与 100 条游戏历史，分别在基线 profile `.tmp/comfort-task4-gallery-baseline-38ecae44`（ProfileId `6664640c-4470-444e-aa09-703f54d6983a`）和候选 profile `.tmp/comfort-task4-gallery-candidate-c067e9f7`（ProfileId `66435152-af16-4304-97ec-731cda94455e`）运行。扩展安装目录、Worker 数据目录、Playnite 用户数据目录、私有请求/事件管道彼此隔离；启动快照在 `artifacts/comfort-task4-gallery-visible-c067e9f7/{baseline-launch.json,candidate-launch-764x640.json}`。两个启动分别核对了旧产品版本 `0.6.73+38ecae44...` 和候选 `0.6.73+c067e9f7...`，候选 Worker 日志报告健康；未触发备份、恢复或 PNG 保存。
+
+实际可见 Playnite 深色主题以相同 764×640 窗口操作图库，基线和候选都核对 0/1/3/9 项。三项场景包含同一长中文标题及重新归类/离线媒体项；候选展开“编辑回顾顺序”后能看见对应三条，收起后计数仍为 3/9。前后画面显示基线常驻顺序行挤占首张卡片空间，候选改为单行折叠卡，首张缩略图、标题和卡片操作完整留在窄窗可视区；候选在 1707×919 宽窗还显示明显加大的等比图片。证据是 CUA 会话里的 Playnite 实际屏幕捕获；没有另存同尺寸图像文件，因此不将其冒充为 artifacts 截图。候选右侧“加入回顾”字样在 764×640 仍被截断，复选框本身可见，这个响应式缺口未关闭。候选只在深色 Follow Playnite 实机检查；浅/深主题、760×640 DIP 列宽、九项与选择/排序行为由已有 WPF 自动化截图和 `ProgressRecapOrderBehaviorTests` 12/12、`R09ThumbnailPlaceholderBehaviorTests` 6/6 覆盖。键盘、减少动效没有在这次候选窄窗宿主再次操作，之前的任务 14–16 实机观察不重复记作此次证据。
+
+任务 4 的改动随产品 SHA `c067e9f742717ceb5b1810eba468006ae1170e6b` 已通过既有同 SHA 根入口（exit 0）与 Actions run [#1649](https://github.com/Nikilua/GameSaveCenter/actions/runs/46295412160) 两 SDK job；门禁明细见本文件“空结果恢复路径”段落，不重复复制构建/测试绿灯。由于窄窗“加入回顾”文字裁切及缺少同尺寸浅色、减少动效/键盘宿主矩阵，本计划仍记 `待验及原因`，不把部分实机收益登记为完成。
 
 ### 清理与空间
 
