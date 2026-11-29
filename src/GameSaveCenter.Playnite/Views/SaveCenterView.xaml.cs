@@ -32,8 +32,6 @@ namespace GameSaveCenter.Playnite.Views
         private bool historyInspectorClosing;
         private bool candidateInspectorClosing;
         private bool historySearchCompositionActive;
-        private bool historySearchEnterPending;
-        private string? historySearchTextBeforeEnter;
         private int historyInspectorTransitionGeneration;
         private int candidateInspectorTransitionGeneration;
         private bool? candidateViewControlsCompact;
@@ -810,54 +808,19 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnSaveHistorySearchPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            historySearchEnterPending = false;
-
-            // Enter and Escape belong to the IME while a candidate is being composed.
-            // In particular, do not turn the first Enter into a Worker-wide history query.
+            // Enter remains owned by TSF/IME. Candidate state is not consistently exposed
+            // through WPF composition events across IMEs, so the global-history request is
+            // intentionally explicit through its bound search button.
             if (historySearchCompositionActive
                 || (sender is TextBox imeSearchBox && IsHistorySearchImeCompositionActive(imeSearchBox))
                 || e.Key == Key.ImeProcessed
                 || e.ImeProcessedKey != Key.None)
                 return;
-
-            if (e.Key == Key.Enter && sender is TextBox searchBox)
-            {
-                // Let TSF/IME process Enter and commit its candidate before deciding
-                // whether this was a plain keyboard search. Some IMEs have no IMM context.
-                historySearchTextBeforeEnter = searchBox.Text;
-                historySearchEnterPending = true;
-                return;
-            }
             if (e.Key != Key.Escape || !(sender is TextBox textBox) || textBox.Text.Length == 0)
                 return;
 
             textBox.Clear();
             e.Handled = true;
-        }
-
-        private void OnSaveHistorySearchPreviewKeyUp(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Enter || !historySearchEnterPending || !(sender is TextBox searchBox))
-                return;
-
-            historySearchEnterPending = false;
-            e.Handled = true;
-            var textBeforeEnter = historySearchTextBeforeEnter;
-            historySearchTextBeforeEnter = null;
-
-            // Candidate acceptance can update Text only after PreviewKeyDown. Defer the
-            // command until WPF has applied that text, then keep the first Enter with IME.
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-            {
-                if (!string.Equals(searchBox.Text, textBeforeEnter, StringComparison.Ordinal)
-                    || historySearchCompositionActive
-                    || IsHistorySearchImeCompositionActive(searchBox)
-                    || DataContext is not DashboardViewModel model
-                    || !model.SearchAllBackupHistoryCommand.CanExecute(null))
-                    return;
-
-                model.SearchAllBackupHistoryCommand.Execute(null);
-            }));
         }
 
         private void OnHistorySearchCompositionStarted(object sender, TextCompositionEventArgs e)

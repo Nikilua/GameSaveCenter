@@ -248,7 +248,7 @@
                                         <StackPanel>
                                         <WrapPanel x:Name="SaveHistoryToolbarActions" VerticalAlignment="Center" HorizontalAlignment="Stretch">
                                             <Grid x:Name="SaveHistorySearchBoxHost" Width="196" MinWidth="150" Margin="0,0,8,6">
-                                                <TextBox x:Name="SaveHistorySearchTextBox" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding BackupHistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Padding="30,4,34,4" ToolTip="输入时筛选已载入版本。按 Enter 搜索当前游戏全部历史的名称、备注、设备、系统或版本 ID。" AutomationProperties.Name="搜索存档历史" PreviewKeyDown="OnSaveHistorySearchPreviewKeyDown" PreviewKeyUp="OnSaveHistorySearchPreviewKeyUp"/>
+                                                <TextBox x:Name="SaveHistorySearchTextBox" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding BackupHistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Padding="30,4,34,4" ToolTip="输入时筛选已载入版本。点击“搜索全部历史”可搜索当前游戏全部历史的名称、备注、设备、系统或版本 ID。" AutomationProperties.Name="搜索存档历史" PreviewKeyDown="OnSaveHistorySearchPreviewKeyDown"/>
                                                 <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconSearch}" Width="16" Height="16" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
                                                 <TextBlock Text="搜索备注、设备或 ID" VerticalAlignment="Center" Margin="30,0,10,0" IsHitTestVisible="False">
                                                     <TextBlock.Style>

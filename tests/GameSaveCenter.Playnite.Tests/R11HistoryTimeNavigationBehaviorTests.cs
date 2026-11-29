@@ -496,6 +496,8 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         Assert.Contains("JumpToEarlierBackupCommand", save);
         Assert.Contains("BackupHistorySearchText", save);
         Assert.Contains("Command=\"{Binding SearchAllBackupHistoryCommand}\"", save);
+        Assert.Contains("点击“搜索全部历史”", save);
+        Assert.DoesNotContain("PreviewKeyUp=\"OnSaveHistorySearchPreviewKeyUp\"", save);
         Assert.Contains("StatusMessageFullDisplay, Mode=OneWay", System.IO.File.ReadAllText(System.IO.Path.Combine(root, "src", "GameSaveCenter.Playnite", "Views", "DashboardView.xaml")));
         Assert.Contains("SaveHistoryGrid.SetBinding(ItemsControl.ItemsSourceProperty", saveCode);
         Assert.Contains("nameof(DashboardViewModel.BackupHistoryView)", saveCode);
@@ -583,7 +585,13 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 };
                 search.RaiseEvent(enterUp);
                 PumpLayout(window);
-                Assert.True(enterUp.Handled);
+                Assert.False(enterUp.Handled);
+                Assert.Equal(string.Empty, submittedText);
+
+                var explicitSearchButton = FindVisualChildren<ButtonBase>(view)
+                    .Single(control => control.Content as string == "搜索全部历史");
+                InvokeClick(explicitSearchButton);
+                PumpLayout(window);
                 Assert.Equal("not-a-match", submittedText);
 
                 var escape = new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, Key.Escape)
@@ -612,7 +620,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
-    public void SaveHistoryImeCompositionKeepsEnterAndEscapeOutOfSearchUntilCommit()
+    public void SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch()
     {
         RunSta(() =>
         {
@@ -667,7 +675,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal("zhongguo", search.Text);
                 Assert.Equal(0, searchRequests);
 
-                // The result text ends composition; the following plain Enter is explicit search.
+                // The result text ends composition; Enter still never steals the IME key path.
                 view.HistorySearchImeCompositionProviderForBehaviorTest = _ => false;
                 RaiseTextComposition(search, window, TextCompositionManager.PreviewTextInputEvent, "中国");
                 search.Text = "中国";
@@ -675,22 +683,25 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.False(imeProcessedEnter.Handled);
                 Assert.Equal(0, searchRequests);
 
-                // TSF IMEs can expose no IMM context and can commit candidate text after keydown.
-                // The first Enter must be left to the IME even when no composition signal is visible.
+                // TSF can leave the pre-edit text unchanged when Enter closes its candidate.
+                // Keep that indistinguishable key sequence away from the search command.
                 search.Text = "zhong'guo";
                 SetField(view, "historySearchCompositionActive", false);
                 var candidateEnterDown = RaisePreviewKey(search, window, Key.Enter);
                 Assert.False(candidateEnterDown.Handled);
-                search.Text = "中国";
                 var candidateEnterUp = RaisePreviewKeyUp(search, window, Key.Enter);
-                Assert.True(candidateEnterUp.Handled);
-                PumpLayout(window);
+                Assert.False(candidateEnterUp.Handled);
                 Assert.Equal(0, searchRequests);
 
-                var explicitSearch = RaisePreviewKey(search, window, Key.Enter);
-                Assert.False(explicitSearch.Handled);
-                var explicitSearchUp = RaisePreviewKeyUp(search, window, Key.Enter);
-                Assert.True(explicitSearchUp.Handled);
+                search.Text = "中国";
+                var plainEnter = RaisePreviewKey(search, window, Key.Enter);
+                Assert.False(plainEnter.Handled);
+                Assert.False(RaisePreviewKeyUp(search, window, Key.Enter).Handled);
+                Assert.Equal(0, searchRequests);
+
+                var explicitSearchButton = FindVisualChildren<ButtonBase>(view)
+                    .Single(control => control.Content as string == "搜索全部历史");
+                InvokeClick(explicitSearchButton);
                 PumpLayout(window);
                 Assert.Equal(1, searchRequests);
                 Assert.Equal("中国", viewModel.BackupHistorySearchText);
