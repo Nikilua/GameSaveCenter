@@ -2489,3 +2489,7 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ## 2026-12-01 舒适度任务 20 弹层滚轮边界待验
 
 当前 `dd94f7c0b6e4d93e01dba3dc6b2c7c8561113b61` 的 SDK 8.0.423 Release 定向回归为 R07 嵌套/精细滚轮 4 项及 Media Inbox 页面/Inspector 8 项，共 12/12，无失败/未执行；只证明 STA WPF routed wheel、生产 Inbox/Inspector 集成与边界，不证明 Playnite 弹出日历或长 ComboBox Popup 的宿主滚动传播。共享 `ScrollBoundaryRoutingBehavior` 及现有滚动条未改，CUA 当前没有可见 Playnite 窗口，不启动默认 profile。任务 20 仍“待验及原因”；弹层、缩放、键盘、主题、减少动效和离开弹层后父页 offset 的可见宿主测试是剩余工作。完整证据见[任务 20 记录](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md)。
+
+## 2026-12-01 舒适度任务 25 命令目录性能基线
+
+当前 SHA `a5982e536b5d906c10bb56a346c3231784bbac43` 的 SDK 8.0.423 Release/net472 全部 CommandDirectory 定向回归 68/68，0 失败、0 未执行；200 项别名搜索单样本 0.133 ms。现有测试覆盖 overlay、虚拟化、可用性、上下文预览、命令路由及键盘，但没有同一合成库 Playnite 的冷/热打开、输入首项端到端和同名游戏宿主测量。PID 7988 仍阻止确认隔离边界，任务 25 继续“待验及原因”，无产品改动。证据及旧默认 DLL 身份错配诊断见[Task 25 记录](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。

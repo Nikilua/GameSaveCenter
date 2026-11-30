@@ -14468,3 +14468,14 @@ Task 8 的此前 Worker 查询、SQLite 回放、离屏九图计时和 20/20 定
 - 自动化证据为隔离 STA WPF/逻辑 DIP 合成输入；本批没有离屏截图/Render QA。Computer Use 清单返回 Playnite 安装条目但其 `windows=[]`，因此没有可见宿主；无参数启动会使用默认 profile，本轮不作此操作。日期弹层、长 ComboBox Popup、窄窗/缩放、主题、键盘和减少动效下的实际弹层链及退出后页面位置仍未验证，不能由 routed event 或 Media Inspector 集成测试代替。任务 20 继续标“待验及原因”，现有证据未显示值得改滚动系统的玩家收益。
 - 初次本地测试调用中的 MSBuild 参数拆分、隔离输出目录 `--no-restore` 以及缺 restore assets 的失败是命令/输出根问题，不计为产品测试失败；对应原始诊断保留在 `artifacts/comfort-task20-scroll-dd94f7c0/diagnostics/`。最终有效回归已正常 restore 并存在正式 TRX。
 - 清理前复核目标仅为本批 `.tmp/comfort-task20-scroll-dd94f7c0`，662 个文件、逻辑 `61,373,813 B`；来源为本批 isolated dotnet 输出，解析路径位于仓库 `.tmp`，无跟踪文件、重解析点、嵌套 `.git` 或工作树根，testhost 已退出，归档 TRX hash 相同。按 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 删除并确认路径消失。C 盘余量 `4,703,391,744→4,702,867,456 B`（-524,288 B），D 盘 `11,346,092,032→11,408,560,128 B`（+62,468,096 B）；逻辑删除量独立记录，不把卷差额全部归因于删除。保留 artifacts 中三份 SDK/MSBuild/VSTest 原始调用诊断，保留 docs 下正式 TRX/console/结果 JSON；真实 Playnite profile 与其他任务输出未触碰。
+## 2026-12-01 舒适度任务 25 命令目录性能基线
+
+对照清单第 25 项，先量当前游戏变化后的命令目录打开、输入及首个可选结果，再决定是否优化。既有测试覆盖 200 项别名过滤、Shell overlay/虚拟化、动态 CanExecute 与不可用原因、当前游戏上下文预览、注册路由、键盘行为；当前 checkout 全部 CommandDirectory 系列 SDK 8.0.423 Release、net472 定向回归 `68/68`，0 失败、0 未执行。
+
+有效 TRX 中 200 项搜索单样本 `0.133 ms`；同一 SHA 单独的 6 项搜索子集为 `1.199 ms`，两者都是单样本，不能作为稳定冷/热数据或端到端延迟。测试/Playnite 程序集 SHA 与 TRX hash 见[任务 25 证据](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。首轮 `--no-build` 因未传本批 GscBuildOutputRoot，装载到 commit `2c13914e` 的旧测试 DLL，源码身份保护报 67 通过、1 失败；原始诊断保留。改为显式隔离输出根重建后，同 checkout 的 68 项全部通过。
+
+真实宿主没有测：CUA 枚举不到 Playnite 窗口，PID `7988` 与稍早任务 8 Startup Error 记录相同，启动参数查询被拒，无法确认它的 profile。为免操作真实库或其他运行，本批没有触碰该进程，也未启动第二个宿主。无离屏截图/Render QA。过滤耗时不足以判断 overlay 打开、输入到可选结果及游戏上下文的端到端响应，本次不改代码、不声称收益不足；计划项保持“待验及原因”。这是纯文档/证据批次，未运行根目录产品一键入口。
+
+完整证据、隔离测试日志、原始错误及宿主缺口见[任务 25 命令目录基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+
+清理仅针对本批 .tmp/comfort-task25-baseline-a5982e53：393 个文件、逻辑 57,502,126 B；确认目标处于仓库 .tmp、0 重解析点/跟踪文件/嵌套 .git、非 worktree 根且 dotnet/testhost 已退出后用 PowerShell Remove-Item -LiteralPath 删除并复核路径消失。C 盘余量 4,701,843,456→4,701,843,456 B（0），D 盘 11,348,557,824→11,406,946,304 B（+58,388,480 B）；不把逻辑容量等同卷差额。有效 TRX、console 和旧程序集错配的原始诊断保留在 docs 证据目录。
