@@ -2485,3 +2485,7 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ## 2026-12-01 舒适度任务 11-12 实机稳定性待验
 
 复核 f95 同代码 TRX 32/32：Worker 千轮 soak 1/1、Worker restart 9/9、IPC 与 request-context 11/11 各一组。覆盖隔离 Worker 与请求客户端，不覆盖可见 Playnite 长会话、宿主页中断恢复和快速操作。当前隔离 PID 7988 仍为 Startup Error 且 CUA 无窗口；任务 11/12 保持“待验及原因”，未改代码。详情见[Task 11-12 实机循环复核](WORKLOG.md#2026-12-01-舒适度任务-11-12-实机循环与中断恢复待验)。
+
+## 2026-12-01 舒适度任务 20 弹层滚轮边界待验
+
+当前 `dd94f7c0b6e4d93e01dba3dc6b2c7c8561113b61` 的 SDK 8.0.423 Release 定向回归为 R07 嵌套/精细滚轮 4 项及 Media Inbox 页面/Inspector 8 项，共 12/12，无失败/未执行；只证明 STA WPF routed wheel、生产 Inbox/Inspector 集成与边界，不证明 Playnite 弹出日历或长 ComboBox Popup 的宿主滚动传播。共享 `ScrollBoundaryRoutingBehavior` 及现有滚动条未改，CUA 当前没有可见 Playnite 窗口，不启动默认 profile。任务 20 仍“待验及原因”；弹层、缩放、键盘、主题、减少动效和离开弹层后父页 offset 的可见宿主测试是剩余工作。完整证据见[任务 20 记录](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md)。
