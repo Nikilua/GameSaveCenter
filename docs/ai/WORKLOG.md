@@ -14278,3 +14278,23 @@ SDK 8.0.423 Release 的新增尺寸/数据矩阵 2/2、完整 `NotificationInbox
 本轮没有改通知页产品布局，也没有把离屏指标推断成实际宿主响应收益。任务 5 仍为“待验及原因”：须在最终候选隔离 Playnite 实测目标宽度、浅/深主题和键盘操作。当前桌面 Playnite 被截图浮层覆盖，CUA 激活两次均返回 `failed to activate captured window`；已请求关闭浮层，未发键盘操作或把遮罩当作产品表现。该 SHA 的 Actions [run #1653](https://github.com/Nikilua/GameSaveCenter/actions/runs/46314919174) 两个 SDK job 均成功；后续测试/doc 提交 SHA 仍需重跑一键入口与双 SDK CI。
 
 本机 `dotnet` 初查只安装 SDK 9.0.302，与仓库固定的 8.0.423 不符；按仓库保留的微软官方归档元数据下载到 `.tmp/comfort-task5-sdk8-8.0.423/`，285,072,593 B ZIP 的 SHA-512 `063fcc35c136277e6fd767c66579f3b92db22a078a7f0c7177b6af1edb2c9afae1613f6cfdc01acf7421773d9ac77f0ef73a7fd8b37f469e7e3505e5c1361ba0` 校验一致，提取版报告 8.0.423。ZIP 删除调用被自动审查以 `blocked by policy` 拒绝，尝试前 shell 未启动、删除未发生；逻辑删除 0 B，无法把之后的卷余量变化归因于该请求。归档和 SDK 安装树保留复用，没有清理其他任务输出；Playnite 截图浮层仍需解除。
+
+## 2026-11-30 舒适度阅读与焦点证据盘点
+
+逐项对照[执行清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)的 6、7、18，核对基线 `b43b07fd8c92eb472a337c7d9641befe6eaf4219` 上已有定向记录。任务 6 的长路径、差异、就绪等用例 17/17，恢复草稿、冲突、就绪、重新验证与确认流程等用例 31/31。两组存在重复场景，分别记录。原始 TRX 为 `.tmp/comfort-task6-longpath-restore-b43b07fd/trx/task6-longpath-restore.trx` 和 `.tmp/comfort-task6-longpath-restore-b43b07fd/trx-restore-safety/task6-restore-safety.trx`。任务 7 与 18 共用一份 `.tmp/comfort-task7-focus-calendar-b43b07fd/trx/task7-focus-calendar.trx`，57/57，覆盖紧凑视口、回顾编排、缩放压力和历史日期导航。三份均为 0 失败、0 跳过。这些结果是自动化证据。
+
+对照同级 AcrylicFork Demo 的存档页，版本比较先给变化摘要，再列文件。生产比较页已有分组路径及完整复制。恢复确认中当前/拟恢复版本、目标目录、变更计数依序可见，文件预览可选择，但目标目录仍是 TextBlock，键盘无法选择其路径。之后用两个相似的长目标和同名文件对照，检查实际复制内容、取消默认焦点及保护快照。任务 7 待补真实快速反转、改宽和切页后的焦点/读屏顺序。任务 18 待补带日期数据的宿主键盘操作与高对比度辨别。三项保留“待验及原因”。
+
+## 2026-11-30 舒适度任务 4、5 集成候选门禁
+
+产品候选 `b43b07fd8c92eb472a337c7d9641befe6eaf4219` 已核对在 `origin/main`。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际转交 `GameSaveCenter-Run.cmd`，入口自身 exit 0。安装运行 `20261130T005517634Z-8a6b5aae`，SDK 8.0.423 Release 编译 0 警告、0 错误。161 份 TRX 共 2,142 项，2,084 通过、0 失败、58 跳过、0 超时或中止。Worker win-x64 发布、ZIP/PEXT、安装版本 0.6.73 与隔离 Playnite 启动完成。两包各 45,834,890 B，SHA-256 均为 `fd69dcd06decbd97b4740e6603365a5a42923037740eed2efbc18b1454dd8834`，包内与根入口安装目录中的六个程序集逐字节相同，版本身份均为 `0.6.73+b43b07fd8c92eb472a337c7d9641befe6eaf4219`。报告在 `artifacts/comfort-task4-root-b43b07fd/install-report.txt`，TRX 与构建诊断在 `artifacts/build-diagnostics/20261130T005519713Z-e3924229/`。
+
+同候选的 [Windows Build #1654](https://github.com/Nikilua/GameSaveCenter/actions/runs/46324482909) 已完成。基线 SDK [job 141539995952](https://github.com/Nikilua/GameSaveCenter/actions/runs/46324482909/job/141539995952) 和 SDK 10.0.401 [job 141539996198](https://github.com/Nikilua/GameSaveCenter/actions/runs/46324482909/job/141539996198) 均为 completed/success。根入口启动已核对隔离 profile 和私有 Worker 管道设置。主页读取与画廊、通知代表操作需独立实机核验。
+
+可见宿主首跑在安装前中止。首次配置已写出隔离 config.json，但 `CloseToTray=true`，窗口关闭后进程没有退出。原始诊断保存在 `artifacts/comfort-task4-5-host-audit-b43b07fd/host-startup-blocker.json`。通过 Playnite 菜单正常退出，核对宿主进程已结束且没有 safe-start 标记。新审计输出为 `artifacts/comfort-task4-5-host-audit-retry1-b43b07fd/`，复用已初始化的本批隔离配置，合成库目标为 64 项。重试前 C 盘 5,792,538,624 B、D 盘 3,698,647,040 B 可用。当前安装输出、原始诊断与最新包留用，逻辑删除量 0 B。
+
+重试完成全部编译和测试，诊断 `artifacts/build-diagnostics/20261130T022222335Z-f04749b3/`，2,084 通过、0 失败、58 跳过。测试期间写入本轮三份记录文档，打包器将其判为未提交改动，在打包前退出 1。原始安装日志复制到 `artifacts/comfort-task4-5-host-audit-retry1-b43b07fd/packaging-guard-original.log`。该次重试不计作安装成功。
+
+后续可见核验使用根入口已经安装的同 SHA 扩展，向原隔离 profile 加入该 SHA 编译的仓库合成库种子，仍使用原隔离 Worker 数据目录与私有管道。实际 Playnite PID 54680，Worker PID 49532，进程路径和亲子关系与安装一致。深色可见首页显示 GSC Audit Synthetic 001、Worker 正常。私有管道 `GameSaveCenter.Worker.Isolated.9bd9afe221ae4796a5da479ba13f62e1` 的 `dashboard.get` 返回 64 个游戏，均为该次种子的合成条目。证据在 `artifacts/comfort-task4-root-visible-b43b07fd/` 的 runner、seed manifest 与 private-worker-dashboard，嵌入式宿主审计独立记录 `EmbeddedDashboardCaptured=true`、`HighGateCount=0`。本次手工观察是首页，最近任务 0；画廊和通知目标矩阵仍需装载各自夹具复验。补充操作没有发起备份、恢复或写入用户目录的命令。
+
+收尾卷余量 C 5,714,505,728 B、D 3,619,332,096 B。两次宿主诊断、最新 ZIP/PEXT 与正在使用的隔离 profile 保留。此阶段未删除目录，逻辑删除量 0 B，以上余量变化为运行期间采样，不能归因于清理。
