@@ -14328,3 +14328,11 @@ SDK 8.0.423 Release 的新增尺寸/数据矩阵 2/2、完整 `NotificationInbox
 场景为核对两个相似长根目录、辨别拟恢复版本，再用键盘复制完整目标。比较页的现有路径复制沿用。此前恢复确认的“目标目录”使用不可选择的 TextBlock；候选使用共享只读路径文本样式，沿用原数据绑定并让两条路径在可用宽度内换行。原目录顺序、详情、确认命令、取消默认焦点和保护快照流程同前。
 
 SDK 8.0.423 Release 编译 0 警告/0 错误；隔离 WPF 定向回归 `R22ConfirmationStructureBehaviorTests`、`R05FocusBoundaryBehaviorTests`、`R12RestoreWorkflowBehaviorTests` 合计 21 通过、0 失败、0 跳过。新用例读取生产 XAML 目标目录控件，使用两个前缀相同的长路径，验证 160 DIP 宽度内换行、只读、可聚焦、完整选区与 Copy 命令可用。TRX `artifacts/comfort-task6-target-copy-focused/restore-target-copy.trx`；WPF 静态检查 27 XAML、0 error、25 既有 warning。上述为自动化证据。最终 SHA 两侧门禁、两主题窄窗及键盘实际复制待验。测试后 C 5,926,002,688 B、D 836,030,464 B。已完成的图库包和诊断保留。
+
+### 任务 6 同 SHA 门禁与只读 Worker 核验
+
+产品 f95c3fbb12956c5cc44f96be2df28abd79ccaf78 已推送并核对 origin/main。Windows Build [#1658](https://github.com/Nikilua/GameSaveCenter/actions/runs/46366031697) 的[基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/46366031697/job/141671833338)和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46366031697/job/141671833532) 均 completed/success。C 盘首次运行保留安装报告及 161 份 TRX，暂停后原工具会话无法查询且无退出码，未计入门禁。D 盘同 SHA 从仓库中文根入口独立重跑，实际调用 GameSaveCenter-Run.cmd，入口 PID 21664 退出 0，安装运行 20261130T082145442Z-70c5f680。诊断 20261130T082147770Z-234f855f 的 161 份 TRX 合计 2,085 通过、0 失败、58 跳过。Release、Worker 发布、0.6.73 安装、隔离启动均完成；ZIP/PEXT 各 45,834,737 B，SHA-256 均为 E97B2B91C849A50941DD86E26161F0544CE52446CCAD25D2B2CD9994233BF17A。六程序集均为 0.6.73+f95c3fbb12956c5cc44f96be2df28abd79ccaf78，核对包和安装散列逐一相等。根报告、入口结果和包核验在 artifacts/comfort-c6-verified-root-f95c3fbb/。根入口隔离窗口正常退出。
+
+实机夹具单独安装该入口的六个程序集，配置 1040×700 浅色与关闭动效。Playnite PID 31596 的隔离 Worker PID 26480 使用私有管道，dashboard.get 返回目标合成游戏、健康状态与同 SHA 运行身份；真实 Ludusavi 的 restore.confirmation.preview 返回两个同名 save.dat、两个不同长目录及两项覆盖。仅发只读请求，当前档哈希一致，未执行恢复。启动与回包在 artifacts/comfort-task6-target-copy-focused/restore-Light-*.json。Playnite 窗口被其他应用遮挡，工具的 Raise 未改变可见画面，实际确认窗的复制、取消及深浅主题布局保留待验。测试实例已正常退出。
+
+第 5 项另一次 980×640 启动也因桌面被占用提前正常退出，无通知页视觉证据。第 5、7、18 相关自动化交叉索引为 artifacts/comfort-c6-verified-root-f95c3fbb/related-task-automated-coverage.json，直接引用此次 TRX 的 SHA-256 及用例。当前 C 盘可用 5029339136 B，D 盘 12215308288 B，逻辑删除 0 B；保留两次入口诊断、最新包和恢复复验夹具。
