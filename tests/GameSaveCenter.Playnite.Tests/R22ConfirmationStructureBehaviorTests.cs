@@ -6,7 +6,11 @@ using System.Windows.Controls;
 using System.Linq;
 using System.Xml.Linq;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
+using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
 using Xunit;
 
@@ -34,6 +38,48 @@ public sealed class R22ConfirmationStructureBehaviorTests
             buttons.Select(node => (string?)node.Attribute(names + "Name")).ToArray());
         Assert.All(buttons.Take(4), node => Assert.Equal("0,0,8,8", (string?)node.Attribute("Margin")));
         Assert.Equal("0,0,0,8", (string?)confirm.Attribute("Margin"));
+    }
+
+    [Fact]
+    public void RestoreTargetDirectoriesWrapAndCanBeCopiedWithoutEditing()
+    {
+        RunSta(() =>
+        {
+            var document = XDocument.Load(Path.Combine(TestRepositoryContext.Root,
+                "src", "GameSaveCenter.Playnite", "Views", "DashboardView.xaml"));
+            XNamespace names = "http://schemas.microsoft.com/winfx/2006/xaml";
+            var source = document.Descendants().Single(node =>
+                (string?)node.Attribute(names + "Name") == "DialogRestoreTargetDirectories");
+            var editor = Assert.IsType<TextBox>(XamlReader.Parse(source.ToString()));
+            var commonRoot = @"D:\SyntheticGames\An intentionally long shared directory name\Another shared component\";
+            var left = commonRoot + @"Desktop\Profile";
+            var right = commonRoot + @"Handheld\Profile";
+            editor.DataContext = new RestoreConfirmationDetails("合成游戏", new BackupVersionDto(),
+                new RestoreConfirmationPreviewDto { TargetDirectories = { left, right } });
+
+            var resources = new GameSaveCenter.Playnite.Views.Development.UiFrameworkProbeView();
+            var root = new Border { Width = 160, Child = editor };
+            root.Resources.MergedDictionaries.Add(resources.Resources);
+            var host = new Window
+            {
+                Content = root, Width = 200, Height = 300, ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None, Opacity = 0.01
+            };
+            try
+            {
+                host.Show();
+                host.UpdateLayout();
+                Assert.True(editor.IsReadOnly);
+                Assert.True(editor.Focusable);
+                Assert.Equal(TextWrapping.Wrap, editor.TextWrapping);
+                Assert.Equal("恢复目标目录", AutomationProperties.GetName(editor));
+                Assert.True(editor.LineCount > 2);
+                editor.SelectAll();
+                Assert.Equal(new[] { left, right }, editor.SelectedText.Replace("\r\n", "\n").Split('\n'));
+                Assert.True(ApplicationCommands.Copy.CanExecute(null, editor));
+            }
+            finally { host.Close(); }
+        });
     }
 
     [Fact]

@@ -1373,7 +1373,12 @@
                                     <Border Style="{DynamicResource GscRedesignSubCard}" Padding="8" Margin="0,0,0,5">
                                         <StackPanel>
                                             <TextBlock Text="目标目录" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Directories}" TextWrapping="Wrap" Margin="0,4,0,0" ToolTip="{Binding Directories}"/>
+                                            <TextBox x:Name="DialogRestoreTargetDirectories"
+                                                     Style="{DynamicResource GscWpfUiTechnicalTextBox}"
+                                                     Text="{Binding Directories, Mode=OneWay}"
+                                                     TextWrapping="Wrap" Margin="0,4,0,0"
+                                                     AutomationProperties.Name="恢复目标目录"
+                                                     ToolTip="{Binding Directories}"/>
                                         </StackPanel>
                                     </Border>
                                 </UniformGrid>
