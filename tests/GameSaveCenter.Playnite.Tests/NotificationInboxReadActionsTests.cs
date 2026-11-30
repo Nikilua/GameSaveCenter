@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.ViewModels;
 using Xunit;
 
@@ -75,6 +76,28 @@ public sealed class NotificationInboxReadActionsTests
         Assert.Equal(1, changed);
         var request = Assert.Single(requests);
         Assert.Equal(new[] { "game-a" }, Assert.IsType<NotificationRecordIdsDto>(request.Payload).NotificationIds);
+    }
+
+    [Fact]
+    public void VisibleReadFeedbackNamesTheScopeAndChangedCountOnce()
+    {
+        var feedback = NotificationInboxActionFeedback.VisibleReadCompleted("当前游戏：同名游戏 A · 使用 Playnite 游戏 ID 匹配", 4);
+
+        Assert.Equal("通知已更新", feedback.Title);
+        Assert.Equal(UiNotificationKind.Success, feedback.Kind);
+        Assert.Contains("同名游戏 A", feedback.Message);
+        Assert.Contains("4 条未读通知", feedback.Message);
+        Assert.Contains("被筛除项保持原状态", feedback.Message);
+    }
+
+    [Fact]
+    public void VisibleReadFeedbackExplainsWhenThereWasNothingToChange()
+    {
+        var feedback = NotificationInboxActionFeedback.VisibleReadCompleted("当前游戏：同名游戏 A", 0);
+
+        Assert.Equal(UiNotificationKind.Success, feedback.Kind);
+        Assert.Contains("当前筛选结果没有未读通知", feedback.Message);
+        Assert.Contains("同名游戏 A", feedback.Message);
     }
 
     [Fact]

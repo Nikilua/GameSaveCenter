@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  33756,
+    "testProcessStartedUtc":  "2026-11-30T19:20:53.9356065Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-11-30T19:20:53.8589468Z",
+    "completedUtc":  "2026-11-30T19:22:27.4335881Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscTask22Retry03_9be88cf3",
+    "expectedDesktop":  "GscTask22Retry03_9be88cf3",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

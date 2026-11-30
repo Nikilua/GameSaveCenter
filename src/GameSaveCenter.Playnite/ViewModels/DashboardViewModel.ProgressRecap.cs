@@ -19,10 +19,16 @@ namespace GameSaveCenter.Playnite.ViewModels
         private string progressRecapStatus = string.Empty;
 
         internal event EventHandler<ProgressRecapOrderMoveStartingEventArgs>? ProgressRecapOrderMoveStarting;
-        event EventHandler<ProgressRecapOrderMoveStartingEventArgs>? IProgressRecapOrderMoveSource.ProgressRecapOrderMoveStarting
+        internal event EventHandler<ProgressRecapOrderRemovalStartingEventArgs>? ProgressRecapOrderRemovalStarting;
+        event EventHandler<ProgressRecapOrderMoveStartingEventArgs>? IProgressRecapOrderInteractionSource.ProgressRecapOrderMoveStarting
         {
             add => ProgressRecapOrderMoveStarting += value;
             remove => ProgressRecapOrderMoveStarting -= value;
+        }
+        event EventHandler<ProgressRecapOrderRemovalStartingEventArgs>? IProgressRecapOrderInteractionSource.ProgressRecapOrderRemovalStarting
+        {
+            add => ProgressRecapOrderRemovalStarting += value;
+            remove => ProgressRecapOrderRemovalStarting -= value;
         }
 
         public bool ProgressRecapKeepMissing
@@ -90,6 +96,14 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void RemoveProgressRecapItem(object? value)
         {
             if (value is not ProgressRecapOrderItemViewModel item) return;
+            var currentIndex = progressRecapSelectionOrder.Items.IndexOf(item);
+            if (currentIndex < 0) return;
+            var focusTarget = currentIndex + 1 < progressRecapSelectionOrder.Count
+                ? progressRecapSelectionOrder.Items[currentIndex + 1]
+                : currentIndex > 0 ? progressRecapSelectionOrder.Items[currentIndex - 1] : null;
+            ProgressRecapOrderRemovalStarting?.Invoke(this,
+                new ProgressRecapOrderRemovalStartingEventArgs(item, focusTarget));
+
             var card = BackupGalleryItems.FirstOrDefault(candidate =>
                 ProgressRecapIdentity.From(candidate.Backup).Equals(item.Identity));
             if (card?.IsSelected == true)

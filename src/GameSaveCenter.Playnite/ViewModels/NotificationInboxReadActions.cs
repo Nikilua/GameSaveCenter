@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Core.Services;
+using GameSaveCenter.Playnite.Infrastructure;
 
 namespace GameSaveCenter.Playnite.ViewModels;
 
@@ -62,5 +63,17 @@ internal sealed class NotificationInboxReadActions
         return writeRequest(
             MessageTypes.MarkNotificationRecordsRead,
             new NotificationRecordIdsDto { NotificationIds = ids.ToList() });
+    }
+}
+
+internal static class NotificationInboxActionFeedback
+{
+    internal static UiNotificationEventArgs VisibleReadCompleted(string scopeDescription, int changedCount)
+    {
+        var scope = string.IsNullOrWhiteSpace(scopeDescription) ? "当前筛选结果" : scopeDescription.Trim();
+        var message = changedCount <= 0
+            ? $"范围：{scope}。当前筛选结果没有未读通知。"
+            : $"范围：{scope}。已将 {changedCount} 条未读通知标为已读；被筛除项保持原状态。";
+        return new UiNotificationEventArgs("通知已更新", message, UiNotificationKind.Success);
     }
 }

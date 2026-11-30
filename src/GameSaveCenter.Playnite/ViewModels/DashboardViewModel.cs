@@ -26,7 +26,7 @@ using Playnite.SDK;
 namespace GameSaveCenter.Playnite.ViewModels
 {
     /// <summary>Apple-inspired dashboard state; all file operations remain in the Worker.</summary>
-    public sealed partial class DashboardViewModel : ObservableObject, IProgressRecapOrderMoveSource
+    public sealed partial class DashboardViewModel : ObservableObject, IProgressRecapOrderInteractionSource
     {
         partial void OnWorkspaceStateInitialize();
         partial void OnNavigationStateInitialize();

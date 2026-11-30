@@ -301,6 +301,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (viewModelSubscribed) return;
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            viewModel.UiNotificationRequested += OnUiNotificationRequested;
             viewModel.AttentionCenterRequested += OnAttentionCenterRequested;
             viewModel.GamePickerRequested += OnGamePickerRequested;
             viewModel.GamePicker.PlatformFilterOptions.CollectionChanged += OnGamePickerPlatformOptionsChanged;
@@ -311,6 +312,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (!viewModelSubscribed) return;
             viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            viewModel.UiNotificationRequested -= OnUiNotificationRequested;
             viewModel.AttentionCenterRequested -= OnAttentionCenterRequested;
             viewModel.GamePickerRequested -= OnGamePickerRequested;
             viewModel.GamePicker.PlatformFilterOptions.CollectionChanged -= OnGamePickerPlatformOptionsChanged;

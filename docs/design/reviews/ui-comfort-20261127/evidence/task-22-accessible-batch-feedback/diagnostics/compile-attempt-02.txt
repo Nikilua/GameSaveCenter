@@ -1,0 +1,12 @@
+  正在确定要还原的项目…
+  已还原 [repo]\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj (用时 121 毫秒)。
+  已还原 [repo]\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj (用时 115 毫秒)。
+  已还原 [repo]\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj (用时 115 毫秒)。
+  已还原 [repo]\src\GameSaveCenter.Core\GameSaveCenter.Core.csproj (用时 115 毫秒)。
+  已还原 [repo]\src\GameSaveCenter.Contracts\GameSaveCenter.Contracts.csproj (用时 115 毫秒)。
+  GameSaveCenter.Contracts -> [repo]\.tmp\comfort-task22-candidate-9be88cf3-20261201\retry-02\build\bin\GameSaveCenter.Contracts\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> [repo]\.tmp\comfort-task22-candidate-9be88cf3-20261201\retry-02\build\bin\GameSaveCenter.Core\Release\netstandard2.0\GameSaveCenter.Core.dll
+  GameSaveCenter.Playnite -> [repo]\.tmp\comfort-task22-candidate-9be88cf3-20261201\retry-02\build\bin\GameSaveCenter.Playnite\Release\net462\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.HostAuditSeeder -> [repo]\.tmp\comfort-task22-candidate-9be88cf3-20261201\retry-02\build\bin\GameSaveCenter.Playnite.HostAuditSeeder\Release\net462\GameSaveCenter.Playnite.HostAuditSeeder.dll
+[repo]\tests\GameSaveCenter.Playnite.Tests\NotificationInboxReadActionsTests.cs(86,22): error CS0103: 当前上下文中不存在名称“UiNotificationKind” [[repo]\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+[repo]\tests\GameSaveCenter.Playnite.Tests\NotificationInboxReadActionsTests.cs(97,22): error CS0103: 当前上下文中不存在名称“UiNotificationKind” [[repo]\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]

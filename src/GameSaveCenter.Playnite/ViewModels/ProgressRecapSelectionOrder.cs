@@ -6,9 +6,10 @@ using GameSaveCenter.Contracts;
 
 namespace GameSaveCenter.Playnite.ViewModels
 {
-    internal interface IProgressRecapOrderMoveSource
+    internal interface IProgressRecapOrderInteractionSource
     {
         event EventHandler<ProgressRecapOrderMoveStartingEventArgs>? ProgressRecapOrderMoveStarting;
+        event EventHandler<ProgressRecapOrderRemovalStartingEventArgs>? ProgressRecapOrderRemovalStarting;
     }
 
     internal sealed class ProgressRecapOrderMoveStartingEventArgs : EventArgs
@@ -26,6 +27,20 @@ namespace GameSaveCenter.Playnite.ViewModels
         internal ProgressRecapOrderItemViewModel MovedItem { get; }
         internal ProgressRecapOrderItemViewModel AdjacentItem { get; }
         internal int Direction { get; }
+    }
+
+    internal sealed class ProgressRecapOrderRemovalStartingEventArgs : EventArgs
+    {
+        internal ProgressRecapOrderRemovalStartingEventArgs(
+            ProgressRecapOrderItemViewModel removedItem,
+            ProgressRecapOrderItemViewModel? focusTargetItem)
+        {
+            RemovedItem = removedItem;
+            FocusTargetItem = focusTargetItem;
+        }
+
+        internal ProgressRecapOrderItemViewModel RemovedItem { get; }
+        internal ProgressRecapOrderItemViewModel? FocusTargetItem { get; }
     }
 
     internal readonly struct ProgressRecapIdentity : IEquatable<ProgressRecapIdentity>

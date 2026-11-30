@@ -121,6 +121,74 @@ public sealed class ProgressRecapOrderBehaviorTests
     [Theory]
     [InlineData(GameSaveCenterThemeMode.Light)]
     [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void CompactGalleryMovesFocusToTheNextRemoveActionAndAnnouncesItsPosition(GameSaveCenterThemeMode theme)
+    {
+        RunSta(() =>
+        {
+            var state = new GalleryState();
+            var view = CreateView(state, theme, motionEnabled: false, highContrast: false);
+            var window = new Window { Width = 760, Height = 640, Content = view, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                var orderList = ExpandOrderEditor(view, window);
+                var removed = state.ProgressRecapOrderItems[1];
+                var presenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(removed));
+                var remove = FindVisualChildren<ButtonBase>(presenter).Single(button =>
+                    AutomationProperties.GetName(button).EndsWith("，移除", StringComparison.Ordinal));
+
+                Assert.True(remove.Focus());
+                InvokeClick(remove);
+                PumpLayout(window);
+
+                Assert.Equal(new[] { "起点", "王城前" }, state.ProgressRecapOrderItems.Select(item => item.Title));
+                var focusTarget = state.ProgressRecapOrderItems[1];
+                var focused = Assert.IsAssignableFrom<ButtonBase>(Keyboard.FocusedElement);
+                var focusTargetPresenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(focusTarget));
+                Assert.True(IsAncestorOrSelf(focusTargetPresenter, focused));
+                Assert.Equal("第 2 项，共 2 项：王城前，移除", AutomationProperties.GetName(focused));
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
+    public void CompactGalleryReturnsFocusToTheEditorHeaderAfterRemovingTheLastItem()
+    {
+        RunSta(() =>
+        {
+            var state = new GalleryState(itemCount: 1);
+            var view = CreateView(state, GameSaveCenterThemeMode.Light, motionEnabled: false, highContrast: false);
+            var window = new Window { Width = 760, Height = 640, Content = view, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                var orderList = ExpandOrderEditor(view, window);
+                var item = state.ProgressRecapOrderItems[0];
+                var presenter = Assert.IsAssignableFrom<FrameworkElement>(orderList.ItemContainerGenerator.ContainerFromItem(item));
+                var remove = FindVisualChildren<ButtonBase>(presenter).Single(button =>
+                    AutomationProperties.GetName(button).EndsWith("，移除", StringComparison.Ordinal));
+
+                Assert.True(remove.Focus());
+                InvokeClick(remove);
+                PumpLayout(window);
+
+                Assert.Empty(state.ProgressRecapOrderItems);
+                Assert.False(state.HasProgressRecapItems);
+                var expander = FindVisualChildren<Expander>(view).Single(candidate =>
+                    AutomationProperties.GetName(candidate) == "已选进度顺序编辑器");
+                var header = FindVisualChildren<ToggleButton>(expander).Single(button => button.Name == "HeaderSite");
+                Assert.Same(header, Keyboard.FocusedElement);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
     public void NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits(GameSaveCenterThemeMode theme)
     {
         RunSta(() =>
@@ -525,7 +593,7 @@ public sealed class ProgressRecapOrderBehaviorTests
             AutomationProperties.GetName(item) == "已选进度顺序");
     }
 
-    private sealed class GalleryState : INotifyPropertyChanged, IProgressRecapOrderMoveSource
+    private sealed class GalleryState : INotifyPropertyChanged, IProgressRecapOrderInteractionSource
     {
         private readonly ProgressRecapSelectionOrder order = new ProgressRecapSelectionOrder();
 
@@ -555,6 +623,13 @@ public sealed class ProgressRecapOrderBehaviorTests
             RemoveProgressRecapItemCommand = new RelayCommand(item =>
             {
                 var selected = (ProgressRecapOrderItemViewModel)item!;
+                var index = order.Items.IndexOf(selected);
+                if (index < 0) return;
+                var focusTarget = index + 1 < order.Count
+                    ? order.Items[index + 1]
+                    : index > 0 ? order.Items[index - 1] : null;
+                ProgressRecapOrderRemovalStarting?.Invoke(this,
+                    new ProgressRecapOrderRemovalStartingEventArgs(selected, focusTarget));
                 var card = BackupGalleryItems.First(candidate => ProgressRecapIdentity.From(candidate.Backup).Equals(selected.Identity));
                 card.IsSelected = false;
             });
@@ -586,6 +661,7 @@ public sealed class ProgressRecapOrderBehaviorTests
         public ICommand MoveProgressRecapItemDownCommand { get; }
         public ICommand RemoveProgressRecapItemCommand { get; }
         public event EventHandler<ProgressRecapOrderMoveStartingEventArgs>? ProgressRecapOrderMoveStarting;
+        public event EventHandler<ProgressRecapOrderRemovalStartingEventArgs>? ProgressRecapOrderRemovalStarting;
         public event PropertyChangedEventHandler? PropertyChanged;
 
         private void Move(ProgressRecapOrderItemViewModel item, int direction)

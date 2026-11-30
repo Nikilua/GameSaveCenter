@@ -1,3 +1,15 @@
+## 2026-12-01 舒适度任务 22：批量已读结果与移除后焦点（宿主待验）
+
+计划 22 的具体场景为：仅标记当前游戏当前可见的未读通知；同名游戏、全局记录和筛除项保持原状态；操作只播报一次范围与结果；画廊移除后键盘/读屏焦点能继续处理下一项，后台计数变化不反复打断阅读。1–3 的合成数据宿主和后台新档提示复核在计划表已有证据，1、2、3 状态均为“已有证据满足”；本批只处理 22。
+
+已有覆盖包括 `NotificationInboxReadActionsTests.MarkVisibleCurrentGameSnapshotExcludesSameNameGameAndGlobalRecords`（按稳定游戏 ID 区分同名游戏/全局通知）、`MarkVisibleUsesOnlyUnreadItemsInTheProvidedFilteredSet`（仅发送可见未读稳定 ID、去重），以及画廊当前位置 UIA 名称和换位焦点。缺口是批量已读成功后没有按范围/变更数提示，且移除焦点所在卡片后没有续接焦点。本批在 `DashboardViewModel.Notifications.cs` 捕获可见项快照和当时范围，复用既有页面 `FeedbackToast` 一次呈现结果；没有为普通计数变化加 Live Region 或 Toast。画廊在移除前记录焦点是否位于被移除卡片，布局更新后聚焦同位置下一项（末项退至前项），空列表回到顺序编辑器标题；继续使用现有按钮的当前位置 UIA 名称、命令和 `BringIntoView`，未改游戏选框或滚动系统。
+
+基线使用 SDK 8.0.423 Release 的 `NotificationInboxReadActionsTests` 与 `ProgressRecapOrderBehaviorTests`，TRX 为 19 通过、0 失败、0 跳过。候选定向运行同两类，24 通过、0 失败、0 跳过；自动化覆盖 Light/Dark、760×640 窄视口、动效关闭、同名/全局范围稳定 ID、反馈文案、移除中间项后聚焦“第 2 项，共 2 项”按钮及最后一项删除后回到编辑器标题。测试在独立 desktop `GscTask22Retry03_9be88cf3` 执行，进程退出 0，输入 desktop 前后保持 `Default`。baseline/candidate TRX、desktop 结果和控制台保存在[任务 22 证据目录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。两次早期编译失败的完整输出也保留：一次调用不存在的 `ItemsControl.ScrollIntoView`，改为子项 `BringIntoView`；一次测试文件漏引用 `UiNotificationKind` 所在命名空间，补 using 后最终定向通过。
+
+`python scripts/validate-source.py .` exit 0；仓库 WPF 静态校验对生产项目扫描 27 个 XAML，0 errors、25 warnings、164 info、exit 0。本批没有 XAML/主题改动；视觉 Toast 沿用 Demo-first 共享样式，变化属于操作结果的无焦点播报和键盘焦点恢复。自动化证明按钮名称/键盘位置和结果文案，不等同于真实屏幕阅读器/UIA 客户端事件；无真实宿主截图或手工 UI 证据。
+
+实际宿主门禁尚未启动。当前 PID 7988 的路径是 Playnite，标题 `Startup Error`；旧任务 8 的 retry-02 记载同一 PID 和隔离 profile `.tmp/comfort-task8-visible-f95c3fbb-profile`、私有管道 `GameSaveCenter.Worker.Audit.Comfort.Perf.9095321f62c64008a2d46a1635b68c1f`。CUA 窗口枚举未暴露它；调用 `CloseMainWindow` 被接受但 3 秒后 PID 仍运行，没有强制结束，也没有删其 profile、安全标记或诊断。隔离根入口会拒绝并发 Playnite/Worker。该原因同时阻断本任务最终宿主交互、精确 SHA 根目录 `GameSaveCenter-一键构建安装运行.cmd`（包括完整 TRX 计数、安装版本、六程序集身份及 Worker 私有 IPC 首页）和双 SDK workflow 收口；需先正常退出该旧隔离错误窗，再在最终产品 SHA 重做。状态“待验及原因”，不把定向自动化通过记为产品交付完成。13 号冻结验收仍留到最后。
+
 ## 2026-11-29 舒适度第四批存档搜索输入法组合态
 
 计划任务 19 的真实微软拼音复核发现，旧候选 `6bb3d3b90f2f4ed4ba4e97d0766d20675b64a07b` 在存档搜索框输入 `zhongguo` 后显示候选“1 中国”，第一次 Enter 却已发起全局历史搜索，页眉保留原始拼音。Esc 会关候选并留在历史页。命令目录和游戏选框的 Enter/Esc 操作及 WPF 7/7 回归已有证据，本批没有改动它们。

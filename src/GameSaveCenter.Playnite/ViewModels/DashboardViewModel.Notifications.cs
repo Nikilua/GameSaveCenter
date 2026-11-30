@@ -25,6 +25,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         private long notificationInboxRequestGeneration;
         private NotificationInboxReadActions notificationInboxReadActions = null!;
 
+        internal event EventHandler<UiNotificationEventArgs>? UiNotificationRequested;
+
         public BatchObservableCollection<NotificationRecordDto> NotificationRecords { get; } = new BatchObservableCollection<NotificationRecordDto>();
         public BatchObservableCollection<NotificationInboxItem> NotificationInboxItems { get; } = new BatchObservableCollection<NotificationInboxItem>();
         public IReadOnlyList<string> NotificationSeverityOptions { get; } = new[] { "全部级别", "错误", "警告", "成功", "信息" };
@@ -272,8 +274,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         private Task MarkVisibleNotificationsReadAsync()
         {
             var visibleItems = NotificationInboxItems.ToList();
+            var scopeDescription = NotificationGameScopeDescription;
             return RunNotificationRecordMutationAsync(async () =>
-                (int?)await notificationInboxReadActions.MarkVisibleAsReadAsync(visibleItems));
+                (int?)await notificationInboxReadActions.MarkVisibleAsReadAsync(visibleItems),
+                changedCount => UiNotificationRequested?.Invoke(
+                    this,
+                    NotificationInboxActionFeedback.VisibleReadCompleted(scopeDescription, changedCount)));
         }
 
         private Task ClearReadNotificationRecordsAsync()
@@ -374,7 +380,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             RequestTaskHistoryRefresh(immediate: true, force: true);
         }
 
-        private async Task RunNotificationRecordMutationAsync(Func<Task<int?>> mutation)
+        private async Task RunNotificationRecordMutationAsync(Func<Task<int?>> mutation, Action<int>? onSuccess = null)
         {
             if (IsNotificationInboxLoading || IsNotificationInboxMutating) return;
 
@@ -384,7 +390,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 var result = await mutation();
                 if (result.HasValue)
+                {
                     await LoadNotificationInboxAsync();
+                    onSuccess?.Invoke(result.Value);
+                }
             }
             catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
             {

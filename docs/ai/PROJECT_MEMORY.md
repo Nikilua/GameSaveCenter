@@ -1,3 +1,9 @@
+## 2026-12-01 舒适度任务 22 当前续跑
+
+任务 22 本地候选已实现并完成定向回归，但仍为“待验及原因”：批量已读沿用稳定 ID 快照和既有 `FeedbackToast`，成功反馈只在操作后发一次范围/计数，不监听后台计数；画廊删除焦点所在卡片后转到下一项/前一项，删除最后项时回编辑器标题。SDK 8.0.423 定向 Release TRX 24/24、0 失败、0 跳过；基线为 19/19。自动化覆盖 Light/Dark、760×640、减少动效、同名/全局记录过滤和键盘焦点；不等同于可见 Playnite/读屏器证据。见[任务 22 工作日志](WORKLOG.md#2026-12-01-舒适度任务-22-批量已读结果与移除后焦点宿主待验)与[证据目录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+
+当前 PID 7988 对应任务 8 创建的隔离 profile `.tmp/comfort-task8-visible-f95c3fbb-profile` 和专用 Worker pipe，标题 `Startup Error`；CUA 没枚举出可用窗口。温和 CloseMainWindow 仍未令 PID 退出，未强制结束或删除 profile/诊断。隔离一键入口因已有 Playnite/Worker 会拒绝，因此任务 22 最终宿主、最终 SHA 一键门禁及同 SHA 两 SDK Actions 尚未完成。完成条件：错误窗正常退出后，先在产品 SHA 实跑根入口和可见 UI，再查询该 SHA 的两 SDK jobs；源改动则需在新 SHA 重做门禁。13 号冻结验收仍最后。
+
 ## 2026-11-30 舒适度第五批：空结果恢复路径（已实施并验证）
 
 计划第 21 项产品 SHA `c067e9f742717ceb5b1810eba468006ae1170e6b` 已提交推送 `origin/main`。历史空库复用真实 `DetectPathsCommand`；筛选零结果提供返回当前游戏历史的清除入口；通知清筛选回到当前游戏；媒体已有首次空库/过滤空态入口，没有复制实现。真实隔离 Playnite 的历史 0/100→100/100、通知 0/53→当前游戏 45/53、媒体首次空库提示均经可见操作核对；深浅主题、1112×900 窄窗、键盘行导航与关闭界面动画代表流程有实机证据。自动化 36/36 定向通过，全量 2,138 项（2,080 通过、0 失败、58 跳过）；SDK 8.0.423 构建 0 警告/错误。根一键入口 exit 0，六程序集同 SHA，隔离 Worker IPC 正确；Actions [run #1649](https://github.com/Nikilua/GameSaveCenter/actions/runs/46295412160) 基线与 SDK 10 jobs 均 completed/success。媒体宿主只有 0 项，未声称实际验过媒体筛选/错误；读取失败和刷新无空态闪烁由自动化覆盖。13 号冻结验收仍最后。

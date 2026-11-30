@@ -49,9 +49,11 @@ namespace GameSaveCenter.Playnite.Views
         private DashboardViewModel? backupArrivalModel;
         private INotifyCollectionChanged? recapOrderCollection;
         private NotifyCollectionChangedEventHandler? recapOrderCollectionChangedHandler;
-        private IProgressRecapOrderMoveSource? recapOrderMoveSource;
+        private IProgressRecapOrderInteractionSource? recapOrderInteractionSource;
         private EventHandler<ProgressRecapOrderMoveStartingEventArgs>? recapOrderMoveStartingHandler;
+        private EventHandler<ProgressRecapOrderRemovalStartingEventArgs>? recapOrderRemovalStartingHandler;
         private ProgressRecapOrderMoveStartingEventArgs? pendingRecapOrderMove;
+        private PendingProgressRecapOrderRemoval? pendingRecapOrderRemoval;
         private string? restoreStepMotionKey;
 
         internal Action? PreferencePersistenceOverrideForBehaviorTest { get; set; }
@@ -199,11 +201,13 @@ namespace GameSaveCenter.Playnite.Views
                 recapOrderCollectionChangedHandler = OnProgressRecapOrderCollectionChanged;
                 recapOrderCollection.CollectionChanged += recapOrderCollectionChangedHandler;
             }
-            recapOrderMoveSource = DataContext as IProgressRecapOrderMoveSource;
-            if (recapOrderMoveSource != null)
+            recapOrderInteractionSource = DataContext as IProgressRecapOrderInteractionSource;
+            if (recapOrderInteractionSource != null)
             {
                 recapOrderMoveStartingHandler = OnProgressRecapOrderMoveStarting;
-                recapOrderMoveSource.ProgressRecapOrderMoveStarting += recapOrderMoveStartingHandler;
+                recapOrderInteractionSource.ProgressRecapOrderMoveStarting += recapOrderMoveStartingHandler;
+                recapOrderRemovalStartingHandler = OnProgressRecapOrderRemovalStarting;
+                recapOrderInteractionSource.ProgressRecapOrderRemovalStarting += recapOrderRemovalStartingHandler;
             }
             ProgressRecapOrderList.UpdateLayout();
         }
@@ -214,11 +218,15 @@ namespace GameSaveCenter.Playnite.Views
                 recapOrderCollection.CollectionChanged -= recapOrderCollectionChangedHandler;
             recapOrderCollection = null;
             recapOrderCollectionChangedHandler = null;
-            if (recapOrderMoveSource != null && recapOrderMoveStartingHandler != null)
-                recapOrderMoveSource.ProgressRecapOrderMoveStarting -= recapOrderMoveStartingHandler;
-            recapOrderMoveSource = null;
+            if (recapOrderInteractionSource != null && recapOrderMoveStartingHandler != null)
+                recapOrderInteractionSource.ProgressRecapOrderMoveStarting -= recapOrderMoveStartingHandler;
+            if (recapOrderInteractionSource != null && recapOrderRemovalStartingHandler != null)
+                recapOrderInteractionSource.ProgressRecapOrderRemovalStarting -= recapOrderRemovalStartingHandler;
+            recapOrderInteractionSource = null;
             recapOrderMoveStartingHandler = null;
+            recapOrderRemovalStartingHandler = null;
             pendingRecapOrderMove = null;
+            pendingRecapOrderRemoval = null;
             if (!normalize) return;
             foreach (var item in ProgressRecapOrderList.Items)
             {
@@ -229,7 +237,13 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnProgressRecapOrderCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            if (e.Action != NotifyCollectionChangedAction.Move || !IsLoaded) return;
+            if (!IsLoaded) return;
+            if (e.Action == NotifyCollectionChangedAction.Remove)
+            {
+                RestoreProgressRecapRemovalFocus(e);
+                return;
+            }
+            if (e.Action != NotifyCollectionChangedAction.Move) return;
             var moved = e.NewItems?.OfType<ProgressRecapOrderItemViewModel>().FirstOrDefault();
             if (moved == null) return;
 
@@ -278,6 +292,64 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnProgressRecapOrderMoveStarting(object? sender, ProgressRecapOrderMoveStartingEventArgs e)
             => pendingRecapOrderMove = e;
+
+        private void OnProgressRecapOrderRemovalStarting(object? sender, ProgressRecapOrderRemovalStartingEventArgs e)
+        {
+            var focused = Keyboard.FocusedElement as DependencyObject;
+            var removedContainer = ProgressRecapOrderList.ItemContainerGenerator.ContainerFromItem(e.RemovedItem) as DependencyObject;
+            pendingRecapOrderRemoval = new PendingProgressRecapOrderRemoval(
+                e,
+                focused != null && removedContainer != null && IsDescendantOrSelf(removedContainer, focused));
+        }
+
+        private void RestoreProgressRecapRemovalFocus(NotifyCollectionChangedEventArgs e)
+        {
+            var removedItem = e.OldItems?.OfType<ProgressRecapOrderItemViewModel>().FirstOrDefault();
+            var pending = pendingRecapOrderRemoval;
+            pendingRecapOrderRemoval = null;
+            if (removedItem == null || pending == null || pending.EventArgs.RemovedItem != removedItem || !pending.RestoreFocus)
+                return;
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (!IsLoaded) return;
+                ProgressRecapOrderList.UpdateLayout();
+                var focusTarget = pending.EventArgs.FocusTargetItem;
+                if (focusTarget != null
+                    && ProgressRecapOrderList.ItemContainerGenerator.ContainerFromItem(focusTarget) is FrameworkElement focusPresenter)
+                {
+                    focusPresenter.BringIntoView();
+                    ProgressRecapOrderList.UpdateLayout();
+                    var removeButton = FindVisualChildren<ButtonBase>(focusPresenter).FirstOrDefault(button =>
+                        button.IsEnabled
+                        && AutomationProperties.GetName(button).EndsWith("，移除", StringComparison.Ordinal));
+                    if (removeButton != null && removeButton.Focus()) return;
+                }
+
+                FocusProgressRecapOrderEditorHeader();
+            }));
+        }
+
+        private void FocusProgressRecapOrderEditorHeader()
+        {
+            var expander = FindVisualChildren<Expander>(this).FirstOrDefault(item =>
+                string.Equals(AutomationProperties.GetName(item), "已选进度顺序编辑器", StringComparison.Ordinal));
+            if (expander == null) return;
+            var header = FindVisualChildren<ToggleButton>(expander).FirstOrDefault(button => button.Name == "HeaderSite");
+            if (header == null || !header.Focus()) expander.Focus();
+        }
+
+        private sealed class PendingProgressRecapOrderRemoval
+        {
+            internal PendingProgressRecapOrderRemoval(ProgressRecapOrderRemovalStartingEventArgs eventArgs, bool restoreFocus)
+            {
+                EventArgs = eventArgs;
+                RestoreFocus = restoreFocus;
+            }
+
+            internal ProgressRecapOrderRemovalStartingEventArgs EventArgs { get; }
+            internal bool RestoreFocus { get; }
+        }
 
         private void AnimateRecapOrderItem(ProgressRecapOrderItemViewModel item, double offsetY)
         {
