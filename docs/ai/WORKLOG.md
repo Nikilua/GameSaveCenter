@@ -14413,3 +14413,15 @@ SDK 8.0.423 Release 编译 0 警告/0 错误；隔离 WPF 定向回归 `R22Confi
 任务 30 在同一 SHA 的 SDK 8.0.423 Release 测试程序集上复验。旧 SQLite 的成功迁移、缺列兼容、无效 schema 错误、旧通知缺列时的默认来源、封面跨重载与离线状态，21 通过、0 失败、0 跳过。旧配置无新增字段时默认值、视图密度与偏好往返、配置异常保留原数据，13 通过、0 失败、0 跳过。TRX 在 `artifacts/comfort-task30-upgrade-f95c3fbb/trx/` 的 `database-upgrade.trx` 与 `profile-upgrade.trx`。按上一版实际安装和合成资料复验同名游戏、选中游戏、历史备注、通知及无封面版本，以及首次/二次加载，仍待完成。未作产品改动。
 
 导出重试前检查 C 4,921,843,712 B、D 12,191,047,680 B。无执行进程后核对 `.tmp/comfort-task29-png-f95c3fbb` 是早期失败探针生成目录，只有散列相符的 120 B 旧合成 PNG。目标严格位于 `.tmp`，无重解析点、跟踪文件、工作树或文档引用。用 PowerShell literal-path 递归删除后验证路径消失。逻辑删除 120 B；删除前后 C 各 4,923,068,416 B、D 各 12,189,335,552 B。本批结束 C 4,923,080,704 B、D 12,189,274,112 B。成功重试的合成 PNG、原始 JSON、TRX 和安装包保留。
+
+## 2026-12-01 舒适度任务 5 深色窄窗通知复核
+
+场景沿用本清单第 5 项：980×640、1040×700 的通知范围、级别、时间、搜索和批量操作，另含长游戏名、无选中游戏以及 1040 窗至少 3 行。已有自动化在两主题、关闭动效、合成长标题/无当前游戏组合下通过 9/9，离屏图 8 张；684×400/744×460 分别显示 2/3 行，未测出扩大或重写控件的收益。此前浅色 1040×700 可见宿主显示 5 行，搜索 53→10、未读仍为 53，范围和批量入口同屏，旧复核曾无法观察范围键盘切换。
+
+本次用 f95 产品的隔离 Playnite 扩展程序集在深色 980×640、关闭 UI 动效下实际打开通知收件箱。状态显示 53 未读、53/53；页面同时呈现搜索、级别和时间下拉、全部游戏/当前游戏范围、刷新/详情/批量已读/清理已读控件，视口见 4 行记录和水平滚动条。鼠标把范围切到“当前游戏”后显示 45/53；焦点留在范围下拉，按 Home+Enter 返回“全部游戏”，列表恢复 53/53。范围这条键盘路径已实际切换。没有在该页实际输入搜索词。深色屏幕截图为 `artifacts/comfort-task5-980-f95c3fbb/notifications-dark-980x640-scope-options.jpg`、`notifications-dark-980x640-current-game-45of53.jpg` 与 `notifications-dark-980x640-all-games-keyboard-53of53.jpg`。
+
+宿主环境从旧隔离合成通知 profile 复制到新的 D 盘 `.tmp/c4p-replay-notices-dark-f95c3fbb`，重新定位 Playnite SQLite 到新 profile，使用独立 Worker 数据目录和私有管道 `GameSaveCenter.Worker.Audit.Comfort.daed6bc2bbaf4f31a55d4bc74b278ffd`。从 f95 根入口安装目录复制的六个程序集逐一与其 SHA-256 相等，版本身份 `0.6.73+f95c3fbb12956c5cc44f96be2df28abd79ccaf78`。Plugin log 显示加载 GameSaveCenter；私有 `dashboard.get` 返回 WorkerHealthy=true、两款合成游戏和相同 BuildIdentity，结果见 `artifacts/comfort-task5-980-f95c3fbb/worker-dashboard-read.json`。Playnite PID 22536 经官方 `--shutdown` exit 0，profile 进程归零。根目录一键入口的 f95 同 SHA 报告、161 TRX 统计（2,085 通过/0 失败/58 跳过）、六程序集安装核验和 Windows Build #1658 两 SDK 成功见[任务 6 同 SHA 门禁](#任务-6-同-sha-门禁与只读-worker-核验)。本次没有产品源码改动；文档提交不重复触发门禁。
+
+缺口明确保留：复制来的两款游戏都叫短名“GSC Audit Synthetic 001”，且选择器在没有有效首选 ID 时回退选择首个游戏；长游戏名与零游戏库下真正无当前游戏的可见态尚未覆盖。CUA 的 UI Automation 树返回 null，故不把手动画面冒充读屏验证。准备脚本在启动前发现三项隔离/路径问题，原始记录保存在 `preparation-failure-20261130.json`、`preparation-failure-02-20261130.json`、`preparation-failure-03-20261130.json`；没有修改源 profile 或真实库。无效中间副本两次均经路径边界、profile 标记、无重解析点、未跟踪/非工作树、无进程和无文档引用核验后用 PowerShell `Remove-Item -LiteralPath` 清除；各删除 169,787,547 B 与 169,788,850 B，路径消失，D 盘各回收 171,057,152 B，C 盘变化 0 B。保留旧合成源 profile、最终 f95 隔离 profile、三条诊断、三张截图、Worker 回包、安装包和根入口报告。批次开始 C/D 可用 4,728,401,920/12,156,735,488 B，结束 4,721,696,768/11,933,655,040 B；净变化包含最终 profile 复制和本批安装输出，不能归因于清理。
+
+本项登记“待验及原因”。此前浅色实际页来自前一集成复核，新深色目标尺寸由 f95 候选现场复核；长标题、无选中游戏、深色 1040×700 和实际 UIA 仍需补证。f95 产品门禁及双 SDK 结果已绑定产品 SHA；当前新增提交仅更新证据。
