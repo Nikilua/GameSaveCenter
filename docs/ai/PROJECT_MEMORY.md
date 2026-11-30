@@ -2481,3 +2481,7 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ## 2026-12-01 舒适度任务 9 慢 I/O 待验
 
 封面 Worker 每页最多 36 项，SQLite reader 枚举时同步 `File.Exists`；本机在线/混合样本不含受控延迟，无法证明慢盘收益。SDK 8.0.423 当前产品代码定向回归 Worker 4/4、Playnite 16/16，失败/跳过均 0；覆盖现有 Offline/Reclassified、取消与并发缓存语义，但非慢 I/O/宿主测量。隔离 Playnite PID 7988 仍在 Startup Error 且 CUA 无窗口，任务 9 保持“待验及原因”，不做未经测量的代码改动。详见[Task 9 封面慢 I/O 测量](WORKLOG.md#2026-12-01-舒适度任务-9-封面慢-io-测量缺口)。
+
+## 2026-12-01 舒适度任务 11-12 实机稳定性待验
+
+复核 f95 同代码 TRX 32/32：Worker 千轮 soak 1/1、Worker restart 9/9、IPC 与 request-context 11/11 各一组。覆盖隔离 Worker 与请求客户端，不覆盖可见 Playnite 长会话、宿主页中断恢复和快速操作。当前隔离 PID 7988 仍为 Startup Error 且 CUA 无窗口；任务 11/12 保持“待验及原因”，未改代码。详情见[Task 11-12 实机循环复核](WORKLOG.md#2026-12-01-舒适度任务-11-12-实机循环与中断恢复待验)。
