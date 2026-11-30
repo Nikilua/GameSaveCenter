@@ -265,6 +265,9 @@ public sealed class ProgressRecapOrderBehaviorTests
                 PumpLayout(window);
                 var gallery = FindVisualChildren<ListBox>(view).Single(item =>
                     AutomationProperties.GetName(item) == "带封面的存档进度");
+                // The Playnite shell leaves about 170 pixels for the gallery at 764 × 640.
+                gallery.MaxHeight = 170;
+                PumpLayout(window);
                 var firstCard = Assert.IsType<ListBoxItem>(gallery.ItemContainerGenerator.ContainerFromIndex(0));
                 var layout = FindVisualChildren<Grid>(firstCard).Single(item => item.Name == "BackupGalleryCardLayout");
                 var preview = FindVisualChildren<MediaThumbnailPreview>(firstCard).Single();
@@ -289,6 +292,16 @@ public sealed class ProgressRecapOrderBehaviorTests
                 Assert.True(label.ActualWidth > 0);
                 Assert.Same(state.OpenBackupGalleryVersionCommand, openVersion.Command);
                 Assert.True(include.IsChecked);
+
+                var viewport = FindVisualChildren<ScrollContentPresenter>(gallery).Single();
+                Assert.True(firstCard.ActualHeight > viewport.ActualHeight);
+                include.BringIntoView();
+                PumpLayout(window);
+                var includeBounds = include.TransformToAncestor(viewport).TransformBounds(new Rect(include.RenderSize));
+                Assert.InRange(includeBounds.Top, -0.5, viewport.ActualHeight);
+                Assert.InRange(includeBounds.Bottom, 0, viewport.ActualHeight + 0.5);
+                Assert.True(VirtualizingPanel.GetIsVirtualizing(gallery));
+                Assert.Equal(VirtualizationMode.Recycling, VirtualizingPanel.GetVirtualizationMode(gallery));
 
                 include.IsChecked = false;
                 Assert.Equal(2, state.ProgressRecapOrderItems.Count);

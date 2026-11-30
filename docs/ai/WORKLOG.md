@@ -14298,3 +14298,13 @@ SDK 8.0.423 Release 的新增尺寸/数据矩阵 2/2、完整 `NotificationInbox
 后续可见核验使用根入口已经安装的同 SHA 扩展，向原隔离 profile 加入该 SHA 编译的仓库合成库种子，仍使用原隔离 Worker 数据目录与私有管道。实际 Playnite PID 54680，Worker PID 49532，进程路径和亲子关系与安装一致。深色可见首页显示 GSC Audit Synthetic 001、Worker 正常。私有管道 `GameSaveCenter.Worker.Isolated.9bd9afe221ae4796a5da479ba13f62e1` 的 `dashboard.get` 返回 64 个游戏，均为该次种子的合成条目。证据在 `artifacts/comfort-task4-root-visible-b43b07fd/` 的 runner、seed manifest 与 private-worker-dashboard，嵌入式宿主审计独立记录 `EmbeddedDashboardCaptured=true`、`HighGateCount=0`。本次手工观察是首页，最近任务 0；画廊和通知目标矩阵仍需装载各自夹具复验。补充操作没有发起备份、恢复或写入用户目录的命令。
 
 收尾卷余量 C 5,714,505,728 B、D 3,619,332,096 B。两次宿主诊断、最新 ZIP/PEXT 与正在使用的隔离 profile 保留。此阶段未删除目录，逻辑删除量 0 B，以上余量变化为运行期间采样，不能归因于清理。
+
+## 2026-11-30 舒适度任务 4 窄窗卡片滚动
+
+场景为进度画廊的 0/1/3/9 项、长标题、离线图及窄窗卡片操作。复用原同数据对照的合成库，另建隔离 profile 和请求/事件管道，私有库有 2 个合成游戏、272 个版本、9 张封面、13 条媒体及 53 条通知。仅将同源配置、Playnite 库、夹具与 SQLite 逻辑副本导入新环境，重定位路径并核对 SQLite 外键和完整性。启动清单与数据来路在 `artifacts/comfort-task4-5-replay-b43b07fd/`。实际 Playnite 764×640、深色、关闭界面动画，首页显示合成任务、Worker 正常。进入 9 张封面的画廊，首屏为图片，滚轮和拖动滚动条均按整张跳过卡片底部的“加入回顾”和“查看存档版本”。Tab 焦点从首卡到下一张时也未显示操作。通知页同一窗口显示 53/53 和 3 条完整通知，批量范围可读。该窗口不代替任务 5 的 980×640 与 1040×700 场景。完成观察后退出隔离 Playnite。
+
+按 Demo 标题、预览、卡片操作的阅读顺序及 WPF 有限视口要求，图库保留短窗堆叠布局，只把虚拟化 ListBox 的滚动单位从整项改为像素。允许滚轮、拖动和原生 BringIntoView 显示一张高卡片的下半部。原 ScrollViewer、共享滚动条、虚拟化回收、选框、真实命令和恢复保护继续使用原实现。
+
+定向自动化 `ProgressRecapOrderBehaviorTests` 在 SDK 8.0.423 隔离桌面通过 14/14，0 失败、0 跳过。浅/深色、关闭界面动画，图库高度限到 170 DIP，断言首卡确实高于视口，令复选框 BringIntoView 后核对完整可见范围，并验证原命令与勾选计数。首跑把限高放在相邻用例，目标测试没有形成短视口并报 2 个失败，原始 TRX 保留。修正夹具后重跑结果在 `artifacts/comfort-task4-pixel-regression/retry/`。源码校验通过，WPF 技能扫描 27 XAML、0 error、25 既有结构警告。定向结果为提交前自动化证据。候选根入口、双 SDK CI 和真实宿主前后对照另行核对。
+
+开工 C 盘 5,720,932,352 B、D 盘 3,618,103,296 B；定向重试前 C 盘 5,714,882,560 B、D 盘 3,403,075,584 B。已检查旧审计构建 `.tmp/comfort-task4-5-host-profile-b43b07fd/audit-fixtures/build`，712 个文件、164,561,983 B，预检未发现跟踪内容、工作树、重解析点、文档引用或进程命令引用。包含二次安全核对的 PowerShell 清理调用被自动执行审查以 `blocked by policy` 阻止，实际删除 0 B。保留首跑原始诊断、当前包与合成重放副本。
