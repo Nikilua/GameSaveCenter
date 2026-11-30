@@ -14308,3 +14308,17 @@ SDK 8.0.423 Release 的新增尺寸/数据矩阵 2/2、完整 `NotificationInbox
 定向自动化 `ProgressRecapOrderBehaviorTests` 在 SDK 8.0.423 隔离桌面通过 14/14，0 失败、0 跳过。浅/深色、关闭界面动画，图库高度限到 170 DIP，断言首卡确实高于视口，令复选框 BringIntoView 后核对完整可见范围，并验证原命令与勾选计数。首跑把限高放在相邻用例，目标测试没有形成短视口并报 2 个失败，原始 TRX 保留。修正夹具后重跑结果在 `artifacts/comfort-task4-pixel-regression/retry/`。源码校验通过，WPF 技能扫描 27 XAML、0 error、25 既有结构警告。定向结果为提交前自动化证据。候选根入口、双 SDK CI 和真实宿主前后对照另行核对。
 
 开工 C 盘 5,720,932,352 B、D 盘 3,618,103,296 B；定向重试前 C 盘 5,714,882,560 B、D 盘 3,403,075,584 B。已检查旧审计构建 `.tmp/comfort-task4-5-host-profile-b43b07fd/audit-fixtures/build`，712 个文件、164,561,983 B，预检未发现跟踪内容、工作树、重解析点、文档引用或进程命令引用。包含二次安全核对的 PowerShell 清理调用被自动执行审查以 `blocked by policy` 阻止，实际删除 0 B。保留首跑原始诊断、当前包与合成重放副本。
+
+### 窄窗图库候选完成门禁与实机复验
+
+产品提交 `c82909dcb293cf11f79396c6e4b72427d35a6326` 已在 `origin/main`。[Windows Build #1656](https://github.com/Nikilua/GameSaveCenter/actions/runs/46347260442) 的[基线 SDK job](https://github.com/Nikilua/GameSaveCenter/actions/runs/46347260442/job/141612384285)和 [SDK 10.0.401 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/46347260442/job/141612384548) 均 completed/success。诊断 artifacts 为 15348120225、15346325788，预览包 artifact 为 15347771008。
+
+保留 D 盘首跑非零退出：运行 `20261130T032914295Z-cf34f234`，第 82 个 WPF 类前的引导器缺少临时 SDK 的 `dotnet.runtimeconfig.json`，入口 exit 1，已执行 1558 项中 1539 通过、0 断言失败、19 跳过。原始诊断 `artifacts/build-diagnostics/20261130T032916452Z-783304bd/` 及 `artifacts/comfort-task4-pixel-root-c82909dc/first-attempt-original-install.log`。D 盘不足默认 3 GiB。已核实的首跑构建树 `.tmp/c4p-build-c82909dc`（712 文件、164,545,497 B，无跟踪文件、工作树、重解析点、文档引用或占用）删除请求被自动审查以 `blocked by policy` 拒绝。
+
+用 LocalAppData 仓库 SDK 8.0.423 和 C 盘同 SHA 原样工作树重试。长工作树路径的首次 checkout 遇 MAX_PATH，失败后 Git 已撤销该注册；改用短路径及命令级 Git longpaths 设置。短工作树首次入口因未创建 `.tmp` 范围目录退出 1，原始日志在该工作树 `artifacts/candidate/entry-output.txt`。创建范围目录后运行 `GameSaveCenter-一键构建安装运行.cmd`，确认调用 `GameSaveCenter-Run.cmd` 并取得入口自身 exit 0。安装运行 `20261130T051446246Z-cce961f8`，诊断 `20261130T051448541Z-09496ee5`。Release、发布、ZIP/PEXT、0.6.73 安装及隔离 Playnite 启动均完成。161 份 TRX：2,084 通过、0 失败、58 跳过、0 超时或中止。两个包各 45,834,749 B，SHA-256 同为 `00D1078FE362C79425F55D9C8E6DC77F0677B13D5EA92CE7091BDF5E4E9D6D29`；六个程序集包内与安装散列一致，均为 `0.6.73+c82909dcb293cf11f79396c6e4b72427d35a6326`。入口及安装核验索引 `artifacts/comfort-task4-pixel-root-c82909dc/root-entry-verified.json`。
+
+真实宿主：从本次根安装取得六个程序集，分别启动 764×640 深浅色、动效关闭的同数据隔离 profile，均载入 9 张封面。旧 SHA 整卡滚动跳过首卡标题和底部操作；新 SHA 的滚轮可在首卡中间停留，两个文字操作均完整显示。深色已选 0→1→0，实际 Space 切换；浅色点击复选框后 Shift+Tab 聚焦“查看存档版本”，Enter 打开该版本及详情。3/9 项与离线样本已有本节前的同数据宿主对照，未在最终 SHA 逐张重复。首页看见合成任务及 Worker 正常，私有管道请求返回两个固定合成游戏与 50 条最近任务；Worker 健康且运行时 BuildIdentity 为完整产品 SHA。真实画面为会话中的 CUA 截图，启动、请求及退出记录见 `artifacts/comfort-task4-pixel-root-c82909dc/visible-*`。自动化为前述 14/14 及根 TRX，离屏 QA 431 文件、0 PROBLEM，分开记账。任务 4 记为已实施并验证。
+
+任务 5 运行同 SHA 1040×700 浅色合成宿主并关闭动效。视口实际显示 5 条完整通知，全部游戏、级别、时间、搜索及“筛选结果全部已读”入口同屏。搜索“退出备份摘要”显示 10/53，未读仍为 53；范围下拉可看到“全部游戏”和“当前游戏”，尝试 Down/Enter 未观察到切换。深色 980×640 只见首页，随后桌面报告用户输入，立即结束操作并退出隔离宿主。较早一次浅色基线启动后窗口最小化，工具未读取页面，通过 Playnite 支持的退出命令正常关闭。长游戏名、未选游戏和 980×640 深色通知页实机仍待验。
+
+结束卷余量 C 5,186,195,456 B、D 2,504,765,440 B。未删除目录，逻辑删除量 0 B；余量变化为重跑、安装和宿主副本所用空间的采样，不归因于清理。保留最新包、隔离环境和失败诊断。测试宿主已全部正常退出。
