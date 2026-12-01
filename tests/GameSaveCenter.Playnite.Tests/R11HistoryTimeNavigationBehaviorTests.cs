@@ -124,9 +124,69 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         }
 
         public int SaveTabIndex { get; set; } = 4;
+        public ReadWaitFeedback BackupSearchWait { get; } = new ReadWaitFeedback(() => { }, TimeSpan.FromMilliseconds(20));
+        public ReadWaitFeedback ProgressRecapWait { get; } = new ReadWaitFeedback(() => { }, TimeSpan.FromMilliseconds(20));
         public BackupGalleryCardViewModel[] BackupGalleryItems { get; }
         public System.Windows.Input.ICommand OpenBackupGalleryVersionCommand { get; }
         public BackupGalleryCardViewModel? Opened { get; private set; }
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light, 0, "停止等待当前历史查询")]
+    [InlineData(GameSaveCenterThemeMode.Dark, 4, "取消生成回顾图预览")]
+    public void ReadCancellationWaitsForSlowWorkAndReportsTheResultInTheSaveView(
+        GameSaveCenterThemeMode theme, int tab, string automationName)
+    {
+        RunSta(() =>
+        {
+            var state = new GalleryPageState(Backup("cover-version", DateTime.UtcNow)) { SaveTabIndex = tab };
+            var feedback = tab == 0 ? state.BackupSearchWait : state.ProgressRecapWait;
+            var view = new SaveCenterView { DataContext = state };
+            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, theme, false);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: true, motionEnabled: false);
+            var window = new Window { Width = 760, Height = 640, Content = view, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                var cancel = FindVisualChildren<ButtonBase>(view).Single(item =>
+                    AutomationProperties.GetName(item) == automationName);
+                var calls = 0;
+                feedback.Begin("等待读取", "已取消读取", () => calls++);
+                feedback.End();
+                PumpLayout(window);
+                Assert.False(cancel.IsVisible);
+                Assert.Empty(feedback.Text);
+
+                feedback.Begin("等待读取", "已取消读取", () => calls++);
+                var frame = new DispatcherFrame();
+                var guard = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                guard.Tick += (_, _) => frame.Continue = false;
+                System.ComponentModel.PropertyChangedEventHandler revealed = (_, change) =>
+                {
+                    if (change.PropertyName == nameof(ReadWaitFeedback.ShowCancel) && feedback.ShowCancel) frame.Continue = false;
+                };
+                feedback.PropertyChanged += revealed;
+                try { guard.Start(); Dispatcher.PushFrame(frame); }
+                finally { guard.Stop(); feedback.PropertyChanged -= revealed; }
+                PumpLayout(window);
+                Assert.Equal("等待读取", feedback.Text);
+                Assert.True(cancel.IsVisible && cancel.IsEnabled && cancel.Focusable);
+                Assert.True(KeyboardNavigation.GetIsTabStop(cancel));
+
+                InvokeClick(cancel);
+                Assert.Equal(1, calls);
+                Assert.Equal("正在取消…", feedback.Text);
+                Assert.False(feedback.CancelCommand.CanExecute(null));
+                feedback.End();
+                PumpLayout(window);
+                Assert.Equal("已取消读取", feedback.Text);
+                Assert.False(cancel.IsVisible);
+                feedback.Reset();
+                Assert.Empty(feedback.Text);
+            }
+            finally { feedback.Reset(); window.Close(); }
+        });
     }
 
     [Fact]

@@ -17,6 +17,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         private bool progressRecapSaving;
         private BitmapSource? progressRecapPreview;
         private string progressRecapStatus = string.Empty;
+        private ReadWaitFeedback? progressRecapWait;
+        private LatestRequestCoordinator.RequestScope? progressRecapFeedbackScope;
 
         internal event EventHandler<ProgressRecapOrderMoveStartingEventArgs>? ProgressRecapOrderMoveStarting;
         internal event EventHandler<ProgressRecapOrderRemovalStartingEventArgs>? ProgressRecapOrderRemovalStarting;
@@ -48,7 +50,9 @@ namespace GameSaveCenter.Playnite.ViewModels
         public System.Collections.ObjectModel.ObservableCollection<ProgressRecapOrderItemViewModel> ProgressRecapOrderItems
             => progressRecapSelectionOrder.Items;
         public BitmapSource? ProgressRecapPreview => progressRecapPreview;
-        public string ProgressRecapStatus => progressRecapStatus;
+        public string ProgressRecapStatus => progressRecapWait is { Text.Length: > 0 } ? progressRecapWait.Text : progressRecapStatus;
+        public ReadWaitFeedback ProgressRecapWait => progressRecapWait ??= new ReadWaitFeedback(
+            () => OnPropertyChanged(nameof(ProgressRecapStatus)));
         public ICommand PreviewProgressRecapCommand { get; private set; } = null!;
         public ICommand SaveProgressRecapCommand { get; private set; } = null!;
         public ICommand MoveProgressRecapItemUpCommand { get; private set; } = null!;
@@ -128,6 +132,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void InvalidateProgressRecap()
         {
             progressRecapRequests?.Cancel();
+            progressRecapFeedbackScope = null;
+            progressRecapWait?.Reset();
             progressRecapPreview = null;
             progressRecapStatus = string.Empty;
             NotifyProgressRecapChanged();
@@ -135,7 +141,10 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void CancelPendingProgressRecapPreview()
         {
-            if (progressRecapRequests?.CancelIfActive() != true) return;
+            var pending = progressRecapRequests?.CancelIfActive() == true || progressRecapFeedbackScope != null;
+            progressRecapFeedbackScope = null;
+            progressRecapWait?.Reset();
+            if (!pending) return;
             progressRecapStatus = string.Empty;
             OnPropertyChanged(nameof(ProgressRecapStatus));
         }
@@ -146,8 +155,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (selected.Length < 2 || selected.Length > 9) return;
             var keepMissing = ProgressRecapKeepMissing;
             var request = progressRecapRequests.Begin();
+            progressRecapFeedbackScope = request;
             progressRecapPreview = null;
-            progressRecapStatus = "正在生成回顾图预览…";
+            progressRecapStatus = string.Empty;
+            ProgressRecapWait.Begin("正在生成回顾图预览…", "已取消回顾图预览，保留所选进度。",
+                () => progressRecapRequests.Cancel());
             NotifyProgressRecapChanged();
             try
             {
@@ -173,6 +185,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                         progressRecapStatus = $"预览包含 {visible.Length} 个进度";
                     }
                     progressRecapRequests.End(request);
+                    FinishProgressRecapRead(request);
                     NotifyProgressRecapChanged();
                 });
             }
@@ -184,10 +197,22 @@ namespace GameSaveCenter.Playnite.ViewModels
                     if (!progressRecapRequests.IsCurrent(request)) return;
                     progressRecapStatus = "无法生成回顾图预览";
                     progressRecapRequests.End(request);
+                    FinishProgressRecapRead(request);
                     NotifyProgressRecapChanged();
                 });
             }
-            finally { progressRecapRequests.End(request); }
+            finally
+            {
+                progressRecapRequests.End(request);
+                ApplyOnUi(() => FinishProgressRecapRead(request));
+            }
+        }
+
+        private void FinishProgressRecapRead(LatestRequestCoordinator.RequestScope request)
+        {
+            if (!ReferenceEquals(progressRecapFeedbackScope, request)) return;
+            progressRecapFeedbackScope = null;
+            progressRecapWait?.End();
         }
 
         private async Task SaveProgressRecapAsync(BitmapSource preview)

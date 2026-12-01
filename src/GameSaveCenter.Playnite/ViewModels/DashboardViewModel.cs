@@ -900,8 +900,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                 var index = Math.Max(0, Math.Min(PlaySessionHistoryTabIndex, value));
                 if (saveTabIndex == index) return;
                 var leavingGallery = saveTabIndex == BackupGalleryTabIndex;
+                var leavingHistory = saveTabIndex == 0;
                 SetValue(ref saveTabIndex, index);
                 if (leavingGallery) CancelPendingProgressRecapPreview();
+                if (leavingHistory) CancelBackupSearchForNavigation();
                 if (index == BackupGalleryTabIndex) EnsureBackupGalleryLoaded();
                 if (index == PlaySessionHistoryTabIndex) EnsurePlaySessionHistoryLoaded();
             }
@@ -2564,6 +2566,8 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         public void CancelDeferredUiWork()
         {
+            CancelBackupSearchForNavigation();
+            CancelPendingProgressRecapPreview();
             workspaceRevisitLoadGate.InvalidateAll();
             gamePicker.CancelPendingRefresh();
             taskSearchRefresh.Cancel();

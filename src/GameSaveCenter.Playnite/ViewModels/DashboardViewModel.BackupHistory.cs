@@ -33,6 +33,10 @@ namespace GameSaveCenter.Playnite.ViewModels
         private BackupVersionPageDto? backupSearchPage;
         private (DateTime? FromUtc, DateTime? BeforeUtc) backupSearchBounds;
         private string backupSearchStatus = string.Empty;
+        private ReadWaitFeedback? backupSearchWait;
+
+        public ReadWaitFeedback BackupSearchWait => backupSearchWait ??= new ReadWaitFeedback(
+            () => OnPropertyChanged(nameof(BackupHistoryRangeSummary)));
 
         public ICollectionView BackupHistoryView => backupSearchPage == null ? loadedBackupHistoryView : searchedBackupHistoryView;
         public ICommand SearchAllBackupHistoryCommand { get; private set; } = null!;
@@ -119,6 +123,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             get
             {
+                if (backupSearchWait is { Text.Length: > 0 }) return backupSearchWait.Text;
                 if (!string.IsNullOrEmpty(backupSearchStatus)) return backupSearchStatus;
                 if (backupHistoryCalendarDay.HasValue && backupSearchPage != null)
                     return $"本地日期 {backupHistoryCalendarDay:yyyy-MM-dd} · 显示 {backupSearchResults.Count}/{backupSearchPage.TotalCount} 个版本";
@@ -245,6 +250,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             backupSearchRequest = null;
             backupSearchGameId = null;
             request?.Cancel();
+            backupSearchWait?.Reset();
             var hadResults = backupSearchPage != null;
             backupSearchPage = null;
             backupSearchStatus = string.Empty;
@@ -273,7 +279,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             (DateTime? FromUtc, DateTime? BeforeUtc) bounds = loadMore ? backupSearchBounds : backupHistoryCalendarDay.HasValue
                 ? ((DateTime?)backupHistoryCalendarDay.Value.ToUniversalTime(), (DateTime?)backupHistoryCalendarDay.Value.AddDays(1).ToUniversalTime())
                 : BackupHistoryDateRange.GetUtcBounds(BackupHistoryRange, DateTime.Now);
-            backupSearchStatus = loadMore ? "正在加载更多匹配版本…" : "正在读取匹配的历史版本…";
+            backupSearchStatus = string.Empty;
+            BackupSearchWait.Begin(loadMore ? "正在加载更多匹配版本…" : "正在读取匹配的历史版本…",
+                "已停止等待历史查询，当前结果仍可使用。", request.Cancel);
             OnPropertyChanged(nameof(BackupHistoryRangeSummary));
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
             RaiseCommandStates();
@@ -294,7 +302,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     cancellationToken: request.Token).ConfigureAwait(false);
                 ApplyOnUi(() =>
                 {
-                    if (!ReferenceEquals(backupSearchRequest, request)
+                    if (!ReferenceEquals(backupSearchRequest, request) || request.IsCancellationRequested
                         || !IsSelectedGame(gameId!) || CurrentWorkspace != WorkspaceKind.Saves) return;
 
                     var previousSelection = SelectedBackup?.BackupId;
@@ -322,7 +330,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 ApplyOnUi(() =>
                 {
-                    if (!ReferenceEquals(backupSearchRequest, request)) return;
+                    if (!ReferenceEquals(backupSearchRequest, request) || request.IsCancellationRequested) return;
                     backupSearchStatus = "历史搜索失败，可重新搜索。";
                     OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
                     ReportDashboardFailure(ex, true);
@@ -334,11 +342,21 @@ namespace GameSaveCenter.Playnite.ViewModels
                 {
                     if (!ReferenceEquals(backupSearchRequest, request)) return;
                     backupSearchRequest = null;
+                    backupSearchWait?.End();
                     OnPropertyChanged(nameof(BackupHistoryRangeSummary));
                     OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
                     RaiseCommandStates();
                 });
             }
+        }
+
+        private void CancelBackupSearchForNavigation()
+        {
+            var request = backupSearchRequest;
+            backupSearchRequest = null;
+            backupSearchWait?.Reset();
+            request?.Cancel();
+            RaiseCommandStates();
         }
 
         private void ClearBackupHistoryRange()

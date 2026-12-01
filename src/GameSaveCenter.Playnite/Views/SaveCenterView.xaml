@@ -271,6 +271,10 @@
                                                 </Button>
                                             </Grid>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="搜索全部历史" Command="{Binding SearchAllBackupHistoryCommand}" Margin="0,0,8,6"/>
+                                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="取消查询"
+                                                       Command="{Binding BackupSearchWait.CancelCommand}" Margin="0,0,8,6"
+                                                       Visibility="{Binding BackupSearchWait.ShowCancel, FallbackValue=Collapsed, Converter={StaticResource SaveCalendarVisibility}}"
+                                                       AutomationProperties.Name="停止等待当前历史查询"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 A" Command="{Binding PinHistoryComparisonACommand}" Margin="0,0,8,6" AutomationProperties.Name="将所选版本设为 A 比较基准"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 B" Command="{Binding PinHistoryComparisonBCommand}" Margin="0,0,8,6" AutomationProperties.Name="将所选版本设为 B 比较对照"/>
                                             <ui:Button Content="显示历史列表" Command="{Binding ClearLinkedBackupFocusCommand}" Margin="0,0,8,6">
@@ -1430,6 +1434,10 @@
                         <WrapPanel>
                             <CheckBox IsChecked="{Binding ProgressRecapKeepMissing}" Content="保留缺图占位" Style="{DynamicResource GscCheckBox}" VerticalAlignment="Center" Margin="0,0,8,4"/>
                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="预览回顾图" Command="{Binding PreviewProgressRecapCommand}" Margin="0,0,8,4"/>
+                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="取消预览"
+                                       Command="{Binding ProgressRecapWait.CancelCommand}" Margin="0,0,8,4"
+                                       Visibility="{Binding ProgressRecapWait.ShowCancel, FallbackValue=Collapsed, Converter={StaticResource SaveCalendarVisibility}}"
+                                       AutomationProperties.Name="取消生成回顾图预览"/>
                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="保存 PNG" Command="{Binding SaveProgressRecapCommand}" Margin="0,0,0,4"/>
                         </WrapPanel>
                         <Expander Grid.Row="1" Style="{DynamicResource GscDisclosureCard}" IsExpanded="False" Margin="0,2,0,4"
