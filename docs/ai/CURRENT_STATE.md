@@ -1,6 +1,6 @@
 ## 2026-12-01 舒适度任务 24 根入口与双 SDK 门禁已完成
 
-产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 的根目录一键入口（含 `GameSaveCenter-Run.cmd`）exit 0，TRX 2,155 项中 2,097 通过、0 失败、58 跳过；发布、ZIP/PEXT、安装版本和六程序集身份通过。精确 GitHub run [#1682](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623) 基线 job `142360588930` 与 SDK 10 job `142360589492` 均 completed/success。CUA 未能把最小化的 Playnite 窗口映射至隔离 profile，也未证明首页经私有管道读取 Worker；Task24 保持“待验及原因”。详见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-24-画廊预览切换后的等待状态)。
+产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 的根目录一键入口（含 `GameSaveCenter-Run.cmd`）exit 0，TRX 2,155 项中 2,097 通过、0 失败、58 跳过；发布、ZIP/PEXT、安装版本和六程序集身份通过。精确 GitHub run [#1682](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623) 基线 job `142360588930` 与 SDK 10 job `142360589492` 均 completed/success。当前可见 Playnite 首页显示 Worker 正常；在隔离私有管道读取的 `dashboard.get` 返回 Worker build identity `0.6.73+7930abb329b0c756d8af7ebc74d568803de16444`，但合成 profile 没有游戏/历史/画廊，Task24 的等待与取消实机流程仍“待验及原因”。详见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-24-画廊预览切换后的等待状态)。
 
 ## 2026-11-30 舒适度第四批：IME 候选提交复核
 
