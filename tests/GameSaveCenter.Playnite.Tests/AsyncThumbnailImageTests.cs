@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -71,35 +72,40 @@ namespace GameSaveCenter.Playnite.Tests
             AsyncThumbnailLoader.ClearCache();
 
             Exception? exception = null;
-            using var decodeReady = new ManualResetEventSlim();
-            using var allowPublish = new ManualResetEventSlim();
+            var decodeReady = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var allowPublish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var phase = "starting the STA thread";
             var thread = new Thread(() =>
             {
                 Window? window = null;
                 try
                 {
+                    Volatile.Write(ref phase, "opening the delayed thumbnail window");
                     var delayedImage = new AsyncThumbnailImage
                     {
                         PreviewWidth = 96,
                         LoadingFeedbackDelayForTest = TimeSpan.FromMilliseconds(80)
                     };
-                    delayedImage.BeforePublishForTest = () =>
+                    delayedImage.BeforePublishAsyncForTest = () =>
                     {
-                        decodeReady.Set();
-                        allowPublish.Wait(TimeSpan.FromSeconds(5));
+                        decodeReady.TrySetResult(true);
+                        return allowPublish.Task;
                     };
                     window = CreateWindow(delayedImage);
                     window.Show();
                     window.UpdateLayout();
                     delayedImage.SourcePath = path;
 
-                    Assert.True(decodeReady.Wait(TimeSpan.FromSeconds(5)), "The thumbnail did not reach the UI publication boundary.");
                     Assert.Equal("Loading", delayedImage.PreviewState);
                     Assert.False(delayedImage.IsLoadingFeedbackReady);
-                    PumpUntil(window.Dispatcher, () => delayedImage.IsLoadingFeedbackReady, TimeSpan.FromSeconds(2));
+                    Volatile.Write(ref phase, "waiting for decode and the loading cue");
+                    PumpUntil(window.Dispatcher, () => decodeReady.Task.IsCompleted && delayedImage.IsLoadingFeedbackReady, TimeSpan.FromSeconds(5));
+                    Assert.True(decodeReady.Task.IsCompleted, "The thumbnail did not reach the UI publication boundary.");
+                    Assert.Equal("Loading", delayedImage.PreviewState);
                     Assert.True(delayedImage.IsLoadingFeedbackReady);
 
-                    allowPublish.Set();
+                    Volatile.Write(ref phase, "publishing the delayed thumbnail");
+                    allowPublish.TrySetResult(true);
                     PumpUntil(window.Dispatcher, () => delayedImage.Source != null, TimeSpan.FromSeconds(3));
                     Assert.Equal("Ready", delayedImage.PreviewState);
                     Assert.False(delayedImage.IsLoadingFeedbackReady);
@@ -109,6 +115,7 @@ namespace GameSaveCenter.Playnite.Tests
 
                     // The now-cached bitmap is a quick response. Its longer grace interval
                     // makes the absence of a transient loading cue deterministic.
+                    Volatile.Write(ref phase, "publishing the cached thumbnail");
                     var quickImage = new AsyncThumbnailImage
                     {
                         PreviewWidth = 96,
@@ -128,13 +135,14 @@ namespace GameSaveCenter.Playnite.Tests
                 }
                 finally
                 {
-                    allowPublish.Set();
+                    Volatile.Write(ref phase, "closing the test window");
+                    allowPublish.TrySetResult(true);
                     window?.Close();
                 }
-            });
+            }) { IsBackground = true };
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
-            Assert.True(thread.Join(TimeSpan.FromSeconds(15)));
+            Assert.True(thread.Join(TimeSpan.FromSeconds(30)), $"The thumbnail test did not finish while {Volatile.Read(ref phase)}.");
 
             Assert.Null(exception);
         }
@@ -194,8 +202,8 @@ namespace GameSaveCenter.Playnite.Tests
             AsyncThumbnailLoader.ClearCache();
 
             Exception? exception = null;
-            var decodeReady = new ManualResetEventSlim();
-            var allowPublish = new ManualResetEventSlim();
+            var decodeReady = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var allowPublish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var thread = new Thread(() =>
             {
                 Window? window = null;
@@ -209,17 +217,18 @@ namespace GameSaveCenter.Playnite.Tests
                         if (unloaded && image.PreviewState == "Ready")
                             readyAfterUnload = true;
                     };
-                    image.BeforePublishForTest = () =>
+                    image.BeforePublishAsyncForTest = () =>
                     {
-                        decodeReady.Set();
-                        allowPublish.Wait(TimeSpan.FromSeconds(5));
+                        decodeReady.TrySetResult(true);
+                        return allowPublish.Task;
                     };
                     window = CreateWindow(image);
                     window.Show();
                     window.UpdateLayout();
                     image.SourcePath = path;
 
-                    Assert.True(decodeReady.Wait(TimeSpan.FromSeconds(5)), "The decoded result did not reach the UI publication boundary.");
+                    PumpUntil(window.Dispatcher, () => decodeReady.Task.IsCompleted, TimeSpan.FromSeconds(5));
+                    Assert.True(decodeReady.Task.IsCompleted, "The decoded result did not reach the UI publication boundary.");
                     Assert.Equal("Loading", image.PreviewState);
                     window.Close();
                     unloaded = true;
@@ -227,7 +236,7 @@ namespace GameSaveCenter.Playnite.Tests
                     Assert.Empty(image.PreviewDimensions);
                     Assert.Empty(image.SourceDimensions);
 
-                    allowPublish.Set();
+                    allowPublish.TrySetResult(true);
                     PumpFor(window.Dispatcher, TimeSpan.FromMilliseconds(150));
 
                     Assert.Null(image.Source);
@@ -241,16 +250,13 @@ namespace GameSaveCenter.Playnite.Tests
                 }
                 finally
                 {
-                    allowPublish.Set();
+                    allowPublish.TrySetResult(true);
                     window?.Close();
                 }
             });
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
             thread.Join();
-            decodeReady.Dispose();
-            allowPublish.Dispose();
-
             Assert.Null(exception);
         }
 

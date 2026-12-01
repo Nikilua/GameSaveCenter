@@ -113,7 +113,7 @@ namespace GameSaveCenter.Playnite.Controls
 
         public event EventHandler? PreviewStateChanged;
 
-        internal Action? BeforePublishForTest { get; set; }
+        internal Func<Task>? BeforePublishAsyncForTest { get; set; }
         internal TimeSpan? LoadingFeedbackDelayForTest { get; set; }
 
         private static void OnPreviewStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -271,7 +271,8 @@ namespace GameSaveCenter.Playnite.Controls
                 var image = await imageTask.ConfigureAwait(false);
                 var sourceDimensions = await dimensionsTask.ConfigureAwait(false);
                 if (token.IsCancellationRequested || expected != Volatile.Read(ref generation)) return;
-                BeforePublishForTest?.Invoke();
+                if (BeforePublishAsyncForTest is { } beforePublish)
+                    await beforePublish().ConfigureAwait(false);
                 await Dispatcher.InvokeAsync(() =>
                 {
                      if (expected != Volatile.Read(ref generation) || token.IsCancellationRequested) return;

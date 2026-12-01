@@ -1,3 +1,13 @@
+## 2026-12-01 缩略图呈现回归的 CI 超时诊断
+
+文档 SHA `334aeb426e0cac97698f642fca90d6524f83e7ac` 的 Windows 基线在 `AsyncThumbnailImageTests.LoadingFeedbackWaitsForSustainedWorkAndClearsWhenContentArrives` 失败。该类 3 通过、1 失败，日志显示 `Assert.True` 和 15 秒时长，与 STA 线程退出看门狗一致。精确慢在哪个阶段尚未证实。原始[失败 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/46598965530/job/142475049667)、[诊断归档](https://github.com/Nikilua/GameSaveCenter/actions/runs/46598965530/artifacts/15463625603) 和本地日志摘录 `artifacts/comfort-task26-worker-pair-7930abb3/cache-candidate/ci-334aeb42-original-excerpt.txt` 均保留。
+
+原测试用阻塞等待控制解码发布，后台等待到期会在断言前自行放行。将测试专用发布边界改为可等待的任务，WPF 测试继续处理调度消息，并在断言完成或清理时显式放行。加载提示出现、快速加载以及卸载后不发布的断言均保留。外层线程看门狗增加开窗、等待、发布和关闭阶段诊断，产品的加载提示阈值、缓存及命令保持原值。
+
+SDK 8.0.423 Release 原版、候选构建均 exit 0，0 警告、0 错误。原版隐藏桌面三次共 12 通过、0 失败、0 跳过，未复现 CI 超时。候选五次共 23 通过、0 失败、0 跳过，其中最后一轮同时覆盖 `R18ThumbnailBudgetTests`。八个隔离桌面全部保持输入桌面 `Default`，原始 TRX、构建和退出记录见 `artifacts/comfort-thumbnail-ci-repro-a85bd832/`。源码校验通过。正式结果仍需以新 SHA 的根入口、双 SDK CI 及可见 Playnite 验收为准。
+
+本批开始 C/D 余量 4,306,358,272 / 4,049,965,056 B。结束确认八个测试进程已退出，两个只含空目录的测试临时根无 Git 跟踪、工作树、引用及重解析点。按指定 PowerShell 命令清理并确认路径消失，逻辑删除 0 B。清理前后 C 为 4,289,093,632 B，D 从 3,986,116,608 到 3,986,124,800 B。保留两套构建用于失败复核、原始 TRX、已安装正式包及现有 profile。
+
 ## 2026-12-01 舒适度任务 26 断开旧查询后的 Worker 延迟
 
 复用任务 8 的合成 SQLite，通过 SQLite backup 复制到新目录并验证完整性。使用任务 24 根入口安装的 Worker `0.6.73+7930abb329b0c756d8af7ebc74d568803de16444`，DLL SHA-256 `57FDFA75D72A8CA58553C0681AB1039041E21F584E7878AE272BF887017C563A`。独立子进程、私有请求和事件管道、独立数据目录。预热后交替执行 30 组配对，基线是 B 首屏→A 最早版本搜索，实验先向 A 的 10,000 条历史发送无匹配搜索，写入管道后关闭客户端，再执行同样的 B→A。逐条核对 RequestId、返回条数及首条版本，120 条应答全部符合，150 个发送 ID 无重复。
@@ -24,6 +34,8 @@ B 的成对差值中位 33.55 ms，30/30 对均变慢。最终 A 的成对差值
 SDK 8.0.423 Release 定向回归：历史分页/封面 7 通过，写入请求账本 6 通过，共 13 通过、0 失败、0 跳过。候选本地 Worker DLL SHA-256 `023D76692D18962A2FFEF217EBE9998B5B4770025A35695C05224E66CCFEDB36`。管道样本与两份 TRX 保存于 `artifacts/comfort-task26-worker-pair-7930abb3/cache-candidate/`，样本 SHA-256 `5F5F536B070A7AF17AAC29CF71CC0DA798D8D5D4B89F758E5470253F39C444C1`。已定位并修复读层竞争，任务 26 保留“待验及原因”，仍需最终 SHA 的根入口、双 SDK job，以及合成数据可见宿主的快切、搜索翻页和详情验证。
 
 测试 Worker 退出后，逐项核对候选临时数据库的绝对路径、Git、工作树、重解析点、引用及占用，删除后验证消失。逻辑删除 6,524,928 B，C 盘余量维持 4,313,997,312 B，D 盘从 4,045,418,496 到 4,051,947,520 B。保留定向构建程序集用于身份追溯，两组对照、测试和原始诊断均保留。
+
+产品 SHA `a85bd832941566a31b576ace5584e4c748b24f0e` 的根目录中文入口实际调用 `GameSaveCenter-Run.cmd`，C/D 空间预检通过。四个 Playnite/Worker 旧隔离进程触发并发保护，入口在开始构建前 exit 1。本次没有 TRX、包或安装报告，原始控制台和退出记录在 `artifacts/comfort-task26-worker-pair-7930abb3/cache-candidate/root-entry-console.txt` 与 `root-entry-exit.json`。
 
 ## 2026-12-01 舒适度任务 28–30 集成门禁与宿主缺口
 
