@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
@@ -21,11 +22,150 @@ using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.ViewModels;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
+using Ellipse = System.Windows.Shapes.Ellipse;
+using Rectangle = System.Windows.Shapes.Rectangle;
 
 namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R11HistoryTimeNavigationBehaviorTests
 {
+    [Fact]
+    public void CalendarDayKeepsTodayAndSelectionIndependentAcrossLocalMidnight()
+    {
+        var march = new DateTime(2026, 3, 31);
+        var april = march.AddDays(1);
+        var day = new BackupCalendarDay { Date = march, Count = 2 };
+        day.UpdateState(march.AddHours(23), march);
+        Assert.True(day.IsToday);
+        Assert.True(day.IsSelected);
+        Assert.Equal("2", day.CountLabel);
+        Assert.Contains("今天，正在筛选", day.AccessibleLabel);
+
+        day.UpdateState(april, march);
+        Assert.False(day.IsToday);
+        Assert.True(day.IsSelected);
+        Assert.DoesNotContain("今天", day.AccessibleLabel);
+        Assert.Contains("正在筛选", day.AccessibleLabel);
+
+        day.UpdateState(april, null);
+        Assert.False(day.IsSelected);
+        Assert.DoesNotContain("正在筛选", day.AccessibleLabel);
+        Assert.Equal("2", day.CountLabel);
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light, false, 980)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false, 620)]
+    [InlineData(GameSaveCenterThemeMode.Dark, true, 620)]
+    public void CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(
+        GameSaveCenterThemeMode theme, bool highContrast, double windowWidth)
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel();
+            var today = DateTime.Today;
+            var month = new DateTime(today.Year, today.Month, 1);
+            var blankDays = ((int)month.DayOfWeek + 6) % 7;
+            var emptyDayDate = today.Day < DateTime.DaysInMonth(today.Year, today.Month)
+                ? today.AddDays(1)
+                : today.AddDays(-1);
+            var days = new BatchObservableCollection<BackupCalendarDay>(
+                Enumerable.Range(0, blankDays).Select(_ => new BackupCalendarDay())
+                    .Concat(Enumerable.Range(1, DateTime.DaysInMonth(today.Year, today.Month)).Select(day =>
+                    {
+                        var date = month.AddDays(day - 1);
+                        return new BackupCalendarDay
+                        {
+                            Date = date,
+                            Count = date.Date == today.Date ? 2 : date.Date == today.AddDays(-2).Date ? 1 : 0
+                        };
+                    })));
+            var currentDay = days.Single(day => day.Date == today);
+            var emptyDay = days.Single(day => day.Date == emptyDayDate.Date);
+            SetField(model, "backupCalendarMonth", month);
+            SetField(model, "<BackupCalendarDays>k__BackingField", days);
+            SetField(model, "isBackupCalendarOpen", true);
+            Invoke(model, "UpdateBackupCalendarDayStates");
+
+            var view = new SaveCenterView { DataContext = model, PreferencePersistenceOverrideForBehaviorTest = () => { } };
+            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, theme, highContrast);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: false, motionEnabled: false);
+            AdaptiveThemePaletteFactory.SetHighContrastActive(view, highContrast);
+            var window = new Window { Width = windowWidth, Height = 900, Content = view, ShowInTaskbar = false };
+            try
+            {
+                currentDay.UpdateState(DateTime.MinValue, null);
+                emptyDay.UpdateState(DateTime.MinValue, null);
+                window.Show();
+                PumpLayout(window);
+                var calendarCard = Assert.IsType<Border>(view.FindName("BackupCalendarCard"));
+                Assert.Equal(320, calendarCard.ActualWidth);
+                CaptureCalendarEvidence(view, theme, highContrast, windowWidth, "before");
+
+                var beforeCurrentButton = FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == currentDay.AccessibleLabel);
+                var beforeEmptyButton = FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == emptyDay.AccessibleLabel);
+                Assert.Equal(beforeCurrentButton.ActualHeight, beforeEmptyButton.ActualHeight);
+                var unchangedDayHeight = beforeCurrentButton.ActualHeight;
+                var unselectedBorderThickness = beforeEmptyButton.BorderThickness.Left;
+                Assert.Contains(FindVisualChildren<TextBlock>(beforeCurrentButton), text => text.IsVisible && text.Text == "2");
+                Assert.DoesNotContain(FindVisualChildren<Ellipse>(beforeEmptyButton), marker => marker.IsVisible);
+                Assert.True(beforeEmptyButton.Focusable);
+                Assert.True(beforeEmptyButton.IsEnabled);
+                Assert.Contains(FindVisualChildren<TextBlock>(view), text => text.IsVisible && text.Text == "筛选日期");
+
+                Invoke(model, "UpdateBackupCalendarDayStates");
+                PumpLayout(window);
+                var currentButton = FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == currentDay.AccessibleLabel);
+                var emptyButton = FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == emptyDay.AccessibleLabel);
+                Assert.Same(beforeCurrentButton, currentButton);
+                Assert.Same(beforeEmptyButton, emptyButton);
+                Assert.Contains(FindVisualChildren<Ellipse>(currentButton), marker => marker.IsVisible);
+                Assert.Contains(FindVisualChildren<TextBlock>(currentButton), text => text.IsVisible && text.Text == "2");
+                Assert.Equal(unchangedDayHeight, currentButton.ActualHeight);
+
+                Assert.True(currentButton.Focus());
+                Assert.Same(currentButton, Keyboard.FocusedElement);
+                var moveToEmptyDay = emptyDay.Date!.Value > currentDay.Date!.Value
+                    ? FocusNavigationDirection.Next
+                    : FocusNavigationDirection.Previous;
+                Assert.True(currentButton.MoveFocus(new TraversalRequest(moveToEmptyDay)));
+                PumpLayout(window);
+                Assert.Same(emptyButton, Keyboard.FocusedElement);
+                RaiseKeyDown(emptyButton, window, Key.Enter);
+                RaiseKeyUp(emptyButton, window, Key.Enter);
+                PumpLayout(window);
+                Assert.Same(emptyButton, FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == emptyDay.AccessibleLabel));
+                Assert.Contains("正在筛选", emptyDay.AccessibleLabel);
+                Assert.Equal(unselectedBorderThickness, emptyButton.BorderThickness.Left);
+                var activeOutline = Assert.Single(FindVisualChildren<Rectangle>(emptyButton), marker => marker.IsVisible);
+                Assert.True(activeOutline.ActualWidth >= emptyButton.ActualWidth - 8);
+                Assert.Equal(unchangedDayHeight, emptyButton.ActualHeight);
+                Assert.StartsWith($"本地日期 {emptyDay.Date:yyyy-MM-dd}", model.BackupHistoryRangeSummary);
+                Assert.DoesNotContain("正在筛选", currentDay.AccessibleLabel);
+                CaptureCalendarEvidence(view, theme, highContrast, windowWidth, "after");
+
+                var moveBackToToday = moveToEmptyDay == FocusNavigationDirection.Next
+                    ? FocusNavigationDirection.Previous
+                    : FocusNavigationDirection.Next;
+                Assert.True(emptyButton.MoveFocus(new TraversalRequest(moveBackToToday)));
+                PumpLayout(window);
+                Assert.Same(currentButton, Keyboard.FocusedElement);
+                Assert.Contains("今天", currentDay.AccessibleLabel);
+
+                var clearRangeButton = FindVisualChildren<ButtonBase>(view)
+                    .Single(button => string.Equals(button.Content as string, "清空范围", StringComparison.Ordinal));
+                Assert.True(clearRangeButton.Focus());
+                RaiseKeyDown(clearRangeButton, window, Key.Enter);
+                RaiseKeyUp(clearRangeButton, window, Key.Enter);
+                PumpLayout(window);
+                Assert.DoesNotContain("本地日期", model.BackupHistoryRangeSummary);
+                Assert.Equal(unselectedBorderThickness, emptyButton.BorderThickness.Left);
+                Assert.DoesNotContain(FindVisualChildren<Rectangle>(emptyButton), marker => marker.IsVisible);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void GalleryHistoryReturnsToUnfilteredListInsteadOfFocusingNewestVersion()
     {
@@ -1156,6 +1296,34 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         return args;
     }
 
+    private static KeyEventArgs RaiseKeyDown(FrameworkElement source, Window host, Key key)
+    {
+        var args = new KeyEventArgs(
+            Keyboard.PrimaryDevice,
+            PresentationSource.FromVisual(host)!,
+            Environment.TickCount,
+            key)
+        {
+            RoutedEvent = Keyboard.KeyDownEvent
+        };
+        source.RaiseEvent(args);
+        return args;
+    }
+
+    private static KeyEventArgs RaiseKeyUp(FrameworkElement source, Window host, Key key)
+    {
+        var args = new KeyEventArgs(
+            Keyboard.PrimaryDevice,
+            PresentationSource.FromVisual(host)!,
+            Environment.TickCount,
+            key)
+        {
+            RoutedEvent = Keyboard.KeyUpEvent
+        };
+        source.RaiseEvent(args);
+        return args;
+    }
+
     private static void RaiseTextComposition(FrameworkElement source, Window host, RoutedEvent routedEvent, string text, string? compositionText = null)
     {
         var composition = new TextComposition(InputManager.Current, source, text);
@@ -1204,6 +1372,29 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         window.UpdateLayout();
         Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
         window.UpdateLayout();
+    }
+
+    private static void CaptureCalendarEvidence(
+        FrameworkElement view,
+        GameSaveCenterThemeMode theme,
+        bool highContrast,
+        double windowWidth,
+        string state)
+    {
+        var evidenceRoot = Environment.GetEnvironmentVariable("GSC_CALENDAR_EVIDENCE_ROOT");
+        if (string.IsNullOrWhiteSpace(evidenceRoot)) return;
+
+        Directory.CreateDirectory(evidenceRoot);
+        var width = (int)Math.Ceiling(view.ActualWidth);
+        var height = (int)Math.Ceiling(view.ActualHeight);
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(view);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        var themeName = highContrast ? "high-contrast" : theme.ToString().ToLowerInvariant();
+        var path = Path.Combine(evidenceRoot, $"calendar-{state}-{themeName}-{windowWidth:0}.png");
+        using var output = File.Create(path);
+        encoder.Save(output);
     }
 
     private static void RunSta(Action action)

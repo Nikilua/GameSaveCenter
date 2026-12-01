@@ -313,7 +313,7 @@
                                             </WrapPanel>
                                         </Expander>
                                         </WrapPanel>
-                                        <Border Style="{DynamicResource GscRedesignSubCard}" Padding="8" Margin="0,4,0,0" HorizontalAlignment="Left" MaxWidth="320">
+                                        <Border x:Name="BackupCalendarCard" Style="{DynamicResource GscRedesignSubCard}" Padding="8" Margin="0,4,0,0" HorizontalAlignment="Stretch" MaxWidth="320">
                                             <Border.Visibility>
                                                 <Binding Path="IsBackupCalendarOpen" Converter="{StaticResource SaveCalendarVisibility}"/>
                                             </Border.Visibility>
@@ -321,6 +321,7 @@
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
                                                 </Grid.RowDefinitions>
                                                 <DockPanel Margin="0,0,0,6">
                                                     <ui:Button DockPanel.Dock="Left" Style="{DynamicResource GscWpfUiCompactButton}" Content="‹" Command="{Binding PreviousBackupCalendarMonthCommand}" MinWidth="36" AutomationProperties.Name="日历上一个月"/>
@@ -340,6 +341,7 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <ui:Button MinWidth="0" MinHeight="38" Padding="2" Margin="1"
+                                                                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                                                        Command="{Binding DataContext.SelectBackupCalendarDayCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleLabel}">
                                                                 <ui:Button.Style>
@@ -352,15 +354,30 @@
                                                                     </Style>
                                                                 </ui:Button.Style>
                                                                 <Grid>
-                                                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                                                    </Grid.RowDefinitions>
                                                                     <TextBlock Text="{Binding DayLabel}" TextAlignment="Center"/>
                                                                     <TextBlock Grid.Row="1" Text="{Binding CountLabel}" TextAlignment="Center" Foreground="{DynamicResource GscAccentBrush}" Style="{DynamicResource GscCaptionStyle}"/>
+                                                                    <Rectangle Grid.RowSpan="2" RadiusX="4" RadiusY="4" Stroke="{DynamicResource GscAccentBrush}" StrokeThickness="1.5"
+                                                                               Margin="0.5" IsHitTestVisible="False"
+                                                                               Visibility="{Binding IsSelected, Converter={StaticResource SaveCalendarVisibility}}"/>
+                                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource GscAccentBrush}"
+                                                                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,1,0"
+                                                                             IsHitTestVisible="False"
+                                                                             Visibility="{Binding IsToday, Converter={StaticResource SaveCalendarVisibility}}"/>
                                                                 </Grid>
                                                             </ui:Button>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                                <TextBlock Grid.Row="3" Text="{Binding BackupCalendarStatus}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,2,0,0">
+                                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource GscAccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="今天" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center"/>
+                                                    <Border Width="10" Height="10" CornerRadius="3" BorderBrush="{DynamicResource GscAccentBrush}" BorderThickness="2" Margin="10,0,4,0"/>
+                                                    <TextBlock Text="筛选日期" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Row="4" Text="{Binding BackupCalendarStatus}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                             </Grid>
                                         </Border>
                                         </StackPanel>

@@ -5,16 +5,33 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
+using Playnite.SDK;
 
 namespace GameSaveCenter.Playnite.ViewModels
 {
-    public sealed class BackupCalendarDay
+    public sealed class BackupCalendarDay : ObservableObject
     {
         public DateTime? Date { get; set; }
         public int Count { get; set; }
+        public bool IsToday { get; private set; }
+        public bool IsSelected { get; private set; }
         public string DayLabel => Date?.Day.ToString() ?? string.Empty;
         public string CountLabel => Count > 999 ? "999+" : Count > 0 ? Count.ToString() : string.Empty;
-        public string AccessibleLabel => Date.HasValue ? $"{Date:yyyy年M月d日}，{Count} 个版本" : string.Empty;
+        public string AccessibleLabel => Date.HasValue
+            ? $"{Date:yyyy年M月d日}，{Count} 个版本{(IsToday ? "，今天" : string.Empty)}{(IsSelected ? "，正在筛选" : string.Empty)}"
+            : string.Empty;
+
+        internal void UpdateState(DateTime localToday, DateTime? selectedDate)
+        {
+            var today = Date.HasValue && Date.Value.Date == localToday.Date;
+            var selected = Date.HasValue && Date.Value.Date == selectedDate?.Date;
+            if (IsToday == today && IsSelected == selected) return;
+            IsToday = today;
+            IsSelected = selected;
+            OnPropertyChanged(nameof(IsToday));
+            OnPropertyChanged(nameof(IsSelected));
+            OnPropertyChanged(nameof(AccessibleLabel));
+        }
     }
 
     public sealed partial class DashboardViewModel
@@ -100,6 +117,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                             Count = counts.TryGetValue(day, out var count) ? count : 0
                         }));
                     BackupCalendarDays.ReplaceAll(calendarDays);
+                    UpdateBackupCalendarDayStates();
                     backupCalendarStatus = values.Length == 0 ? "本月没有存档版本" : string.Empty;
                     OnPropertyChanged(nameof(BackupCalendarStatus));
                 });
@@ -124,9 +142,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             BackupHistorySearchText = string.Empty;
             ResetBackupHistorySearch();
             backupHistoryCalendarDay = day.Date;
+            UpdateBackupCalendarDayStates();
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
             OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
+            OnPropertyChanged(nameof(BackupHistoryRangeSummary));
             RefreshBackupHistoryView();
             Observe(SearchBackupHistoryAsync(loadMore: false));
         }
@@ -135,11 +155,21 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             if (!backupHistoryCalendarDay.HasValue) return;
             backupHistoryCalendarDay = null;
+            UpdateBackupCalendarDayStates();
             ResetBackupHistorySearch();
             RefreshBackupHistoryView();
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
             OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
+            OnPropertyChanged(nameof(BackupHistoryRangeSummary));
+        }
+
+        private void UpdateBackupCalendarDayStates()
+        {
+            var today = DateTime.Today;
+            if (BackupCalendarDays == null) return;
+            foreach (var day in BackupCalendarDays)
+                day.UpdateState(today, backupHistoryCalendarDay);
         }
 
         private void ResetBackupCalendar()

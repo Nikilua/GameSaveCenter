@@ -123,10 +123,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             get
             {
-                if (backupSearchWait is { Text.Length: > 0 }) return backupSearchWait.Text;
-                if (!string.IsNullOrEmpty(backupSearchStatus)) return backupSearchStatus;
-                if (backupHistoryCalendarDay.HasValue && backupSearchPage != null)
-                    return $"本地日期 {backupHistoryCalendarDay:yyyy-MM-dd} · 显示 {backupSearchResults.Count}/{backupSearchPage.TotalCount} 个版本";
+                var calendarRange = backupHistoryCalendarDay.HasValue ? $"本地日期 {backupHistoryCalendarDay:yyyy-MM-dd}" : null;
+                var statusPrefix = calendarRange == null ? string.Empty : calendarRange + " · ";
+                if (backupSearchWait is { Text.Length: > 0 }) return statusPrefix + backupSearchWait.Text;
+                if (!string.IsNullOrEmpty(backupSearchStatus)) return statusPrefix + backupSearchStatus;
+                if (calendarRange != null && backupSearchPage != null)
+                    return $"{calendarRange} · 显示 {backupSearchResults.Count}/{backupSearchPage.TotalCount} 个版本";
                 if (backupSearchPage != null)
                     return $"全部历史搜索“{TruncateSearchSummary(BackupHistorySearchText.Trim())}” · 显示 {backupSearchResults.Count}/{backupSearchPage.TotalCount} 个匹配版本";
 
@@ -135,7 +137,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 var visible = BackupHistoryView == null
                     ? loaded
                     : BackupHistoryView.Cast<BackupVersionDto>().Count();
-                var range = BackupHistoryDateRange.Describe(BackupHistoryRange, DateTime.Now);
+                var range = calendarRange ?? BackupHistoryDateRange.Describe(BackupHistoryRange, DateTime.Now);
                 var search = BackupHistorySearchText.Trim();
                 var searchSummary = string.IsNullOrWhiteSpace(search)
                     ? string.Empty

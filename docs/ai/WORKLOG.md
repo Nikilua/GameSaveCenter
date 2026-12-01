@@ -1,3 +1,13 @@
+## 2026-12-01 舒适度任务 18 日历识别与恢复写入
+
+对照[1–30 清单 Task18 场景](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨本地午夜、切月、空日期、清除日期和仅键盘返回原日期。已有 `R11HistoryTimeNavigationBehaviorTests` 覆盖日期范围、夏令时、清筛和版本定位；先前日历只有日期数字和计数，今天与当前过滤日期没有独立标记，旧卡在 980 DIP 页中只占约 176 DIP。产品保留原游戏选框、滚动、日期命令、筛选与清空语义。
+
+本批将共享日历卡伸展到 320 DIP 上限，使用点标记“今天”、轮廓框标记筛选日期，保留有档日期数量；按钮 UIA 名称包括日期/版本数/今天/筛选状态。空日期仍可聚焦及选择，日期摘要在等待、错误和无结果时继续包含本地日期。通过既有 Enter 命令选择日期，再按 Tab 顺序回到今天，最后用“清空范围”原命令清除过滤。增加跨 Mar 31→Apr 1 的本地日期状态回归，不重建日期按钮、不增加行高。变化前图为 [calendar-before-light.png](../../artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-7/images/calendar-before-light.png)，最终离屏图为 [calendar-after-light-980.png](../../artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-12/images/calendar-after-light-980.png)：卡片由约 176 DIP 增至 320 DIP，今天点与日期轮廓清晰，月份完整展开。另有 Dark 620 和高对比度 620 前后图在 `artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-12/images/`。这些图由 WPF `RenderTargetBitmap` 生成，属于离屏证据，不是真实 Playnite 截图；三组控件均用减少动效配置。
+
+测试时发现 R11 既有 `DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 的同路径重试会落入 `File.Replace(temp, target, null)`。本机 .NET Framework 4.8 同目录直接复测 100/100 返回 `UnauthorizedAccessException` (`0x80070005`)，同卷 `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` 探针 20/20 成功。回顾图继续先写私有临时文件并 `Flush(true)`；成功提交改为同目录 WriteThrough 移动，失败以 `IOException` 保持原错误契约和临时文件清理。未更改磁盘满断言。工作树候选 Release 测试项目构建 0 警告/错误，日历定向 5/5，完整 R11 隐藏 WPF 桌面回归 33/33、0 失败/跳过；运行于 `WinSta0\GscWpfTest_38db7aa8c0e84727a93ae4685ae69b09`，输入桌面前后均为 `Default`。有效 TRX `artifacts/comfort-task18-calendar-f4a32c95/r11-full-fixed-3/r11-full.trx`，控制台与桌面身份在同目录；失败复现原始 TRX `r11-full-15/r11-full.trx` 仍保留。首次坏参数/缺失隔离 restore 的原始输出分别保留在 `r11-full-13/`、`r11-full-14/` 与 `build-r11-movefileex.log`；它们没有被计作测试结果。上述成功 build 仍绑定旧 HEAD `f4a32c95dfc35d301e5f65448943aa407e99069a` 且源码含未提交改动，仅作为工作树诊断。最终候选 SHA 的中文根入口、安装与六程序集身份、隔离 Playnite/私有 Worker 管道、完整 TRX 以及 GitHub Windows baseline/SDK 10 两个 job尚未运行，之后不能用本段替代同 SHA 验收。
+
+当前 Task18 状态：**待验及原因**。欠缺同 SHA 最终根入口和两 SDK workflow 终态，以及带真实合成历史/版本日期的可见 Playnite 手动键盘操作、切月/空日期/清除/午夜刷新、深浅主题与减少动效覆盖。自动化/离屏/宿主证据保持分开；没有把模拟测试窗口说成 Playnite。前后图、失败及修复原始数据集中在本批 `artifacts/comfort-task18-calendar-f4a32c95/`；下一步提交后在隔离 profile 安装实际宿主复核。
+
 ## 2026-12-01 缩略图呈现回归的 CI 超时诊断
 
 文档 SHA `334aeb426e0cac97698f642fca90d6524f83e7ac` 的 Windows 基线在 `AsyncThumbnailImageTests.LoadingFeedbackWaitsForSustainedWorkAndClearsWhenContentArrives` 失败。该类 3 通过、1 失败，日志显示 `Assert.True` 和 15 秒时长，与 STA 线程退出看门狗一致。精确慢在哪个阶段尚未证实。原始[失败 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/46598965530/job/142475049667)、[诊断归档](https://github.com/Nikilua/GameSaveCenter/actions/runs/46598965530/artifacts/15463625603) 和本地日志摘录 `artifacts/comfort-task26-worker-pair-7930abb3/cache-candidate/ci-334aeb42-original-excerpt.txt` 均保留。

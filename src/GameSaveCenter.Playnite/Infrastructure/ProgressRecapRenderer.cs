@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -25,6 +27,13 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
     internal static class ProgressRecapRenderer
     {
+        private const uint MoveFileReplaceExisting = 0x1;
+        private const uint MoveFileWriteThrough = 0x8;
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool MoveFileEx(string existingFileName, string newFileName, uint flags);
+
         internal static BitmapSource Render(IReadOnlyList<ProgressRecapCard> cards)
         {
             if (cards.Count < 2 || cards.Count > 9) throw new ArgumentOutOfRangeException(nameof(cards));
@@ -114,8 +123,11 @@ namespace GameSaveCenter.Playnite.Infrastructure
                     writePng(stream);
                     stream.Flush(true);
                 }
-                if (File.Exists(fullPath)) File.Replace(temporary, fullPath, null);
-                else File.Move(temporary, fullPath);
+                var flags = MoveFileWriteThrough | (File.Exists(fullPath) ? MoveFileReplaceExisting : 0);
+                if (!MoveFileEx(temporary, fullPath, flags))
+                    throw new IOException(
+                        "无法原子写入回顾图。",
+                        new Win32Exception(Marshal.GetLastWin32Error()));
             }
             finally
             {
