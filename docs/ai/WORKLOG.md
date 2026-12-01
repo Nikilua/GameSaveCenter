@@ -50,7 +50,15 @@ SDK 8.0.423 Release 构建 0 警告、0 错误。首轮默认沙盒在最后覆�
 
 WPF 自动化在 760×640、关闭动效的实际 View/绑定上覆盖 Light 历史和 Dark 回顾：快任务没有等待闪烁；慢任务显示取消按钮；取消按钮可获键盘焦点、命令实际触发、重复取消禁用；底层读取结束后显示准确终态并清理，允许重试。SDK 8.0.423 Release 构建 0 警告、0 错误。定向 TRX：`R11HistoryTimeNavigationBehaviorTests` 29/29（SHA-256 `CDB3A00D2F82E948E5FBC97425D03E75BD97E984A6A9F2BAA9A1F34DC572D29F`）、`ProgressRecapOrderBehaviorTests` 17/17（`568ED16DCA23551CF7FE4516166F53E83CA6CE3C1F96BB30038330FF10BEAC35`）、`LatestRequestCoordinatorTests` 4/4（`616A3CEC459F2A20DA908322EBC7B0A1519CFBAD1D9648ED5B7145823A2E51DC`），合计 50 通过、0 失败、0 跳过。`validate-source.py`、WPF 静态检查（27 XAML、0 errors、25 warnings、164 info）和 `git diff --check` 通过。原始 TRX、桌面记录、构建和静态输出保留于 `artifacts/comfort-task24-cancel-7bf25ec9`。本阶段未生成离屏截图；它们与 View 自动化分开，不计为真实宿主证据。
 
-仅清理已退出测试所用的 `.tmp/comfort-task24-cancel-7bf25ec9`：删除前再次确认绝对路径位于仓库 `.tmp`、祖先链及目录内容无重解析点、无 Git 跟踪/工作树/文档引用且无活跃进程。路径删除后确认已消失，逻辑删除 30,685,675 B；C 盘 4,562,219,008 → 4,562,219,008 B，D 盘 9,308,684,288 → 9,340,178,432 B。保留本阶段引用的原始 TRX/诊断、最新包及 Task8 隔离 Playnite profile。PID 7988 仍为 `Startup Error`，CUA 无 Playnite 窗口；尚未在此候选 SHA 运行根目录一键入口、安装或实机操作，双 SDK Actions 也须跟踪至终态。因此任务 24 继续“待验及原因”，任务 13 冻结验收仍最后执行。
+仅清理已退出测试所用的 `.tmp/comfort-task24-cancel-7bf25ec9`：删除前再次确认绝对路径位于仓库 `.tmp`、祖先链及目录内容无重解析点、无 Git 跟踪/工作树/文档引用且无活跃进程。路径删除后确认已消失，逻辑删除 30,685,675 B；C 盘 4,562,219,008 → 4,562,219,008 B，D 盘 9,308,684,288 → 9,340,178,432 B。保留本阶段引用的原始 TRX/诊断、最新包及 Task8 隔离 Playnite profile。此处记录的是第二阶段提交时的状态；其后的根入口与宿主核对结果见下方续验，任务 13 冻结验收仍最后执行。
+
+### 第二阶段同 SHA 根入口与 CI 续验
+
+在产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 实际运行仓库根目录 `GameSaveCenter-一键构建安装运行.cmd`，确认调用 `GameSaveCenter-Run.cmd`，入口本身退出码 0。SDK 8.0.423 Release 构建 0 警告、0 错误；全量 TRX 2,155 项、2,097 通过、0 失败、58 跳过，0 错误/超时/中止，158 个隔离 WPF 类完成。Worker `win-x64` 发布、ZIP/PEXT 各 45,838,888 B，SHA-256 `6355F238A5F2B432A83BC5DC8F9F839F4C35EAAB902986AF62EFFD635F3E16EB`。安装报告 `artifacts/comfort-task24-root-7930abb3/install-report.txt` 核对清单/DLL `0.6.73`/`0.6.73.0`，六个程序集身份均为 `0.6.73+7930abb329b0c756d8af7ebc74d568803de16444`；Playnite 与 Worker 数据目录、IPC 名均限定在 `.tmp/comfort-task24-root-7930abb3/profile`。该报告说明的是安装及磁盘程序集身份，不等于进程内已加载程序集或首页已读取 Worker。
+
+精确 SHA 的 Actions run [#1682](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623) 已终态：基线 SDK job [142360588930](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623/job/142360588930) 于 `2026-12-01T04:07:29Z` completed/success，SDK 10.0.401 job [142360589492](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623/job/142360589492) 于 `2026-12-01T03:29:21Z` completed/success。入口和两侧门禁已满足产品 SHA 验证要求，但不扩张为实际 UI 通过。
+
+实机边界：入口启动隔离 Playnite PID 44120；当前进程表仍可见该 PID 与本 profile 扩展目录下 Worker PID 11476。CUA 曾捕获空库 Playnite 截图，但其窗口编号无法映射到操作系统 PID；之后 Raise 与点击都返回窗口最小化，不能证明该图属于目标 profile或对应本次版本。另有 Playnite PID 40168 显示 `Startup Error`，profile 身份不明；命令行检查受限，未触碰该进程。没有实际打开历史/回顾页、验证 300 ms 等待反馈、发起取消或读取私有 Worker 管道，故任务 24 状态继续为“待验及原因”。隔离入口 profile、Worker、ZIP/PEXT 和安装报告保留供后续可见宿主复核。本次续验开始前 C/D 可用空间为 4,389,683,200 / 9,338,601,472 B；本次复核后实测 4,426,969,088 / 6,038,614,016 B。本次无清理，逻辑删除量 0 B；空间变化不归因于清理。根入口没有生成 `artifacts/comfort-task24-root-7930abb3/entry.log`（运行前父目录不存在）；入口控制台结果与安装报告为当前保留的直接证据。
 
 ## 2026-12-01 舒适度任务 23 菜单落点基线
 

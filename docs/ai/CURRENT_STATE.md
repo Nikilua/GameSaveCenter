@@ -1,3 +1,7 @@
+## 2026-12-01 舒适度任务 24 根入口与双 SDK 门禁已完成
+
+产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 的根目录一键入口（含 `GameSaveCenter-Run.cmd`）exit 0，TRX 2,155 项中 2,097 通过、0 失败、58 跳过；发布、ZIP/PEXT、安装版本和六程序集身份通过。精确 GitHub run [#1682](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623) 基线 job `142360588930` 与 SDK 10 job `142360589492` 均 completed/success。CUA 未能把最小化的 Playnite 窗口映射至隔离 profile，也未证明首页经私有管道读取 Worker；Task24 保持“待验及原因”。详见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-24-画廊预览切换后的等待状态)。
+
 ## 2026-11-30 舒适度第四批：IME 候选提交复核
 
 任务 19 的 IMM 原生组合串保护已在产品 SHA `5919333eb6aa04699dc686acef0ddf0cf32c8a4e` 提交并推送。它在 `PreviewKeyDown` 读取输入框 HWND 当前 `GCS_COMPSTR`，候选组合仍活动时不把 Enter 当作全历史查询；R11 行为类定向 TRX 23/23 通过。精确 SHA 的根目录一键入口 exit 0，完整 TRX 2,135 项（2,077 通过、0 失败、58 跳过），发布、ZIP/PEXT、隔离安装、六程序集身份及带合成游戏的 Playnite/Worker 私有管道均通过；GitHub run [#1647](https://github.com/Nikilua/GameSaveCenter/actions/runs/46283348676) 的基线 SDK [job 141410295392](https://github.com/Nikilua/GameSaveCenter/actions/runs/46283348676/job/141410295392) 和 SDK 10.0.401 [job 141410295728](https://github.com/Nikilua/GameSaveCenter/actions/runs/46283348676/job/141410295728) 均 completed/success。
