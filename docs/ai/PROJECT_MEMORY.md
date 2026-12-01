@@ -1,6 +1,6 @@
 ## 2026-12-01 舒适度任务 18 日历识别与恢复写入
 
-离屏对照将存档日历由约 176 DIP 左对齐窄卡扩展到 320 DIP，今天、当前筛选日期、日期计数各自可辨；摘要保留本地日期，键盘可选空日期、返回今天并用原清空命令撤销。浅色 980 与深色/高对比度 620、减少动效、离屏键盘矩阵 5/5，完整 R11 类 33/33。测试还复现 .NET Framework 4.8 下 `File.Replace` 对同目录既有 PNG 持续返回 `0x80070005`，以 `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` 替换后回归通过。最终 SHA 根入口、双 SDK CI 和带合成数据的实际 Playnite 键盘操作尚待验；任务仍“待验及原因”。唯一过程与证据见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-18-日历识别与恢复写入)与[1–30 清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。
+离屏对照将存档日历由约 176 DIP 左对齐窄卡扩展到 320 DIP，今天、当前筛选日期、日期计数各自可辨；摘要保留本地日期，键盘可选空日期、返回今天并用原清空命令撤销。浅色 980 与深色/高对比度 620、减少动效、离屏键盘矩阵 5/5，完整 R11 类 33/33。测试还复现 .NET Framework 4.8 下 `File.Replace` 对同目录既有 PNG 持续返回 `0x80070005`，以 `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` 替换后回归通过。产品 SHA `5ac0fe8225aba5a5bf2c64dd5f753ec6576a3a40` 的 Windows 双 SDK 均通过。最终 SHA 根入口受 Task24 隔离进程占用，带合成数据的实际 Playnite 键盘操作尚待验；任务仍“待验及原因”。唯一过程与证据见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-18-日历识别与恢复写入)与[1–30 清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。
 
 ## 2026-12-01 缩略图呈现回归的 CI 超时
 
