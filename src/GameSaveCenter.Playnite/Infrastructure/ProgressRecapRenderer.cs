@@ -94,6 +94,14 @@ namespace GameSaveCenter.Playnite.Infrastructure
         }
 
         internal static void SavePng(BitmapSource preview, string destination)
+            => WritePngAtomically(destination, stream =>
+            {
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(preview));
+                encoder.Save(stream);
+            });
+
+        internal static void WritePngAtomically(string destination, Action<Stream> writePng)
         {
             var fullPath = Path.GetFullPath(destination);
             var temporary = Path.Combine(Path.GetDirectoryName(fullPath)!, $".gsc-recap-{Guid.NewGuid():N}.tmp");
@@ -103,9 +111,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
                     ownsTemporary = true;
-                    var encoder = new PngBitmapEncoder();
-                    encoder.Frames.Add(BitmapFrame.Create(preview));
-                    encoder.Save(stream);
+                    writePng(stream);
                     stream.Flush(true);
                 }
                 if (File.Exists(fullPath)) File.Replace(temporary, fullPath, null);

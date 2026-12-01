@@ -172,6 +172,67 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview()
+    {
+        RunSta(() =>
+        {
+            var root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gsc-recap-full", Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(root);
+            try
+            {
+                var destination = System.IO.Path.Combine(root, "recap.png");
+                var oldPreview = ProgressRecapRenderer.Render(new[]
+                {
+                    new ProgressRecapCard(null, "2026-11-20", "原始起点"),
+                    new ProgressRecapCard(null, "2026-11-21", "原始终点")
+                });
+                ProgressRecapRenderer.SavePng(oldPreview, destination);
+                var originalBytes = System.IO.File.ReadAllBytes(destination);
+
+                var model = CreateBareDashboardViewModel();
+                var first = GalleryCard(model, "game", "start", "新起点");
+                var second = GalleryCard(model, "game", "finish", "新终点");
+                AddGalleryCard(model, first);
+                AddGalleryCard(model, second);
+                first.IsSelected = true;
+                second.IsSelected = true;
+                model.MoveProgressRecapItemUpCommand.Execute(model.ProgressRecapOrderItems[1]);
+                var order = model.ProgressRecapOrderItems.Select(item => item.Backup.BackupId).ToArray();
+                var preview = ProgressRecapRenderer.Render(model.ProgressRecapOrderItems
+                    .Select(item => new ProgressRecapCard(null, "2026-11-22", item.Backup.Comment)).ToArray());
+
+                var error = Assert.Throws<System.IO.IOException>(() =>
+                    ProgressRecapRenderer.WritePngAtomically(destination, stream =>
+                    {
+                        stream.WriteByte(0x89);
+                        stream.Flush();
+                        Assert.Equal(1L, stream.Position);
+                        throw new System.IO.IOException("Synthetic disk full", unchecked((int)0x80070070));
+                    }));
+                Assert.Equal(unchecked((int)0x80070070), error.HResult);
+                Assert.Equal("目标磁盘空间不足。请释放空间，或选择其他目录再保存。",
+                    DashboardViewModel.DescribeProgressRecapSaveFailure(new InvalidOperationException("Encoder failed", error)));
+                Assert.Equal("无法保存回顾图",
+                    DashboardViewModel.DescribeProgressRecapSaveFailure(new UnauthorizedAccessException()));
+                Assert.Equal(originalBytes, System.IO.File.ReadAllBytes(destination));
+                Assert.Equal(new[] { destination }, System.IO.Directory.GetFiles(root));
+                Assert.Equal(new[] { "finish", "start" }, order);
+                Assert.Equal(order, model.ProgressRecapOrderItems.Select(item => item.Backup.BackupId));
+                Assert.True(first.IsSelected && second.IsSelected);
+
+                ProgressRecapRenderer.SavePng(preview, destination);
+                Assert.NotEqual(originalBytes, System.IO.File.ReadAllBytes(destination));
+                using var file = System.IO.File.OpenRead(destination);
+                var exported = new PngBitmapDecoder(file, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
+                Assert.Equal(preview.PixelWidth, exported.PixelWidth);
+                Assert.Equal(preview.PixelHeight, exported.PixelHeight);
+                Assert.Equal(ReadPixels(preview), ReadPixels(exported));
+            }
+            finally { System.IO.Directory.Delete(root, true); }
+        });
+    }
+
+    [Fact]
     public void ProgressRecapCommandsKeepTheCapturedOrderWhenMoreGalleryItemsAreAppended()
     {
         var model = CreateBareDashboardViewModel();

@@ -215,12 +215,12 @@ namespace GameSaveCenter.Playnite.ViewModels
                     NotifyProgressRecapChanged();
                 });
             }
-            catch (Exception)
+            catch (Exception error)
             {
                 ApplyOnUi(() =>
                 {
                     if (!ReferenceEquals(preview, progressRecapPreview)) return;
-                    progressRecapStatus = "无法保存回顾图";
+                    progressRecapStatus = DescribeProgressRecapSaveFailure(error);
                     NotifyProgressRecapChanged();
                 });
             }
@@ -232,6 +232,16 @@ namespace GameSaveCenter.Playnite.ViewModels
                     RaiseCommandStates();
                 });
             }
+        }
+
+        internal static string DescribeProgressRecapSaveFailure(Exception error)
+        {
+            for (var cause = error; cause != null; cause = cause.InnerException)
+            {
+                if (cause.HResult == unchecked((int)0x80070070) || cause.HResult == unchecked((int)0x80070027))
+                    return "目标磁盘空间不足。请释放空间，或选择其他目录再保存。";
+            }
+            return "无法保存回顾图";
         }
 
         private void NotifyProgressRecapChanged()
