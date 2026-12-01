@@ -1,3 +1,13 @@
+## 2026-12-01 舒适度任务 28–30 集成门禁与宿主缺口
+
+复核产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 的[根入口与双 SDK 门禁](#第二阶段同-sha-根入口与-ci-续验)及原始输出。安装运行 ID `20261201T030707861Z-0883ab5e`，入口 exit 0，安装版本 0.6.73，六程序集均含该 SHA。重新逐份读取 `artifacts/build-diagnostics/20261201T030710006Z-c9c1df33/tests/` 的 161 份 TRX，合计 2,097 通过、0 失败、58 跳过。
+
+- 28 的 `IdleDisconnectedClientReleasesItsSlotBeforeTheNextTaskEvent` 在 `worker/worker.trx` 中通过，SHA-256 `AECB4B620250E9393A9D252BFEFA7F49A5AE03728D57CA88D203FB04344E3B5F`。原产品 SHA `92a956efb14b0fdfc0cf3f4a8cfad003532d9b9c` 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/46557377539/job/142335756025) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46557377539/job/142335756494) 均成功。可见 Playnite 暂停恢复、首页与任务对齐仍待验。
+- 29 的磁盘满重试和目标占用时保持 PNG 的用例均在 `wpf.R11HistoryTimeNavigationBehaviorTests/wpf.R11HistoryTimeNavigationBehaviorTests.trx` 中通过，SHA-256 `AF471DF708F5A689ED7EA0A2A0ECA15F9999520B8CDDD9A17741D7C26596404E`。原产品 SHA `a692a063e57391724f5bbe0c639607c7be0e84aa` 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/46559388249/job/142342623523) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46559388249/job/142342623944) 均成功。可见 Playnite 的保存对话框、磁盘满提示及重试仍待验。
+- 30 的根入口产物安装使用了全新隔离 profile。实际从旧版升级、首次和二次开页仍待验。
+
+进程命令行将 Playnite PID 44120、子 Worker 11476 及旧 `--shutdown` PID 40168 映射到同一 Task24 隔离 profile。Alt+F4 后窗口从 CUA 枚举中消失，进程仍在。官方 `--shutdown --userdatadir` 正常退出请求在 20 秒后没有返回，客户端 PID 38380 显示 `Startup Error`。未重启根入口，保留该 profile、包和诊断。复核前 C/D 余量为 4,378,173,440 / 3,856,424,960 B。本次复核只读取留存证据，未生成需要清理的构建产物。
+
 ## 2026-12-01 舒适度任务 26 过期读取与 Worker 工作量复核
 
 计划 26 场景是 A→B→A、搜索翻页和开关详情时最后一次输入生效，并区分 UI 丢弃旧结果与 Worker 是否停止了过期计算。历史 `request-context` 测试为 11/11；在文档候选 SHA `850446151f5115e899e3d0f861cbdafc7deab219` 上重新构建并以 SDK 8.0.423 / VSTest 17.11.1 运行 `LatestRequestCoordinatorTests|WorkerIpcClientBehaviorTests`，Windows desktop 的 TRX 为 16 通过、0 失败、0 未执行，耗时 4.3179 s，退出码 0。TRX SHA-256 `41027DAB9B9B4E1E5362E5997D03D368C2A649D94E28C2B490C5D738B7FC9DFA`；测试程序集 SHA-256 `3E31096932C6F94677F383B1F2DA29D72F3671F4E60D0193D0D5DCF79A47AE89`，Playnite 程序集 SHA-256 `5FF7FC2938F94FE848AC5DB2DB61AE4A02534E34BE9AB7A5C3F48D77732C4292`。受限沙盒的首次运行有 10 项因命名管道不可用而跳过，不作为验收；同一已构建程序集已在 Windows desktop 重跑并保留两份结果。
