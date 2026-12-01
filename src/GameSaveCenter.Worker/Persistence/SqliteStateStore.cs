@@ -1071,10 +1071,11 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         if (string.IsNullOrWhiteSpace(playniteId)) return page;
 
         var safeLimit = Math.Clamp(limit, 1, 100);
-        await using var connection = Open();
+        var search = searchText?.Trim();
+        // A text search can scan the whole history. Keep it from holding the shared cache during other reads.
+        await using var connection = Open(string.IsNullOrEmpty(search) ? SqliteCacheMode.Shared : SqliteCacheMode.Private);
         await connection.OpenAsync(token).ConfigureAwait(false);
 
-        var search = searchText?.Trim();
         var filters = "playnite_id=$id";
         if (!string.IsNullOrEmpty(search))
         {
@@ -1595,7 +1596,8 @@ WHERE playnite_id IN ({string.Join(",", gameParameters)}) AND remote_device IN (
         catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException)) { return false; }
     }
 
-    private SqliteConnection Open() => new($"Data Source={_options.DatabasePath};Mode=ReadWriteCreate;Cache=Shared;Foreign Keys=True");
+    private SqliteConnection Open(SqliteCacheMode cacheMode = SqliteCacheMode.Shared)
+        => new($"Data Source={_options.DatabasePath};Mode=ReadWriteCreate;Cache={cacheMode};Foreign Keys=True");
 
     private const string Schema = @"
 PRAGMA journal_mode=WAL;
