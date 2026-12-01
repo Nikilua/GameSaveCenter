@@ -20,5 +20,31 @@
   "trxSha256": "1B18DBF158CDE1F93700E6CF9C95E68DE77F336172D1257789C8798681E2B8BB",
   "testAssemblySha256": "3DF0D290B147D229D1EDE8AD46904F53FAC02117054B3722FA1CF42B89235FF0",
   "playniteAssemblySha256": "B1D43CF8B223958B4860D7388D9E4B79ACA220010AD0F2E504D94A95AC4D6F37",
-  "hostEvidence": "not captured; Playnite PID 7988 is not visible to CUA and command-line inspection is denied"
+  "hostEvidence": "Original baseline had no Playnite screenshot; latest visible-host screenshots are in artifacts/comfort-task25-host-7b94c3c8, but the window PID/profile remains unmapped.",
+  "latestRecheck": {
+    "sourceCommit": "7b94c3c80e0b44ed9d764f619dfd84909d8431cf",
+    "productCodeCommit": "7930abb329b0c756d8af7ebc74d568803de16444",
+    "sdk": "8.0.423",
+    "vstest": "17.11.1",
+    "configuration": "Release",
+    "targetFramework": "net472",
+    "filter": "FullyQualifiedName~GameSaveCenter.Playnite.Tests.CommandDirectory",
+    "exitCode": 0,
+    "total": 68,
+    "passed": 68,
+    "failed": 0,
+    "notExecuted": 0,
+    "error": 0,
+    "timeout": 0,
+    "aborted": 0,
+    "durationSeconds": 34.5412,
+    "filterSampleMilliseconds": 0.15,
+    "filterItemCount": 200,
+    "filterMatches": 200,
+    "trxSha256": "68EC4F07B8CCE36597020A25B96D472A89D01EEC0A9FDDA1BC6BECB5384FB8FD",
+    "testAssemblySha256": "3F995E58873396649B30C3089208278B28401553962AD18314065E3EF40A71A1",
+    "playniteAssemblySha256": "55E68A5D813E70A56C2DA2F27777634C96A96109E0DAEC1F3FD98BB4FE859E35",
+    "sourceFilesUnchangedSinceOriginalBaseline": true,
+    "rawEvidence": "artifacts/comfort-task25-host-7b94c3c8/tests/"
+  }
 }

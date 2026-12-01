@@ -1,3 +1,7 @@
+## 2026-12-01 舒适度任务 25 命令目录复核
+
+当前候选 SHA 7b94c3c80e0b44ed9d764f619dfd84909d8431cf 上隔离重跑 CommandDirectory 定向测试 68/68，0 失败/未执行；200 项过滤单次 0.150 ms。实际 Playnite 空 profile 可见打开命令目录、首条首页命令可用、游戏绑定命令禁用及快捷键打开/返回；没有端到端时延、游戏切换/同名游戏及浅色窄窗实机证据，任务继续“待验及原因”。详细 TRX、实机截图和清理记录见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-25-命令目录可见宿主复核)。
+
 ## 2026-12-01 舒适度任务 24 根入口与双 SDK 门禁已完成
 
 产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 的根目录一键入口（含 `GameSaveCenter-Run.cmd`）exit 0，TRX 2,155 项中 2,097 通过、0 失败、58 跳过；发布、ZIP/PEXT、安装版本和六程序集身份通过。精确 GitHub run [#1682](https://github.com/Nikilua/GameSaveCenter/actions/runs/46564693623) 基线 job `142360588930` 与 SDK 10 job `142360589492` 均 completed/success。当前可见 Playnite 首页显示 Worker 正常；在隔离私有管道读取的 `dashboard.get` 返回 Worker build identity `0.6.73+7930abb329b0c756d8af7ebc74d568803de16444`，但合成 profile 没有游戏/历史/画廊，Task24 的等待与取消实机流程仍“待验及原因”。详见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-24-画廊预览切换后的等待状态)。
