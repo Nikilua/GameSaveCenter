@@ -99,6 +99,59 @@ public sealed class WorkerIpcClientBehaviorTests : IAsyncLifetime
     }
 
     [NamedPipeFact]
+    public async Task EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask()
+    {
+        var eventPipeName = TestPipeName + ".Events";
+        var client = new WorkerIpcClient(TestPipeName, eventPipeName);
+        var received = new List<TaskChangeEventDto>();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var token = timeout.Token;
+        using var first = CreateEventServer();
+        var listener = client.ListenForTaskEventsAsync(change =>
+        {
+            received.Add(change);
+            timeout.Cancel();
+            return Task.CompletedTask;
+        }, token);
+        try
+        {
+            await first.WaitForConnectionAsync(token);
+            using var second = CreateEventServer();
+            first.Dispose();
+            await second.WaitForConnectionAsync(token);
+            using var recovered = CreateEventServer();
+            var retry = Stopwatch.StartNew();
+            second.Dispose();
+            await recovered.WaitForConnectionAsync(token);
+            Assert.True(retry.Elapsed >= TimeSpan.FromMilliseconds(450),
+                $"The second empty connection reset backoff to the first delay: {retry.Elapsed}.");
+
+            using var writer = new StreamWriter(recovered, new UTF8Encoding(false), 1024, leaveOpen: true) { AutoFlush = true };
+            await writer.WriteLineAsync(JsonConvert.SerializeObject(new IpcEnvelope { Type = MessageTypes.TaskEventHeartbeat }));
+            await writer.WriteLineAsync(JsonConvert.SerializeObject(new IpcEnvelope
+            {
+                Type = MessageTypes.TaskEvent,
+                PayloadJson = JsonConvert.SerializeObject(new TaskChangeEventDto
+                {
+                    Sequence = 1, Task = new TaskStatusDto { TaskId = "reconnected-event", State = TaskState.Running }
+                })
+            }));
+        }
+        finally
+        {
+            var completed = await Task.WhenAny(listener, Task.Delay(TimeSpan.FromSeconds(4)));
+            timeout.Cancel();
+            Assert.Same(listener, completed);
+            await listener;
+        }
+        Assert.Equal("reconnected-event", Assert.Single(received).Task.TaskId);
+
+        NamedPipeServerStream CreateEventServer() => new(
+            eventPipeName, PipeDirection.Out, NamedPipeServerStream.MaxAllowedServerInstances,
+            PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+    }
+
+    [NamedPipeFact]
     public async Task CallerCancellationBeforeConnectDoesNotOpenARequest()
     {
         using var cancelled = new CancellationTokenSource();

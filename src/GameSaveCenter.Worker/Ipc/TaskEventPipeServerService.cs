@@ -19,14 +19,22 @@ public sealed class TaskEventPipeServerService : BackgroundService
     private readonly TaskEventBroadcaster broadcaster;
     private readonly WorkerOptions options;
     private readonly ILogger<TaskEventPipeServerService> logger;
+    private readonly TimeSpan idleProbeInterval;
     private readonly JsonSerializerOptions json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim clientSlots = new(MaximumConcurrentClients, MaximumConcurrentClients);
 
     public TaskEventPipeServerService(TaskEventBroadcaster broadcaster, WorkerOptions options, ILogger<TaskEventPipeServerService> logger)
+        : this(broadcaster, options, logger, TimeSpan.FromSeconds(10))
+    {
+    }
+
+    internal TaskEventPipeServerService(TaskEventBroadcaster broadcaster, WorkerOptions options,
+        ILogger<TaskEventPipeServerService> logger, TimeSpan idleProbeInterval)
     {
         this.broadcaster = broadcaster;
         this.options = options;
         this.logger = logger;
+        this.idleProbeInterval = idleProbeInterval;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -85,8 +93,25 @@ public sealed class TaskEventPipeServerService : BackgroundService
         {
             try
             {
-                await foreach (var change in subscription.Reader.ReadAllAsync(token).ConfigureAwait(false))
+                while (!token.IsCancellationRequested)
                 {
+                    if (!subscription.Reader.TryRead(out var change))
+                    {
+                        using var idle = CancellationTokenSource.CreateLinkedTokenSource(token);
+                        idle.CancelAfter(idleProbeInterval);
+                        try
+                        {
+                            if (!await subscription.Reader.WaitToReadAsync(idle.Token).ConfigureAwait(false)) break;
+                        }
+                        catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                        {
+                            // A write detects a disconnected reader even when the task queue is empty.
+                            await WriteEnvelopeAsync(writer, new IpcEnvelope { Type = MessageTypes.TaskEventHeartbeat })
+                                .ConfigureAwait(false);
+                        }
+                        continue;
+                    }
+
                     var envelope = new IpcEnvelope
                     {
                         Type = MessageTypes.TaskEvent,

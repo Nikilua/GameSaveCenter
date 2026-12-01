@@ -136,6 +136,7 @@ namespace GameSaveCenter.Contracts
         public const string GetTrainerReleases = "trainers.catalog.releases";
         public const string DownloadTrainer = "trainers.download";
         public const string TaskEvent = "event.task";
+        public const string TaskEventHeartbeat = "event.task.heartbeat";
         public const string NotificationEvent = "event.notification";
         public const string WorkerStateEvent = "event.workerState";
     }

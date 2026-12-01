@@ -584,7 +584,6 @@ namespace GameSaveCenter.Playnite.Ipc
                         using (var reader = new StreamReader(pipe, new UTF8Encoding(false), false, 64 * 1024, true))
                         {
                             var lineReader = new BoundedIpcLineReader(reader, () => QueueDispose(pipe));
-                            retryDelay = TimeSpan.FromMilliseconds(300);
                             while (pipe.IsConnected && !token.IsCancellationRequested)
                             {
                                 var message = await lineReader.ReadAsync(token).ConfigureAwait(false);
@@ -592,9 +591,19 @@ namespace GameSaveCenter.Playnite.Ipc
                                 var line = message.Line;
                                 if (string.IsNullOrWhiteSpace(line)) break;
                                 var envelope = JsonConvert.DeserializeObject<IpcEnvelope>(line!, jsonSettings);
-                                if (envelope == null || !envelope.Success || !string.Equals(envelope.Type, MessageTypes.TaskEvent, StringComparison.Ordinal)) continue;
+                                if (envelope == null || !envelope.Success) continue;
+                                if (string.Equals(envelope.Type, MessageTypes.TaskEventHeartbeat, StringComparison.Ordinal))
+                                {
+                                    retryDelay = TimeSpan.FromMilliseconds(300);
+                                    continue;
+                                }
+                                if (!string.Equals(envelope.Type, MessageTypes.TaskEvent, StringComparison.Ordinal)) continue;
                                 var change = JsonConvert.DeserializeObject<TaskChangeEventDto>(envelope.PayloadJson, jsonSettings);
-                                if (change != null && change.Task != null) await onEvent(change).ConfigureAwait(false);
+                                if (change != null && change.Task != null)
+                                {
+                                    retryDelay = TimeSpan.FromMilliseconds(300);
+                                    await onEvent(change).ConfigureAwait(false);
+                                }
                             }
                         }
                     }
