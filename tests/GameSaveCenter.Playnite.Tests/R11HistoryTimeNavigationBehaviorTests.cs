@@ -199,6 +199,44 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         Assert.Equal("第 1 项，共 2 项", model.ProgressRecapOrderItems[0].PositionLabel);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LeavingGalleryTabClearsOnlyThePendingPreviewAndKeepsTheRecapOrder(bool pending)
+    {
+        RunSta(() =>
+        {
+            using var requests = new LatestRequestCoordinator();
+            var model = CreateBareDashboardViewModel();
+            SetField(model, "currentWorkspace", WorkspaceKind.Saves);
+            SetField(model, "saveTabIndex", 4);
+            SetField(model, "progressRecapRequests", requests);
+            var first = GalleryCard(model, "game", "a", "起点");
+            var second = GalleryCard(model, "game", "b", "王城");
+            AddGalleryCard(model, first);
+            AddGalleryCard(model, second);
+            first.IsSelected = true;
+            second.IsSelected = true;
+            var request = pending ? requests.Begin() : null;
+            if (pending)
+                SetField(model, "progressRecapStatus", "正在生成回顾图预览…");
+            else
+            {
+                SetField(model, "progressRecapStatus", "预览包含 2 个进度");
+                SetField(model, "progressRecapPreview", BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4));
+            }
+            var completedPreview = model.ProgressRecapPreview;
+
+            model.SaveTabIndex = 0;
+            model.SaveTabIndex = 4;
+
+            Assert.Equal(new[] { "a", "b" }, model.ProgressRecapOrderItems.Select(item => item.Backup.BackupId));
+            Assert.Equal(pending ? string.Empty : "预览包含 2 个进度", model.ProgressRecapStatus);
+            Assert.Same(completedPreview, model.ProgressRecapPreview);
+            if (request != null) Assert.True(request.Token.IsCancellationRequested);
+        });
+    }
+
     private static byte[] ReadPixels(BitmapSource source)
     {
         var bitmap = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);

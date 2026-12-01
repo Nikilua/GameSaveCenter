@@ -59,18 +59,21 @@ namespace GameSaveCenter.Playnite.Infrastructure
             CancelAndDispose(owned);
         }
 
-        public void Cancel()
+        public void Cancel() => CancelIfActive();
+
+        internal bool CancelIfActive()
         {
             CancellationTokenSource? previous;
             lock (gate)
             {
-                if (disposed) return;
+                if (disposed) return false;
                 ++generation;
                 previous = activeCancellation;
                 activeCancellation = null;
             }
 
             CancelAndDispose(previous);
+            return previous != null;
         }
 
         public void Dispose()

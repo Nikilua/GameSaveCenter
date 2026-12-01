@@ -899,7 +899,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 var index = Math.Max(0, Math.Min(PlaySessionHistoryTabIndex, value));
                 if (saveTabIndex == index) return;
+                var leavingGallery = saveTabIndex == BackupGalleryTabIndex;
                 SetValue(ref saveTabIndex, index);
+                if (leavingGallery) CancelPendingProgressRecapPreview();
                 if (index == BackupGalleryTabIndex) EnsureBackupGalleryLoaded();
                 if (index == PlaySessionHistoryTabIndex) EnsurePlaySessionHistoryLoaded();
             }

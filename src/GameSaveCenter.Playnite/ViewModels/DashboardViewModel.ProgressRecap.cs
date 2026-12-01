@@ -133,6 +133,13 @@ namespace GameSaveCenter.Playnite.ViewModels
             NotifyProgressRecapChanged();
         }
 
+        private void CancelPendingProgressRecapPreview()
+        {
+            if (progressRecapRequests?.CancelIfActive() != true) return;
+            progressRecapStatus = string.Empty;
+            OnPropertyChanged(nameof(ProgressRecapStatus));
+        }
+
         private async Task PreviewProgressRecapAsync()
         {
             var selected = progressRecapSelectionOrder.Items.ToArray();
@@ -165,6 +172,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                         progressRecapPreview = ProgressRecapRenderer.Render(visible);
                         progressRecapStatus = $"预览包含 {visible.Length} 个进度";
                     }
+                    progressRecapRequests.End(request);
                     NotifyProgressRecapChanged();
                 });
             }
@@ -175,6 +183,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 {
                     if (!progressRecapRequests.IsCurrent(request)) return;
                     progressRecapStatus = "无法生成回顾图预览";
+                    progressRecapRequests.End(request);
                     NotifyProgressRecapChanged();
                 });
             }
