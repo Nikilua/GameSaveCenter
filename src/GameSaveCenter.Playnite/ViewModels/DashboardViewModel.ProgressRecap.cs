@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -154,6 +155,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             var selected = progressRecapSelectionOrder.Items.ToArray();
             if (selected.Length < 2 || selected.Length > 9) return;
             var keepMissing = ProgressRecapKeepMissing;
+            var culture = CultureInfo.CurrentUICulture;
             var request = progressRecapRequests.Begin();
             progressRecapFeedbackScope = request;
             progressRecapPreview = null;
@@ -172,16 +174,23 @@ namespace GameSaveCenter.Playnite.ViewModels
                     return new ProgressRecapCard(photo, date, item.Backup.Comment);
                 })).ConfigureAwait(false);
                 var visible = keepMissing ? cards : cards.Where(card => card.Picture != null).ToArray();
+                BitmapSource? preview = null;
+                if (visible.Length >= 2)
+                {
+                    preview = await ProgressRecapRenderer.RenderOnStaThreadAsync(visible, culture, request.Token)
+                        .ConfigureAwait(false);
+                }
+
                 ApplyOnUi(() =>
                 {
                     if (!progressRecapRequests.IsCurrent(request) || !CanUseBackupGallery) return;
-                    if (visible.Length < 2)
+                    if (preview == null)
                     {
                         progressRecapStatus = "可用截图少于 2 张。请多选进度或保留缺图占位。";
                     }
                     else
                     {
-                        progressRecapPreview = ProgressRecapRenderer.Render(visible);
+                        progressRecapPreview = preview;
                         progressRecapStatus = $"预览包含 {visible.Length} 个进度";
                     }
                     progressRecapRequests.End(request);

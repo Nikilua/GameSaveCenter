@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -516,6 +518,76 @@ public sealed class ProgressRecapOrderBehaviorTests
                 Assert.Equal(firstImageCenter, ReadPixel(saved, 164, 118));
             }
             finally { System.IO.Directory.Delete(root, true); }
+        });
+    }
+
+    [Fact]
+    public void BackgroundStaWorkLeavesInputResponsiveAndCancelsSupersededWork()
+    {
+        RunSta(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            var frame = new DispatcherFrame();
+            using var workerStarted = new ManualResetEventSlim();
+            using var releaseWorker = new ManualResetEventSlim();
+            using var staleCancellation = new CancellationTokenSource();
+            try
+            {
+                var workTask = ProgressRecapRenderer.RunOnStaThreadAsync(() =>
+                {
+                    workerStarted.Set();
+                    releaseWorker.Wait();
+                    return Thread.CurrentThread.GetApartmentState() == ApartmentState.STA;
+                }, CancellationToken.None);
+                Assert.True(workerStarted.Wait(TimeSpan.FromSeconds(2)), "Background STA work did not start.");
+                var staleTask = ProgressRecapRenderer.RunOnStaThreadAsync(() => true, staleCancellation.Token);
+                var inputProcessedWhileWorkerBlocked = false;
+
+                dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                {
+                    inputProcessedWhileWorkerBlocked = !workTask.IsCompleted;
+                    staleCancellation.Cancel();
+                    releaseWorker.Set();
+                }));
+                workTask.ContinueWith(
+                    _ => dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => frame.Continue = false)),
+                    TaskScheduler.Default);
+                Dispatcher.PushFrame(frame);
+
+                Assert.True(inputProcessedWhileWorkerBlocked, "Input did not run while background STA work was active.");
+                Assert.True(workTask.GetAwaiter().GetResult());
+                Assert.ThrowsAny<OperationCanceledException>(() => staleTask.GetAwaiter().GetResult());
+                Assert.True(ProgressRecapRenderer.RunOnStaThreadAsync(
+                    () => Thread.CurrentThread.GetApartmentState() == ApartmentState.STA,
+                    CancellationToken.None).GetAwaiter().GetResult());
+            }
+            finally
+            {
+                releaseWorker.Set();
+            }
+        });
+    }
+
+    [Fact]
+    public void AsyncPreviewRenderingKeepsTheSamePixels()
+    {
+        RunSta(() =>
+        {
+            var pixels = new byte[1024 * 1024 * 4];
+            for (var index = 3; index < pixels.Length; index += 4) pixels[index] = 255;
+            var picture = BitmapSource.Create(1024, 1024, 96, 96, PixelFormats.Bgra32, null, pixels, 1024 * 4);
+            picture.Freeze();
+            var cards = Enumerable.Range(0, 9)
+                .Select(index => new ProgressRecapCard(picture, "2026-11-25", $"进度 {index}"))
+                .ToArray();
+            var expected = ProgressRecapRenderer.Render(cards);
+            var actual = ProgressRecapRenderer.RenderOnStaThreadAsync(
+                cards,
+                CultureInfo.CurrentUICulture,
+                CancellationToken.None).GetAwaiter().GetResult();
+
+            Assert.True(actual.IsFrozen);
+            Assert.Equal(ReadPixels(expected), ReadPixels(actual));
         });
     }
 

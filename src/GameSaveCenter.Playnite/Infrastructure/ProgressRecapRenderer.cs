@@ -5,6 +5,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -27,6 +29,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
     internal static class ProgressRecapRenderer
     {
+        private static readonly SemaphoreSlim RenderGate = new SemaphoreSlim(1, 1);
         private const uint MoveFileReplaceExisting = 0x1;
         private const uint MoveFileWriteThrough = 0x8;
 
@@ -89,6 +92,69 @@ namespace GameSaveCenter.Playnite.Infrastructure
             bitmap.Render(drawing);
             bitmap.Freeze();
             return bitmap;
+        }
+
+        internal static Task<BitmapSource> RenderOnStaThreadAsync(
+            IReadOnlyList<ProgressRecapCard> cards,
+            CultureInfo culture,
+            CancellationToken cancellationToken)
+            => RunOnStaThreadAsync(() => Render(cards, culture), cancellationToken);
+
+        internal static async Task<T> RunOnStaThreadAsync<T>(Func<T> work, CancellationToken cancellationToken)
+        {
+            if (work == null) throw new ArgumentNullException(nameof(work));
+            await RenderGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var thread = new Thread(() =>
+                {
+                    try
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        var result = work();
+                        cancellationToken.ThrowIfCancellationRequested();
+                        completion.TrySetResult(result);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        completion.TrySetCanceled();
+                    }
+                    catch (Exception exception)
+                    {
+                        completion.TrySetException(exception);
+                    }
+                })
+                {
+                    IsBackground = true,
+                    Name = "GameSaveCenter recap renderer"
+                };
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                return await completion.Task.ConfigureAwait(false);
+            }
+            finally
+            {
+                RenderGate.Release();
+            }
+        }
+
+        private static BitmapSource Render(IReadOnlyList<ProgressRecapCard> cards, CultureInfo culture)
+        {
+            var previousCulture = CultureInfo.CurrentCulture;
+            var previousUiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = culture;
+                return Render(cards);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                CultureInfo.CurrentUICulture = previousUiCulture;
+            }
         }
 
         private static FormattedText Format(string text, double fontSize, Brush brush, double width)

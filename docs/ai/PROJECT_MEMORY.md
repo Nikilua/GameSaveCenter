@@ -1,3 +1,7 @@
+## 2026-12-02 舒适度任务 10 九图预览输入响应候选
+
+先测后改的离屏对照显示，9 张图库图在线/缺图混合时，同步 WPF 合成会占用 UI dispatcher：冷启动在线/混合输入中位 287.01/363.47 ms，WPF 暖态 55.01/49.64 ms，热态 9.81/9.19 ms。候选把 `ProgressRecapRenderer.Render` 放进串行后台 STA 线程，并保持 culture、取消代次、冻结输出和原位图像素；最终源码候选的 140 个离屏样本像素 SHA 与旧实现一致，输入回调中位降至 26.48/26.40、9.48/9.34、1.16/1.14 ms；完成预览中位增加约 2–11 ms，private-bytes 变化与旧实现相近。`ProgressRecapOrderBehaviorTests` 最终 19/19，含闩锁控制的输入调度、排队旧请求取消/新请求恢复和真实异步位图逐像素一致。根入口目前被 Task24 无窗口隔离 Playnite/Worker 阻挡；本轮没有获得强制结束授权。最终 SHA 的全量根入口、实际合成图库 Playnite 操作与双 SDK CI 待验，故 Task10 仍“待验及原因”。工作日志和原始数据在 `WORKLOG.md#2026-12-02-舒适度任务-10-九图预览输入响应` 与 `artifacts/comfort-task10-sta-render-2568820a/`。继续其他可执行项；13 号冻结验收仍最后。
+
 ## 2026-12-01 舒适度任务 18 日历识别与恢复写入
 
 离屏对照将存档日历由约 176 DIP 左对齐窄卡扩展到 320 DIP，今天、当前筛选日期、日期计数各自可辨；摘要保留本地日期，键盘可选空日期、返回今天并用原清空命令撤销。浅色 980 与深色/高对比度 620、减少动效、离屏键盘矩阵 5/5，完整 R11 类 33/33。测试还复现 .NET Framework 4.8 下 `File.Replace` 对同目录既有 PNG 持续返回 `0x80070005`，以 `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` 替换后回归通过。产品 SHA `5ac0fe8225aba5a5bf2c64dd5f753ec6576a3a40` 的 Windows 双 SDK 均通过。最终 SHA 根入口受 Task24 隔离进程占用，带合成数据的实际 Playnite 键盘操作尚待验；任务仍“待验及原因”。唯一过程与证据见[工作日志](WORKLOG.md#2026-12-01-舒适度任务-18-日历识别与恢复写入)与[1–30 清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。
