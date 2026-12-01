@@ -25,9 +25,24 @@
 
 两次编译失败的原始输出已保留在 [`diagnostics/`](diagnostics/)：第一次使用了 `ItemsControl.ScrollIntoView`（该类型没有此 API），修为现有虚拟化容器子项的 `BringIntoView`；第二次测试漏引入 `UiNotificationKind` 所在命名空间，已添加 using。修正后候选编译并通过 24 项，不存在跳过测试或降低断言。
 
-## 实际宿主与门禁状态
+## 同 SHA 的 GitHub Actions
 
-真实隔离 Playnite 当前仍有 PID `7988`、标题 `Startup Error`。既有任务 8 attempt 2 记录该 PID 使用 profile `.tmp/comfort-task8-visible-f95c3fbb-profile` 和私有管道 `GameSaveCenter.Worker.Audit.Comfort.Perf.9095321f62c64008a2d46a1635b68c1f`；该诊断归档在 `artifacts/comfort-task8-perf-f95c3fbb/diagnostics/visible-launch-failure-01/retry-02.json`。CUA 当前窗口枚举未暴露 Playnite。经进程窗口请求关闭后，PID 仍在运行，未强制终止。隔离根入口会拒绝已有 Playnite/Worker，因此本批尚未运行根目录一键入口，也尚无本批最终 SHA 的隔离安装、Worker IPC 主页或 GitHub Actions 双 SDK 结果。
+产品提交 `b3a43f78cc6586f22753f5684d1673c9645cda5c` 已推送至 `origin/main`。[windows-build.yml run #1673](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779) 第二次执行为 completed/success。
 
-需在该隔离进程正常退出后，在最终产品 SHA 运行 `GameSaveCenter-一键构建安装运行.cmd`，核对 `GameSaveCenter-Run.cmd`、完整构建/测试/发布/ZIP/PEXT/安装与六程序集身份、隔离 Playnite/Worker 私有管道，再完成实际宿主操作与同 SHA 的基线 SDK/SDK 10 workflow。当前任务状态为 **待验及原因**；自动化通过不替代这些宿主和交付门禁。
+| Job | 终态 | TRX 总数 / 通过 / 失败 / 跳过 | 原始诊断 |
+| --- | --- | --- | --- |
+| [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/job/142147257680) | completed/success | 2148 / 2090 / 0 / 58 | [15424620924](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/artifacts/15424620924) |
+| [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/job/142147261299) | completed/success | 2148 / 2090 / 0 / 58 | [15418836845](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/artifacts/15418836845) |
+
+基线[首次执行](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/job/142124508743)在 `AsyncThumbnailImageTests.LoadingFeedbackWaitsForSustainedWorkAndClearsWhenContentArrives` 失败，已保留[原始诊断 15416070191](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/artifacts/15416070191)。同 SHA 重跑未复现失败，未确认根因。基线重跑完成离屏 Render QA、WPF 静态检查与 ZIP/PEXT 打包，[预览包 15424121402](https://github.com/Nikilua/GameSaveCenter/actions/runs/46497017779/artifacts/15424121402) 保留。
+
+另以 80 个各 10 ms 的 Background 调度操作复测缩略图加载提示。现有 Background 优先级的三次样本为 1317.8、1321.9、1320.9 ms，Input 优先级的单次对照为 1937.1 ms。该探针没有支持更改优先级，试验改动已撤回，结果仅适用于该排队样本。
+
+## 实际宿主与本机门禁
+
+PID `7988` 仍处于 `Startup Error`。任务 8 的第二次启动诊断将该 PID 与隔离 profile `.tmp/comfort-task8-visible-f95c3fbb-profile` 及私有管道关联，见 `artifacts/comfort-task8-perf-f95c3fbb/diagnostics/visible-launch-failure-01/retry-02.json`。CUA 未枚举到窗口。Playnite 的 `--shutdown` 入口退出 0，原 PID 仍在，随后请求关闭窗口也未结束进程。profile、启动恢复标记和原始诊断继续保留。
+
+隔离入口会拒绝并发宿主。本机尚无根入口退出码、同 SHA 安装版本和六个程序集身份、可见 Playnite 主页背后的私有 Worker 核验。该进程退出后，在产品 SHA 运行根目录 `GameSaveCenter-一键构建安装运行.cmd`（调用 `GameSaveCenter-Run.cmd`），核对构建、TRX、发布、ZIP/PEXT、安装及合成数据宿主的批量已读、画廊移除焦点、读屏事件。当前任务状态为 **待验及原因**。
+
+已核实两个本批探针编译目录位于仓库 `.tmp` 内，均无重解析点、Git 跟踪文件、工作树、占用或文档引用。删除后两路径均消失，逻辑删除量 195,232,540 B。C 盘余量 4,661,395,456 → 4,661,395,456 B，D 盘余量 10,954,014,720 → 11,151,384,576 B。保留 `artifacts/comfort-task22-priority-baseline-b3a43f78` 和 `artifacts/comfort-task22-priority-candidate-b3a43f78` 的测量记录、TRX 与原始诊断。
 

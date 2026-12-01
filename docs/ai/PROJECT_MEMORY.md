@@ -2,7 +2,7 @@
 
 任务 22 本地候选已实现并完成定向回归，但仍为“待验及原因”：批量已读沿用稳定 ID 快照和既有 `FeedbackToast`，成功反馈只在操作后发一次范围/计数，不监听后台计数；画廊删除焦点所在卡片后转到下一项/前一项，删除最后项时回编辑器标题。SDK 8.0.423 定向 Release TRX 24/24、0 失败、0 跳过；基线为 19/19。自动化覆盖 Light/Dark、760×640、减少动效、同名/全局记录过滤和键盘焦点；不等同于可见 Playnite/读屏器证据。见[任务 22 工作日志](WORKLOG.md#2026-12-01-舒适度任务-22-批量已读结果与移除后焦点宿主待验)与[证据目录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
 
-当前 PID 7988 对应任务 8 创建的隔离 profile `.tmp/comfort-task8-visible-f95c3fbb-profile` 和专用 Worker pipe，标题 `Startup Error`；CUA 没枚举出可用窗口。温和 CloseMainWindow 仍未令 PID 退出，未强制结束或删除 profile/诊断。隔离一键入口因已有 Playnite/Worker 会拒绝，因此任务 22 最终宿主、最终 SHA 一键门禁及同 SHA 两 SDK Actions 尚未完成。完成条件：错误窗正常退出后，先在产品 SHA 实跑根入口和可见 UI，再查询该 SHA 的两 SDK jobs；源改动则需在新 SHA 重做门禁。13 号冻结验收仍最后。
+产品提交 `b3a43f78cc6586f22753f5684d1673c9645cda5c` 已推送至 `origin/main`，同 SHA 的 Windows workflow #1673 两个 SDK job 均成功。基线首次失败的原始诊断保留在[证据目录所列 CI 记录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#同-sha-的-github-actions)。PID 7988 的任务 8 隔离宿主仍显示 `Startup Error`，CUA 未枚举出可操作窗口，正常关闭请求未结束进程。隔离入口会拒绝并发宿主。进程退出后，在产品 SHA 实跑根入口并核对隔离主页、私有 Worker 及通知/画廊场景。13 号冻结验收仍最后。
 
 ## 2026-11-30 舒适度第五批：空结果恢复路径（已实施并验证）
 

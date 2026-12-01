@@ -8,7 +8,9 @@
 
 `python scripts/validate-source.py .` exit 0；仓库 WPF 静态校验对生产项目扫描 27 个 XAML，0 errors、25 warnings、164 info、exit 0。本批没有 XAML/主题改动；视觉 Toast 沿用 Demo-first 共享样式，变化属于操作结果的无焦点播报和键盘焦点恢复。自动化证明按钮名称/键盘位置和结果文案，不等同于真实屏幕阅读器/UIA 客户端事件；无真实宿主截图或手工 UI 证据。
 
-实际宿主门禁尚未启动。当前 PID 7988 的路径是 Playnite，标题 `Startup Error`；旧任务 8 的 retry-02 记载同一 PID 和隔离 profile `.tmp/comfort-task8-visible-f95c3fbb-profile`、私有管道 `GameSaveCenter.Worker.Audit.Comfort.Perf.9095321f62c64008a2d46a1635b68c1f`。CUA 窗口枚举未暴露它；调用 `CloseMainWindow` 被接受但 3 秒后 PID 仍运行，没有强制结束，也没有删其 profile、安全标记或诊断。隔离根入口会拒绝并发 Playnite/Worker。该原因同时阻断本任务最终宿主交互、精确 SHA 根目录 `GameSaveCenter-一键构建安装运行.cmd`（包括完整 TRX 计数、安装版本、六程序集身份及 Worker 私有 IPC 首页）和双 SDK workflow 收口；需先正常退出该旧隔离错误窗，再在最终产品 SHA 重做。状态“待验及原因”，不把定向自动化通过记为产品交付完成。13 号冻结验收仍留到最后。
+产品提交 `b3a43f78cc6586f22753f5684d1673c9645cda5c` 已推送并核对 `origin/main`。同 SHA 的 Windows workflow #1673 基线和 SDK 10 job 均为 completed/success，两边各 2148 项，2090 通过、0 失败、58 跳过。基线首次缩略图加载提示用例的失败诊断已保留，同 SHA 重跑未复现。Job、原始诊断、ZIP/PEXT、缩略图调度对照和清理记录见[任务 22 证据目录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+
+实际宿主门禁尚未启动。任务 8 的诊断将 PID 7988 与隔离 profile `.tmp/comfort-task8-visible-f95c3fbb-profile` 及私有管道关联。该 PID 仍显示 `Startup Error`，CUA 无可操作窗口。Playnite 正常关闭入口退出 0 后原 PID 仍存在，窗口关闭请求也未结束进程。保留 profile、恢复标记及诊断。隔离入口拒绝并发 Playnite/Worker，进程退出后在产品 SHA 执行根入口，核对完整 TRX、安装版本、六程序集身份与主页私有 Worker，再验批量已读与画廊移除焦点和读屏事件。任务 22 为“待验及原因”。13 号冻结验收仍留到最后。
 
 ## 2026-11-29 舒适度第四批存档搜索输入法组合态
 
