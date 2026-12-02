@@ -1,3 +1,9 @@
+## 2026-12-02 舒适度任务 20 共享下拉滚轮边界
+
+按[清单第 20 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)补测短下拉、长下拉、边界及关弹层后的页位置。已有 R07 嵌套面/DataGrid 4/4 和 Media Inbox/Inspector 8/8。新增私有 WinSta0 桌面用 `0.6.73+fe29f2764a48fd91b61f568a6401446041d661fd` 构建的真实 `GscWpfUiComboBox` 模板及共享滚动行为，引发 WPF Preview/Bubble 滚轮事件。首轮 4 个宽度和列表长度组合通过；矩阵 16/16（Light/Dark、减少动效、620/980 DIP、1.0×/1.5× 布局变换、3/100 项）通过。100 项时内容偏移 0→3，到末端 97 后继续滚动仍为 97；短列表保持 0。父页在下拉框内滚、到末端及关闭后都保持 24 DIP，下一次父页滚动 24→72 DIP。无源码改动，继续使用现有模板和滚动系统。
+
+两次进程均 exit 0，输入桌面前后为 Default。原始脚本、位移与桌面证据：`artifacts/comfort-task20-popup-scroll-fe29f276/` 内 `samples.json`、`matrix-samples.json` 和两个桌面结果。这里的布局变换仅作 WPF 离屏缩放代理。历史日期选择在当前生产 XAML 是页内日历卡，既有详情与日历产品覆盖分别沿用任务 20 的 Inspector 回归和任务 18。真实 Playnite 的下拉、日期区域、详情专属滚动与物理 DPI 仍待验，状态保留“待验及原因”。本批只新增证据和文档，不另启动产品安装门禁。保留本批原始样本与两套在跑的根入口输出，本批无删除。
+
 ## 2026-12-02 舒适度任务 10、11 回顾图资源释放
 
 对照[执行清单任务 10、11](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。任务 10 的生产提交 `98003cfc02990d9a04d22bb1f3303846ed5fff92` 已推送并通过 `git ls-remote` 核对。旧 Task24 进程已消失。启动同 SHA 中文根入口（PID 26920，安装运行 `20261202T004653773Z-38e22d8d`），隔离输出 `.tmp/c10g-98003cfc`，诊断 `artifacts/build-diagnostics/20261202T004655675Z-4cdb42ed/`，入口记录 `artifacts/comfort-task10-root-98003cfc/`。核对了入口委派到 Run.cmd 并运行安装器。GitHub [Windows 构建](https://github.com/Nikilua/GameSaveCenter/actions/runs/46781838023) 的 [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/46781838023/job/143121739272) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46781838023/job/143121738873) 本次记录时均在运行。此提交随后发现下述资源缺陷，其门禁结果保留用于追溯。
