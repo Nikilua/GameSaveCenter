@@ -78,7 +78,7 @@ Task26 的当前候选定向回归 16/16，但仅证明 UI 请求协调和客户
 
 任务 22 本地候选已实现并完成定向回归，但仍为“待验及原因”：批量已读沿用稳定 ID 快照和既有 `FeedbackToast`，成功反馈只在操作后发一次范围/计数，不监听后台计数；画廊删除焦点所在卡片后转到下一项/前一项，删除最后项时回编辑器标题。SDK 8.0.423 定向 Release TRX 24/24、0 失败、0 跳过；基线为 19/19。自动化覆盖 Light/Dark、760×640、减少动效、同名/全局记录过滤和键盘焦点；不等同于可见 Playnite/读屏器证据。见[任务 22 工作日志](WORKLOG.md#2026-12-01-舒适度任务-22-批量已读结果与移除后焦点宿主待验)与[证据目录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
 
-产品提交 `b3a43f78cc6586f22753f5684d1673c9645cda5c` 已推送至 `origin/main`，同 SHA 的 Windows workflow #1673 两个 SDK job 均成功。基线首次失败的原始诊断保留在[证据目录所列 CI 记录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#同-sha-的-github-actions)。PID 7988 的任务 8 隔离宿主仍显示 `Startup Error`，CUA 未枚举出可操作窗口，正常关闭请求未结束进程。隔离入口会拒绝并发宿主。进程退出后，在产品 SHA 实跑根入口并核对隔离主页、私有 Worker 及通知/画廊场景。13 号冻结验收仍最后。
+产品提交 `b3a43f78cc6586f22753f5684d1673c9645cda5c` 已推送至 `origin/main`，同 SHA 的 Windows workflow #1673 两个 SDK job 均成功。基线首次失败的原始诊断保留在[证据目录所列 CI 记录](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#同-sha-的-github-actions)。任务 8 的 PID 7988 Startup Error 是历史观测，本轮确认该 PID 已不存在；当前仅见任务 5 隔离候选的 Playnite/Worker 进程，但 CUA 无目标窗口、命令行身份读取被拒，详见[当前宿主复核](WORKLOG.md#2026-12-02-舒适度任务-5-通知范围说明候选)。仓库既有记录明确同类 `--shutdown` 超时不强杀、不重复启动；所以根入口仍因进程保护待可安全验证的宿主状态后再跑。13 号冻结验收仍最后。
 
 ## 2026-11-30 舒适度第五批：空结果恢复路径（已实施并验证）
 
