@@ -2575,3 +2575,12 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ## 2026-12-01 舒适度任务 25 命令目录性能基线
 
 当前 SHA `a5982e536b5d906c10bb56a346c3231784bbac43` 的 SDK 8.0.423 Release/net472 全部 CommandDirectory 定向回归 68/68，0 失败、0 未执行；200 项别名搜索单样本 0.133 ms。现有测试覆盖 overlay、虚拟化、可用性、上下文预览、命令路由及键盘，但没有同一合成库 Playnite 的冷/热打开、输入首项端到端和同名游戏宿主测量。PID 7988 仍阻止确认隔离边界，任务 25 继续“待验及原因”，无产品改动。证据及旧默认 DLL 身份错配诊断见[Task 25 记录](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+
+
+## 2026-12-02 Task 5 通知范围排版候选
+
+第 5 项当前候选将通知游戏范围说明移到未读摘要卡独立整行并允许换行，以免 980×640 的批量操作栏挤掉游戏名。SDK 8.0.423 Release 两个通知测试类通过 16/16；浅深主题、减少动效、980×640/1040×700 长标题与无当前游戏离屏 12 张，1040×700 三行保留。TRX：`artifacts/comfort-task5-layout-retry3/tests/focused/task5-notification-focused.trx`；完整实机/入口/Actions 门禁未过前仍是“待验及原因”。实测上下文及试跑诊断见 [WORKLOG Task 5 候选](WORKLOG.md#2026-12-02-舒适度任务-5-通知范围说明候选)。
+
+## 2026-12-02 Task 5 通知范围排版候选
+
+第 5 项当前候选将通知游戏范围说明移到未读摘要卡独立整行并允许换行，以免 980×640 的批量操作栏挤掉游戏名。SDK 8.0.423 Release 两个通知测试类通过 16/16；浅深主题、减少动效、980×640/1040×700 长标题与无当前游戏离屏 12 张，1040×700 三行保留。TRX：`artifacts/comfort-task5-layout-retry3/tests/focused/task5-notification-focused.trx`；完整实机/入口/Actions 门禁未过前仍是“待验及原因”。实测上下文及试跑诊断见 [WORKLOG Task 5 候选](WORKLOG.md#2026-12-02-舒适度任务-5-通知范围说明候选)。

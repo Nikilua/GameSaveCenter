@@ -14741,3 +14741,12 @@ Task 8 的此前 Worker 查询、SQLite 回放、离屏九图计时和 20/20 定
 完整证据、隔离测试日志、原始错误及宿主缺口见[任务 25 命令目录基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
 
 清理仅针对本批 .tmp/comfort-task25-baseline-a5982e53：393 个文件、逻辑 57,502,126 B；确认目标处于仓库 .tmp、0 重解析点/跟踪文件/嵌套 .git、非 worktree 根且 dotnet/testhost 已退出后用 PowerShell Remove-Item -LiteralPath 删除并复核路径消失。C 盘余量 4,701,843,456→4,701,843,456 B（0），D 盘 11,348,557,824→11,406,946,304 B（+58,388,480 B）；不把逻辑容量等同卷差额。有效 TRX、console 和旧程序集错配的原始诊断保留在 docs 证据目录。
+
+
+## 2026-12-02 舒适度任务 5 通知范围说明候选
+
+- 对照清单第 5 项：980×640 与 1040×700、深浅主题、关闭动效、当前游戏长名称和无当前游戏；需读清游戏范围/级别/时间/搜索/批量范围，并确保 1040×700 至少三行通知。沿用 `ce372dbc` 的高度修复、既有筛选及安全命令；本次候选只调整范围说明的位置与换行，不改游戏选框、滚动系统、Binding 或命令。
+- 原证据：`f95c3fbb` 的 980×640 深色可见宿主中说明被操作按钮挤压为“当前游…”，列表 4 行；浅色 1040×700 搜索 53→10、未读仍为 53。较早自动化已覆盖标准短名，但长标题与无当前游戏可见态当时缺失。另一个隔离长标题宿主 `GameSaveCenter.Worker.Isolated.135859dac0b04712856c4509fe99c100` 的真实批量已读 toast 与计数验证见前序任务 22 记录。
+- 候选移动范围说明至未读摘要卡的独立整行并启用文字换行，因此长标题在过滤器/批量操作之前可直接读；描述仍由原 Binding 提供，并同步 Tooltip 与 UIA HelpText。自动化/离屏在当前 checkout `6c1d37913cdf14ea2bf64a1c87a145d8d6e77ace` 上经 SDK 8.0.423 Release 构建：`NotificationInboxViewBehaviorTests` 与 `NotificationInboxReadActionsTests` 共 16/16 passed、0 failed、0 skipped；隐藏 WinSta0 桌面退出码 0，输入桌面前后均为 Default。覆盖 Light/Dark、减少动效、980×640/1040×700、完整长名称/无选中游戏；输出 12 张离屏图，Full-row label 排版高度断言通过，980×640 显示两行、1040×700 保留三行。指标与 PNG 在 `.tmp/comfort-task5-retry3/offscreen/`，TRX 与 console 在 `artifacts/comfort-task5-layout-retry3/tests/focused/`。全仓 WPF 检查 0 错误、301 条既有 warning、2121 条 info；`validate-source.py` 与 `git diff --check` 通过。
+- 试跑诊断保留：第一次直接构建触发目标框架不支持 `init`；改为 `set` 后 SDK 8.0.423 已编译成功。一次隔离输出遗漏 restore assets；后续 restore 通过。一次预览截图试跑缺 `GscBuildCommit` 元数据（14 passed/2 failed），原始 TRX/console 保留在 `artifacts/comfort-task5-layout-retry2/tests/focused/`；使用仓库身份元数据重建后正式 16/16 通过。没有隐藏失败或删除断言。
+- 此为候选，不作为交付结论：代码提交后的最终 SHA 尚待根目录 `GameSaveCenter-一键构建安装运行.cmd` exit 0、六程序集安装身份、隔离真实 Playnite/私有 Worker、同 SHA 基线及 SDK 10 Actions success；长标题实际宿主与 UIA 读屏也未验。达到清单要求前第 5 项保持“待验及原因”。

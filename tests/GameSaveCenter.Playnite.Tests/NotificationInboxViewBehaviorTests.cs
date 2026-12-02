@@ -254,14 +254,12 @@ public sealed class NotificationInboxViewBehaviorTests
         {
             var view = new NotificationInboxView { DataContext = new NotificationInboxData() };
             var scope = Assert.IsType<ComboBox>(view.FindName("NotificationGameScopeComboBox"));
-            var description = Assert.IsType<TextBlock>(view.FindName("NotificationGameScopeDescription"));
             var scopeActions = Assert.IsType<Grid>(view.FindName("NotificationScopeActionsGrid"));
             var actions = Assert.IsType<WrapPanel>(view.FindName("NotificationReadActions"));
 
             view.ApplyResponsiveLayout(744, 460);
             Assert.Equal(2, Grid.GetRow(scopeActions));
             Assert.Equal(0, Grid.GetRow(scope));
-            Assert.Equal(0, Grid.GetRow(description));
             Assert.Equal(0, Grid.GetRow(actions));
             Assert.Equal(2, Grid.GetColumn(actions));
 
@@ -286,14 +284,18 @@ public sealed class NotificationInboxViewBehaviorTests
         RunSta(() =>
         {
             var probeRoot = Environment.GetEnvironmentVariable("GSC_NOTIFICATION_PROBE_ROOT");
-            var longGameName = "星海远征·终焉回响 完整版与资料片合集 Windows PC 典藏收藏版";
+            const string longGameName = "合成验收用超长游戏标题：星海档案馆的冬日航行、午夜观测站、旧大陆任务与离线存档纪念完整版";
             foreach (var (windowWidth, windowHeight, contentWidth, contentHeight) in new[]
                      {
                          (980, 640, 684d, 400d),
                          (1040, 700, 744d, 460d)
                      })
             {
-                var data = new NotificationInboxData { HasSelectedNotificationScopeGame = false };
+                var data = new NotificationInboxData
+                {
+                    HasSelectedNotificationScopeGame = false,
+                    NotificationScopeGameName = longGameName
+                };
                 for (var index = 0; index < 4; index++)
                 {
                     var item = new NotificationInboxItem(new NotificationRecordDto
@@ -381,6 +383,9 @@ public sealed class NotificationInboxViewBehaviorTests
                     Assert.Equal("选择游戏后可以按稳定 ID 查看对应通知。", scopeDescription.Text);
                     Assert.Equal(scopeDescription.Text, scopeDescription.ToolTip);
                     Assert.Equal("通知游戏范围说明", AutomationProperties.GetName(scopeDescription));
+                    Assert.Equal(scopeDescription.Text, AutomationProperties.GetHelpText(scopeDescription));
+                    Assert.True(scopeDescription.ActualWidth >= filterGrid.ActualWidth - 20,
+                        $"scope description={scopeDescription.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
                     Assert.Equal("全部游戏", data.NotificationGameScopeFilter);
 
                     grid.ScrollIntoView(firstItem);
@@ -402,6 +407,29 @@ public sealed class NotificationInboxViewBehaviorTests
                         $"notifications-{themeMode.ToString().ToLowerInvariant()}-{windowWidth}x{windowHeight}-all-games.png");
 
                     scope.SelectedIndex = 1;
+                    data.HasSelectedNotificationScopeGame = true;
+                    window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                    window.UpdateLayout();
+                    Assert.Contains(longGameName, scopeDescription.Text, StringComparison.Ordinal);
+                    Assert.Equal(scopeDescription.Text, scopeDescription.ToolTip);
+                    Assert.Equal(scopeDescription.Text, AutomationProperties.GetHelpText(scopeDescription));
+                    var visibleScopeText = new FormattedText(
+                        scopeDescription.Text,
+                        scopeDescription.Language.GetSpecificCulture(),
+                        scopeDescription.FlowDirection,
+                        new Typeface(scopeDescription.FontFamily, scopeDescription.FontStyle, scopeDescription.FontWeight, scopeDescription.FontStretch),
+                        scopeDescription.FontSize,
+                        scopeDescription.Foreground,
+                        VisualTreeHelper.GetDpi(scopeDescription).PixelsPerDip);
+                    visibleScopeText.MaxTextWidth = scopeDescription.ActualWidth;
+                    Assert.True(visibleScopeText.Height <= scopeDescription.ActualHeight + 1,
+                        $"full current game label needs {visibleScopeText.Height:0.##} DIP high at {windowWidth}x{windowHeight}; available {scopeDescription.ActualHeight:0.##} DIP");
+                    CaptureNarrowNotificationProbe(
+                        view,
+                        probeRoot,
+                        $"notifications-{themeMode.ToString().ToLowerInvariant()}-{windowWidth}x{windowHeight}-long-current-game.png");
+
+                    data.HasSelectedNotificationScopeGame = false;
                     data.NotificationInboxHasNoFilterResults = true;
                     var noResults = Assert.IsType<Border>(view.FindName("NotificationNoResultsEmptyState"));
                     noResults.GetBindingExpression(UIElement.VisibilityProperty)?.UpdateTarget();
@@ -411,6 +439,7 @@ public sealed class NotificationInboxViewBehaviorTests
 
                     Assert.Equal("当前游戏", data.NotificationGameScopeFilter);
                     Assert.Equal("当前没有已选游戏；此范围暂时为空。", scopeDescription.Text);
+                    Assert.Equal(scopeDescription.Text, AutomationProperties.GetHelpText(scopeDescription));
                     Assert.Equal(Visibility.Visible, noResults.Visibility);
                     Assert.Equal(Visibility.Visible, viewAll.Visibility);
                     Assert.Same(data.ShowAllNotificationGamesCommand, viewAll.Command);
@@ -644,8 +673,9 @@ public sealed class NotificationInboxViewBehaviorTests
             }
         }
         private bool hasSelectedNotificationScopeGame = true;
+        public string NotificationScopeGameName { get; set; } = "测试游戏";
         public string NotificationGameScopeDescription => HasSelectedNotificationScopeGame
-            ? "当前游戏：测试游戏 · 使用 Playnite 游戏 ID 匹配"
+            ? $"当前游戏：{NotificationScopeGameName} · 使用 Playnite 游戏 ID 匹配"
             : NotificationGameScopeFilter == "当前游戏"
                 ? "当前没有已选游戏；此范围暂时为空。"
                 : "选择游戏后可以按稳定 ID 查看对应通知。";
