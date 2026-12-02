@@ -1,6 +1,6 @@
 ## 2026-12-03 舒适度任务 18 高对比度星期标题修复
 
-高对比度离屏图发现星期标题默认白字落在浅底。共享 `GscCalendarWeekdayHeaderTextStyle` 改用 `GscSecondaryTextBrush`/系统 ControlText 色，R11 当前 candidate 33/33，WPF 源审查 0 errors；深浅色与高对比度前后图均保留。尚需最终 SHA 根入口、双 SDK CI 和可见宿主高对比度/午夜/焦点返回，因此 Task18 未完成。详见[工作日志](WORKLOG.md#2026-12-03-舒适度任务-18-高对比度星期标题修复)。
+高对比度离屏图发现星期标题默认白字落在浅底。共享 `GscCalendarWeekdayHeaderTextStyle` 改用 `GscSecondaryTextBrush`/系统 ControlText 色，R11 当前候选 33/33，深浅色与高对比度前后图均保留。c2833ed 根入口因 WPF 私有桌面采样抖动在 R08 类 5/6 失败，完整诊断已保留；只调整测试夹具采样窗口与实际渲染帧观察，SDK 8.0.423 同一新程序集 3 次各 6/6，未改生产时长/断言。修复候选仍待完整入口和双 SDK；Task18 的午夜、键盘回日期、最终 SHA 可见宿主高对比度待验。详见[工作日志](WORKLOG.md#2026-12-03-舒适度任务-18-高对比度星期标题修复)。
 ## 2026-12-02 舒适度任务 18 当前 main R11 复跑
 
 当前 checkout `96fd45ced5201371073708ce6f0284fa3c47a0ca` 的 `R11HistoryTimeNavigationBehaviorTests` 使用 SDK 8.0.423 Release 复跑 33/33，0 失败/跳过；既有离屏已覆盖三主题（含高对比度）及键盘焦点往返。`fc5f95ea` 可见宿主复测 profile 已由 Task7 合成库隔离复制并装入同身份插件，但 `Win32_Process.CommandLine` 当前权限 Access Denied 触发启动器 fail-closed，尚未启动；不把自动化当实机。任务 18 继续待验：真实午夜、最终产品高对比度宿主与键盘回日期缺口。详细诊断和隔离路径见[工作日志](WORKLOG.md#2026-12-02-舒适度任务-18-当前-main-r11-复跑与可见宿主诊断)。

@@ -21,11 +21,14 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R08MotionReverseBehaviorTests
 {
-    private static readonly TimeSpan ButtonMotionSamplingWindow = TimeSpan.FromMilliseconds(800);
+    // Private WinSta0 desktops can render only a few frames per second. The initial
+    // gate run captured four frames over 1.5s, so keep the fixture animation long
+    // enough for an actual intermediate frame without changing production timings.
+    private static readonly TimeSpan ButtonMotionSamplingWindow = TimeSpan.FromMilliseconds(2400);
     private static readonly TimeSpan ButtonPressMotionSamplingWindow = TimeSpan.FromMilliseconds(1600);
-    private static readonly TimeSpan ButtonMotionTransitionTimeout = TimeSpan.FromMilliseconds(1500);
+    private static readonly TimeSpan ButtonMotionTransitionTimeout = TimeSpan.FromMilliseconds(3500);
     private static readonly TimeSpan ButtonPressTransitionTimeout = TimeSpan.FromMilliseconds(2800);
-    private static readonly TimeSpan ButtonMotionCompletionTimeout = TimeSpan.FromMilliseconds(2000);
+    private static readonly TimeSpan ButtonMotionCompletionTimeout = TimeSpan.FromMilliseconds(3500);
     private static readonly TimeSpan ButtonPressCompletionTimeout = TimeSpan.FromMilliseconds(3600);
 
     private static readonly DependencyPropertyKey IsMouseOverPropertyKey =
@@ -494,6 +497,8 @@ public sealed class R08MotionReverseBehaviorTests
         var hoverSweepMaximumResidualOpacity = 0d;
         var hoverSweepLightReentered = false;
         var hoverSweepDarkReentered = false;
+        MouseOverSamplingTrace hoverSweepLightReentryTrace = default;
+        MouseOverSamplingTrace hoverSweepDarkReentryTrace = default;
         var thread = new Thread(() =>
         {
             Window? window = null;
@@ -601,9 +606,11 @@ public sealed class R08MotionReverseBehaviorTests
                     && !DependencyPropertyHelper.GetValueSource(chrome, UIElement.RenderTransformProperty).IsAnimated;
 
                 hoverSweepLightReentered = RunProductionButtonHoverSweep(resources, buttonStyle,
-                    GameSaveCenterThemeMode.Light, out var lightVisitedCount, out var lightResidualOpacity);
+                    GameSaveCenterThemeMode.Light, out var lightVisitedCount, out var lightResidualOpacity,
+                    out hoverSweepLightReentryTrace);
                 hoverSweepDarkReentered = RunProductionButtonHoverSweep(resources, buttonStyle,
-                    GameSaveCenterThemeMode.Dark, out var darkVisitedCount, out var darkResidualOpacity);
+                    GameSaveCenterThemeMode.Dark, out var darkVisitedCount, out var darkResidualOpacity,
+                    out hoverSweepDarkReentryTrace);
                 hoverSweepVisitedCount = lightVisitedCount + darkVisitedCount;
                 hoverSweepMaximumResidualOpacity = Math.Max(lightResidualOpacity, darkResidualOpacity);
             }
@@ -621,7 +628,7 @@ public sealed class R08MotionReverseBehaviorTests
         thread.Start();
         thread.Join();
 
-        output.WriteLine($"fixture durations: hover={ButtonMotionSamplingWindow.TotalMilliseconds:0}ms, press={ButtonPressMotionSamplingWindow.TotalMilliseconds:0}ms; button hover midpoint={hoverMidpoint:0.###}; exit={hoverExitProgress:0.###}/{hoverAfterLeave:0.###}; reenter={hoverReenterProgress:0.###}/{hoverBeforeReenter:0.###}; final={hoverFinal:0.###}; samples={hoverMidpointSampled}/{hoverExitProgressSampled}/{hoverReenterProgressSampled}; pressed overlay midpoint={pressedOverlayMidpoint:0.###}; release={pressedOverlayAfterRelease:0.###}->{pressedOverlayBeforeRepress:0.###}; re-press={pressedOverlayAfterRepress:0.###}->{pressedOverlayFinal:0.###}; releaseProgress={pressedOverlayReleaseProgress:0.###}; re-pressProgress={pressedOverlayRepressProgress:0.###}; releasedFinal={pressedOverlayReleasedFinal:0.###}; transformIdentity={pressTransformStayedIdentity}; transitions={pressMidpointSampled}/{pressReleaseProgressSampled}/{pressRepressProgressSampled}; light/dark sibling sweep visited={hoverSweepVisitedCount}; max residual={hoverSweepMaximumResidualOpacity:0.####}; re-entry={hoverSweepLightReentered}/{hoverSweepDarkReentered}");
+        output.WriteLine($"fixture durations: hover={ButtonMotionSamplingWindow.TotalMilliseconds:0}ms, press={ButtonPressMotionSamplingWindow.TotalMilliseconds:0}ms; button hover midpoint={hoverMidpoint:0.###}; exit={hoverExitProgress:0.###}/{hoverAfterLeave:0.###}; reenter={hoverReenterProgress:0.###}/{hoverBeforeReenter:0.###}; final={hoverFinal:0.###}; samples={hoverMidpointSampled}/{hoverExitProgressSampled}/{hoverReenterProgressSampled}; pressed overlay midpoint={pressedOverlayMidpoint:0.###}; release={pressedOverlayAfterRelease:0.###}->{pressedOverlayBeforeRepress:0.###}; re-press={pressedOverlayAfterRepress:0.###}->{pressedOverlayFinal:0.###}; releaseProgress={pressedOverlayReleaseProgress:0.###}; re-pressProgress={pressedOverlayRepressProgress:0.###}; releasedFinal={pressedOverlayReleasedFinal:0.###}; transformIdentity={pressTransformStayedIdentity}; transitions={pressMidpointSampled}/{pressReleaseProgressSampled}/{pressRepressProgressSampled}; light/dark sibling sweep visited={hoverSweepVisitedCount}; max residual={hoverSweepMaximumResidualOpacity:0.####}; re-entry={hoverSweepLightReentered}/{hoverSweepDarkReentered}; re-entry render samples={hoverSweepLightReentryTrace}/{hoverSweepDarkReentryTrace}");
         Assert.Null(exception);
         output.WriteLine($"hover rendering sampler entry={hoverEntryTrace}; exit={hoverExitTrace}; reentry={hoverReentryTrace}");
         output.WriteLine($"pressed rendering sampler entry={pressEntryTrace}; release={pressExitTrace}; re-entry={pressReentryTrace}; final press={pressFinalPressTrace}; final release={pressFinalReleaseTrace}");
@@ -660,10 +667,12 @@ public sealed class R08MotionReverseBehaviorTests
         Style buttonStyle,
         GameSaveCenterThemeMode themeMode,
         out int visitedCount,
-        out double maximumResidualOpacity)
+        out double maximumResidualOpacity,
+        out MouseOverSamplingTrace reentryTrace)
     {
         visitedCount = 0;
         maximumResidualOpacity = 0;
+        reentryTrace = default;
         Window? window = null;
         try
         {
@@ -739,9 +748,9 @@ public sealed class R08MotionReverseBehaviorTests
             for (var index = 0; index < overlays.Length; index++)
                 maximumResidualOpacity = Math.Max(maximumResidualOpacity, overlays[index].Opacity);
 
-            var hoverReentered = PumpMouseOverProbeUntil(buttons[3], true,
+            var hoverReentered = ObserveMouseOverTransition(buttons[3], true, () => { },
                 () => overlays[3].Opacity > 0.05 && overlays[3].Opacity < 0.95,
-                ButtonMotionTransitionTimeout);
+                ButtonMotionTransitionTimeout, out reentryTrace);
             Assert.True(SetMouseOverProbe(buttons[3], false));
             Assert.True(PumpSiblingHoverUntilRest(buttons, overlays, ButtonMotionCompletionTimeout),
                 "a hover overlay remained active after its final exit");
