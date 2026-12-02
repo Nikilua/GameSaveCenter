@@ -1,3 +1,28 @@
+## 2026-12-02 舒适度任务 10 九图实机与最终门禁
+
+对照[舒适度清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)第 10、11、18、20、22、25 项。最终产品 SHA `fe29f2764a48fd91b61f568a6401446041d661fd` 由 `origin/main` 包含，远端从 `ce5042df63f2f053712272427d570e864bb15c1d` 核验。[Windows run](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656) 中 [SDK 8.0.423 基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656/job/143127525032) 和 [SDK 10.0.401](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656/job/143127524615) 均为 completed/success。
+
+在分离工作树 `.tmp/c10f` 的同 SHA 上运行根目录 `GameSaveCenter-一键构建安装运行.cmd`。确认委派 `GameSaveCenter-Run.cmd`，等待实际入口 PID 25036 返回 **exit 0**。安装运行 `20261202T050320796Z-c786b316` 完成 Release 构建、测试、Worker 发布、ZIP/PEXT 打包、安装及隔离启动。原始 TRX 2,162 项，2,104 通过、0 失败、58 跳过，含 158 个隔离 WPF 类。三份扩展程序集和三份 Worker 程序集身份均为 `0.6.73+fe29f2764a48fd91b61f568a6401446041d661fd`，每个程序集的安装、ZIP、PEXT 字节散列一致。诊断 `.tmp/c10f/artifacts/build-diagnostics/20261202T050323011Z-3fde5c46/`，门禁 `.tmp/c10f/artifacts/task10-final-gate/`。
+
+可见 Playnite PID 26984，从 `.tmp/c10f/.tmp/g3/profile` 启动。仅该 profile 有两款同名合成游戏、272 条备份、53 条通知和 13 个媒体记录。主页显示 0.6.73、Worker 正常。独立只读 `dashboard.get` 核验私有管道 `GameSaveCenter.Worker.Isolated.360c189efdd8496ba2f3abf8d551e4b8`，响应含两款游戏、健康 Worker 和同一程序集身份，PID 31356 是该安装路径的子进程。
+
+- 任务 10。760×640、关闭动效。浅色以 Tab 和空格逐项选到 9/9，生成预览后交换前两项，首格从「王城城门初探」变为「水晶洞穴支路」，保存对话框在该 profile 内生成 PNG。切到另一同名游戏后，画廊为空、选中 0/9、没有旧预览，切回原游戏重新看到 9/9 张可选。深色再走一遍，Tab 加 Enter 将首项下移，焦点随该项到第 2 位。发出预览后立刻按 Tab，焦点到「保存 PNG」，Enter 打开保存对话框。两主题相同顺序导出的 PNG 均为 956×880、53,393 B，SHA-256 都是 `A6EC44749AAB14CFD586F21FFBE4458516B1C194F71CEB652E4C9E1E93609878`。文件在 profile 的 `audit-fixtures/task10-preview*.png`。没有在真实 UI 抓到请求仍在途时的换序、跨游戏或主动取消，仍按场景保留待验。后台输入前后计时、过期请求取消及像素相等沿用[同数据离屏对照](#2026-12-02-舒适度任务-1011-回顾图资源释放)，本次鼠标和键盘观察不计为毫秒级性能样本。
+- 任务 18、20。深色窄窗历史页内日历显示 12 月及今日点。日历区域滚轮移动父页，卡片保留；向左切到 11 月，点 11 月 1 日得到明确的本地日期、0/0 和筛选轮廓，清除回 100/100。版本详情内滚先移动详情，历史列表留在原处；详情到末端后再滚，父页移动、选中版本不变。真实午夜、纯键盘返回日期、高对比度及长下拉/缩放滚动矩阵仍待验。
+- 任务 22。深色窄窗编排移除中间项 9→8、移除末项 8→7；从末项移除后直接按 Enter，前一项被移除，后续键盘移除到 0 后 Enter 收起编排标题。通知范围用键盘 End、Enter 选「当前游戏」，显示 7/53，执行「筛选结果全部已读」，总未读 53→46。SQLite 实际核对当前游戏 7 条全已读，另一同名游戏 45 条和全局 1 条仍未读。CUA 捕获更新中和最终数值，未见完成 Toast 或可读 UIA 树，读屏与一次性播报待验。
+- 任务 25。另一同名游戏打开命令目录，可见当前游戏导航条目带 `7565822` 开头的游戏标识。目录关闭按钮将焦点送回页头搜索触发器。单次 Escape 未关闭该浮层。实际冷热与输入时延仍待测。
+
+实际宿主与自动化分开登记。定向 TRX 取自该次完整根入口，回顾编排 20/20、通知页 9/9、日期导航 33/33，均 0 失败及跳过。CUA 使用当场观察，窗口 UIA 仍为 EmptyWindowAutomationPeer；导出的 PNG 是程序输出。
+
+任务 11 在实际宿主独立采样 719.9 秒，Playnite 和 Worker 各 357 样本，包含深色编排、通知、切页、间歇空闲、历史搜索和详情。历史无匹配 0/100 经 Esc 恢复 100/100，再快速输入并清空 8 轮，结束时仍为 100/100。Playnite 句柄起始/峰值/结束 3,570/3,870/3,579，私有内存 520,921,088/559,869,952/535,965,696 B；Worker 分别 449/455/443 与 184,508,416/185,892,864/167,952,384 B。样本与汇总在最终门禁目录的 `visible-process-resource-*`，宿主通过 Playnite 退出动作正常结束，Worker 同时退出。实际采样覆盖有限的代表操作，长时间反复跨游戏和主动取消待验。
+
+清理前复核旧入口身份、进程命令线、文件占用、Git、路径链和文档引用。首次中断的构建与测试缓存共删除 179,882,930 B，C 盘不变、D 盘余量 +181,882,880 B。上次安装前失败的构建缓存删除 277,657,605 B，C 盘不变、D 盘余量 +279,658,496 B。原始诊断、TRX、隔离 profile 及当前运行的包和门禁证据仍保留。清理原始记录在 `.tmp/c10f/artifacts/task10-final/expired-cache-cleanup.json` 与 `.tmp/c10f/artifacts/task10-retry/expired-cache-cleanup.json`。
+
+## 2026-12-02 舒适度任务 5、8 合成宿主资料
+
+任务 5 补好深色 980×640 长标题库和浅色 1040×700 零游戏库，两套关闭动效。长标题的稳定 ID 在 Playnite 和 Worker 一致，包含 45 条当前游戏通知、另一个游戏 7 条、全局 1 条；零游戏库保留 1 条全局通知，两个库的 SQLite 完整性与外键检查通过。源库两份哈希保持；输出 `.tmp/comfort-task5-missing-fixtures/preflight.json`。清理初次缺少非空 `task_id` 的失败夹具 707,645 B，C 盘不变，D 盘余量 +724,992 B，保留清理记录。两台可见宿主仍待启动。
+
+任务 8 复用旧 Startup Error 实例的合成 Worker 数据库，新建隔离 Playnite profile，复制合成素材并把数据库所有媒体/档案路径改指新目录。分别确认 100 和 10,000 条专用历史样本，包含原有历史后两款游戏共 239 和 10,133 条；12 个可读媒体、1 个离线记录、9 个封面映射，SQLite 完整性与外键检查通过，源库散列保持。保留原 Startup Error 日志和恢复标记。新夹具 `.tmp/comfort-task8-fresh-fe29f276/preflight.json` 已就绪，窗口、首批、全历史、首屏和九图的宿主计时仍待验。
+
 ## 2026-12-02 舒适度任务 12 生产客户端跨 Worker 重启
 
 用 `fe29f2764a48fd91b61f568a6401446041d661fd` 的生产 IPC 客户端、已打包 Worker、私有请求/事件管道和单独旧数据库副本。以同一个客户端读同名游戏 A→B，硬停止本轮 Worker，下一次读触发 `IPC_TIMEOUT`，以同数据和管道启动第二个 Worker 后读 B→A。四次结果的游戏 ID、版本和备注都准确对应。两个 Worker 均已退出，没有启动 Playnite。成功 JSON 和 Worker 日志在 `artifacts/comfort-task12-ipc-restart-fe29f276/verified/`，原始脚本在其父目录。保留两次旧尝试：默认沙盒中的连接超时，以及探针错误地展开到最内层 TimeoutException；后者改为沿异常链核对生产 WorkerRequestException，再复测得到明确 Timeout。
