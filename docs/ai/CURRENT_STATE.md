@@ -1,3 +1,6 @@
+## 2026-12-03 舒适度任务 18 高对比度星期标题修复
+
+共享周标题样式改用系统正文色；SDK8.0.423 R11 33/33，WPF 源审查 0 errors，深浅色/高对比度离屏 before/after 已复核。产品 candidate 的根入口/Actions 及真实午夜、键盘回日期、可见宿主高对比度尚待验。详见[工作日志](WORKLOG.md#2026-12-03-舒适度任务-18-高对比度星期标题修复)。
 ## 2026-12-02 舒适度任务 18 R11 当前 checkout 复核
 
 R11 `33/33`（SDK 8.0.423，TRX 在 `.tmp/comfort-task18-r11-fc5f95ea/trx/`）；当前产品代码未改。最终 fc5f95 隔离 profile 已准备但启动前命令行权限探针 Access Denied，启动器 fail-closed。真实午夜、键盘回到原日期、最终 SHA 可见高对比度待验；不启动默认 Playnite profile。详见[工作日志](WORKLOG.md#2026-12-02-舒适度任务-18-当前-main-r11-复跑与可见宿主诊断)。

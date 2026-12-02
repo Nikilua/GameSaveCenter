@@ -14773,3 +14773,10 @@ Task 8 的此前 Worker 查询、SQLite 回放、离屏九图计时和 20/20 定
 仓库隔离启动器调用 `Assert-GscProcessCommandLineInspectionAvailable` 时，当前 PowerShell PID `20724` 的 `Win32_Process.CommandLine` 查询返回“拒绝访问”；单独只读探针亦复现 Access Denied。Computer Use 的 Playnite 应用清单和窗口清单均为空。启动器按 fail-closed 规则拒绝启动，我没有绕过预检、启动默认真实库或结束不明进程。此前 `fe29f276` 的深色 760×640、关闭动效宿主已实测切月、空日期与清除；真实午夜、键盘回到原日期以及 `fc5f95ea` 最终产品身份下的可见高对比度仍缺，任务 18 继续登记“待验及原因”。产品代码未改，本批未重复根目录产品入口与 CI；同产品 SHA 根入口 exit 0、2,104 通过/0 失败/58 个显式跳过及 Windows 双 SDK 成功证据见[任务 5 门禁记录](#2026-12-02-舒适度任务-5-通知范围说明候选)。
 
 复制与回归目录均保留供启动器权限恢复后继续复测；本批逻辑删除 0 B。profile 准备前 C/D 空闲约 2.87/9.46 GB，准备后约 2.87/9.20 GB；D 盘下降与 277 MB 副本量级相符，未据此宣称卷余量完全归因。其他任务的未跟踪诊断和截图未触碰。
+## 2026-12-03 舒适度任务 18 高对比度星期标题修复
+
+复核清单第 18 项的最终高对比度离屏图时，日历“周一至周日”标题沿用 WPF-UI 默认文字色，渲染成浅底白字；月份、日期数字和今天/筛选描记仍可见。该问题不在日历另一份实现中修补，而是在共享 `Redesign.xaml` 增加 `GscCalendarWeekdayHeaderTextStyle`：使用语义 `GscSecondaryTextBrush`、半粗体、居中，7 个标题复用该样式；高对比度时语义资源由适配器映射为 `SystemColors.ControlTextColor`。星期行加 AutomationProperties.Name，未改游戏选框、滚动、日期命令或恢复保护。
+
+针对同一生产 `SaveCenterView` 扩充 `R11HistoryTimeNavigationBehaviorTests`：检查星期一至日 7 个标签、布局、半粗体、前景资源及“星期标题”自动化名称；高对比度断言使用系统正文色。当前 candidate tree（基线提交 `a7879c834bc456b8a0514150b808e40237842d34` + 本批未提交 UI）SDK 8.0.423 Release 定向 33/33，0 失败/跳过，exit 0。TRX 与独立构建根：`.tmp/comfort-task18-hc-fix-a7879c83/`；离屏截图 `artifacts/comfort-task18-high-contrast-readability-a7879c83/screens/` 包含高对比度、深浅色的 before/after。前后图显示高对比度星期标题从白字改为系统正文色，深浅主题层级与键盘日历矩阵继续通过。该证据为 WPF RenderTargetBitmap，不是真实 Playnite 截图。WPF 静态审查针对 `src/GameSaveCenter.Playnite` 扫描 27 个 XAML：0 error、26 warnings、164 info；唯一 SaveCenterView warning 是原有滚动容器有限尺寸提示（行 377），本批未触及。完整源校验 `scripts/validate-source.py`、`git diff --check` 均 exit 0。
+
+本批代码改动需要在最终 SHA 重跑根目录 `GameSaveCenter-一键构建安装运行.cmd`、复核实际调用 `GameSaveCenter-Run.cmd`、完整 TRX、包/安装/六程序集/隔离 Playnite Worker 私有管道及双 SDK Actions。当前隔离宿主启动预检对 PowerShell 当前进程的 `Win32_Process.CommandLine` 返回 Access Denied；尚未证明新 candidate 的正式入口或可见宿主结果。真实午夜、键盘清除后回到原日期、最终 SHA 的实际宿主高对比度仍缺；Task 18 维持“待验及原因”，本节不声称交付完成。

@@ -911,6 +911,12 @@
     <Style x:Key="GscPageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyPageTitle}"/>
     <Style x:Key="GscSectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource GscRedesignSectionTitle}"/>
     <Style x:Key="GscCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyCaption}"/>
+    <Style x:Key="GscCalendarWeekdayHeaderTextStyle" TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
     <Style x:Key="GscBodyStyle" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyBody}">
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="LineHeight" Value="20"/>

@@ -328,11 +328,14 @@
                                                     <ui:Button DockPanel.Dock="Right" Style="{DynamicResource GscWpfUiCompactButton}" Content="›" Command="{Binding NextBackupCalendarMonthCommand}" MinWidth="36" AutomationProperties.Name="日历下一个月"/>
                                                     <TextBlock Text="{Binding BackupCalendarMonthLabel}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8,0"/>
                                                 </DockPanel>
-                                                <UniformGrid Grid.Row="1" Columns="7">
-                                                    <TextBlock Text="一" TextAlignment="Center"/><TextBlock Text="二" TextAlignment="Center"/>
-                                                    <TextBlock Text="三" TextAlignment="Center"/><TextBlock Text="四" TextAlignment="Center"/>
-                                                    <TextBlock Text="五" TextAlignment="Center"/><TextBlock Text="六" TextAlignment="Center"/>
-                                                    <TextBlock Text="日" TextAlignment="Center"/>
+                                                <UniformGrid x:Name="BackupCalendarWeekdayHeader" Grid.Row="1" Columns="7" AutomationProperties.Name="星期标题">
+                                                    <TextBlock Text="一" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
+                                                    <TextBlock Text="二" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
+                                                    <TextBlock Text="三" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
+                                                    <TextBlock Text="四" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
+                                                    <TextBlock Text="五" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
+                                                    <TextBlock Text="六" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
+                                                    <TextBlock Text="日" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
                                                 </UniformGrid>
                                                 <ItemsControl Grid.Row="2" ItemsSource="{Binding BackupCalendarDays}" AutomationProperties.Name="当月日期" KeyboardNavigation.DirectionalNavigation="Contained">
                                                     <ItemsControl.ItemsPanel>

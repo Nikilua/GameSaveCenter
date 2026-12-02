@@ -102,6 +102,24 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(320, calendarCard.ActualWidth);
                 CaptureCalendarEvidence(view, theme, highContrast, windowWidth, "before");
 
+                var weekdayHeader = Assert.IsType<UniformGrid>(view.FindName("BackupCalendarWeekdayHeader"));
+                Assert.Equal("星期标题", AutomationProperties.GetName(weekdayHeader));
+                var weekdayLabels = FindVisualChildren<TextBlock>(weekdayHeader).ToArray();
+                Assert.Equal(new[] { "一", "二", "三", "四", "五", "六", "日" }, weekdayLabels.Select(label => label.Text));
+                var semanticWeekdayBrush = Assert.IsType<SolidColorBrush>(view.TryFindResource("GscSecondaryTextBrush"));
+                Assert.All(weekdayLabels, label =>
+                {
+                    Assert.True(label.IsVisible);
+                    Assert.Equal(TextAlignment.Center, label.TextAlignment);
+                    Assert.Equal(FontWeights.SemiBold, label.FontWeight);
+                    var foreground = Assert.IsType<SolidColorBrush>(label.Foreground);
+                    Assert.Equal(semanticWeekdayBrush.Color, foreground.Color);
+                });
+                if (highContrast)
+                {
+                    Assert.Equal(SystemColors.ControlTextColor, semanticWeekdayBrush.Color);
+                }
+
                 var beforeCurrentButton = FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == currentDay.AccessibleLabel);
                 var beforeEmptyButton = FindVisualChildren<ButtonBase>(view).Single(button => AutomationProperties.GetName(button) == emptyDay.AccessibleLabel);
                 Assert.Equal(beforeCurrentButton.ActualHeight, beforeEmptyButton.ActualHeight);
