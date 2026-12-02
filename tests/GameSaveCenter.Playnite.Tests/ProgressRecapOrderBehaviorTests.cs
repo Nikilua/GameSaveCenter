@@ -569,6 +569,28 @@ public sealed class ProgressRecapOrderBehaviorTests
     }
 
     [Fact]
+    public void BackgroundStaWorkShutsDownItsDispatcherOnSuccessAndFailure()
+    {
+        RunSta(() =>
+        {
+            var completedDispatcher = ProgressRecapRenderer.RunOnStaThreadAsync(
+                () => Dispatcher.CurrentDispatcher, CancellationToken.None).GetAwaiter().GetResult();
+            Assert.True(completedDispatcher.HasShutdownFinished);
+
+            Dispatcher? failedDispatcher = null;
+            var work = ProgressRecapRenderer.RunOnStaThreadAsync<bool>(() =>
+            {
+                failedDispatcher = Dispatcher.CurrentDispatcher;
+                throw new InvalidOperationException("Synthetic drawing failure");
+            }, CancellationToken.None);
+            var failure = Assert.Throws<InvalidOperationException>(() => work.GetAwaiter().GetResult());
+            Assert.Equal("Synthetic drawing failure", failure.Message);
+            Assert.NotNull(failedDispatcher);
+            Assert.True(failedDispatcher!.HasShutdownFinished);
+        });
+    }
+
+    [Fact]
     public void AsyncPreviewRenderingKeepsTheSamePixels()
     {
         RunSta(() =>

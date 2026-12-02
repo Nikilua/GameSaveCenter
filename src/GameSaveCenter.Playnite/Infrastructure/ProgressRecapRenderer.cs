@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace GameSaveCenter.Playnite.Infrastructure
 {
@@ -113,7 +114,16 @@ namespace GameSaveCenter.Playnite.Infrastructure
                     try
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        var result = work();
+                        T result;
+                        try
+                        {
+                            result = work();
+                        }
+                        finally
+                        {
+                            // Drawing can create a WPF dispatcher with native resources on this thread.
+                            Dispatcher.FromThread(Thread.CurrentThread)?.InvokeShutdown();
+                        }
                         cancellationToken.ThrowIfCancellationRequested();
                         completion.TrySetResult(result);
                     }

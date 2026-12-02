@@ -1,3 +1,15 @@
+## 2026-12-02 舒适度任务 10、11 回顾图资源释放
+
+对照[执行清单任务 10、11](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。任务 10 的生产提交 `98003cfc02990d9a04d22bb1f3303846ed5fff92` 已推送并通过 `git ls-remote` 核对。旧 Task24 进程已消失。启动同 SHA 中文根入口（PID 26920，安装运行 `20261202T004653773Z-38e22d8d`），隔离输出 `.tmp/c10g-98003cfc`，诊断 `artifacts/build-diagnostics/20261202T004655675Z-4cdb42ed/`，入口记录 `artifacts/comfort-task10-root-98003cfc/`。核对了入口委派到 Run.cmd 并运行安装器。GitHub [Windows 构建](https://github.com/Nikilua/GameSaveCenter/actions/runs/46781838023) 的 [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/46781838023/job/143121739272) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46781838023/job/143121738873) 本次记录时均在运行。此提交随后发现下述资源缺陷，其门禁结果保留用于追溯。
+
+任务 11 先缩小到回顾生成与取消，使用根入口编译出的实际 Playnite DLL（SHA-256 `5DAC302F2907097120F7AD106C8E98945F5C41B13B1CE3F739045B480A0A0413`）和九张合成图在私有 WPF 桌面回放。预热后 200 轮，每轮生成一张实际回顾图并取消一个旧请求，空闲 15 秒、GC 后再生成一次。200/200 被取消，213 次正常预览成功，句柄预热 869，200 轮后 3,476，空闲加 GC 后 3,473。悬浮线程数只变化 1。单轮句柄持续增加，GC 无法清除。原始样本、脚本与桌面身份保存在 `artifacts/comfort-task11-recap-lifetime-98003cfc/`。
+
+候选仍由串行后台 STA 生成同一冻结位图，在工作结束的 finally 中关闭该线程创建的 WPF Dispatcher，随后发布结果或异常。独立工作树使用同夹具复测，句柄 674→706→673，私有内存 77,012,992→98,922,496→77,094,912 B，同样 200/200 取消与 213 个成功预览，输入桌面保持 Default。候选程序集 SHA-256 `CFAA7243E9233A2AAA425E7891502A84E82D216194E2593E3ECE5B10241236CC`。Release 构建 0 警告/错误，私有桌面 `ProgressRecapOrderBehaviorTests` 20 通过、0 失败、0 跳过；新增正常和异常均完成 Dispatcher 关闭的断言，并保留输入、取消、冻结像素和 PNG 回归。TRX 为同目录 `dispatcher-fix.trx`。对照仍属离屏数据，任务 11 的真实 Playnite 搜索、同名游戏切换、详情、预览与闲置资源监测继续待验。
+
+任务 10 用修订源码重复完整离屏基准，基础样本和候选各 140 次，按常规偶数样本中位数重算。在线/混合输入回调中位，冷进程由 286.93/363.21 ms 到 27.62/30.85 ms，WPF 预热由 54.97/49.63 ms 到 10.21/10.35 ms，热态由 9.80/9.13 ms 到 1.21/1.23 ms。候选各次均在渲染完成前处理输入，像素哈希全部匹配。热态预览完整交付含资源释放，在线/混合中位由 8.86/8.17 ms 增至 45.41/45.33 ms。完整 p95、脚本和 82 个启动退出记录在 `artifacts/comfort-task10-sta-render-2568820a/measurement-dispatcher-fix/`。热态输出延迟需在可见宿主确认，输入等待仍明显下降。
+
+实机夹具 `.tmp/c10-host-98003cfc` 已从任务 7 的合成资料生成新 profile。Worker 副本数据库为两款同名游戏、272 条备份历史、53 条通知、13 条媒体，改写备份和媒体路径到新夹具，SQLite 完整性/外键检查通过。证据 `artifacts/comfort-task10-root-98003cfc/synthetic-profile.json`。尚未安装候选或启动该夹具。任务 10 修订后的根入口、实机操作及双 SDK CI 依旧待验。13 号冻结验收保留最后。
+
 ## 2026-12-02 舒适度任务 10 九图预览输入响应
 
 对照[1–30 清单第 10 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：九图生成期间输入继续响应，并记录 UI 调度、内存、废弃请求与 PNG 一致性。之前缺少可比的生产渲染测量；先用旧 `ProgressRecapRenderer.Render` 在同一进程内解码和合成 9 张现有合成 PNG，比较冷进程、WPF 预热、30 次热态在线全图与缺一图混合组。基线产品程序集 SHA-256 `5DA4366D61D670F7A17FD485048575DEC0C5B93875CEFB127DC10C7D07119FEA`，ProductVersion `0.6.73+2568820a96a508dd263e98f34887fba4c06f3916`。旧实现在线/混合输入优先级回调中位（p95）分别为：冷进程 `287.01/300.12 ms`、`363.47/385.66 ms`；WPF 已预热 `55.01/55.91 ms`、`49.64/53.65 ms`；热态 `9.81/10.74 ms`、`9.19/10.69 ms`。各组 20/20/30 样本像素哈希稳定。基线原始测量与脚本在 `artifacts/comfort-task10-first-preview-2568820a/exact/`。
