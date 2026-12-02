@@ -1,3 +1,13 @@
+## 2026-12-02 舒适度任务 30 可见升级对照
+
+沿用任务 30 的旧 Worker 设备和两款同名游戏副本。以 `ece79b1a922c955b095d09396a1a2224d61a2e81` 编译并生成 0.6.72 历史包，六个程序集身份核对一致。760×640 深色、关闭动效的隔离 Playnite 中，两款游戏分别只有一条历史，可见备注为 `old note A`、`old note B`，再次打开历史仍能读取，旧版媒体页 0 项。该历史客户端使用固定管道常量，私有 dashboard 探针超时。只把此段作为历史可见参考；旧宿主已正常退出。
+
+随后保留旧扩展目录，在同一隔离 profile 安装 `fe29f2764a48fd91b61f568a6401446041d661fd` 构建的 0.6.73 组件。六程序集再次校验，替换扩展前后的旧配置和 SQLite 文件哈希相同。升级后可见首页显示 Worker 正常，历史首开与再次返回显示一条历史，鼠标切换同名项后分别看到原备注 A/B；首次打开新通知页为 0 未读和“还没有通知”，画廊为“当前游戏还没有配图的存档”，从通知返回存档区仍保持画廊。键盘 Down/Enter 这次未切换到 B，后续鼠标确认了两份正确记录。窗口读取只得到 EmptyWindowAutomationPeer，截图用来观察内容，CUA 往返耗时不计为页面时延。此次升级可见宿主已正常退出，未在退出前抓到它的私有 Worker 回包。
+
+退出后带 WAL 只读查询，两份备份 ID、游戏 ID 与备注和原 0.6.72 DB 完全一致，原库 SHA-256 未变。SQLite 完整性与外键检查通过。主题深色、关闭动效、折叠侧栏、存档工作区及云上传关闭在升级前后配置中一致。原始数据、包身份、运行和复核记录在 `artifacts/comfort-task30-v072-ece79b1a/`。继续记录“待验及原因”：浅色、键盘选择、可比较的页面首开/再开计时及升级实例私有 IPC 待证。用户库未参与。产品门禁另行核对。
+
+产品 SHA `fe29f2764a48fd91b61f568a6401446041d661fd` 的 [Windows 构建](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656) 双 job 已实际到终态，[基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656/job/143127525032) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656/job/143127524615) 都是 completed/success。一键重跑 `20261202T013511969Z-8a4d8ee5` 已完成 158 个 WPF 类及 ZIP/PEXT，TRX 2,104 通过、0 失败、58 跳过。升级对照 Playnite 和 Worker 当时仍运行，隔离安装门禁拒绝安装，入口退出 1。保留 `.tmp/c10f/artifacts/task10-retry/` 原始诊断，确认相关进程退出后以 `.tmp/c10f/artifacts/task10-final-gate/` 和新合成 profile 重跑同 SHA。最终安装门禁及九图实机仍待该次结果。本批无删除，旧包保留用于明确升级来源。
+
 ## 2026-12-02 舒适度任务 25 命令目录离屏首开
 
 沿用[任务 25 基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)的场景与自动化。使用 `fe29f2764a48fd91b61f568a6401446041d661fd` 本地构建，以既有 WPF 测试宿主装载生产命令目录，注入 200 条合成目录项。分别在浅色/深色、620/980 DIP、640 DIP 高度及关闭动效下，各用一个新的私有 WPF 进程测同一浮层的首次和 8 次后续打开。打开发出真实按钮的 WPF Click 事件，输入通过搜索框文本变化，到 Dispatcher ContextIdle 和布局完成后取时。36/36 次搜索均选到唯一且可调用的目标 `sample.199`，4 个进程退出 0，输入桌面为 Default。
