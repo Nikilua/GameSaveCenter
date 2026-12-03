@@ -1,3 +1,7 @@
+## 2026-12-03 舒适度任务 24：f54 当前代码定向复跑
+
+SDK 8.0.423 / Release 定向组在当前文档 HEAD `70817585`（产品代码未改）复跑 57/57，0 失败/跳过，包含 Light/Dark 取消等待和过期请求作用域用例。首轮因未传 `GscBuildCommit` 出现 56/1/0，保留原始 TRX/诊断；按 `GSC_BUILD_COMMIT`、`GSC_SOURCE_ROOT` 重跑通过。没有产品改动，也没有新实机宿主证据；真实带数据历史/画廊等待、取消与返回重试仍缺，Task24 保持“待验及原因”。详情见[工作日志](WORKLOG.md#2026-12-03-舒适度任务-24-f54-当前代码等待反馈复跑)。
+
 ## 2026-12-03 舒适度任务 15：f54 实际窗口重试待验
 
 Task 15 同 SHA `ProgressRecapOrderBehaviorTests` 在 SDK 8.0.423 / Release 复跑 20/20，0 失败/跳过；当前文档 SHA `2d129839` 与 f54 的差异只有文档。本轮重启隔离 profile 后，CUA 找到 Playnite 窗口却只返回 `EmptyWindowAutomationPeer`，截图仍是 Codex 前台，没有可核验的 GameSaveCenter 页面；未执行换位、移除、预览、PNG 或存档操作。已通过正常 `--shutdown` exit 0 关闭 Playnite/Worker。f54 根入口与双 SDK #1709 复用原产品证据；Task15 继续“待验及原因”。测试与启动诊断在 `artifacts/comfort-ui-f54d67e6/task15-host-recheck-current/`，宿主记录在 `task15-host-recheck-attempt.json`。SDK 8.0.423 安装到 `.tmp/dotnet-sdk-8.0.423` 供当前回归使用，保留不清理。详见[工作日志](WORKLOG.md#2026-12-03-舒适度任务-15-f54-实际宿主重试待验)。

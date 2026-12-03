@@ -14889,3 +14889,12 @@ Playnite 通过 Alt+F4 正常关闭；官方 --shutdown 客户端 exit 0，稍�
 **启动诊断、退出与空间。** 首次定向测试在启动前被固定的 `global.json` 拦截：要求 SDK 8.0.423，而系统只装有 9.0.302；原始诊断保存于 `artifacts/comfort-ui-f54d67e6/task15-host-recheck-current/sdk-resolution-failure.txt`。经微软官方安装脚本在仓库 `.tmp/dotnet-sdk-8.0.423` 安装并验证 `dotnet --version = 8.0.423` 后重跑，测试通过；安装器包装层曾因把 PowerShell 脚本的空 `$LASTEXITCODE` 当成失败而返回 1，安装完成原文保留在同目录 `sdk-install-wrapper-diagnostic.txt`。Playnite 通过正常 `--shutdown --userdatadir` 客户端退出，helper PID `12148` exit 0，随后确认该 profile 的 Playnite/Worker 进程为 0。没有删除文件，逻辑清理量 0 B；保留 Task15 合成 profile、安装器与本地 SDK（当前测试运行环境）、TRX 和诊断。任务开始 C/D 可用空间为 `2,175,668,224` / `25,443,020,800` B，测试完成后观察为 `2,178,994,176` / `24,663,142,400` B；本批无清理，卷余量变化不归因于删除。Task 15 仍为“待验及原因”，需通过可见 Playnite 对 8→7、移除与重新预览取得实际前后证据。
 
 ## 2026-12-03 舒适度任务 18：f54 日历浮层可见宿主复核
+## 2026-12-03 舒适度任务 24：f54 当前代码等待反馈复跑
+
+**场景与已有实现。** 清单任务 24 要覆盖历史查询和缩略图预览的快速完成、慢等待、用户取消与结束后的重试；等待期间可导航，返回不能残留过期状态。当前共用 `ReadWaitFeedback`：延迟 300 ms 再显示慢操作，区分“停止等待”与底层 Worker 计算，保留已显示结果和原命令。此处仅验证，不调整阈值或代码。
+
+**当前代码定向回归。** f54 产品候选的根目录入口、安装和基线/SDK 10 门禁已经由 run #1709 核验成功。为确保对当前 checkout 的测试程序集有可验证身份，本次在 SDK 8.0.423 / Release 运行 `R11HistoryTimeNavigationBehaviorTests`、`ProgressRecapOrderBehaviorTests`、`LatestRequestCoordinatorTests`。第一次直接 `dotnet test` 没有设置 `GSC_BUILD_COMMIT`，57 项中 56 通过、1 失败、0 跳过；失败测试为 `SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding`，诊断指出缺少 `GscBuildCommit`，不是断言或产品行为失败。首轮完整 TRX `artifacts/comfort-ui-f54d67e6/task24-current-verification/Task24-current-focused.trx` 和控制台诊断 `Task24-first-run-diagnostic.txt` 均保留。随后按测试身份协议设置 `GSC_BUILD_COMMIT=70817585e0f9665c01f7dfe4485b95b4e3152470` 与 `GSC_SOURCE_ROOT`，重跑为 57/57 通过、0 失败、0 跳过；TRX 在 `artifacts/comfort-ui-f54d67e6/task24-current-verification/retry-with-identity/Task24-current-focused-identity.trx`。Light/Dark 取消等待、取消作用域失效及只允许最新作用域提交等相关用例均通过。未跳过测试、未修改断言。当前文档 HEAD 与 f54 之间为文档提交，产品实现未改；运行身份值准确绑定此次 checkout，而非谎称该 TRX 由此前 f54 根入口生成。
+
+**实机边界、空间与清理。** 本批没有在可见 Playnite 上执行等待/取消；历史 profile 的实际宿主此前是空库，没有历史和画廊条目，故不能证明真实 UI 的快操作无闪烁、慢操作取消反馈、离开后返回与重试。没有新 UI 证据，Task 24 继续“待验及原因”；不据定向回归单独宣称玩家收益或发布完成。批次开始 C/D 空间为 `2,175,053,824` / `24,660,680,704` B，测试后观察为 `2,162,253,824` / `24,660,471,808` B；无文件删除，逻辑清理量 0 B，变化不归因于清理。保留当前 SDK 8.0.423（供仓库固定版本的回归使用）、两个定向 TRX 和失败诊断。无产品代码变更，本次不重跑根目录一键入口；复用 f54 已有产品门禁。Task 13 冻结验收仍最后执行。
+
+## 2026-12-03 舒适度任务 15：f54 实际宿主重试待验
