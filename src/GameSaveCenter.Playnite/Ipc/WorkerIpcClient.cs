@@ -456,12 +456,16 @@ namespace GameSaveCenter.Playnite.Ipc
 
         private async Task TrySendReadCancellationAsync(string requestId)
         {
-            using (var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(150)))
+            // This control message is best-effort and must not delay the caller's cancellation
+            // result. Give the Worker pipe listener enough time to accept it under scheduler
+            // pressure so an obsolete filtered SQLite scan does not keep running unnecessarily.
+            const int cancellationSendTimeoutMs = 1000;
+            using (var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(cancellationSendTimeoutMs)))
             using (var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
                 try
                 {
-                    await AwaitPipeOperationAsync(ConnectAsync(pipe, 150), timeout.Token, pipe).ConfigureAwait(false);
+                    await AwaitPipeOperationAsync(ConnectAsync(pipe, cancellationSendTimeoutMs), timeout.Token, pipe).ConfigureAwait(false);
                     var envelope = new IpcEnvelope
                     {
                         Type = MessageTypes.CancelReadRequest,

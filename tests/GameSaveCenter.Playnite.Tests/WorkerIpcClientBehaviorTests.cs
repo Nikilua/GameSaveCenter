@@ -221,6 +221,10 @@ public sealed class WorkerIpcClientBehaviorTests : IAsyncLifetime
                 Assert.Equal(0, read);
             }
 
+            // The Worker may be under load and create its next pipe instance after the
+            // client has already cancelled its response read. The bounded control send
+            // should survive this listener delay instead of being silently lost.
+            await Task.Delay(TimeSpan.FromMilliseconds(300));
             using var cancelPipe = CreateServer();
             await WaitForConnectionAsync(cancelPipe);
             cancelRequest = await ReadRequestAsync(cancelPipe);
