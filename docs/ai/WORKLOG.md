@@ -14873,6 +14873,8 @@ Task 8 场景是百条/万条历史首批、全历史搜索、画廊首屏与九
 
 **实际宿主操作。** 在隔离 profile `.tmp/gsc-comfort-perf-f54` 中以实际 Playnite 窄窗约 760×640、插件浅色主题打开历史日期日历；日期网格和图例完整可见，按 Esc 后触发按钮出现焦点框。命令目录从主页搜索按钮展开，窄窗内标题、搜索框、命令列表和内部滚动区均可见；按 Esc 后焦点框回到搜索按钮。通知页显示 53 条、46 条未读；“全部游戏/当前游戏”筛选菜单完整展开。按 Esc 后菜单关闭，但这次焦点没有可靠地重新落在筛选按钮，Space 也未再次打开菜单；不把这一项记作通过，且没有点击筛选、标记已读或改变任何通知。CUA 主窗口 UIA 树为 `EmptyWindowAutomationPeer`，无法补充 AutomationId/读屏焦点证据。此次主机操作只覆盖一个物理屏，未验证另一 DPI 屏；实际设置弹窗仍沿用同 SHA 嵌入 Playnite 的 150% DPI 深浅主题及尺寸截图，未在本次窄窗里再开设置。
 
+后续只读清点当前 Windows 会话的 `System.Windows.Forms.Screen.AllScreens` 仅有 `DISPLAY1` 一块活动主显示器，2560×1440；没有第二块物理屏，无法执行跨物理 DPI 重开场景。现有布局/字体缩放测试和 150% DPI 嵌入截图不替代跨屏实测。
+
 **宿主身份、结论与清理。** 同隔离 profile 的私有 Worker pipe `GameSaveCenter.Worker.Isolated.a922c1a8dadd4ac39d3a3575ee9458c2` 回报健康、build identity `0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137`，两款合成同名游戏均在库；原始响应保留于 `artifacts/comfort-ui-f54d67e6/task23-worker-host-recheck.json`。Playnite 由 Alt+F4 正常退出，窗口枚举与进程复核均未发现该 profile 的 Playnite/Worker。Task 23 仍为“待验及原因”：待通知筛选焦点的可靠键盘验证及跨物理 DPI 实测；自动化、嵌入式截图和 Computer Use 可见宿主证据分开记录，未保存新的手工截图。无文件删除，逻辑清理量 0 B；Task23 开始前 C/D 余量为 `4,157,083,648` / `29,368,442,880` B，结束观察为 `4,140,634,112` / `29,496,152,064` B，变化无法归因于本批。保留隔离 profile、私有管道响应、最新安装包和其他任务输出。
 
 ## 2026-12-03 舒适度任务 22：f54 带数据宿主复核
