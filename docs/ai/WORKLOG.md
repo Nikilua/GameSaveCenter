@@ -1,3 +1,11 @@
+## 2026-12-03 舒适度任务 18：f54 日历浮层可见宿主复核
+
+对照[清单任务 18](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)的跨月找档、空日期、清除日期与键盘返回场景。本次只补最终 f54 SHA 的可见宿主证据，不改产品代码。启动 Playnite `D:\software\Playnite\Playnite.DesktopApp.exe`，参数明确指向 `.tmp/gsc-comfort-perf-f54`。profile 标记为 ProfileId `ba3446b5-1d02-467f-b102-1c224fdf40b8`；目标 DLL 与 f54 根入口隔离安装目录中的插件和 Worker SHA-256 一致，没有使用默认库。窗口实际显示两款同名合成游戏。
+
+在 760×640 浅色 Playnite 打开存档中心的历史页，滚动到日历触发器并展开。CUA 实际宿主截图把 Playnite 主窗口和独立浮层分成两个区域；浮层完整显示 2026 年 12 月、星期、1–31 日、今天标记及“本月没有存档版本”，没有被主窗口底边裁掉。主窗口中不再常驻日历卡，符合用户图二所要求的按需浮动布局。键盘 Esc 关闭后按 Enter 可再次展开；这证明入口可继续键盘操作，但由于窗口 UIA 仍是 `EmptyWindowAutomationPeer`、画面未稳定显示焦点框，不能据此声称焦点明确回到触发器。日期按钮的辅助名称在弹层快照中包含完整本地日期、版本数与今天状态。该 CUA 截图未另存为仓库图片；自动离屏图与实际交互证据分开。
+
+这一轮没有在 f54 实测深色、动效关闭、高对比度、选中空日期、清除日期或真实午夜；此前 SHA `72c69805` 的深色宿主操作不能替代 Popup 改版后的当前候选证据。R11 自动化 33/33 和 `72c69805` 的宿主场景仍按原来源引用。Task 18 状态继续“待验及原因”。最终候选 f54 的根入口 exit 0 和 SDK 8/SDK 10 run #1709 两个成功 job 已在前一工作日志记录；本次仅文档，无需为纯记录重复触发产品门禁。开始本批时 C/D 盘可用空间分别为 4,224,819,200 / 31,101,722,624 B；无中间产物清理。
+
 ## 2026-12-02 舒适度任务 10 九图实机与最终门禁
 
 对照[舒适度清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)第 10、11、18、20、22、25 项。最终产品 SHA `fe29f2764a48fd91b61f568a6401446041d661fd` 由 `origin/main` 包含，远端从 `ce5042df63f2f053712272427d570e864bb15c1d` 核验。[Windows run](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656) 中 [SDK 8.0.423 基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656/job/143127525032) 和 [SDK 10.0.401](https://github.com/Nikilua/GameSaveCenter/actions/runs/46783519656/job/143127524615) 均为 completed/success。
