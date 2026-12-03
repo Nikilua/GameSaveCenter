@@ -1080,8 +1080,14 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         if (!string.IsNullOrEmpty(search))
         {
             connection.CreateFunction<string?, string, bool>("history_contains",
-                (value, term) => value?.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0,
-                isDeterministic: true);
+                (value, term) =>
+                {
+                    // Microsoft.Data.Sqlite executes these query callbacks synchronously. Observe
+                    // cancellation inside the full-history scan instead of only between commands.
+                    token.ThrowIfCancellationRequested();
+                    return value?.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+                },
+                isDeterministic: false);
             filters += " AND (history_contains(backup_id,$search) OR history_contains(ludusavi_name,$search)"
                 + " OR history_contains(comment,$search) OR history_contains(source_device,$search)"
                 + " OR history_contains(operating_system,$search))";
@@ -1119,7 +1125,14 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         {
             countCommand.CommandText = $"SELECT COUNT(*) FROM backup_versions WHERE {filters};";
             BindFilters(countCommand);
-            page.TotalCount = Convert.ToInt32(await countCommand.ExecuteScalarAsync(token).ConfigureAwait(false));
+            try
+            {
+                page.TotalCount = Convert.ToInt32(await countCommand.ExecuteScalarAsync(token).ConfigureAwait(false));
+            }
+            catch (SqliteException ex) when (token.IsCancellationRequested)
+            {
+                throw new OperationCanceledException("Backup history search was canceled.", ex, token);
+            }
         }
 
         await using var command = connection.CreateCommand();
@@ -1137,24 +1150,31 @@ ORDER BY created_utc DESC,backup_id ASC LIMIT $limit;";
             command.Parameters.AddWithValue("$beforeId", beforeBackupId ?? string.Empty);
         }
 
-        await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         var cursorKeys = new List<(string CreatedUtcKey, string BackupId)>();
-        while (await reader.ReadAsync(token).ConfigureAwait(false))
+        try
         {
-            var createdUtcKey = reader.GetString(2);
-            var backupId = reader.GetString(0);
-            page.Items.Add(new BackupVersionDto
+            await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+            while (await reader.ReadAsync(token).ConfigureAwait(false))
             {
-                BackupId=backupId,PlayniteId=playniteId,LudusaviName=reader.GetString(1),CreatedUtc=DateTime.Parse(createdUtcKey).ToUniversalTime(),
-                TotalBytes=reader.GetInt64(3),FileCount=reader.GetInt32(4),IsLocked=reader.GetInt32(5)==1,Comment=reader.IsDBNull(6)?string.Empty:reader.GetString(6),SourceDevice=reader.IsDBNull(7)?string.Empty:reader.GetString(7),
-                OperatingSystem=reader.IsDBNull(8)?string.Empty:reader.GetString(8),IsPreRestore=reader.GetInt32(9)==1,
-                ArchivePath=reader.IsDBNull(10)?string.Empty:reader.GetString(10),
-                RestoreReadiness=reader.IsDBNull(11)||string.IsNullOrWhiteSpace(reader.GetString(11))||reader.GetString(11)=="{}"
-                    ? null : TryDeserializeRestoreReadiness(reader.GetString(11)),
-                ParentBackupId=reader.IsDBNull(12)?string.Empty:reader.GetString(12),
-                ContentFingerprint=ComputeContentFingerprint(reader.IsDBNull(13)?string.Empty:reader.GetString(13))
-            });
-            cursorKeys.Add((createdUtcKey, backupId));
+                var createdUtcKey = reader.GetString(2);
+                var backupId = reader.GetString(0);
+                page.Items.Add(new BackupVersionDto
+                {
+                    BackupId=backupId,PlayniteId=playniteId,LudusaviName=reader.GetString(1),CreatedUtc=DateTime.Parse(createdUtcKey).ToUniversalTime(),
+                    TotalBytes=reader.GetInt64(3),FileCount=reader.GetInt32(4),IsLocked=reader.GetInt32(5)==1,Comment=reader.IsDBNull(6)?string.Empty:reader.GetString(6),SourceDevice=reader.IsDBNull(7)?string.Empty:reader.GetString(7),
+                    OperatingSystem=reader.IsDBNull(8)?string.Empty:reader.GetString(8),IsPreRestore=reader.GetInt32(9)==1,
+                    ArchivePath=reader.IsDBNull(10)?string.Empty:reader.GetString(10),
+                    RestoreReadiness=reader.IsDBNull(11)||string.IsNullOrWhiteSpace(reader.GetString(11))||reader.GetString(11)=="{}"
+                        ? null : TryDeserializeRestoreReadiness(reader.GetString(11)),
+                    ParentBackupId=reader.IsDBNull(12)?string.Empty:reader.GetString(12),
+                    ContentFingerprint=ComputeContentFingerprint(reader.IsDBNull(13)?string.Empty:reader.GetString(13))
+                });
+                cursorKeys.Add((createdUtcKey, backupId));
+            }
+        }
+        catch (SqliteException ex) when (token.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("Backup history search was canceled.", ex, token);
         }
 
         page.HasMore = page.Items.Count > safeLimit;
