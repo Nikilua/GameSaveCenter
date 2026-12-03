@@ -14852,3 +14852,13 @@ Task 8 场景是百条/万条历史首批、全历史搜索、画廊首屏与九
 真实嵌入 Playnite 的自动截图来源标记 EmbeddedPlaynite，controlled Dashboard capture=false、HighGateCount=0。100 条合成样本显示页面已载入 100/233；10,000 条样本显示 100/10,139；画廊显示 9/9 个进度且首张图已绘制。页面与设置截图分别位于 artifacts/comfort-ui-f54d67e6/task8-perf-audit-100/embedded-current/dashboard/viewport/、task8-perf-audit-10000/embedded-current/dashboard/viewport/。这是宿主渲染证据，不是 Computer Use 手工操作或输入计时。
 
 性能先测再决定不改代码。12 轮生产只读 Worker IPC 请求，舍弃首轮后每组 n=11 的中位数，小样本首批历史/尾项搜索/9 图请求为 2.93/1.50/1.34 ms，大样本为 3.28/31.66/5.73 ms；每个请求响应校验返回总量、尾项和九张素材。Playnite 自身 Saves workspace 首次读取在 100 与 10,000 合成样本各只有一次 238.663 / 212.636 ms，热态 15 秒内复访被 freshness cache 跳过；这些单次数据不能比较，也未包含用户动作到首张可见绘制。缺受控慢 I/O、峰值并发/过期切游戏和完整端到端显示时间，因此 Task 8 继续“待验及原因”，当前测量不支持性能修改。
+
+## 2026-12-03 舒适度任务 8、15：最终 f54 带数据宿主复核
+
+**引用场景。** Task 8 要看百条/万条历史首批、搜索、首屏画廊与九图预览；Task 15 要在 760×640 找第 8 项、移到第 7 项、移除并重新预览。产品改动仍绑定 SHA `f54d67e6cdc053e2a947ce20407fee2da5de1137`；该产品 SHA 的根目录一键入口 exit 0（TRX 2,105 通过、0 失败、58 跳过），SDK 8 基线与 SDK 10 CI 均成功，见本文件“用户三图 UI 反馈候选”。
+
+**数据与实际宿主证据。** 使用隔离 profile `.tmp/gsc-comfort-perf-f54`（ProfileId `ba3446b5-1d02-467f-b102-1c224fdf40b8`），扩展配置明确选择万条合成游戏 `75658223-6718-44b4-bde0-9fc23c501a58`；另一同名游戏 ID 为 `16246ed8-8a3f-4a8d-87a0-be6840afbd5f`。本次运行私有 pipe `GameSaveCenter.Worker.Isolated.7dcc9828ded04be19141f0b77dc51089` 的 `dashboard.get` 返回 `WorkerHealthy=true`、build identity `0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137` 和两款游戏。原始响应在 `artifacts/comfort-ui-f54d67e6/task8-worker-host-recheck.json`，隔离启动身份见同目录 `task8-perf-host-launch-10000.json`。手工 CUA 可见窗口先显示历史 100/10,139，再显示进度图 9/9、前两张合成图已绘制。此前手工画面中的 100/139 与 0/9 在本次重启并显式选中游戏后未复现，未把原因写成已证事实。此项手工截图未另存为文件；同 SHA 嵌入 Playnite 自动捕获截图仍在 `task8-perf-audit-100/embedded-current/dashboard/viewport/` 与 `task8-perf-audit-10000/embedded-current/dashboard/viewport/`，两者证据类型分开记录。
+
+**Task 15 可见操作与缺口。** 将真实 Playnite 窗口缩到约 760×640 并收起侧栏，实际看到画廊 9/9、滚动到 `perf synthetic 10000 / 7`（第 8 项），选中 8/9 后打开“编辑回顾顺序”，编排区显示第 1–8 项。主 UI Automation tree 是 `EmptyWindowAutomationPeer`；窄窗下按钮的缩放坐标无法让这次移动得到可靠的前后身份对照，因此不声称“第 8 项已移到第 7 项”。未执行移除、重新预览或 PNG 保存，未触发存档数据命令。Playnite 通过 Alt+F4 正常退出，随后确认该 profile 的 Playnite 与 Worker 进程均为 0。
+
+**结论与清理。** Task 8 的数据量和画廊首屏现已由实际宿主及同一私有 Worker 身份复核；全历史搜索/预览动作、动作到首批/首图时间、慢 I/O 与并发仍缺，继续“待验及原因”。Task 15 的选中和滚动可见，但换序结果、移除和重新预览仍缺，继续“待验及原因”。没有产品源码改动或定向测试；已有自动化与同 SHA 门禁作为既有证据，不重复执行。没有删除文件，逻辑清理量 0 B；宿主操作开始时余量为 C `4,378,038,272` / D `30,193,913,856` B，结束观察为 C `3,250,892,800` / D `27,385,987,072` B，余量下降无法归因于本次操作。保留隔离 profile、最新可用包、现有宿主截图及本次私有管道响应，未触碰其他任务目录。
