@@ -288,6 +288,8 @@ namespace GameSaveCenter.Playnite.Ipc
             using (var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
                 var mayHaveBeenAccepted = replayMayHaveBeenAccepted;
+                var requestWasSent = false;
+                var canCancelReadWhenCallerStops = CanCancelReadWhenCallerStops(request);
                 try
                 {
                     await AwaitPipeOperationAsync(
@@ -317,11 +319,28 @@ namespace GameSaveCenter.Playnite.Ipc
                         // state merely because their response read was interrupted.
                         mayHaveBeenAccepted = IpcRequestSemantics.RequiresReplayProtection(request.Type);
                         await AwaitPipeOperationAsync(writer.WriteLineAsync(line), linkedCancellation.Token, pipe).ConfigureAwait(false);
+                        requestWasSent = true;
 
-                        var responseMessage = await AwaitPipeOperationAsync(
-                            lineReader.ReadAsync(linkedCancellation.Token),
-                            linkedCancellation.Token,
-                            pipe).ConfigureAwait(false);
+                        BoundedIpcLineReadResult responseMessage;
+                        try
+                        {
+                            responseMessage = await AwaitPipeOperationAsync(
+                                lineReader.ReadAsync(linkedCancellation.Token),
+                                linkedCancellation.Token,
+                                pipe).ConfigureAwait(false);
+                        }
+                        catch (OperationCanceledException) when (linkedCancellation.IsCancellationRequested)
+                        {
+                            if (requestWasSent
+                                && canCancelReadWhenCallerStops
+                                && !hostToken.IsCancellationRequested
+                                && (callerToken.IsCancellationRequested || timeoutCancellation.IsCancellationRequested))
+                            {
+                                try { pipe.Dispose(); } catch { }
+                                _ = TrySendReadCancellationAsync(request.RequestId);
+                            }
+                            throw;
+                        }
                         if (responseMessage.IsTooLarge)
                             throw new WorkerRequestException(
                                 "MESSAGE_TOO_LARGE",
@@ -417,6 +436,46 @@ namespace GameSaveCenter.Playnite.Ipc
                 catch (ObjectDisposedException ex)
                 {
                     throw CreatePipeException(request, mayHaveBeenAccepted, ex);
+                }
+            }
+        }
+
+        private bool CanCancelReadWhenCallerStops(IpcEnvelope request)
+        {
+            if (request.Type != MessageTypes.ListBackupHistoryPage) return false;
+            try
+            {
+                var query = JsonConvert.DeserializeObject<BackupHistoryPageQueryDto>(request.PayloadJson, jsonSettings);
+                return IpcRequestSemantics.CanCancelWhenClientStopsWaiting(request.Type, query!);
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
+        private async Task TrySendReadCancellationAsync(string requestId)
+        {
+            using (var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(150)))
+            using (var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
+            {
+                try
+                {
+                    await AwaitPipeOperationAsync(ConnectAsync(pipe, 150), timeout.Token, pipe).ConfigureAwait(false);
+                    var envelope = new IpcEnvelope
+                    {
+                        Type = MessageTypes.CancelReadRequest,
+                        PayloadJson = JsonConvert.SerializeObject(new CancelReadRequestDto { RequestId = requestId }, jsonSettings)
+                    };
+                    using (var writer = new StreamWriter(pipe, new UTF8Encoding(false), 4096, true) { AutoFlush = true })
+                    {
+                        var line = JsonConvert.SerializeObject(envelope, jsonSettings);
+                        await AwaitPipeOperationAsync(writer.WriteLineAsync(line), timeout.Token, pipe).ConfigureAwait(false);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException || ex is OperationCanceledException || ex is TimeoutException || ex is UnauthorizedAccessException || ex is ObjectDisposedException)
+                {
+                    // The original caller/timeout outcome wins; this bounded control frame is best-effort.
                 }
             }
         }

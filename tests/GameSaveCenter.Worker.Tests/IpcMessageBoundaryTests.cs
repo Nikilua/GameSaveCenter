@@ -71,6 +71,7 @@ public sealed class IpcMessageBoundaryTests
         var root = FindRepositoryRoot();
         var server = File.ReadAllText(Path.Combine(root, "src", "GameSaveCenter.Worker", "Ipc", "NamedPipeServerService.cs"));
         var events = File.ReadAllText(Path.Combine(root, "src", "GameSaveCenter.Worker", "Ipc", "TaskEventPipeServerService.cs"));
+        var dispatcher = File.ReadAllText(Path.Combine(root, "src", "GameSaveCenter.Worker", "Ipc", "IpcRequestDispatcher.cs"));
         var client = File.ReadAllText(Path.Combine(root, "src", "GameSaveCenter.Playnite", "Ipc", "WorkerIpcClient.cs"));
 
         Assert.Contains("new BoundedIpcLineReader(reader)", server);
@@ -90,6 +91,11 @@ public sealed class IpcMessageBoundaryTests
         Assert.Contains("Type={Type}", server);
         Assert.Contains("REQUEST_ID_REQUIRED", server);
         Assert.Contains("REQUEST_ID_CONFLICT", server);
+        Assert.Contains("DispatchClientRequestAsync", server);
+        Assert.Contains("TryRegister(request.RequestId, cancellation)", server);
+        Assert.Contains("MessageTypes.CancelReadRequest", dispatcher);
+        Assert.Contains("IpcRequestSemantics.CanCancelWhenClientStopsWaiting", client);
+        Assert.Contains("IpcRequestSemantics.CanCancelWhenClientStopsWaiting", File.ReadAllText(Path.Combine(root, "src", "GameSaveCenter.Worker", "Ipc", "NamedPipeServerService.cs")));
         Assert.Contains("ClaimIpcRequestAsync(request.RequestId,request.Type,request.ProtocolVersion,request.PayloadJson", server);
         Assert.Contains("ResponseBytes={ResponseBytes}", server);
         Assert.Contains("PayloadBytes={PayloadBytes}", server);

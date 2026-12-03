@@ -8,6 +8,7 @@ namespace GameSaveCenter.Contracts
     {
         public const string Ping = "system.ping";
         public const string Handshake = "system.handshake";
+        public const string CancelReadRequest = "ipc.read.cancel";
         public const string GetDashboard = "dashboard.get";
         public const string UpsertGames = "games.upsert";
         public const string GetGameDiagnostic = "games.diagnostic.get";

@@ -204,6 +204,52 @@ public sealed class WorkerIpcClientBehaviorTests : IAsyncLifetime
     }
 
     [NamedPipeFact]
+    public async Task CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest()
+    {
+        var historyReceived = NewSignal();
+        IpcEnvelope? historyRequest = null;
+        IpcEnvelope? cancelRequest = null;
+        var server = StartServer(async () =>
+        {
+            using (var historyPipe = CreateServer())
+            {
+                await WaitForConnectionAsync(historyPipe);
+                historyRequest = await ReadRequestAsync(historyPipe);
+                historyReceived.TrySetResult(true);
+                var buffer = new byte[1];
+                var read = await historyPipe.ReadAsync(buffer, 0, buffer.Length);
+                Assert.Equal(0, read);
+            }
+
+            using var cancelPipe = CreateServer();
+            await WaitForConnectionAsync(cancelPipe);
+            cancelRequest = await ReadRequestAsync(cancelPipe);
+        });
+
+        using var cancelled = new CancellationTokenSource();
+        var pending = CreateClient().RequestAsync<BackupVersionPageDto>(
+            MessageTypes.ListBackupHistoryPage,
+            new BackupHistoryPageQueryDto { PlayniteId = "synthetic-game", SearchText = "stale query" },
+            TimeSpan.FromSeconds(5),
+            cancelled.Token);
+        await WaitForSignalAsync(historyReceived.Task, "filtered history request", server, pending);
+        cancelled.Cancel();
+
+        var exception = await Assert.ThrowsAsync<WorkerIpcCancellationException>(() => AwaitWithTimeout(pending, "cancelled history search"));
+        var completed = await Task.WhenAny(server, Task.Delay(TimeSpan.FromSeconds(3)));
+        Assert.Same(server, completed);
+        await server;
+
+        Assert.Equal(WorkerIpcCancellationReason.Caller, exception.Reason);
+        Assert.NotNull(historyRequest);
+        Assert.NotNull(cancelRequest);
+        Assert.Equal(MessageTypes.ListBackupHistoryPage, historyRequest!.Type);
+        Assert.Equal(MessageTypes.CancelReadRequest, cancelRequest!.Type);
+        var cancellation = JsonConvert.DeserializeObject<CancelReadRequestDto>(cancelRequest.PayloadJson);
+        Assert.Equal(historyRequest.RequestId, cancellation!.RequestId);
+    }
+
+    [NamedPipeFact]
     public async Task HostShutdownDuringReadIsDistinctFromCallerCancellation()
     {
         var connected = NewSignal();

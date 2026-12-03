@@ -17,11 +17,12 @@ public sealed class NamedPipeServerService : BackgroundService
     private readonly SqliteStateStore _store;
     private readonly WorkerOptions _options;
     private readonly ILogger<NamedPipeServerService> _logger;
+    private readonly IpcReadCancellationRegistry _readCancellations;
     private readonly JsonSerializerOptions _json=new(JsonSerializerDefaults.Web){PropertyNameCaseInsensitive=true};
     private readonly SemaphoreSlim clientSlots = new(MaximumConcurrentClients, MaximumConcurrentClients);
 
-    public NamedPipeServerService(IpcRequestDispatcher dispatcher, SqliteStateStore store, WorkerOptions options, ILogger<NamedPipeServerService> logger)
-    { _dispatcher=dispatcher;_store=store;_options=options;_logger=logger; }
+    public NamedPipeServerService(IpcRequestDispatcher dispatcher, SqliteStateStore store, WorkerOptions options, ILogger<NamedPipeServerService> logger, IpcReadCancellationRegistry? readCancellations = null)
+    { _dispatcher=dispatcher;_store=store;_options=options;_logger=logger;_readCancellations=readCancellations ?? new IpcReadCancellationRegistry(); }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -109,13 +110,51 @@ public sealed class NamedPipeServerService : BackgroundService
                         await WriteErrorAsync(writer, "INVALID_JSON", ex.Message).ConfigureAwait(false);continue;
                     }
                     if(request==null)continue;
-                    var response=await DispatchWithReplayProtectionAsync(request,token).ConfigureAwait(false);
+                    var response=await DispatchClientRequestAsync(request,token).ConfigureAwait(false);
                     await WriteEnvelopeAsync(writer, response).ConfigureAwait(false);
                 }
             }
             catch(IOException){/* Client closed while a response was in flight. */}
             catch(OperationCanceledException) when(token.IsCancellationRequested){ }
+            catch(OperationCanceledException){_logger.LogDebug("Safe IPC read stopped after caller cancellation.");}
             catch(Exception ex){_logger.LogWarning(ex,"Named pipe client failed");}
+        }
+    }
+
+    private async Task<IpcEnvelope> DispatchClientRequestAsync(IpcEnvelope request, CancellationToken token)
+    {
+        if (!TryGetCancelableHistoryQuery(request, out var query))
+            return await DispatchWithReplayProtectionAsync(request, token).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(request.RequestId))
+            return Error(request, "REQUEST_ID_REQUIRED", "可取消的历史读取必须提供 RequestId。");
+
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        if (!_readCancellations.TryRegister(request.RequestId, cancellation))
+            return Error(request, "REQUEST_ID_CONFLICT", "相同 RequestId 的历史读取仍在执行。");
+        try
+        {
+            return await DispatchWithReplayProtectionAsync(request, cancellation.Token).ConfigureAwait(false);
+        }
+        finally
+        {
+            _readCancellations.Remove(request.RequestId, cancellation);
+        }
+    }
+
+    private bool TryGetCancelableHistoryQuery(IpcEnvelope request, out BackupHistoryPageQueryDto query)
+    {
+        query = null!;
+        if (!string.Equals(request.Type, MessageTypes.ListBackupHistoryPage, StringComparison.Ordinal)) return false;
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<BackupHistoryPageQueryDto>(request.PayloadJson, _json);
+            if (parsed == null || !IpcRequestSemantics.CanCancelWhenClientStopsWaiting(request.Type, parsed)) return false;
+            query = parsed;
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
         }
     }
 

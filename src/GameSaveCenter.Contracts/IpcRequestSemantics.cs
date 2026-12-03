@@ -28,4 +28,17 @@ public static class IpcRequestSemantics
             MessageTypes.DeleteGameTool or MessageTypes.LaunchGameTool or MessageTypes.DownloadTrainer => true,
             _ => false
         };
+
+    /// <summary>
+    /// Only filtered history pages are safe to abandon after the caller stops waiting.
+    /// An unfiltered page may refresh history as part of its existing behavior.
+    /// </summary>
+    public static bool CanCancelWhenClientStopsWaiting(string type, BackupHistoryPageQueryDto query)
+        => type == MessageTypes.ListBackupHistoryPage
+            && query != null
+            && !RequiresReplayProtection(type)
+            && (!string.IsNullOrWhiteSpace(query.SearchText)
+                || !string.IsNullOrWhiteSpace(query.ExactBackupId)
+                || query.CreatedFromUtc.HasValue
+                || query.CreatedBeforeUtc.HasValue);
 }
