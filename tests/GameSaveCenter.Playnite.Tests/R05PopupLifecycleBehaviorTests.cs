@@ -22,6 +22,7 @@ public sealed class R05PopupLifecycleBehaviorTests
             {
                 ThemeMode = GameSaveCenterThemeMode.Light
             };
+            settings.BeginEdit();
             var view = new GameSaveCenterSettingsView { DataContext = settings };
             var window = new Window
             {
@@ -44,6 +45,9 @@ public sealed class R05PopupLifecycleBehaviorTests
                 window.UpdateLayout();
 
                 var selector = (ComboBox)view.FindName("ThemeModeSelector")!;
+                Assert.Equal(GameSaveCenterThemeMode.Light, settings.ThemeMode);
+                Assert.Equal(GameSaveCenterThemeMode.Light, selector.SelectedValue);
+                Assert.Equal(settings.GetEditBaselineFingerprint(), settings.CreateSettingsFingerprint());
                 selector.ApplyTemplate();
                 selector.IsDropDownOpen = true;
                 DrainDispatcher();
@@ -75,9 +79,9 @@ public sealed class R05PopupLifecycleBehaviorTests
                 Assert.NotNull(lightPopup);
                 Assert.NotNull(lightTooltip);
 
-                view.ApplyThemeForAudit(GameSaveCenterThemeMode.Dark);
-                selector.SelectedValue = GameSaveCenterThemeMode.Dark;
+                selector.SetCurrentValue(Selector.SelectedValueProperty, GameSaveCenterThemeMode.Dark);
                 DrainDispatcher();
+                Assert.Equal(GameSaveCenterThemeMode.Dark, settings.ThemeMode);
                 window.UpdateLayout();
                 popup.Child.UpdateLayout();
                 tooltip.UpdateLayout();
@@ -101,6 +105,7 @@ public sealed class R05PopupLifecycleBehaviorTests
             }
             finally
             {
+                settings.CancelEdit();
                 window.Close();
             }
         });

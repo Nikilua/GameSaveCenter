@@ -14810,3 +14810,18 @@ CUA 可见 Playnite 在深色和已保存的浅色主题均实际显示历史页
 自动化证据：R11、WpfUiResourceDictionary、ProductionShellChromeSource 三组定向 TRX 合计 235 项，196 通过、0 失败、39 跳过；独立 `ProgressRecapOrderBehaviorTests` 为 20 通过、0 失败、0 跳过。最新 TRX 为 `.tmp/uip28b/trx-focused-evidence3/focused-evidence3.trx` 和 `.tmp/uip28b/trx-recap/recap-order.trx`。测试输出启用了仓库源码 SHA 和根身份；两次错误路径参数、一次测试重载编译错误、一次过宽的样式计数断言及离屏 WPF 焦点范围断言均保留在 `.tmp/comfort-ui-polish-28b71093/diagnostics/`，最终有效 TRX 不含这些失败。前后 RenderTargetBitmap 在 `.tmp/uip28b/calendar-evidence/`；Render QA 报告 `.tmp/uip28b/render-qa/render-qa-report.txt` 为 431 文件、`render-qa OK`、0 `PROBLEM`。`validate-source.py`、`check-xaml.ps1`（27 XAML）、WPF 静态审查（27 XAML，0 error / 26 warning / 158 info）和 `git diff --check` 均通过；静态 warning 是既有结构提醒。
 
 这里没有性能优化，未声称任何速度或吞吐收益；布局变化只以同场景前后画面比较。保持游戏选框、现有滚动系统、真实命令、数据绑定和恢复保护。本候选的根目录一键入口、安装版本/六程序集身份、隔离宿主页与私有 Worker 管道、可见 Playnite 实机和同 SHA Windows 双 SDK workflow 尚待核对；所以第 15、18、23 项本轮 UI 反馈均暂记“待验及原因”，不把自动化或离屏证据算作实际宿主交付。清单第 13 项冻结验收仍留最后。回归截图、TRX、Render QA 和原始测试失败记录均为本轮有效证据，当前没有清理，逻辑删除量为 0 B。
+### 产品提交 aba71bd4 的门禁与主题断点
+
+`aba71bd4fb2e75b6645f8ec18b80b149139218e3` 已推送到 `origin/main`，远端已核对。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并退出 0，入口结果和安装报告位于 `artifacts/comfort-ui-aba71bd4/`。安装运行 ID `20261203T032242375Z-5e30fb87`，SDK 8.0.423 Release，TRX 2,163 项中 2,105 通过、0 失败、58 跳过，158 个 WPF 类隔离执行。诊断目录 `artifacts/build-diagnostics/20261203T032244443Z-d3bdaace/`。Worker win-x64 发布、ZIP/PEXT、0.6.73 安装、六个程序集 `0.6.73+aba71bd4fb2e75b6645f8ec18b80b149139218e3` 和根入口隔离 Playnite PID 30768 均获证。两包均为 45,841,574 B，SHA-256 `654C5010CF9A157D2702A4F730CC34E6F7940D80B5731D30299C0C5AD2D22B98`。根 profile 首次配置被遮挡，激活和重抓仍返回遮挡画面，按隔离身份正常退出。
+
+在独立 `.tmp/uip28b/data-profile` 中核对相同构建身份和文件 SHA 的六个程序集，复制的两款同名合成游戏共有 272 个归档，SQLite 完整性与外键检查通过。扩展、Worker 数据、请求和事件管道均绑定独立 profile。私有 `dashboard.get` 返回两款合成游戏、WorkerHealthy=true 和同一完整构建身份。内置宿主审计捕获了 150% DPI、1313.33×898 DIP 的真实 Playnite 嵌入主页，显示合成游戏、近期任务和 Worker 正常；深色设置内容区为 698×528.67 DIP。深色主题供参考的旧版窗口强制目标为 1280×840 DIP，本轮已移除该约束。原始宿主截图及 metadata 在 `artifacts/comfort-ui-aba71bd4/embedded-host-audit/`，属于真实宿主内渲染的自动采集。
+
+使用同一合成库以浅色、关闭界面动画复跑宿主审计时，主页 metadata 为 Light / AnimationsEnabled=false，但设置截图仍为深色，设置 metadata 为 FollowPlaynite，页面立即标为“有未保存更改”，磁盘文件仍为 Light。这是主题同步缺口，保留原始 `embedded-host-audit-light/`。深浅设置一致、窄窗大小比例、键盘关闭/回焦与编排操作继续待验。离屏日历文件名中的 before/after 指同一候选内的筛选前后状态，旧版视觉对照来自用户图二。
+
+[Windows workflow #1708](https://github.com/Nikilua/GameSaveCenter/actions/runs/47026518204) 绑定同一 SHA。[SDK 10.0.401 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/47026518204/job/143980661952) 已 completed/success，[基线 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/47026518204/job/143980661796) 最近一次检查正在生成扩展包。
+
+C/D 在根入口前余量为 1,860,976,640 / 31,095,939,072 B，成功退出后采样为 1,836,695,552 / 31,253,139,456 B。清理本批 `tmp-renderqa` 和 `tmp-recap` 的 PowerShell 调用被执行审查以 `blocked by policy` 拒绝，两路径仍在，逻辑删除量 0 B，卷余量变化不归因于删除。保留新旧包、两个本批隔离 profile、TRX、截图和原始诊断。
+
+### 浅色设置窗口初始化修正
+
+候选去掉主题 ComboBox 的初始化默认回填，设置由原双向绑定独占写入，SelectionChanged 只安排绑定完成后的表面刷新，保存和取消继续由 Playnite 提交。宿主浅色返暗是修改依据，简单离屏基线的初始枚举值断言两项均通过。新增回归在既有单窗口测试内检查浅色设置打开后等于原编辑指纹，实际改变 ComboBox 选中值后才写入深色，同时重新核对开放的 Popup 和 ToolTip 跟随主题。按仓库隔离规则，每类独立运行，Popup 生命周期、设置草稿、设置搜索和生产外壳四类合计 26 通过、0 失败、0 跳过。首轮独立用例触发未保存设置的关闭提示，已取消该测试会话；合跑出现 WPF Application 跨线程和浮层焦点互扰，原始输出保留，同类测试固定为一个 STA 会话。证据位于 `artifacts/comfort-ui-aba71bd4/theme-recheck/` 及同层 `theme-before*.txt`、`theme-after.txt`。最终宿主外观、新候选根入口和双 SDK 结果均待验。

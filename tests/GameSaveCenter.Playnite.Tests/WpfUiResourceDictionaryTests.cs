@@ -6217,9 +6217,9 @@ public sealed class WpfUiResourceDictionaryTests
         Assert.Contains("Text=\"{Binding WorkerExecutable, UpdateSourceTrigger=PropertyChanged}\"", settings);
         Assert.Contains("SelectedValue=\"{Binding BackupFormat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue={x:Static contracts:BackupStorageFormat.Zip}, FallbackValue={x:Static contracts:BackupStorageFormat.Zip}}\"", settings);
         Assert.Contains("SelectedValue=\"{Binding Compression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=zstd, FallbackValue=zstd}\"", settings);
-        Assert.Contains("SelectedValue=\"{Binding ThemeMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue={x:Static settings:GameSaveCenterThemeMode.FollowPlaynite}, FallbackValue={x:Static settings:GameSaveCenterThemeMode.FollowPlaynite}}\"", settings);
+        Assert.Contains("SelectedValue=\"{Binding ThemeMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\"", settings);
         Assert.Contains("x:Name=\"ThemeModeSelector\"", settings);
-        Assert.Contains("CurrentSettings.ThemeMode = mode", settingsCode);
+        Assert.Contains("SelectionChanged=\"OnThemeModeChanged\"", settings);
         Assert.Contains("IsChecked=\"{Binding EnableUiAnimations}\"", settings);
         Assert.Contains("IsChecked=\"{Binding EnableCloudUpload}\"", settings);
         Assert.Contains("Click=\"OnExportSettingsClick\"", settings);
