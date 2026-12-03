@@ -37,7 +37,7 @@ public sealed partial class SqliteStateStore : ITaskStatusStore
         Directory.CreateDirectory(_options.DownloadDirectory);
         await using var connection = Open();
         await connection.OpenAsync(token).ConfigureAwait(false);
-        var command = connection.CreateCommand();
+        await using var command = connection.CreateCommand();
         command.CommandText = Schema;
         await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
         await EnsureQueryRevisionSchemaAsync(connection, token).ConfigureAwait(false);
@@ -99,14 +99,14 @@ public sealed partial class SqliteStateStore : ITaskStatusStore
         await EnsureColumnAsync(connection, "cloud_transfer_queue", "prior_error_code", "TEXT NOT NULL DEFAULT ''", token).ConfigureAwait(false);
         await EnsureColumnAsync(connection, "cloud_transfer_queue", "prior_error", "TEXT NOT NULL DEFAULT ''", token).ConfigureAwait(false);
         await EnsureColumnAsync(connection, "media_file_signatures", "sample_hash", "TEXT NOT NULL DEFAULT ''", token).ConfigureAwait(false);
-        var notificationIndexes = connection.CreateCommand();
+        await using var notificationIndexes = connection.CreateCommand();
         notificationIndexes.CommandText = @"
 CREATE UNIQUE INDEX IF NOT EXISTS ux_notification_records_issue_key ON notification_records(issue_key) WHERE issue_key<>'';
 CREATE INDEX IF NOT EXISTS ix_notification_issue_events_time ON notification_issue_events(occurred_utc DESC);";
         await notificationIndexes.ExecuteNonQueryAsync(token).ConfigureAwait(false);
         await MigrateLegacyTaskNotificationIssuesAsync(connection, token).ConfigureAwait(false);
         await RecoverIpcRequestLedgerAsync(token).ConfigureAwait(false);
-        var normalizeMedia = connection.CreateCommand();
+        await using var normalizeMedia = connection.CreateCommand();
         normalizeMedia.CommandText = @"
 UPDATE media
 SET classification_state=CASE
@@ -115,16 +115,16 @@ SET classification_state=CASE
 END
 WHERE COALESCE(classification_state,'')='' OR classification_state='Assigned';";
         await normalizeMedia.ExecuteNonQueryAsync(token).ConfigureAwait(false);
-        var mediaClassificationIndex = connection.CreateCommand();
+        await using var mediaClassificationIndex = connection.CreateCommand();
         mediaClassificationIndex.CommandText = "CREATE INDEX IF NOT EXISTS ix_media_classification ON media(classification_state,captured_utc DESC);";
         await mediaClassificationIndex.ExecuteNonQueryAsync(token).ConfigureAwait(false);
-        var mediaGameStateIndex = connection.CreateCommand();
+        await using var mediaGameStateIndex = connection.CreateCommand();
         mediaGameStateIndex.CommandText = "CREATE INDEX IF NOT EXISTS ix_media_game_state_capture ON media(playnite_id,classification_state,captured_utc DESC,media_id DESC);";
         await mediaGameStateIndex.ExecuteNonQueryAsync(token).ConfigureAwait(false);
-        var mediaStateCaptureIndex = connection.CreateCommand();
+        await using var mediaStateCaptureIndex = connection.CreateCommand();
         mediaStateCaptureIndex.CommandText = "CREATE INDEX IF NOT EXISTS ix_media_state_capture ON media(classification_state,captured_utc DESC,media_id DESC);";
         await mediaStateCaptureIndex.ExecuteNonQueryAsync(token).ConfigureAwait(false);
-        var mediaCloudIndex = connection.CreateCommand();
+        await using var mediaCloudIndex = connection.CreateCommand();
         mediaCloudIndex.CommandText = "CREATE INDEX IF NOT EXISTS ix_media_cloud_state ON media(cloud_state,classification_state,playnite_id);";
         await mediaCloudIndex.ExecuteNonQueryAsync(token).ConfigureAwait(false);
         await EnsureBackupVersionSchemaAsync(connection, token).ConfigureAwait(false);
