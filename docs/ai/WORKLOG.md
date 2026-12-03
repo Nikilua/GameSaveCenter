@@ -14898,3 +14898,13 @@ Playnite 通过 Alt+F4 正常关闭；官方 --shutdown 客户端 exit 0，稍�
 **实机边界、空间与清理。** 本批没有在可见 Playnite 上执行等待/取消；历史 profile 的实际宿主此前是空库，没有历史和画廊条目，故不能证明真实 UI 的快操作无闪烁、慢操作取消反馈、离开后返回与重试。没有新 UI 证据，Task 24 继续“待验及原因”；不据定向回归单独宣称玩家收益或发布完成。批次开始 C/D 空间为 `2,175,053,824` / `24,660,680,704` B，测试后观察为 `2,162,253,824` / `24,660,471,808` B；无文件删除，逻辑清理量 0 B，变化不归因于清理。保留当前 SDK 8.0.423（供仓库固定版本的回归使用）、两个定向 TRX 和失败诊断。无产品代码变更，本次不重跑根目录一键入口；复用 f54 已有产品门禁。Task 13 冻结验收仍最后执行。
 
 ## 2026-12-03 舒适度任务 15：f54 实际宿主重试待验
+
+## 2026-12-03 舒适度任务 15：固定卡片与紧凑列表对照
+
+**对应场景与已有覆盖。** 清单任务 15 要求 760×640 下找到第 8 项、移到第 7 项、移除后重新预览，并避免编排区挤压当前浏览。f54 已使用共享的 `GscIconOnlyInlineButton` 与线框动作图标替代旧式默认箭头/叉号按钮；`ProgressRecapOrderBehaviorTests` 已覆盖原 MoveUp、MoveDown、Remove 命令、参数、键盘焦点与预览。本次 SDK 8.0.423 / Release 对 `NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits` 的 Light/Dark 两例为 2/2 通过、0 失败、0 跳过；TRX `tests/GameSaveCenter.Playnite.Tests/TestResults/Task15-compact-baseline.trx`。此前完整顺序组仍为 20/20，TRX `artifacts/comfort-ui-f54d67e6/task15-host-recheck-current/Task15-ProgressRecapOrderBehaviorTests.trx`。
+
+**离屏布局结论。** 以现有 WPF 测试窗外框 760×640（内容截图 746×603）展开九项顺序，当前固定卡片显示为三列三行，第 8 项直接可见；图像在 `artifacts/comfort-task15-compact-baseline/progress-recap-Light-746x603-order-open.png` 与 `.../progress-recap-Dark-746x603-order-open.png`。紧凑纵向列表会把同样九项改为更多行，并在 160 DIP 的既有滚动区内隐藏后续条目；本次没有看到它能缩短找到第 8 项的操作或释放更多有效浏览面积。故对“固定卡片改纵向紧凑列表”记为“实测收益不足”，不改 ItemsPanel、卡片尺寸、滚动系统或真实命令。该结论只基于离屏 760×640 WPF 对照，非实际 Playnite 渲染。
+
+**实际宿主与缺口。** 为避免复用并行任务 profile，将 f54 合成数据 profile 复制到 `.tmp/comfort-task15-host-recheck-20261203`；新副本有独立 Extensions 与 Worker 数据目录，无重解析点、Git 跟踪路径或嵌套工作树。Playnite PID 25484 的命令行指向该副本。CUA 窗口 ID 3278976 只返回 `EmptyWindowAutomationPeer`，截图仍显示 Codex 前台；一次已暴露的 `Raise` secondary action 后仍无变化。没有点击、换序、移除、预览、导出 PNG 或存档变更。第一次正常 `--shutdown` helper PID 26492 exit 0 后仍见四个相关进程；再次发送正常 `--shutdown` 后 helper PID 29224 exit 0，隔离 Playnite/CEF/Worker 进程为 0。当前状态仍“待验及原因”，因为真实宿主操作结果尚不可见；自动化通过和离屏图像不代替实机证据。
+
+**门禁、清理与下一步。** 本批没有产品改动；复用 f54 产品 SHA `f54d67e6cdc053e2a947ce20407fee2da5de1137` 的一键入口 exit 0、TRX 2,105 通过 / 0 失败 / 58 跳过、安装/ZIP/PEXT/六程序集身份及 Windows workflow [#1709](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370) 基线与 SDK 10 job completed/success。当前为文档与基线证据批次，不重复运行产品入口或双 SDK 构建。清理工具自动审查拒绝对 Task15 唯一 TRX 与隔离 profile 的 `Remove-Item -LiteralPath`，命令在执行前被拒绝；没有改用其他删除命令。逻辑删除量 0 B；停止后的 profile 仍占 308,206,248 B，位于 `.tmp/comfort-task15-host-recheck-20261203`；唯一命名 TRX 保留在上述测试结果路径。批次开始 C/D 可用空间 `2,148,700,160` / `24,659,013,632` B，拒绝清理后 `2,164,678,656` / `24,351,981,568` B，余量变化不能记作回收。离屏 PNG、TRX 与宿主观察 JSON 保持未暂存。Task 15 的实际宿主 8→7、移除与重新预览仍待复核；后续继续下一项，不以此缺口阻塞目标。
