@@ -1526,6 +1526,12 @@
         <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource GscControlStrokeBrush}"/>
     </Style>
     <Style x:Key="GscIconOnlyToolbarButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource GscIconOnlyButtonBase}"><Setter Property="Width" Value="36"/><Setter Property="Height" Value="36"/></Style>
+    <Style x:Key="GscIconOnlyInlineButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource GscIconOnlyButtonBase}">
+        <Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/>
+        <Setter Property="MinWidth" Value="30"/><Setter Property="MinHeight" Value="30"/>
+        <Setter Property="Margin" Value="0,0,2,0"/>
+        <Setter Property="ui:Button.CornerRadius" Value="{StaticResource GscGeometryCornerSmall}"/>
+    </Style>
     <Style x:Key="GscIconOnlyAccentButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource GscIconOnlyButtonBase}"><Setter Property="Background" Value="{DynamicResource GscAccentTintBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource GscAccentBrush}"/></Style>
     <Style x:Key="GscIconOnlyDangerButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource GscIconOnlyButtonBase}"><Setter Property="Background" Value="{DynamicResource GscErrorTintBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource GscErrorBrush}"/><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></Style>
 

@@ -142,8 +142,8 @@ public sealed class WpfUiResourceDictionaryTests
         Exception? exception = null;
         var dashboardPopup = Colors.Transparent;
         var settingsPopup = Colors.Transparent;
-        var dashboardSettingsSurface = false;
-        var settingsSettingsSurface = false;
+        var dashboardShell = Colors.Transparent;
+        var settingsShell = Colors.Transparent;
 
         var thread = new Thread(() =>
         {
@@ -156,7 +156,6 @@ public sealed class WpfUiResourceDictionaryTests
                     throwOnError: true)!;
                 var create = factoryType.GetMethod("Create", BindingFlags.Public | BindingFlags.Static)!;
                 var applyRuntime = factoryType.GetMethod("ApplyRuntimeThemeResources", BindingFlags.Public | BindingFlags.Static)!;
-                var applySettings = factoryType.GetMethod("ApplySettingsMaterialResources", BindingFlags.Public | BindingFlags.Static)!;
 
                 var dashboardPalette = create.Invoke(
                     null,
@@ -169,15 +168,16 @@ public sealed class WpfUiResourceDictionaryTests
 
                 applyRuntime.Invoke(null, new object[] { dashboardResources, dashboardPalette, true, true });
                 applyRuntime.Invoke(null, new object[] { settingsResources, settingsPalette, true, true });
-                applySettings.Invoke(null, new object[] { settingsResources, settingsPalette, true });
 
                 dashboardPopup = Assert.IsType<SolidColorBrush>(dashboardResources["GscPopupBrush"]).Color;
                 settingsPopup = Assert.IsType<SolidColorBrush>(settingsResources["GscPopupBrush"]).Color;
-                dashboardSettingsSurface = dashboardResources["GscSettingsShellBrush"] == null;
-                settingsSettingsSurface = settingsResources["GscSettingsShellBrush"] != null;
+                dashboardShell = ReadFirstBrushColor(dashboardResources["GscGlassStrongBrush"] as Brush);
+                settingsShell = ReadFirstBrushColor(settingsResources["GscGlassStrongBrush"] as Brush);
 
                 Assert.Null(dashboardOwner.Resources["GscPopupBrush"]);
                 Assert.Null(settingsOwner.Resources["GscPopupBrush"]);
+                Assert.Null(dashboardResources["GscSettingsShellBrush"]);
+                Assert.Null(settingsResources["GscSettingsShellBrush"]);
             }
             catch (Exception caught)
             {
@@ -191,9 +191,16 @@ public sealed class WpfUiResourceDictionaryTests
 
         Assert.Null(exception);
         Assert.NotEqual(dashboardPopup, settingsPopup);
-        Assert.True(dashboardSettingsSurface);
-        Assert.True(settingsSettingsSurface);
+        Assert.NotEqual(dashboardShell, settingsShell);
     }
+
+    private static Color ReadFirstBrushColor(Brush? brush)
+        => brush switch
+        {
+            SolidColorBrush solid => solid.Color,
+            GradientBrush gradient when gradient.GradientStops.Count > 0 => gradient.GradientStops[0].Color,
+            _ => throw new InvalidOperationException("A theme surface must resolve to a readable brush.")
+        };
 
     [Fact]
     public void ProductionNavigationCentersEachIconAndLabelOnTheSameRow()
@@ -487,22 +494,9 @@ public sealed class WpfUiResourceDictionaryTests
                 gameGlass.Invoke(null, new object[] { localResources, palette, null!, false, false });
                 Assert.IsType<SolidColorBrush>(localResources["GscGlassStrongBrush"]);
 
-                var settingsMaterial = factoryType.GetMethod("ApplySettingsMaterialResources", BindingFlags.Public | BindingFlags.Static)!;
-                settingsMaterial.Invoke(null, new object[] { localResources, palette, false });
-                Assert.Null(localResources["GscSettingsAmbientEffect"]);
-                settingsMaterial.Invoke(null, new object[] { localResources, palette, true });
-                var settingsAmbientEffect = Assert.IsType<BlurEffect>(localResources["GscSettingsAmbientEffect"]);
-                Assert.Equal(78d, settingsAmbientEffect.Radius, 3);
-                Assert.Equal(RenderingBias.Performance, settingsAmbientEffect.RenderingBias);
-                var settingsAmbientBrush = Assert.IsType<LinearGradientBrush>(localResources["GscSettingsAmbientBrush"]);
-                Assert.True(settingsAmbientBrush.GradientStops.Count >= 4);
-                Assert.All(settingsAmbientBrush.GradientStops, stop => Assert.InRange(stop.Color.A, 1, 254));
-                var settingsShellBrush = Assert.IsType<LinearGradientBrush>(localResources["GscSettingsShellBrush"]);
-                Assert.True(settingsShellBrush.GradientStops.Count >= 2);
-                Assert.All(settingsShellBrush.GradientStops, stop => Assert.InRange(stop.Color.A, 1, 254));
-                Assert.IsType<LinearGradientBrush>(localResources["GscSettingsPanelBrush"]);
-                Assert.IsType<LinearGradientBrush>(localResources["GscSettingsCardBrush"]);
-                Assert.IsType<LinearGradientBrush>(localResources["GscSettingsContentBrush"]);
+                Assert.IsType<SolidColorBrush>(localResources["GscGlassStrongBrush"]);
+                Assert.IsAssignableFrom<Brush>(localResources["GscSidebarBrush"]);
+                Assert.IsAssignableFrom<Brush>(localResources["GscGlassFillBrush"]);
             }
             catch (Exception caught)
             {
@@ -523,7 +517,12 @@ public sealed class WpfUiResourceDictionaryTests
         Assert.Contains("AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(ProductionShellView.Resources, palette", dashboardCode);
         Assert.Contains("foreach (var workspaceView in ProductionShellView.WorkspaceViews)", dashboardCode);
         Assert.Contains("AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(Resources, palette, glassEnabled, MotionEnabled)", settingsCode);
-        Assert.Contains("AdaptiveThemePaletteFactory.ApplySettingsMaterialResources(Resources, palette, glassEnabled)", settingsCode);
+        Assert.DoesNotContain("ApplySettingsMaterialResources", settingsCode);
+        var settingsView = File.ReadAllText(Path.Combine(repositoryRoot, "src", "GameSaveCenter.Playnite", "Settings", "GameSaveCenterSettingsView.xaml"));
+        Assert.Contains("Background=\"{DynamicResource GscGlassStrongBrush}\"", settingsView);
+        Assert.Contains("Background=\"{DynamicResource GscGlassFillBrush}\"", settingsView);
+        Assert.Contains("Background=\"{DynamicResource GscSidebarBrush}\"", settingsView);
+        Assert.Contains("Background=\"Transparent\"", settingsView);
 
         foreach (var xamlPath in new[]
                  {
@@ -557,7 +556,7 @@ public sealed class WpfUiResourceDictionaryTests
         Assert.Contains("resources[\"GscSurfaceEffect\"]", paletteSource);
         Assert.Contains("resources[\"GscPrimaryButtonEffect\"]", paletteSource);
         Assert.Contains("ApplyGameBackgroundGlassResources", paletteSource);
-        Assert.Contains("ApplySettingsMaterialResources", paletteSource);
+        Assert.DoesNotContain("ApplySettingsMaterialResources", paletteSource);
         Assert.Contains("resources[\"GscPickerScrimBrush\"]", paletteSource);
         Assert.Contains("resources[\"GscPopupAllowsTransparency\"] = glassEnabled", paletteSource);
         Assert.Contains("if (!enabled) return null;", paletteSource);
@@ -571,9 +570,6 @@ public sealed class WpfUiResourceDictionaryTests
         Assert.Contains("{DynamicResource GscSelectionTextBrush}", dashboard);
         Assert.Contains("{DynamicResource GscSelectionTextBrush}", tokens);
         Assert.Contains("x:Key=\"GscPickerScrimBrush\"", tokens);
-        Assert.Contains("x:Key=\"GscSettingsAmbientEffect\"", tokens);
-        Assert.Contains("x:Key=\"GscSettingsAmbientBrush\"", tokens);
-        Assert.Contains("x:Key=\"GscSettingsShellBrush\"", tokens);
         Assert.Contains("{DynamicResource GscSurfaceEffect}", dashboard);
         Assert.Contains("{DynamicResource GscPrimaryButtonEffect}", tokens);
         Assert.Contains("{DynamicResource GscSidebarEffect}", redesign);

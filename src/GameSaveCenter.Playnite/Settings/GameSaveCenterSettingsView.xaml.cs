@@ -298,9 +298,7 @@ namespace GameSaveCenter.Playnite.Settings
             }
             ApplyAdaptiveTheme();
             ApplyResponsiveLayout(ActualWidth, ActualHeight);
-            EnsureHostWindowSize();
             AttachHostWindowClosingHandler();
-            BeginUiSafely(EnsureHostWindowSize, DispatcherPriority.ContextIdle);
             RealHostUiAuditService.TryCaptureSettings(this);
             StartPathValidation(++pathValidationGeneration);
             RefreshValidationSummary();
@@ -329,33 +327,6 @@ namespace GameSaveCenter.Playnite.Settings
 
         private void OnSizeChanged(object sender, SizeChangedEventArgs e)
             => QueueResponsiveLayout(e.NewSize);
-
-        private void EnsureHostWindowSize()
-        {
-            var hostWindow = Window.GetWindow(this);
-            if (hostWindow == null || hostWindow.WindowState == WindowState.Maximized)
-                return;
-
-            // The UserControl deliberately has no minimum size: compact layout must be
-            // allowed to take over when the user resizes the host smaller.  The first
-            // settings visit, however, should open with enough room for the category rail
-            // and form instead of inheriting Playnite's narrow fallback dialog size.
-            const double preferredWidth = 1280;
-            const double preferredHeight = 840;
-            var workArea = SystemParameters.WorkArea;
-            var targetWidth = Math.Min(preferredWidth, Math.Max(1024, workArea.Width - 80));
-            var targetHeight = Math.Min(preferredHeight, Math.Max(720, workArea.Height - 80));
-
-            hostWindow.SizeToContent = SizeToContent.Manual;
-            hostWindow.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-            hostWindow.VerticalContentAlignment = VerticalAlignment.Stretch;
-            var currentWidth = hostWindow.ActualWidth > 0 ? hostWindow.ActualWidth : hostWindow.Width;
-            var currentHeight = hostWindow.ActualHeight > 0 ? hostWindow.ActualHeight : hostWindow.Height;
-            if (double.IsNaN(currentWidth) || currentWidth < targetWidth)
-                hostWindow.Width = targetWidth;
-            if (double.IsNaN(currentHeight) || currentHeight < targetHeight)
-                hostWindow.Height = targetHeight;
-        }
 
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
@@ -1542,25 +1513,20 @@ namespace GameSaveCenter.Playnite.Settings
             var palette = AdaptiveThemePaletteFactory.Create(this, glassEnabled, strength, CurrentSettings?.ThemeMode ?? GameSaveCenterThemeMode.FollowPlaynite);
 
             // Apply exactly the same complete semantic palette as the production shell.
-            // Settings then overrides only its structural surfaces below, because it has no
-            // selected-game artwork behind it. This prevents a newly added shell token from
-            // silently remaining on the static fallback in the settings window.
+            // The settings surface binds to the shared shell, sidebar and card brushes so
+            // theme changes keep both pages on the same color and background system.
             AdaptiveThemePaletteFactory.SetHighContrastActive(this, palette.IsHighContrast);
             AdaptiveThemePaletteFactory.SetMotionEnabledActive(this, MotionEnabled && !palette.IsHighContrast);
             AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(Resources, palette, glassEnabled, MotionEnabled);
             TableDensityPolicy.ApplyResources(this, CurrentSettings?.DefaultTableDensityMode);
-            // Keep the same host-neutral baseline used by DashboardView. The settings
-            // material below only changes structural surfaces; it must not leave core
-            // semantic brushes inherited from a Playnite host dictionary.
+            // Keep the same host-neutral baseline used by DashboardView. Structural
+            // surfaces below use these shared shell, sidebar and card brushes directly.
             AdaptiveThemePaletteFactory.ApplyDemoCoreResources(Resources, palette.IsDark, palette.IsHighContrast);
-            AdaptiveThemePaletteFactory.ApplySettingsMaterialResources(Resources, palette, glassEnabled);
 
             // Keep the fixed background ambient layer out of the render tree when glass is
             // disabled. Visibility is preferable to retaining a decorative visual at opacity 0.
             SettingsAmbientLayer.Visibility = glassEnabled ? Visibility.Visible : Visibility.Collapsed;
-            SettingsAmbientLayer.Opacity = glassEnabled
-                ? (palette.IsDark ? 0.82 : 0.64) * Math.Max(0.2, Math.Min(1, strength / 100.0))
-                : 0;
+            SettingsAmbientLayer.Opacity = glassEnabled ? 0.9 : 0;
 
             // ToolTip is hosted in a detached WPF window and cannot reliably resolve the page's
             // DynamicResource chain after a theme switch. Keep already-open Popup/ToolTip

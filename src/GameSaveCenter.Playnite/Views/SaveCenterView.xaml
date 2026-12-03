@@ -293,7 +293,7 @@
                                                 <TextBlock Text="范围" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                 <ComboBox Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding BackupHistoryRangeOptions}" SelectedItem="{Binding BackupHistoryRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="108" ToolTip="按本地日历日期筛选历史版本；今天/昨天不按固定 24 小时计算。" AutomationProperties.Name="历史版本日期范围"/>
                                             </StackPanel>
-                                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="日历" Command="{Binding ToggleBackupCalendarCommand}" Margin="0,0,8,6" AutomationProperties.Name="按日历查看存档历史"/>
+                                            <ui:Button x:Name="BackupCalendarToggleButton" Style="{DynamicResource GscWpfUiCompactButton}" Content="日历" Command="{Binding ToggleBackupCalendarCommand}" Margin="0,0,8,6" AutomationProperties.Name="按日历查看存档历史"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="清空范围" Command="{Binding ClearBackupHistoryRangeCommand}" Margin="0,0,8,6" ToolTip="恢复显示全部历史版本" AutomationProperties.Name="清空历史版本日期范围"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="最近版本" Command="{Binding JumpToRecentBackupCommand}" Margin="0,0,8,6" ToolTip="选择当前日期范围内最新的版本" AutomationProperties.Name="跳到最近历史版本"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="较早版本" Command="{Binding JumpToEarlierBackupCommand}" Margin="0,0,8,6" ToolTip="选择当前已载入日期范围内最早的版本" AutomationProperties.Name="跳到较早历史版本"/>
@@ -313,10 +313,19 @@
                                             </WrapPanel>
                                         </Expander>
                                         </WrapPanel>
-                                        <Border x:Name="BackupCalendarCard" Style="{DynamicResource GscRedesignSubCard}" Padding="8" Margin="0,4,0,0" HorizontalAlignment="Stretch" MaxWidth="320">
-                                            <Border.Visibility>
-                                                <Binding Path="IsBackupCalendarOpen" Converter="{StaticResource SaveCalendarVisibility}"/>
-                                            </Border.Visibility>
+                                        <Popup x:Name="BackupCalendarPopup"
+                                               PlacementTarget="{Binding ElementName=BackupCalendarToggleButton}"
+                                               Placement="Bottom" VerticalOffset="6"
+                                               DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
+                                               IsOpen="{Binding IsBackupCalendarOpen, Mode=TwoWay}"
+                                               AllowsTransparency="{DynamicResource GscPopupAllowsTransparency}"
+                                               PopupAnimation="{DynamicResource GscPopupAnimation}"
+                                               StaysOpen="False" Focusable="True"
+                                               Opened="OnBackupCalendarPopupOpened"
+                                               Closed="OnBackupCalendarPopupClosed">
+                                            <Border x:Name="BackupCalendarCard" Style="{StaticResource GscWpfUiFloatingSurface}" Padding="8" Width="320" MaxHeight="560"
+                                                    AutomationProperties.Name="存档历史日历" FocusManager.IsFocusScope="True"
+                                                    PreviewKeyDown="OnBackupCalendarPopupPreviewKeyDown">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -337,7 +346,7 @@
                                                     <TextBlock Text="六" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
                                                     <TextBlock Text="日" Style="{DynamicResource GscCalendarWeekdayHeaderTextStyle}"/>
                                                 </UniformGrid>
-                                                <ItemsControl Grid.Row="2" ItemsSource="{Binding BackupCalendarDays}" AutomationProperties.Name="当月日期" KeyboardNavigation.DirectionalNavigation="Contained">
+                                                <ItemsControl x:Name="BackupCalendarDayGrid" Grid.Row="2" ItemsSource="{Binding BackupCalendarDays}" AutomationProperties.Name="当月日期" KeyboardNavigation.DirectionalNavigation="Contained">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate><UniformGrid Columns="7"/></ItemsPanelTemplate>
                                                     </ItemsControl.ItemsPanel>
@@ -382,7 +391,8 @@
                                                 </StackPanel>
                                                 <TextBlock Grid.Row="4" Text="{Binding BackupCalendarStatus}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                             </Grid>
-                                        </Border>
+                                            </Border>
+                                        </Popup>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
@@ -1502,18 +1512,18 @@
                                                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
                                                     </StackPanel>
                                                     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                                                        <ui:Button Width="32" Height="32" Padding="0" Content="↑" ToolTip="上移"
-                                                                   AutomationProperties.Name="{Binding MoveUpAutomationName}" AutomationProperties.HelpText="将此进度上移一位"
-                                                                   Command="{Binding DataContext.MoveProgressRecapItemUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                   CommandParameter="{Binding}"/>
-                                                        <ui:Button Width="32" Height="32" Padding="0" Content="↓" ToolTip="下移"
-                                                                   AutomationProperties.Name="{Binding MoveDownAutomationName}" AutomationProperties.HelpText="将此进度下移一位"
-                                                                   Command="{Binding DataContext.MoveProgressRecapItemDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                   CommandParameter="{Binding}"/>
-                                                        <ui:Button Width="32" Height="32" Padding="0" Content="×" ToolTip="移除"
-                                                                   AutomationProperties.Name="{Binding RemoveAutomationName}" AutomationProperties.HelpText="从回顾图中移除此进度"
-                                                                   Command="{Binding DataContext.RemoveProgressRecapItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                   CommandParameter="{Binding}"/>
+                                                        <ui:Button Style="{StaticResource GscIconOnlyInlineButton}" ToolTip="上移" AutomationProperties.Name="{Binding MoveUpAutomationName}" AutomationProperties.HelpText="将此进度上移一位"
+                                                                   Command="{Binding DataContext.MoveProgressRecapItemUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionMoveUp}" Width="16" Height="16" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                                        </ui:Button>
+                                                        <ui:Button Style="{StaticResource GscIconOnlyInlineButton}" ToolTip="下移" AutomationProperties.Name="{Binding MoveDownAutomationName}" AutomationProperties.HelpText="将此进度下移一位"
+                                                                   Command="{Binding DataContext.MoveProgressRecapItemDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionMoveDown}" Width="16" Height="16" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                                        </ui:Button>
+                                                        <ui:Button Style="{StaticResource GscIconOnlyInlineButton}" ToolTip="移除" AutomationProperties.Name="{Binding RemoveAutomationName}" AutomationProperties.HelpText="从回顾图中移除此进度"
+                                                                   Command="{Binding DataContext.RemoveProgressRecapItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionRemove}" Width="14" Height="14" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                                        </ui:Button>
                                                     </WrapPanel>
                                                 </Grid>
                                             </Border>

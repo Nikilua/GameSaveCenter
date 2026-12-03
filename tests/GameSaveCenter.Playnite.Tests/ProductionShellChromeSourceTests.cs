@@ -721,16 +721,44 @@ public sealed class ProductionShellChromeSourceTests
     }
 
     [Fact]
-    public void SettingsViewRequestsAUsableDefaultWindowSize()
+    public void SettingsViewLeavesWindowSizingToThePlayniteHost()
     {
         var settings = ReadSource("src", "GameSaveCenter.Playnite", "Settings", "GameSaveCenterSettingsView.xaml");
         var settingsCode = ReadSource("src", "GameSaveCenter.Playnite", "Settings", "GameSaveCenterSettingsView.xaml.cs");
 
         Assert.DoesNotContain("MinWidth=\"1180\" MinHeight=\"760\"", settings);
-        Assert.Contains("EnsureHostWindowSize();", settingsCode);
-        Assert.Contains("preferredWidth = 1280", settingsCode);
-        Assert.Contains("preferredHeight = 840", settingsCode);
-        Assert.Contains("hostWindow.SizeToContent = SizeToContent.Manual", settingsCode);
+        Assert.DoesNotContain("EnsureHostWindowSize", settingsCode);
+        Assert.DoesNotContain("hostWindow.Width", settingsCode);
+        Assert.DoesNotContain("hostWindow.Height", settingsCode);
+        Assert.DoesNotContain("hostWindow.SizeToContent", settingsCode);
+        Assert.Contains("ApplyResponsiveLayout(ActualWidth, ActualHeight)", settingsCode);
+        Assert.Contains("GscGlassStrongBrush", settings);
+        Assert.Contains("GscGlassFillBrush", settings);
+        Assert.Contains("GscSidebarBrush", settings);
+    }
+
+    [Fact]
+    public void ProgressRecapOrderActionsUseSharedIconButtonsAndKeepRealCommands()
+    {
+        var view = ReadSource("src", "GameSaveCenter.Playnite", "Views", "SaveCenterView.xaml");
+        var controls = ReadSource("src", "GameSaveCenter.Playnite", "Themes", "WpfUiProduction.xaml");
+        var icons = ReadSource("src", "GameSaveCenter.Playnite", "Themes", "GscIconPack.xaml");
+        var start = view.IndexOf("x:Name=\"ProgressRecapOrderList\"", StringComparison.Ordinal);
+        var end = start < 0 ? -1 : view.IndexOf("</ItemsControl>", start, StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start, "The progress recap order template must remain present.");
+        var recapOrder = view.Substring(start, end - start);
+
+        Assert.Equal(3, recapOrder.Split(new[] { "Style=\"{StaticResource GscIconOnlyInlineButton}\"" }, StringSplitOptions.None).Length - 1);
+        Assert.Equal(3, recapOrder.Split(new[] { "AutomationProperties.HelpText=" }, StringSplitOptions.None).Length - 1);
+        Assert.Contains("MoveProgressRecapItemUpCommand", recapOrder);
+        Assert.Contains("MoveProgressRecapItemDownCommand", recapOrder);
+        Assert.Contains("RemoveProgressRecapItemCommand", recapOrder);
+        Assert.Contains("x:Key=\"GscIconOnlyInlineButton\"", controls);
+        Assert.Contains("BasedOn=\"{StaticResource GscIconOnlyButtonBase}\"", controls);
+        Assert.Contains("GscIconActionMoveUp", icons);
+        Assert.Contains("GscIconActionMoveDown", icons);
+        Assert.Contains("GscIconActionRemove", icons);
+        Assert.Contains("ui:ThemeAwareIcon", recapOrder);
     }
 
     [Fact]

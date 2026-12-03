@@ -42,7 +42,28 @@ namespace GameSaveCenter.Playnite.ViewModels
         private DateTime? backupHistoryCalendarDay;
         private string backupCalendarStatus = string.Empty;
 
-        public bool IsBackupCalendarOpen => isBackupCalendarOpen;
+        public bool IsBackupCalendarOpen
+        {
+            get => isBackupCalendarOpen;
+            set
+            {
+                if (isBackupCalendarOpen == value) return;
+
+                isBackupCalendarOpen = value;
+                OnPropertyChanged(nameof(IsBackupCalendarOpen));
+                if (isBackupCalendarOpen)
+                {
+                    var date = backupHistoryCalendarDay ?? DateTime.Today;
+                    backupCalendarMonth = new DateTime(date.Year, date.Month, 1);
+                    Observe(LoadBackupCalendarAsync());
+                }
+                else
+                {
+                    backupCalendarReads?.Cancel();
+                }
+                RaiseCommandStates();
+            }
+        }
         public string BackupCalendarMonthLabel => $"{backupCalendarMonth:yyyy 年 M 月}";
         public string BackupCalendarStatus => backupCalendarStatus;
         public BatchObservableCollection<BackupCalendarDay> BackupCalendarDays { get; } = new BatchObservableCollection<BackupCalendarDay>();
@@ -66,16 +87,7 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void ToggleBackupCalendar()
         {
-            isBackupCalendarOpen = !isBackupCalendarOpen;
-            OnPropertyChanged(nameof(IsBackupCalendarOpen));
-            if (isBackupCalendarOpen)
-            {
-                var date = backupHistoryCalendarDay ?? DateTime.Today;
-                backupCalendarMonth = new DateTime(date.Year, date.Month, 1);
-                Observe(LoadBackupCalendarAsync());
-            }
-            else backupCalendarReads.Cancel();
-            RaiseCommandStates();
+            IsBackupCalendarOpen = !IsBackupCalendarOpen;
         }
 
         private void AdvanceBackupCalendar(int months)
@@ -175,11 +187,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void ResetBackupCalendar()
         {
             backupCalendarReads?.Cancel();
-            if (isBackupCalendarOpen)
-            {
-                isBackupCalendarOpen = false;
-                OnPropertyChanged(nameof(IsBackupCalendarOpen));
-            }
+            IsBackupCalendarOpen = false;
             BackupCalendarDays?.Clear();
             ClearBackupCalendarSelection();
         }
