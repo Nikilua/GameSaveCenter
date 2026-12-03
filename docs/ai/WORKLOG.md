@@ -14870,3 +14870,13 @@ Task 8 场景是百条/万条历史首批、全历史搜索、画廊首屏与九
 **实际宿主操作。** 在隔离 profile `.tmp/gsc-comfort-perf-f54` 中以实际 Playnite 窄窗约 760×640、插件浅色主题打开历史日期日历；日期网格和图例完整可见，按 Esc 后触发按钮出现焦点框。命令目录从主页搜索按钮展开，窄窗内标题、搜索框、命令列表和内部滚动区均可见；按 Esc 后焦点框回到搜索按钮。通知页显示 53 条、46 条未读；“全部游戏/当前游戏”筛选菜单完整展开。按 Esc 后菜单关闭，但这次焦点没有可靠地重新落在筛选按钮，Space 也未再次打开菜单；不把这一项记作通过，且没有点击筛选、标记已读或改变任何通知。CUA 主窗口 UIA 树为 `EmptyWindowAutomationPeer`，无法补充 AutomationId/读屏焦点证据。此次主机操作只覆盖一个物理屏，未验证另一 DPI 屏；实际设置弹窗仍沿用同 SHA 嵌入 Playnite 的 150% DPI 深浅主题及尺寸截图，未在本次窄窗里再开设置。
 
 **宿主身份、结论与清理。** 同隔离 profile 的私有 Worker pipe `GameSaveCenter.Worker.Isolated.a922c1a8dadd4ac39d3a3575ee9458c2` 回报健康、build identity `0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137`，两款合成同名游戏均在库；原始响应保留于 `artifacts/comfort-ui-f54d67e6/task23-worker-host-recheck.json`。Playnite 由 Alt+F4 正常退出，窗口枚举与进程复核均未发现该 profile 的 Playnite/Worker。Task 23 仍为“待验及原因”：待通知筛选焦点的可靠键盘验证及跨物理 DPI 实测；自动化、嵌入式截图和 Computer Use 可见宿主证据分开记录，未保存新的手工截图。无文件删除，逻辑清理量 0 B；Task23 开始前 C/D 余量为 `4,157,083,648` / `29,368,442,880` B，结束观察为 `4,140,634,112` / `29,496,152,064` B，变化无法归因于本批。保留隔离 profile、私有管道响应、最新安装包和其他任务输出。
+
+## 2026-12-03 舒适度任务 22：f54 带数据宿主复核
+
+**场景与已有覆盖。** Task 22 要在真实宿主确认当前游戏可见通知批量已读只处理可见未读快照并仅播报一次，也要确认画廊移除中间项、末项后的键盘焦点续接。既有两类定向测试 24/24、0 失败、0 跳过，含双主题、760×640、减少动效、同名/全局筛选和焦点目标；产品候选 b3a43f78 与集成 SHA fe29f276 的 Windows 双 SDK 门禁已在前序记录。f54 产品 SHA 的根入口 GameSaveCenter-一键构建安装运行.cmd 调用 GameSaveCenter-Run.cmd 并 exit 0，TRX 2,105 通过、0 失败、58 跳过；双 SDK jobs 均完成成功（run #1709）。本批无产品或测试改动，不重跑构建/测试。
+
+**最终 f54 隔离宿主与实际状态。** 复用带合成数据 profile .tmp/comfort-task22-host-72c69805-profile（ProfileId f957889c-071e-44a7-b84e-bff745ba591f）。其旧插件包原为 0.6.73+72c69805；为核对最终 f54，在该 Task22 隔离目录中从已通过根入口的 f54 安装 profile 复制扩展文件，六个程序集版本及逐项 SHA-256 均与 f54 安装源一致。没有改 Playnite library 或 Worker 游戏数据库。真实 Playnite 顶栏显示 v0.6.73，插件页状态为 Worker 正常。Worker 私有管道 GameSaveCenter.Worker.Isolated.4335b65a9c6147cbb06b3cf560bfd2d2 返回 WorkerHealthy=true、0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137 及两款同名合成游戏；原始响应在 artifacts/comfort-ui-f54d67e6/task22-worker-live-dashboard.json，隔离启动在 task22-worker-host-launch.json。一个现存 dashboard 脚本调用 .WaitAsync()，Windows PowerShell 5 不支持该方法；使用兼容的 Task.Wait(TimeSpan) 通过相同私有 IPC 协议完成了上述直接读取。
+
+画廊实际显示已载入 3/3 个进度，回顾顺序编辑区显示 0/9。用户此前授权移除第 2、3 项并保留第 1 项；当前没有第 2、3 项，故未新建顺序，也没有执行移除或换位。通知页切到“当前游戏”后显示 7/53 条，七条均已读；“全部游戏”范围为 53 条、46 条未读。当前游戏没有未读项，未点击批量已读命令，保留 46 条未读现状，不产生空操作 Toast。Computer Use 的 UIA 主树仍是 EmptyWindowAutomationPeer，因此当前 f54 实机没有验证读屏事件或一次性 Toast；此前 profile 的数据库验证与本轮不同源，未混为同一证据。
+
+Playnite 通过 Alt+F4 正常关闭；官方 --shutdown 客户端 exit 0，稍后 CUA 窗口列表和进程查询均确认 Task22 profile 的 Playnite/Worker/Cef 子进程为 0。未删除文件，逻辑清理量 0 B；本批开始与结束 C 盘空余 4,143,538,176 → 4,136,648,704 B、D 盘 29,494,702,080 → 29,490,503,680 B，变化不能归因于清理。保留隔离 profile、f54 安装包、合成数据库和私有 Worker 响应。Task 22 继续“待验及原因”：需要带第 1–3 项的选中顺序与当前游戏未读项夹具，再核对删除目标焦点、一次性反馈及同名/全局记录保持。
