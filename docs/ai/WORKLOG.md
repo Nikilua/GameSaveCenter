@@ -14809,7 +14809,7 @@ CUA 可见 Playnite 在深色和已保存的浅色主题均实际显示历史页
 
 自动化证据：R11、WpfUiResourceDictionary、ProductionShellChromeSource 三组定向 TRX 合计 235 项，196 通过、0 失败、39 跳过；独立 `ProgressRecapOrderBehaviorTests` 为 20 通过、0 失败、0 跳过。最新 TRX 为 `.tmp/uip28b/trx-focused-evidence3/focused-evidence3.trx` 和 `.tmp/uip28b/trx-recap/recap-order.trx`。测试输出启用了仓库源码 SHA 和根身份；两次错误路径参数、一次测试重载编译错误、一次过宽的样式计数断言及离屏 WPF 焦点范围断言均保留在 `.tmp/comfort-ui-polish-28b71093/diagnostics/`，最终有效 TRX 不含这些失败。前后 RenderTargetBitmap 在 `.tmp/uip28b/calendar-evidence/`；Render QA 报告 `.tmp/uip28b/render-qa/render-qa-report.txt` 为 431 文件、`render-qa OK`、0 `PROBLEM`。`validate-source.py`、`check-xaml.ps1`（27 XAML）、WPF 静态审查（27 XAML，0 error / 26 warning / 158 info）和 `git diff --check` 均通过；静态 warning 是既有结构提醒。
 
-没有进行性能优化，布局收益按前后画面记录。保留游戏选框、现有滚动系统、真实命令、数据绑定和恢复保护。f54d67e6 的根入口、安装包和六程序集身份已核对；SDK 10 CI 成功，基线 SDK 打包仍在运行。深浅主题设置在同 SHA 嵌入式宿主已核对，但 15、18、23 的具体前台操作仍记“待验及原因”；Task 8 的宿主首帧与端到端时间也待补。自动化、离屏和真实嵌入宿主分开记录。Task 13 冻结验收留到最后。
+没有进行性能优化，布局收益按前后画面记录。保留游戏选框、现有滚动系统、真实命令、数据绑定和恢复保护。f54d67e6 的根入口、安装包和六程序集身份已核对；同 SHA SDK 10 与基线 CI 均成功。深浅主题设置在同 SHA 嵌入式宿主已核对，但 15、18、23 的具体前台操作仍记“待验及原因”；Task 8 的宿主首帧与端到端时间也待补。自动化、离屏和真实嵌入宿主分开记录。Task 13 冻结验收留到最后。
 
 ### 产品提交 aba71bd4 的门禁与主题断点
 
@@ -14833,7 +14833,7 @@ C/D 在根入口前余量为 1,860,976,640 / 31,095,939,072 B，成功退出后�
 
 同一安装包在带合成游戏的嵌入 Playnite profile 复核：浅色及深色设置均跟随当前主题，显示“已保存 · 由 Playnite 保存按钮提交”；两次均关闭界面动效、150% DPI。主页内容为 713.33×638 DIP、设置内容为 698×528.67 DIP。截图位于 artifacts/comfort-ui-f54d67e6/embedded-host-audit-light-narrow/ 与 embedded-host-audit-dark-narrow/；两款同名游戏与 272 个归档、私有 Worker 和数据库完整性另有同 SHA 记录。Root entry 的首次配置窗口被前台应用遮挡；它按隔离 profile 正常退出。之后短暂启动 Task 8 合成 profile 时，CUA 观察到前台资源管理器正在进行文件操作，没有发送鼠标或键盘输入；隔离 Playnite 随后经官方 --shutdown --userdatadir 关闭，并确认该 profile 下 Playnite/Worker 均已退出。
 
-精确 workflow [#1709](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370)：[SDK 10.0.401 job 144007810022](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370/job/144007810022) 已 completed/success；[基线 SDK job 144007810313](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370/job/144007810313) 最近复核仍在“生成 Playnite 扩展包”，此前步骤均 success。基线 job 到终态前不把候选产品批次记为交付完成。
+精确 workflow [#1709](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370)：[SDK 10.0.401 job 144007810022](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370/job/144007810022) 与[基线 SDK job 144007810313](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370/job/144007810313) 均 completed/success，所有步骤完成。根入口及双 SDK 门禁已通过；Task 15/18/23 的实际交互未完成，故对应场景继续“待验及原因”。
 
 清理预检记录 artifacts/comfort-ui-f54d67e6/cleanup-preflight.json 的目标只包括本次完成根入口的 .tmp/uit54/b（277,659,088 B）、t（6,881,280 B）和 entry-temp（5,329,280 B），合计 289,869,648 B；旧预检未发现重解析点、跟踪/工作树内容、引用、活动进程或未释放句柄。按用户要求提交的精确 PowerShell Remove-Item 调用在命令执行前被自动审查拒绝（blocked by policy），没有删除任何目录，逻辑删除 0 B；拒绝后确认三个目标仍存在，不再换工具绕过。预检 C/D 余量为 1,838,194,688 / 30,161,055,744 B；稍后观察为 4,316,893,184 / 30,884,438,016 B。观察期间桌面有文件操作，余量变化不能归因于清理。保留安装包、隔离 profiles、TRX、宿主截图和诊断；没有移除其他任务输出。
 
