@@ -14809,7 +14809,8 @@ CUA 可见 Playnite 在深色和已保存的浅色主题均实际显示历史页
 
 自动化证据：R11、WpfUiResourceDictionary、ProductionShellChromeSource 三组定向 TRX 合计 235 项，196 通过、0 失败、39 跳过；独立 `ProgressRecapOrderBehaviorTests` 为 20 通过、0 失败、0 跳过。最新 TRX 为 `.tmp/uip28b/trx-focused-evidence3/focused-evidence3.trx` 和 `.tmp/uip28b/trx-recap/recap-order.trx`。测试输出启用了仓库源码 SHA 和根身份；两次错误路径参数、一次测试重载编译错误、一次过宽的样式计数断言及离屏 WPF 焦点范围断言均保留在 `.tmp/comfort-ui-polish-28b71093/diagnostics/`，最终有效 TRX 不含这些失败。前后 RenderTargetBitmap 在 `.tmp/uip28b/calendar-evidence/`；Render QA 报告 `.tmp/uip28b/render-qa/render-qa-report.txt` 为 431 文件、`render-qa OK`、0 `PROBLEM`。`validate-source.py`、`check-xaml.ps1`（27 XAML）、WPF 静态审查（27 XAML，0 error / 26 warning / 158 info）和 `git diff --check` 均通过；静态 warning 是既有结构提醒。
 
-这里没有性能优化，未声称任何速度或吞吐收益；布局变化只以同场景前后画面比较。保持游戏选框、现有滚动系统、真实命令、数据绑定和恢复保护。本候选的根目录一键入口、安装版本/六程序集身份、隔离宿主页与私有 Worker 管道、可见 Playnite 实机和同 SHA Windows 双 SDK workflow 尚待核对；所以第 15、18、23 项本轮 UI 反馈均暂记“待验及原因”，不把自动化或离屏证据算作实际宿主交付。清单第 13 项冻结验收仍留最后。回归截图、TRX、Render QA 和原始测试失败记录均为本轮有效证据，当前没有清理，逻辑删除量为 0 B。
+没有进行性能优化，布局收益按前后画面记录。保留游戏选框、现有滚动系统、真实命令、数据绑定和恢复保护。f54d67e6 的根入口、安装包和六程序集身份已核对；SDK 10 CI 成功，基线 SDK 打包仍在运行。深浅主题设置在同 SHA 嵌入式宿主已核对，但 15、18、23 的具体前台操作仍记“待验及原因”；Task 8 的宿主首帧与端到端时间也待补。自动化、离屏和真实嵌入宿主分开记录。Task 13 冻结验收留到最后。
+
 ### 产品提交 aba71bd4 的门禁与主题断点
 
 `aba71bd4fb2e75b6645f8ec18b80b149139218e3` 已推送到 `origin/main`，远端已核对。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并退出 0，入口结果和安装报告位于 `artifacts/comfort-ui-aba71bd4/`。安装运行 ID `20261203T032242375Z-5e30fb87`，SDK 8.0.423 Release，TRX 2,163 项中 2,105 通过、0 失败、58 跳过，158 个 WPF 类隔离执行。诊断目录 `artifacts/build-diagnostics/20261203T032244443Z-d3bdaace/`。Worker win-x64 发布、ZIP/PEXT、0.6.73 安装、六个程序集 `0.6.73+aba71bd4fb2e75b6645f8ec18b80b149139218e3` 和根入口隔离 Playnite PID 30768 均获证。两包均为 45,841,574 B，SHA-256 `654C5010CF9A157D2702A4F730CC34E6F7940D80B5731D30299C0C5AD2D22B98`。根 profile 首次配置被遮挡，激活和重抓仍返回遮挡画面，按隔离身份正常退出。
@@ -14825,3 +14826,21 @@ C/D 在根入口前余量为 1,860,976,640 / 31,095,939,072 B，成功退出后�
 ### 浅色设置窗口初始化修正
 
 候选去掉主题 ComboBox 的初始化默认回填，设置由原双向绑定独占写入，SelectionChanged 只安排绑定完成后的表面刷新，保存和取消继续由 Playnite 提交。宿主浅色返暗是修改依据，简单离屏基线的初始枚举值断言两项均通过。新增回归在既有单窗口测试内检查浅色设置打开后等于原编辑指纹，实际改变 ComboBox 选中值后才写入深色，同时重新核对开放的 Popup 和 ToolTip 跟随主题。按仓库隔离规则，每类独立运行，Popup 生命周期、设置草稿、设置搜索和生产外壳四类合计 26 通过、0 失败、0 跳过。首轮独立用例触发未保存设置的关闭提示，已取消该测试会话；合跑出现 WPF Application 跨线程和浮层焦点互扰，原始输出保留，同类测试固定为一个 STA 会话。证据位于 `artifacts/comfort-ui-aba71bd4/theme-recheck/` 及同层 `theme-before*.txt`、`theme-after.txt`。最终宿主外观、新候选根入口和双 SDK 结果均待验。
+
+### f54d67e6 当前 SHA 根入口、主题宿主与 CI
+
+产品提交 f54d67e6cdc053e2a947ce20407fee2da5de1137 已在 origin/main。根目录 GameSaveCenter-一键构建安装运行.cmd 实际调用 GameSaveCenter-Run.cmd，entry-result.json 记录 exitCode 0；SDK 8.0.423 Release 编译 0 warning/0 error，161 份 TRX 共 2,163 项：2,105 Passed、0 Failed、58 NotExecuted。Worker 发布、ZIP/PEXT 打包、安装版本 0.6.73 和六个程序集身份均为 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137。ZIP/PEXT 均 45,841,531 B，SHA-256 为 36F43C62B0005126FBC1EC2A26F27B25AF098F269F442EAD12E1251577A01AFA。安装及入口原始记录在 artifacts/comfort-ui-f54d67e6/，TRX 在 artifacts/build-diagnostics/20261203T042255759Z-075aa650/tests/。
+
+同一安装包在带合成游戏的嵌入 Playnite profile 复核：浅色及深色设置均跟随当前主题，显示“已保存 · 由 Playnite 保存按钮提交”；两次均关闭界面动效、150% DPI。主页内容为 713.33×638 DIP、设置内容为 698×528.67 DIP。截图位于 artifacts/comfort-ui-f54d67e6/embedded-host-audit-light-narrow/ 与 embedded-host-audit-dark-narrow/；两款同名游戏与 272 个归档、私有 Worker 和数据库完整性另有同 SHA 记录。Root entry 的首次配置窗口被前台应用遮挡；它按隔离 profile 正常退出。之后短暂启动 Task 8 合成 profile 时，CUA 观察到前台资源管理器正在进行文件操作，没有发送鼠标或键盘输入；隔离 Playnite 随后经官方 --shutdown --userdatadir 关闭，并确认该 profile 下 Playnite/Worker 均已退出。
+
+精确 workflow [#1709](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370)：[SDK 10.0.401 job 144007810022](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370/job/144007810022) 已 completed/success；[基线 SDK job 144007810313](https://github.com/Nikilua/GameSaveCenter/actions/runs/47034683370/job/144007810313) 最近复核仍在“生成 Playnite 扩展包”，此前步骤均 success。基线 job 到终态前不把候选产品批次记为交付完成。
+
+清理预检记录 artifacts/comfort-ui-f54d67e6/cleanup-preflight.json 的目标只包括本次完成根入口的 .tmp/uit54/b（277,659,088 B）、t（6,881,280 B）和 entry-temp（5,329,280 B），合计 289,869,648 B；旧预检未发现重解析点、跟踪/工作树内容、引用、活动进程或未释放句柄。按用户要求提交的精确 PowerShell Remove-Item 调用在命令执行前被自动审查拒绝（blocked by policy），没有删除任何目录，逻辑删除 0 B；拒绝后确认三个目标仍存在，不再换工具绕过。预检 C/D 余量为 1,838,194,688 / 30,161,055,744 B；稍后观察为 4,316,893,184 / 30,884,438,016 B。观察期间桌面有文件操作，余量变化不能归因于清理。保留安装包、隔离 profiles、TRX、宿主截图和诊断；没有移除其他任务输出。
+
+## 2026-12-03 舒适度任务 8：同 SHA 带数据宿主补测
+
+Task 8 场景是百条/万条历史首批、全历史搜索、画廊首屏与九图预览。基于 f54d67e6 发布的六程序集哈希校验后，在 .tmp/gsc-comfort-perf-f54 使用隔离 Playnite profile ba3446b5-1d02-467f-b102-1c224fdf40b8，保留两款同名合成游戏：小样本 233 条历史，大样本 10,139 条；每款 9 张唯一 PNG，SQLite integrity_check=ok、外键违规 0。私有管道分别为 GameSaveCenter.Worker.Isolated.1b809a79c5b5474186dae9139ea240fd 和 GameSaveCenter.Worker.Isolated.55a5b76244194d1b9402e8a502828937，Worker dashboard 返回同一构建身份。
+
+真实嵌入 Playnite 的自动截图来源标记 EmbeddedPlaynite，controlled Dashboard capture=false、HighGateCount=0。100 条合成样本显示页面已载入 100/233；10,000 条样本显示 100/10,139；画廊显示 9/9 个进度且首张图已绘制。页面与设置截图分别位于 artifacts/comfort-ui-f54d67e6/task8-perf-audit-100/embedded-current/dashboard/viewport/、task8-perf-audit-10000/embedded-current/dashboard/viewport/。这是宿主渲染证据，不是 Computer Use 手工操作或输入计时。
+
+性能先测再决定不改代码。12 轮生产只读 Worker IPC 请求，舍弃首轮后每组 n=11 的中位数，小样本首批历史/尾项搜索/9 图请求为 2.93/1.50/1.34 ms，大样本为 3.28/31.66/5.73 ms；每个请求响应校验返回总量、尾项和九张素材。Playnite 自身 Saves workspace 首次读取在 100 与 10,000 合成样本各只有一次 238.663 / 212.636 ms，热态 15 秒内复访被 freshness cache 跳过；这些单次数据不能比较，也未包含用户动作到首张可见绘制。缺受控慢 I/O、峰值并发/过期切游戏和完整端到端显示时间，因此 Task 8 继续“待验及原因”，当前测量不支持性能修改。
