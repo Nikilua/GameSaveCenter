@@ -460,7 +460,7 @@ namespace GameSaveCenter.Playnite.Ipc
             // result. A Worker may briefly have no pipe instance while replacing the one that
             // received the read, so retry short bounded connects until the overall send window
             // expires instead of losing cancellation on the first missing-instance IOException.
-            const int cancellationSendTimeoutMs = 1000;
+            const int cancellationSendTimeoutMs = 2500;
             using (var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(cancellationSendTimeoutMs)))
             {
                 var envelope = new IpcEnvelope

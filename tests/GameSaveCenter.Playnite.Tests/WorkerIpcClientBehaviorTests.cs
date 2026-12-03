@@ -240,7 +240,9 @@ public sealed class WorkerIpcClientBehaviorTests : IAsyncLifetime
         cancelled.Cancel();
 
         var exception = await Assert.ThrowsAsync<WorkerIpcCancellationException>(() => AwaitWithTimeout(pending, "cancelled history search"));
-        var completed = await Task.WhenAny(server, Task.Delay(TimeSpan.FromSeconds(3)));
+        // This only bounds the best-effort control message. Caller cancellation latency is
+        // asserted separately above and must remain prompt even when the pipe is unavailable.
+        var completed = await Task.WhenAny(server, Task.Delay(TimeSpan.FromSeconds(5)));
         Assert.Same(server, completed);
         await server;
 
