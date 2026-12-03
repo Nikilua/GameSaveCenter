@@ -457,29 +457,52 @@ namespace GameSaveCenter.Playnite.Ipc
         private async Task TrySendReadCancellationAsync(string requestId)
         {
             // This control message is best-effort and must not delay the caller's cancellation
-            // result. Give the Worker pipe listener enough time to accept it under scheduler
-            // pressure so an obsolete filtered SQLite scan does not keep running unnecessarily.
+            // result. A Worker may briefly have no pipe instance while replacing the one that
+            // received the read, so retry short bounded connects until the overall send window
+            // expires instead of losing cancellation on the first missing-instance IOException.
             const int cancellationSendTimeoutMs = 1000;
             using (var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(cancellationSendTimeoutMs)))
-            using (var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
             {
-                try
+                var envelope = new IpcEnvelope
                 {
-                    await AwaitPipeOperationAsync(ConnectAsync(pipe, cancellationSendTimeoutMs), timeout.Token, pipe).ConfigureAwait(false);
-                    var envelope = new IpcEnvelope
+                    Type = MessageTypes.CancelReadRequest,
+                    PayloadJson = JsonConvert.SerializeObject(new CancelReadRequestDto { RequestId = requestId }, jsonSettings)
+                };
+                var line = JsonConvert.SerializeObject(envelope, jsonSettings);
+
+                while (!timeout.IsCancellationRequested)
+                {
+                    using (var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
                     {
-                        Type = MessageTypes.CancelReadRequest,
-                        PayloadJson = JsonConvert.SerializeObject(new CancelReadRequestDto { RequestId = requestId }, jsonSettings)
-                    };
-                    using (var writer = new StreamWriter(pipe, new UTF8Encoding(false), 4096, true) { AutoFlush = true })
-                    {
-                        var line = JsonConvert.SerializeObject(envelope, jsonSettings);
-                        await AwaitPipeOperationAsync(writer.WriteLineAsync(line), timeout.Token, pipe).ConfigureAwait(false);
+                        try
+                        {
+                            await AwaitPipeOperationAsync(ConnectAsync(pipe, 200), timeout.Token, pipe).ConfigureAwait(false);
+                            using (var writer = new StreamWriter(pipe, new UTF8Encoding(false), 4096, true) { AutoFlush = true })
+                            {
+                                await AwaitPipeOperationAsync(writer.WriteLineAsync(line), timeout.Token, pipe).ConfigureAwait(false);
+                            }
+                            return;
+                        }
+                        catch (Exception ex) when (ex is IOException || ex is TimeoutException)
+                        {
+                            // Pipe instances are created sequentially by the Worker. A brief
+                            // no-listener gap is expected after the cancelled request closes.
+                        }
+                        catch (Exception ex) when (ex is OperationCanceledException || ex is UnauthorizedAccessException || ex is ObjectDisposedException)
+                        {
+                            return;
+                        }
                     }
-                }
-                catch (Exception ex) when (ex is IOException || ex is OperationCanceledException || ex is TimeoutException || ex is UnauthorizedAccessException || ex is ObjectDisposedException)
-                {
-                    // The original caller/timeout outcome wins; this bounded control frame is best-effort.
+
+                    if (timeout.IsCancellationRequested) return;
+                    try
+                    {
+                        await Task.Delay(TimeSpan.FromMilliseconds(25), timeout.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        return;
+                    }
                 }
             }
         }
