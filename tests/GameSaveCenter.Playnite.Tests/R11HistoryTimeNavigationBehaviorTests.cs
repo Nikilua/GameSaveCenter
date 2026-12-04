@@ -130,6 +130,9 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var beforeCurrentButton = FindVisualChildren<ButtonBase>(calendarCard).Single(button => AutomationProperties.GetName(button) == currentDay.AccessibleLabel);
                 var beforeEmptyButton = FindVisualChildren<ButtonBase>(calendarCard).Single(button => AutomationProperties.GetName(button) == emptyDay.AccessibleLabel);
                 Assert.Equal(beforeCurrentButton.ActualHeight, beforeEmptyButton.ActualHeight);
+                Assert.Equal(34d, beforeCurrentButton.MinHeight);
+                Assert.Equal(new Thickness(0), beforeCurrentButton.BorderThickness);
+                Assert.Equal(Colors.Transparent, Assert.IsType<SolidColorBrush>(beforeCurrentButton.Background).Color);
                 var unchangedDayHeight = beforeCurrentButton.ActualHeight;
                 var unselectedBorderThickness = beforeEmptyButton.BorderThickness.Left;
                 Assert.Contains(FindVisualChildren<TextBlock>(beforeCurrentButton), text => text.IsVisible && text.Text == "2");

@@ -1,0 +1,58 @@
+{
+  "BaseCodeCommit": "89948898f2be2f3d0e703dbdf4055670e5470281",
+  "DocsHead": "4a10c1557f9def5f813aa916e94affe9c669ed5e",
+  "Sdk": "8.0.423",
+  "WindowTestCases": 33,
+  "Results": [
+    {
+      "File": "Task18-calendar-before.trx",
+      "Total": 33,
+      "Passed": 33,
+      "Failed": 0,
+      "Skipped": 0,
+      "NotExecuted": 0,
+      "Sha256": "BE400E9BF1243665850143BBC3EC39BAB7BBC064EEDBAC2EDE318BCD3F44E399"
+    },
+    {
+      "File": "Task18-calendar-after.trx",
+      "Total": 33,
+      "Passed": 33,
+      "Failed": 0,
+      "Skipped": 0,
+      "NotExecuted": 0,
+      "Sha256": "1AD57269C9FBAB939AF3EE7E265681FC44FD0E1E3A6BA60A44AE595E8EC11A07"
+    }
+  ],
+  "Screenshots": [
+    {
+      "File": "after-dark-620.png",
+      "Bytes": 15875,
+      "Sha256": "962F16D752C50E082397070673CD89AADA5E5919395F39192C7CEF6791C0ED41"
+    },
+    {
+      "File": "after-high-contrast-620.png",
+      "Bytes": 13088,
+      "Sha256": "93E0FB10AB4A0C59B6CC472D93B5506E51BEA97437044CDA8704CB4353C712C2"
+    },
+    {
+      "File": "after-light-980.png",
+      "Bytes": 15760,
+      "Sha256": "3EAC6CFF4BEAC92ED105C7C7DDD4A32A12CA0222601F4B18F4B7B3A08B91694F"
+    },
+    {
+      "File": "before-dark-620.png",
+      "Bytes": 29670,
+      "Sha256": "1E60B338322AADD848382F17C62154C5C81688DF6F0C4950A3381D81F0515991"
+    },
+    {
+      "File": "before-high-contrast-620.png",
+      "Bytes": 20640,
+      "Sha256": "3313757F944891BC2FADAC841D6A6C9AC0C7722DD98EF4A511AB283CB58BF951"
+    },
+    {
+      "File": "before-light-980.png",
+      "Bytes": 37250,
+      "Sha256": "DFD64AFE7A48D84A9CE2A6150F1F178124F29F5459BAC62F988532457D7DDE90"
+    }
+  ]
+}

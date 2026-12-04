@@ -1,3 +1,9 @@
+## 2026-12-05 舒适度任务 18：日历日期格密度候选
+
+清单第 18 项现行 320 DIP 浮动日历 Popup 已保留锚定布局与真实日期命令。本批增加共享无底色、无常驻描边的 34 DIP 日期格样式；之前各日期格的最小高度为 38 DIP。前后同一 WPF 离屏状态下 Popup 从 320×328 降为 320×315；R11 修改前后均为 33/33、0 失败、0 跳过，浅/深/高对比度和 980/620 窄窗图已归档。
+
+新样式尚未在可见 Playnite 验收；旧 Task15 隔离 profile 的 Playnite PID `21284` 仍有 `Startup Error` 主窗口，入口超时保护会拒绝强制结束。最终 SHA 根入口、包身份、实际宿主和双 SDK Actions 仍待，Task18 总体“待验及原因”。详情与自动化/离屏/宿主证据边界见[Task18 日历密度对照](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。
+
 ## 2026-12-05 舒适度任务 15：共享顺序按钮候选
 
 针对用户图一，回顾顺序的上移/下移/移除三按钮已改用共享 `GscIconOnlyInlineButton` 的 32 DIP 柔和填充圆角样式，原命令、Binding、自动化名称、HelpText、列表卡片宽度和滚动保持。调整前后 760×640、Light/Dark 离屏图显示三列三行和第 8 项可见；定向 `ProgressRecapOrderBehaviorTests` 20/20、0 失败、0 跳过。窄窗布局不改，纵向列表前测无收益，记“实测收益不足”。产品 SHA `89948898f2be2f3d0e703dbdf4055670e5470281` 已推送，run #1735 两个 SDK job 正运行。根入口尚未启动：旧合成 profile 的 Playnite PID 21284 仍挂 `Startup Error`，官方 shutdown exit 0 与正常窗口关闭请求未结束它；CUA 未返回目标窗，没有强杀。Task15 整体“待验及原因”。单一证据：[Task15 图标按钮对照](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。

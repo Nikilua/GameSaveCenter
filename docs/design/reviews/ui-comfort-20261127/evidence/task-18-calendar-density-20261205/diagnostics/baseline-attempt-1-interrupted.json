@@ -1,0 +1,11 @@
+{
+  "ExitCode": 1,
+  "Stderr": "The command could not be loaded, possibly because:\r\n  * You intended to execute a .NET application:\r\n      The application '--version' does not exist.\r\n  * You intended to execute a .NET SDK command:\r\n      A compatible .NET SDK was not found.\r\n\r\nRequested SDK version: 8.0.423\r\nglobal.json file: D:\\workplace\\github\\GameSaveCenter\\global.json\r\n\r\nInstalled SDKs:\r\n\r\nInstall the [8.0.423] .NET SDK or update [D:\\workplace\\github\\GameSaveCenter\\global.json] to match an installed SDK.\r\n\r\nLearn about SDK resolution:\r\nhttps://aka.ms/dotnet/sdk-not-found\r\n",
+  "Attempt2": "Local repository SDK 8.0.423 was verified; first local test launch stayed silent with 50 MSBuild processes for about one minute and was interrupted through the owned command session; no TRX or build output was created",
+  "Attempt": 1,
+  "Reason": "SDK system host selected 9.0.302 despite required 8.0.423; no tests executed",
+  "LogicalFreeBytesBeforeRetry": {
+    "D": 16235720704,
+    "C": 6786310144
+  }
+}

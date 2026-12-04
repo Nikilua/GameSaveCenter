@@ -352,19 +352,9 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <ui:Button MinWidth="0" MinHeight="38" Padding="2" Margin="1"
-                                                                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                                            <ui:Button Style="{DynamicResource GscWpfUiCalendarDayButton}"
                                                                        Command="{Binding DataContext.SelectBackupCalendarDayCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleLabel}">
-                                                                <ui:Button.Style>
-                                                                    <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding Date}" Value="{x:Null}">
-                                                                                <Setter Property="Visibility" Value="Hidden"/>
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </ui:Button.Style>
                                                                 <Grid>
                                                                     <Grid.RowDefinitions>
                                                                         <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>

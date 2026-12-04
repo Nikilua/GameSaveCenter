@@ -2637,3 +2637,7 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ## 2026-12-02 舒适度任务 5 通知范围换行实机验收（无当前游戏待验）
 
 产品 SHA `fc5f95ea48bd199a2a97164721f7a4e4c4c01dc2` 将范围说明移到摘要卡独立整行，长游戏名在 980×640 深色与 1040×700 浅色 Playnite 中完整显示；实际关闭界面动画后仍保留至少 5 行。键盘选当前游戏得到 45/53，真实批量已读 toast 确认只处理 45 条；事后 SQLite 为该游戏 45 已读、另一游戏 7 未读、全局 1 未读且完整性 ok。定向通知测试 16/16、0 失败/跳过，根视图组 9/9；根 TRX 2,162 项、2,104 通过、0 失败、58 NotExecuted（18+39 条已撤销架构断言及 1 条 opt-in 系统鼠标测试）。根入口 exit 0、六程序集身份、ZIP/PEXT 和隔离 Worker 正确；GitHub run [#1700](https://github.com/Nikilua/GameSaveCenter/actions/runs/46846945251) 基线与 SDK 10 job 均成功。CUA 实际 UIA 只读到 EmptyWindowAutomationPeer，真实读屏顺序仍未验；自动化已测 Tooltip/Automation HelpText。集中过程、同 SHA 门禁和证据见[工作日志](WORKLOG.md#2026-12-02-舒适度任务-5-通知范围说明候选)。
+
+## 2026-12-05 舒适度任务 18：日历日期格视觉
+
+清单第 18 项原有 320 DIP 浮动 Popup 已解决主行占位。本批给日期格增加共享透明、零常态描边样式，最小高度 38→34 DIP；保留真实日期命令、今天点、选中边框、存档数量、键盘焦点模板、滚动和深浅/高对比度动态资源。R11 前后分别 33/33、0 失败、0 跳过；离屏 Popup 320×328→320×315。新样式还没有当前 SHA 的可见 Playnite 证据，根入口和双 SDK Actions 待运行，Task18 总体继续待验。证据：[Task18 日历密度对照](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。
