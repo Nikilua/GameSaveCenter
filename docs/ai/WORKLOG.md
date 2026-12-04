@@ -15045,3 +15045,11 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 本地 SDK 8.0.423 原用例在普通沙箱里因 Named Pipe 可用性探针为 false 而跳过 1 项；独立提升权限进程以相同源码和隔离输出运行后 1/1 通过，514 ms。原 TRX 均在[Task18 日历密度证据目录](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/diagnostics/)。这个本地结果没有覆盖 CI 的真实失败。SDK 10 job `145213667380` 后续完成并通过，基线失败仍使双 SDK 门禁不通过。
 
 为解除根入口的宿主锁，已对验证为隔离 Task15 profile 的 PID `21284` 调用 Playnite 官方 `--shutdown --userdatadir` helper `20164`；helper exit 0 但目标进程仍在，profile Worker 数为 0。CUA 不返回该 `Startup Error` 窗口，未强杀，保留 profile；根入口尚未重试。Task18 新样式仍无当前候选实机证据，根入口已记录 exit 1，状态保持“待验及原因”。
+
+## 2026-12-05 舒适度任务 24：IPC 取消与读取 EOF 竞态候选
+
+对照清单 Task24“历史查询/缩略图预览快慢完成、等待期间可取消、离页可导航、结束后重试不残留旧状态”。此前 ReadWaitFeedback、协调器与旧作用域自动化已覆盖反馈和结果保护；Worker IPC 客户端组 13/13 定向测试也覆盖筛选历史取消控制帧，但 run #1737 的基线在该测试等待取消 pipe 5 秒时失败，本地单次复测不覆盖 CI。
+
+源码复核发现取消读取若以 EOF 映射的 PipeDisconnected 或 I/O 异常结束，虽能映射回 caller cancellation，却没有发送 Worker CancelReadRequest；原来只有 OperationCanceledException 路径会发送。新增统一 guard，限制在已发送且可取消的筛选历史读取，caller/timeout 取消，并排除 host shutdown；关闭读取管道后以相同 request id 后台发送控制帧，不延迟用户取消。
+
+工作树候选 SDK 8.0.423 / Release 构建与定向复核：目标测试 1/1、完整 WorkerIpcClientBehaviorTests 13/13，均 0 失败、0 跳过。该烟测程序集身份仍是父提交 bd6801c；最终 SHA 重建/TRX待补。没有改变等待提示阈值或业务命令。实际 Playnite 当前无可操作窗口，旧隔离 PID 21284 阻止入口；带合成历史数据的实际取消/返回重试与主题、窄窗、键盘、减少动效待宿主验证。Task24 继续“待验及原因”，不标交付完成。

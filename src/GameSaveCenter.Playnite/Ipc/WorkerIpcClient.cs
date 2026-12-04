@@ -331,14 +331,14 @@ namespace GameSaveCenter.Playnite.Ipc
                         }
                         catch (OperationCanceledException) when (linkedCancellation.IsCancellationRequested)
                         {
-                            if (requestWasSent
-                                && canCancelReadWhenCallerStops
-                                && !hostToken.IsCancellationRequested
-                                && (callerToken.IsCancellationRequested || timeoutCancellation.IsCancellationRequested))
-                            {
-                                try { pipe.Dispose(); } catch { }
-                                _ = TrySendReadCancellationAsync(request.RequestId);
-                            }
+                            QueueReadCancellationIfNeeded(
+                                request.RequestId,
+                                requestWasSent,
+                                canCancelReadWhenCallerStops,
+                                callerToken,
+                                hostToken,
+                                timeoutCancellation.Token,
+                                pipe);
                             throw;
                         }
                         if (responseMessage.IsTooLarge)
@@ -408,7 +408,16 @@ namespace GameSaveCenter.Playnite.Ipc
                                                         && linkedCancellation.IsCancellationRequested)
                 {
                     // A disposed pending read can also complete as EOF instead of
-                    // throwing IOException. Apply the same cancellation priority.
+                    // throwing OperationCanceledException. Preserve cancellation priority
+                    // and still send the Worker control frame on this transport race.
+                    QueueReadCancellationIfNeeded(
+                        request.RequestId,
+                        requestWasSent,
+                        canCancelReadWhenCallerStops,
+                        callerToken,
+                        hostToken,
+                        timeoutCancellation.Token,
+                        pipe);
                     ThrowIfCancellationRequested(request, callerToken, hostToken, mayHaveBeenAccepted);
                     throw CreateTimeoutException(request, mayHaveBeenAccepted, ex);
                 }
@@ -421,7 +430,16 @@ namespace GameSaveCenter.Playnite.Ipc
                 {
                     // Cancellation disposes the pipe to unblock Framework IO. The IO
                     // task may fault before WhenAny observes the cancellation task;
-                    // that disposal race must retain caller/host/timeout semantics.
+                    // retain caller/host/timeout semantics and send the Worker control
+                    // frame when this is a cancellable read.
+                    QueueReadCancellationIfNeeded(
+                        request.RequestId,
+                        requestWasSent,
+                        canCancelReadWhenCallerStops,
+                        callerToken,
+                        hostToken,
+                        timeoutCancellation.Token,
+                        pipe);
                     ThrowIfCancellationRequested(request, callerToken, hostToken, mayHaveBeenAccepted);
                     throw CreateTimeoutException(request, mayHaveBeenAccepted, ex);
                 }
@@ -452,6 +470,27 @@ namespace GameSaveCenter.Playnite.Ipc
             {
                 return false;
             }
+        }
+
+        private void QueueReadCancellationIfNeeded(
+            string requestId,
+            bool requestWasSent,
+            bool canCancelReadWhenCallerStops,
+            CancellationToken callerToken,
+            CancellationToken hostToken,
+            CancellationToken timeoutToken,
+            NamedPipeClientStream pipe)
+        {
+            if (!requestWasSent
+                || !canCancelReadWhenCallerStops
+                || hostToken.IsCancellationRequested
+                || (!callerToken.IsCancellationRequested && !timeoutToken.IsCancellationRequested))
+            {
+                return;
+            }
+
+            try { pipe.Dispose(); } catch { }
+            _ = TrySendReadCancellationAsync(requestId);
         }
 
         private async Task TrySendReadCancellationAsync(string requestId)

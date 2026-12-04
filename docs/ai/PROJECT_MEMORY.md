@@ -2648,3 +2648,7 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ### Task 18 CI 补充诊断（2026-12-05）
 
 run #1737 基线 job `145213668051` 已失败：1,188 项中 1,169 通过、1 失败、18 跳过；唯一失败是 Worker IPC filtered-history cancel control pipe 的 5 秒等待。GitHub artifact `15867075095`（SHA-256 `94f12e8e0b0de63f28a49fb62f51e70a744aea67a0a7dee6466ab5a7034b7223`）保留原始诊断。本地 SDK8 普通沙箱跳过该 Named Pipe 测试；独立提升权限的相同用例 1/1、514 ms 通过，不能覆盖 CI 失败。SDK 10.0.401 job `145213667380` 已 completed/success。PID21284 的已核验隔离 Task15 profile 经官方 shutdown helper exit0 后仍存活且无 Worker；没有强杀。Task18 总体继续“待验及原因”。
+
+## 2026-12-05 舒适度任务 24：IPC 取消竞态修复候选
+
+Task24 历史读取取消在 PipeDisconnected/EOF 或 IO 竞争退出时也发送同 request id 的 Worker 取消帧；仍限制到已发送的可取消筛选历史请求，并排除 HostShutdown。候选 SDK8 Release 目标测试 1/1、IPC 客户端组 13/13，均无失败/跳过；最终提交 SHA 身份、根入口和双 SDK CI 待验。实际带数据 Playnite 取消/返回重试未覆盖，Task24 继续待验。唯一实现与证据继续收在[Task24 当前代码证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。

@@ -1121,3 +1121,7 @@ A14版本详情已覆盖时间、来源、文件/大小、保护、readiness、�
 ## 2026-12-05 舒适度任务 18：Actions 失败仍待处理
 
 产品 SHA `a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9` 的根入口调用 `GameSaveCenter-Run.cmd` 后因已验证隔离 profile 的 Playnite PID `21284` exit 1；官方 shutdown helper exit 0 后进程仍在，未强杀。run #1737 基线 job 已失败于 `CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest`（1,169 通过、1 失败、18 跳过），SDK 10.0.401 job 后续 `completed/success`；原始 CI artifact `15867075095` 与本地提升权限复核 1/1 通过并存档。Task18 仍“待验及原因”，当前日期格没有 Playnite 实机证据。详见[工作日志](WORKLOG.md#2026-12-05-舒适度任务-18-ci-ipc-失败复核补记)。
+
+### Task24 IPC 取消竞态候选（2026-12-05）
+
+筛选历史的 caller/timeout 取消若以 EOF/PipeDisconnected 或 IO 结束，也会排队发送 Worker CancelReadRequest；仍排除 HostShutdown、未发送请求和不可取消查询。SDK8 Release 候选测试 1/1，IPC 客户端类 13/13，0 失败/跳过；这些首次结果的 build identity 还是 bd6801c 父提交，最终 SHA 重建与同 SHA workflow 待补。Playnite 隔离 PID 21284 仍无法由 CUA 操作并阻止根入口，Task24 状态待验。详情见 [Task24 IPC 证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。

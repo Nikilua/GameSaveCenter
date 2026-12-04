@@ -23,3 +23,13 @@
 ## 输出清理
 
 四份 TRX 和四份对应控制台日志已从独立临时输出复制并逐文件 SHA-256 对照一致。原始测试构建目录随后按仓库清理规则复核并清理；只保留本 README 引用的正式证据副本。清理量与 C/D 盘余量变化记录在 docs/ai/WORKLOG.md 本批条目中。
+
+## IPC 取消期间 EOF 竞态候选（2026-12-05）
+
+**清单场景与缺口。** 本轮对应 Task24 的“历史查询等待期间取消、结束后重试，且离页不残留旧状态”。此前 WorkerIpcClientBehaviorTests 已覆盖筛选历史取消后发送相同 RequestId 的 CancelReadRequest，但 CI 多个 SHA 在该等待上超时；本地单次通过不覆盖 CI 失败。
+
+**代码检查与改动。** 取消读取可能通过 OperationCanceledException、EOF 映射的 WorkerRequestException(PipeDisconnected) 或 IOException/ObjectDisposedException 结束。此前只有第一条路径会排队发送 Worker 取消帧。新增统一条件检查，仅对已发送、支持取消的筛选历史读取，在调用者/读取超时取消且非宿主关闭时关闭本地管道并异步发送相同 request id；用户的取消响应仍不等待这条尽力发送。
+
+**当前候选定向回归。** 工作树候选 SDK 8.0.423 / Release 编译后，CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest 1/1 通过（0 失败、0 跳过）；完整 WorkerIpcClientBehaviorTests 13/13 通过（0 失败、0 跳过）。首轮构建写入的 GSC_BUILD_COMMIT 为父提交 bd6801c，源树同时含本项未提交修改，因此这两次只作候选烟测，不作最终 SHA 证据。最终提交 SHA 上的重建、定向 TRX、根入口和两 SDK CI 结论将在下一节追加。
+
+**宿主边界。** 本次没有可由 Computer Use 操作的 Playnite 窗口；隔离旧 profile PID 21284 的 Startup Error 仍阻止根入口。带合成历史数据的 Playnite 页面取消/重试以及浅深主题、窄窗、键盘、减少动效仍待验。Task24 总体继续“待验及原因”。ReadWaitFeedback 提示与查询、命令和保护语义未改。
