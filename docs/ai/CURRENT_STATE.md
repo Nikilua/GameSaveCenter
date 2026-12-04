@@ -1,10 +1,12 @@
-## 2026-12-04 舒适度任务 26：异步管道连接候选待门禁
+## 2026-12-04 舒适度任务 26：隔离根入口通过，实际宿主操作待验
 
-Task26 场景是快速 A→B→A、过滤搜索与翻页、开关详情，并区分界面抑制过期结果和 Worker 停止无效扫描。同一 10,139 条历史库的修正候选在 20 次 10 ms 取消中均得到确认，Worker CPU 从 640.62 降至 390.62 ms（少 39%）；完整查询中位约 29 ms，没有变快。
+Task26 快速 A→B→A、搜索翻页与详情场景的同一 10,139 条合成历史测量已证明 20 次 10 ms 取消均获确认，Worker CPU 640.62→390.62 ms（−39%）；完整查询中位约 29 ms，没有延迟收益。
 
-已推产品 SHA 4d0c9db2 的根一键入口实际调用 GameSaveCenter-Run.cmd 并 exit 0，TRX 2,167 项（2,109 通过、0 失败、58 跳过），安装和六程序集身份通过；但它的 Playnite profile 库为空，Worker 被延后启动。CUA 的 Playnite 窗口仍只返回 EmptyWindowAutomationPeer，截图是 ChatGPT，因此没有真实宿主 A→B→A、分页或详情操作。
+产品 SHA `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 已推送 `origin/main`；Windows run #1730 的基线 SDK 与 SDK 10 jobs 均成功。根目录一键入口 run `20261204T032446044Z-944c6b3f` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,167（2,109 通过、0 失败、58 跳过），发布、ZIP/PEXT、0.6.73 安装与六程序集身份均通过。
 
-4d0c9db2 的 Windows run #1729 SDK10 job 失败于取消帧送达用例，原始诊断 artifact 15786901839；基线 job 在记录时仍处于扩展打包阶段。当前工作树将有限时同步管道连接改为目标框架支持的 ConnectAsync，以免等待取消管道占用线程池；SDK 8.0.423/Release 在准确标为 working-tree 的工作树身份下重复取消 10/10、IPC 类 13/13、Worker 取消注册表 3/3，源码校验通过。此候选尚未提交和跑同 SHA 双门禁，Task26 继续“待验及原因”。详情见[Task26 异步管道连接复核](WORKLOG.md#2026-12-04-舒适度任务-26-异步管道连接候选复核)。
+正确隔离的 Playnite profile、扩展、Worker 数据、私有管道和测试输出均在本轮 `.tmp`/`artifacts` 路径；Playnite PID 35016 经命令行和安装报告验证使用隔离 profile。CUA 枚举到“首次配置”，AX 仅 `EmptyWindowAutomationPeer`，两次截图仍显示 ChatGPT，Worker 尚未启动；没有主页私有管道读取，也没有执行带数据 A→B→A、翻页或详情操作。Task26 继续“待验及原因”。
+
+本轮早先的一次根入口运行没有设置隔离变量，曾把候选安装到默认 `%APPDATA%\Playnite\Extensions`，并启动默认 profile 进程 42216/41932；官方 shutdown helper PID 29752 exit 0 后进程清零。该运行不计隔离验收，当前默认扩展目录保留 98b 候选。完整操作边界、CI 与空间记录见[Task26 隔离根入口与宿主输入复核](WORKLOG.md#2026-12-04-舒适度任务-26-隔离根入口通过与实际宿主输入待验)。
 
 ## 2026-12-03 舒适度任务 15：6ce 隔离入口复核仍待可见操作
 

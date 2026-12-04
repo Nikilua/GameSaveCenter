@@ -1,6 +1,6 @@
 ## 2026-12-04 舒适度任务 26 异步管道连接候选
 
-产品 SHA 4d0c9db2 的根入口 exit 0、TRX 2,109/0/58 和六程序集身份已核；Playnite library 为空，Worker 未启动，CUA 仍只能看到 ChatGPT。Windows run #1729 的 SDK10 复核因取消帧在 5 秒内未送达而失败，原始 artifact 15786901839 保留，基线 job 当时仍在打包。当前本地把 bounded synchronous Connect 改为 bounded ConnectAsync；SDK8 正确工作树身份下取消场景连续 10/10、IPC 全类 13/13、Worker 注册表 3/3，validate-source 与 diff 检查通过。候选待提交、同 SHA 一键入口/双 SDK 和带数据宿主页操作仍未完成；Task26 保持待验及原因。详见[Task26 工作日志](WORKLOG.md#2026-12-04-舒适度任务-26-异步管道连接候选复核)。
+产品 SHA `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 已推送 `origin/main`；取消确认 20/20 且 Worker CPU 少 39%，完整查询中位没有变快。Windows run #1730 基线与 SDK10 jobs completed/success；正确隔离环境下的根一键入口 exit 0，TRX 2,167（2,109/0/58），安装和六程序集身份一致。Playnite profile 35016 虽已验证使用 `.tmp`，实际仍停在首次配置；CUA 截图错显 ChatGPT、AX 为空 peer，Worker 未启动，故 Task26 保持“待验及原因”。一次未设隔离环境变量的前序运行把候选安装到默认 AppData 扩展目录，已用官方 shutdown 正常退出；当前默认扩展仍为候选。操作详情见[Task26 最新宿主复核](WORKLOG.md#2026-12-04-舒适度任务-26-隔离根入口通过与实际宿主输入待验)。
 
 ## 2026-12-03 舒适度任务 15：6ce 隔离宿主入口复核
 

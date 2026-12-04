@@ -1,3 +1,18 @@
+## 2026-12-04 舒适度任务 26：隔离根入口通过与实际宿主输入待验
+
+对照[界面舒适度清单第 26 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：快速 A→B→A、搜索翻页、详情开合，并区分界面抑制迟到结果与 Worker 停止无效扫描。此前同一 10,139 条合成历史配对测量中，20 次 10 ms 取消均得到确认，Worker CPU 从 640.62 降到 390.62 ms（少 39%）；完整查询中位约 29 ms，没有延迟收益。SDK8/Release 定向取消场景重复 10/10、IPC 类 13/13、Worker 注册表 3/3；唯一配对测量详见[Task26 异步管道连接候选复核](#2026-12-04-舒适度任务-26-异步管道连接候选复核)。
+
+**产品与 CI。** 最终产品 SHA `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 已推送，当前 `origin/main` 指向同一 SHA。Windows workflow [run #1730](https://github.com/Nikilua/GameSaveCenter/actions/runs/47239267777) 的基线 SDK [job 144726233428](https://github.com/Nikilua/GameSaveCenter/actions/runs/47239267777/job/144726233428) 与 SDK 10 [job 144726232988](https://github.com/Nikilua/GameSaveCenter/actions/runs/47239267777/job/144726232988) 均 completed/success。
+
+**默认 profile 的前序误用与退出。** 首次运行根目录 `GameSaveCenter-一键构建安装运行.cmd` 时没有传隔离环境变量。run ID `20261204T021943817Z-81245095` 虽然本地 exit 0，但安装路径是 `%APPDATA%\Playnite\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec`，Playnite PID 42216 启动于 10:47:50，Worker PID 41932 启动于 10:48:00。该运行不满足隔离要求，也没有进行窗口输入或游戏/存档操作。随后使用 Playnite 官方 `--shutdown --userdatadir` helper PID 29752 正常关闭，helper exit 0，确认 Playnite/Worker 进程清零。成功安装事务会清除旧目录备份；本次日志没有保留前序安装文件，故默认扩展目录现在留有 98b 候选，不能从当前证据还原原先包身份。
+
+**隔离根入口。** 确认默认进程清零后，给同一根入口进程设置 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR`、`GSC_ISOLATED_PLAYNITE_EXECUTABLE` 和独立输出变量。profile 为 `.tmp/comfort-task26-root-98b1327d-isolated-20261204T1120-profile`，Worker 数据为其 `GameSaveCenter` 子目录；构建输出与测试临时目录分别在同前缀的 `-build`、`-tests`；运行日志及报告位于 `artifacts/comfort-task26-root-98b1327d-isolated-20261204T1120/`。根目录 `.cmd` 确认调用 `GameSaveCenter-Run.cmd`，安装运行 ID `20261204T032446044Z-944c6b3f`，入口记录 `ROOT_ENTRY_EXIT=0`。Release 构建 0 warning/0 error；TRX 2,167 项（2,109 通过、0 失败、58 跳过），158 个 WPF 隔离类全完成。Worker 发布、ZIP `artifacts/GameSaveCenter-0.6.73-playnite.zip`、PEXT `artifacts/GameSaveCenter-0.6.73.pext`、0.6.73 安装和六程序集身份均通过，身份统一为最终 SHA。程序集哈希与启动报告见[安装报告](../../artifacts/comfort-task26-root-98b1327d-isolated-20261204T1120/install-report.txt)；原始构建/测试诊断位于 `artifacts/build-diagnostics/20261204T032448204Z-2b25b767/`。
+
+**隔离宿主与 computer-use。** 安装报告记录 `verified-isolated-process`、Playnite PID 35016、用户数据目录为本轮 `.tmp` profile，启动参数带唯一 `--userdatadir`；扩展安装目录、Worker 数据和私有 IPC `GameSaveCenter.Worker.Isolated.a5cc411af04e44e9a3292b8f741bfe3c` 均在该 profile 下。Playnite 日志确认数据库指向 profile 的 `library` 并弹出 `FirstTimeStartupWindow`。CUA `list_apps` 返回唯一“首次配置”窗口 ID 5965094；`get_window_state` 无障碍树为 `EmptyWindowAutomationPeer`，两次截图仍显示 ChatGPT。依技能流程重选窗口并重新激活后结果相同；我没有对错误窗口发按键。隔离 profile 当前仍运行且含 `safestart.flag`，应予保留。最终只读进程检查发现 Playnite 35016 存活而 Worker 未启动。当前没有带数据主页、主页私有 pipe 读取、A→B→A、翻页或详情实机证据；Task26 继续“待验及原因”。
+
+**空间、清理与保留。** 隔离入口前 C/D 可用 `3,280,691,200 / 17,158,119,424 B`，结束后 `3,274,444,800 / 16,652,525,568 B`，分别减少 `6,246,400 / 505,593,856 B`；本轮逻辑删除 0 B。profile（201,206,236 B）、build（277,767,920 B）、测试输出（12,708,736 B）、本轮安装报告、构建诊断和最新包均保留。profile/build/test/report 解析路径都在仓库 `.tmp`/`artifacts`，无 reparse point、Git 跟踪文件或工作树；profile 继续运行，因此不清理。其他任务的未跟踪文件未暂存或删除。
+
+本轮没有修改产品代码。根入口与同 SHA 两侧 CI 门禁现已满足；实际 UI 验收仍待 computer-use 能捕获 Playnite 窗口并完成合成数据主页操作。本记录不把 pipe 名称配置或空库首次配置窗口当作 Worker 页面读取成功。
 ## 2026-12-03 舒适度任务 18：f54 日历浮层可见宿主复核
 
 对照[清单任务 18](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)的跨月找档、空日期、清除日期与键盘返回场景。本次只补最终 f54 SHA 的可见宿主证据，不改产品代码。启动 Playnite `D:\software\Playnite\Playnite.DesktopApp.exe`，参数明确指向 `.tmp/gsc-comfort-perf-f54`。profile 标记为 ProfileId `ba3446b5-1d02-467f-b102-1c224fdf40b8`；目标 DLL 与 f54 根入口隔离安装目录中的插件和 Worker SHA-256 一致，没有使用默认库。窗口实际显示两款同名合成游戏。
