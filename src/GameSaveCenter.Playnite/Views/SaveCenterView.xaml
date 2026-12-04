@@ -1514,15 +1514,15 @@
                                                     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <ui:Button Style="{StaticResource GscIconOnlyInlineButton}" ToolTip="上移" AutomationProperties.Name="{Binding MoveUpAutomationName}" AutomationProperties.HelpText="将此进度上移一位"
                                                                    Command="{Binding DataContext.MoveProgressRecapItemUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
-                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionMoveUp}" Width="16" Height="16" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionMoveUp}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ui:Button}}}"/>
                                                         </ui:Button>
                                                         <ui:Button Style="{StaticResource GscIconOnlyInlineButton}" ToolTip="下移" AutomationProperties.Name="{Binding MoveDownAutomationName}" AutomationProperties.HelpText="将此进度下移一位"
                                                                    Command="{Binding DataContext.MoveProgressRecapItemDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
-                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionMoveDown}" Width="16" Height="16" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionMoveDown}" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ui:Button}}}"/>
                                                         </ui:Button>
                                                         <ui:Button Style="{StaticResource GscIconOnlyInlineButton}" ToolTip="移除" AutomationProperties.Name="{Binding RemoveAutomationName}" AutomationProperties.HelpText="从回顾图中移除此进度"
                                                                    Command="{Binding DataContext.RemoveProgressRecapItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
-                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionRemove}" Width="14" Height="14" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                                            <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionRemove}" Width="14" Height="14" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ui:Button}}}"/>
                                                         </ui:Button>
                                                     </WrapPanel>
                                                 </Grid>

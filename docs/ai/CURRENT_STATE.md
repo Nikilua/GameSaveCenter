@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 15：共享顺序按钮候选
+
+针对用户图一，回顾顺序的上移/下移/移除三按钮已改用共享 `GscIconOnlyInlineButton` 的 32 DIP 柔和填充圆角样式，原命令、Binding、自动化名称、HelpText、列表卡片宽度和滚动保持。调整前后 760×640、Light/Dark 离屏图显示三列三行和第 8 项可见；定向 `ProgressRecapOrderBehaviorTests` 20/20、0 失败、0 跳过。窄窗布局不改，纵向列表前测无收益，记“实测收益不足”。当前最终 SHA 的根入口/双 SDK CI 与可见合成 Playnite 操作未完成，Task15 继续“待验及原因”。单一证据：[Task15 图标按钮对照](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。
+
 ## 2026-12-04 舒适度任务 24 当前 IPC 代码定向复跑
 
 在当前文档 SHA bb03dec3899e9cf6b1208155cf15b7e3758e83e2 上复跑 Task24 等待/取消相关用例：WPF 三组 57/57，Playnite IPC 客户端命名管道 13/13，Worker 取消注册表 3/3，合计互不重复 73/73，0 失败、0 跳过。普通沙箱首轮的 11 个 NamedPipeFact 跳过已在独立提升权限进程全部重跑通过，不计入通过数。当前产品源码 SHA 98b1327d 已有隔离根入口和双 SDK run #1730 门禁；本轮仅文档与证据更新。真实带历史/图库数据的慢等待、取消、离页返回和重试仍未在可见 Playnite 验证，Task24 保持“待验及原因”。详见[Task24 当前代码证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。

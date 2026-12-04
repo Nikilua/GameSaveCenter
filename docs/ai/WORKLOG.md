@@ -15013,3 +15013,10 @@ Playnite 通过 Alt+F4 正常关闭；官方 --shutdown 客户端 exit 0，稍�
 **实际宿主缺口。** CUA 快速刷新返回 Playnite 程序条目但 `windows: []`，全局窗口过滤也没有 Playnite；本批没有启动向导窗口或向用户索要点击。此前隔离根入口 profile 有合成游戏但无历史与画廊项目；该首页/Worker 证据不能替代任务 24 的真实操作。带数据宿主中的快/慢历史或预览、取消、离页返回及再次重试，以及两主题、窄窗、键盘、减少动效仍待验，状态继续为“待验及原因”。产品 SHA 98b1327d 的根目录入口 run `20261204T032446044Z-944c6b3f` 曾调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,109 通过、0 失败、58 跳过，安装版本和六程序集身份一致；Windows workflow #1730 基线 SDK 与 SDK 10 jobs 均 completed/success。该产品门禁不归属文档 SHA `bb03dec3` 或本次文档提交。
 
 **清理与文档校验。** 只删除本批 `.tmp/comfort-task24-current-bb03dec3-20261204`：解析路径在仓库 `.tmp` 内；路径链和内容重解析点 0、嵌套 `.git`/工作树 0、Git 跟踪文件 0、Markdown 路径引用 0、相关 dotnet/vstest/testhost/Playnite 进程 0。八份归档 TRX/日志逐一 SHA-256 与源匹配。`Remove-Item -LiteralPath ... -Recurse -Force` 后确认路径消失；删除 797 项，逻辑量 158,794,915 B。C 盘余量 6,819,176,448→6,819,176,448 B，D 盘 16,080,924,672→16,241,233,920 B（+160,309,248 B）。保留 Task15 在用 profile、最新可用包、被引用诊断和其余任务输出。本批只有文档及证据整理，不改产品源码/测试/资源/脚本，不重跑根入口或为纯文档触发 CI。
+## 2026-12-05 舒适度任务 15：共享图标按钮视觉候选
+
+**场景、已有覆盖与缺口。** 对照清单第 15 项“760×640 找到第 8 项、移到第 7 项、移除后重新预览”，并响应用户图一指出上/下/叉按钮呈方形默认控件，与项目 Demo 不一致。原有生产回顾顺序行为回归 20/20，固定卡片窄窗 Light/Dark 2/2；746×603 DIP 内容区显示九项三列三行且第 8 项可见。此前实测紧凑纵向列表会增加条目滚动，未显示玩家收益，仍记“实测收益不足”。本批只改排序按钮的呈现：共享 `GscIconOnlyInlineButton` 由 30×30 调至 32×32 DIP、改主题动态填充/圆角并移除可见硬边；图标继承按钮前景以统一禁用状态。卡片宽度保持 206 DIP，真实 MoveUp/MoveDown/Remove 命令与参数、Tooltip、Automation Name、HelpText、键盘焦点和滚动契约不变。
+
+**自动化与离屏证据。** 在 SDK 8.0.423 / Release 下调整前基线与调整后候选各执行 `ProgressRecapOrderBehaviorTests` 20/20，0 失败、0 跳过。扩展后的窄窗用例通过第 8→7、移除、预览命令路径，并验证三个按钮为 32×32 DIP、无硬边且保留焦点视觉；Light/Dark、减少动效、760×640（内容 746×603）、9 项数据。调整前后 WPF 视觉树截图均保持 3×3 密度；这属于离屏截图，不是宿主证据。仓库源校验通过；WPF UI 扫描 `src` 为 0 errors、26 warnings、158 info，现有警告位于其他滚动容器与参考控件，未落在本批改动行。唯一证据目录为[Task15 图标按钮对照](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。
+
+**提交及待验。** 本记录对应的产品提交 SHA、远端包含验证、根目录 `GameSaveCenter-一键构建安装运行.cmd` 完整入口及 `windows-build.yml` 基线/SDK10 两 job 结果将在提交后补齐。带合成数据的可见 Playnite 尚未执行目标换序、移除和重预览，不能以自动化或离屏图代替；门禁与宿主完成前 Task15 保持“待验及原因”。

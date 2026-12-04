@@ -242,6 +242,7 @@ public sealed class ProgressRecapOrderBehaviorTests
                     item.VerticalScrollBarVisibility == ScrollBarVisibility.Auto);
                 orderScroll.ScrollToBottom();
                 PumpLayout(window);
+                CaptureProgressRecapWindowIfRequested(window, theme, "order-expanded");
 
                 var eighth = state.ProgressRecapOrderItems[7];
                 Assert.Equal("第 8 项，共 9 项", eighth.PositionLabel);
@@ -251,6 +252,15 @@ public sealed class ProgressRecapOrderBehaviorTests
 
                 var moveUp = FindVisualChildren<ButtonBase>(eighthPresenter).Single(button =>
                     AutomationProperties.GetName(button).EndsWith("，上移", StringComparison.Ordinal));
+                var actionButtons = FindVisualChildren<ButtonBase>(eighthPresenter).ToArray();
+                Assert.Equal(3, actionButtons.Length);
+                Assert.All(actionButtons, button =>
+                {
+                    Assert.Equal(32, button.Width);
+                    Assert.Equal(32, button.Height);
+                    Assert.Equal(new Thickness(0), button.BorderThickness);
+                    Assert.NotNull(button.FocusVisualStyle);
+                });
                 Assert.True(moveUp.Focus());
                 InvokeClick(moveUp);
                 PumpLayout(window);
@@ -804,7 +814,7 @@ public sealed class ProgressRecapOrderBehaviorTests
         window.UpdateLayout();
     }
 
-    private static void CaptureProgressRecapWindowIfRequested(Window window, GameSaveCenterThemeMode theme)
+    private static void CaptureProgressRecapWindowIfRequested(Window window, GameSaveCenterThemeMode theme, string? stage = null)
     {
         var captureRoot = Environment.GetEnvironmentVariable("GSC_PROGRESS_RECAP_CAPTURE_DIR");
         if (string.IsNullOrWhiteSpace(captureRoot)) return;
@@ -816,7 +826,8 @@ public sealed class ProgressRecapOrderBehaviorTests
         bitmap.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = File.Create(Path.Combine(captureRoot, $"progress-recap-{theme}-{width}x{height}.png"));
+        var stageSuffix = string.IsNullOrWhiteSpace(stage) ? string.Empty : $"-{stage}";
+        using var stream = File.Create(Path.Combine(captureRoot, $"progress-recap-{theme}{stageSuffix}-{width}x{height}.png"));
         encoder.Save(stream);
     }
 

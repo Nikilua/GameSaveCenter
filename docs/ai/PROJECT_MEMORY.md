@@ -1,3 +1,7 @@
+## 2026-12-05 Task15 顺序按钮候选与门禁要求
+
+用户图一对应清单 Task15。三只顺序动作按钮复用共享 `GscIconOnlyInlineButton`，改成 32 DIP、柔和填充圆角，图标继承按钮 Foreground；真实 MoveUp/MoveDown/Remove、Binding、参数、Tooltip、Automation Name/HelpText、焦点和现有滚动未改。760×640 Light/Dark 离屏前后图与 SDK 8.0.423 Release 定向回归 20/20 已归档。紧凑列表仍因增加条目滚动而“实测收益不足”。不可把该自动化/离屏证据说成 Playnite 实机；最终 SHA 的根入口和基线 SDK/SDK10 Actions、可见带数据宿主的 8→7/移除/重预览仍待验。唯一证据目录：`docs/design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/`。
+
 ## 2026-12-04 Task24 当前 IPC 代码回归
 
 当前 SHA bb03dec3899e9cf6b1208155cf15b7e3758e83e2 的 Task24 相关自动化分三组得到 57/57 + 13/13 + 3/3，0 失败、0 跳过。Sandbox 首轮本地命名管道探针未通过而产生的 11 项 NotExecuted 已在提升权限的独立进程中逐项运行并通过；不要把首轮跳过算验收，也不要删去其诊断记录。实际宿主带历史/画廊数据的等待、取消、离页重入和重试未完成，所以 Task24 保持待验。证据与产品门禁边界见[Task24 当前代码复跑](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
