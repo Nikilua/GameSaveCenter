@@ -23,7 +23,7 @@
 | `tests/notification-inbox-31e4b7d7.trx` | 精确产品 SHA `31e4b7d7` 通知视图组 11/11 通过、0 失败、0 跳过 | `06EE5D7C45E0563CB7730B3C5AF2E338A662BC3A346DD5D4C31A001E339E3008`；不包含本次 Space 展开补齐 |
 | 本次源码结构检查 | exit 0 | JSON/XML/YAML、XAML 语义/资源、C# 分隔符及交付守卫均通过 |
 | WPF 技能静态审查（仅 `src/GameSaveCenter.Playnite`） | exit 0，27 个 XAML、0 错误、26 警告、158 信息 | 警告与信息为既有源文件项；全仓扫描曾把 `.tmp` 中 Playnite 内置主题计入，故以项目范围扫描记录 |
-| 本次新增行为用例 | 本机 SDK 9 定向还原未产生 TRX | 三次还原长时间无输出；观察记录保留于本机 `.tmp/comfort-task23-space-reopen/`，不计作通过。最终 SHA 必须由根入口完整测试验证 |
+| 本次新增行为用例 | SDK 9.0.302 / Release，精确程序集 `0.6.73+ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1`，11/11 通过、0 失败、0 跳过 | `tests/notification-inbox-space-reopen-ebe05f94-sdk9.trx` SHA-256 `A9AEED5BF77D695FAC0DD8D0FC2CCB0E99A89782E5E8016CA881468C478A2893`；控制台 `diagnostics/notification-inbox-space-reopen-sdk9.log` SHA-256 `4FC6495FC8C7B473824EC8142DDC2F5031261C25FA28D85EC3F7C1178B0866FD`。测试以 `-m:1 -nr:false --no-restore` 完成；此定向组不替代仓库基线 SDK 8 根入口全量 TRX |
 
 ## 可见 Playnite 宿主基线
 
@@ -38,16 +38,34 @@ Playnite 使用本轮隔离 profile `.tmp/comfort-task23-root-final-31e4b7d7/pro
 | 实际 Space | 下拉仍关闭；旧候选未达到场景预期，见 `host/before-space-still-closed-dark-wide.png` |
 | 实际 F4 | 下拉可重新展开；证明键盘焦点可用于标准 ComboBox 操作，见 `host/before-f4-reopened-dark-wide.png` |
 
-此批代码候选的最终实际宿主复测、深浅主题、窄窗、减少动效、目标 SHA 根入口和双 SDK workflow 仍待完成。当前系统只有 `DISPLAY1`，没有第二块物理 DPI 屏；真实跨屏场景待硬件具备后复核。
+此批代码候选的最终实际宿主复测、深浅主题、窄窗、减少动效和目标 SHA 双 SDK workflow 仍待完成。当前系统只有 `DISPLAY1`，没有第二块物理 DPI 屏；真实跨屏场景待硬件具备后复核。
 
 ## 继续运行前的宿主退出阻塞
 
 2026-12-05 CUA 已重新确认当前可见画面是旧版 `0.6.73` 的隔离 Playnite 通知页。按用户此前授权正常关闭此隔离实例后，Alt+F4 关闭了可见主窗口，但进程 PID `25240` 留在后台且 `MainWindowHandle=0`；Worker PID `28200` 仍从同一 profile 下的扩展目录运行。该 PID 的启动时间与 `host-launch.json` 的 Playnite 启动记录一致，可执行文件为 `D:\software\Playnite\Playnite.DesktopApp.exe`。CUA 用旧窗口 ID 重新获取时确认窗口已不存在。
 
-随后对该 profile 发出的 `--shutdown --userdatadir` 参数调用没有正常退出 PID 25240，反而启动了两个标题为 `Startup Error` 的辅助 Playnite 进程（PID 20384、18668）；这两个由本次操作新建的辅助进程已分别通过 `CloseMainWindow()` 正常关闭。未结束 PID 25240 或 Worker。仓库 `scripts/dev-install-run.ps1` 的隔离模式在构建前运行 `Assert-GscNoActivePlayniteProcesses`，因此该会话当前无法安全进入最终根入口。本轮不改写/绕过入口，也不把旧包当作候选验收。若旧进程自行退出或宿主能正常关闭，再对新提交 SHA 重试完整入口；否则此项保持待验并继续下一个可执行批次。
+随后对该 profile 发出的 `--shutdown --userdatadir` 参数调用没有正常退出 PID 25240，反而启动了两个标题为 `Startup Error` 的辅助 Playnite 进程（PID 20384、18668）；这两个由本次操作新建的辅助进程已分别通过 `CloseMainWindow()` 正常关闭。一次显式指定同一 profile 的普通启动请求也只产生 `Startup Error` 辅助进程 PID 2392，已正常关闭；CUA 未返回这些辅助窗口，因此没有向其输入。未结束 PID 25240 或 Worker。
 
-本轮没有删除 `.tmp` 或 `artifacts` 内容。宿主、profile、Worker 数据、旧包及首次启动诊断为仍需追溯/当前运行环境，其他未跟踪任务输出未触碰。根入口、最终候选 TRX、安装程序集身份、修复后真实键盘和同 SHA CI 均未完成，因此 Task 23 状态保持“待验及原因”。
+最终 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 已推送且 `origin/main` 核对为同一 SHA。实际调用根目录 `GameSaveCenter-一键构建安装运行.cmd`（输出包含 `GameSaveCenter-Run.cmd` 的运行横幅），入口 PID 16436 **exit 1**。根入口先完成 C/D 空间预算检查，再由 `scripts/PlayniteHostIsolation.ps1` 的 `Assert-GscNoActivePlayniteProcesses` 因 PID 25240 / Worker 28200 拒绝；未构建、测试、发布、ZIP/PEXT 打包、安装或启动。单独本机 SDK9 定向回归 11/11 通过，但不冒充入口全量 TRX 或 SDK8 结果。原始 stdout 573 B、SHA-256 `6F835836AFD4B68127D881AD6A9FB066ED0707832649E76EC8F9DF282330FB40`；stderr 470 B、SHA-256 `47190271A91DC6E673D5F66BD1B2A2E113D930056795C7161CE6B38502D1B8CB`，位于 `artifacts/comfort-task23-final-ebe05f94/`。入口隔离模式在构建前检查进程，因此本轮不改写/绕过入口，也不把旧包当作候选验收。
+
+workflow `windows-build.yml` run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882) 在最后检查时仍运行中：基线 job [145362445344](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882/job/145362445344) 处于编译与测试；SDK 10.0.401 job [145362444623](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882/job/145362444623) 处于安装 SDK。尚未把 CI 记为通过。
+
+在路径、来源、占用、reparse、Git 跟踪和 worktree 身份核实后，先清理第一次无单节点约束测试创建的 SDK 脚手架和空结果目录（53 B，C/D 余量不变）。单节点回归 TRX 与控制台已复制进本证据目录后，又核验并删除本次 SDK9 脚手架（53 B）和测试结果目录（18,230 B）；目标已消失，逻辑删除 18,283 B，C 盘余量前后均为 6,689,755,136 B，D 盘从 15,147,315,200 增至 15,147,335,680 B。保留隔离 profile、Worker 数据、旧包、首次启动诊断、根入口 stdout/stderr 和证据目录里的定向 TRX/日志；没有触碰其他任务输出。
 
 ## 门禁边界
 
-已有父 SHA `521e3b4e` 的根入口 exit 0 与 workflow #1744 双 job 成功不验证本次源码改动。候选尚无最终包、候选 TRX、修复后宿主实机或候选 CI。早先 Playnite 首次配置中的 IGDB 超时和 `Plugin can be loaded only once!` 崩溃诊断保留在原 `artifacts/comfort-task23-root-final-31e4b7d7/diagnostics/`；正常重启后主页与 Worker 曾可用，不把首次启动异常隐藏为通过。只有新提交的根入口与同 SHA 基线 SDK、SDK 10 job 全部成功后，才能登记本批交付完成。
+已有父 SHA `521e3b4e` 的根入口 exit 0 与 workflow #1744 双 job 成功不验证本次源码改动。早先 Playnite 首次配置中的 IGDB 超时和 `Plugin can be loaded only once!` 崩溃诊断保留在原 `artifacts/comfort-task23-root-final-31e4b7d7/diagnostics/`；正常重启后主页与 Worker 曾可用，不把首次启动异常隐藏为通过。
+
+## 2026-12-05 最终候选根入口复核
+
+产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 已推送，`origin/main` 已核对包含该 SHA。第一次入口在完整回归后因 5 份 Task23 文档尚未提交而被 `scripts/package.ps1` 身份保护拒绝打包，exit 1；原始日志副本 `artifacts/comfort-task23-final-ebe05f94/diagnostics/root-entry-dirty-docs-exit1.log`，SHA-256 `E24E5BC53F2D58CF56FEFD7E0166A86B9CC030372C749638672B0A9AEB568C53`。该次根诊断位于 `artifacts/build-diagnostics/20261204T212630038Z-d78d2f17/`。
+
+收起这 5 份跟踪文档后，以同一产品 SHA 再运行根目录 `GameSaveCenter-一键构建安装运行.cmd`；输出确认它调用 `GameSaveCenter-Run.cmd`。Release 构建 0 警告/错误。TRX 汇总来自 `artifacts/build-diagnostics/20261204T220131140Z-37e01b98/summary.json`：161 份 TRX、2,169 项，2,099 通过、0 失败、70 跳过、0 error/timeout/abort，计数不符 0；其中 Core 157/157，Playnite source 557/586（29 跳过），Worker 444/445（1 跳过），WPF 隔离组 941/981（40 跳过、158 类隔离运行）。
+
+Worker 发布、ZIP/PEXT 与程序集构建身份均匹配 `0.6.73+ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1`，六个程序集为 WorkerContracts、Worker、PluginContracts、WorkerCore、Plugin、PluginCore。ZIP 与 PEXT 均为 45,847,172 B，SHA-256 `4D069E1757D29BE4987353191F17DF34E02F273E87F1089F7692414730A9E30D`。入口在安装阶段尝试写入默认 `%APPDATA%\Playnite\Extensions`，被 Windows `Access denied` 拒绝，入口最终 exit 1；没有隔离安装目录、已安装程序集身份、新 Playnite 启动或主页私有 pipe 结果。完整原始日志副本 `artifacts/comfort-task23-final-ebe05f94/diagnostics/root-entry-default-path-install-exit1.log`，SHA-256 `16FE2FABBAEEC6B8566D16414E754637BAE066554BDF5ACBC6B516633EEE1466`。不能把 ZIP 中的程序集身份当作已安装身份。
+
+该入口按路径、当前会话和无主窗口检查结束了旧隔离 Playnite PID 25240；其 Worker PID 28200 留在 `.tmp/comfort-task23-root-final-31e4b7d7/profile/Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec/Worker/GameSaveCenter.Worker.exe`。Worker 没有独立的正常退出 IPC/CLI；`WorkerLauncher.StopOwnedWorker` 只持有并停止由该插件实例创建的子进程。已向用户询问是否授权在只读确认该 Worker 无活动任务后，仅结束此精确 PID并使用全新隔离 profile/扩展/Worker 目录重跑；未强杀或绕过入口保护。Task15、18、23 的实机操作仍待；没有第二块物理 DPI 屏。
+
+同 SHA Windows workflow run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882) 已到终态：基线 SDK job [145362445344](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882/job/145362445344) 与 SDK 10.0.401 job [145362444623](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882/job/145362444623) 均 completed/success。CI 成功不替代隔离安装和实际宿主证据。
+
+清理只针对本批两份临时构建输出 `artifacts/gsc-b/34dc581b` 与 `artifacts/gsc-b/821c9716`：路径均位于仓库 artifacts，子树及路径链无 reparse point、Git 跟踪项、嵌套工作树或活动 build/test 进程，文档无引用。PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后两路径均消失。逻辑删除 456,318,282 B；C 盘余量不变（6,688,600,064 B），D 盘增加 460,836,864 B（14,682,427,392→15,143,264,256 B）。保留两次正式构建诊断目录、入口完整日志、最新 ZIP/PEXT、包 stage、旧 profile/Worker 及引用证据。

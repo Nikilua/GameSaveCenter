@@ -4,7 +4,7 @@ Task25 同 SHA WPF 对照在 200 条合成目录项、36 次输入中 36/36 找�
 
 ## 2026-12-05 舒适度任务 23：通知筛选 Space 重开候选
 
-真实隔离 Playnite 在 `0.6.73+521e3b4e` 下显示 Esc 关闭通知游戏范围后 F4 可重开、Space 不可重开。已用 32 条合成库和唯一私有 Worker pipe 核验实际宿主与 Worker 身份，基线截图及输入序列归档。代码候选在闭合态 Space 打开筛选且保留选择，Esc 路径继续恢复焦点；行为测试加 Light/Dark、760×640、减少动效断言。源码校验 exit 0，WPF 静态源扫描 0 错误；本机 SDK9 包还原无输出，未产生 TRX。旧隔离宿主主窗口已正常关闭，但无窗口残留 PID 25240 与 Worker 28200 仍在；入口隔离前置检查因此未能运行候选全链。最终候选根入口/全量测试、修复后实体键盘、宿主主题/窄窗/减少动效和双 SDK CI仍待。单屏 `DISPLAY1`，第二物理 DPI 屏待硬件。Task23 保持“待验及原因”，详见[唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+真实隔离 Playnite 在 `0.6.73+521e3b4e` 下显示 Esc 关闭通知游戏范围后 F4 可重开、Space 不可重开。代码候选 `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 已推送，远端包含该 SHA；SDK9.0.302 精确候选定向组 11/11 通过。根入口先因未提交文档停在打包前；收起文档后重新执行，完整 TRX 2,169 项（2,099 通过、0 失败、70 跳过，161 份 TRX、0 计数不符），发布、ZIP/PEXT 和六程序集身份均匹配该 SHA，但默认扩展目录写入 Access Denied，入口 exit 1，未安装或启动。当前隔离 profile 的旧 Worker PID 28200 仍在；另物理 DPI 屏也缺失。CI #1745 基线 SDK 与 SDK 10.0.401 均 completed/success。实体键盘、Light/Dark/窄窗/减少动效宿主复核、私有 pipe 新 Worker 和跨物理 DPI 仍待；Task23 保持“待验及原因”。详见[唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
 
 ## 2026-12-05 Task24 最终 SHA 本地入口与门禁
 

@@ -4,7 +4,7 @@
 
 ## 2026-12-05 舒适度任务 23 通知筛选 Space 重开候选
 
-实际可见 Playnite 基线 32 条合成游戏：通知范围按 Esc 关闭后 F4 可重开，但 Space 不行，截图保存在 Task23 唯一证据目录。候选只给该 ComboBox 加 handled-events-too PreviewKeyDown：Esc 后恢复焦点；闭合时 Space 展开并保留选项。命令、绑定、游戏选框、滚动和恢复保护未改。新 WPF 用例覆盖 Light/Dark、760×640、减少动效；源码校验通过，WPF source static 0 error。本机 SDK9 定向还原卡住并保存诊断，无 TRX。旧隔离宿主主窗口已正常关闭，但 PID 25240 无窗口残留且 Worker 28200 仍在 profile，根入口隔离前置检查因此尚未运行。最终新 SHA 的完整入口、自动化、修复后主题/窄窗/动效宿主和双 SDK workflow仍待；单屏 `DISPLAY1` 导致物理 DPI 屏仍待验。总体“待验及原因”。单一证据目录：[Task23 通知筛选](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+实际可见 Playnite 基线 32 条合成游戏：通知范围按 Esc 关闭后 F4 可重开，但 Space 不行。候选只给该 ComboBox 加 handled-events-too PreviewKeyDown：Esc 后恢复焦点；闭合时 Space 展开并保留选项。命令、绑定、游戏选框、滚动和恢复保护未改。SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 已推送。SDK9 定向 11/11；根入口干净工作树重试后完整测试 2,169 项（2,099/0/70），构建发布、ZIP/PEXT、六个程序集身份均匹配 SHA，但入口以未传隔离 profile 环境变量的方式尝试默认 AppData 扩展目录并因 Access Denied exit 1。CI #1745 两 SDK job 均成功。旧隔离 Worker PID 28200 仍运行，阻止正确隔离入口；未强杀。修复后实际 Space、主题/窄窗/减少动效宿主和另一物理 DPI 屏仍待验。Task23 总体“待验及原因”。单一证据目录：[Task23 通知筛选](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
 
 ## 2026-12-05 Task24 最终 SHA 集成入口边界
 
