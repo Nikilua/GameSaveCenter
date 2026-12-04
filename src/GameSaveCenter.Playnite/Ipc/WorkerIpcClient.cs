@@ -557,9 +557,9 @@ namespace GameSaveCenter.Playnite.Ipc
 
         private static Task ConnectAsync(NamedPipeClientStream pipe, int timeoutMilliseconds)
         {
-            // ConnectAsync overloads differ across .NET Framework versions. Running the
-            // bounded synchronous call on the pool keeps Playnite's UI responsive.
-            return Task.Run(() => pipe.Connect(Math.Max(1, timeoutMilliseconds)));
+            // The bounded asynchronous API is available on our .NET Framework target.
+            // Pending cancellation-pipe connections should not occupy pool threads.
+            return pipe.ConnectAsync(Math.Max(1, timeoutMilliseconds));
         }
 
         private static async Task AwaitPipeOperationAsync(Task operation, CancellationToken token, NamedPipeClientStream pipe)

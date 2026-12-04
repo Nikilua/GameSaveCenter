@@ -1,3 +1,7 @@
+## 2026-12-04 舒适度任务 26 异步管道连接候选
+
+产品 SHA 4d0c9db2 的根入口 exit 0、TRX 2,109/0/58 和六程序集身份已核；Playnite library 为空，Worker 未启动，CUA 仍只能看到 ChatGPT。Windows run #1729 的 SDK10 复核因取消帧在 5 秒内未送达而失败，原始 artifact 15786901839 保留，基线 job 当时仍在打包。当前本地把 bounded synchronous Connect 改为 bounded ConnectAsync；SDK8 正确工作树身份下取消场景连续 10/10、IPC 全类 13/13、Worker 注册表 3/3，validate-source 与 diff 检查通过。候选待提交、同 SHA 一键入口/双 SDK 和带数据宿主页操作仍未完成；Task26 保持待验及原因。详见[Task26 工作日志](WORKLOG.md#2026-12-04-舒适度任务-26-异步管道连接候选复核)。
+
 ## 2026-12-03 舒适度任务 15：6ce 隔离宿主入口复核
 
 根入口在 SHA `6ce331620aa43ee393c6cb8bef457b20b1c88107` exit 0，TRX 2,163（2,105 通过、0 失败、58 跳过），安装身份含六程序集，私有 profile 为 `.tmp/comfort-host-6ce33162-profile`。CUA 只能识别首次配置窗口，截图仍是 Codex；未点击、未改 profile。Playnite 官方 shutdown helper exit 0 且 profile 进程清零。Task15 仍待真实 8→7、移除/重预览；不要用空新 profile 冒充带数据宿主证据。见[工作日志](WORKLOG.md#2026-12-03-舒适度任务-15-6ce-隔离入口与可见宿主阻塞)。
