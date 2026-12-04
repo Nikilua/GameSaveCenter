@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 23 通知筛选焦点候选
+
+通知游戏范围 ComboBox 在 Esc 关闭后增加一次 Dispatcher 焦点恢复；不改筛选 Binding、游戏 ID 语义、业务命令、选框或滚动。旧焦点回归 1/1 失败，新候选组 smoke 11/11，但 TRX 构建身份仍是父提交，提交后需精确复跑。当前 Computer Use 无 Playnite 窗口，PID 21284 是旧隔离 Startup Error；只有 DISPLAY1，跨物理 DPI 待验。根入口、双 SDK CI、可见宿主和最终 SHA 自动化都未完成，Task23 仍“待验及原因”。单一证据目录：[Task23 通知焦点](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+
 ## 2026-12-05 Task24 最终 SHA 集成入口边界
 
 Task24 IPC 取消修复产品 SHA `7c862af61dc08f284d0eec55a2a0213ead541d50` 的最终定向 WorkerIpcClientBehaviorTests 为 13/13。根入口全量 TRX 为 2,167（2,097/0/70），构建、发布、ZIP/PEXT 和六程序集 build identity 成功；但安装时向旧隔离 profile PID 21284 正常请求退出超时，入口 exit 1，尚未调用 GameSaveCenter-Run.cmd、安装、启动新宿主或读 Worker pipe。Computer Use 未返回 Playnite 窗口，不猜 HWND、不强杀、不触碰默认库。run #1741 SDK10 成功，基线当时仍打包。此入口证据同时适用于整合在本 SHA 的 Task15/18 候选，只记录于[共享最终 SHA 证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。不要重复重建同一入口诊断；待隔离旧 Playnite 正常关闭且窗口可见后再完整入口/实机验收。

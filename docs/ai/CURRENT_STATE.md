@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 23：通知筛选关闭焦点候选
+
+清单第 23 项的真实窄窗 Playnite 曾显示通知游戏范围下拉框按 Esc 关闭后，焦点留在窗口且 Space 无法再次展开。候选在 WPF 正常关闭后恢复 ComboBox 焦点；旧回归 1/1 失败，新通知视图组候选 smoke 11/11（SDK 8.0.423 / Release，0 失败、0 跳过；程序集仍标记父提交 f76b3e23）。本轮 Computer Use 只枚举到 3 个窗口，没有 Playnite；进程 21284 为 Startup Error。当前只有 DISPLAY1 单屏，另一物理 DPI 实测缺失。精确候选 SHA 定向复跑、根入口、双 SDK CI 和可见宿主均待；Task23 仍“待验及原因”。单一证据见[Task23 焦点候选](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+
 ## 2026-12-05 Task24 最终 SHA 本地入口与门禁
 
 产品 SHA `7c862af61dc08f284d0eec55a2a0213ead541d50` 的 WorkerIpcClientBehaviorTests 最终身份 TRX 为 13/13、0 失败、0 跳过。根一键入口全量 TRX 2,167 项（2,097 通过、0 失败、70 跳过），158 个 WPF 类隔离运行；六程序集构建身份正确，ZIP/PEXT 打包成功。但安装阶段对旧隔离 PID 21284 的正常退出请求超时，入口 exit 1，未调用 GameSaveCenter-Run.cmd，未安装或启动宿主。CUA 窗口列表无 Playnite；无强杀或默认库操作。run #1741 SDK10 job completed/success，基线仍在打包步骤。任务15/18/24 的最新集成候选状态和原始诊断见[Task24 最终 SHA 证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)，三项总体仍“待验及原因”。

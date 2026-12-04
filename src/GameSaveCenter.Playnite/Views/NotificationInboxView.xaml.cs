@@ -1,6 +1,8 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace GameSaveCenter.Playnite.Views
 {
@@ -127,6 +129,20 @@ namespace GameSaveCenter.Playnite.Views
             NotificationSeverityFilterComboBox.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
             NotificationTimeFilterComboBox.SetCurrentValue(ComboBox.SelectedIndexProperty, 0);
             NotificationInboxSearchTextBox.Focus();
+        }
+
+        private void OnNotificationGameScopePreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || sender is not ComboBox scope || !scope.IsDropDownOpen) return;
+
+            // WPF closes the popup in its normal key handler, but the Playnite host can
+            // leave keyboard focus on the window. Restore it after that close completes.
+            scope.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (!scope.IsLoaded || !scope.IsVisible || !scope.IsEnabled || scope.IsDropDownOpen) return;
+                scope.Focus();
+                Keyboard.Focus(scope);
+            }));
         }
 
         private void OnCompactDetailsClick(object sender, RoutedEventArgs e)

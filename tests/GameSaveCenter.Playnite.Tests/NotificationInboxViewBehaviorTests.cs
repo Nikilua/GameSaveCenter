@@ -107,6 +107,61 @@ public sealed class NotificationInboxViewBehaviorTests
         });
     }
 
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void GameScopeRestoresKeyboardFocusAfterEscapeDismissesItsDropDown(GameSaveCenterThemeMode themeMode)
+    {
+        RunSta(() =>
+        {
+            var view = new NotificationInboxView { DataContext = new NotificationInboxData() };
+            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
+                view,
+                glassEnabled: true,
+                strengthPercent: 78,
+                themeMode: themeMode,
+                highContrastOverride: false);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(
+                view.Resources,
+                palette,
+                glassEnabled: true,
+                motionEnabled: false);
+            AdaptiveThemePaletteFactory.SetHighContrastActive(view, false);
+            AdaptiveThemePaletteFactory.SetMotionEnabledActive(view, false);
+            var window = new Window { Content = view, Width = 760, Height = 640, ShowInTaskbar = false, WindowStyle = WindowStyle.None, Opacity = 0.01 };
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                var scope = Assert.IsType<ComboBox>(view.FindName("NotificationGameScopeComboBox"));
+                Assert.True(scope.Focus());
+                Keyboard.Focus(scope);
+                scope.IsDropDownOpen = true;
+                Assert.True(scope.IsDropDownOpen);
+
+                var source = PresentationSource.FromVisual(scope);
+                Assert.NotNull(source);
+                scope.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, Key.Escape)
+                {
+                    RoutedEvent = Keyboard.PreviewKeyDownEvent
+                });
+                scope.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, Key.Escape)
+                {
+                    RoutedEvent = Keyboard.KeyDownEvent
+                });
+                Assert.False(scope.IsDropDownOpen);
+
+                // Mirror the observed host result after Escape: the dropdown closes,
+                // but keyboard focus is left on the owning window.
+                Keyboard.ClearFocus();
+                window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+
+                Assert.Same(scope, Keyboard.FocusedElement);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void NewNotificationDoesNotTakeKeyboardFocusFromSearch()
     {
