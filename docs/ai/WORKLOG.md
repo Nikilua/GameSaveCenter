@@ -14989,3 +14989,17 @@ Playnite 通过 Alt+F4 正常关闭；官方 --shutdown 客户端 exit 0，稍�
 **临时产物核验与清理。** 两个自建 `.tmp` 目录分别为 `.tmp/comfort-task9-cover-98b1327d-20261204T1300`（143 个文件、67,163,563 B）与 `.tmp/comfort-task9-covers-candidate-20261204T1300`（565 个文件、251,743,919 B），合计 318,907,482 B。六份归档源文件与文档证据副本 SHA-256 一致，目标共 7 个正式证据文件、19,802 B。清理前检查解析路径是仓库 `.tmp` 的直接子目录，路径链与内容重解析点 0、Git 跟踪项 0、嵌套 `.git`/工作树 0、占用文件 0、相关进程 0；JSON 中记录的原始 `dataDirectory` 路径属于历史测量字段，README 已说明原目录保留状态。对双目录清理脚本的 `Remove-Item -LiteralPath ... -Recurse -Force` 请求被自动审查以 “blocked by policy” 拒绝，未执行；随后对基线目录的单路径 PowerShell 命令也被相同审查拒绝，未改用别的删除方式。两个目录仍存在，逻辑删除量 0 B。清理前/拒绝后 C 盘余量 3,261,149,184→3,259,744,256 B（−1,404,928 B），D 盘 16,265,490,432→16,265,555,968 B（+65,536 B）；没有删除，余量变化不归因于清理。没有触碰 Playnite profile、扩展目录、Worker 默认数据、其他任务输出或用户资料。
 
 **文档验证。** `python scripts/validate-source.py` exit 0；本批 9 个本地 Markdown 链接目标存在、缺失 0；`git diff --check` exit 0。源码候选已撤回，当前批次只提交文档与唯一测量证据，不运行根目录产品入口或为纯文档变更重复触发 CI。
+
+## 2026-12-04 舒适度任务 15 可见宿主复核待验
+
+**场景与已有覆盖。** 本文件任务 15 要求在 760×640 窄窗找到回顾顺序第 8 项、移到第 7 项、移除后重新预览。固定卡片在 746×603 DIP 内容区将九项排成三列三行，第 8 项可见；现有浅/深色布局回归 2/2，ProgressRecapOrderBehaviorTests 20/20。紧凑纵向列表会增加条目滚动，现有前后测量未显示玩家收益，因此方案登记“实测收益不足”，没有产品 UI 改动。
+
+**定向回归。** 在提交 SHA afb8c0fc6b3ad624ae0f90e081f89c329278b948 用 SDK 8.0.423、Release、单 MSBuild 节点和关闭持久构建服务器复跑 ProgressRecapOrderBehaviorTests：TRX 总计 20、通过 20、失败 0、跳过 0、NotExecuted 0，控制台退出码 0。归档副本为 docs/design/reviews/ui-comfort-20261127/evidence/task-15-isolated-host-20261204/tests/ProgressRecapOrderBehaviorTests.trx 与 console.log。相关 Views、Controls、Resources 和回顾顺序 ViewModel 从 f54d67e6 到被测 SHA 未变；隔离包身份是 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137。
+
+**隔离资料与宿主边界。** profile 为 .tmp/comfort-task15-host-recheck-20261203，ProfileId ba3446b5-1d02-467f-b102-1c224fdf40b8。Worker、Ludusavi、媒体和存档夹具均指向这个 profile 下的路径，数据库完整性为 ok。host/dashboard-isolated.png 是路径修正后取得的有效 Playnite 首页（760×640 DIP、144% DPI、1140×960 像素）：合成游戏可见、Worker 正常、Ludusavi 可用；截图没有回顾顺序操作，不算目标场景的前后证据。
+
+2026-12-04 手工重启仍使用 D:/software/Playnite/Playnite.DesktopApp.exe 和唯一带引号的隔离 --userdatadir 参数；profile 已标记首次配置完成，没有让用户点向导。PID 21284 在会话 1、可响应，但主窗口标题为 Startup Error；CUA 的 Playnite app entry 报未运行、窗口列表只有 ChatGPT 与 Bettbox。两次截图调用均返回 -32602 unknown or expired node_repl continuation，第二次在重置并重新初始化 node_repl 后。没有猜测 HWND 或坐标，没有发送游戏、存档、换序、删除、预览输入。官方 --shutdown --userdatadir helper PID 11168 exit 0，但目标 PID 21284 仍存在且 Worker 数为 0；不强杀，保留原始日志和 profile。Task15 整体维持“待验及原因”，待工具重新返回可见目标窗口后补 8→7、移除、重预览。
+
+**清理与交付门禁。** 只清理已归档的 .tmp/comfort-task15-tests-afb8c0fc-20261204，移除前复核路径在仓库 .tmp 内、路径链及内容无重解析点、无嵌套 Git、无跟踪文件/文档引用，且 dotnet/vstest/testhost 均不在运行。逻辑删除 33,204 B，目录已消失；C 盘可用空间 6,818,570,240→6,818,570,240 B，D 盘 16,239,497,216→16,239,534,080 B（+36,864 B）。保留仍被 PID 21284 使用并包含诊断日志的 profile，988 文件合计 308,188,406 B。本批只有文档和证据副本，无源码、测试、资源或脚本改动，因此不重跑产品根入口或新增 CI 结论。
+
+**文档校验。** scripts/validate-source.py exit 0；五份修改/新增 Markdown 的 848 个本地链接逐项检查，新增目标均存在，另有 4 个既有链接仍指向当前缺失的历史 artifacts 文件；本批未改动这些旧引用。git diff --check exit 0。

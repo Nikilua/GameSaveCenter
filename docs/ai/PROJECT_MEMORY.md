@@ -1,3 +1,7 @@
+## 2026-12-04 Task15 可见宿主工具边界
+
+Task15 的有数据 Playnite profile 为 .tmp/comfort-task15-host-recheck-20261203（ProfileId ba3446b5-1d02-467f-b102-1c224fdf40b8），不可使用默认库。目标操作尚未执行：CUA 没有返回 Playnite 窗口，截图调用在重置/重新初始化后仍返回 -32602 unknown or expired node_repl continuation。不要猜 HWND、坐标或改用默认库。用隔离 profile 启动的 Playnite PID 21284 显示 Startup Error；官方 shutdown helper exit 0 后该 PID 仍响应且 Worker 为 0。不要强杀或删除 profile；先保留原始日志和隔离环境，之后仅在目标窗口重新可见时重试。自动化 20/20 和首页截图不是实际顺序操作证据，Task15 继续待验。详见[Task15 复核记录](../design/reviews/ui-comfort-20261127/evidence/task-15-isolated-host-20261204/README.md)。
+
 ## 2026-12-04 舒适度任务 9 慢封面 I/O 性能试验
 
 10,139 条合成历史、36 封面、21 次查询的对照确认不可达 UNC 会使 Worker 画廊超过 7–10 秒；并发限流候选未缩短等待，普通本地/缺图查询中位略退，源码已撤回。Task9 本轮可登记优化候选“实测收益不足”，整体仍待可见 Playnite 的首图、切游戏旧请求和实际峰值并发。独立 Worker 候选试验 7/7 不是最终代码验收。两个原始 benchmark 目录虽已核实安全，但 `Remove-Item -LiteralPath` 被自动审查以 policy block 拒绝，仍留在仓库 `.tmp`。唯一归档对照与诊断见[证据目录](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。

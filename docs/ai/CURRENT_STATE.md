@@ -1,3 +1,7 @@
+## 2026-12-04 舒适度任务 15 可见宿主复核待验
+
+目标是 760×640 中找到回顾顺序第 8 项、移到第 7 项、移除并重预览。固定卡片的 746×603 DIP 内容区可见 3×3 九项；紧凑纵向列表没有显示可测收益，本轮无 UI 改动，方案记“实测收益不足”。SDK 8.0.423 Release 的 ProgressRecapOrderBehaviorTests 为 20/20，0 失败、0 跳过。隔离首页截图只证明合成游戏和 Worker 正常，没有证明目标操作。可见 Playnite 启动后窗口标题为 Startup Error，CUA 两次状态刷新均报 unknown or expired node_repl continuation；官方 shutdown helper exit 0 后 PID 21284 仍在运行，未强杀。Task15 整体保持“待验及原因”。详情与前后证据见[Task15 隔离宿主复核](../design/reviews/ui-comfort-20261127/evidence/task-15-isolated-host-20261204/README.md)。
+
 ## 2026-12-04 舒适度任务 9：慢封面路径实测收益不足
 
 同一 10,139 条合成历史与 36 图图库上，21 次重复查询显示本地/缺图基线约 5 ms；不可达 UNC 让单页超过 7 秒，4 条网络路径超过 10 秒。把文件检查移出 SQLite reader 并限制并发为 4 的未提交候选没有缩短慢路径，常规页中位数略高，已完全撤回。候选 Worker 回归 7/7，仅记为实验，不是交付；Task9 仍“待验及原因”，真实 Playnite 首图、切游戏后的旧工作及宿主峰值并发没有实测。测量证据已归档，原始临时目录的清理请求被自动审查拒绝，仍保留在仓库 `.tmp`。比较数据和 TRX 见[Task9 封面 I/O 对照](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。
