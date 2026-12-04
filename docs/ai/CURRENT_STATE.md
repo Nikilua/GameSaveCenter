@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 29：最终候选自动化复核
+
+清单第 29 项的空间不足恢复用例在产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 根入口中 33/33 通过，TRX 0 失败、0 跳过，目标保存后重试测试为 Passed。根入口全量 2,169 项为 2,099/0/70，ZIP/PEXT 和六程序集 build identity 已核对；但安装默认 AppData 被拒，最终 exit 1。CI #1745 基线和 SDK10 均成功。真实 Playnite 保存提示及同一路径可见重试仍待，Task29 继续“待验及原因”；本轮 SDK9 本地重跑失败诊断见[唯一 Task29 证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+
 ## 2026-12-05 舒适度任务 25：命令目录局部过滤收益复核
 
 Task25 同 SHA WPF 对照在 200 条合成目录项、36 次输入中 36/36 找到唯一可调用目标；首次打开 373–420 ms、首次输入 250–277 ms，热态中位 34–56 ms / 13–15 ms，包含消息与布局。200 项别名过滤单样本约 0.15 ms；独立 1000 次测量的热态 P95 为 0.0632 ms。对局部过滤本身登记“实测收益不足”，未加优化。与产品 SHA 7930 相比，当前 31e4 的命令目录生产与定向测试文件未变。12/05 候选扩展放入新的隔离 profile 后，Playnite 显示 32 款合成游戏但进入安全模式，GameSaveCenter 扩展被禁用；命令目录、Worker 和私有 pipe 均未加载。之后同 profile 的 Startup Error PID 23716 未被 CUA 枚举，正常 `--shutdown` 请求无效，未强杀。冷/热打开、同名游戏上下文和输入时延仍没有身份可核验的带数据宿主证据，因此 Task25 继续“待验及原因”。单一证据见[Task25 命令目录性能基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。

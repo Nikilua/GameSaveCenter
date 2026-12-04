@@ -1,0 +1,19 @@
+Task29 targeted test attempt (SDK 9.0.302)
+Command: dotnet test tests/GameSaveCenter.Playnite.Tests/GameSaveCenter.Playnite.Tests.csproj -c Release --artifacts-path .tmp/comfort-task29-current-18a2ac31/artifacts --results-directory .tmp/comfort-task29-current-18a2ac31/results --logger trx --filter FullyQualifiedName~R11HistoryTimeNavigationBehaviorTests
+Observed output: Selected SDK 9.0.302; 正在确定要还原的项目…; Task29 targeted exit code: 1
+After 15+ seconds no TRX/artifacts appeared and terminal session remained open. Ctrl+C returned without output.
+Verified orphaned MSBuild node identities (parent PID 4076, SDK 9.0.302, /nodemode:1, /nodeReuse:false):
+PID 5316 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 5592 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 6528 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 10104 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 14004 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 17100 started 12/05/2026 07:10:51 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 18144 started 12/05/2026 07:10:51 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 18496 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 21028 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+PID 24640 started 12/05/2026 07:10:52 — "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+Second attempt with --no-restore also hung before writing its redirected log.
+At 07:15:35, 50 SDK 9.0.302 MSBuild /nodemode:1 /nodeReuse:false child nodes had the same parent PID 2548; parent no longer existed.
+Stopped only those 50 verified orphaned nodes. No TRX was produced.

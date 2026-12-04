@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 29：最终候选磁盘不足回归
+
+同一产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 根入口的 `R11HistoryTimeNavigationBehaviorTests` 为 33/33 通过、0 失败/跳过，空间不足后保留旧 PNG 并可重试的目标用例通过。整体入口测试 2,169 项（2,099/0/70），但默认 AppData 安装 Access Denied、入口 exit 1；CI #1745 两个 SDK job 成功。保存对话框/提示/同路径重试仍未在可见 Playnite 验证，Task29 不算交付。SDK9 本地重跑没有 TRX，已保留诊断；唯一证据：[Task29 PNG 空间不足重试](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+
 ## 2026-12-05 舒适度任务 25 局部过滤收益不足
 
 命令目录离屏 200 项过滤约 0.15 ms，热态 1000 次 P95 0.0632 ms；36 次输入都落到预期命令，测到的首开/首输时间包含 Dispatcher 和布局。命令目录生产和测试文件从产品 SHA 7930 到 Task23 SHA 31e4 未变。对局部过滤优化登记“实测收益不足”。12/05 候选扩展隔离宿主尝试显示 32 款合成 Playnite 游戏后进入安全模式，GameSaveCenter 未加载、无 Worker/pipe 或命令目录读数；Startup Error PID 23716 属本轮 profile，CUA 不可见且正常退出失败，未强杀。Task25 整体仍待真实扩展、同名游戏上下文和冷/热时延。唯一证据：[Task25 性能基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
