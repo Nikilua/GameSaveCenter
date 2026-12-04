@@ -33,4 +33,6 @@
 
 同 SHA SDK 8.0.423 本地定向复核中，沙箱首次运行因 Named Pipe 探针不可用而将该用例 Skip（0 通过、0 失败、1 跳过）；在独立提升权限进程重跑后，原用例 1/1 通过，耗时 514 ms。两份 TRX 连同基线 SDK 的原始失败 artifact 身份见本目录 `diagnostics/`。本地通过不覆盖 CI 失败；没有降低断言或改写产品 IPC 逻辑。
 
-SDK 10.0.401 job [145213667380](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953/job/145213667380) 最近仍为 `in_progress`。根入口在 PID `21284` 上一次拒绝后，再向精确隔离 profile `.tmp/comfort-task15-host-recheck-20261203` 调用 Playnite 官方 `--shutdown --userdatadir`；helper PID `20164` exit 0，但原 Playnite 仍存活、该 profile 的 Worker 数为 0。该窗口仍未由 Computer Use 枚举到；保留 profile 和进程，没有强制结束，也没有重跑会再次失败的根入口。Task18 仍为“待验及原因”：新日期格尚无可见宿主证据，根入口 exit 1，且 run #1737 两 SDK job 尚未双成功。
+SDK 10.0.401 job [145213667380](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953/job/145213667380) 已 `completed/success`。根入口在 PID `21284` 上一次拒绝后，再向精确隔离 profile `.tmp/comfort-task15-host-recheck-20261203` 调用 Playnite 官方 `--shutdown --userdatadir`；helper PID `20164` exit 0，但原 Playnite 仍存活、该 profile 的 Worker 数为 0。该窗口仍未由 Computer Use 枚举到；保留 profile 和进程，没有强制结束，也没有重跑会再次失败的根入口。Task18 仍为“待验及原因”：新日期格尚无可见宿主证据，根入口 exit 1，且 run #1737 基线 job 失败，双 SDK 门禁未通过。
+
+SDK 10 job 终态核对（2026-12-05）：run [#1737](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953) 中 SDK 10.0.401 `completed/success`；基线 job `145213668051` 为 `completed/failure`，失败 `CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest`。因此不再将 SDK 10 标为运行中，也不将双 SDK 标成成功。根入口与当前日期格 Playnite 实机仍待验。

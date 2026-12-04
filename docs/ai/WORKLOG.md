@@ -15042,6 +15042,6 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 
 对照清单第 18 项日期密度视觉候选的自动化/离屏场景与当前宿主缺口。产品 SHA `a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9` 的基线 SDK job `145213668051` 已结束为 `completed/failure`，失败步骤是编译与测试；1,188 项中 1,169 通过、1 失败、18 跳过。唯一失败 `CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest` 在 `WorkerIpcClientBehaviorTests.cs:247` 等待取消控制管道 5 秒超时，默认离屏 QA/静态审查/package 随之跳过。GitHub 原始 artifact ID `15867075095`、SHA-256 `94f12e8e0b0de63f28a49fb62f51e70a744aea67a0a7dee6466ab5a7034b7223` 仍可由 [run #1737](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953) 直接取回。
 
-本地 SDK 8.0.423 原用例在普通沙箱里因 Named Pipe 可用性探针为 false 而跳过 1 项；独立提升权限进程以相同源码和隔离输出运行后 1/1 通过，514 ms。原 TRX 均在[Task18 日历密度证据目录](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/diagnostics/)。这个本地结果没有覆盖 CI 的真实失败。SDK 10 job `145213667380` 最近仍在运行，尚不能判双 SDK 成功。
+本地 SDK 8.0.423 原用例在普通沙箱里因 Named Pipe 可用性探针为 false 而跳过 1 项；独立提升权限进程以相同源码和隔离输出运行后 1/1 通过，514 ms。原 TRX 均在[Task18 日历密度证据目录](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/diagnostics/)。这个本地结果没有覆盖 CI 的真实失败。SDK 10 job `145213667380` 后续完成并通过，基线失败仍使双 SDK 门禁不通过。
 
 为解除根入口的宿主锁，已对验证为隔离 Task15 profile 的 PID `21284` 调用 Playnite 官方 `--shutdown --userdatadir` helper `20164`；helper exit 0 但目标进程仍在，profile Worker 数为 0。CUA 不返回该 `Startup Error` 窗口，未强杀，保留 profile；根入口尚未重试。Task18 新样式仍无当前候选实机证据，根入口已记录 exit 1，状态保持“待验及原因”。
