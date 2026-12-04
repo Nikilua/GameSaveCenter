@@ -1,6 +1,6 @@
 ## 2026-12-05 Task15 顺序按钮候选与门禁要求
 
-用户图一对应清单 Task15。三只顺序动作按钮复用共享 `GscIconOnlyInlineButton`，改成 32 DIP、柔和填充圆角，图标继承按钮 Foreground；真实 MoveUp/MoveDown/Remove、Binding、参数、Tooltip、Automation Name/HelpText、焦点和现有滚动未改。760×640 Light/Dark 离屏前后图与 SDK 8.0.423 Release 定向回归 20/20 已归档。紧凑列表仍因增加条目滚动而“实测收益不足”。不可把该自动化/离屏证据说成 Playnite 实机；最终 SHA 的根入口和基线 SDK/SDK10 Actions、可见带数据宿主的 8→7/移除/重预览仍待验。唯一证据目录：`docs/design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/`。
+用户图一对应清单 Task15。三只顺序动作按钮复用共享 `GscIconOnlyInlineButton`，改成 32 DIP、柔和填充圆角，图标继承按钮 Foreground；真实 MoveUp/MoveDown/Remove、Binding、参数、Tooltip、Automation Name/HelpText、焦点和现有滚动未改。760×640 Light/Dark 离屏前后图与 SDK 8.0.423 Release 定向回归 20/20 已归档。紧凑列表仍因增加条目滚动而“实测收益不足”。产品 SHA `89948898f2be2f3d0e703dbdf4055670e5470281` 已推送；run #1735 双 SDK workflow 正运行。根入口尚未启动：PID 21284 属既有隔离 Task15 profile，官方 shutdown 和 `CloseMainWindow()` 均未结束，CUA 无可操作窗口。不要强杀或覆盖该诊断 profile；root gate 可在进程退出后重试。门禁和真实 8→7/移除/重预览仍待验，Task15 继续“待验及原因”。唯一证据目录：`docs/design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/`。
 
 ## 2026-12-04 Task24 当前 IPC 代码回归
 

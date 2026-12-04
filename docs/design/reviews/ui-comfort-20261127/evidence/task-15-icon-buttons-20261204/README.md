@@ -31,7 +31,11 @@
 
 带数据的可见 Playnite 操作尚未在本证据归档时完成。既有可见宿主记录不能替代当前按钮候选的实机核对。需要在本批最终 SHA 上确认隔离 profile、安装扩展和 Worker 身份、主页私有管道响应，并实际执行 8→7、移除与重新预览；不能把离屏测试记成宿主覆盖。
 
-本批最终 SHA 的根目录一键入口、安装身份与 `windows-build.yml` 两个 SDK job 将在提交推送后补记。根入口需要 exit 0、TRX 无失败，并核对 build/test/publish/ZIP/PEXT/安装及六程序集身份；基线 SDK 与 SDK 10 job 均需 completed/success。未完成之前，本批产品变化不标为交付完成，Task 15 保持“待验及原因”。
+产品提交 SHA 为 `89948898f2be2f3d0e703dbdf4055670e5470281`，已推送并核实 `origin/main` 指向同一 SHA。该 SHA 的 Windows workflow [run #1735](https://github.com/Nikilua/GameSaveCenter/actions/runs/47372720179) 已启动；[基线 job 145179609291](https://github.com/Nikilua/GameSaveCenter/actions/runs/47372720179/job/145179609291) 与 [SDK 10.0.401 job 145179608863](https://github.com/Nikilua/GameSaveCenter/actions/runs/47372720179/job/145179608863) 在本次查询时都为 `in_progress`，需追到终态。
+
+根目录 `GameSaveCenter-一键构建安装运行.cmd` 尚未启动，因此没有入口退出码、安装包或本批运行身份可报告。预检发现旧的合成 profile `.tmp/comfort-task15-host-recheck-20261203` 仍有 Playnite PID `21284`，路径为 `D:\software\Playnite\Playnite.DesktopApp.exe`，窗口标题 `Startup Error`、窗口句柄 `394942`、进程报告响应。对该 profile 的官方 `--shutdown --userdatadir` helper exit 0；`CloseMainWindow()` 返回 true，但 PID 仍存活。Computer Use 没有返回这个 Playnite 窗口，未发送任何猜测坐标/窗口输入，也没有强杀。为保持批次隔离，新 profile 复制与根入口均在进程退出前停止；原 profile、数据与诊断保持不动。
+
+预检观察到 C/D 盘可用空间为 `6,803,251,200 / 16,204,288,000 B`；未创建本批 root 输出、未删除文件，逻辑清理量 `0 B`。即使 CI 成功，根入口和带数据宿主仍未验之前，本批产品变化不标为交付完成，Task 15 继续“待验及原因”。
 
 ## 临时输出与保留
 
