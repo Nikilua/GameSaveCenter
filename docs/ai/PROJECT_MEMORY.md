@@ -1,6 +1,6 @@
 ## 2026-12-05 舒适度任务 25 局部过滤收益不足
 
-命令目录离屏 200 项过滤约 0.15 ms，热态 1000 次 P95 0.0632 ms；36 次输入都落到预期命令，测到的首开/首输时间包含 Dispatcher 和布局。命令目录生产和测试文件从产品 SHA 7930 到 Task23 SHA 31e4 未变。对局部过滤优化登记“实测收益不足”，Task25 整体仍待真实 Playnite 的同名游戏上下文和冷/热时延。唯一证据：[Task25 性能基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+命令目录离屏 200 项过滤约 0.15 ms，热态 1000 次 P95 0.0632 ms；36 次输入都落到预期命令，测到的首开/首输时间包含 Dispatcher 和布局。命令目录生产和测试文件从产品 SHA 7930 到 Task23 SHA 31e4 未变。对局部过滤优化登记“实测收益不足”。12/05 候选扩展隔离宿主尝试显示 32 款合成 Playnite 游戏后进入安全模式，GameSaveCenter 未加载、无 Worker/pipe 或命令目录读数；Startup Error PID 23716 属本轮 profile，CUA 不可见且正常退出失败，未强杀。Task25 整体仍待真实扩展、同名游戏上下文和冷/热时延。唯一证据：[Task25 性能基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
 
 ## 2026-12-05 舒适度任务 23 通知筛选 Space 重开候选
 

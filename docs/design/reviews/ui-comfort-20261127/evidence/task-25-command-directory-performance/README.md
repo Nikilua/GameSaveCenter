@@ -40,3 +40,11 @@
 本次复核的产品候选 `31e4b7d7bb002bf0d07af1d604424c298cb8226e` 未改命令目录实现；与产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 相比，命令目录生产文件及相关定向测试文件无差异。沿用同一生产 WPF 目录的既有 200 条合成项对照：36 次首次/后续打开和输入均找到唯一可执行的 `sample.199`；首次打开 373–420 ms、首次输入 250–277 ms，热态打开中位 34–56 ms、输入中位 13–15 ms。测量含 Dispatcher 和布局。
 
 局部搜索的 200 项单样本约 0.15 ms；另一同实现热态 1000 次 P95 0.0632 ms。这组数据不足以证明优化过滤器会缩短用户等待，故局部过滤记“实测收益不足”，未改算法。真实 Playnite 冷/热打开、真实输入时延和同名游戏上下文仍待核；Task25 总体“待验及原因”。本轮是文档测量复核，无产品构建、安装或根入口运行。
+
+## 2026-12-05 候选扩展宿主启动未完成
+
+为复核清单第 25 项的“当前游戏变化后打开命令目录、测冷/热打开与输入、核对同名游戏”场景，创建隔离 profile `.tmp/comfort-task25-host-48dac360/profile`（ProfileId `8e94792a-fa5b-46eb-b83e-31bb11ecfd6f`），从已有标记隔离的 synthetic Playnite library 复制合成游戏库，并把候选 SHA `ebe05f94` 的 package stage 放入 profile Extensions。`launch-identity.json` 记录首次进程参数和扩展 DLL SHA-256 `0C6BF8F166BBAD4B4C24313F864733D66AB014BDB6A06909A5CD6954874FB8C3`；此为手工准备的隔离扩展目录，不代表一键安装身份。
+
+第一次沙箱启动在 Chromium crashpad/Mojo 报 `Access denied` 后自退。之后 CUA 显示 Playnite 安全模式提示；选择安全启动后，深色 1360×900 主机能显示 `GSC Audit Synthetic 001` 至至少 `032`。安全模式禁用了全部第三方扩展，GameSaveCenter 页面、命令目录、Worker 和私有 pipe 都没有加载，故没有命令查询或真实输入计时。后续 PID 23716 的命令行核实为本 profile 的 Playnite `--shutdown`，但 CUA `list_apps/list_windows` 不返回其窗口，正常 `--shutdown` 与主窗口关闭请求均未结束它；未强杀。旧 Worker PID 28200 仍属于 Task23 profile。
+
+本尝试无产品代码变化，Task25 继续“待验及原因”；既有 WPF 自动化和过滤微基准不替代候选扩展的可见宿主证据。隔离目录共 431 文件、逻辑 120,854,039 B；路径内无 reparse point、Git 跟踪文件或嵌套 `.git`，因 PID 23716 仍引用该 profile 而保留，逻辑删除 0 B。此批次磁盘余量：C 盘 6,672,949,248→6,672,039,936 B（−909,312）；D 盘 15,141,822,464→15,019,732,992 B（−122,089,472）。无本批失效 artifacts 可删；临时 profile 与启动诊断保留供后续收尾。
