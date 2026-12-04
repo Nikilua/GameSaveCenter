@@ -17,6 +17,10 @@ namespace GameSaveCenter.Playnite.Views
         public NotificationInboxView()
         {
             InitializeComponent();
+            NotificationGameScopeComboBox.AddHandler(
+                Keyboard.PreviewKeyDownEvent,
+                new KeyEventHandler(OnNotificationGameScopePreviewKeyDown),
+                handledEventsToo: true);
             SizeChanged += OnSizeChanged;
             Loaded += OnLoaded;
         }
@@ -133,10 +137,21 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnNotificationGameScopePreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Escape || sender is not ComboBox scope || !scope.IsDropDownOpen) return;
+            if (sender is not ComboBox scope) return;
+
+            if (e.Key == Key.Space && !scope.IsDropDownOpen)
+            {
+                e.Handled = true;
+                scope.IsDropDownOpen = true;
+                return;
+            }
+
+            if (e.Key != Key.Escape) return;
 
             // WPF closes the popup in its normal key handler, but the Playnite host can
             // leave keyboard focus on the window. Restore it after that close completes.
+            // Registering with handledEventsToo keeps this recovery after the ComboBox
+            // class handler has already processed Escape.
             scope.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
             {
                 if (!scope.IsLoaded || !scope.IsVisible || !scope.IsEnabled || scope.IsDropDownOpen) return;

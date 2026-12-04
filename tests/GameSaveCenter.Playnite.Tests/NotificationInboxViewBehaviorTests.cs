@@ -110,7 +110,7 @@ public sealed class NotificationInboxViewBehaviorTests
     [Theory]
     [InlineData(GameSaveCenterThemeMode.Light)]
     [InlineData(GameSaveCenterThemeMode.Dark)]
-    public void GameScopeRestoresKeyboardFocusAfterEscapeDismissesItsDropDown(GameSaveCenterThemeMode themeMode)
+    public void GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(GameSaveCenterThemeMode themeMode)
     {
         RunSta(() =>
         {
@@ -157,6 +157,16 @@ public sealed class NotificationInboxViewBehaviorTests
                 window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
 
                 Assert.Same(scope, Keyboard.FocusedElement);
+                var selectedItem = scope.SelectedItem;
+                var spaceArgs = new KeyEventArgs(Keyboard.PrimaryDevice, source!, Environment.TickCount, Key.Space)
+                {
+                    RoutedEvent = Keyboard.PreviewKeyDownEvent
+                };
+                scope.RaiseEvent(spaceArgs);
+
+                Assert.True(spaceArgs.Handled);
+                Assert.True(scope.IsDropDownOpen);
+                Assert.Same(selectedItem, scope.SelectedItem);
             }
             finally { window.Close(); }
         });

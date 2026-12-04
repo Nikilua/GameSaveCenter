@@ -15074,6 +15074,14 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 
 **门禁与清理。** 本轮尚未运行最终候选根入口或提交后定向组；候选测试目录 `.tmp/comfort-task23-focus-recheck-20261205` 保留至精确 SHA 回归完成。未删除任何文件。开工空间 C/D 余量为 6,728,343,552 / 15,774,846,976 bytes。
 
+## 2026-12-05 舒适度任务 23：通知游戏范围 Space 重开候选
+
+对照[舒适度清单第 23 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史日期、通知筛选和命令目录弹层需在窄窗/窗口边缘可达，关闭后焦点返回，并检查另一物理 DPI 屏。既有隔离 WPF 定向覆盖 43/43，含 620/860/1040 DIP、深浅主题和 100%/200% 字体缩放；先前 f54 可见宿主覆盖日期及命令目录 Esc 焦点。Task23 唯一证据目录记录来源、截图、测试身份和边界。本次在 `31e4b7d7` 根入口安装的 `.tmp/comfort-task23-root-final-31e4b7d7/profile` 上，用 32 款合成游戏复查通知游戏范围：Esc 关闭后 F4 能重开、Space 不能重开。私有 pipe `GameSaveCenter.Worker.Isolated.be341f7966ef438a9e7896c31a039b63` 的只读 `dashboard.get` 为健康、`0.6.73+521e3b4e` 身份；响应 Worker 游戏计数为 0，不声称合成游戏已进入 Worker 数据库。
+
+候选仅在通知游戏范围 ComboBox 注册 handled-events-too 的键盘预览处理：关闭态 Space 展开，下拉打开时不改原选择路径；Esc 继续在关闭后恢复筛选框焦点。新增 Light/Dark、760×640、减少动效行为断言，不更换游戏选框、滚动系统、真实命令或恢复保护。源码结构校验与项目范围 WPF 静态扫描通过；本机 SDK9 的三次定向还原均无输出且没有产生 TRX，故不记为测试通过。此前父 SHA `521e3b4e` 的根入口 exit 0 / 双 SDK 成功和旧产品 SHA 的入口均不覆盖本候选。
+
+**本阶段判定：待验及原因。** 候选尚未提交；最终 SHA 的完整根目录一键入口、定向及全量 TRX、安装/六程序集身份、隔离 Playnite、修复后实体键盘与 Light/Dark/窄窗/减少动效宿主核对，以及同 SHA 基线 SDK 与 SDK 10 workflow 均未完成。旧宿主主窗口经 Alt+F4 正常关闭后，Playnite PID 25240 仍无窗口驻留、Worker 28200 仍在 profile；仓库入口的隔离前置检查会拒绝此状态。未结束这两个进程，也未绕过入口。当前机器只枚举到 `DISPLAY1`，没有第二块物理 DPI 屏。现有旧版实机基线与完整缺口见[Task23 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。本次尚未清理中间产物；C/D 盘开工前余量为 6,692,204,544 / 15,149,539,328 B。
+
 ## 2026-12-05 舒适度任务 25：命令目录局部过滤收益复核
 
 **场景和覆盖。** 清单第 25 项要求同一库中切换当前游戏后测命令目录冷/热打开、输入及首个可选结果，核对同名游戏上下文。已有当前 checkout 定向组 68/68；`fe29f276` 生产命令目录在 200 条合成项、浅深主题、620/980 DIP、关闭动效下执行 36 次真实按钮打开和搜索输入，36/36 均落到唯一可调用的 `sample.199`。首次打开 373–420 ms、首次输入 250–277 ms；热态打开中位 34–56 ms、输入 13–15 ms，仍含 Dispatcher 与布局，长尾无来源归因。单一证据见[Task25 性能记录](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
