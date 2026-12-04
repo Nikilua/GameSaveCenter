@@ -2,7 +2,7 @@
 
 清单第 18 项现行 320 DIP 浮动日历 Popup 已保留锚定布局与真实日期命令。本批增加共享无底色、无常驻描边的 34 DIP 日期格样式；之前各日期格的最小高度为 38 DIP。前后同一 WPF 离屏状态下 Popup 从 320×328 降为 320×315；R11 修改前后均为 33/33、0 失败、0 跳过，浅/深/高对比度和 980/620 窄窗图已归档。
 
-新样式尚未在可见 Playnite 验收；旧 Task15 隔离 profile 的 Playnite PID `21284` 仍有 `Startup Error` 主窗口，入口超时保护会拒绝强制结束。最终 SHA 根入口、包身份、实际宿主和双 SDK Actions 仍待，Task18 总体“待验及原因”。详情与自动化/离屏/宿主证据边界见[Task18 日历密度对照](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。
+新样式尚未在可见 Playnite 验收；旧 Task15 隔离 profile 的 Playnite PID `21284` 仍有 `Startup Error` 主窗口，入口超时保护会拒绝强制结束。最终产品 SHA `a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9` 已实际调用一键入口及 `GameSaveCenter-Run.cmd`，但在活动 Playnite PID `21284` 预检 exit 1；未构建或安装，隔离目标均未创建。run [#1737](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953) 基线 job `145213668051` 与 SDK 10 job `145213667380` 正运行。新日期格宿主验收待进程阻塞解除，Task18 总体“待验及原因”。详情与自动化/离屏/宿主证据边界见[Task18 日历密度对照](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。
 
 ## 2026-12-05 舒适度任务 15：共享顺序按钮候选
 

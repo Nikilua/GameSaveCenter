@@ -2641,3 +2641,6 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ## 2026-12-05 舒适度任务 18：日历日期格视觉
 
 清单第 18 项原有 320 DIP 浮动 Popup 已解决主行占位。本批给日期格增加共享透明、零常态描边样式，最小高度 38→34 DIP；保留真实日期命令、今天点、选中边框、存档数量、键盘焦点模板、滚动和深浅/高对比度动态资源。R11 前后分别 33/33、0 失败、0 跳过；离屏 Popup 320×328→320×315。新样式还没有当前 SHA 的可见 Playnite 证据，根入口和双 SDK Actions 待运行，Task18 总体继续待验。证据：[Task18 日历密度对照](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。
+### Task 18 最终 SHA 门禁状态（2026-12-05）
+
+`a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9` 的一键根入口确实调用 `GameSaveCenter-Run.cmd`，但 PlayniteHostIsolation 在任何构建/安装前发现 PID 21284 而 exit 1；它有 Startup Error 主窗口，入口未强制结束。隔离输出/profile 均未生成。Windows workflow #1737 基线与 SDK 10 job 仍运行；Task18 保持待验。失败输出和门禁身份见[Task18 证据](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。

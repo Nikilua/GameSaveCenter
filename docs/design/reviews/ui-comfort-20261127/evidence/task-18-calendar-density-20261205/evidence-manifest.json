@@ -54,5 +54,15 @@
       "Bytes": 37250,
       "Sha256": "DFD64AFE7A48D84A9CE2A6150F1F178124F29F5459BAC62F988532457D7DDE90"
     }
-  ]
+  ],
+  "CandidateCommit": "a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9",
+  "RootEntryExit": 1,
+  "Workflow": {
+    "Run": 47382394953,
+    "BaselineJob": 145213668051,
+    "Sdk10Job": 145213667380,
+    "Status": "in_progress"
+  },
+  "CFreeAfterRootEntry": 6766227456,
+  "DFreeAfterRootEntry": 16236314624
 }

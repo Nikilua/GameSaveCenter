@@ -1,0 +1,21 @@
+ROOT_ENTRY_SHA=a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9
+ROOT_ENTRY=D:\workplace\github\GameSaveCenter\GameSaveCenter-一键构建安装运行.cmd
+==============================================
+  GameSaveCenter build, install and run
+==============================================
+
+Space preflight D:\: available 16236314624 bytes, configured headroom 4294967296 bytes
+Space preflight C:\: available 6766231552 bytes, configured headroom 1073741824 bytes
+Budget basis: Conservative configurable headroom, not measured peak usage. SDK downloads, NuGet cache growth and host data are additional unknowns.
+
+[FAILED] Build or installation did not complete. Exit code: 1
+See the configured run log under artifacts.
+Exception: D:\workplace\github\GameSaveCenter\scripts\PlayniteHostIsolation.ps1:67
+Line |
+  67 |          throw "Isolated Playnite audit refused because Playnite or GameSaveCenter Worker is already running:
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Isolated Playnite audit refused because Playnite or GameSaveCenter Worker is already running:
+     | Playnite.DesktopApp [21284]. Close the user instance manually, then retry.
+ROOT_ENTRY_EXIT=1
+INSTALL_REPORT=D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-a862d2aa-20261205-install-report.txt
+RUN_LOG=D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-a862d2aa-20261205-run.log
