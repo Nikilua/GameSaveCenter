@@ -15003,3 +15003,13 @@ Playnite 通过 Alt+F4 正常关闭；官方 --shutdown 客户端 exit 0，稍�
 **清理与交付门禁。** 只清理已归档的 .tmp/comfort-task15-tests-afb8c0fc-20261204，移除前复核路径在仓库 .tmp 内、路径链及内容无重解析点、无嵌套 Git、无跟踪文件/文档引用，且 dotnet/vstest/testhost 均不在运行。逻辑删除 33,204 B，目录已消失；C 盘可用空间 6,818,570,240→6,818,570,240 B，D 盘 16,239,497,216→16,239,534,080 B（+36,864 B）。保留仍被 PID 21284 使用并包含诊断日志的 profile，988 文件合计 308,188,406 B。本批只有文档和证据副本，无源码、测试、资源或脚本改动，因此不重跑产品根入口或新增 CI 结论。
 
 **文档校验。** scripts/validate-source.py exit 0；五份修改/新增 Markdown 的 848 个本地链接逐项检查，新增目标均存在，另有 4 个既有链接仍指向当前缺失的历史 artifacts 文件；本批未改动这些旧引用。git diff --check exit 0。
+
+## 2026-12-04 舒适度任务 24：IPC 取消相关当前代码复跑
+
+**场景与已有覆盖。** 本文件任务 24 要求历史查询和缩略图预览快速完成、慢等待、用户取消及结束后重试；等待期间可导航，返回不显示旧状态。既有 `ReadWaitFeedback` 延迟 300 ms 显示慢操作，区分客户端停止等待与 Worker 计算，历史/预览取消及结果保留已有自动化；第一次针对 f54 的 WPF 测试为 57/57。产品实现后来在 SHA `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 更新了 IPC 客户端取消路径，因此本批只对当前源码补定向回归，不改实现。
+
+**当前代码测试。** 从 checkout `bb03dec3899e9cf6b1208155cf15b7e3758e83e2` 用 SDK 8.0.423、Release、独立 `GscBuildOutputRoot` 运行。`R11HistoryTimeNavigationBehaviorTests`、`ProgressRecapOrderBehaviorTests`、`LatestRequestCoordinatorTests` 共 57/57；提升权限隔离进程的 `WorkerIpcClientBehaviorTests` 13/13；`IpcReadCancellationRegistryTests` 3/3。三组互不重叠合计 73 通过、0 失败、0 跳过。首次宽筛选的 70 项中 59 通过、0 失败、11 NamedPipeFact 为 `NotExecuted`，原因是普通沙箱的命名管道可用性探针为 false；这些用例随后由 13/13 客户端测试全部实际执行通过。首轮 TRX 和控制台原始日志保留，未计入通过数。正式证据为 [Task24 当前 IPC 回归](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+
+**实际宿主缺口。** CUA 快速刷新返回 Playnite 程序条目但 `windows: []`，全局窗口过滤也没有 Playnite；本批没有启动向导窗口或向用户索要点击。此前隔离根入口 profile 有合成游戏但无历史与画廊项目；该首页/Worker 证据不能替代任务 24 的真实操作。带数据宿主中的快/慢历史或预览、取消、离页返回及再次重试，以及两主题、窄窗、键盘、减少动效仍待验，状态继续为“待验及原因”。产品 SHA 98b1327d 的根目录入口 run `20261204T032446044Z-944c6b3f` 曾调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,109 通过、0 失败、58 跳过，安装版本和六程序集身份一致；Windows workflow #1730 基线 SDK 与 SDK 10 jobs 均 completed/success。该产品门禁不归属文档 SHA `bb03dec3` 或本次文档提交。
+
+**清理与文档校验。** 只删除本批 `.tmp/comfort-task24-current-bb03dec3-20261204`：解析路径在仓库 `.tmp` 内；路径链和内容重解析点 0、嵌套 `.git`/工作树 0、Git 跟踪文件 0、Markdown 路径引用 0、相关 dotnet/vstest/testhost/Playnite 进程 0。八份归档 TRX/日志逐一 SHA-256 与源匹配。`Remove-Item -LiteralPath ... -Recurse -Force` 后确认路径消失；删除 797 项，逻辑量 158,794,915 B。C 盘余量 6,819,176,448→6,819,176,448 B，D 盘 16,080,924,672→16,241,233,920 B（+160,309,248 B）。保留 Task15 在用 profile、最新可用包、被引用诊断和其余任务输出。本批只有文档及证据整理，不改产品源码/测试/资源/脚本，不重跑根入口或为纯文档触发 CI。

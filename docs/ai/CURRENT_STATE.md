@@ -1,3 +1,7 @@
+## 2026-12-04 舒适度任务 24 当前 IPC 代码定向复跑
+
+在当前文档 SHA bb03dec3899e9cf6b1208155cf15b7e3758e83e2 上复跑 Task24 等待/取消相关用例：WPF 三组 57/57，Playnite IPC 客户端命名管道 13/13，Worker 取消注册表 3/3，合计互不重复 73/73，0 失败、0 跳过。普通沙箱首轮的 11 个 NamedPipeFact 跳过已在独立提升权限进程全部重跑通过，不计入通过数。当前产品源码 SHA 98b1327d 已有隔离根入口和双 SDK run #1730 门禁；本轮仅文档与证据更新。真实带历史/图库数据的慢等待、取消、离页返回和重试仍未在可见 Playnite 验证，Task24 保持“待验及原因”。详见[Task24 当前代码证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+
 ## 2026-12-04 舒适度任务 15 可见宿主复核待验
 
 目标是 760×640 中找到回顾顺序第 8 项、移到第 7 项、移除并重预览。固定卡片的 746×603 DIP 内容区可见 3×3 九项；紧凑纵向列表没有显示可测收益，本轮无 UI 改动，方案记“实测收益不足”。SDK 8.0.423 Release 的 ProgressRecapOrderBehaviorTests 为 20/20，0 失败、0 跳过。隔离首页截图只证明合成游戏和 Worker 正常，没有证明目标操作。可见 Playnite 启动后窗口标题为 Startup Error，CUA 两次状态刷新均报 unknown or expired node_repl continuation；官方 shutdown helper exit 0 后 PID 21284 仍在运行，未强杀。Task15 整体保持“待验及原因”。详情与前后证据见[Task15 隔离宿主复核](../design/reviews/ui-comfort-20261127/evidence/task-15-isolated-host-20261204/README.md)。

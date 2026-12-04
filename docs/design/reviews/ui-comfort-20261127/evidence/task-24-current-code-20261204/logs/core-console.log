@@ -1,0 +1,73 @@
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-bb03dec3-20261204\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.11.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.42]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.75]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.83]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryPreviewGetsMoreRoomOnWideWindowThanCompactWindow(theme: Dark) [2 s]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryPreviewGetsMoreRoomOnWideWindowThanCompactWindow(theme: Light) [636 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits(theme: Light) [507 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits(theme: Dark) [524 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.BackgroundStaWorkLeavesInputResponsiveAndCancelsSupersededWork [17 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryMovesFocusToTheNextRemoveActionAndAnnouncesItsPosition(theme: Dark) [512 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryMovesFocusToTheNextRemoveActionAndAnnouncesItsPosition(theme: Light) [530 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryKeepsCheckpointFocusAndAccessiblePositionAfterKeyboardMove(theme: Light) [474 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryKeepsCheckpointFocusAndAccessiblePositionAfterKeyboardMove(theme: Dark) [493 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.RapidMovesRestartMotionAndKeepFocusOnTheMovedProgress [547 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.ReorderingAnimatesOnlyTheMovedAndAdjacentItemsWhenMotionIsEnabled [487 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.SelectionOrderEnforcesNineItemsAndRemovalUpdatesTheRemainingPositions [3 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.AsyncPreviewRenderingKeepsTheSamePixels [405 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.ReorderingSettlesImmediatelyWhenMotionIsDisabled [477 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryCardStacksAtNarrowWidthAndKeepsItsActionsReachable(theme: Dark) [492 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryCardStacksAtNarrowWidthAndKeepsItsActionsReachable(theme: Light) [483 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryReturnsFocusToTheEditorHeaderAfterRemovingTheLastItem [528 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.BackgroundStaWorkShutsDownItsDispatcherOnSuccessAndFailure [10 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.SelectionOrderSurvivesPageAppendAndMovesByStableGameVersionIdentity [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.MovedOrderIsRenderedFirstAndSavedPngMatchesThePreviewPixels [197 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LatestRequestCoordinatorTests.SlowSuccessFromOldContextCannotReplaceANewContextFailure [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LatestRequestCoordinatorTests.StartingANewerScopeCancelsTheOldScopeAndOnlyTheNewestCanCommit [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LatestRequestCoordinatorTests.CancelInvalidatesTheCurrentScopeWithoutAReplacement [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LatestRequestCoordinatorTests.ReplacingTwentyReadsLeavesOnlyTheLatestCommitCandidate [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.RecapPngPreservesTheRenderedPreviewAndCleansUpAfterFailedPublish [221 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ReadCancellationWaitsForSlowWorkAndReportsTheResultInTheSaveView(theme: Dark, tab: 4, automationName: "取消生成回顾图预览") [468 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ReadCancellationWaitsForSlowWorkAndReportsTheResultInTheSaveView(theme: Light, tab: 0, automationName: "停止等待当前历史查询") [682 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.NewVersionsWaitOutsideTheViewportAndRevealTogetherOnlyOnRequest(theme: Dark) [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.NewVersionsWaitOutsideTheViewportAndRevealTogetherOnlyOnRequest(theme: Light) [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.GalleryHistoryReturnsToUnfilteredListInsteadOfFocusingNewestVersion [4 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ArrivalAtTheTopInsertsOnceWithoutResettingExistingRows [10 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CompletedBackupVersionEventRequestsHistoryReloadForItsGame [3 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Dark, highContrast: False, windowWidth: 620) [797 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Light, highContrast: False, windowWidth: 980) [892 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Dark, highContrast: True, windowWidth: 620) [731 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding [101 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDayKeepsTodayAndSelectionIndependentAcrossLocalMidnight [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.GalleryBindsCardNavigationAndRecapSelectionInANarrowWindow(theme: Light) [480 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.GalleryBindsCardNavigationAndRecapSelectionInANarrowWindow(theme: Dark) [501 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch [459 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.LocalCalendarRangesHandleTodayYesterdayAndUnknownDates [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.LeavingGalleryTabClearsOnlyThePendingPreviewAndKeepsTheRecapOrder(pending: False) [4 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.LeavingGalleryTabClearsOnlyThePendingPreviewAndKeepsTheRecapOrder(pending: True) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CoverCandidateUsesSelectedBackupTime(minutes: -8, label: "备份前 8 分钟") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CoverCandidateUsesSelectedBackupTime(minutes: 0, label: "与备份同一时间") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CoverCandidateUsesSelectedBackupTime(minutes: 3, label: "备份后 3 分钟") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.JumpStatusUsesRelativeTextAndFullTimeEvidence [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ProductionSaveHistorySearchFiltersLoadedMetadataAndKeepsMatchingSelection [487 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.DaylightSavingTransitionsUseTargetLocalDateAndUtcNavigationOrder [5 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview [199 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ProgressRecapCommandsKeepTheCapturedOrderWhenMoreGalleryItemsAreAppended [3 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ClearingNoMatchHistoryFiltersRestoresTheCurrentGameListAndSuppressesTransientStates [3 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.GalleryHistoryRequestsInitialLoadAndKeepsFollowingTheVersionCollection [9 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.ProductionSaveHistoryRangeAndNavigationControlsFilterRestoreAndSelectVersions [533 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.NavigationKeepsSameSecondOrderStableAndLeavesUnknownLast [1 ms]
+[xUnit.net 00:00:23.00]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.PinsKeepBothSearchResultsOutsideTheLoadedHistory [9 ms]
+
+测试运行成功。
+测试总数: 57
+     通过数: 57
+总时间: 24.2790 秒
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-bb03dec3-20261204\core-tests\Task24-current-core-tests.trx

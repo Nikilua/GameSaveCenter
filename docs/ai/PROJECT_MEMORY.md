@@ -1,3 +1,7 @@
+## 2026-12-04 Task24 当前 IPC 代码回归
+
+当前 SHA bb03dec3899e9cf6b1208155cf15b7e3758e83e2 的 Task24 相关自动化分三组得到 57/57 + 13/13 + 3/3，0 失败、0 跳过。Sandbox 首轮本地命名管道探针未通过而产生的 11 项 NotExecuted 已在提升权限的独立进程中逐项运行并通过；不要把首轮跳过算验收，也不要删去其诊断记录。实际宿主带历史/画廊数据的等待、取消、离页重入和重试未完成，所以 Task24 保持待验。证据与产品门禁边界见[Task24 当前代码复跑](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+
 ## 2026-12-04 Task15 可见宿主工具边界
 
 Task15 的有数据 Playnite profile 为 .tmp/comfort-task15-host-recheck-20261203（ProfileId ba3446b5-1d02-467f-b102-1c224fdf40b8），不可使用默认库。目标操作尚未执行：CUA 没有返回 Playnite 窗口，截图调用在重置/重新初始化后仍返回 -32602 unknown or expired node_repl continuation。不要猜 HWND、坐标或改用默认库。用隔离 profile 启动的 Playnite PID 21284 显示 Startup Error；官方 shutdown helper exit 0 后该 PID 仍响应且 Worker 为 0。不要强杀或删除 profile；先保留原始日志和隔离环境，之后仅在目标窗口重新可见时重试。自动化 20/20 和首页截图不是实际顺序操作证据，Task15 继续待验。详见[Task15 复核记录](../design/reviews/ui-comfort-20261127/evidence/task-15-isolated-host-20261204/README.md)。

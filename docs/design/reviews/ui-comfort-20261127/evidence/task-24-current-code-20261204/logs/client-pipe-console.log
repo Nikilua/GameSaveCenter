@@ -1,0 +1,29 @@
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-bb03dec3-20261204\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.11.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.40]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:00.76]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:00.81]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationBeforeConnectDoesNotOpenARequest [35 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.HostShutdownDuringReadIsDistinctFromCallerCancellation [47 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReadClosesThePipeAndReturnsPromptly [6 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAnUnconnectedServerAfterScenarioFailure [5 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.OneClickEnvironmentUsesTheSamePrivatePipesAsTheWorker [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.ReplayDisconnectBeforeCallerCancellationRemainsAnAmbiguousTransportFailure [29 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.LostWriteResponseIsRecoveredWithTheSameRequestId [29 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReplayWaitStopsWithAmbiguousOutcome [6 ms]
+[xUnit.net 00:00:02.34]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest [323 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CancellationDuringLargeWriteIsReportedAsAmbiguousAndIsNotRetried [22 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.IsolatedAuditEnvironmentOverridesTheProductionPipePair [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask [965 ms]
+  已通过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAConnectedServerAfterScenarioFailure [7 ms]
+
+测试运行成功。
+测试总数: 13
+     通过数: 13
+总时间: 3.5499 秒
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-bb03dec3-20261204\pipe-tests\Task24-pipe-client-tests.trx
