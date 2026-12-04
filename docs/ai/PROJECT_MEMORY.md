@@ -2644,3 +2644,7 @@ f95 隔离 Playnite Dark/Light、关闭动效、窄窗/最大化实际操作覆�
 ### Task 18 最终 SHA 门禁状态（2026-12-05）
 
 `a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9` 的一键根入口确实调用 `GameSaveCenter-Run.cmd`，但 PlayniteHostIsolation 在任何构建/安装前发现 PID 21284 而 exit 1；它有 Startup Error 主窗口，入口未强制结束。隔离输出/profile 均未生成。Windows workflow #1737 基线与 SDK 10 job 仍运行；Task18 保持待验。失败输出和门禁身份见[Task18 证据](../design/reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。
+
+### Task 18 CI 补充诊断（2026-12-05）
+
+run #1737 基线 job `145213668051` 已失败：1,188 项中 1,169 通过、1 失败、18 跳过；唯一失败是 Worker IPC filtered-history cancel control pipe 的 5 秒等待。GitHub artifact `15867075095`（SHA-256 `94f12e8e0b0de63f28a49fb62f51e70a744aea67a0a7dee6466ab5a7034b7223`）保留原始诊断。本地 SDK8 普通沙箱跳过该 Named Pipe 测试；独立提升权限的相同用例 1/1、514 ms 通过，不能覆盖 CI 失败。SDK10 job仍运行。PID21284 的已核验隔离 Task15 profile 经官方 shutdown helper exit0 后仍存活且无 Worker；没有强杀。Task18 总体继续“待验及原因”。

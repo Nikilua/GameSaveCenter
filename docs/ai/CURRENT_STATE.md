@@ -1117,3 +1117,7 @@ A09现有入口由维护中心环境检查/测试备份和存档页匹配、校�
 ## 2026-11-13 A14–A16功能候选去重
 
 A14版本详情已覆盖时间、来源、文件/大小、保护、readiness、哈希与检查时间；单版本远端/隔离恢复证明没有可靠契约，因此不拼游戏级云状态或安全分数。A15的诊断包与健康报告已覆盖生成前脱敏预览、软件/构建身份、失败/健康分段和安全导出，现有能力满足。A16的元数据包manifest/schema/SHA/entries、恢复前副本和路径迁移冲突预览已存在；没有具体跨设备失败，不新增平行向导。三项入口/缺口/收益见[A14–A16审查](../design/reviews/project-assessment-2026-11-06/evidence/A14-A16-audit-20261113/README.md)。
+
+## 2026-12-05 舒适度任务 18：Actions 失败仍待处理
+
+产品 SHA `a862d2aab7c6ae690f14d70b0dcaf6ac1722ebc9` 的根入口调用 `GameSaveCenter-Run.cmd` 后因已验证隔离 profile 的 Playnite PID `21284` exit 1；官方 shutdown helper exit 0 后进程仍在，未强杀。run #1737 基线 job 已失败于 `CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest`（1,169 通过、1 失败、18 跳过），SDK10 job仍在运行；原始 CI artifact `15867075095` 与本地提升权限复核 1/1 通过并存档。Task18 仍“待验及原因”，当前日期格没有 Playnite 实机证据。详见[工作日志](WORKLOG.md#2026-12-05-舒适度任务-18-ci-ipc-失败复核补记)。

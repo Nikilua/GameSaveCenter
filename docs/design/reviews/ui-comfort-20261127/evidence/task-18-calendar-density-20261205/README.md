@@ -26,3 +26,11 @@
 首次使用系统 `dotnet` 被 `global.json` 拒绝（系统 PATH 的 SDK 为 9.0.302）；保留原始 stderr 后改用 `.tmp/dotnet-sdk-8.0.423/dotnet.exe`。本地 SDK 的首轮多节点构建在约一分钟内无输出并启动 50 个 dotnet 进程，已通过本次命令会话 Ctrl+C 中止，未产生 TRX 或构建文件。随后 `-m:1 -nr:false` 定向回归正常完成。两次正式 TRX 与截图、诊断及最终 SHA 根入口拒绝启动的完整输出已归档。根入口前 C/D 余量为 6,766,473,216 / 16,236,314,624 B，入口后为 6,766,227,456 / 16,236,314,624 B；入口未创建隔离输出或包，没有清理动作，逻辑删除 0 B。
 
 修改前/后隔离构建目录共 426 项、逻辑 42,403,004 B。删除前确认两目标严格位于仓库 `.tmp`、路径链和内容无重解析点、Git 跟踪项或嵌套工作树，且没有活动测试进程；归档 TRX 中的路径是历史测试程序集身份字段。使用精确 `Remove-Item -LiteralPath ... -Recurse -Force` 后两个路径均消失。删除时 C 盘余量变化 0 B（6,768,156,672→6,768,156,672），D 盘增加 43,483,136 B（16,191,393,792→16,234,876,928）。保留本地 SDK 8.0.423、Task15 隔离宿主和被文档引用的诊断；未触及真实库或其他任务输出。
+
+## 后续门禁与原始失败诊断（2026-12-05）
+
+基线 SDK job [145213668051](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953/job/145213668051) 已 `completed/failure`，失败步骤为“编译与测试”；其 TRX 共 1,188 项（1,169 Passed、1 Failed、18 NotExecuted），唯一失败为 `WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest`，在第 247 行的 5 秒 `Task.WhenAny` 断言超时。离屏 QA、WPF 静态审查和打包因上游失败而跳过。GitHub 原始诊断 artifact [15867075095](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953/artifacts/15867075095)，SHA-256 `94f12e8e0b0de63f28a49fb62f51e70a744aea67a0a7dee6466ab5a7034b7223`，保留在 GitHub，至 2026-12-18 到期；这是 IPC 取消测试失败，和日历 XAML 没有代码依赖关系。
+
+同 SHA SDK 8.0.423 本地定向复核中，沙箱首次运行因 Named Pipe 探针不可用而将该用例 Skip（0 通过、0 失败、1 跳过）；在独立提升权限进程重跑后，原用例 1/1 通过，耗时 514 ms。两份 TRX 连同基线 SDK 的原始失败 artifact 身份见本目录 `diagnostics/`。本地通过不覆盖 CI 失败；没有降低断言或改写产品 IPC 逻辑。
+
+SDK 10.0.401 job [145213667380](https://github.com/Nikilua/GameSaveCenter/actions/runs/47382394953/job/145213667380) 最近仍为 `in_progress`。根入口在 PID `21284` 上一次拒绝后，再向精确隔离 profile `.tmp/comfort-task15-host-recheck-20261203` 调用 Playnite 官方 `--shutdown --userdatadir`；helper PID `20164` exit 0，但原 Playnite 仍存活、该 profile 的 Worker 数为 0。该窗口仍未由 Computer Use 枚举到；保留 profile 和进程，没有强制结束，也没有重跑会再次失败的根入口。Task18 仍为“待验及原因”：新日期格尚无可见宿主证据，根入口 exit 1，且 run #1737 两 SDK job 尚未双成功。
