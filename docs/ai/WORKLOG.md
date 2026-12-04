@@ -15073,3 +15073,11 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 **实际宿主、屏幕与结论。** 快速 Computer Use 枚举返回 3 个窗口，没有 Playnite；Playnite app 显示 `isRunning=false`。只读进程查询发现旧隔离 PID 21284 路径 `D:\software\Playnite\Playnite.DesktopApp.exe`、窗口标题 Startup Error 且响应，但 CUA 不暴露此窗口。不猜句柄、不强杀、不启动默认 profile。当前屏幕只枚举到 DISPLAY1 2560×1440，缺另一块物理 DPI 屏。没有本候选的可见 Playnite、带数据主页或私有 Worker pipe 证据；最终 SHA 定向 TRX、根目录一键入口和双 SDK CI 仍待。因此 Task23 总体“待验及原因”。测试前后 TRX、SHA 与宿主边界汇总在[单一证据目录](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
 
 **门禁与清理。** 本轮尚未运行最终候选根入口或提交后定向组；候选测试目录 `.tmp/comfort-task23-focus-recheck-20261205` 保留至精确 SHA 回归完成。未删除任何文件。开工空间 C/D 余量为 6,728,343,552 / 15,774,846,976 bytes。
+
+## 2026-12-05 舒适度任务 25：命令目录局部过滤收益复核
+
+**场景和覆盖。** 清单第 25 项要求同一库中切换当前游戏后测命令目录冷/热打开、输入及首个可选结果，核对同名游戏上下文。已有当前 checkout 定向组 68/68；`fe29f276` 生产命令目录在 200 条合成项、浅深主题、620/980 DIP、关闭动效下执行 36 次真实按钮打开和搜索输入，36/36 均落到唯一可调用的 `sample.199`。首次打开 373–420 ms、首次输入 250–277 ms；热态打开中位 34–56 ms、输入 13–15 ms，仍含 Dispatcher 与布局，长尾无来源归因。单一证据见[Task25 性能记录](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+
+**性能决策。** 200 项别名过滤单样本约 0.15 ms；另一次相同机器/实现的 1000 次热态过滤 P95 为 0.0632 ms。当前产品 SHA `31e4b7d7bb002bf0d07af1d604424c298cb8226e` 相比 `7930abb329b0c756d8af7ebc74d568803de16444` 的命令目录生产/定向测试文件无差异。局部过滤候选记“实测收益不足”，没有新增缓存、异步或去抖代码；不能把离屏消息与布局时间归因给过滤器。
+
+**待验范围。** 历史可见宿主曾展示命令路由和返回焦点，但窗口 PID/profile 未映射，且没有真实冷/热及键入计时。当前 Computer Use 没有 Playnite 窗口，不能补核本轮代码身份、同名游戏切换后的目标上下文或真实输入延迟。Task25 整体保持“待验及原因”。本轮不改源码和测试；作为测量审查只更新唯一证据、清单和记忆，不运行构建或一键入口。

@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 25 局部过滤收益不足
+
+命令目录离屏 200 项过滤约 0.15 ms，热态 1000 次 P95 0.0632 ms；36 次输入都落到预期命令，测到的首开/首输时间包含 Dispatcher 和布局。命令目录生产和测试文件从产品 SHA 7930 到 Task23 SHA 31e4 未变。对局部过滤优化登记“实测收益不足”，Task25 整体仍待真实 Playnite 的同名游戏上下文和冷/热时延。唯一证据：[Task25 性能基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+
 ## 2026-12-05 舒适度任务 23 通知筛选焦点候选
 
 通知游戏范围 ComboBox 在 Esc 关闭后增加一次 Dispatcher 焦点恢复；不改筛选 Binding、游戏 ID 语义、业务命令、选框或滚动。旧焦点回归 1/1 失败，新候选组 smoke 11/11，但 TRX 构建身份仍是父提交，提交后需精确复跑。当前 Computer Use 无 Playnite 窗口，PID 21284 是旧隔离 Startup Error；只有 DISPLAY1，跨物理 DPI 待验。根入口、双 SDK CI、可见宿主和最终 SHA 自动化都未完成，Task23 仍“待验及原因”。单一证据目录：[Task23 通知焦点](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。

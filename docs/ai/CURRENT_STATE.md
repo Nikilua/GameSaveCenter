@@ -1,3 +1,7 @@
+## 2026-12-05 舒适度任务 25：命令目录局部过滤收益复核
+
+Task25 同 SHA WPF 对照在 200 条合成目录项、36 次输入中 36/36 找到唯一可调用目标；首次打开 373–420 ms、首次输入 250–277 ms，热态中位 34–56 ms / 13–15 ms，包含消息与布局。200 项别名过滤单样本约 0.15 ms；独立 1000 次测量的热态 P95 为 0.0632 ms。对局部过滤本身登记“实测收益不足”，未加优化。与产品 SHA 7930 相比，当前 31e4 的命令目录生产与定向测试文件未变。实际 Playnite 的冷/热打开、同名游戏上下文和输入时延仍没有身份可核验的带数据宿主证据，因此整个 Task25 仍“待验及原因”。单一证据见[Task25 命令目录性能基线](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+
 ## 2026-12-05 舒适度任务 23：通知筛选关闭焦点候选
 
 清单第 23 项的真实窄窗 Playnite 曾显示通知游戏范围下拉框按 Esc 关闭后，焦点留在窗口且 Space 无法再次展开。候选在 WPF 正常关闭后恢复 ComboBox 焦点；旧回归 1/1 失败，新通知视图组候选 smoke 11/11（SDK 8.0.423 / Release，0 失败、0 跳过；程序集仍标记父提交 f76b3e23）。本轮 Computer Use 只枚举到 3 个窗口，没有 Playnite；进程 21284 为 Startup Error。当前只有 DISPLAY1 单屏，另一物理 DPI 实测缺失。精确候选 SHA 定向复跑、根入口、双 SDK CI 和可见宿主均待；Task23 仍“待验及原因”。单一证据见[Task23 焦点候选](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
