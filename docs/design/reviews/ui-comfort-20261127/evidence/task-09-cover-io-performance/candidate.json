@@ -1,0 +1,90 @@
+{
+  "candidateSha": "uncommitted-task9-candidate",
+  "runtime": "8.0.29",
+  "os": "Microsoft Windows NT 10.0.22000.0",
+  "stopwatchFrequency": 10000000,
+  "historyRows": 10139,
+  "galleryPageSize": 36,
+  "sampleCount": 21,
+  "dataDirectory": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task9-cover-98b1327d-20261204T1300\\worker-data",
+  "scenarios": [
+    {
+      "name": "all_local_files_exist",
+      "summary": {
+        "Returned": 36,
+        "Available": 36,
+        "Offline": 0,
+        "HasMore": false,
+        "TotalCount": 36
+      },
+      "samplesMs": [
+        5.5774,
+        5.1497,
+        5.0508,
+        5.4934,
+        4.9662,
+        4.9427,
+        5.2955,
+        5.0525,
+        5.7472,
+        5.5154,
+        5.3293,
+        5.0994,
+        5.3702,
+        5.0051,
+        5.7148,
+        5.3977,
+        5.392,
+        4.9427,
+        5.7039,
+        5.5059,
+        5.4031
+      ],
+      "medianMs": 5.3702,
+      "p95Ms": 5.7148
+    },
+    {
+      "name": "32_local_4_missing",
+      "summary": {
+        "Returned": 36,
+        "Available": 32,
+        "Offline": 4,
+        "HasMore": false,
+        "TotalCount": 36
+      },
+      "samplesMs": [
+        5.3955,
+        5.7896,
+        5.3936,
+        5.2255,
+        5.2623,
+        5.3181,
+        5.1847,
+        5.4586,
+        5.3206,
+        5.5372,
+        5.4014,
+        5.1919,
+        5.2835,
+        5.0356,
+        4.987,
+        5.3314,
+        5.172,
+        5.5229,
+        5.6159,
+        5.6067,
+        5.7123
+      ],
+      "medianMs": 5.3314,
+      "p95Ms": 5.7123
+    },
+    {
+      "name": "one_inaccessible_unc_path",
+      "status": "timeout_at_7000ms",
+      "elapsedMs": null,
+      "timeoutMs": 7000,
+      "error": null,
+      "path": "\\\\10.255.255.1\\GSC-Task9-SimulatedSlowShare\\cover.png"
+    }
+  ]
+}

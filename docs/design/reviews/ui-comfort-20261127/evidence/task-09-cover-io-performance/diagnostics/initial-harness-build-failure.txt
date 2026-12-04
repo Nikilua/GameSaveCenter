@@ -1,0 +1,1 @@
+Task9.Measure.csproj: Program.cs(91,25): error CS0826: 找不到隐式类型数组的最佳类型。临时 harness 的匿名场景对象类型不同；产品源码未改。

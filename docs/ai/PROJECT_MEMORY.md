@@ -1,3 +1,7 @@
+## 2026-12-04 舒适度任务 9 慢封面 I/O 性能试验
+
+10,139 条合成历史、36 封面、21 次查询的对照确认不可达 UNC 会使 Worker 画廊超过 7–10 秒；并发限流候选未缩短等待，普通本地/缺图查询中位略退，源码已撤回。Task9 本轮可登记优化候选“实测收益不足”，整体仍待可见 Playnite 的首图、切游戏旧请求和实际峰值并发。独立 Worker 候选试验 7/7 不是最终代码验收。两个原始 benchmark 目录虽已核实安全，但 `Remove-Item -LiteralPath` 被自动审查以 policy block 拒绝，仍留在仓库 `.tmp`。唯一归档对照与诊断见[证据目录](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。
+
 ## 2026-12-04 舒适度任务 26 异步管道连接候选
 
 产品 SHA `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 已推送 `origin/main`；取消确认 20/20 且 Worker CPU 少 39%，完整查询中位没有变快。Windows run #1730 基线与 SDK10 jobs completed/success；正确隔离环境下的根一键入口 exit 0，TRX 2,167（2,109/0/58），安装和六程序集身份一致。Playnite profile 35016 虽已验证使用 `.tmp`，实际仍停在首次配置；CUA 截图错显 ChatGPT、AX 为空 peer，Worker 未启动，故 Task26 保持“待验及原因”。一次未设隔离环境变量的前序运行把候选安装到默认 AppData 扩展目录，已用官方 shutdown 正常退出；当前默认扩展仍为候选。操作详情见[Task26 最新宿主复核](WORKLOG.md#2026-12-04-舒适度任务-26-隔离根入口通过与实际宿主输入待验)。
