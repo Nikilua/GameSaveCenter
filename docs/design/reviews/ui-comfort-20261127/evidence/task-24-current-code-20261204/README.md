@@ -30,6 +30,16 @@
 
 **代码检查与改动。** 取消读取可能通过 OperationCanceledException、EOF 映射的 WorkerRequestException(PipeDisconnected) 或 IOException/ObjectDisposedException 结束。此前只有第一条路径会排队发送 Worker 取消帧。新增统一条件检查，仅对已发送、支持取消的筛选历史读取，在调用者/读取超时取消且非宿主关闭时关闭本地管道并异步发送相同 request id；用户的取消响应仍不等待这条尽力发送。
 
-**当前候选定向回归。** 工作树候选 SDK 8.0.423 / Release 编译后，CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest 1/1 通过（0 失败、0 跳过）；完整 WorkerIpcClientBehaviorTests 13/13 通过（0 失败、0 跳过）。首轮构建写入的 GSC_BUILD_COMMIT 为父提交 bd6801c，源树同时含本项未提交修改，因此这两次只作候选烟测，不作最终 SHA 证据。最终提交 SHA 上的重建、定向 TRX、根入口和两 SDK CI 结论将在下一节追加。
+**当前候选定向回归。** 工作树候选 SDK 8.0.423 / Release 编译后，CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest 1/1 通过（0 失败、0 跳过）；完整 WorkerIpcClientBehaviorTests 13/13 通过（0 失败、0 跳过）。首轮构建写入的 GSC_BUILD_COMMIT 为父提交 bd6801c，源树同时含本项未提交修改，因此这两次只作候选烟测，不作最终 SHA 证据。最终提交 SHA 的重建、定向 TRX、根入口和两 SDK CI 结论见文末“最终产品 SHA”部分。
 
 **宿主边界。** 本次没有可由 Computer Use 操作的 Playnite 窗口；隔离旧 profile PID 21284 的 Startup Error 仍阻止根入口。带合成历史数据的 Playnite 页面取消/重试以及浅深主题、窄窗、键盘、减少动效仍待验。Task24 总体继续“待验及原因”。ReadWaitFeedback 提示与查询、命令和保护语义未改。
+
+## 最终产品 SHA 7c862af61dc08f284d0eec55a2a0213ead541d50（2026-12-05）
+
+对照场景仍是历史查询与缩略图预览快/慢完成、等待可取消、处理中能导航，离开后返回不残留旧状态。SDK 8.0.423 / Release 在最终 SHA 上重建的 WorkerIpcClientBehaviorTests 为 13/13 通过、0 失败、0 跳过；TRX 已归档为 [Task24-worker-ipc-13-final-7c862af6.trx](tests/Task24-worker-ipc-13-final-7c862af6.trx)，SHA-256 `C8988382E8E51CED4C046A3E4E845690BA48D286F2C7A6B22C7AC8DDE576B69D`。此前工作树 1/1 与 13/13 仅作前置烟测，不计入最终 SHA 结果。
+
+最终 SHA 的根目录 GameSaveCenter-一键构建安装运行.cmd 实际运行并退出 1。Release 构建（0 警告、0 错误）、全量测试、Worker 发布及 ZIP/PEXT 打包成功；TRX 共 2,167 项，2,097 通过、0 失败、70 跳过，158 个 WPF 类隔离进程运行。六个程序集的构建身份均为 `0.6.73+7c862af61dc08f284d0eec55a2a0213ead541d50`；产物 GameSaveCenter-0.6.73-playnite.zip 与 GameSaveCenter-0.6.73.pext 均为 45,846,836 字节。
+
+安装阶段只尝试对已核验的旧隔离 Playnite PID 21284 正常请求退出；20 秒仍有主窗口后，scripts/dev-install-run.ps1:316 按保护策略终止流程。入口未调用 GameSaveCenter-Run.cmd，也未完成安装版本/六个已安装程序集核验、启动新隔离 profile、启动 Worker 或私有管道主页读取。Computer Use 的窗口枚举仅返回 ChatGPT、设置和 Bettbox，没有 Playnite 可操作窗口；没有猜 HWND、强制终止进程或操作默认库。完整原始入口日志与构建诊断保留在本地 artifacts/one-click-install.log 和 artifacts/build-diagnostics/20261204T180555003Z-4ec91856，不纳入本证据提交。
+
+同 SHA Windows workflow run [#1741](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900)：基线 job [145254016257](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900/job/145254016257) 在本记录时仍处于生成扩展包；SDK 10.0.401 job [145254016702](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900/job/145254016702) completed/success。双 SDK 门禁尚未同时 completed/success。根入口和带历史/画廊合成数据的可见宿主操作仍缺，Task24 继续“待验及原因”，本候选不标交付完成。

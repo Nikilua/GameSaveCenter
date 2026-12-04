@@ -15053,3 +15053,13 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 源码复核发现取消读取若以 EOF 映射的 PipeDisconnected 或 I/O 异常结束，虽能映射回 caller cancellation，却没有发送 Worker CancelReadRequest；原来只有 OperationCanceledException 路径会发送。新增统一 guard，限制在已发送且可取消的筛选历史读取，caller/timeout 取消，并排除 host shutdown；关闭读取管道后以相同 request id 后台发送控制帧，不延迟用户取消。
 
 工作树候选 SDK 8.0.423 / Release 构建与定向复核：目标测试 1/1、完整 WorkerIpcClientBehaviorTests 13/13，均 0 失败、0 跳过。该烟测程序集身份仍是父提交 bd6801c；最终 SHA 重建/TRX待补。没有改变等待提示阈值或业务命令。实际 Playnite 当前无可操作窗口，旧隔离 PID 21284 阻止入口；带合成历史数据的实际取消/返回重试与主题、窄窗、键盘、减少动效待宿主验证。Task24 继续“待验及原因”，不标交付完成。
+
+## 2026-12-05 舒适度任务 24：最终 SHA 根入口与 IPC 定向回归
+
+**场景、已有覆盖与缺口。** 清单任务24要求历史查询/缩略图预览快慢完成、等待期间取消、处理中可导航、离页返回不残留旧状态。ReadWaitFeedback、页面协调器及旧请求保护已有自动化；本批补查 IPC 取消在 EOF/PipeDisconnected/I/O 退出路径漏发 Worker CancelReadRequest，已在单一 WorkerIpcClient 实现中修复。真实带历史和图库数据的宿主慢等待、取消、返回重试及主题/窄窗/键盘/减少动效仍未操作。
+
+**最终 SHA 自动化与打包。** 产品 SHA `7c862af61dc08f284d0eec55a2a0213ead541d50` 的 SDK 8.0.423 / Release WorkerIpcClientBehaviorTests 为 13/13，0 失败、0 跳过；归档 TRX SHA-256 为 `C8988382E8E51CED4C046A3E4E845690BA48D286F2C7A6B22C7AC8DDE576B69D`。根入口全量测试 2,167（2,097 通过、0 失败、70 跳过），158 个 WPF 隔离类；Worker 发布、ZIP/PEXT 打包成功。六个程序集的 build identity 全部为 `0.6.73+7c862af61dc08f284d0eec55a2a0213ead541d50`。压缩包与扩展包各 45,846,836 bytes，留作当前最新可用包。
+
+**入口、宿主与 CI。** `cmd.exe /d /c GameSaveCenter-一键构建安装运行.cmd` 本身 exit 1；在安装阶段按保护策略对旧隔离 Playnite PID 21284 发起正常退出请求，20 秒仍有主窗口，故停止于 `scripts/dev-install-run.ps1:316`。没有调用 `GameSaveCenter-Run.cmd`，没有安装身份、六个已安装程序集、隔离新 profile、Worker 私有管道或主页结果。CUA 重新初始化后枚举不到 Playnite（只返回 ChatGPT、设置、Bettbox），不猜 HWND、不强杀、不操作默认库。原始输出 `artifacts/one-click-install.log`（127,699 bytes）与 `artifacts/build-diagnostics/20261204T180555003Z-4ec91856`（5,430,708 bytes）保留。GitHub run [#1741](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900)：SDK10 job `145254016702` 已 completed/success，基线 job `145254016257` 在记录时仍运行于扩展打包；二者未同时终态成功。故 Task24、以及共享此 SHA 的 Task15/18 保持“待验及原因”。完整单一证据见[Task24 最终 SHA 证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+
+**磁盘与保留。** 清理前 C/D 盘空余为 6,728,126,464 / 15,753,003,008 bytes。删除前逐项核对两个本批候选目录解析位置均在仓库 `.tmp`：`comfort-task24-final-7c862af6` 为 326 文件、30,806,913 bytes，`comfort-task24-cancel-fix-20261205` 为 329 文件、31,315,113 bytes；目标及 D:\workplace\github\GameSaveCenter\.tmp 路径链、目录内容重解析点均为 0，嵌套 .git/工作树为 0，Git 跟踪文件为 0，文档路径引用为 0，相关 dotnet/vstest/testhost 进程为 0。最终 13/13 TRX 已复制到本证据目录并 SHA-256 一致后，使用精确 `Remove-Item -LiteralPath ... -Recurse -Force` 删除两目录；复核路径均消失。逻辑删除 62,122,026 bytes；C 盘 6,728,126,464→6,728,126,464（0），D 盘 15,753,003,008→15,816,224,768（+63,221,760 bytes）。保留最新 ZIP/PEXT、入口日志、根测试/构建诊断和引用的 TRX，未动其他任务产物。文档校验：Source Validation exit 0；5 份变更 Markdown 共 868 条本地链接，4 条缺失链接在 HEAD 已存在，新增缺失 0、越界 0；`git diff --check` exit 0。
