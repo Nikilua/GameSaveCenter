@@ -18,9 +18,9 @@
 
 Task24 IPC 取消修复产品 SHA `7c862af61dc08f284d0eec55a2a0213ead541d50` 的最终定向 WorkerIpcClientBehaviorTests 为 13/13。根入口全量 TRX 为 2,167（2,097/0/70），构建、发布、ZIP/PEXT 和六程序集 build identity 成功；但安装时向旧隔离 profile PID 21284 正常请求退出超时，入口 exit 1，尚未调用 GameSaveCenter-Run.cmd、安装、启动新宿主或读 Worker pipe。Computer Use 未返回 Playnite 窗口，不猜 HWND、不强杀、不触碰默认库。run #1741 SDK10 成功，基线当时仍打包。此入口证据同时适用于整合在本 SHA 的 Task15/18 候选，只记录于[共享最终 SHA 证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。不要重复重建同一入口诊断；待隔离旧 Playnite 正常关闭且窗口可见后再完整入口/实机验收。
 
-## 2026-12-05 Task15 顺序按钮候选与门禁要求
+## 2026-12-06 Task15 图标按钮带数据宿主验收
 
-用户图一对应清单 Task15。三只顺序动作按钮复用共享 `GscIconOnlyInlineButton`，改成 32 DIP、柔和填充圆角，图标继承按钮 Foreground；真实 MoveUp/MoveDown/Remove、Binding、参数、Tooltip、Automation Name/HelpText、焦点和现有滚动未改。760×640 Light/Dark 离屏前后图与 SDK 8.0.423 Release 定向回归 20/20 已归档。紧凑列表仍因增加条目滚动而“实测收益不足”。产品 SHA `89948898f2be2f3d0e703dbdf4055670e5470281` 已推送；run #1735 双 SDK workflow 正运行。根入口尚未启动：PID 21284 属既有隔离 Task15 profile，官方 shutdown 和 `CloseMainWindow()` 均未结束，CUA 无可操作窗口。不要强杀或覆盖该诊断 profile；root gate 可在进程退出后重试。门禁和真实 8→7/移除/重预览仍待验，Task15 继续“待验及原因”。唯一证据目录：`docs/design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/`。
+用户图一对应清单 Task15。生产按钮复用共享 `GscIconOnlyInlineButton` 的 32 DIP 柔和填充圆角样式；真实 MoveUp/MoveDown/Remove、Binding、参数、Tooltip、Automation Name/HelpText、焦点、游戏选框和滚动保持。最终集成产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 的同 SHA 根入口 exit 0、TRX 2,170（2,112/0/58）、CI #1754 基线与 SDK10 jobs 均成功。隔离可见 Playnite PID 18392、Worker PID 27044、私有 Task15 pipe 已核验；9 项画廊和 10,139 历史合成数据中实际完成 8→7、移除回顾选择、预览 7 项，另有浅/深主题、763×644 窄窗、Space 键排序/恢复及界面动画关闭状态的预览证据。完整证据集中在唯一 [Task15 README](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)，宿主截图在其同批子目录。紧凑纵向列表无实测收益，保留原滚动。Task15 为“已实施并验证”。
 
 ## 2026-12-04 Task24 当前 IPC 代码回归
 

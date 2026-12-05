@@ -4,7 +4,7 @@
 
 恢复可见宿主后，Playnite PID 12152 的 userdatadir 是仓库 .tmp 隔离 profile，Worker PID 30012 与私有 pipe GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3 一致；版本 0.6.73、64 款合成库。Task18 实际打开 2026 年 12 月日历，浮层 320×315 DIP，没有占一整行；当前游戏 0 版本，日期选择/清除无业务数据可核，浅色、窄窗和键盘操作仍待验。Task25 实际通过 Ctrl+Shift+P 打开命令目录，空查询 8 项，输入“存档”后 2 项；CUA 动作到截图往返 170.06/264.04 ms 只含自动化调度与截图，不能当应用延迟，因此性能结论仍是局部过滤“实测收益不足”、总场景“待验及原因”。设置主题当前为跟随 Playnite；1360×900 宿主内弹窗约 700×600，浅色切换和窄窗缩放未完成，预览未保存。
 
-证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页图三](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 仍无画廊数据，不能执行改序/移除。任务 13 冻结验收仍最后执行。
+证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页图三](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 随后在单独的 9 项画廊、10,139 条历史合成 profile 中完成 8→7、从回顾选择移除、重新预览、浅深主题、窄窗、键盘及关闭界面动画检查，状态更新为“已实施并验证”；完整宿主截图和身份见[Task15唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。任务 13 冻结验收仍最后执行。
 
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 

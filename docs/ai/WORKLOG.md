@@ -15171,3 +15171,18 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 **同 SHA 门禁。** 本批没有源码、测试、脚本、资源或打包改动，引用产品 SHA 870ee 的既有根目录 GameSaveCenter-一键构建安装运行.cmd exit 0 结果；入口调用 GameSaveCenter-Run.cmd，TRX 2,170 项（2,112 通过、0 失败、58 跳过），发布、ZIP/PEXT、安装版本及六程序集身份均已核对。workflow [#1754](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953) 基线 job [145690619101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619101) 和 SDK 10 job [145690619312](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619312) 均 completed/success。按纯文档规则不重复构建和触发 CI。
 
 **清理与验证。** 本批没有在 .tmp 或 artifacts 生成可清理中间物，逻辑删除 0 B；保留本批三张实机截图及 manifest，总计 277,737 B。C 盘余量 6,533,496,832→6,524,620,800 B（−8,876,032），D 盘 13,937,549,312→13,937,254,400 B（−294,912）；未将卷变化归因于文件删除。隔离 profile、安装和诊断仍供后续批次使用。
+
+<a id="task-15-visible-host-20261206"></a>
+## 2026-12-06 舒适度任务 15：带 9 项画廊的可见宿主验收
+
+**场景、覆盖与状态。** 对照本文件第 15 项，在 760×640 的窄窗中找到回顾顺序第 8 项、移到第 7 项、移除后重新预览。既有共享样式调整前后离屏 Light/Dark 对照与 `ProgressRecapOrderBehaviorTests` 20/20 已验证视觉/命令，紧凑纵向列表前测没有减少滚动或提升可见性，记“实测收益不足”。本次补足该项缺失的带数据实际宿主操作；图标按钮改进状态为“已实施并验证”。
+
+**隔离身份与实际操作。** 在产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 的 `0.6.73+870ee...` 安装上，Playnite PID `18392` 明确使用 `.tmp/comfort-task15-visible-host-870ee-9gallery-20261206/profile`；Worker PID `27044` 位于该 profile 的扩展 Worker 路径，独立数据目录为 `worker-data`。私有管道 `GameSaveCenter.Worker.Isolated.Task15.cd32db0edd3a408d9bd8384923509318` 与 `.Events` 已核对。合成游戏有 10,139 个历史版本及 9 项画廊。
+
+在实际宿主浅色主题先选择 8 项，执行第 8→7 上移并移除该项；确认仍有 7/9 项被选中，重新生成预览显示 7 个进度。导出 PNG SHA-256 `6D86F34E49197590F930FF1B77C4BB265D6CAF9CC953FDFD6F5A2C846683D060`，没有删除存档或媒体。实机窗口为 763×644；同一隔离 profile 切换并保存深色主题、完成预览，再恢复浅色。实际键盘操作用 Tab/Space 将第 2 项下移一格，Shift+Tab 后以 Space 恢复；关闭“启用界面动画”时也完成了预览。一次 CUA 刷新返回 `no monitor found for window`；重新枚举并获取 Playnite 窗口后观察到第 2 项已恢复，继续预览成功。UIA 主树为空 Peer，未声称 UIA 客户端覆盖。
+
+实际宿主截图、离屏前后图和自动化 TRX 分开记录于[Task15 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)及同批截图子目录 `task15-visible-host-870ee-20261206/`。
+
+**最终 SHA 门禁。** Task15 的原产品改动 SHA `89948898f2be2f3d0e703dbdf4055670e5470281` 已整合到最终产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f`；最终 SHA 已推送并包含于 `origin/main`。根目录一键入口实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,170 项（2,112 通过、0 失败、58 NotExecuted），Release 构建、发布、ZIP/PEXT、隔离安装版本与六程序集信息版本均匹配。`GameSaveCenter.Playnite.dll`、`GameSaveCenter.Core.dll`、`GameSaveCenter.Contracts.dll`、`Worker/GameSaveCenter.Worker.dll`、`Worker/GameSaveCenter.Core.dll`、`Worker/GameSaveCenter.Contracts.dll` 六项均报告 `0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f`；原始 install report 在 `artifacts/comfort-ui-feedback-c7-run-20261205/install-report.txt`。GitHub Windows workflow [run #1754](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953) 基线 job [145690619101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619101) 和 SDK 10.0.401 job [145690619312](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619312) 均 completed/success。本次只有截图和文档，没有源码、测试、资源或脚本改动，不重跑产品入口。
+
+**清理与文档校验。** 本批没有删除 `.tmp` 或 `artifacts` 内容，逻辑删除量 0 B；当前隔离 profile、Worker 数据和根入口诊断保留供后续批次复用。12 张实机截图共 687,457 B。开工前 C/D 盘空闲 6,468,550,656 / 13,300,494,336 B；结束时 6,462,918,656 / 13,304,291,328 B（−5,632,000 / +3,796,992 B），本批没有删除文件，不将卷余量变化归因于清理。`scripts/validate-source.py` exit 0、`git diff --check` exit 0；Task15 README 16 个本地链接缺失 0。只提交 Task15 截图与本批三份记忆/工作文档；保留其他任务全部未跟踪输出。
