@@ -50,15 +50,12 @@ Task25 同 SHA WPF 对照在 200 条合成目录项、36 次输入中 36/36 找�
 
 同一 10,139 条合成历史与 36 图图库上，21 次重复查询显示本地/缺图基线约 5 ms；不可达 UNC 让单页超过 7 秒，4 条网络路径超过 10 秒。把文件检查移出 SQLite reader 并限制并发为 4 的未提交候选没有缩短慢路径，常规页中位数略高，已完全撤回。候选 Worker 回归 7/7，仅记为实验，不是交付；Task9 仍“待验及原因”，真实 Playnite 首图、切游戏后的旧工作及宿主峰值并发没有实测。测量证据已归档，原始临时目录的清理请求被自动审查拒绝，仍保留在仓库 `.tmp`。比较数据和 TRX 见[Task9 封面 I/O 对照](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。
 
-## 2026-12-04 舒适度任务 26：隔离根入口通过，实际宿主操作待验
+## 2026-12-06 舒适度任务 26：宿主操作复核，扩展路径隔离未满足
 
-Task26 快速 A→B→A、搜索翻页与详情场景的同一 10,139 条合成历史测量已证明 20 次 10 ms 取消均获确认，Worker CPU 640.62→390.62 ms（−39%）；完整查询中位约 29 ms，没有延迟收益。
+Task26 的三轮 10,139 条历史取消测量中，20/20 的 10 ms 取消获确认，Worker CPU 均值比旧基线低 45.5%；完整查询中位没有可重复改善。最终产品 SHA a56db8a11e6f2a831a5ce600aac9b9daabb04f59 已通过同 SHA 根入口（exit 0，调用 GameSaveCenter-Run.cmd，TRX 2,170：2,112/0/58）和 Windows run #1762 两个 SDK job。自动化定向合计 73/73。
 
-产品 SHA `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 已推送 `origin/main`；Windows run #1730 的基线 SDK 与 SDK 10 jobs 均成功。根目录一键入口 run `20261204T032446044Z-944c6b3f` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,167（2,109 通过、0 失败、58 跳过），发布、ZIP/PEXT、0.6.73 安装与六程序集身份均通过。
+真实 Playnite 已操作同名合成游戏 A→B→A、搜索翻页 100→200/10,000、两主题详情开合；窗口 982×703，键盘搜索，动效关闭。私有主页管道响应的 Worker build identity 对应同 SHA，游戏数 66、匹配数 2。操作用的 profile、Worker 数据、pipe 和测试输出均单独隔离，Playnite/Worker 正常退出；但 extensions.log 显示插件 DLL 实际从 Task18 profile 的扩展安装目录加载。该 UI 操作不满足本轮扩展目录隔离约束，Task26 总体暂记“待验及原因”，须用独立扩展安装目录重做宿主代表场景。完整自动化、离屏/IPC、宿主观察、门禁与空间记录见[唯一 Task26 工作日志](WORKLOG.md#2026-12-06-舒适度任务-26-后台取消测量与带数据宿主复核)。
 
-正确隔离的 Playnite profile、扩展、Worker 数据、私有管道和测试输出均在本轮 `.tmp`/`artifacts` 路径；Playnite PID 35016 经命令行和安装报告验证使用隔离 profile。CUA 枚举到“首次配置”，AX 仅 `EmptyWindowAutomationPeer`，两次截图仍显示 ChatGPT，Worker 尚未启动；没有主页私有管道读取，也没有执行带数据 A→B→A、翻页或详情操作。Task26 继续“待验及原因”。
-
-本轮早先的一次根入口运行没有设置隔离变量，曾把候选安装到默认 `%APPDATA%\Playnite\Extensions`，并启动默认 profile 进程 42216/41932；官方 shutdown helper PID 29752 exit 0 后进程清零。该运行不计隔离验收，当前默认扩展目录保留 98b 候选。完整操作边界、CI 与空间记录见[Task26 隔离根入口与宿主输入复核](WORKLOG.md#2026-12-04-舒适度任务-26-隔离根入口通过与实际宿主输入待验)。
 
 ## 2026-12-03 舒适度任务 15：6ce 隔离入口复核仍待可见操作
 
