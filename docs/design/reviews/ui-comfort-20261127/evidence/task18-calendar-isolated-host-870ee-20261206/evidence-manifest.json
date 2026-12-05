@@ -1,0 +1,18 @@
+{
+  "task": 18,
+  "product_sha": "870ee4766823b61d1d059f4aae14995c10a5695f",
+  "playnite_pid": 12152,
+  "worker_pid": 30012,
+  "profile_path": "D:/workplace/github/GameSaveCenter/.tmp/comfort-ui-feedback-c7-run-20261205/profile",
+  "worker_pipe": "GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3",
+  "selected_game": "GSC Audit Synthetic 001",
+  "library_games": 64,
+  "save_versions": 0,
+  "host_window_dip": [1360, 900],
+  "calendar_month": "2026-12",
+  "calendar_popup_dip": [320, 315],
+  "theme_mode": "Follow Playnite; dark host observed",
+  "screenshot": "calendar-dark-wide.jpg",
+  "screenshot_sha256": "d369e19a6b1dae4e3aef0e5e6713a7292065502f987774be82439bab0c35f74e",
+  "not_verified": ["date filtering with saved versions", "clear filter", "light host", "narrow host", "keyboard date selection"]
+}

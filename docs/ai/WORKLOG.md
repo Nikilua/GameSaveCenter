@@ -15157,3 +15157,17 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 **逐项状态。** 图一 Task15：候选样式、窄窗自动化、离屏前后图、同 SHA 安装和双 SDK 门禁已有；8→7/移除/重预览的实际宿主输入及带画廊数据截图仍缺，记“待验及原因”。图二 Task18：34 DIP 共享日期格、320 DIP Popup 的离屏对照、33/33 与同 SHA 门禁已有；实际宿主打开 Popup 后的切月、空日、清除、焦点操作仍缺，记“待验及原因”。图三设置页：主题同步候选、Owner 定向、430 张离屏 Render QA、同 SHA 实际设置页捕获已有；宿主浅色/深色切换与 Owner 收缩/恢复操作仍缺，记“待验及原因”。
 
 **批次收尾。** 当前代码相对 `870ee` 只有纯文档提交，无源码/测试/脚本/资源差异，因此引用该 SHA 的入口和双 SDK 结果，无需重复构建。结束时 C 盘余量 6,527,238,144 B、D 盘 13,938,864,128 B。本批没有可删除的失效本批中间产物；保留仍运行的隔离 profile/Worker、当前安装和后续复核要用的根入口/宿主诊断，没有触碰其他任务输出。
+
+## 2026-12-06 舒适度任务 18、25 与用户图三：实际宿主复核
+
+**范围和来源。** 本批在产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 的隔离可见 Playnite 上操作，依据 Task18 的历史日历浮层/日期筛选场景、Task25 的命令目录冷/热打开与输入场景，以及用户第三张设置窗口截图。当前 profile 是仓库 .tmp/comfort-ui-feedback-c7-run-20261205/profile，仅含 64 款合成游戏。Playnite PID 12152、Worker PID 30012、私有 pipe GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3 已核对；宿主显示 0.6.73。
+
+**Task18 日历。** 实际从存档中心历史版本页打开 2026 年 12 月日历。日历以约 320×315 DIP 浮层锚在工具栏下方，没有为弹层额外占一行；CUA 无障碍树能读出完整日期、版本数和今天标记。当前合成游戏为 0 个存档版本，因此没有日期筛选结果，也未实际验证选日/清除、月份结果变化、浅色、窄窗和键盘操作。浮层布局子场景“已有证据满足”，Task18 整体“待验及原因”。实际截图见[Task18 宿主证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+**Task25 命令目录。** Ctrl+Shift+P 在实际宿主打开命令目录，输入框获焦；空查询 8 项，输入“存档”后 2 项，作用目标显示存档中心及 GSC Audit Synthetic 001。打开后到截图的 CUA 往返 170.06 ms，输入后到截图 264.04 ms，两者包含自动化调度和截图，不能当作应用纯延迟，也没有用来做算法前后比较。既有 WPF 命令目录 68/68 和局部过滤微基准保留；200 项局部过滤的既有证据为实测收益不足，未改代码。当前宿主不足以测冷/热分布、首个可执行结果时刻、禁用命令和同名游戏切换，因此 Task25 总体“待验及原因”。截图见[Task25 宿主证据](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。
+
+**用户图三设置页。** 实际主题配置为跟随 Playnite；1360×900 深色宿主中设置弹窗约 700×600 DIP。浅色切换未能确认成功，随后取消设置，没有保存偏好；窗口尺寸调整没有成功，因此未声称浅色宿主或 Owner 收缩/恢复通过。截图和身份清单见[设置页实机证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 当前无图库条目，无法在宿主实际改序或移除，仍“待验及原因”。
+
+**同 SHA 门禁。** 本批没有源码、测试、脚本、资源或打包改动，引用产品 SHA 870ee 的既有根目录 GameSaveCenter-一键构建安装运行.cmd exit 0 结果；入口调用 GameSaveCenter-Run.cmd，TRX 2,170 项（2,112 通过、0 失败、58 跳过），发布、ZIP/PEXT、安装版本及六程序集身份均已核对。workflow [#1754](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953) 基线 job [145690619101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619101) 和 SDK 10 job [145690619312](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619312) 均 completed/success。按纯文档规则不重复构建和触发 CI。
+
+**清理与验证。** 本批没有在 .tmp 或 artifacts 生成可清理中间物，逻辑删除 0 B；保留本批三张实机截图及 manifest，总计 277,737 B。C 盘余量 6,533,496,832→6,524,620,800 B（−8,876,032），D 盘 13,937,549,312→13,937,254,400 B（−294,912）；未将卷变化归因于文件删除。隔离 profile、安装和诊断仍供后续批次使用。

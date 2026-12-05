@@ -1,0 +1,14 @@
+{
+  "scene": "User feedback screenshot 3: settings theme/window sizing",
+  "productSha": "870ee4766823b61d1d059f4aae14995c10a5695f",
+  "installedVersion": "0.6.73",
+  "profile": "D:/workplace/github/GameSaveCenter/.tmp/comfort-ui-feedback-c7-run-20261205/profile",
+  "playnitePid": 12152,
+  "workerPid": 30012,
+  "hostWindowDip": "1360x900",
+  "settingsWindowDip": "approximately 700x600",
+  "themeMode": "Follow Playnite",
+  "savedChanges": false,
+  "screenshot": "settings-dark-wide.jpg",
+  "screenshotSha256": "064c72ecb8938da887c4d03cb5e25f4db6bf03ff151e0b6b5ab5a2f8c240a51e"
+}

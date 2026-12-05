@@ -2684,3 +2684,11 @@ Task24 历史读取取消在 PipeDisconnected/EOF 或 IO 竞争退出时也发�
 ## 2026-12-05 隔离宿主命令行核验兼容候选
 
 候选 `c7d1f27d70fb7adb8ab6726ac03944d61053a5ff` 的根入口在构建前遇到当前受限 Windows 会话 WMI/CIM `Win32_Process` Access Denied。已保留原始输出于 `artifacts/comfort-ui-feedback-c7-run-20261205/diagnostics/root-entry-c7-preflight-exit1.txt`。工作树为隔离启动检查新增只读 Windows 进程 API 回退，不削弱映像路径、唯一隔离 `--userdatadir` 参数或稳定 PID/命令行复核；模拟 CIM 拒绝的宿主隔离回归、源校验和 diff check 已通过。新提交 SHA 的根入口、实际带数据宿主和基线/SDK10 CI 尚待执行；产品 UI 不据此标为完成。
+
+## 2026-12-06 舒适度任务18/25与图三实际宿主复核
+
+产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 已有根入口 exit 0、TRX 2,170（2,112 通过、0 失败、58 跳过）、六程序集身份一致，以及 Actions #1754 两个 SDK jobs success；本批没有产品代码变化，只引用该门禁。
+
+隔离 Playnite PID 12152、Worker PID 30012、私有 pipe GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3，profile 位于仓库 .tmp/comfort-ui-feedback-c7-run-20261205/profile。Task18 实际看见 2026-12 浮层日历，320×315 DIP、日期读屏名含版本数；当前游戏无版本，选日/清空/键盘/浅色/窄窗仍待验，整体待验。Task25 实际打开命令目录并将“存档”过滤到 2 项；170.06/264.04 ms 是含 CUA 调度和截图的往返时间，不是应用延迟；既有局部过滤结论为实测收益不足，冷/热分布、同名游戏和首结果时刻仍待验。设置当前跟随 Playnite，1360×900 深色宿主弹窗约 700×600 DIP；浅色切换未能确认成功，随后取消设置；窄窗调整未成功。
+
+实机图和缺口：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 无图库数据，Task24 无历史数据，后续通过隔离合成数据继续推进。任务13冻结验收最后执行。

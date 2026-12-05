@@ -1,3 +1,11 @@
+## 2026-12-06 隔离宿主实机复核：Task18、Task25 与设置页
+
+本轮只做文档和实机证据归档，产品代码仍是 870ee4766823b61d1d059f4aae14995c10a5695f；根入口既有结果 exit 0，TRX 2,170 项（2,112 通过、0 失败、58 跳过），安装版本和六程序集身份一致，Windows workflow #1754 基线/SDK10 jobs 均成功。本轮仅引用该同一 SHA 的门禁，不重复构建。
+
+恢复可见宿主后，Playnite PID 12152 的 userdatadir 是仓库 .tmp 隔离 profile，Worker PID 30012 与私有 pipe GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3 一致；版本 0.6.73、64 款合成库。Task18 实际打开 2026 年 12 月日历，浮层 320×315 DIP，没有占一整行；当前游戏 0 版本，日期选择/清除无业务数据可核，浅色、窄窗和键盘操作仍待验。Task25 实际通过 Ctrl+Shift+P 打开命令目录，空查询 8 项，输入“存档”后 2 项；CUA 动作到截图往返 170.06/264.04 ms 只含自动化调度与截图，不能当应用延迟，因此性能结论仍是局部过滤“实测收益不足”、总场景“待验及原因”。设置主题当前为跟随 Playnite；1360×900 宿主内弹窗约 700×600，浅色切换和窄窗缩放未完成，预览未保存。
+
+证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页图三](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 仍无画廊数据，不能执行改序/移除。任务 13 冻结验收仍最后执行。
+
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 
 设置子窗仅在明确 Owner 时同步宿主尺寸；Owner 缩小时收窄，放大时不覆盖用户已缩小的设置窗，卸载后恢复上限。主题仍共用生产 `AdaptiveThemePaletteFactory`。最终产品 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送且 origin/main 已核对。Owner 定向 2/2、图一/图二回归 53/53 通过，Render QA 430 PNG/0 PROBLEM，均是自动化或离屏证据。根目录入口实际调用 `GameSaveCenter-Run.cmd` 后 exit 1：Playnite PID 23716 与 Task23 Worker PID 28200 阻止隔离启动，未构建/安装/启动新宿主。run [#1750](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092) 已 completed/success，基线 [job 145460546701](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092/job/145460546701) 与 SDK 10 [job 145460546976](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092/job/145460546976) 均成功；每 job 主套件 2,170 项（2,112 通过、0 失败、58 跳过）。可见宿主、Owner 关系、安装身份和 Worker pipe 缺失，当前为“待验及原因”。清理本批临时目录逻辑 93,186,174 B，C 盘变化 0，D 盘空余 +94,863,360 B；保留最新包和归档诊断。详情见[设置窗口证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。任务13冻结验收最后执行。
