@@ -2673,6 +2673,10 @@ run #1737 基线 job `145213668051` 已失败：1,188 项中 1,169 通过、1 �
 
 Task24 历史读取取消在 PipeDisconnected/EOF 或 IO 竞争退出时也发送同 request id 的 Worker 取消帧；仍限制到已发送的可取消筛选历史请求，并排除 HostShutdown。候选 SDK8 Release 目标测试 1/1、IPC 客户端组 13/13，均无失败/跳过；最终提交 SHA 身份、根入口和双 SDK CI 待验。实际带数据 Playnite 取消/返回重试未覆盖，Task24 继续待验。唯一实现与证据继续收在[Task24 当前代码证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
 
+## 2026-12-05 舒适度任务 1–3 当前 SHA 宿主复核
+
+产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 已由根一键入口 exit 0 构建、测试、打包、安装并启动隔离 Playnite；自动化 TRX 2,170 项（2,112 通过、0 失败、58 跳过），六程序集 build identity 相同。真实 Playnite 宿主在当前独立 profile 中载入 64 款合成游戏；私有 Worker pipe 返回健康、同 SHA 身份和 64 个游戏，后台任务/告警为 0。实际嵌入 Playnite 的首页及设置页捕获不等于实际鼠标键盘操作：CUA 截图仍错显 Codex，UIA peer 为空，本轮没有虚报手工输入。任务 1 的双同名完整媒体夹具和任务 2 的具体键盘/PNG 操作沿用已有 `a3c3f4cf` 证据；任务 3 后台 GameStopped 连续事件、旧选择保护与同名隔离沿用[首批真实宿主记录](WORKLOG.md#2026-11-28-舒适度首批执行中)。本 profile 没有历史数据，没有重播 GameStopped。三个状态不变，均为“已有证据满足”。隔离宿主和机器单屏边界详见[本轮日志](WORKLOG.md#task-1-3-same-sha-host)。后续继续图一、图二和设置页实际交互复核，缺少 CUA 输入时仍推进可测批次，不暂停目标。
+
 ## 2026-12-05 隔离宿主命令行核验兼容候选
 
 候选 `c7d1f27d70fb7adb8ab6726ac03944d61053a5ff` 的根入口在构建前遇到当前受限 Windows 会话 WMI/CIM `Win32_Process` Access Denied。已保留原始输出于 `artifacts/comfort-ui-feedback-c7-run-20261205/diagnostics/root-entry-c7-preflight-exit1.txt`。工作树为隔离启动检查新增只读 Windows 进程 API 回退，不削弱映像路径、唯一隔离 `--userdatadir` 参数或稳定 PID/命令行复核；模拟 CIM 拒绝的宿主隔离回归、源校验和 diff check 已通过。新提交 SHA 的根入口、实际带数据宿主和基线/SDK10 CI 尚待执行；产品 UI 不据此标为完成。

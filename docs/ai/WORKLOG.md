@@ -15135,3 +15135,12 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 **安全兼容与定向回归。** 没有移除命令行身份校验。`PlayniteHostIsolation.ps1` 现在在 CIM/WMI不可用时改用只读 Windows 进程 API读取 PID、完整映像路径和命令行；仍要求精确映像路径、唯一带引号的 `--userdatadir` 与稳定 PID/命令行二次确认。`Test-PlayniteHostIsolation.ps1` 强制模拟 CIM 拒绝，验证当前 PowerShell 与隔离子进程的路径/命令行。定向隔离组通过，源校验和 `git diff --check` 通过；C/D 盘测试前后余量约 6.13/13.82 GiB。该兼容修复尚未在新提交上执行根入口，也尚未获得 workflow 双 SDK 结果。
 
 **范围判定。** 这是入口安全核验的环境兼容修复，不是玩家可见 UI 交付；首次失败不覆盖任务 1–3，也不以源校验替代整体验收。下一步在修复提交 SHA 上重跑一键入口，核对构建、TRX、ZIP/PEXT、安装身份和真实隔离 Playnite/Worker pipe，并跟踪同 SHA 两个 CI job。此前 UI 候选任务仍按原场景保持“待验及原因”。
+
+<a id="task-1-3-same-sha-host"></a>
+## 2026-12-05 舒适度任务 1–3：当前 SHA 带数据宿主与后台新档提示复核
+
+**逐项场景与状态。** 清单 1 要求隔离宿主含两款同名游戏、独立存档目录、三张截图和一份离线媒体；本次在产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 重新建立带 64 款合成 Playnite 游戏的真实宿主基线，首页截图来自 `Origin=EmbeddedPlaynite`，当前安装和宿主进程都指向本轮隔离 profile。双同名及多媒体夹具仍以已有 `a3c3f4cf` / `3744f118` 证据为准，本次 64 款通用库不冒充该专用夹具。状态仍“已有证据满足”。清单 2 的键盘展开差异目录、A/B 往返、只读当前游戏通知和第三张截图导出仍引用原有真实宿主结果（0 新增、2 修改、0 删除、+28 B；PNG 956×295、21,327 B，SHA-256 `612F8CF736D5BB892830B13490C6240A35759E54593A07E6D2AE57AD2D604F6E`）；本轮新宿主没有重放这些输入操作，状态仍“已有证据满足”。清单 3 要求锁定旧版本保持选择、连续后台 GameStopped 事件把待处理数从 1 加到 2、页面/Worker 计数 135→138，随后同名游戏事件不串页。已复核[任务 3 真实宿主记录](#2026-11-28-舒适度首批执行中)：生产会话/事件入口生成四次备份，前 3 次保留旧选择且待处理提示递增，第 4 次切换到同名游戏后不串写；夹具恢复哈希和七张截图均有记录。本轮 `870ee` profile 没有历史版本，也没有重发 GameStopped，因此此处不把旧事件说成当前复播。状态仍“已有证据满足”。
+
+**当前 SHA 宿主身份与证据边界。** 根目录一键入口在 `870ee` 上退出 0，已确认转调 `GameSaveCenter-Run.cmd`，完整自动化 TRX 为 2,170 项（2,112 Passed、0 Failed、58 NotExecuted），发布/ZIP/PEXT、隔离安装及六程序集身份均与 `0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f` 一致。隔离 Playnite 进程 PID 12152 与 Worker PID 30012 均在 `.tmp/comfort-ui-feedback-c7-run-20261205/profile`；Worker 数据目录和测试输出在本轮独立位置。通过唯一私有 pipe `GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3` 读取到 `dashboard.get` Success、WorkerHealthy=true、同 SHA build identity、Games=64、RecentTasks=0、Findings=0；首页与设置页均有真实嵌入 Playnite 捕获，元数据分别记于 `artifacts/comfort-ui-feedback-c7-run-20261205/real-host-audit/embedded-current/` 与 `.../settings/embedded-current/`。自动化、嵌入宿主画面和 CUA 输入记录分开：CUA 的目标窗截图仍显示 Codex 聊天窗口，且 UIA 主树为空，因此本次没有声称手工键盘/鼠标覆盖。机器当前单屏，跨物理 DPI 仍不在本批覆盖。根入口/安装/pipe 的同 SHA 原始记录见 `artifacts/comfort-ui-feedback-c7-run-20261205/`；产品改动 CI 不因本纯证据补记重复新增通过结论。
+
+**批次结束与保留。** 本阶段不改产品源码，保留 1–3 原有“已有证据满足”判定；没有将本次 64 款空历史宿主计作 Task3 新事件重播。结束前 C 盘余量 6,518,931,456 B、D 盘 14,019,510,272 B。本批未删除文件：隔离 profile/Worker 仍运行，当前安装包、入口原始报告和 `real-host-audit` 截图/metadata 是后续视觉批次所需证据；未把其他任务未跟踪输出纳入本批。
