@@ -15220,3 +15220,11 @@ Task18 目录 12 张截图及历史宽窗参照共 766,426 B（本次键盘流�
 **同 SHA 回归证据。** 从该 SHA 根目录一键入口原始诊断读取 5 个不重叠测试组：`R11HistoryTimeNavigationBehaviorTests` 33/33、`ProgressRecapOrderBehaviorTests` 20/20、`LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13、`IpcReadCancellationRegistryTests` 3/3；合计 73/73 通过、0 失败、0 跳过。慢操作与取消状态方法在 Light/Dark 均通过。全量入口 TRX 为2,170项（2,112通过、0失败、58跳过）。原始 TRX 位于 `artifacts/build-diagnostics/20261205T200012541Z-4fa84564/tests/`。
 
 **交付边界。** 产品 SHA a56 的根入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，安装/发布/ZIP/PEXT/六程序集身份已核；Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 两个 SDK job completed/success。本轮带数据 profile 的窗口图像错配，Task24 的历史与预览取消、返回重试及深浅主题/窄窗/键盘/减少动效仍未做实际宿主复核，私有 pipe 未读取。总体保持“待验及原因”，不把自动化或已完成门禁当作可见收益。详细证据收敛到[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。本批只核对已有 TRX 和文档，不改源码，故不重跑入口或仅为文档提交重复触发 CI。Task13 冻结验收仍最后执行。
+
+## 2026-12-06 舒适度任务25：命令目录过滤收益与当前集成回归
+
+**场景与测量结论。** 对应清单第25项当前游戏变化后打开命令目录、输入并检查首个可执行结果，同名游戏与禁用命令。既有 200 项过滤约 0.15 ms、热态 1,000 次 P95 0.0632 ms；首开与输入测量包含 Dispatcher 和布局，未证明局部过滤是体验瓶颈，因此不改算法，局部过滤标“实测收益不足”。从 Task25 产品 SHA 7930 到 a56，命令目录生产/测试文件无差异。
+
+**当前 SHA 定向回归。** a56 根诊断中 `CommandDirectoryBehaviorTests` 5/5、`CommandDirectoryKeyboardBehaviorTests` 7/7、`CommandDirectoryRegisteredRouteTests` 39/39、`CommandDirectoryResultLayoutBehaviorTests` 1/1、`CommandDirectoryReviewBehaviorTests` 4/4，合计56/56通过，0失败/跳过。该 SHA 根入口 exit 0（全量2,112通过/0失败/58跳过），Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线与 SDK10 job 均成功。
+
+**缺口与状态。** 早期可见宿主空查询8项、“存档”2项并返回原页，但没有同名游戏上下文；后续候选进入安全模式，GameSaveCenter 未加载。今天隔离 Playnite 窗口截图仍与系统设置页错配，未输入命令或测冷/热时延。Task25 整体仍“待验及原因”；具体结果统一记在[Task25 唯一性能/宿主 README](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。本轮无源码改动，复用 a56 门禁，不重跑入口或只为文档更新触发 CI。Task13 冻结验收仍留最后。

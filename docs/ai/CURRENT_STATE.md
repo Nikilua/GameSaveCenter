@@ -1161,3 +1161,6 @@ Task23 场景为通知筛选框关闭后焦点返回、Space 重开。候选 SHA
 ## 2026-12-06 舒适度任务24：当前集成 SHA 自动化回归
 
 Task24 当前 a56 产品 SHA 的等待/取消相关测试组从根诊断中核对为 73/73 通过、0 失败、0 跳过；包含 R11 33、回顾预览/顺序 20、LatestRequestCoordinator 4、Worker IPC 客户端 13、Worker 取消注册表 3。完整入口 TRX 2,170 项（2,112/0/58）；根入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，Windows run #1762 两个 SDK job 均成功。实机带数据历史/预览取消、离页返回和重试仍未操作，Computer Use 当前把 Playnite 截图错配为系统设置。Task24 继续“待验及原因”；详见[唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+## 2026-12-06 舒适度任务25：命令目录性能结论
+
+Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 ms，未证明过滤器是玩家等待瓶颈，故不改算法并将该子项记“实测收益不足”。a56 与原性能基线的命令目录生产/测试代码无差异；当前根 TRX 五组命令目录测试56/56通过、0失败/跳过，根入口及 #1762 双 SDK 已成功。带扩展的同名游戏可见宿主、冷/热打开与真实输入时间仍待；Task25 整体保持“待验及原因”。详见[唯一性能/宿主 README](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。

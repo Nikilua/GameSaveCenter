@@ -2708,3 +2708,6 @@ Task23 Space 重开候选 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 已有 
 ## 2026-12-06 Task24 a56 集成回归
 
 当前 a56 SHA 的 Task24 相关互不重叠 TRX 组为 R11 33、ProgressRecapOrder 20、LatestRequestCoordinator 4、WorkerIpcClient 13、IpcReadCancellationRegistry 3，合计 73/73、0失败/0跳过；慢操作取消 UI 用例 Light/Dark 通过。a56 根入口 2,112通过/0失败/58跳过且 exit 0，Windows #1762 双 SDK 成功。未执行实际带数据宿主取消/重试，状态仍待验。以后复核引用[Task24唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)，不另造重复证据。
+## 2026-12-06 Task25 命令目录过滤收益不足
+
+Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 ms，Dispatcher/布局贡献更大且没有显示过滤收益；不改算法，子项“实测收益不足”。a56 与原性能 SHA 的命令目录代码不变，当前五个 WPF 回归组 56/56通过。整体仍缺同名游戏可见扩展宿主与冷/热输入测时。唯一证据归档在[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。

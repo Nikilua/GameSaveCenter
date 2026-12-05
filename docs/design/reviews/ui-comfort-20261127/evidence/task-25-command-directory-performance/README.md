@@ -48,3 +48,10 @@
 第一次沙箱启动在 Chromium crashpad/Mojo 报 `Access denied` 后自退。之后 CUA 显示 Playnite 安全模式提示；选择安全启动后，深色 1360×900 主机能显示 `GSC Audit Synthetic 001` 至至少 `032`。安全模式禁用了全部第三方扩展，GameSaveCenter 页面、命令目录、Worker 和私有 pipe 都没有加载，故没有命令查询或真实输入计时。后续 PID 23716 的命令行核实为本 profile 的 Playnite `--shutdown`，但 CUA `list_apps/list_windows` 不返回其窗口，正常 `--shutdown` 与主窗口关闭请求均未结束它；未强杀。旧 Worker PID 28200 仍属于 Task23 profile。
 
 本尝试无产品代码变化，Task25 继续“待验及原因”；既有 WPF 自动化和过滤微基准不替代候选扩展的可见宿主证据。隔离目录共 431 文件、逻辑 120,854,039 B；路径内无 reparse point、Git 跟踪文件或嵌套 `.git`，因 PID 23716 仍引用该 profile 而保留，逻辑删除 0 B。此批次磁盘余量：C 盘 6,672,949,248→6,672,039,936 B（−909,312）；D 盘 15,141,822,464→15,019,732,992 B（−122,089,472）。无本批失效 artifacts 可删；临时 profile 与启动诊断保留供后续收尾。
+## 2026-12-06 当前集成 SHA 复核
+
+**场景、代码与已有性能数据。** 清单 Task25 要求游戏切换后打开命令目录、输入查询并尽快看到首个可执行结果，同时验证同名游戏和禁用项。历史对照中 200 项别名过滤约 0.15 ms，另一同实现 1,000 次热态 P95 为 0.0632 ms；多轮打开/输入总时间主要在 Dispatcher 与布局，尚无证据表明过滤算法是玩家等待主因。因此局部过滤登记“实测收益不足”，本轮不改算法。`CommandDirectory*` 生产与测试文件从产品 SHA `7930abb329b0c756d8af7ebc74d568803de16444` 到当前 a56 无差异。
+
+**当前 SHA 自动化与门禁。** 产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根 TRX 中，命令目录行为、键盘、注册路由、结果布局和复核五组分别 5/5、7/7、39/39、1/1、4/4，合计 56/56 通过、0 失败、0 跳过。根入口实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；全量 TRX 2,170 项（2,112/0/58），安装、发布、ZIP/PEXT 与六程序集身份匹配。Windows workflow [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。
+
+**实际宿主缺口与状态。** 旧可见宿主曾显示空查询 8 项、“存档”2 项并返回原页，但不含同名游戏上下文；另一次候选宿主进入 Playnite 安全模式，GameSaveCenter 未加载。今天 CUA 对隔离 Playnite 的截图仍错配为 Windows 设置页，没有进行命令目录输入、冷/热计时或命令执行。整体 Task25 保持“待验及原因”；同名游戏选择、禁用命令、冷/热打开/输入时延及首个可执行结果仍需带扩展的可见宿主验证。性能子结论与宿主证据继续统一收敛于本 README。
