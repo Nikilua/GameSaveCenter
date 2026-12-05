@@ -2691,6 +2691,6 @@ Task24 历史读取取消在 PipeDisconnected/EOF 或 IO 竞争退出时也发�
 
 Task15 已在独立 9 项画廊、10,139 条历史合成 profile 实际完成 8→7、移除回顾选择并预览 7 项，另核对深浅主题、窄窗、键盘换位/恢复和关闭动效；唯一证据 README 已更新为“已实施并验证”。Task18 在同一隔离 profile 的带数据历史页实测 12 月 1 日筛选 100/10000、空日 0/0、切月选择空日和清除恢复 100/10139，深浅主题和窄窗均有截图。实际键盘未进入日期格，Escape 未关闭 Popup；午夜实时边界和宿主减少动效仍未单独操作，所以整体“待验及原因”，不由自动化 33/33 替代。
 
-图三设置页同 profile 实际保存深色、浅色后主页面均同步，当前恢复浅色。Owner 为 763×644 DIP 时子窗约 700×600 DIP；之后 Owner 缩到 643×533 DIP，但设置入口不可见，未能重开测量。既有 Owner 自动化 1/1 和 430 张离屏 Render QA 0 PROBLEM 不能代替缩放实机，因此图三整体仍“待验及原因”。Task25 原有宿主命令目录证据及其 CUA 往返计时不作为应用延迟；局部过滤单样本实测收益不足，冷/热分布仍待。
+图三设置页同 profile 实际保存深色、浅色后主页面均同步，当前恢复浅色。Owner 为 763×644 DIP 时子窗约 700×600 DIP；之后 Owner 缩到 643×533 DIP，但设置入口不可见，未能重开测量。既有 Owner 自动化 1/1 和 430 张离屏 Render QA 0 PROBLEM 不能代替缩放实机，因此图三整体仍“待验及原因”。Task25 在当前隔离 10,139 历史 profile 的 643×533 Playnite 再核空查询 8 项、“存档”2 项，显示当前合成游戏上下文；执行“打开存档中心”和 Escape 返回均无存档写入。CUA 不计应用时延；局部过滤单样本实测收益不足，冷/热分布、首个结果与同名上下文仍待。
 
 唯一证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。隔离 Playnite PID 18392/Worker 27044、profile、Worker 数据目录与私有 pipe 均见 manifest；运行中的 profile 保留供后续批次使用。Task13 冻结验收仍最后执行。
