@@ -2694,3 +2694,7 @@ Task15 已在独立 9 项画廊、10,139 条历史合成 profile 实际完成 8�
 图三设置页同 profile 实际保存深色、浅色后主页面均同步，当前恢复浅色。Owner 为 763×644 DIP 时子窗约 700×600 DIP；之后 Owner 缩到 643×533 DIP，但设置入口不可见，未能重开测量。既有 Owner 自动化 1/1 和 430 张离屏 Render QA 0 PROBLEM 不能代替缩放实机，因此图三整体仍“待验及原因”。Task25 在当前隔离 10,139 历史 profile 的 643×533 Playnite 再核空查询 8 项、“存档”2 项，显示当前合成游戏上下文；执行“打开存档中心”和 Escape 返回均无存档写入。CUA 不计应用时延；局部过滤单样本实测收益不足，冷/热分布、首个结果与同名上下文仍待。
 
 唯一证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。隔离 Playnite PID 18392/Worker 27044、profile、Worker 数据目录与私有 pipe 均见 manifest；运行中的 profile 保留供后续批次使用。Task13 冻结验收仍最后执行。
+
+## 2026-12-06 Task18 日期格方向键候选
+
+旧产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 的可见宿主键盘检查确认 Right 不移动日期格焦点。候选在 SaveCenterView 的 Popup 键盘预览上为日期按钮添加方向焦点移动：左右 ±1 日、上下 ±7 日；只在当前月移动，月首/月末箭头被控件接住，日期筛选命令不执行。SDK 8.0.423 Release 定向测试 Light 980、Dark 620、Dark 高对比度 620 DIP 为 3/3，0 失败/0 跳过；涵盖四向、首日边界和筛选仍为空。TRX、旧宿主背景、候选说明集中于[Task18唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。源校验通过，WPF 静态检查 0 error。候选提交后的根入口、Playnite 可见宿主四向实测、安装六程序集身份及同 SHA 基线/SDK10 CI仍待；Task18整体仍因减少动效实机与午夜宿主场景未完成而待验。未删除仍在使用的隔离 profile / Worker / 历史临时输出。Task13 冻结验收依旧最后执行。

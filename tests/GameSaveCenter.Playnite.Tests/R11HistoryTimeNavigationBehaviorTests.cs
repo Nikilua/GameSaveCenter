@@ -151,6 +151,41 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Contains(FindVisualChildren<TextBlock>(currentButton), text => text.IsVisible && text.Text == "2");
                 Assert.Equal(unchangedDayHeight, currentButton.ActualHeight);
 
+                var arrowStartDay = days.Single(day => day.Date?.Day == 15);
+                var arrowStartButton = FindVisualChildren<ButtonBase>(calendarCard)
+                    .Single(button => ReferenceEquals(button.DataContext, arrowStartDay));
+                var arrowExpectedDates = new[]
+                {
+                    arrowStartDay.Date!.Value.AddDays(1),
+                    arrowStartDay.Date.Value.AddDays(8),
+                    arrowStartDay.Date.Value.AddDays(7),
+                    arrowStartDay.Date.Value
+                };
+                var arrowKeys = new[] { Key.Right, Key.Down, Key.Left, Key.Up };
+                Assert.Null(GetField<DateTime?>(model, "backupHistoryCalendarDay"));
+                Assert.True(arrowStartButton.Focus());
+                for (var index = 0; index < arrowKeys.Length; index++)
+                {
+                    var keyArgs = RaisePreviewKeyDown(arrowStartButton, arrowKeys[index]);
+                    Assert.True(keyArgs.Handled);
+                    PumpLayout(window);
+                    var expectedDay = days.Single(day => day.Date == arrowExpectedDates[index]);
+                    var expectedButton = FindVisualChildren<ButtonBase>(calendarCard)
+                        .Single(button => ReferenceEquals(button.DataContext, expectedDay));
+                    Assert.Same(expectedButton, Keyboard.FocusedElement);
+                    arrowStartButton = expectedButton;
+                }
+                Assert.Null(GetField<DateTime?>(model, "backupHistoryCalendarDay"));
+
+                var firstDay = days.First(day => day.Date.HasValue);
+                var firstDayButton = FindVisualChildren<ButtonBase>(calendarCard)
+                    .Single(button => ReferenceEquals(button.DataContext, firstDay));
+                Assert.True(firstDayButton.Focus());
+                var containedBoundaryArrow = RaisePreviewKeyDown(firstDayButton, Key.Left);
+                Assert.True(containedBoundaryArrow.Handled);
+                Assert.Same(firstDayButton, Keyboard.FocusedElement);
+                Assert.Null(GetField<DateTime?>(model, "backupHistoryCalendarDay"));
+
                 Assert.True(currentButton.Focus());
                 Assert.Same(currentButton, Keyboard.FocusedElement);
                 var moveToEmptyDay = emptyDay.Date!.Value > currentDay.Date!.Value

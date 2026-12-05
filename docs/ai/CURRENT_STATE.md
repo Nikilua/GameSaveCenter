@@ -1,5 +1,7 @@
 ## 2026-12-06 隔离宿主实机复核：Task18、Task25 与设置页
 
+Task18 发现方向键缺口后已开始候选修复：日期格 ←/→、↑/↓ 移动焦点，不调用原选日命令；边界留在当前月。SDK 8.0.423 Release 定向用例在浅色、深色窄窗和高对比度三变体 3/3，源校验通过，WPF 静态扫描 0 错误。候选同 SHA 根入口、实际宿主键盘及双 SDK CI 未完成，不标产品交付；任务18仍待减少动效宿主切换与本地午夜复核。详见 [Task18 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
 Task15 已在独立 9 项画廊/10,139 条历史合成 profile 中完成 8→7、从回顾选择移除及重新预览，浅/深主题、窄窗、键盘换位/恢复和关闭动效均有实际可见 Playnite 记录，状态为“已实施并验证”；紧凑纵向列表无实测收益。Task18 在同一产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 的带数据宿主已完成有数据日筛选、空日期、切月和清除，并核对深浅主题窄窗；可见宿主已用 Shift+Tab/Enter 选日、Escape 关闭并验证相邻焦点顺序；方向键 Right 未移动日期格焦点，宿主减少动效切换仍待，整体“待验及原因”。设置主题在同一 profile 保存深色/浅色后均同步到主页面；设置窗 Owner 缩至 643×533 后没有重开测量，尺寸联动仍“待验及原因”。Task25 已在另一个隔离合成 profile 的浅色 643×533 Playnite 中重核命令目录：空查询 8 项、“存档”2 项，当前游戏上下文正确，执行首项和 Escape 返回均已观察；性能场景仍待，CUA 时延不作应用延迟。见[Task25唯一 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。
 
 证据：[Task15](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)、[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页图三](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。产品代码 SHA 保持 870ee；其根入口/CI #1754 结果沿用。Task13 冻结验收仍最后执行。

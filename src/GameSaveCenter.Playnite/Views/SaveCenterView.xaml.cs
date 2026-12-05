@@ -374,6 +374,19 @@ namespace GameSaveCenter.Playnite.Views
             return false;
         }
 
+        private static T? FindVisualParent<T>(DependencyObject? current) where T : DependencyObject
+        {
+            while (current != null)
+            {
+                if (current is T typed) return typed;
+                current = current is Visual || current is System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(current)
+                    : LogicalTreeHelper.GetParent(current);
+            }
+
+            return null;
+        }
+
         private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
         {
             for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
@@ -991,17 +1004,56 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnBackupCalendarPopupPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Escape || !BackupCalendarPopup.IsOpen) return;
+            if (!BackupCalendarPopup.IsOpen) return;
 
-            restoreCalendarToggleFocusOnClose = true;
-            if (BackupCalendarToggleButton.IsVisible && BackupCalendarToggleButton.IsEnabled)
-                Keyboard.Focus(BackupCalendarToggleButton);
-            if (DataContext is DashboardViewModel model)
-                model.IsBackupCalendarOpen = false;
-            else
-                BackupCalendarPopup.IsOpen = false;
+            if (e.Key == Key.Escape)
+            {
+                restoreCalendarToggleFocusOnClose = true;
+                if (BackupCalendarToggleButton.IsVisible && BackupCalendarToggleButton.IsEnabled)
+                    Keyboard.Focus(BackupCalendarToggleButton);
+                if (DataContext is DashboardViewModel model)
+                    model.IsBackupCalendarOpen = false;
+                else
+                    BackupCalendarPopup.IsOpen = false;
 
+                e.Handled = true;
+                return;
+            }
+
+            if (e.KeyboardDevice.Modifiers != ModifierKeys.None) return;
+
+            var dayOffset = e.Key switch
+            {
+                Key.Left => -1,
+                Key.Right => 1,
+                Key.Up => -7,
+                Key.Down => 7,
+                _ => 0
+            };
+            if (dayOffset == 0) return;
+
+            var focusedElement = e.OriginalSource as DependencyObject
+                ?? Keyboard.FocusedElement as DependencyObject;
+            var dayButton = FindVisualParent<ButtonBase>(focusedElement);
+            if (dayButton?.DataContext is not BackupCalendarDay focusedDay || !focusedDay.Date.HasValue)
+                return;
+
+            // Keep arrow navigation inside the visible month. Month changes remain available
+            // through the existing previous/next month buttons.
             e.Handled = true;
+            if (DataContext is not DashboardViewModel calendarModel) return;
+
+            var targetDate = focusedDay.Date.Value.Date.AddDays(dayOffset);
+            var targetDay = calendarModel.BackupCalendarDays.FirstOrDefault(day => day.Date?.Date == targetDate);
+            if (targetDay == null) return;
+
+            var container = BackupCalendarDayGrid.ItemContainerGenerator.ContainerFromItem(targetDay);
+            var targetButton = container == null
+                ? null
+                : FindVisualChildren<ButtonBase>(container)
+                    .FirstOrDefault(button => button.IsVisible && button.IsEnabled && ReferenceEquals(button.DataContext, targetDay));
+            if (targetButton?.Focusable == true)
+                Keyboard.Focus(targetButton);
         }
 
         private void OnBackupCalendarPopupClosed(object? sender, EventArgs e)

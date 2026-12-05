@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="424f437c-8bea-4151-8787-433d6b800fc0" name="lopmatu@SULT 2026-12-06 03:51:12" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-06T03:51:12.5134102+08:00" queuing="2026-12-06T03:51:12.5134106+08:00" start="2026-12-06T03:51:05.6463362+08:00" finish="2026-12-06T03:51:31.9799620+08:00" />
+  <TestSettings name="default" id="a28b61be-d599-439f-95da-3b784006ebe8">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-06_03_51_12" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="272eadbf-da60-469b-80ef-bf2d0db600d0" testId="19f42afd-4258-1105-b136-2c26f387cced" testName="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Dark, highContrast: True, windowWidth: 620)" computerName="SULT" duration="00:00:00.6410000" startTime="2026-12-06T03:51:13.1473604+08:00" endTime="2026-12-06T03:51:13.7841955+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="272eadbf-da60-469b-80ef-bf2d0db600d0" />
+    <UnitTestResult executionId="827f0a42-8502-4941-ac86-17157c025016" testId="2058f6aa-b458-f53b-7c05-f327bd876b89" testName="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Dark, highContrast: False, windowWidth: 620)" computerName="SULT" duration="00:00:03.7830000" startTime="2026-12-06T03:51:08.6833984+08:00" endTime="2026-12-06T03:51:12.4616569+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="827f0a42-8502-4941-ac86-17157c025016" />
+    <UnitTestResult executionId="76d25c1c-7a00-4185-837f-cd0805361382" testId="6ae90736-1352-a42d-ac3d-29577e5282fa" testName="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Light, highContrast: False, windowWidth: 980)" computerName="SULT" duration="00:00:00.6840000" startTime="2026-12-06T03:51:12.4868257+08:00" endTime="2026-12-06T03:51:13.1443621+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="76d25c1c-7a00-4185-837f-cd0805361382" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Dark, highContrast: False, windowWidth: 620)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="2058f6aa-b458-f53b-7c05-f327bd876b89">
+      <Execution id="827f0a42-8502-4941-ac86-17157c025016" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests" name="CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Dark, highContrast: True, windowWidth: 620)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="19f42afd-4258-1105-b136-2c26f387cced">
+      <Execution id="272eadbf-da60-469b-80ef-bf2d0db600d0" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests" name="CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(theme: Light, highContrast: False, windowWidth: 980)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="6ae90736-1352-a42d-ac3d-29577e5282fa">
+      <Execution id="76d25c1c-7a00-4185-837f-cd0805361382" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests" name="CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="19f42afd-4258-1105-b136-2c26f387cced" executionId="272eadbf-da60-469b-80ef-bf2d0db600d0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2058f6aa-b458-f53b-7c05-f327bd876b89" executionId="827f0a42-8502-4941-ac86-17157c025016" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6ae90736-1352-a42d-ac3d-29577e5282fa" executionId="76d25c1c-7a00-4185-837f-cd0805361382" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.52]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:01.80]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:01.87]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:07.05]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

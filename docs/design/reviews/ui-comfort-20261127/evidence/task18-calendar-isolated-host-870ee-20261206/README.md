@@ -27,6 +27,14 @@ Playnite 0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f PID 18392 使用隔离 
 
 方向键 Right 未移动日期格焦点；本次键盘日期访问使用 Shift+Tab/Enter。真实本地午夜没有等待，自动化 33/33 已覆盖本地日期边界。减少动效由自动化/离屏矩阵覆盖，但本批未在可见 Playnite 显式切换后重做日历；这是 Task18 仍“待验及原因”的剩余项。
 
+## 日期格方向键候选（2026-12-06）
+
+基线缺口来自上段的实际宿主操作：焦点在日期格时按 Right 没有移动。产品候选在 Popup 的既有 `PreviewKeyDown` 上补了方向映射：←/→ 按一日、↑/↓ 按七日移动焦点；不调用选日命令，不改变历史筛选。导航限定在当前可见月份，首尾日期的边界按键被控件接住，跨月继续使用既有上/下月按钮。Escape 关闭及原日期按钮命令不变。没有视觉资源或 XAML 改动，因此旧有 320×315 DIP 弹层浅/深/高对比度截图仍是页面视觉证据。
+
+SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比度深色 620 DIP 三种宿主视图中覆盖 Right/Down/Left/Up、首日左边界和方向操作不筛日期，TRX 3/3、0 失败、0 跳过：[task18-arrow-navigation-sdk8423.trx](tests/task18-arrow-navigation-sdk8423.trx)，SHA-256 `A7EDD8D24EF766DB10F60FE3624DE309CDCC244CB5730B489DE79588C855602D`。源校验通过，WPF 静态扫描 1,683 个本地 XAML 为 0 错误（扫描含临时 Playnite 主题，121 条既有 warning、819 条 info）。
+
+候选代码的最终根目录入口、安装身份、同 SHA 基线/SDK 10 CI 和可见 Playnite 方向键操作尚待本批终验；在这些结果补齐前不把方向键改动标为交付完成。Task18 整体仍因减少动效宿主复核和真实午夜未覆盖而“待验及原因”。
+
 ## 实际宿主截图
 
 - 浅色窄窗，Popup 打开：[calendar-open-light-narrow.jpg](calendar-open-light-narrow.jpg)
