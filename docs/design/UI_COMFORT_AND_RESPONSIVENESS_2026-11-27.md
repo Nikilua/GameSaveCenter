@@ -6,7 +6,7 @@
 
 - **图一 → 清单 15：** 场景仍是 760×640 下找到第 8 项、换到第 7 项、移除并重预览。已有覆盖是共享 32×32 DIP 主题圆角图标按钮、真实 MoveUp/MoveDown/Remove 命令不变、前后离屏图；c51 上 `ProgressRecapOrderBehaviorTests` 20/20 通过。缺口是实际 Playnite 操作及通过根入口和两侧 CI；唯一实现与证据见[Task15 图标按钮记录](reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。**状态：待验及原因。**
 - **图二 → 清单 18：** 场景为切月、空日期、清除筛选和键盘回到原日期，并区分今天、筛选日期与有存档日期。已有覆盖是锚定“日历”按钮的 320 DIP Popup、34 DIP 日期格、深浅主题/高对比离屏对照；c51 上 `R11HistoryTimeNavigationBehaviorTests` 33/33 通过。缺口是当前候选在 Playnite 中的切月、清除和焦点实机；唯一实现与证据见[Task18 日历密度记录](reviews/ui-comfort-20261127/evidence/task-18-calendar-density-20261205/README.md)。**状态：待验及原因。**
-- **图三 → 设置窗口尺寸与主题联动：** 已有覆盖是设置页与生产外壳共用 `AdaptiveThemePaletteFactory`；本批让有显式 Owner 的设置子窗跟随宿主上限并在卸载时恢复，c51 定向回归 2/2、430 张离屏 Render QA 无 `PROBLEM`。缺口是 Playnite 实际 Owner 关系、可见合成宿主与隔离安装身份。根入口 c51 因 PID 23716/28200 预检退出 1，双 SDK CI #1750 当时仍运行；唯一证据见[设置窗口尺寸记录](reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。**状态：待验及原因。**
+- **图三 → 设置窗口尺寸与主题联动：** 已有覆盖是设置页与生产外壳共用 `AdaptiveThemePaletteFactory`；本批让有显式 Owner 的设置子窗跟随宿主上限并在卸载时恢复，c51 定向回归 2/2、430 张离屏 Render QA 无 `PROBLEM`。缺口是 Playnite 实际 Owner 关系、可见合成宿主与隔离安装身份。根入口 c51 因 PID 23716/28200 预检退出 1；双 SDK CI #1750 已 completed/success，但不替代本地入口和宿主证据。唯一证据见[设置窗口尺寸记录](reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。**状态：待验及原因。**
 
 | 编号 | 场景、已有覆盖与缺口 | 状态 |
 | --- | --- | --- |
