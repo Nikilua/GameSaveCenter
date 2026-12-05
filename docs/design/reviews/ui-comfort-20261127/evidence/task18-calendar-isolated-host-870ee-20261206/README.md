@@ -5,7 +5,8 @@
 - 浮动日历不再占用历史列表的一整行：已有证据满足。
 - 带存档日期筛选、跨月、空日期及清除：已实施并验证。
 - 实际宿主键盘选择日期并关闭浮层：已实施并验证。触发器按 Enter 打开后，Shift+Tab 依次回到 12 月 1 日，Enter 筛出 100/10000；Escape 关闭 Popup，后续 Tab 到“清空范围”、Shift+Tab 回到“日历”触发器。UIA peer 为空，焦点顺序依据实际键盘操作和可见焦点框记录，不声称 UIA focused element。
-- Task18 整体：待验及原因；可见宿主已覆盖鼠标/键盘日期操作、浅深主题和窄窗，未在本批显式切换减少动效设置后重做，也未等真实本地午夜。跨午夜逻辑由同 SHA 自动化覆盖。
+- 日期格方向键候选：已实施并验证。最终 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的可见 Playnite 在浅/深主题、982×702 DIP 窄窗、减少动效及 64 条合成游戏库中完成四向移动和月初边界核对；方向键只移焦点，日期筛选不变。
+- Task18 整体：待验及原因；真实本地午夜未等待（R11 自动化覆盖本地日期边界），其他日期筛选与跨月场景沿用已有宿主证据。
 
 清单场景、已有覆盖与缺口见 [UI 舒适度清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。唯一生产实现仍是产品 SHA 870ee 中的 320 DIP 锚定 Popup 和共享日期控件，本批没有源码改动。
 
@@ -33,7 +34,15 @@ Playnite 0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f PID 18392 使用隔离 
 
 SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比度深色 620 DIP 三种宿主视图中覆盖 Right/Down/Left/Up、首日左边界和方向操作不筛日期，TRX 3/3、0 失败、0 跳过：[task18-arrow-navigation-sdk8423.trx](tests/task18-arrow-navigation-sdk8423.trx)，SHA-256 `A7EDD8D24EF766DB10F60FE3624DE309CDCC244CB5730B489DE79588C855602D`。源校验通过，WPF 静态扫描 1,683 个本地 XAML 为 0 错误（扫描含临时 Playnite 主题，121 条既有 warning、819 条 info）。
 
-候选代码的最终根目录入口、安装身份、同 SHA 基线/SDK 10 CI 和可见 Playnite 方向键操作尚待本批终验；在这些结果补齐前不把方向键改动标为交付完成。Task18 整体仍因减少动效宿主复核和真实午夜未覆盖而“待验及原因”。
+## 最终候选 SHA：方向键实机与交付门禁（2026-12-06）
+
+产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根目录 `GameSaveCenter-一键构建安装运行.cmd` exit 0，包装脚本确实 `call GameSaveCenter-Run.cmd`。安装运行 ID `20261205T200010399Z-cbfe094f`，安装版本 0.6.73；发布、ZIP/PEXT 打包成功，隔离扩展 `extension.yaml` 为 0.6.73、DLL 为 0.6.73.0，六程序集身份均为 `0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59`。根入口 TRX 2,170 项（2,112 通过、0 失败、58 跳过），159 个 WPF 隔离类运行；正式诊断在 `artifacts/build-diagnostics/20261205T200012541Z-4fa84564/`，安装报告在 `artifacts/comfort-task18-arrows-root-a56db8a1/install-report.txt`。入口 transcript 为 `artifacts/comfort-task18-arrows-root-a56db8a1/one-click-install.log`，SHA-256 `9813BD95923A7F0A5FA1322A07AE62487C5D541CDA1803230F6557249FF2FFFB`。GitHub Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321)：基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。产品箭头候选达到本批交付门禁。
+
+最终可见候选使用隔离 profile `.tmp/comfort-task18-arrows-root-a56db8a1-profile`，Playnite PID 31396，Worker PID 22964；Worker 执行文件及数据目录均位于该 profile，主页与状态栏显示“Worker 正常”，私有管道 `GameSaveCenter.Worker.Isolated.c1458a80b1634740aeb585cadb7ddb29` 存在。HostAuditSeeder manifest 记录 64/64 合成游戏。当前游戏 `GSC Audit Synthetic 001` 没有备份版本，历史显示 0/0；本批只验证焦点导航，不伪称有历史记录。
+
+实际方向键操作：深色窄窗中 Right 将今天 12 月 6 日焦点移到 7；随后 Down、Left、Up 回到 6，再用 Left 到 1，额外 Left 留在月首。设置动画关闭后，浅色窄窗重复 Right，焦点同样移到 7。两次均未按 Enter，页面保持“全部时间 / 0 版本”。Playnite 设置已保存 `ThemeMode=Light` 与 `EnableUiAnimations=false`；切换前也在深色窄窗进行了实机复核。UIA 主树仍是 `EmptyWindowAutomationPeer`，焦点结论来自实际键盘输入与可见日期格，不声称 UIA 读到了 focused element。浅色最终宿主截图：[主窗口](arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-host.jpg)；[完整日历弹层](arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-popup.jpg)。图像大小与 SHA-256 见同目录 manifest。
+
+箭头子项现为“已实施并验证”；Task18 整体因真实本地午夜未等待而仍“待验及原因”。自动化、离屏和实际 Playnite 输入分别记录，不互相替代。
 
 ## 实际宿主截图
 

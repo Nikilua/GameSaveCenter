@@ -89,9 +89,7 @@
     "status": "keyboard selection and return sequence verified in visible Playnite; UIA focused element is unavailable because host peer is EmptyWindowAutomationPeer"
   },
   "not_verified": [
-    "live local-midnight transition in Playnite (R11 automation covers the boundary)",
-    "calendar operation after explicitly changing reduced-motion setting in host",
-    "arrow-key movement among date cells; Right did not move focus"
+    "live local-midnight transition in Playnite (R11 automation covers the boundary)"
   ],
   "screenshots": [
     {
@@ -161,5 +159,113 @@
     "actual_host": "CUA driven visible Playnite with isolated synthetic profile",
     "automation": "TRX; not conflated with host input",
     "offscreen": "theme and popup-size rendering; not conflated with Playnite"
-  }
+  },
+  "candidate_sha": "a56db8a11e6f2a831a5ce600aac9b9daabb04f59",
+  "candidate_root_entry": {
+    "exit_code": 0,
+    "wrapper": "GameSaveCenter-一键构建安装运行.cmd",
+    "runner_called": "GameSaveCenter-Run.cmd",
+    "run_id": "20261205T200010399Z-cbfe094f",
+    "installed_version": "0.6.73",
+    "extension_version": "0.6.73",
+    "worker_file_version": "0.6.73.0",
+    "assembly_identity": "0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59",
+    "assembly_count": 6,
+    "trx": {
+      "total": 2170,
+      "passed": 2112,
+      "failed": 0,
+      "skipped": 58
+    },
+    "release_build": "success; 0 warnings; 0 errors",
+    "worker_publish": "success",
+    "zip": "artifacts/GameSaveCenter-0.6.73-playnite.zip",
+    "pext": "artifacts/GameSaveCenter-0.6.73.pext",
+    "install_report": "artifacts/comfort-task18-arrows-root-a56db8a1/install-report.txt",
+    "formal_diagnostics": "artifacts/build-diagnostics/20261205T200012541Z-4fa84564/",
+    "transcript": "artifacts/comfort-task18-arrows-root-a56db8a1/one-click-install.log",
+    "transcript_sha256": "9813BD95923A7F0A5FA1322A07AE62487C5D541CDA1803230F6557249FF2FFFB"
+  },
+  "candidate_ci": {
+    "run": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321",
+    "run_number": 1762,
+    "status": "completed",
+    "baseline_sdk": {
+      "job_id": 145807264720,
+      "conclusion": "success",
+      "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720"
+    },
+    "sdk_10_0_401": {
+      "job_id": 145807264886,
+      "conclusion": "success",
+      "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886"
+    }
+  },
+  "candidate_host": {
+    "playnite_pid": 31396,
+    "worker_pid": 22964,
+    "profile_path": ".tmp/comfort-task18-arrows-root-a56db8a1-profile",
+    "worker_data_path": ".tmp/comfort-task18-arrows-root-a56db8a1-profile/GameSaveCenter",
+    "worker_pipe": "GameSaveCenter.Worker.Isolated.c1458a80b1634740aeb585cadb7ddb29",
+    "worker_event_pipe": "GameSaveCenter.Worker.Isolated.c1458a80b1634740aeb585cadb7ddb29.Events",
+    "private_pipe_observed": true,
+    "synthetic_games_seeded": 64,
+    "selected_game": "GSC Audit Synthetic 001",
+    "selected_game_backup_versions": 0,
+    "theme_modes_tested": [
+      "Dark",
+      "Light"
+    ],
+    "enable_ui_animations": false,
+    "window_dip": [
+      982,
+      702
+    ],
+    "dpi": 144,
+    "uia_focused_element": "unavailable: EmptyWindowAutomationPeer"
+  },
+  "candidate_operations": [
+    {
+      "theme": "Dark",
+      "action": "Right from 2026-12-06",
+      "visible_focus": "2026-12-07",
+      "filter": "unchanged 0/0"
+    },
+    {
+      "theme": "Dark",
+      "action": "Down, Left, Up",
+      "visible_focus": "returned to 2026-12-06",
+      "filter": "unchanged 0/0"
+    },
+    {
+      "theme": "Dark",
+      "action": "Left to 2026-12-01 then Left at month edge",
+      "visible_focus": "stayed on 2026-12-01",
+      "filter": "unchanged 0/0"
+    },
+    {
+      "theme": "Light",
+      "action": "Right from 2026-12-06",
+      "visible_focus": "2026-12-07",
+      "filter": "unchanged 0/0"
+    }
+  ],
+  "candidate_screenshots": [
+    {
+      "file": "arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-host.jpg",
+      "bytes": 73274,
+      "width": 982,
+      "height": 702,
+      "sha256": "BD13753DDF46B9BAB66DF86BEE2C34DDB2CD8B1B5D73DAAF3F8FC2574759BC57",
+      "source": "visible Playnite via Computer Use"
+    },
+    {
+      "file": "arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-popup.jpg",
+      "bytes": 12182,
+      "width": 320,
+      "height": 315,
+      "sha256": "2F4B0FD4E299D48475A30B15AAF9E73CBC96D9AED790C6C16FDB17E1C944554B",
+      "source": "visible Playnite via Computer Use"
+    }
+  ]
 }
