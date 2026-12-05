@@ -15204,3 +15204,11 @@ Task18 目录 12 张截图及历史宽窗参照共 766,426 B（本次键盘流�
 为恢复有序项与未读项夹具，未改原 Task22 profile；复制到 .tmp/comfort-task22-followup-a56db8a1-profile 后只改副本 Worker SQLite，把当前合成游戏 7 条通知设未读，其他同名游戏 45 条和全局 1 条维持原未读；272 条合成备份可供实际界面选择，副本 integrity_check=ok。当前 extension Worker build identity 为 a56；Worker PID 34088 启动后由官方隔离 --shutdown helper 正常退出，helper exit 0，Playnite/Worker 最终均不在运行。
 
 实际可见操作未执行。Computer Use 枚举到标题 Playnite 的 HWND 33818020，但其屏幕截图显示独立的 Windows“系统 > 屏幕”设置窗口；刷新并再次激活后仍不一致。没有在该错误画面上点击；未操作通知、未创建或删除回顾项，也未触碰真实库。原 profile 的数据库 SHA-256 保持 A3FEE8C113B473CE32428865F0D36D558E060AF611F37848935CB9CCEACA03CD。当前合成候选保留，供窗口身份可核实后继续；Task22 为“待验及原因”。单一实现与证据继续沿用[Task22唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+
+## 2026-12-06 舒适度任务23：a56 带数据宿主窗口映射复核
+
+**场景、已有覆盖与缺口。** 对应清单第23项通知范围 ComboBox 在 Esc 后焦点返回、Space 再次展开；已有 `NotificationInboxViewBehaviorTests` 11/11、0失败/0未执行，Light/Dark、760×640 与减少动效自动化通过，离屏测试不算实体输入。同 SHA a56 的根入口 exit 0，TRX 2,170项（2,112通过、0失败、58跳过），发布/ZIP/PEXT、安装版本和六程序集身份已匹配；Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。此前旧候选实机已证明 Esc/F4，但 Space 未展开；本次只复核最终候选，不改变 Demo 视觉。
+
+**本次宿主尝试。** 以 `.tmp/comfort-task22-followup-a56db8a1-profile` 启动隔离 Playnite；数据库副本含272条合成备份和53条通知。Playnite PID 14120 命令行指定该 profile，Worker 启动日志为 a56 身份。Computer Use 返回 Playnite 窗口 ID 46663164，AX 为 `EmptyWindowAutomationPeer`，截图却显示 Windows“系统 > 屏幕”设置页；重选并刷新一次仍不匹配。未向错误窗口发送输入，未读取私有 pipe 或执行通知页操作。仅对本轮精确 PID 调用 `CloseMainWindow()`，Playnite 和该 profile Worker 均正常退出。
+
+**验收状态。** Task23 继续“待验及原因”：自动化、同 SHA 根入口和 CI 已有候选证据，但最终候选可见宿主的 Esc→Space、两主题/窄窗/减少动效操作未发生。详细信息收敛在[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。本次没有源码变化，复用 a56 门禁；纯文档更新不重跑入口或 CI。任务13冻结验收仍留最后。

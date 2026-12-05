@@ -1,5 +1,13 @@
 # Task 23：通知游戏范围筛选的 Esc 焦点与 Space 重开
 
+## 2026-12-06 a56 候选隔离宿主窗口复核
+
+**场景与既有覆盖。** 清单第 23 项要求通知范围筛选框按 Esc 后焦点返回、Space 再次展开，并在深浅主题、窄窗与减少动效下检查。候选产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的隔离 WPF 组已有 `NotificationInboxViewBehaviorTests` 11/11 通过、0 失败、0 未执行；TRX 位于 `artifacts/build-diagnostics/20261205T200012541Z-4fa84564/tests/wpf.NotificationInboxViewBehaviorTests/wpf.NotificationInboxViewBehaviorTests.trx`。同 SHA 根入口已调用 `GameSaveCenter-Run.cmd` 并 exit 0，完整 TRX 2,170 项（2,112 通过、0 失败、58 跳过）；Windows workflow [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。候选只改键盘路由，没有改变 Demo 视觉布局。
+
+**带数据宿主尝试与边界。** 使用副本 `.tmp/comfort-task22-followup-a56db8a1-profile` 启动 Playnite；副本含 272 条合成备份和 53 条通知记录，Worker 扩展日志身份为 `0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59`。Playnite PID `14120` 命令行明确使用该 `--userdatadir`，Computer Use 返回 Playnite 标题窗口 ID `46663164`，AX 树也报告 Playnite 的 `EmptyWindowAutomationPeer`；但图像仍显示 Windows“系统 > 屏幕”设置页。按技能重选并刷新一次后仍错配，因此没有向该画面输入或点击。之后对本轮唯一进程调用 `CloseMainWindow()` 正常退出，profile Worker 也已退出；未读取私有管道响应。
+
+**结论。** 自动化、根入口和双 SDK 门禁满足候选代码证据；隔离 profile 中虽有带数据，Computer Use 没有给出对应 Playnite 的可核对画面，因此 Esc/Space 的实际宿主操作仍“待验及原因”。不把设置页截图作为产品证据，也不操作真实库。候选 profile 保留供窗口映射可用时复测。本次无产品源码变化，沿用 a56 同 SHA 门禁，不重跑安装入口或重复触发 CI。
+
 ## 场景、既有覆盖与缺口
 
 清单第 23 项要求在窄窗和窗口边缘打开历史日期、通知筛选、命令目录弹层，关闭后焦点返回，并检查另一物理 DPI 屏。此前隔离 WPF 定向组 43/43 覆盖 620/860/1040 DIP、深浅色和 100%/200% 字体缩放。同 SHA `f54d67e6cdc053e2a947ce20407fee2da5de1137` 的可见宿主验证历史日期及命令目录弹层完整可达，Esc 后触发按钮获得焦点；通知页“全部游戏/当前游戏”筛选可展开，但关闭后焦点曾留在 Window，Space 无法再次打开。日期与命令目录场景和旧宿主边界见[Task 23 工作日志](../../../../../ai/WORKLOG.md#2026-12-03-舒适度任务-23-窄窗弹层实机复核)。

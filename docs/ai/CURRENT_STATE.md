@@ -1155,3 +1155,6 @@ A14版本详情已覆盖时间、来源、文件/大小、保护、readiness、�
 ### Task24 IPC 取消竞态候选（2026-12-05）
 
 筛选历史的 caller/timeout 取消若以 EOF/PipeDisconnected 或 IO 结束，也会排队发送 Worker CancelReadRequest；仍排除 HostShutdown、未发送请求和不可取消查询。SDK8 Release 候选测试 1/1，IPC 客户端类 13/13，0 失败/跳过；这些首次结果的 build identity 还是 bd6801c 父提交，最终 SHA 重建与同 SHA workflow 待补。Playnite 隔离 PID 21284 仍无法由 CUA 操作并阻止根入口，Task24 状态待验。详情见 [Task24 IPC 证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+## 2026-12-06 舒适度任务23：最终候选宿主窗口错配
+
+Task23 场景为通知筛选框关闭后焦点返回、Space 重开。候选 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的 `NotificationInboxViewBehaviorTests` 11/11 通过；同 SHA 根入口 exit 0（TRX 2,112/0/58）及 Windows workflow #1762 两个 SDK job 均成功。隔离合成副本含272条备份和53条通知，但 Computer Use 选择 Playnite 窗口 ID 46663164 后两次图像仍为 Windows“系统 > 屏幕”；没有发送输入或读取私有 pipe。仅本轮 PID 14120 经 `CloseMainWindow()` 正常关闭，profile Worker 已结束。Task23 继续“待验及原因”；详见[唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。

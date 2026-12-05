@@ -2702,3 +2702,6 @@ Task15 已在独立 9 项画廊、10,139 条历史合成 profile 实际完成 8�
 ## 2026-12-06 Task22 a56 实机夹具续接
 
 Task22 当前产品代码已包含在 a56db8a11e6f2a831a5ce600aac9b9daabb04f59；同 SHA 根入口 2,112/0/58、安装身份和双 SDK Windows run #1762 均通过。Task22 仍缺真实界面删除/批量已读操作。为避免继续沿用空 selection 和已读夹具，已从旧合成 profile 复制独立 .tmp/comfort-task22-followup-a56db8a1-profile，仅在副本将当前游戏 7 条通知设为未读；同名另一游戏 45 条及全局 1 条保持未读，272 个合成备份可选，SQLite integrity_check=ok。Computer Use 对 Playnite HWND 返回了系统显示设置画面，刷新/重新激活仍错配；未点按任何控件，官方隔离 shutdown exit 0，profile 保留。后续可直接复用此 profile；证据仍唯一归档在[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+## 2026-12-06 Task23 候选宿主复核边界
+
+Task23 Space 重开候选 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 已有 `NotificationInboxViewBehaviorTests` 11/11、根入口 exit 0 和 Windows run #1762 两个 SDK job 成功。含272条合成备份/53条通知的隔离 profile 启动成功；Computer Use 对 Playnite 窗口 ID 46663164 返回的图像仍是系统设置页，因此不得向该状态发输入。PID 14120 已正常退出，profile Worker 已结束；Task23 可见宿主仍待验。详细证据在[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
