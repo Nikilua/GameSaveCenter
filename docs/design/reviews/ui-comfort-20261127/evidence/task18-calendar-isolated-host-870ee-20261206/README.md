@@ -58,3 +58,7 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 - 早期空历史宽窗截图仅作浮层布局参考：[calendar-dark-wide.jpg](calendar-dark-wide.jpg)
 
 图像 SHA、筛选计数和宿主身份见同目录 [evidence-manifest.json](evidence-manifest.json)。CUA 主树是 EmptyWindowAutomationPeer，不声称外部 UIA 自动化覆盖；上述操作来自实际可见宿主交互。
+
+## 清理与磁盘
+
+根入口构建临时目录 .tmp/comfort-task18-arrows-root-a56db8a1-build（1,001 文件，277,796,384 B）与测试临时目录 .tmp/comfort-task18-arrows-root-a56db8a1-test-temp（32 文件，12,708,736 B）均已核对：解析路径位于仓库 .tmp、路径链及内容无重解析点、无 Git 跟踪/工作树/活动进程，文档无引用。精确 PowerShell Remove-Item -LiteralPath ... -Recurse -Force 被自动审查以 policy block 拒绝，未执行；逻辑删除 0 B，两路径仍存在。D 盘删除前/后空余均为 12,196,847,616 B；C 盘为 6,437,494,784 → 6,437,076,992 B（减少 417,792 B，无法归因于清理）。保留隔离宿主 profile（265,631,610 B）、最新 ZIP/PEXT、安装报告、入口 transcript 与正式诊断；不改用其他删除方式绕过审查。

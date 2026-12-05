@@ -267,5 +267,32 @@
       "sha256": "2F4B0FD4E299D48475A30B15AAF9E73CBC96D9AED790C6C16FDB17E1C944554B",
       "source": "visible Playnite via Computer Use"
     }
-  ]
+  ],
+  "cleanup": {
+    "preflight": "both directories under repository .tmp; parent chain and contents have no reparse points; no tracked files, worktrees, active processes, or documentation references",
+    "requested_method": "PowerShell Remove-Item -LiteralPath -Recurse -Force",
+    "outcome": "blocked by automatic policy review before execution",
+    "deleted_logical_bytes": 0,
+    "targets": [
+      {
+        "path": ".tmp/comfort-task18-arrows-root-a56db8a1-build",
+        "files": 1001,
+        "logical_bytes": 277796384,
+        "still_exists": true
+      },
+      {
+        "path": ".tmp/comfort-task18-arrows-root-a56db8a1-test-temp",
+        "files": 32,
+        "logical_bytes": 12708736,
+        "still_exists": true
+      }
+    ],
+    "c_free_before": 6437494784,
+    "c_free_after": 6437076992,
+    "c_free_delta": -417792,
+    "d_free_before": 12196847616,
+    "d_free_after": 12196847616,
+    "d_free_delta": 0,
+    "retained": "isolated Playnite profile, current package ZIP/PEXT, install report, root transcript, formal diagnostics"
+  }
 }
