@@ -1,0 +1,22 @@
+FINAL_SHA=c51abd6daf3868a44da940384cdba249217c19f1
+ENTRY=GameSaveCenter-一键构建安装运行.cmd
+ISOLATED_PROFILE=D:\workplace\github\GameSaveCenter\.tmp\comfort-settings-root-c51abd6d\profile
+==============================================
+  GameSaveCenter build, install and run
+==============================================
+
+Space preflight D:\: available 14879395840 bytes, configured headroom 4294967296 bytes
+Space preflight C:\: available 6622638080 bytes, configured headroom 1073741824 bytes
+Budget basis: Conservative configurable headroom, not measured peak usage. SDK downloads, NuGet cache growth and host data are additional unknowns.
+Exception: D:\workplace\github\GameSaveCenter\scripts\PlayniteHostIsolation.ps1:67
+Line |
+  67 |          throw "Isolated Playnite audit refused because Playnite or Ga …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Isolated Playnite audit refused because Playnite or GameSaveCenter Worker is already running:
+     | Playnite.DesktopApp [23716], GameSaveCenter.Worker [28200]. Close the user instance manually, then retry.
+
+[FAILED] Build or installation did not complete. Exit code: 1
+See the configured run log under artifacts.
+ROOT_ENTRY_EXIT=1
+C_FREE_AFTER=6622633984
+D_FREE_AFTER=14879395840

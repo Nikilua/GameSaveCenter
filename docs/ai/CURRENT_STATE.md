@@ -1,6 +1,6 @@
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 
-设置页现在只在 Playnite 提供明确的独立 Owner 窗口时，按 Owner 尺寸限制设置子窗，并在 Owner 缩小时同步收窄；无 Owner 的嵌入页维持原策略。设置主题原本已共用生产 `AdaptiveThemePaletteFactory`，未复制第二套颜色。浅色 1040×720、深色 920×620（减少动效）离屏图和 Owner/键盘自动化已归档。产品 SHA `5f9ecc12d24492e182f5804921da0adacc558a9a` 的提交后源码门禁测试因断言字符串不匹配而失败（2 项中 1 通过、1 失败、0 跳过），测试断言已修正，修复候选将形成新 SHA。CUA 当前没有 Playnite 窗口，Owner 实际关系、最终 SHA 根入口/Worker 与 CI 仍待；因此不标交付完成。证据：[设置窗口尺寸对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。
+设置子窗仅在明确 Owner 时同步宿主尺寸；Owner 缩小时收窄，放大时不覆盖用户已缩小的设置窗，卸载后恢复上限。主题仍共用生产 `AdaptiveThemePaletteFactory`。最终产品 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送且 origin/main 已核对。Owner 定向 2/2、图一/图二回归 53/53 通过，Render QA 430 PNG/0 PROBLEM，均是自动化或离屏证据。根目录入口实际调用 `GameSaveCenter-Run.cmd` 后 exit 1：Playnite PID 23716 与 Task23 Worker PID 28200 阻止隔离启动，未构建/安装/启动新宿主。run #1750 的基线与 SDK10 job 最后查询仍运行中；可见宿主、Owner 关系、安装身份和 Worker pipe 缺失，当前为“待验及原因”。清理本批临时目录逻辑 93,186,174 B，C 盘变化 0，D 盘空余 +94,863,360 B；保留最新包和归档诊断。详情见[设置窗口证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。任务13冻结验收最后执行。
 
 ## 2026-12-05 舒适度任务 29：最终候选自动化复核
 

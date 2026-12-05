@@ -33,6 +33,18 @@
 
 ## 实际宿主与状态
 
-本次 Computer Use 枚举到 ChatGPT、Windows 设置和 Bettbox，没有 Playnite 窗口。用户原图是反馈前的可见 UI；之后两张图和行为 TRX 只属于自动化/离屏证据。当前没有最终候选 SHA 的可见 Playnite 窗口、合成游戏主页、安装程序集身份或私有 Worker 管道证据；Playnite 中设置窗的 Owner 关系仍待实机确认。
+## 最终候选复核
 
-因此设置窗尺寸适配尚不能标为交付完成，当前为“待验及原因”。最终产品提交 SHA、根目录一键入口退出码与安装运行身份、两侧 Windows CI 和可见宿主结果将在本 README 的后续提交记录中补齐。项目 Demo 的指定 `GameSaveCenter.AcrylicFork/src/GameSaveCenter.Playnite/Design/` 目录在当前 checkout 不存在；本批为宿主尺寸联动，没有替换页面视觉体系。
+产品候选 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送，`origin/main` 与该 SHA 相同。SDK 8.0.423 / Release 定向组为 2/2 通过、0 失败、0 跳过，见 [`settings-owner-size-final.trx`](tests/settings-owner-size-final.trx)，SHA-256 `7D3DFF79E98C1A682DECEC76D3414C1797E6D6280C6139D00D251E6A2C92E81C`。测试包含实际 WPF Owner 窗口缩放/恢复行为与显式 Owner 源码保护断言。
+
+同一 c51 上补跑图一/图二对应的窄窗与日期集成回归：`ProgressRecapOrderBehaviorTests` 20/20、`R11HistoryTimeNavigationBehaviorTests` 33/33，合计 53/53 通过，0 失败、0 跳过；TRX 为 [`task15-task18-integration-c51abd6d.trx`](tests/task15-task18-integration-c51abd6d.trx)，SHA-256 `6429BBF3B3129EE2B933817D3719551A3D09A220F064AD28E16BC9D25E08B32F`。该结果是自动化证据，不替代可见宿主操作。
+
+最终 SHA 离屏 Render QA 完成 430 张 PNG，报告为 0 个 `PROBLEM`，见 [`render-qa-c51abd6d.txt`](render-qa/render-qa-c51abd6d.txt)；报告绑定 c51，包含 Light/Dark 页面，输入桌面保持 `Default`。仓库源校验 exit 0。离屏图片和测试自动化不代表可见 Playnite。
+
+已在 c51 上实际运行根目录 `GameSaveCenter-一键构建安装运行.cmd`。入口调用 `GameSaveCenter-Run.cmd`，exit 1；SDK/磁盘预检通过后，`PlayniteHostIsolation.ps1` 在构建前因 Playnite PID 23716 与 Task23 Worker PID 28200 仍运行而拒绝启动。原始控制台记录见 [`root-entry-c51abd6d-exit1.txt`](diagnostics/root-entry-c51abd6d-exit1.txt)。因此本次没有重新构建、运行全量测试、发布、生成 ZIP/PEXT、安装或启动；没有安装版本、六程序集身份或本候选私有管道结果。隔离 profile 与专属输出尚未创建，上一可用打包目录未被改动。上述两个进程属于其他已记录的隔离 profile，本批没有停止或覆盖它们。
+
+GitHub Actions `windows-build.yml` 的 c51 run #1750 为 [`47453369092`](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092)；基线 job [145460546701](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092/job/145460546701) 和 SDK 10.0.401 job [145460546976](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092/job/145460546976) 在本次记录时仍运行中，终态待补。前一候选 5f9 的 run [#1749](https://github.com/Nikilua/GameSaveCenter/actions/runs/47452494705) 两 job 均失败于源码结构测试期待错误的 Owner 事件变量；两个 job 的全量 TRX 都是 1,395 项、1,376 通过、1 失败、18 跳过，失败项是同一断言文本。保留的原始诊断 artifact 分别为基线 [15904031933](https://github.com/Nikilua/GameSaveCenter/actions/runs/47452494705/artifacts/15904031933)（681,195 B，SHA-256 `3271147e5bec7495ebc06938a6418003b5f552c264b34e6034bc69d9d9e87b6a`）与 SDK10 [15903607820](https://github.com/Nikilua/GameSaveCenter/actions/runs/47452494705/artifacts/15903607820)（594,107 B，SHA-256 `2aa29f8abc3745ac699d67fb05d5478f1f88ff1f5145f5f21c79c4c5ee5cadea`）。本地提交后失败 TRX 也保存在 `diagnostics/final-5f9ecc12-owner-source-assertion-failure.trx`；修正的只是该测试期望字符串，c51 定向复跑通过。
+
+本次 Computer Use 仍未枚举到 Playnite 窗口；设置页 Owner 的实际宿主关系、合成数据首页和私有 Worker pipe 未核验。设置窗尺寸跟随显式 Owner 的代码、自动化和离屏证据已具备，但根据验收门禁整体仍登记“待验及原因”，不能标记交付完成。项目 Demo 指定目录 `GameSaveCenter.AcrylicFork/src/GameSaveCenter.Playnite/Design/` 在当前 checkout 不存在；本批只联动宿主尺寸，没有另建主题调色板或替换页面视觉体系。
+
+本批结束清理只针对已完成的本批临时测试和离屏输出：`.tmp/comfort-settings-owner-size-final-c51abd6d`（26 文件，9,066,408 B）、`.tmp/comfort-settings-user-feedback-c51abd6d`（28 文件，8,434,080 B）和 `artifacts/ui-qa/user-ui-feedback-settings-20261205`（868 文件，75,685,686 B）。删除前确认全部在仓库 `.tmp/` 或 `artifacts/`，路径链和内容无重解析点、Git 跟踪文件或嵌套工作树；相关进程已退出，引用到的 TRX、截图、渲染报告与入口输出均已复制到本证据目录。`Remove-Item -LiteralPath -Recurse -Force` 后三个目录均消失；逻辑删除共 93,186,174 B。C 盘余量 6,622,810,112→6,622,810,112 B（0），D 盘 14,869,663,744→14,964,527,104 B（+94,863,360）。保留最新打包目录 `artifacts/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec`、其他任务的 profile/Worker 和所有文档引用诊断；入口预检失败前没有创建本批安装 profile 或根入口输出目录。

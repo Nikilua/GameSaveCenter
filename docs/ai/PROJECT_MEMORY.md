@@ -1,6 +1,6 @@
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 
-用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。源码确认主题已复用 `AdaptiveThemePaletteFactory`，不需要重复实现配色。候选只在 `GameSaveCenterSettingsView` 所在窗口有明确 `Owner` 时限制设置子窗的 `MaxWidth/MaxHeight`；跟随 Owner 尺寸变化，页面卸载恢复原上限，不设置 Owner 时不改变 WPF 宿主窗口策略。不要据离屏测试推断 Playnite 实际 Owner 关系，须在可见隔离宿主确认。离屏浅色 1040×720、深色 920×620 减少动效和键盘焦点自动化行为用例 1/1 通过。产品 SHA `5f9ecc12d24492e182f5804921da0adacc558a9a` 上 2 项定向组有 1 通过、1 因源码断言名称不匹配失败，已修正测试断言并需形成新候选重跑；不能据该 SHA 的组判通过。根入口、双 SDK CI 和可见宿主仍待。本项暂为“待验及原因”，不算交付。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。
+用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。生产主题原本已复用 `AdaptiveThemePaletteFactory`。`GameSaveCenterSettingsView` 只在所在窗口有明确 `Owner` 时限制设置子窗 `MaxWidth/MaxHeight`；跟随 Owner 缩小，Owner 放大不覆盖用户较小窗口，卸载后恢复原上限，无 Owner 时不改宿主策略。候选产品 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送且 `origin/main` 相同。SDK8 Release 设置 Owner 定向 2/2、图一回顾顺序 20/20、图二日历/历史 33/33 均通过，430 PNG 离屏 Render QA 0 `PROBLEM`。这些不替代 Playnite 实机。根目录入口调用 `GameSaveCenter-Run.cmd` 后在编译前因旧隔离 Playnite PID 23716 与 Task23 Worker PID 28200 exit 1；未安装或停止其他任务进程。Windows run #1750 `47453369092` 的基线与 SDK10 job 最后查询仍在运行；Owner 关系、合成宿主、pipe 和双 SDK终态未齐，维持“待验及原因”。清理了本批已完成 `.tmp`/Render QA 输出共逻辑 93,186,174 B，D 盘空余增加 94,863,360 B；保留最新包和文档证据。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。不要强杀或覆盖 23716/28200 所在的其他任务 profile；Task13 冻结验收留最后。
 
 ## 2026-12-05 舒适度任务 29：最终候选磁盘不足回归
 
