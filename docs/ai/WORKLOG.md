@@ -15212,3 +15212,11 @@ Task18 目录 12 张截图及历史宽窗参照共 766,426 B（本次键盘流�
 **本次宿主尝试。** 以 `.tmp/comfort-task22-followup-a56db8a1-profile` 启动隔离 Playnite；数据库副本含272条合成备份和53条通知。Playnite PID 14120 命令行指定该 profile，Worker 启动日志为 a56 身份。Computer Use 返回 Playnite 窗口 ID 46663164，AX 为 `EmptyWindowAutomationPeer`，截图却显示 Windows“系统 > 屏幕”设置页；重选并刷新一次仍不匹配。未向错误窗口发送输入，未读取私有 pipe 或执行通知页操作。仅对本轮精确 PID 调用 `CloseMainWindow()`，Playnite 和该 profile Worker 均正常退出。
 
 **验收状态。** Task23 继续“待验及原因”：自动化、同 SHA 根入口和 CI 已有候选证据，但最终候选可见宿主的 Esc→Space、两主题/窄窗/减少动效操作未发生。详细信息收敛在[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。本次没有源码变化，复用 a56 门禁；纯文档更新不重跑入口或 CI。任务13冻结验收仍留最后。
+
+## 2026-12-06 舒适度任务24：当前集成 SHA 等待与取消回归
+
+**场景和代码对照。** 清单 Task24 要覆盖历史读取、回顾预览的快速/慢速反馈、等待可取消、旧结果保护、可导航和完成后重试。当前集成产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 相对 Task24 最终实现只在 `SaveCenterView.xaml.cs` 增加日历日期格方向键处理；等待/取消代码路径未变，没有性能证据支持新增优化。
+
+**同 SHA 回归证据。** 从该 SHA 根目录一键入口原始诊断读取 5 个不重叠测试组：`R11HistoryTimeNavigationBehaviorTests` 33/33、`ProgressRecapOrderBehaviorTests` 20/20、`LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13、`IpcReadCancellationRegistryTests` 3/3；合计 73/73 通过、0 失败、0 跳过。慢操作与取消状态方法在 Light/Dark 均通过。全量入口 TRX 为2,170项（2,112通过、0失败、58跳过）。原始 TRX 位于 `artifacts/build-diagnostics/20261205T200012541Z-4fa84564/tests/`。
+
+**交付边界。** 产品 SHA a56 的根入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，安装/发布/ZIP/PEXT/六程序集身份已核；Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 两个 SDK job completed/success。本轮带数据 profile 的窗口图像错配，Task24 的历史与预览取消、返回重试及深浅主题/窄窗/键盘/减少动效仍未做实际宿主复核，私有 pipe 未读取。总体保持“待验及原因”，不把自动化或已完成门禁当作可见收益。详细证据收敛到[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。本批只核对已有 TRX 和文档，不改源码，故不重跑入口或仅为文档提交重复触发 CI。Task13 冻结验收仍最后执行。

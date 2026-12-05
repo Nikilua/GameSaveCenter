@@ -1,5 +1,13 @@
 # Task24 当前代码等待、取消回归
 
+## 2026-12-06 当前候选集成 SHA 回归复核
+
+**清单场景与已有实现。** Task24 要求历史查询和缩略图预览的快/慢反馈、等待期间可导航、取消后保留旧结果并允许重试，离页后不遗留旧状态。a56 候选与此前 Task24 最终实现相比，`SaveCenterView.xaml.cs` 的差异仅为日历日期格方向键导航；等待、取消和预览处理未改。此轮使用同 SHA 根目录一键入口已经生成的原始 TRX，不重复运行产品门禁。
+
+**当前 SHA 定向覆盖。** 产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根诊断目录 `artifacts/build-diagnostics/20261205T200012541Z-4fa84564/tests/` 中，相关互不重叠测试组：`R11HistoryTimeNavigationBehaviorTests` 33/33、`ProgressRecapOrderBehaviorTests` 20/20、`LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13、`IpcReadCancellationRegistryTests` 3/3，合计 73/73 通过、0 失败、0 跳过。R11 的 `ReadCancellationWaitsForSlowWorkAndReportsTheResultInTheSaveView` 在 Light 与 Dark 参数均通过。根入口总计 TRX 2,170 项、2,112 通过、0 失败、58 跳过。
+
+**门禁与宿主边界。** a56 的 `GameSaveCenter-一键构建安装运行.cmd` 已实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，发布、ZIP/PEXT、0.6.73 安装版本及六程序集身份一致；Windows workflow [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。今天启动的带数据隔离 profile 窗口截图仍错配到系统设置页，故没有执行历史/预览取消操作、双主题/窄窗/键盘/减少动效可见检查或私有 pipe 读取。Task24 仍为“待验及原因”，自动化结果不单独证明实际玩家端到端收益；无性能数据支持进一步改代码。
+
 ## 场景与结论
 
 清单 Task24 要求历史查询和缩略图预览快速完成、慢等待、用户取消及结束后重试；等待期间可导航，返回后不残留旧状态。这个批次只补当前产品源码上的自动化回归，不操作真实 Playnite 窗口。快慢反馈、取消和旧作用域防护的自动化证据增加到当前提交，但带历史与画廊数据的可见宿主仍未验证，因此 Task24 保持“待验及原因”。

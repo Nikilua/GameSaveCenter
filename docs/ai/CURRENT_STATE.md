@@ -1158,3 +1158,6 @@ A14版本详情已覆盖时间、来源、文件/大小、保护、readiness、�
 ## 2026-12-06 舒适度任务23：最终候选宿主窗口错配
 
 Task23 场景为通知筛选框关闭后焦点返回、Space 重开。候选 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的 `NotificationInboxViewBehaviorTests` 11/11 通过；同 SHA 根入口 exit 0（TRX 2,112/0/58）及 Windows workflow #1762 两个 SDK job 均成功。隔离合成副本含272条备份和53条通知，但 Computer Use 选择 Playnite 窗口 ID 46663164 后两次图像仍为 Windows“系统 > 屏幕”；没有发送输入或读取私有 pipe。仅本轮 PID 14120 经 `CloseMainWindow()` 正常关闭，profile Worker 已结束。Task23 继续“待验及原因”；详见[唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+## 2026-12-06 舒适度任务24：当前集成 SHA 自动化回归
+
+Task24 当前 a56 产品 SHA 的等待/取消相关测试组从根诊断中核对为 73/73 通过、0 失败、0 跳过；包含 R11 33、回顾预览/顺序 20、LatestRequestCoordinator 4、Worker IPC 客户端 13、Worker 取消注册表 3。完整入口 TRX 2,170 项（2,112/0/58）；根入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，Windows run #1762 两个 SDK job 均成功。实机带数据历史/预览取消、离页返回和重试仍未操作，Computer Use 当前把 Playnite 截图错配为系统设置。Task24 继续“待验及原因”；详见[唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。

@@ -2705,3 +2705,6 @@ Task22 当前产品代码已包含在 a56db8a11e6f2a831a5ce600aac9b9daabb04f59�
 ## 2026-12-06 Task23 候选宿主复核边界
 
 Task23 Space 重开候选 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 已有 `NotificationInboxViewBehaviorTests` 11/11、根入口 exit 0 和 Windows run #1762 两个 SDK job 成功。含272条合成备份/53条通知的隔离 profile 启动成功；Computer Use 对 Playnite 窗口 ID 46663164 返回的图像仍是系统设置页，因此不得向该状态发输入。PID 14120 已正常退出，profile Worker 已结束；Task23 可见宿主仍待验。详细证据在[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+## 2026-12-06 Task24 a56 集成回归
+
+当前 a56 SHA 的 Task24 相关互不重叠 TRX 组为 R11 33、ProgressRecapOrder 20、LatestRequestCoordinator 4、WorkerIpcClient 13、IpcReadCancellationRegistry 3，合计 73/73、0失败/0跳过；慢操作取消 UI 用例 Light/Dark 通过。a56 根入口 2,112通过/0失败/58跳过且 exit 0，Windows #1762 双 SDK 成功。未执行实际带数据宿主取消/重试，状态仍待验。以后复核引用[Task24唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)，不另造重复证据。
