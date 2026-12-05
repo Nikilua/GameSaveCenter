@@ -4,8 +4,8 @@
 
 - 浮动日历不再占用历史列表的一整行：已有证据满足。
 - 带存档日期筛选、跨月、空日期及清除：已实施并验证。
-- 实际宿主键盘选择日期并返回焦点：待验及原因；本次 Playnite 输入未能确认日期格导航或 Escape 关闭。
-- Task18 整体：待验及原因，因为清单场景明确要求键盘往返；自动化覆盖不替代宿主操作。
+- 实际宿主键盘选择日期并关闭浮层：已实施并验证。触发器按 Enter 打开后，Shift+Tab 依次回到 12 月 1 日，Enter 筛出 100/10000；Escape 关闭 Popup，后续 Tab 到“清空范围”、Shift+Tab 回到“日历”触发器。UIA peer 为空，焦点顺序依据实际键盘操作和可见焦点框记录，不声称 UIA focused element。
+- Task18 整体：待验及原因；可见宿主已覆盖鼠标/键盘日期操作、浅深主题和窄窗，未在本批显式切换减少动效设置后重做，也未等真实本地午夜。跨午夜逻辑由同 SHA 自动化覆盖。
 
 清单场景、已有覆盖与缺口见 [UI 舒适度清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。唯一生产实现仍是产品 SHA 870ee 中的 320 DIP 锚定 Popup 和共享日期控件，本批没有源码改动。
 
@@ -23,7 +23,9 @@ Playnite 0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f PID 18392 使用隔离 
 
 ## 实际宿主键盘检查及剩余缺口
 
-对已筛选日期尝试方向键和 Tab：Right 将焦点移至清空范围工具栏，Shift+Tab 回到日历触发器，Tab 移至最近版本工具栏，没有在日期格间移动。Escape 未关闭 Popup。故实际宿主键盘选日、关闭后焦点恢复仍未验证。跨本地午夜的实时钟边界也未在宿主等待；自动化已有覆盖。减少动效属于自动化覆盖，本批没有在宿主切换后重做日历操作。
+重新把焦点放在“日历”触发器后按 Enter 打开，Playnite 可见焦点落在今天（12 月 6 日）。在日历内按 Shift+Tab 依次聚焦 12 月 5、4、3、2、1 日；焦点读取到 12 月 1 日含 10,000 个版本，按 Enter 后历史页显示 100/10000，日历仍开且该日期标记“正在筛选”。按 Escape 后 Popup 关闭；随后 Tab 到“清空范围”、Shift+Tab 返回“日历”触发器，页面仍为 100/10000。点击清空恢复 100/10139。此为实际宿主键盘操作；CUA 的 UIA 主树是 EmptyWindowAutomationPeer，因此不声称由 UIA 读取 focused element。最终键盘操作后的浅色全历史页截图：[calendar-keyboard-return-light-643x533.jpg](calendar-keyboard-return-light-643x533.jpg)。
+
+方向键 Right 未移动日期格焦点；本次键盘日期访问使用 Shift+Tab/Enter。真实本地午夜没有等待，自动化 33/33 已覆盖本地日期边界。减少动效由自动化/离屏矩阵覆盖，但本批未在可见 Playnite 显式切换后重做日历；这是 Task18 仍“待验及原因”的剩余项。
 
 ## 实际宿主截图
 
@@ -35,6 +37,7 @@ Playnite 0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f PID 18392 使用隔离 
 - 深色清除后全历史：[history-dark-cleared.jpg](history-dark-cleared.jpg)
 - 深色全历史及窄窗页面：[history-dark-narrow-all-history.jpg](history-dark-narrow-all-history.jpg)
 - 窗口缩至 643×533 后恢复浅色：[host-light-restored-narrow-643x533.jpg](host-light-restored-narrow-643x533.jpg)
+- 键盘选日、Escape 返回并清空后恢复全历史：[calendar-keyboard-return-light-643x533.jpg](calendar-keyboard-return-light-643x533.jpg)
 - 早期空历史宽窗截图仅作浮层布局参考：[calendar-dark-wide.jpg](calendar-dark-wide.jpg)
 
 图像 SHA、筛选计数和宿主身份见同目录 [evidence-manifest.json](evidence-manifest.json)。CUA 主树是 EmptyWindowAutomationPeer，不声称外部 UIA 自动化覆盖；上述操作来自实际可见宿主交互。

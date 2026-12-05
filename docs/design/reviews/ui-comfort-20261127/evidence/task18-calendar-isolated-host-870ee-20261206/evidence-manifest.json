@@ -65,19 +65,33 @@
     {
       "action": "clear filter in Dark and restore extension theme to Light",
       "visible_count": "100/10139"
+    },
+    {
+      "action": "keyboard: Return opens Calendar from trigger; Shift+Tab to 2026-12-01; Return selects date",
+      "visible_count": "100/10000"
+    },
+    {
+      "action": "keyboard: Escape closes popup; Tab/Shift+Tab traverses Clear Range and Calendar trigger",
+      "visible_count": "100/10000"
+    },
+    {
+      "action": "clear date range after keyboard selection",
+      "visible_count": "100/10139"
     }
   ],
   "keyboard_attempt": {
-    "right_from_selected_day": "focus moved to Clear Range toolbar; did not navigate date grid",
-    "shift_tab": "returned focus to Calendar trigger",
-    "tab": "moved focus to Recent Version toolbar",
-    "escape": "did not close popup",
-    "status": "not verified in actual host"
+    "reopen": "Return from Calendar trigger opened popup with focus on 2026-12-06",
+    "shift_tab": "moved focus 2026-12-06 -> 12-05 -> 12-04 -> 12-03 -> 12-02 -> 12-01",
+    "return_on_day1": "selected 2026-12-01; history showed 100/10000; accessible label marked filtering",
+    "escape": "closed popup after keyboard selection",
+    "post_close_tab_sequence": "Tab reached Clear Range; Shift+Tab returned to Calendar trigger",
+    "right_arrow": "did not move focus within the date grid",
+    "status": "keyboard selection and return sequence verified in visible Playnite; UIA focused element is unavailable because host peer is EmptyWindowAutomationPeer"
   },
   "not_verified": [
-    "keyboard date-grid navigation and Escape dismissal/focus restoration in Playnite",
-    "live local-midnight transition in Playnite",
-    "calendar operation after changing reduced-motion setting in host"
+    "live local-midnight transition in Playnite (R11 automation covers the boundary)",
+    "calendar operation after explicitly changing reduced-motion setting in host",
+    "arrow-key movement among date cells; Right did not move focus"
   ],
   "screenshots": [
     {
@@ -135,6 +149,12 @@
       "file": "narrow-light-calendar-with-data.jpg",
       "bytes": 65011,
       "sha256": "ebbab1d403dfff97c30ce193310e75a113e7f4f3f94c3755a76e78ec702bac6a"
+    },
+    {
+      "file": "calendar-keyboard-return-light-643x533.jpg",
+      "bytes": 45349,
+      "sha256": "378040a4a44da68f86f76c2fde20e8c3a5809428ae4d4e9695c4802d336e43f2",
+      "note": "visible Playnite after keyboard date selection, Escape, then Clear Range restore"
     }
   ],
   "evidence_scope": {
