@@ -2672,3 +2672,7 @@ run #1737 基线 job `145213668051` 已失败：1,188 项中 1,169 通过、1 �
 ## 2026-12-05 舒适度任务 24：IPC 取消竞态修复候选
 
 Task24 历史读取取消在 PipeDisconnected/EOF 或 IO 竞争退出时也发送同 request id 的 Worker 取消帧；仍限制到已发送的可取消筛选历史请求，并排除 HostShutdown。候选 SDK8 Release 目标测试 1/1、IPC 客户端组 13/13，均无失败/跳过；最终提交 SHA 身份、根入口和双 SDK CI 待验。实际带数据 Playnite 取消/返回重试未覆盖，Task24 继续待验。唯一实现与证据继续收在[Task24 当前代码证据](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+
+## 2026-12-05 隔离宿主命令行核验兼容候选
+
+候选 `c7d1f27d70fb7adb8ab6726ac03944d61053a5ff` 的根入口在构建前遇到当前受限 Windows 会话 WMI/CIM `Win32_Process` Access Denied。已保留原始输出于 `artifacts/comfort-ui-feedback-c7-run-20261205/diagnostics/root-entry-c7-preflight-exit1.txt`。工作树为隔离启动检查新增只读 Windows 进程 API 回退，不削弱映像路径、唯一隔离 `--userdatadir` 参数或稳定 PID/命令行复核；模拟 CIM 拒绝的宿主隔离回归、源校验和 diff check 已通过。新提交 SHA 的根入口、实际带数据宿主和基线/SDK10 CI 尚待执行；产品 UI 不据此标为完成。

@@ -143,6 +143,44 @@ try {
         Assert-GscNoActivePlayniteProcesses -Processes @([pscustomobject]@{ ProcessName = 'GameSaveCenter.Worker'; ProcessId = 4243 })
     } 'already running'
 
+    function Get-CimInstance {
+        [CmdletBinding()]
+        param([string]$ClassName, [string]$Filter)
+        throw 'Access denied by native process inspection regression fixture.'
+    }
+    $nativeProbeProcess = $null
+    try {
+        Assert-GscProcessCommandLineInspectionAvailable
+        $nativeSelf = Get-GscProcessInspectionRecord -ProcessId $PID
+        Assert-True ($nativeSelf.ProcessId -eq $PID) 'Native inspection should report the requested current process ID.'
+        Assert-True (-not [string]::IsNullOrWhiteSpace([string]$nativeSelf.ExecutablePath)) 'Native inspection should report the current executable path when CIM is unavailable.'
+        Assert-True (-not [string]::IsNullOrWhiteSpace([string]$nativeSelf.CommandLine)) 'Native inspection should report the current command line when CIM is unavailable.'
+
+        $nativeProbeStartInfo = [System.Diagnostics.ProcessStartInfo]::new()
+        $nativeProbeStartInfo.FileName = Join-Path $env:SystemRoot 'System32\ping.exe'
+        $nativeProbeStartInfo.Arguments = '127.0.0.1 -n 10'
+        $nativeProbeStartInfo.UseShellExecute = $false
+        $nativeProbeProcess = [System.Diagnostics.Process]::Start($nativeProbeStartInfo)
+        if ($null -eq $nativeProbeProcess) {
+            throw 'Could not start the native process inspection probe.'
+        }
+        $nativeChild = Get-GscProcessInspectionRecord -ProcessId $nativeProbeProcess.Id
+        Assert-True ($nativeChild.ProcessId -eq $nativeProbeProcess.Id) 'Native inspection should report the requested child process ID.'
+        Assert-True ([string]::Equals([System.IO.Path]::GetFullPath($nativeChild.ExecutablePath), [System.IO.Path]::GetFullPath($nativeProbeStartInfo.FileName), [System.StringComparison]::OrdinalIgnoreCase)) 'Native inspection should report the exact child executable path when CIM is unavailable.'
+        Assert-True ($nativeChild.CommandLine.Contains('127.0.0.1 -n 10')) 'Native inspection should report the exact child command line when CIM is unavailable.'
+    }
+    finally {
+        if ($null -ne $nativeProbeProcess) {
+            try {
+                $nativeProbeProcess.Refresh()
+                if (-not $nativeProbeProcess.HasExited) { $nativeProbeProcess.Kill() }
+            }
+            catch { }
+            $nativeProbeProcess.Dispose()
+        }
+        Remove-Item Function:\Get-CimInstance -ErrorAction SilentlyContinue
+    }
+
     $fakeExecutable = Join-Path $testRoot 'Playnite.DesktopApp.exe'
     [System.IO.File]::WriteAllBytes($fakeExecutable, [byte[]]@())
     Assert-True ((Assert-GscPlayniteExecutable -PlayniteExecutable $fakeExecutable) -eq $fakeExecutable) 'An explicit desktop executable path should be canonicalized.'

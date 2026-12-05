@@ -68,12 +68,154 @@ function Assert-GscNoActivePlayniteProcesses {
     }
 }
 
+function Get-GscProcessInspectionRecord {
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][int]$ProcessId)
+
+    $cimFailure = ''
+    try {
+        $processRecord = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $ProcessId" -ErrorAction Stop
+        if ($null -eq $processRecord) {
+            return $null
+        }
+
+        if (-not [string]::IsNullOrWhiteSpace([string]$processRecord.ExecutablePath) -and
+            -not [string]::IsNullOrWhiteSpace([string]$processRecord.CommandLine)) {
+            return $processRecord
+        }
+        $cimFailure = 'CIM returned an incomplete process identity.'
+    }
+    catch {
+        $cimFailure = $_.Exception.Message
+    }
+
+    try {
+        if (-not ('GscNativeProcessInspector' -as [type])) {
+            $nativeSource = @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public sealed class GscProcessInspectionRecord
+{
+    public int ProcessId { get; set; }
+    public string Name { get; set; }
+    public string ExecutablePath { get; set; }
+    public string CommandLine { get; set; }
+}
+
+public static class GscNativeProcessInspector
+{
+    private const uint ProcessQueryLimitedInformation = 0x1000;
+    private const int ProcessCommandLineInformation = 60;
+    private const int StatusInfoLengthMismatch = unchecked((int)0xC0000004);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct UnicodeString
+    {
+        public ushort Length;
+        public ushort MaximumLength;
+        public IntPtr Buffer;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr OpenProcess(uint desiredAccess, bool inheritHandle, uint processId);
+
+    [DllImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder imageName, ref int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    [DllImport("ntdll.dll")]
+    private static extern int NtQueryInformationProcess(IntPtr process, int informationClass, IntPtr information, int informationLength, out int returnedLength);
+
+    public static GscProcessInspectionRecord Read(int processId)
+    {
+        IntPtr process = OpenProcess(ProcessQueryLimitedInformation, false, unchecked((uint)processId));
+        if (process == IntPtr.Zero)
+        {
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION) failed.");
+        }
+
+        try
+        {
+            StringBuilder imageName = new StringBuilder(32768);
+            int imageNameLength = imageName.Capacity;
+            if (!QueryFullProcessImageName(process, 0, imageName, ref imageNameLength) || imageNameLength <= 0)
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "QueryFullProcessImageName failed.");
+            }
+
+            int bufferLength;
+            int status = NtQueryInformationProcess(process, ProcessCommandLineInformation, IntPtr.Zero, 0, out bufferLength);
+            if (status != StatusInfoLengthMismatch && status != 0)
+            {
+                throw new InvalidOperationException("NtQueryInformationProcess could not size the command-line buffer. NTSTATUS=0x" + status.ToString("X8"));
+            }
+            if (bufferLength <= Marshal.SizeOf(typeof(UnicodeString)) || bufferLength > 1048576)
+            {
+                throw new InvalidOperationException("NtQueryInformationProcess returned an invalid command-line buffer length: " + bufferLength);
+            }
+
+            IntPtr buffer = Marshal.AllocHGlobal(bufferLength);
+            try
+            {
+                status = NtQueryInformationProcess(process, ProcessCommandLineInformation, buffer, bufferLength, out bufferLength);
+                if (status != 0)
+                {
+                    throw new InvalidOperationException("NtQueryInformationProcess could not read the command line. NTSTATUS=0x" + status.ToString("X8"));
+                }
+
+                UnicodeString commandLineValue = (UnicodeString)Marshal.PtrToStructure(buffer, typeof(UnicodeString));
+                long bufferStart = buffer.ToInt64();
+                long bufferEnd = checked(bufferStart + bufferLength);
+                long commandLineStart = commandLineValue.Buffer.ToInt64();
+                long commandLineEnd = checked(commandLineStart + commandLineValue.Length);
+                if (commandLineValue.Length == 0 || (commandLineValue.Length & 1) != 0 ||
+                    commandLineValue.Length > commandLineValue.MaximumLength ||
+                    commandLineValue.Buffer == IntPtr.Zero || commandLineStart < bufferStart || commandLineEnd > bufferEnd)
+                {
+                    throw new InvalidOperationException("NtQueryInformationProcess returned an invalid command-line string.");
+                }
+
+                return new GscProcessInspectionRecord
+                {
+                    ProcessId = processId,
+                    Name = System.IO.Path.GetFileName(imageName.ToString()),
+                    ExecutablePath = imageName.ToString(),
+                    CommandLine = Marshal.PtrToStringUni(commandLineValue.Buffer, commandLineValue.Length / 2)
+                };
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
+    }
+}
+'@
+            Add-Type -TypeDefinition $nativeSource -ErrorAction Stop
+        }
+
+        return [GscNativeProcessInspector]::Read($ProcessId)
+    }
+    catch {
+        throw "Process identity inspection failed for PID $ProcessId. CIM/WMI: '$cimFailure'. Native inspection: $($_.Exception.Message)"
+    }
+}
+
 function Assert-GscProcessCommandLineInspectionAvailable {
     [CmdletBinding()]
     param()
 
     try {
-        $currentProcess = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $PID" -ErrorAction Stop
+        $currentProcess = Get-GscProcessInspectionRecord -ProcessId $PID
         if ($null -eq $currentProcess -or [string]::IsNullOrWhiteSpace([string]$currentProcess.CommandLine)) {
             throw 'The current process command line was not returned.'
         }
@@ -291,7 +433,11 @@ function Get-GscPlayniteProcessStartEvidence {
     $deadline = [DateTime]::UtcNow.AddSeconds(3)
     do {
         $StartedProcess.Refresh()
-        $processRecord = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $($StartedProcess.Id)" -ErrorAction Stop
+        if ($StartedProcess.HasExited) {
+            throw "Started Playnite process exited before its isolation command line could be verified; refusing to accept this launch. PID=$($StartedProcess.Id); expectedExecutable='$([System.IO.Path]::GetFullPath($ExpectedExecutable))'; expectedUserDataDir='$([System.IO.Path]::GetFullPath($ExpectedUserDataDir))'"
+        }
+
+        $processRecord = Get-GscProcessInspectionRecord -ProcessId $StartedProcess.Id
         if ($null -ne $processRecord) {
             $expectedPath = [System.IO.Path]::GetFullPath($ExpectedExecutable)
             $actualPath = [string]$processRecord.ExecutablePath
@@ -332,7 +478,7 @@ function Get-GscPlayniteProcessStartEvidence {
                 throw "Started Playnite process exited before the isolation process stability confirmation; refusing to accept this launch. PID=$($StartedProcess.Id); expectedExecutable='$expectedPath'; expectedUserDataDir='$expectedDataDir'"
             }
 
-            $confirmationRecord = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $($StartedProcess.Id)" -ErrorAction Stop
+            $confirmationRecord = Get-GscProcessInspectionRecord -ProcessId $StartedProcess.Id
             if ($null -eq $confirmationRecord -or [int]$confirmationRecord.ProcessId -ne [int]$StartedProcess.Id) {
                 throw "Started Playnite process could not be confirmed with the same PID after the stability window. PID=$($StartedProcess.Id); expectedUserDataDir='$expectedDataDir'"
             }
