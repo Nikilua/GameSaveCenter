@@ -2698,3 +2698,7 @@ Task15 已在独立 9 项画廊、10,139 条历史合成 profile 实际完成 8�
 ## 2026-12-06 Task18 日历日期格方向键候选
 
 旧产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 的可见宿主键盘检查确认 Right 不移动日期格焦点。产品候选 SHA a56db8a11e6f2a831a5ce600aac9b9daabb04f59 已推送并核对 origin/main；Popup 日期格方向键定向 R11 在 Light 980、Dark 620、Dark 高对比度 620 DIP 为 3/3，0 失败、0 跳过。根目录一键入口确实调用 GameSaveCenter-Run.cmd 并 exit 0，TRX 2,170（2,112 通过、0 失败、58 跳过），ZIP/PEXT、安装版本和六程序集身份一致；Windows run #1762 基线 job 145807264720 与 SDK 10 job 145807264886 均 completed/success。最终可见候选在 64 款合成游戏宿主中，以深浅主题、982×702 DIP 窄窗、减少动效验证左右 ±1 日、上下 ±7 日和月首边界；方向键只移焦点，不触发日期筛选。箭头子项“已实施并验证”，Task18 整体仅真实本地午夜未等待，登记“待验及原因”。自动化、离屏、实际宿主截图和安装证据都集中在[Task18唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+## 2026-12-06 Task22 a56 实机夹具续接
+
+Task22 当前产品代码已包含在 a56db8a11e6f2a831a5ce600aac9b9daabb04f59；同 SHA 根入口 2,112/0/58、安装身份和双 SDK Windows run #1762 均通过。Task22 仍缺真实界面删除/批量已读操作。为避免继续沿用空 selection 和已读夹具，已从旧合成 profile 复制独立 .tmp/comfort-task22-followup-a56db8a1-profile，仅在副本将当前游戏 7 条通知设为未读；同名另一游戏 45 条及全局 1 条保持未读，272 个合成备份可选，SQLite integrity_check=ok。Computer Use 对 Playnite HWND 返回了系统显示设置画面，刷新/重新激活仍错配；未点按任何控件，官方隔离 shutdown exit 0，profile 保留。后续可直接复用此 profile；证据仍唯一归档在[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。

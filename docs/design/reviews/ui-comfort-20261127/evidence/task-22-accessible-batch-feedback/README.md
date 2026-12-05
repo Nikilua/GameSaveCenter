@@ -46,3 +46,10 @@ PID `7988` 仍处于 `Startup Error`。任务 8 的第二次启动诊断将该 P
 
 已核实两个本批探针编译目录位于仓库 `.tmp` 内，均无重解析点、Git 跟踪文件、工作树、占用或文档引用。删除后两路径均消失，逻辑删除量 195,232,540 B。C 盘余量 4,661,395,456 → 4,661,395,456 B，D 盘余量 10,954,014,720 → 11,151,384,576 B。保留 `artifacts/comfort-task22-priority-baseline-b3a43f78` 和 `artifacts/comfort-task22-priority-candidate-b3a43f78` 的测量记录、TRX 与原始诊断。
 
+## 最终代码候选复核（2026-12-06）
+
+最终综合产品 SHA a56db8a11e6f2a831a5ce600aac9b9daabb04f59 的根入口 exit 0，TRX 2,170（2,112 通过、0 失败、58 跳过），ZIP/PEXT、安装版本与六程序集身份相符；Windows run #1762 基线 job 145807264720 与 SDK 10 job 145807264886 均 completed/success。这为 Task22 当前代码提供了同 SHA 集成门禁，但不替代下述宿主操作。
+
+为补齐数据，在保留原 profile 的前提下复制 .tmp/comfort-task22-host-72c69805-profile 到独立候选 .tmp/comfort-task22-followup-a56db8a1-profile；原库 gamesavecenter.db SHA-256 A3FEE8C113B473CE32428865F0D36D558E060AF611F37848935CB9CCEACA03CD 未改。候选 Worker DB 在离线合成副本上设当前游戏 16246ed8-8a3f-4a8d-87a0-be6840afbd5f 的 7 条通知为未读；另一同名游戏 45 条及全局 1 条原为未读且保持，数据库 integrity_check=ok，副本 DB SHA-256 E712BA2B500834A8FC21D574F32E4F6741BBC371544084E4F9E1CFB56E4FB581。两个游戏共 272 条合成备份。产品扩展 Worker 身份为 0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59。
+
+隔离 Playnite PID 2144 与 Worker PID 34088 使用候选 profile 和独立 Worker 数据路径启动，日志确认 a56 Worker 初始化；私有 pipe 名由启动环境单独生成，但本次未取得在线 pipe 响应。Computer Use 返回的窗口对象标题为 Playnite（HWND 33818020），可见截图内容却是独立 Windows“系统 > 屏幕”设置窗口；刷新并再次激活仍不一致，因此未点击、未改通知状态、未创建/删除/重排回顾顺序。对候选 profile 发出的官方 --shutdown helper exit 0，后续确认 Playnite/Worker 进程为 0；原始 profile 与候选合成副本均保留。Task22 继续“待验及原因”：还需在可见 Playnite 中选中 1–3 项，实际移除第 2、3 项并执行当前游戏批量已读，核对焦点续接、一次性 Toast、同名/全局数据保持及读屏。
