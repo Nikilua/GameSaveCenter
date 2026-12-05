@@ -223,6 +223,16 @@ SDK 8.0.423 Release 构建 0 警告、0 错误。首轮默认沙盒在最后覆�
 
 本机根入口与可见宿主仍受旧任务 8 的 PID 7988 启动错误限制。暂停恢复后的首页读取、任务去重与活跃订阅实机证据仍待验，任务 28 为“待验及原因”。开始 C/D 剩余 4,619,563,008 / 11,145,097,216 B。已核对临时目标为本批生成，路径与内容无重解析点、跟踪文件、工作树或外部引用。首次清理删除了编译输出，但共享编译器仍占用本批缓存，剩余 17 个文件共 5,827,456 B，目录尚在。首次部分删除的逻辑量未取得。保留全部原始 TRX、探针和失败日志以便回放，等待编译器结束后复核剩余缓存。
 
+2026-12-06 在产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 完成同 SHA 可见宿主补验。根目录一键入口运行 ID `20261205T200010399Z-cbfe094f` exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,170 项（2,112 通过、0 失败、58 跳过），Release、发布、ZIP/PEXT、0.6.73 安装和六程序集身份均与 a56 SHA 一致。Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 的基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。
+
+隔离实机审计 `artifacts/comfort-task28-host-a56-retry/` 使用独立 profile `.tmp/comfort-task28-host-a56-profile`（ProfileId `c228e5a1-74c0-4364-beb3-0848ebb517ed`）、扩展目录 `Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec`、Worker 数据目录 `.tmp/comfort-task28-host-a56-profile/GameSaveCenter`、私有管道 `GameSaveCenter.Worker.Audit.ea4d8fbe9262499d9902ff1575bbb461` 及独立测试临时目录。Release 宿主审计 exit 0，自动化/TRX 仍为 2,170（2,112/0/58）；Playnite PID 35652 加载 a56 插件，子 Worker PID 33320 的命令行、`extensions.log` 和构建身份均指向这一隔离 profile 和 a56 安装。种子报告显示 64/64 合成游戏。
+
+在实际可见的深色 Playnite 任务中心观察到最近/总任务均为 0 且 Worker 正常；切到 Playnite 原生游戏库可见 `GSC Audit Synthetic 001…`，返回扩展后任务页重读仍为 0/0、Worker 正常。关闭扩展界面动画后再次导航往返仍成功，截图 `artifacts/comfort-task28-host-a56-retry/embedded-current/taskcenter-after-reentry-reduced-motion.png`。隔离私有管道在导航前后读取 `dashboard.get` 与 `tasks.get` 成功，Worker 健康、BuildIdentity 为 a56、ManagedGames=64、TaskCount=0。Playnite 与 Worker 后续正常退出，两个 PID 均不再存在。
+
+缺口：空队列不能证明非空任务不会重复；本次未实际让 Windows 进入睡眠再恢复，也未在浅色和窄窗中重做宿主往返。CUA 的 UIA 树只返回 `EmptyWindowAutomationPeer`，Tab 仍聚焦窗口节点，故不声称宿主键盘可达性通过。入口同 SHA 门禁、订阅自动化和实际导航均通过，但 Task28 整体仍为“待验及原因”。详细宿主输出、profile/pipe 身份与截图在 `artifacts/comfort-task28-host-a56-retry/`；历史管道对照和原始 TRX 保留在 `artifacts/comfort-task28-worker-8d1b6c84/`。
+
+清理复核：仅审查本轮生成的 `.tmp/comfort-task28-host-a56-retry-tests`，逻辑占用 12,708,736 B；路径位于仓库 `.tmp`、无重解析点、Git 跟踪项、工作树、文档引用或活跃进程，且不含 TRX。自动审查在 PowerShell 执行前以 `blocked by policy` 拒绝对该精确路径运行 `Remove-Item -LiteralPath ... -Recurse -Force`，未改用其他删除方式，逻辑删除 0 B，目录仍在。紧邻拒绝前/后的 C/D 余量为 6,365,282,304 / 11,398,684,672 B 与 6,365,073,408 / 11,398,684,672 B；C 盘 −208,896 B 属于期间卷变化，不能归因于删除，D 盘无变化。正式审计、profile 和测试环境均保留。
+
 ## 2026-12-01 舒适度任务 24 画廊预览切换后的等待状态
 
 任务 24 涉及历史查询和缩略图预览的快速完成、可取消、取消中、已结束，并要求切走仍可导航，返回不残留旧状态。读路径已有两层保障。历史查询在关键词、范围或工作区变化时取消原请求；IPC 客户端在调用方取消后关闭等待管道。缩略图已有延迟显示加载提示、切换来源及卸载时拒绝旧结果的回归。历史查询的管道中止不等于 Worker 已停止处理。
