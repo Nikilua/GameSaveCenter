@@ -2687,8 +2687,10 @@ Task24 历史读取取消在 PipeDisconnected/EOF 或 IO 竞争退出时也发�
 
 ## 2026-12-06 舒适度任务18/25与图三实际宿主复核
 
-产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 已有根入口 exit 0、TRX 2,170（2,112 通过、0 失败、58 跳过）、六程序集身份一致，以及 Actions #1754 两个 SDK jobs success；本批没有产品代码变化，只引用该门禁。
+产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 根入口 exit 0、TRX 2,170（2,112 通过、0 失败、58 跳过）、六程序集身份一致；Actions #1754 基线与 SDK10 jobs success。本批只有文档和宿主截图，复用同 SHA 门禁。
 
-隔离 Playnite PID 12152、Worker PID 30012、私有 pipe GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3，profile 位于仓库 .tmp/comfort-ui-feedback-c7-run-20261205/profile。Task18 实际看见 2026-12 浮层日历，320×315 DIP、日期读屏名含版本数；当前游戏无版本，选日/清空/键盘/浅色/窄窗仍待验，整体待验。Task25 实际打开命令目录并将“存档”过滤到 2 项；170.06/264.04 ms 是含 CUA 调度和截图的往返时间，不是应用延迟；既有局部过滤结论为实测收益不足，冷/热分布、同名游戏和首结果时刻仍待验。设置当前跟随 Playnite，1360×900 深色宿主弹窗约 700×600 DIP；浅色切换未能确认成功，随后取消设置；窄窗调整未成功。
+Task15 已在独立 9 项画廊、10,139 条历史合成 profile 实际完成 8→7、移除回顾选择并预览 7 项，另核对深浅主题、窄窗、键盘换位/恢复和关闭动效；唯一证据 README 已更新为“已实施并验证”。Task18 在同一隔离 profile 的带数据历史页实测 12 月 1 日筛选 100/10000、空日 0/0、切月选择空日和清除恢复 100/10139，深浅主题和窄窗均有截图。实际键盘未进入日期格，Escape 未关闭 Popup；午夜实时边界和宿主减少动效仍未单独操作，所以整体“待验及原因”，不由自动化 33/33 替代。
 
-实机图和缺口：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 无图库数据，Task24 无历史数据，后续通过隔离合成数据继续推进。任务13冻结验收最后执行。
+图三设置页同 profile 实际保存深色、浅色后主页面均同步，当前恢复浅色。Owner 为 763×644 DIP 时子窗约 700×600 DIP；之后 Owner 缩到 643×533 DIP，但设置入口不可见，未能重开测量。既有 Owner 自动化 1/1 和 430 张离屏 Render QA 0 PROBLEM 不能代替缩放实机，因此图三整体仍“待验及原因”。Task25 原有宿主命令目录证据及其 CUA 往返计时不作为应用延迟；局部过滤单样本实测收益不足，冷/热分布仍待。
+
+唯一证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。隔离 Playnite PID 18392/Worker 27044、profile、Worker 数据目录与私有 pipe 均见 manifest；运行中的 profile 保留供后续批次使用。Task13 冻结验收仍最后执行。

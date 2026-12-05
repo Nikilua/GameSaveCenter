@@ -1,10 +1,8 @@
 ## 2026-12-06 隔离宿主实机复核：Task18、Task25 与设置页
 
-本轮只做文档和实机证据归档，产品代码仍是 870ee4766823b61d1d059f4aae14995c10a5695f；根入口既有结果 exit 0，TRX 2,170 项（2,112 通过、0 失败、58 跳过），安装版本和六程序集身份一致，Windows workflow #1754 基线/SDK10 jobs 均成功。本轮仅引用该同一 SHA 的门禁，不重复构建。
+Task15 已在独立 9 项画廊/10,139 条历史合成 profile 中完成 8→7、从回顾选择移除及重新预览，浅/深主题、窄窗、键盘换位/恢复和关闭动效均有实际可见 Playnite 记录，状态为“已实施并验证”；紧凑纵向列表无实测收益。Task18 在同一产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 的带数据宿主已完成有数据日筛选、空日期、切月和清除，并核对深浅主题窄窗；键盘日期格导航及 Escape 关闭未通过宿主确认，整体仍“待验及原因”。设置主题在同一 profile 保存深色/浅色后均同步到主页面；设置窗 Owner 缩至 643×533 后没有重开测量，尺寸联动仍“待验及原因”。Task25 保留先前命令目录输入实测与性能边界结论，见唯一 Worklog。
 
-恢复可见宿主后，Playnite PID 12152 的 userdatadir 是仓库 .tmp 隔离 profile，Worker PID 30012 与私有 pipe GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3 一致；版本 0.6.73、64 款合成库。Task18 实际打开 2026 年 12 月日历，浮层 320×315 DIP，没有占一整行；当前游戏 0 版本，日期选择/清除无业务数据可核，浅色、窄窗和键盘操作仍待验。Task25 实际通过 Ctrl+Shift+P 打开命令目录，空查询 8 项，输入“存档”后 2 项；CUA 动作到截图往返 170.06/264.04 ms 只含自动化调度与截图，不能当应用延迟，因此性能结论仍是局部过滤“实测收益不足”、总场景“待验及原因”。设置主题当前为跟随 Playnite；1360×900 宿主内弹窗约 700×600，浅色切换和窄窗缩放未完成，预览未保存。
-
-证据：[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页图三](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。Task15 随后在单独的 9 项画廊、10,139 条历史合成 profile 中完成 8→7、从回顾选择移除、重新预览、浅深主题、窄窗、键盘及关闭界面动画检查，状态更新为“已实施并验证”；完整宿主截图和身份见[Task15唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。任务 13 冻结验收仍最后执行。
+证据：[Task15](../design/reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)、[Task18](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)、[Task25](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)、[设置页图三](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。产品代码 SHA 保持 870ee；其根入口/CI #1754 结果沿用。Task13 冻结验收仍最后执行。
 
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 

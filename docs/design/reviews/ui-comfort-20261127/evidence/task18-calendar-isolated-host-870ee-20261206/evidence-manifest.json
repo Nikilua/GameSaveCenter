@@ -1,18 +1,145 @@
 {
   "task": 18,
   "product_sha": "870ee4766823b61d1d059f4aae14995c10a5695f",
-  "playnite_pid": 12152,
-  "worker_pid": 30012,
-  "profile_path": "D:/workplace/github/GameSaveCenter/.tmp/comfort-ui-feedback-c7-run-20261205/profile",
-  "worker_pipe": "GameSaveCenter.Worker.Audit.981a8d48c05d461f903d6cfd4d8c1ca3",
-  "selected_game": "GSC Audit Synthetic 001",
-  "library_games": 64,
-  "save_versions": 0,
-  "host_window_dip": [1360, 900],
-  "calendar_month": "2026-12",
-  "calendar_popup_dip": [320, 315],
-  "theme_mode": "Follow Playnite; dark host observed",
-  "screenshot": "calendar-dark-wide.jpg",
-  "screenshot_sha256": "d369e19a6b1dae4e3aef0e5e6713a7292065502f987774be82439bab0c35f74e",
-  "not_verified": ["date filtering with saved versions", "clear filter", "light host", "narrow host", "keyboard date selection"]
+  "root_entry": {
+    "exit_code": 0,
+    "runner_called": "GameSaveCenter-Run.cmd",
+    "trx": {
+      "total": 2170,
+      "passed": 2112,
+      "failed": 0,
+      "skipped": 58
+    },
+    "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953",
+    "jobs": {
+      "baseline_sdk": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619101",
+      "sdk_10": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619312"
+    }
+  },
+  "host": {
+    "playnite_pid": 18392,
+    "worker_pid": 27044,
+    "profile_path": ".tmp/comfort-task15-visible-host-870ee-9gallery-20261206/profile",
+    "worker_data_path": ".tmp/comfort-task15-visible-host-870ee-9gallery-20261206/profile/extensions/GameSaveCenter/worker-data",
+    "worker_pipe": "GameSaveCenter.Worker.Isolated.Task15.cd32db0edd3a408d9bd8384923509318",
+    "selected_game": "GSC Audit Synthetic 001",
+    "gallery_items": 9,
+    "save_versions": 10139,
+    "initial_window_dip": [
+      763,
+      644
+    ],
+    "resized_window_dip": [
+      643,
+      533
+    ],
+    "calendar_popup_dip": [
+      320,
+      315
+    ],
+    "theme_restored": "Light",
+    "reduced_motion_host_recheck": false
+  },
+  "actual_operations": [
+    {
+      "action": "select 2026-12-01",
+      "visible_count": "100/10000",
+      "date_marker": "999+"
+    },
+    {
+      "action": "select empty 2026-12-02",
+      "visible_count": "0/0"
+    },
+    {
+      "action": "switch to 2026-11 and select 2026-11-01",
+      "visible_count": "0/0"
+    },
+    {
+      "action": "clear date range",
+      "visible_count": "100/10139"
+    },
+    {
+      "action": "switch extension theme to Dark and repeat 2026-12-01 filter",
+      "visible_count": "100/10000"
+    },
+    {
+      "action": "clear filter in Dark and restore extension theme to Light",
+      "visible_count": "100/10139"
+    }
+  ],
+  "keyboard_attempt": {
+    "right_from_selected_day": "focus moved to Clear Range toolbar; did not navigate date grid",
+    "shift_tab": "returned focus to Calendar trigger",
+    "tab": "moved focus to Recent Version toolbar",
+    "escape": "did not close popup",
+    "status": "not verified in actual host"
+  },
+  "not_verified": [
+    "keyboard date-grid navigation and Escape dismissal/focus restoration in Playnite",
+    "live local-midnight transition in Playnite",
+    "calendar operation after changing reduced-motion setting in host"
+  ],
+  "screenshots": [
+    {
+      "file": "calendar-after-clear-light-narrow.jpg",
+      "bytes": 63540,
+      "sha256": "d8bc992fd64192f65a282f2f5deeb94e5d283c0dd1a2fad503d689a5c7a4389b"
+    },
+    {
+      "file": "calendar-dark-narrow-with-data.jpg",
+      "bytes": 63116,
+      "sha256": "243f3ef4cb03726f1c6d7d53cd70ba51f372756d9a43fc61457e236c6b76f194"
+    },
+    {
+      "file": "calendar-dark-wide.jpg",
+      "bytes": 105792,
+      "sha256": "d369e19a6b1dae4e3aef0e5e6713a7292065502f987774be82439bab0c35f74e",
+      "session": "historical empty-library capture"
+    },
+    {
+      "file": "calendar-november-empty-day-light.jpg",
+      "bytes": 60885,
+      "sha256": "0cc6395bc38c7f94270dac973c5558627d2bba73d8b9a44bf33a26f4976d53c0"
+    },
+    {
+      "file": "calendar-open-light-narrow.jpg",
+      "bytes": 63367,
+      "sha256": "0ec2e4276dab4227b629bb369a3d008a7d75cefbadb3a9261364727adb8a077b"
+    },
+    {
+      "file": "calendar-selected-history-day1-light.jpg",
+      "bytes": 63722,
+      "sha256": "4306b343389a8359ab1f656adf94064ff678583a735400b32d0956ae32ab45e3"
+    },
+    {
+      "file": "history-dark-cleared.jpg",
+      "bytes": 63963,
+      "sha256": "704e53986b785373d69d96f92fa336bfb6f2bb5f01e9d33367d97099d0919de5"
+    },
+    {
+      "file": "history-dark-narrow-all-history.jpg",
+      "bytes": 64486,
+      "sha256": "ca27462451dd69b6a91ed19fcfd2a1b79e3db168decaf33f2fb91e8794f3c4ad"
+    },
+    {
+      "file": "history-dark-selected-dec1.jpg",
+      "bytes": 63347,
+      "sha256": "4408f4ad69597474fc058ac44fa2651c5128f5c3f976e6fb25c8eb9268950d1b"
+    },
+    {
+      "file": "host-light-restored-narrow-643x533.jpg",
+      "bytes": 43848,
+      "sha256": "9521cdffa7312564e2f19120e9e552cfa5284d8ed1d54dd071a87c0c586cb0a6"
+    },
+    {
+      "file": "narrow-light-calendar-with-data.jpg",
+      "bytes": 65011,
+      "sha256": "ebbab1d403dfff97c30ce193310e75a113e7f4f3f94c3755a76e78ec702bac6a"
+    }
+  ],
+  "evidence_scope": {
+    "actual_host": "CUA driven visible Playnite with isolated synthetic profile",
+    "automation": "TRX; not conflated with host input",
+    "offscreen": "theme and popup-size rendering; not conflated with Playnite"
+  }
 }

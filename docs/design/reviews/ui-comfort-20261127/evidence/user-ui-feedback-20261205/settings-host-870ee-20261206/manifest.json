@@ -1,14 +1,78 @@
 {
   "scene": "User feedback screenshot 3: settings theme/window sizing",
   "productSha": "870ee4766823b61d1d059f4aae14995c10a5695f",
-  "installedVersion": "0.6.73",
-  "profile": "D:/workplace/github/GameSaveCenter/.tmp/comfort-ui-feedback-c7-run-20261205/profile",
-  "playnitePid": 12152,
-  "workerPid": 30012,
-  "hostWindowDip": "1360x900",
-  "settingsWindowDip": "approximately 700x600",
-  "themeMode": "Follow Playnite",
-  "savedChanges": false,
-  "screenshot": "settings-dark-wide.jpg",
-  "screenshotSha256": "064c72ecb8938da887c4d03cb5e25f4db6bf03ff151e0b6b5ab5a2f8c240a51e"
+  "hostSession": {
+    "installedVersion": "0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f",
+    "profile": ".tmp/comfort-task15-visible-host-870ee-9gallery-20261206/profile",
+    "playnitePid": 18392,
+    "workerPid": 27044,
+    "workerData": ".tmp/comfort-task15-visible-host-870ee-9gallery-20261206/profile/extensions/GameSaveCenter/worker-data",
+    "workerPipe": "GameSaveCenter.Worker.Isolated.Task15.cd32db0edd3a408d9bd8384923509318",
+    "syntheticGalleryItems": 9,
+    "syntheticSaveVersions": 10139
+  },
+  "ownerAndSettingsWindow": {
+    "ownerWindowDipAtSettingsCapture": [
+      763,
+      644
+    ],
+    "settingsWindowDip": [
+      700,
+      600
+    ],
+    "ownerLaterResizedToDip": [
+      643,
+      533
+    ],
+    "settingsWindowReopenedAfterOwnerResize": false,
+    "reason": "settings launcher was outside the visible area; no narrow-owner size measurement"
+  },
+  "themeOperations": [
+    {
+      "mode": "Dark",
+      "saved": true,
+      "mainHistoryPageUpdatedAfterClose": true
+    },
+    {
+      "mode": "Light",
+      "saved": true,
+      "mainHistoryPageUpdatedAfterClose": true,
+      "finalMode": "Light"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "appearance-light-owner-763x644.jpg",
+      "bytes": 56650,
+      "sha256": "6f5a45305aa31e9082fcafcdd3df2a7184f3d5e119b97cf03eaaf85dc15469ef"
+    },
+    {
+      "file": "settings-dark-wide.jpg",
+      "bytes": 82325,
+      "sha256": "064c72ecb8938da887c4d03cb5e25f4db6bf03ff151e0b6b5ab5a2f8c240a51e",
+      "profile": ".tmp/comfort-ui-feedback-c7-run-20261205/profile",
+      "hostWindowDip": [
+        1360,
+        900
+      ],
+      "mode": "Follow Playnite, dark host"
+    },
+    {
+      "file": "history-dark-narrow-all-history.jpg",
+      "bytes": 64486,
+      "sha256": "ca27462451dd69b6a91ed19fcfd2a1b79e3db168decaf33f2fb91e8794f3c4ad",
+      "link": "../../task18-calendar-isolated-host-870ee-20261206/history-dark-narrow-all-history.jpg"
+    },
+    {
+      "file": "host-light-restored-narrow-643x533.jpg",
+      "bytes": 43848,
+      "sha256": "9521cdffa7312564e2f19120e9e552cfa5284d8ed1d54dd071a87c0c586cb0a6",
+      "link": "../../task18-calendar-isolated-host-870ee-20261206/host-light-restored-narrow-643x533.jpg"
+    }
+  ],
+  "not_verified": [
+    "settings window resizing with a narrower owner in actual Playnite",
+    "owner enlargement restoring the settings window maximum size",
+    "host-side system theme change while using Follow Playnite mode"
+  ]
 }
