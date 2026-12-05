@@ -1,6 +1,6 @@
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 
-用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。源码确认主题已复用 `AdaptiveThemePaletteFactory`，不需要重复实现配色。候选只在 `GameSaveCenterSettingsView` 所在窗口有明确 `Owner` 时限制设置子窗的 `MaxWidth/MaxHeight`；跟随 Owner 尺寸变化，页面卸载恢复原上限，不设置 Owner 时不改变 WPF 宿主窗口策略。不要据离屏测试推断 Playnite 实际 Owner 关系，须在可见隔离宿主确认。离屏浅色 1040×720、深色 920×620 减少动效和键盘焦点自动化 1/1 已通过；提交后完整 SHA 源码身份测试、根入口、双 SDK CI 和可见宿主仍待。本项暂为“待验及原因”，不算交付。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。
+用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。源码确认主题已复用 `AdaptiveThemePaletteFactory`，不需要重复实现配色。候选只在 `GameSaveCenterSettingsView` 所在窗口有明确 `Owner` 时限制设置子窗的 `MaxWidth/MaxHeight`；跟随 Owner 尺寸变化，页面卸载恢复原上限，不设置 Owner 时不改变 WPF 宿主窗口策略。不要据离屏测试推断 Playnite 实际 Owner 关系，须在可见隔离宿主确认。离屏浅色 1040×720、深色 920×620 减少动效和键盘焦点自动化行为用例 1/1 通过。产品 SHA `5f9ecc12d24492e182f5804921da0adacc558a9a` 上 2 项定向组有 1 通过、1 因源码断言名称不匹配失败，已修正测试断言并需形成新候选重跑；不能据该 SHA 的组判通过。根入口、双 SDK CI 和可见宿主仍待。本项暂为“待验及原因”，不算交付。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。
 
 ## 2026-12-05 舒适度任务 29：最终候选磁盘不足回归
 

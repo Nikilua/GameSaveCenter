@@ -731,7 +731,7 @@ public sealed class ProductionShellChromeSourceTests
         Assert.DoesNotContain("hostWindow.SizeToContent", settingsCode);
         Assert.Contains("var ownerWindow = observedHostWindow?.Owner;", settingsCode);
         Assert.Contains("if (ownerWindow == null || ReferenceEquals(ownerWindow, observedHostWindow))", settingsCode);
-        Assert.Contains("ownerWindow.SizeChanged += OnSettingsHostOwnerSizeChanged;", settingsCode);
+        Assert.Contains("observedOwnerWindow.SizeChanged += OnSettingsHostOwnerSizeChanged;", settingsCode);
         Assert.Contains("hostWindow.MaxWidth = Math.Min(originalSettingsHostMaxWidth, widthLimit);", settingsCode);
         Assert.Contains("hostWindow.MaxHeight = Math.Min(originalSettingsHostMaxHeight, heightLimit);", settingsCode);
         Assert.Contains("hostWindow.Width = hostWindow.MaxWidth;", settingsCode);

@@ -23,9 +23,11 @@
 | 1040×720 DIP | 浅色 | ![浅色设置页](screenshots/after-light-owner-1040x720.png) |
 | 920×620 DIP | 深色、关闭动效 | ![深色窄窗设置页](screenshots/after-dark-owner-920x620-reduced-motion.png) |
 
-定向行为测试覆盖：1040×720 初始收敛、Owner 缩至 920×620 后再次收敛、Owner 放大时设置窗不主动放大、卸载时恢复原 MaxWidth/MaxHeight、无 Owner 时保留原窗口尺寸策略，以及窄窗键盘焦点。提交前 WPF 定向结果为 1/1 通过、0 失败、0 跳过；最终提交 SHA 上的 TRX 将在产品提交后补入 `tests/`。
+定向行为测试覆盖：1040×720 初始收敛、Owner 缩至 920×620 后再次收敛、Owner 放大时设置窗不主动放大、卸载时恢复原 MaxWidth/MaxHeight、无 Owner 时保留原窗口尺寸策略，以及窄窗键盘焦点。提交前行为用例为 1/1 通过、0 失败、0 跳过；TRX SHA-256 `6B741C23E3DB0AA76BFB23C27A4C4CEC6327B54BACF1D18C2FD49F5BE7B33274`。
 
-首轮测试的两项失败来自测试夹具：WPF 要求先显示 Owner，且 `Application` 必须由同一 STA 线程拥有。对应原始 TRX 保存在 `diagnostics/settings-owner-size-initial-failure.trx`，不作为产品失败或通过证据。另一次源码测试在提交前被 `TestRepositoryContext` 的程序集/HEAD 身份保护拒绝（`diagnostics/source-identity-guard-before-commit.trx`）；该源码门禁须在提交后的完整 SHA 上运行。
+产品 SHA `5f9ecc12d24492e182f5804921da0adacc558a9a` 的提交后定向组为 2 项：Owner 行为测试通过，源码结构测试失败于测试期望字符串写成 `ownerWindow.SizeChanged`，而真实实现使用 `observedOwnerWindow.SizeChanged`；不是窗口行为或产品代码失败。原始 TRX 共 1 通过、1 失败、0 跳过，SHA-256 `7F166930181A56E08896673937200C1CC5DA9BAC71A0389AB55DF5B9D101C46A`，保存在 `diagnostics/final-5f9ecc12-owner-source-assertion-failure.trx`。测试断言已按真实实现修正，最终产品 SHA 上的两项回归、根入口与双 SDK CI 仍待运行。
+
+首轮测试的两项失败来自测试夹具：WPF 要求先显示 Owner，且 `Application` 必须由同一 STA 线程拥有。对应原始 TRX 保存在 `diagnostics/settings-owner-size-initial-failure.trx`，不作为产品失败或通过证据。另一次源码测试在提交前被 `TestRepositoryContext` 的程序集/HEAD 身份保护拒绝（`diagnostics/source-identity-guard-before-commit.trx`）；提交后源码门禁曾因断言文本不匹配失败，原始 TRX 已归档，并已修正断言。
 
 `render-qa.ps1` 对 430 张 PNG 的离屏页面渲染报告为 0 个 `PROBLEM`；报告只证明离屏 WPF 布局。WPF 静态扫描 1219 个 XAML 为 0 errors、96 warnings、649 info；警告/信息含仓库现有 Playnite 主题和模板资源，扫描器以仓库根目录运行。
 
