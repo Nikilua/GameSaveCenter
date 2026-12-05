@@ -55,6 +55,10 @@ namespace GameSaveCenter.Playnite.Settings
         private Size pendingResponsiveSize;
         private GameSaveCenterSettings? observedSettings;
         private Window? observedHostWindow;
+        private Window? observedOwnerWindow;
+        private double originalSettingsHostMaxWidth;
+        private double originalSettingsHostMaxHeight;
+        private bool settingsHostSizeLimitsCaptured;
         private FrameworkElement? draftFocusTarget;
         private int draftFocusCategoryIndex;
         private string savedSettingsFingerprint = string.Empty;
@@ -1091,18 +1095,85 @@ namespace GameSaveCenter.Playnite.Settings
         private void AttachHostWindowClosingHandler()
         {
             var hostWindow = Window.GetWindow(this);
-            if (ReferenceEquals(hostWindow, observedHostWindow)) return;
-            DetachHostWindowClosingHandler();
-            observedHostWindow = hostWindow;
-            if (observedHostWindow != null)
-                observedHostWindow.Closing += OnHostWindowClosing;
+            if (!ReferenceEquals(hostWindow, observedHostWindow))
+            {
+                DetachHostWindowClosingHandler();
+                observedHostWindow = hostWindow;
+                if (observedHostWindow != null)
+                    observedHostWindow.Closing += OnHostWindowClosing;
+            }
+
+            AttachSettingsHostOwnerSizeHandler();
         }
 
         private void DetachHostWindowClosingHandler()
         {
-            if (observedHostWindow == null) return;
-            observedHostWindow.Closing -= OnHostWindowClosing;
+            if (observedHostWindow != null)
+                observedHostWindow.Closing -= OnHostWindowClosing;
+            DetachSettingsHostOwnerSizeHandler();
             observedHostWindow = null;
+        }
+
+        private void AttachSettingsHostOwnerSizeHandler()
+        {
+            var ownerWindow = observedHostWindow?.Owner;
+            if (ownerWindow == null || ReferenceEquals(ownerWindow, observedHostWindow))
+            {
+                DetachSettingsHostOwnerSizeHandler();
+                return;
+            }
+
+            if (!ReferenceEquals(ownerWindow, observedOwnerWindow))
+            {
+                DetachSettingsHostOwnerSizeHandler();
+                observedOwnerWindow = ownerWindow;
+                originalSettingsHostMaxWidth = observedHostWindow!.MaxWidth;
+                originalSettingsHostMaxHeight = observedHostWindow.MaxHeight;
+                settingsHostSizeLimitsCaptured = true;
+                observedOwnerWindow.SizeChanged += OnSettingsHostOwnerSizeChanged;
+            }
+
+            ApplyOwnerRelativeSettingsHostSize();
+        }
+
+        private void DetachSettingsHostOwnerSizeHandler()
+        {
+            if (observedOwnerWindow != null)
+                observedOwnerWindow.SizeChanged -= OnSettingsHostOwnerSizeChanged;
+            observedOwnerWindow = null;
+
+            if (settingsHostSizeLimitsCaptured && observedHostWindow != null)
+            {
+                observedHostWindow.MaxWidth = originalSettingsHostMaxWidth;
+                observedHostWindow.MaxHeight = originalSettingsHostMaxHeight;
+            }
+            settingsHostSizeLimitsCaptured = false;
+        }
+
+        private void OnSettingsHostOwnerSizeChanged(object sender, SizeChangedEventArgs e)
+            => ApplyOwnerRelativeSettingsHostSize();
+
+        private void ApplyOwnerRelativeSettingsHostSize()
+        {
+            var hostWindow = observedHostWindow;
+            var ownerWindow = observedOwnerWindow;
+            if (!settingsHostSizeLimitsCaptured || hostWindow == null || ownerWindow == null
+                || hostWindow.WindowState != WindowState.Normal || ownerWindow.WindowState == WindowState.Minimized
+                || ownerWindow.ActualWidth <= 0 || ownerWindow.ActualHeight <= 0)
+                return;
+
+            var widthLimit = Math.Max(hostWindow.MinWidth, ownerWindow.ActualWidth);
+            var heightLimit = Math.Max(hostWindow.MinHeight, ownerWindow.ActualHeight);
+            hostWindow.MaxWidth = Math.Min(originalSettingsHostMaxWidth, widthLimit);
+            hostWindow.MaxHeight = Math.Min(originalSettingsHostMaxHeight, heightLimit);
+
+            // The settings surface is a separate Playnite-owned window. Keep only that
+            // window within its explicit owner bounds; the Playnite main window, chrome,
+            // startup location, and user-selected smaller size remain untouched.
+            if (hostWindow.ActualWidth > hostWindow.MaxWidth)
+                hostWindow.Width = hostWindow.MaxWidth;
+            if (hostWindow.ActualHeight > hostWindow.MaxHeight)
+                hostWindow.Height = hostWindow.MaxHeight;
         }
 
         // Tests can exercise the real Closing handler without opening a modal dialog; production leaves this unset.

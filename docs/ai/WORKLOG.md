@@ -15115,3 +15115,13 @@ SDK 8.0.423 / Release 修改前与修改后 `R11HistoryTimeNavigationBehaviorTes
 **本地重跑与诊断。** 本轮 cwd 的 `global.json` 要求 SDK8.0.423，但本机只有 SDK9.0.302。SDK9 独立运行第一次在 restore 阶段 exit 1、没有 TRX；第二次 `--no-restore` 重试也以 exit 1 结束、没有 TRX，并生成 50 个同父 PID 的 MSBuild `/nodemode:1 /nodeReuse:false` 节点。原工具输出和核验记录已归档至唯一证据目录；按 PID、父进程、SDK 和命令行确认后结束本轮的 10 个与 50 个节点，未影响其他进程。此本地工具失败不作为产品测试通过；本项自动化结论取自上述同 SHA 根入口 TRX。没有改源码或测试断言。
 
 **宿主缺口、清理与判定。** 真实 Playnite 的 PNG 保存对话框、空间不足反馈、旧文件字节、临时文件回收及同路径重试尚未可见验证，Task29 为“待验及原因”。本地临时目录 `.tmp/comfort-task29-current-18a2ac31` 在诊断复制后核实无 reparse、Git 跟踪项、嵌套工作树或活动测试进程；用 `Remove-Item -LiteralPath ... -Recurse -Force` 清理并确认路径消失。逻辑删除 3 文件/2,981 B；清理前后 C 盘余量 6,643,826,688→6,643,826,688 B（0），D 盘 15,018,242,048→15,018,246,144 B（+4,096）。没有本批失效 artifacts；其他隔离 profile 与 Worker 未触碰。本轮无产品源码变化，不重复一键入口或触发 CI。
+
+## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸与主题
+
+**场景、已有覆盖与缺口。** 用户图三的设置窗口几乎占满整张 1876×1352 截图，而后方插件页较小。当前生产主题代码已由设置页和主页面共用 `AdaptiveThemePaletteFactory` 与 `ApplyDemoCoreResources`；现有 Light/Dark 离屏主题资源不另造第二套。本轮新增的是窗口尺寸联动，不改变 Playnite 主窗口 Chrome、用户较小尺寸、设置 Binding/保存/取消或业务路径。此前设置页仅按自身控件尺寸响应式布局，未读取明确 Owner。
+
+**本批实现与自动化/离屏证据。** 有明确 Owner 时，设置子窗的 `MaxWidth`/`MaxHeight` 取 Owner 当前尺寸与原上限的较小值；Owner 收窄继续收敛，Owner 放大不强行放大已缩小的设置窗口；Unloaded 后移除 SizeChanged 订阅并恢复原上限。无 Owner 时不改变宿主尺寸。SDK 8.0.423 / Release 的 `SettingsHostWindowSizingBehaviorTests` 对 Owner 限制、动态调整、无 Owner、卸载恢复、Light/Dark、减少动效和键盘焦点最终定向为 1/1，0 失败/0 跳过；TRX SHA-256 `6B741C23E3DB0AA76BFB23C27A4C4CEC6327B54BACF1D18C2FD49F5BE7B33274`。离屏 `RenderTargetBitmap` 图为 1040×720 Light 和 920×620 Dark/减少动效，见[单一证据目录](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。全量 Render QA 430 PNG，`PROBLEM` 0；WPF 静态审查 1219 XAML，0 errors、96 warnings、649 info。项目指定的 AcrylicFork Design 目录在当前 checkout 不存在；本批只调宿主尺寸，没有替换页面视觉。
+
+**实际宿主与交付门禁。** 当前 Computer Use 只枚举到 ChatGPT、Windows 设置和 Bettbox，没有 Playnite；因此 Owner 是否为 Playnite 主窗口、设置页与游戏页面在相同窗口尺寸下的可见变化尚未实测。用户原图是唯一实际 UI 前图，后两张均为自动化离屏图。根目录一键入口需在产品 SHA 上运行并确认调用 `GameSaveCenter-Run.cmd`、隔离安装、六程序集身份、Worker 私有 pipe、主页和 TRX 统计；GitHub `windows-build.yml` 双 SDK job 也需追到终态。本批仍为“待验及原因”，不标交付完成。产品提交 SHA 与入口/CI 终态会在门禁后追加。
+
+**诊断与清理。** 首轮 2/2 测试失败由 WPF Owner 创建顺序与 Application STA 归属夹具引起，原始 TRX 已归档；修正夹具后行为用例 1/1 通过。提交前源码测试因程序集 commit metadata 与当前 HEAD 不一致被仓库身份保护拒绝，原始 TRX 保留；需在最终提交 SHA 上重跑。本批开工首次可读的 C/D 空余为 6,631,698,432 / 15,016,812,544 bytes；最终定向测试启动前为 6,634,393,600 / 14,951,530,496 bytes。当前生成的独立 `.tmp/comfort-settings-owner-size-*` 输出和旧 Render QA 将在归档最终 SHA TRX/报告后按路径、引用、reparse、跟踪、worktree 与进程逐项核验清理。最终逻辑删除量与卷变化待记录；其他任务 profile、Worker 和 artifacts 未触碰。

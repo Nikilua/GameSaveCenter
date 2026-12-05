@@ -1,3 +1,7 @@
+## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
+
+设置页现在只在 Playnite 提供明确的独立 Owner 窗口时，按 Owner 尺寸限制设置子窗，并在 Owner 缩小时同步收窄；无 Owner 的嵌入页维持原策略。设置主题原本已共用生产 `AdaptiveThemePaletteFactory`，未复制第二套颜色。浅色 1040×720、深色 920×620（减少动效）离屏图和 1/1 WPF Owner/键盘测试已归档。CUA 当前没有 Playnite 窗口，Owner 实际关系、最终 SHA 根入口安装/Worker 与 CI 仍待；因此不标交付完成。证据：[设置窗口尺寸对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。
+
 ## 2026-12-05 舒适度任务 29：最终候选自动化复核
 
 清单第 29 项的空间不足恢复用例在产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 根入口中 33/33 通过，TRX 0 失败、0 跳过，目标保存后重试测试为 Passed。根入口全量 2,169 项为 2,099/0/70，ZIP/PEXT 和六程序集 build identity 已核对；但安装默认 AppData 被拒，最终 exit 1。CI #1745 基线和 SDK10 均成功。真实 Playnite 保存提示及同一路径可见重试仍待，Task29 继续“待验及原因”；本轮 SDK9 本地重跑失败诊断见[唯一 Task29 证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。

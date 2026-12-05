@@ -721,16 +721,23 @@ public sealed class ProductionShellChromeSourceTests
     }
 
     [Fact]
-    public void SettingsViewLeavesWindowSizingToThePlayniteHost()
+    public void SettingsViewBoundsOnlyItsExplicitlyOwnedWindowAndLeavesThePlayniteMainWindowAlone()
     {
         var settings = ReadSource("src", "GameSaveCenter.Playnite", "Settings", "GameSaveCenterSettingsView.xaml");
         var settingsCode = ReadSource("src", "GameSaveCenter.Playnite", "Settings", "GameSaveCenterSettingsView.xaml.cs");
 
         Assert.DoesNotContain("MinWidth=\"1180\" MinHeight=\"760\"", settings);
         Assert.DoesNotContain("EnsureHostWindowSize", settingsCode);
-        Assert.DoesNotContain("hostWindow.Width", settingsCode);
-        Assert.DoesNotContain("hostWindow.Height", settingsCode);
         Assert.DoesNotContain("hostWindow.SizeToContent", settingsCode);
+        Assert.Contains("var ownerWindow = observedHostWindow?.Owner;", settingsCode);
+        Assert.Contains("if (ownerWindow == null || ReferenceEquals(ownerWindow, observedHostWindow))", settingsCode);
+        Assert.Contains("ownerWindow.SizeChanged += OnSettingsHostOwnerSizeChanged;", settingsCode);
+        Assert.Contains("hostWindow.MaxWidth = Math.Min(originalSettingsHostMaxWidth, widthLimit);", settingsCode);
+        Assert.Contains("hostWindow.MaxHeight = Math.Min(originalSettingsHostMaxHeight, heightLimit);", settingsCode);
+        Assert.Contains("hostWindow.Width = hostWindow.MaxWidth;", settingsCode);
+        Assert.Contains("hostWindow.Height = hostWindow.MaxHeight;", settingsCode);
+        Assert.DoesNotContain("ownerWindow.Width =", settingsCode);
+        Assert.DoesNotContain("ownerWindow.Height =", settingsCode);
         Assert.Contains("ApplyResponsiveLayout(ActualWidth, ActualHeight)", settingsCode);
         Assert.Contains("GscGlassStrongBrush", settings);
         Assert.Contains("GscGlassFillBrush", settings);

@@ -1,3 +1,7 @@
+## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
+
+用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。源码确认主题已复用 `AdaptiveThemePaletteFactory`，不需要重复实现配色。候选只在 `GameSaveCenterSettingsView` 所在窗口有明确 `Owner` 时限制设置子窗的 `MaxWidth/MaxHeight`；跟随 Owner 尺寸变化，页面卸载恢复原上限，不设置 Owner 时不改变 WPF 宿主窗口策略。不要据离屏测试推断 Playnite 实际 Owner 关系，须在可见隔离宿主确认。离屏浅色 1040×720、深色 920×620 减少动效和键盘焦点自动化 1/1 已通过；提交后完整 SHA 源码身份测试、根入口、双 SDK CI 和可见宿主仍待。本项暂为“待验及原因”，不算交付。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。
+
 ## 2026-12-05 舒适度任务 29：最终候选磁盘不足回归
 
 同一产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 根入口的 `R11HistoryTimeNavigationBehaviorTests` 为 33/33 通过、0 失败/跳过，空间不足后保留旧 PNG 并可重试的目标用例通过。整体入口测试 2,169 项（2,099/0/70），但默认 AppData 安装 Access Denied、入口 exit 1；CI #1745 两个 SDK job 成功。保存对话框/提示/同路径重试仍未在可见 Playnite 验证，Task29 不算交付。SDK9 本地重跑没有 TRX，已保留诊断；唯一证据：[Task29 PNG 空间不足重试](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
