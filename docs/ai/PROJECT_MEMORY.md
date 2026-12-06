@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务28 当前主线往返回归
+
+任务28在当前checkout `fc898b957dd0c8e26ab94f58ebf24f7b0f8e0139` 复跑Worker 6/6、Playnite 18/18，合计24/24通过、0失败/跳过；当前源/测试和产品SHA `87da11d2`一致。测试证据与初次TFM诊断见[唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。自动化子场景“已实施并验证”，真实非空队列跨页往返仍待，因此任务总体“待验及原因”。实际空队列宿主记录沿用[2026-12-01 Task28工作日志](WORKLOG.md#2026-12-01-舒适度任务-28-空闲任务订阅释放)。产品代码未改，根入口/CI沿用87da/#1782；文档批次不运行产品入口。Task13最后。
+
 ## 2026-12-07 舒适度任务19 输入法自动化复跑
 
 当前 `src/tests` 与产品 SHA `87da11d2` 一致，SDK9.0.302 Release/net472 存档搜索 IME 两项及游戏选框一项通过 3/3、0 失败/跳过，唯一 TRX/SHA 见[摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。自动化子场景“已实施并验证”；实际 Microsoft Pinyin 候选仍缺最终主线宿主核验，Task19 总项“待验及原因”。

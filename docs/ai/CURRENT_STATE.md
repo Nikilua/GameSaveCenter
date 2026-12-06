@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务28 当前主线往返回归
+
+任务28的当前代码自动化复核共24/24通过、0失败、0跳过（Worker事件广播6/6；Playnite任务行更新、批处理、通知去重及空闲事件连接18/18），源码/测试与产品SHA `87da11d21319329520af976b41e3332dcddae21c`一致。该自动化子场景“已实施并验证”；现有实际宿主队列为空，非空任务离页再入后的去重仍“待验及原因”。唯一汇总与TRX见[Task28结果](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。首轮错误请求`net8.0`在测试发现前报NETSDK1005，保留原始诊断；随后按Worker实际TFM重跑，无断言变更。产品入口与双SDK沿用87da/#1782，Task13仍最后。
+
 ## 2026-12-07 舒适度任务19：IME 当前主线自动化复核
 
 当前 checkout `a51c0a3192913acb2ac485d674b7f076dd96f8b1` 的 `src/tests` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同。SDK9.0.302 Release/net472 存档搜索 IME 组合态两项与游戏选框 `ImeProcessed` 一项 3/3、0 失败/跳过；自动化子场景“已实施并验证”。真实 Microsoft Pinyin 候选顺序仍未在当前产品宿主核验，Task19 总项保持“待验及原因”；摘要/TRX见[证据](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。

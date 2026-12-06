@@ -1,3 +1,11 @@
+## 2026-12-07 舒适度任务 28：当前主线任务往返回归
+
+**场景、既有覆盖与缺口。** 对照[清单第 28 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：离开并返回扩展后首页须与后台任务重新对齐，旧订阅释放、空闲不密集重试、任务不重复。既有产品证据在 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 覆盖私有管道断连订阅释放及空闲队列往返，但实际队列为空；同批真实宿主未覆盖非空 TaskId 重入、睡眠恢复、浅色/窄窗和页内 UIA。当前 checkout 自动化补核能覆盖广播重连、旧行原位更新、UI 批处理、通知去重和空闲连接退避，不能替代非空任务可见宿主操作。
+
+**当前代码定向回归。** checkout `fc898b957dd0c8e26ab94f58ebf24f7b0f8e0139` 的产品源码及测试与已交付产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致。SDK `9.0.302`、Release 下 Worker `net8.0-windows10.0.19041.0` 的 `TaskEventBroadcasterTests` 为 6/6；Playnite `net472` 的 `TaskIndexedCollectionTests`、`BoundedTaskIdSetTests`、`TaskEventUiBatcherTests`、`TaskNotificationDeduperTests`、`R22LongTaskLeavePageBehaviorTests` 与 `EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask` 合计18/18。总计24/24通过、0失败、0跳过。两个TRX、SHA256、代码身份与状态均收在[唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。第一条命令误指定通用`net8.0`，在测试发现前报NETSDK1005，没有执行测试；原始输出留于`.tmp/comfort-task28-current-fc898-tests/worker-attempt01-target-framework-error.log`。第二次使用项目实际Windows TFM完成测试，没有改变断言或过滤条件。自动化子场景“已实施并验证”；任务总体“待验及原因”，缺非空任务的真实宿主离页/重入去重及睡眠恢复等清单要求。
+
+本批没有改产品代码或测试。根目录一键入口实际调用`GameSaveCenter-Run.cmd`并exit 0、TRX 2,171（2,113通过、0失败、58跳过）、发布/ZIP/PEXT/隔离安装及六程序集身份匹配，沿用同产品SHA `87da11d2` 的记录；Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线SDK job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与SDK 10 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均completed/success。本轮文档证据提交不重跑产品入口。Task28本批测试输出目录约38,445 B且原始TFM诊断仍有引用，归档TRX为10,407 B和27,505 B；没有删除文件，逻辑删除0 B。续接检查时C/D盘可用空间为5,947,412,480 / 5,177,376,768 B，归档后为5,946,736,640 / 5,177,368,576 B；净变化−675,840 / −8,192 B，未删除文件且不归因于清理。Task13冻结验收仍最后执行。
+
 ## 2026-12-07 舒适度任务25：高库游戏选框输入微基准
 
 **场景、已有覆盖与缺口。** 对照[清单第25项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏变化后打开命令目录，测冷/热打开、输入与首个可选结果，并核对同名游戏和禁用命令。既有命令目录自动化 68/68，200 项目录筛选微基准未显示算法是等待主因；可见隔离 Playnite 空查询 8 项、“存档”2 项并安全执行首项，仍缺冷/热分布、同名游戏和禁用命令。本轮只补一项全局游戏选框的输入基准，不把它冒充命令目录响应或实际窗口证据。

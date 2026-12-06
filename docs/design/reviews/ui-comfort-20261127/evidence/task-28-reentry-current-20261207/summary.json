@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-07",
+  "task": 28,
+  "checkoutSha": "fc898b957dd0c8e26ab94f58ebf24f7b0f8e0139",
+  "productSourceSha": "87da11d21319329520af976b41e3332dcddae21c",
+  "sourceAndTestsMatchProductSha": true,
+  "sdk": "9.0.302",
+  "configuration": "Release",
+  "workerTargetFramework": "net8.0-windows10.0.19041.0",
+  "playniteTargetFramework": "net472",
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "skipped": 0,
+  "worker": {
+    "file": "tests/task28-worker-fc898.trx",
+    "bytes": 10407,
+    "sha256": "C1D3DC2DE650E201B4A827C6FBC525ACBDD03E250641980868A9CD7BD0446827",
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "playnite": {
+    "file": "tests/task28-playnite-fc898.trx",
+    "bytes": 27505,
+    "sha256": "C4F630BD5AB50C2C0879CBA937200178946CD0AFD5B39D9BA7AA19B2DF9DA7F1",
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0
+  },
+  "automatedSubscenarioStatus": "已实施并验证",
+  "coveredGroups": [
+    "TaskEventBroadcasterTests",
+    "TaskIndexedCollectionTests",
+    "BoundedTaskIdSetTests",
+    "TaskEventUiBatcherTests",
+    "TaskNotificationDeduperTests",
+    "R22LongTaskLeavePageBehaviorTests",
+    "EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask"
+  ],
+  "overallStatus": "待验及原因",
+  "statusReason": "当前自动化证明断连/重连、订阅释放、同 TaskId 更新旧行、批处理与通知去重；既有实际宿主队列为空，非空任务跨离页重入仍缺。",
+  "preflightInvocation": {
+    "result": "NETSDK1005 before test discovery; no tests executed",
+    "requiredFramework": "net8.0-windows10.0.19041.0",
+    "requestedFramework": "net8.0",
+    "correctedRun": "Passed worker 6/6 and Playnite 18/18; no assertions changed.",
+    "rawDiagnostic": ".tmp/comfort-task28-current-fc898-tests/worker-attempt01-target-framework-error.log"
+  }
+}
