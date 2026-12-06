@@ -1,3 +1,7 @@
+## 2026-12-06 用户图三：设置搜索空态与清除候选
+
+设置搜索框原来只有空边框。候选在既有 36 DIP 输入框上添加主题动态提示和复用 `GscSearchClearButton`，清除时调用原 TextChanged 筛选并恢复键盘焦点；不复制 ControlTemplate，也不改窗口大小/主题同步、游戏选择、滚动或恢复保护。R16、SettingsValidationSource、SettingsHostWindowSizing 各 1/1。首次合并执行失败是测试域复用了多个 WPF Application，并且临时程序集未带 GscBuildCommit；保留原失败 TRX 后，以提交身份构建、每个类独立进程复跑 3/3。完整的前后截图、同一宿主主题/窗口状态、根入口/CI 身份统一记在[唯一设置页证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)，不要新建第二份实现或重复证据。当前窗口深浅主题、窄窗、键盘和合成游戏 Playnite 操作以及本 SHA 根入口/CI 仍待；未完成前仅为候选。Task13 冻结验收最后执行。
+
 ## 2026-12-06 Task18 最终候选带数据日历复核
 
 a56 当前可见隔离宿主在 982×702 Dark 下切月至 2026-11：合成 11/30 有档日筛出 1/1，11/29 空日为 0/0，清除后恢复 1/1；当前月今天点和有档/筛选状态可辨，Popup 320×315 DIP 按需浮动。选中的一行来自 Task30 旧 schema fixture，未声称当前 Worker 生成。已有同 SHA 方向键最终宿主、R11 午夜边界自动化 33/33、根入口和 #1762 双 SDK 证据共同覆盖场景。Task18 状态已实施并验证。唯一证据：[Task18 README 与截图/manifest](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。

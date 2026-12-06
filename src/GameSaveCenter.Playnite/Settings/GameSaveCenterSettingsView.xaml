@@ -70,7 +70,31 @@
                         <TextBlock x:Name="SettingsHeaderTitle" Text="GameSaveCenter 设置" Style="{DynamicResource GscRedesignHeroTitle}"/>
                         <TextBlock x:Name="SettingsHeaderSubtitle" Text="工具路径 · 存档策略 · 外观与自动化" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <TextBox x:Name="SettingsSearchTextBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource GscWpfUiTextBox}" TextChanged="OnSettingsSearchTextChanged" Margin="0,10,0,0" MinWidth="260" MaxWidth="520" Width="520" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" ToolTip="搜索设置名称、用途或字段；不会修改配置。清空后恢复分类视图。" AutomationProperties.Name="搜索设置" AutomationProperties.HelpText="搜索只改变可见字段，不会修改设置值。"/>
+                    <Grid x:Name="SettingsSearchField" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" MaxWidth="520" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <TextBox x:Name="SettingsSearchTextBox" Style="{StaticResource GscWpfUiTextBox}" TextChanged="OnSettingsSearchTextChanged" MinWidth="260" MaxWidth="520" Width="520" Height="36" Padding="12,3,38,3" HorizontalAlignment="Left" VerticalAlignment="Stretch" ToolTip="搜索设置名称、用途或字段；不会修改配置。清空后恢复分类视图。" AutomationProperties.Name="搜索设置" AutomationProperties.HelpText="搜索只改变可见字段，不会修改设置值。"/>
+                        <TextBlock x:Name="SettingsSearchPlaceholder" Text="搜索设置名称、用途或字段" Foreground="{DynamicResource GscMutedTextBrush}" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SettingsSearchTextBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SettingsSearchTextBox}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button x:Name="SettingsSearchClearButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0" Tag="{Binding ElementName=SettingsSearchTextBox}" ToolTip="清除搜索" AutomationProperties.Name="清除设置搜索" Click="OnClearSettingsSearchClick">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource GscSearchClearButton}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SettingsSearchTextBox}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SettingsSearchTextBox}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
                     <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0">
                         <TextBlock x:Name="SettingsSearchSummary" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" AutomationProperties.Name="设置搜索结果"/>
                         <TextBlock x:Name="SettingsValidationSummary" Foreground="{DynamicResource GscErrorBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" AutomationProperties.Name="设置验证错误"/>

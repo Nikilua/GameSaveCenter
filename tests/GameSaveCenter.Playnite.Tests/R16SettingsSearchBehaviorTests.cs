@@ -52,14 +52,20 @@ public sealed class R16SettingsSearchBehaviorTests
 
                 var tabs = (ListBox)view.FindName("SettingsSectionTabs")!;
                 var search = (TextBox)view.FindName("SettingsSearchTextBox")!;
+                var searchPlaceholder = (TextBlock)view.FindName("SettingsSearchPlaceholder")!;
+                var clearSearchButton = (Button)view.FindName("SettingsSearchClearButton")!;
                 var workerField = (TextBox)view.FindName("WorkerExecutableTextBox")!;
                 var healthField = (TextBox)view.FindName("HealthInspectionIntervalMinutesTextBox")!;
 
                 Assert.Equal(0, tabs.SelectedIndex);
+                Assert.Equal(Visibility.Visible, searchPlaceholder.Visibility);
+                Assert.Equal(Visibility.Collapsed, clearSearchButton.Visibility);
                 search.Text = "恢复巡检间隔";
                 window.UpdateLayout();
                 Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
 
+                Assert.Equal(Visibility.Collapsed, searchPlaceholder.Visibility);
+                Assert.Equal(Visibility.Visible, clearSearchButton.Visibility);
                 Assert.Equal(3, tabs.SelectedIndex);
                 Assert.True(healthField.IsVisible);
                 Assert.True(healthField.IsEnabled);
@@ -67,10 +73,13 @@ public sealed class R16SettingsSearchBehaviorTests
                 Assert.Contains("匹配设置", ((TextBlock)view.FindName("SettingsSearchSummary")!).Text);
                 Assert.Equal(saves, settings.LudusaviBackupDirectory);
 
-                search.Clear();
+                clearSearchButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 window.UpdateLayout();
                 Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
 
+                Assert.Empty(search.Text);
+                Assert.Equal(Visibility.Visible, searchPlaceholder.Visibility);
+                Assert.Equal(Visibility.Collapsed, clearSearchButton.Visibility);
                 Assert.Equal(0, tabs.SelectedIndex);
                 Assert.True(workerField.IsVisible);
                 Assert.False(settings.HasPendingEdit);

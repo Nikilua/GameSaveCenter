@@ -179,6 +179,14 @@ namespace GameSaveCenter.Playnite.Settings
         private void OnSettingsSearchTextChanged(object sender, TextChangedEventArgs e)
             => ApplySettingsSearch();
 
+        private void OnClearSettingsSearchClick(object sender, RoutedEventArgs e)
+        {
+            SettingsSearchTextBox.Clear();
+            SettingsSearchTextBox.Focus();
+            Keyboard.Focus(SettingsSearchTextBox);
+            e.Handled = true;
+        }
+
         private bool HasSettingsSearch
             => !string.IsNullOrWhiteSpace(SettingsSearchTextBox?.Text);
 

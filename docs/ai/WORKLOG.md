@@ -1,3 +1,13 @@
+## 2026-12-06 用户 UI 反馈 3：设置搜索占位与清除按钮
+
+对应清单的“图三 → 设置页主题、窗口尺寸和控件风格”。之前的实际隔离宿主截图 `a56-settings-dark-owner-982x702dip-20261206.jpg` 显示搜索框为空时只有一条空边框；主题、背景和 Owner 尺寸已在该 README 记录为已验证。本候选为现有设置搜索框补上动态主题的“搜索设置名称、用途或字段”提示、输入后显示的共享清除按钮；点击清除仍经原 `TextChanged` 过滤流程恢复原分类，并把焦点交回搜索框。布局宽高仍由原响应逻辑控制，未改游戏选框、滚动、业务命令、Binding 或恢复保护，也未改动画或性能路径。
+
+Demo 的 `LabInput` 与生产搜索框保持 36 DIP 高度、12 DIP 内边距和主题色边框；生产主界面的游戏搜索已使用 `GscMutedTextBrush` 占位文字和共享 `GscSearchClearButton`，故设置搜索复用其既有模式，不新增独立控件模板。自动化只触发真实控件：R16 搜索行为（空态提示、输入后清除按钮、按钮清空并恢复原分类）1/1；SettingsValidationSource 1/1；SettingsHostWindowSizing 1/1，合计 3/3、0 失败、0 跳过。编译使用 SDK 8.0.423、带当前仓库提交身份并输出到独立 `.tmp/comfort-settings-search-20261206/build-isolated`。`python scripts/validate-source.py` 通过；WPF 静态审查 0 errors，仓库扫描报告 154 warnings/1,093 info。
+
+第一次把三个类合并在同一测试进程时，WPF `Application` 同域冲突且临时测试程序集因缺少 `GscBuildCommit` 失败；原始 TRX 保留于 `.tmp/comfort-settings-search-20261206/tests-final/settings-search-final-focused.trx`。改为带 `GSC_BUILD_COMMIT/GSC_SOURCE_ROOT` 的构建并按类独立进程重跑后，三项均通过。未删失败诊断或降低断言。窄窗、深浅主题、键盘清除、当前版本可见 Playnite、根入口和双 SDK CI 尚待同一产品 SHA 验收；完成前本候选不标为交付完成。没有性能改动，因此本批不声称有性能收益。宿主、照片和最终门禁只记录在[图三唯一证据 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。
+
+本批开发前 C/D 可用空间为 6,250,569,728 / 10,543,042,560 B；定向构建/测试后为 6,230,593,536 / 10,479,280,128 B。当前 `.tmp/comfort-settings-search-20261206` 保留候选构建、成功 TRX 与原失败 TRX，尚未清理；本次逻辑删除 0 B。任务 1–3 沿用已有“已有证据满足”记录；Task13 冻结验收仍留到 1–30 最后。
+
 ## 2026-12-06 舒适度任务 18：最终候选带数据日历复核
 
 对照[清单第 18 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：按需浮动日历、今天/筛选日/有档日识别、切月、空/有档日期、清除范围和键盘返回。既有内容：Task18 生产 UI 在此前批次完成浮动 320×315 DIP Popup 与 38→34 DIP 日期格；R11 日期及午夜边界 33/33；最终候选 a56 的方向键自动化 Light 980/Dark 620/高对比 Dark 620 共 3/3；离屏尺寸 320×328→320×315 DIP；另一隔离宿主有最终候选浅/深、窄窗、关闭动效下日期格方向键和月份首尾焦点操作。此前同数据 10,139 历史在 SHA 870ee 完成有档/空日切换和清除，但 a56 带数据窗口尚缺。

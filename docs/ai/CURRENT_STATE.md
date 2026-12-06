@@ -1,3 +1,7 @@
+## 2026-12-06 图三设置搜索控件候选
+
+设置搜索当前候选增加空态提示与共享清除按钮；R16、设置校验源测试、Owner 尺寸测试分别独立进程 1/1，合计 3/3。Demo `LabInput` 与生产搜索共同为 36 DIP 输入高度；主界面游戏搜索既有占位/清除模式作为复用来源。实际当前 SHA 的宿主、窄窗/双主题键盘操作、根目录一键入口和两个 SDK CI job 尚待，不能视为交付完成。前后截图及后续验收统一维护于[图三唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)，工作日志有本轮原始诊断和空间记录。
+
 ## 2026-12-06 隔离宿主实机复核：Task18、Task25 与设置页
 
 Task18 日期格方向键候选产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 已推送并核对 origin/main。R11 定向 3/3；根目录一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,170（2,112 通过、0 失败、58 跳过），发布、ZIP/PEXT、隔离安装版本和六程序集身份均匹配。Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。带 64 款合成游戏的可见 Playnite 在深浅主题、982×702 DIP 窄窗、减少动效下完成四向和月首边界操作；箭头子项“已实施并验证”。Task18 整体仅剩真实本地午夜未等待，登记“待验及原因”。临时 build/test-temp 共 290,505,120 B 的精确删除被自动审查 policy block 拒绝，逻辑删除 0 B；保留目录与正式诊断。详见 [Task18 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。

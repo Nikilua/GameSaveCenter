@@ -45,3 +45,17 @@ Computer Use 的实际键盘检查以 Alt+Down 展开主题 ComboBox，焦点停
 产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 已有根入口 exit 0 证据：实际调用 `GameSaveCenter-Run.cmd`，TRX 2,170（2,112 通过、0 失败、58 跳过），发布、ZIP/PEXT、0.6.73 隔离安装及六程序集身份匹配。Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 的基线 [job 145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 [job 145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。本批只有文档与被文档引用的截图，复用同一产品 SHA 门禁。
 
 本批不删除中间文件（逻辑删除 0 B）；六张截图均作为上述宿主对照引用。其他任务已有的 untracked TRX、临时输出和箭头焦点候选未触碰。设置控件与 Demo 的整体视觉一致性仍“待验及原因”，只将 Owner 尺寸和主题同步标为“已实施并验证”。
+
+## 设置搜索空态与清除按钮候选（2026-12-06）
+
+**场景与原状。** 用户图三指向设置控件整体与插件主页面不够协调。此前同 SHA a56 深色 982×702 DIP 的实际设置窗口在标题下方显示一条无提示的空搜索边框，见 [前态：a56 深色设置窗](a56-settings-dark-owner-982x702dip-20261206.jpg)。Demo `DesignControls.xaml` 的 `LabInput` 为 36 DIP 高、12 DIP 水平内边距；GameSaveCenter 主页面游戏搜索已使用动态次要文字占位和 `GscSearchClearButton`。
+
+**本轮实现。** 设置页现将搜索框包在轻量 Grid 中，以共享 `GscMutedTextBrush` 显示“搜索设置名称、用途或字段”，文本非空时显示共享圆形清除按钮。按钮使用同一 `GscSearchClearButton` 模板、自动化名称“清除设置搜索”，清空后重新走原 `OnSettingsSearchTextChanged`，并将焦点还给输入框；空搜索时隐藏清除按钮，文本为空时显示占位。TextBlock 带省略，保留既有 520 DIP 上限和运行时窄窗宽度调节。没有更换主题/背景或窗口布局，没有改真实设置 Binding、命令、游戏选框、滚动、恢复保护或业务状态，也没有性能代码变化。
+
+**自动化与离屏证据。** SDK 8.0.423 Release 构建 0 warning/0 error。单类进程回归：R16 Settings Search 1/1、SettingsValidationSource 1/1、SettingsHostWindowSizing 1/1，合计 3/3、0 失败、0 跳过。R16 实际构造 WPF 控件并验证空态/查询/清除/分类恢复；相邻校验与 Owner 尺寸类确认既有筛选安全和尺寸行为未回退。`python scripts/validate-source.py` 通过；`validate_wpf_ui.py` 扫描 2,092 个 XAML，0 errors、154 warnings、1,093 info。屏幕阅读顺序和截图交由下一步实际宿主观察，不以离屏结果替代。
+
+**复跑诊断。** 首次将三类放在同一测试进程，因 WPF `Application` 同域冲突以及临时测试程序集缺少 `GscBuildCommit`，2 项失败、1 项通过、0 跳过；未改断言。原始 TRX 保存在 `.tmp/comfort-settings-search-20261206/tests-final/settings-search-final-focused.trx`。以正确构建身份编译后，每类独立进程重跑并全数通过；TRX 保存在 `.tmp/comfort-settings-search-20261206/tests-isolated/`。这些临时文件没有作为源码交付。
+
+**仍待验。** 当前候选在可见合成游戏 Playnite 中的深浅主题、窄窗、键盘清除操作、主页私有 Worker、根目录一键入口和 SDK 8/SDK 10 CI 尚未验证；通过前不把搜索改动标为已交付。设备减少动效原设置为关闭且本控件没有动画，实际宿主仍记录为覆盖/未覆盖，不把静态检查记作宿主证据。其他设置表单控件的整体 Demo 对照仍待单独评估。Task13 冻结验收继续留到清单最后。
+
+本批开工盘余量 C/D 为 6,250,569,728 / 10,543,042,560 B；本轮构建与测试后 C/D 为 6,230,593,536 / 10,479,280,128 B，较开工分别减少 19,976,192 / 63,762,432 B。逻辑删除 0 B；保留独立构建、成功 TRX 与失败诊断供当前验收追溯。其他任务目录、真实 Playnite profile、默认扩展目录均未触碰。
