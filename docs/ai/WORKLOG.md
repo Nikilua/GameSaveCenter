@@ -1,3 +1,13 @@
+## 2026-12-07 舒适度任务 23：当前主线通知范围键盘复跑
+
+**场景、已有覆盖与缺口。** 对照[清单第23项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：通知范围框按Esc关闭后焦点回到筛选框，Space再次展开，并覆盖窄窗、深浅主题与减少动效。既有a56可见 Playnite 在深色982×702中实际完成“全部游戏→Esc→Space”，弹层UIA列出“全部游戏/当前游戏”且焦点回到首项，但该 profile 没有通知记录；此前失败截图来自另一次错配，不能覆盖成功实机记录。当前仍缺最终产品SHA下的浅色/窄窗带数据宿主、第二物理DPI及真实读屏顺序。
+
+**当前代码自动化。** checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的 `src/`、`tests/` 与产品SHA `87da11d21319329520af976b41e3332dcddae21c` 相同。SDK9.0.302 / VSTest17.14.1 / Release/net472，程序集身份绑定当前 checkout，`NotificationInboxViewBehaviorTests` 11/11通过、0失败、0跳过，TRX SHA-256 `B71EB7588C42E3C2269D2DDC61C0C08FAC7B7626804FE466B19AF76CD09E6D62`。该自动化子场景“已实施并验证”，但Task23整体继续“待验及原因”。测试证据和历史实现/宿主边界集中于[唯一Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前产品源码复跑)。
+
+本批没有改产品代码或测试。产品根入口/安装/六程序集身份/双SDK结果沿用 a56 run #1762（根入口exit0，2,170项，2,112通过/0失败/58跳过）及当前产品SHA87da run #1782（exit0，2,171项，2,113通过/0失败/58跳过）；两组基线与SDK10 job均成功。本批只归档当前代码回归，不重跑产品入口。
+
+**清理与磁盘。** `.tmp/comfort-task23-current-0ef719a6-tests` 路径在仓库`.tmp`，320个文件、30,850,673 B；只读核对无重解析点、Git跟踪、嵌套Git、文档引用或进程使用。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求在shell启动前被自动审查拒绝，未发生删除，也没有改用其他命令；逻辑删除0 B，目录保留。C/D盘从测试前5,916,844,032 / 4,948,406,272 B到本批末5,907,402,752 / 4,916,215,808 B；变化−9,441,280 / −32,190,464 B，不归因于清理。Task13冻结验收仍最后执行。
+
 ## 2026-12-07 舒适度任务 7：当前主线导航与滚动回归
 
 **清单场景、已有覆盖与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：列表/详情往返、回顾图跨行换位、搜索筛选后定位，检查窄窗、最终焦点和选择。旧自动化在 b43/f95 checkout 已有57/57；旧 f95 可见合成宿主在深浅主题、760×640窄窗及最大化宽窗操作过搜索清空、历史行选择/离页返回、Inspector详情、9图选择与跨行鼠标/Tab+Enter换位。那轮已明确 UIA 为 `EmptyWindowAutomationPeer`。旧宿主包身份不是最终产品87da，因此只作为历史人工操作证据；当前SHA仍缺可见复核与读屏顺序。

@@ -85,3 +85,9 @@ Worker 发布、ZIP/PEXT 与程序集构建身份均匹配 `0.6.73+ebe05f94e2d51
 实际操作顺序：通知范围保持“全部游戏”→打开下拉→按 Escape 关闭→按 Space。Space 后下拉重新显示“全部游戏”和“当前游戏”；popup 的 UIA 子树可见两项，焦点落在“全部游戏”。主窗口 UIA 仍只返回 `EmptyWindowAutomationPeer`，因此只记录弹层内的 UIA 项和可见焦点，不声称读屏器已验证。键盘重开结果截图为[实际 Playnite 截图](host/a56-space-reopened-task30-profile-20261206.jpg)，窗口 982×702，深色；配置已启用减少动效。没有改变通知过滤或数据库内容。
 
 本次实机补上的是最终候选 Space 重开这一缺口；旧候选 Space 未打开、F4 可打开的深色宽窗截图仍作为前后对照保留。本次没有在同一宿主测浅色、760×640 窄窗和带通知批量范围，也没有第二块物理 DPI 屏；WPF 的 Light/Dark、760×640、减少动效自动化仍为 11/11，不能替代这些宿主操作。Task23 总体仍为“待验及原因”。最终产品身份和门禁复用 Task30 同 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根入口 exit 0（2,170 项，2,112 通过、0 失败、58 跳过）及 Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 的基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886)，均 completed/success；本批仅补文档/截图，不重跑产品门禁。
+
+## 2026-12-07 当前产品源码复跑
+
+checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的 `src/tests` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 无差异。SDK 9.0.302 / VSTest 17.14.1 / Release/net472，以当前 checkout SHA 作为 `GscBuildCommit` 复跑 `NotificationInboxViewBehaviorTests`：11/11 通过、0失败、0跳过。TRX `tests/notification-inbox-current-0ef719a6.trx`，19,022 B，SHA-256 `B71EB7588C42E3C2269D2DDC61C0C08FAC7B7626804FE466B19AF76CD09E6D62`。该自动化复核确认 Esc 后焦点恢复并由 Space 重开；现有 a56 可见宿主已记录深色宽窗同序列，但当时通知数据为空。Light/窄窗带数据宿主、另一物理 DPI 仍缺，Task23总项维持“待验及原因”。产品根入口和双SDK沿用 a56/#1762、87da/#1782既有结果；本批没有代码改动。
+
+本批测试目录 `.tmp/comfort-task23-current-0ef719a6-tests` 为本次独立 `--artifacts-path`，320个文件、30,850,673 B；路径在仓库`.tmp`、无重解析点/跟踪文件/嵌套Git/文档引用/进程使用。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求被自动审查在shell启动前拒绝，未删除且未尝试其他删除方式；逻辑删除0 B，目录保留。C/D余量由5,916,844,032 / 4,948,406,272 B变为5,907,402,752 / 4,916,215,808 B，变化−9,441,280 / −32,190,464 B，不归因于清理。

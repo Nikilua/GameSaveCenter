@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务23 当前主线 Space 重开回归
+
+当前 checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的源码/测试与产品SHA `87da11d2` 相同，`NotificationInboxViewBehaviorTests` SDK9 Release/net472 11/11通过、0失败/跳过，TRX见[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前产品源码复跑)。自动化子场景“已实施并验证”；a56实际宿主已见深色宽窗 Space 重开，但通知数据为空。最终Light/窄窗带数据宿主和另一物理DPI仍待，Task23总体“待验及原因”。清理本批30,850,673 B测试输出的PowerShell请求被自动审查拒绝，逻辑删除0 B、目录保留；根入口/双SDK沿用a56/#1762和87da/#1782。
+
 ## 2026-12-07 舒适度任务7 当前主线导航回归
 
 当前 checkout `06dcc46c28c82625c943b6de2a1e3dc20c12f1b8` 的源码/测试与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同；紧凑视口、回顾排序、缩放压力、历史日期导航 SDK9 Release/net472 共72/72通过、0失败/跳过，自动化子场景“已实施并验证”。实际深浅主题、窄/宽窗、搜索清除、选择往返和回顾换位已有 f95 可见宿主记录；当前 SHA 可见宿主及 UIA/读屏顺序仍缺，Task7总体“待验及原因”。证据见[Task7当前复跑摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。根入口和双 SDK沿用87da/#1782；临时测试目录30,958,443 B清理请求被自动审查拒绝，逻辑删除0 B、目录保留。Task13仍最后。
