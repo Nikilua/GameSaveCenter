@@ -8,7 +8,7 @@
 
 **同 SHA 门禁。** 产品 SHA a56 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 在 Task18 隔离安装运行 `20261205T200010399Z-cbfe094f` 调用 `GameSaveCenter-Run.cmd` 并 exit 0；Release、Worker 发布、ZIP/PEXT、0.6.73 安装及六程序集身份匹配，TRX 2,170（2,112 通过、0 失败、58 跳过）。根安装使用 Task18 profile，不记作本 Task29 的安装证据。Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321)，基线 [job 145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK10 [job 145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。只补文档和证据，没有产品源码变化，不重复入口和 CI。
 
-Playnite PID 33632 经路径、会话和 profile 命令行核对后先发 `CloseMainWindow()`；20 秒未退出，再调用该隔离 profile 的官方 `--shutdown`。之后 Playnite 与 Worker PID 35636 均不再存在，未强制结束。profile 保留作追溯，不复用为 Task30 profile。收尾检查 C/D 空余为 6,351,626,240 / 11,213,471,744 B；测试目录仍待逐项核验后清理。
+Playnite PID 33632 经路径、会话和 profile 命令行核对后先发 `CloseMainWindow()`；20 秒未退出，再调用该隔离 profile 的官方 `--shutdown`。之后 Playnite 与 Worker PID 35636 均不再存在，未强制结束。profile 保留作追溯，不复用为 Task30 profile。测试目录来源、绝对路径、reparse、跟踪、工作树、文档引用和进程引用均已核对；目标是 SDK8 失败后的空目录及已归档 TRX 的 3,214 B 临时副本。精确 `Remove-Item -LiteralPath ... -Recurse -Force` 被自动审查 policy block 拒绝，逻辑删除 0 B，之后确认两个目录仍存在且未换其他删除方式。尝试前后 C 盘余量 6,348,263,424→6,347,931,648 B（−331,776 B，非清理归因），D 盘 11,189,530,624 B 未变；保留根因说明见[Task29 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
 
 ## 2026-12-06 舒适度任务 26：后台取消测量与带数据宿主复核
 
