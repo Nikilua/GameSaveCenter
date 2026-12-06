@@ -162,7 +162,6 @@
     <sys:Double x:Key="GscCompactButtonHeight">30</sys:Double>
     <!-- Vertical rhythm between section cards inside a page scroll channel. -->
     <sys:Double x:Key="GscSectionSpacing">14</sys:Double>
-    <GridLength x:Key="GscSettingsFieldColumnWidth">112</GridLength>
     <!-- Shared severity column width: 92 DIP is the verified content-fit baseline for
          two-character Chinese status words (提示/警告/错误/严重) inside table pills. -->
     <DataGridLength x:Key="GscSeverityColumnWidth">92</DataGridLength>
@@ -969,7 +968,7 @@
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
     </Style>
     <Style x:Key="GscFormFieldHelper" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>

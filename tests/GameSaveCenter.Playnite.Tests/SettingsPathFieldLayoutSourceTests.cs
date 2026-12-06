@@ -12,7 +12,7 @@ public sealed class SettingsPathFieldLayoutSourceTests
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     [Fact]
-    public void SettingsPathRowsUseDemoAlignedLabelsAndPreserveInputSemantics()
+    public void SettingsPathRowsStackDemoAlignedLabelsAboveFullWidthInputsAndPreserveSemantics()
     {
         var root = TestRepositoryContext.Root;
         var settingsPath = Path.Combine(root, "src", "GameSaveCenter.Playnite", "Settings", "GameSaveCenterSettingsView.xaml");
@@ -20,9 +20,7 @@ public sealed class SettingsPathFieldLayoutSourceTests
         var settings = XDocument.Load(settingsPath);
         var tokens = XDocument.Load(tokensPath);
 
-        var columnWidth = tokens.Descendants(Presentation + "GridLength")
-            .Single(element => (string?)element.Attribute(Xaml + "Key") == "GscSettingsFieldColumnWidth");
-        Assert.Equal("112", columnWidth.Value.Trim());
+        Assert.DoesNotContain(tokens.Descendants().Attributes(Xaml + "Key"), attribute => attribute.Value == "GscSettingsFieldColumnWidth");
 
         var labelStyle = tokens.Descendants(Presentation + "Style")
             .Single(element => (string?)element.Attribute(Xaml + "Key") == "GscSettingsFieldLabel");
@@ -32,7 +30,7 @@ public sealed class SettingsPathFieldLayoutSourceTests
         AssertSetter(labelStyle, "FontWeight", "Medium");
         AssertSetter(labelStyle, "Foreground", "{DynamicResource GscSecondaryTextBrush}");
         AssertSetter(labelStyle, "TextWrapping", "Wrap");
-        AssertSetter(labelStyle, "VerticalAlignment", "Center");
+        AssertSetter(labelStyle, "Margin", "0,0,0,5");
 
         var expectedLabels = new[] { "Worker", "Ludusavi", "存档目录", "Rclone", "云端目标", "媒体目录", "本地镜像", "镜像目录" };
         var expectedBindings = new Dictionary<string, string>
@@ -46,11 +44,11 @@ public sealed class SettingsPathFieldLayoutSourceTests
             ["镜像目录"] = "LocalMirrorPath"
         };
 
-        var rows = settings.Descendants(Presentation + "Grid")
-            .Select(grid => new
+        var rows = settings.Descendants(Presentation + "StackPanel")
+            .Select(panel => new
             {
-                Grid = grid,
-                Label = grid.Elements(Presentation + "TextBlock")
+                Panel = panel,
+                Label = panel.Elements(Presentation + "TextBlock")
                     .FirstOrDefault(element => expectedLabels.Contains((string?)element.Attribute("Text")))
             })
             .Where(row => row.Label is not null)
@@ -60,25 +58,21 @@ public sealed class SettingsPathFieldLayoutSourceTests
         foreach (var row in rows)
         {
             Assert.Equal("{StaticResource GscSettingsFieldLabel}", (string?)row.Label!.Attribute("Style"));
-            var definitions = row.Grid.Elements()
-                .Single(element => element.Name.LocalName == "Grid.ColumnDefinitions")
-                .Elements(Presentation + "ColumnDefinition")
-                .ToArray();
-            Assert.Equal(2, definitions.Length);
-            Assert.Equal("{StaticResource GscSettingsFieldColumnWidth}", (string?)definitions[0].Attribute("Width"));
-            Assert.Equal("*", (string?)definitions[1].Attribute("Width"));
 
             var label = (string)row.Label.Attribute("Text")!;
             if (label == "本地镜像")
             {
-                var toggle = row.Grid.Elements(Presentation + "CheckBox").Single();
+                Assert.Equal(2, row.Panel.Elements().Count());
+                var toggle = row.Panel.Elements(Presentation + "CheckBox").Single();
                 Assert.Equal("{Binding EnableLocalMirror}", (string?)toggle.Attribute("IsChecked"));
                 continue;
             }
 
-            var input = row.Grid.Elements(Presentation + "TextBox").Single();
+            Assert.Equal(2, row.Panel.Elements().Count());
+            var input = row.Panel.Elements(Presentation + "TextBox").Single();
             Assert.Equal("{StaticResource GscWpfUiPathTextBox}", (string?)input.Attribute("Style"));
             Assert.StartsWith("{Binding " + expectedBindings[label] + ",", (string?)input.Attribute("Text"));
+            Assert.Null(input.Attribute("Grid.Column"));
             var normalization = input.Attributes().Single(attribute => attribute.Name.LocalName.EndsWith(".Kind"));
             Assert.Equal(label == "云端目标" ? "RemoteTarget" : "Path", normalization.Value);
         }
