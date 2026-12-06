@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务24：等待反馈当前 checkout 回归
+
+产品源码/测试文件与 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致；文档 checkout `57034b588cb766a97680493875d04732a2bec071` 的等待/取消组 SDK9 Release 73/73、0 失败/跳过。首次身份标记错用旧 SHA 时由 `TestRepositoryContext` 正确阻止，原始 TRX 已归档。Computer Use 对唯一 Playnite HWND 截到设置/Codex 桌面，没有 UI 输入；Task24 的可见快慢、取消、重试及主题/窄窗/键盘/减少动效仍待，整体保持“待验及原因”。隔离测试输出的清理请求被自动审查在 shell 启动前拒绝，保留目录。详情见 [Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。Task13 冻结验收仍最后执行。
+
 ## 2026-12-07 舒适度任务 29 当前 SHA 空间不足自动化复核
 
 产品文件与 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致；`DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 在 SDK 9.0.302 下 1/1 通过、0 失败、0 跳过。它注入部分 PNG 写入后的 `0x80070070`，验证旧目标、选择顺序、临时文件、专属提示与同路径重试；该自动化子场景“已实施并验证”，没有真的填满卷。真实宿主磁盘满提示仍缺，Task29 总项保持“待验及原因”。同产品 SHA 根入口/安装/六程序集与 Windows run #1782 双 SDK已通过；本批只补测试证据和文档，不重跑产品入口。Task13 冻结验收仍最后执行，唯一记录见[Task29 README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。

@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务24 等待/取消当前 checkout 复核
+
+产品 `src/`、`tests/` 与 `87da11d2` 无差异；当前文档 checkout `57034b58` 定向 Playnite/Worker 测试共 73/73 通过、0 失败/跳过。第一次把测试身份设为旧 SHA 时被仓库身份保护拒绝，失败 TRX 留档且不计通过。实际 Playnite 窗口映射截图错误，未操作；任务24真实历史/回顾取消、重试和主题窄窗仍待。唯一证据见 [Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。
+
 ## 2026-12-07 Task26 隔离启动复核与启动约束
 
 Task26 原有实际操作曾从 Task18 扩展目录加载，不能验收。之后的正确启动显式设置 `GameSaveCenter__DataDirectory`、`GameSaveCenter__PipeName`、`GameSaveCenter__EventPipeName`，以及 UI audit 对应变量；Task26 profile 的扩展 DLL/Worker 从同 profile 的 `Extensions` 加载，私有 dashboard 查询返回 66 款合成游戏和匹配 build identity。CUA 返回的仍是 Codex 聊天画面，未操作，也未重验页面行为；Task26 整体保持“待验及原因”。首次修复尝试曾漏传数据目录，WorkerLauncher 回退 `%LOCALAPPDATA%\GameSaveCenter`；只检查文件元数据，未读数据库内容或恢复，shutdown exit 0 后原样保留。之后任何可见宿主都必须在启动 Playnite 前设置隔离数据目录和双管道，并确认 Worker 启动日志/数据库落在仓库 `.tmp`。唯一续记见 [Task26 Worklog](WORKLOG.md#2026-12-06-舒适度任务-26-后台取消测量与带数据宿主复核)。

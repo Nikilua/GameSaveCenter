@@ -1,5 +1,19 @@
 # Task24 当前代码等待、取消回归
 
+## 2026-12-07 当前 checkout 等待反馈自动化复核
+
+**场景与已有覆盖。** 清单第 24 项要求历史读取和回顾预览的快/慢反馈、等待期间可导航、取消后旧结果仍可用并可重试，离页重返不残留旧忙态。当前 `src/`、`tests/` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 完全一致；本轮 checkout HEAD 是只改文档的 `57034b588cb766a97680493875d04732a2bec071`，未改命令、Binding、取消或保护实现。
+
+**自动化与离屏结果。** SDK `9.0.302` Release 下，`R11HistoryTimeNavigationBehaviorTests` 33/33、`ProgressRecapOrderBehaviorTests` 20/20、`LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13，共 70/70；其中慢读取取消/终态提示用例的 Light、Dark 参数通过。Worker `IpcReadCancellationRegistryTests` 另 3/3。两份合计 73/73 通过、0 失败、0 跳过；Playnite 测试目标为 net472，Worker 目标为 net8.0。[Playnite TRX](tests/task24-wait-cancel-57034b58.trx) SHA-256 `59014BB70410E0636407E3F9A835EC26CD75BDB677A511055ACE98D3A9DF7127`；[Worker TRX](tests/task24-worker-cancel-57034b58.trx) SHA-256 `A0892824505C3DE7F9F02E703D9602FBC2E4D2D2A14DA7273CB778644E5908A5`。
+
+首次运行错误地将程序集身份设成旧产品 SHA `87da11d2`，而当时 checkout HEAD 已是文档提交 `57034b58`。`TestRepositoryContext` 正确阻止一项源码读取；结果为 69 通过、1 失败、0 跳过，不计入通过。原始[身份不匹配 TRX](tests/task24-first-identity-mismatch-87da11d2.trx) SHA-256 `D3B75587BA6D99A10777343633E1B0863FBB47C794A3C072CC524C2B5059880E` 已保留。改用当前 checkout SHA 后，Playnite 70 项全部通过；没有降低断言或跳过测试。
+
+**实际宿主缺口。** 快速复核复用了 Task5 隔离 profile `.tmp/comfort-task5-hostmatrix-87da11d2/profile`。Computer Use 返回唯一 Playnite 窗口 HWND `59246084`，但该窗口截图显示的是 Windows 设置与 Codex 桌面；没有点击或输入。随后调用该 profile 的官方 `--shutdown`，复查 Playnite/Worker 进程均为 0。故 Task24 的历史查询/预览取消、重试和深浅主题、窄窗、键盘、减少动效可见操作仍“待验及原因”；此次截图错配未作为 Playnite 画面证据。
+
+产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的根目录一键入口已在 Task5 记录中实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，完整 TRX 2,171（2,113 通过、0 失败、58 跳过），Release、发布、ZIP/PEXT、0.6.73 安装及六程序集身份一致；Windows [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线/SDK10 job 均成功。本轮只补自动化证据与文档，没有产品源文件变化，不重复根入口。
+
+临时输出审计共 992 个文件、202,387,719 B；路径均在 `.tmp`，路径链/目录内容无重解析点、跟踪文件、嵌套工作树和运行进程。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求在 shell 启动前被自动审查 policy block 拒绝；没有改用其他方式。路径仍保留，逻辑删除 0 B；审计与卷余量见 WORKLOG 本批记录。
+
 ## 2026-12-06 当前候选集成 SHA 回归复核
 
 **清单场景与已有实现。** Task24 要求历史查询和缩略图预览的快/慢反馈、等待期间可导航、取消后保留旧结果并允许重试，离页后不遗留旧状态。a56 候选与此前 Task24 最终实现相比，`SaveCenterView.xaml.cs` 的差异仅为日历日期格方向键导航；等待、取消和预览处理未改。此轮使用同 SHA 根目录一键入口已经生成的原始 TRX，不重复运行产品门禁。

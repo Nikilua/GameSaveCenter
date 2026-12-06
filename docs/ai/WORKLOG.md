@@ -1,3 +1,15 @@
+## 2026-12-07 舒适度任务24：等待反馈当前 checkout 回归
+
+**场景、已有覆盖与缺口。** 对照[清单第24项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史查询与回顾预览需要快/慢反馈、等待期间导航、可取消且取消后能重试，离页后不遗留旧状态。既有 `98b1327d` 已有 73/73 等待/取消回归；`a56db8a1` 集成 SHA 再跑相同五组也为 73/73，双 SDK 根入口 #1762 成功。本轮更新到当前可用产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的源文件核验：从 `87da11d2` 到当时 HEAD `57034b588cb766a97680493875d04732a2bec071`，`src/` 与 `tests/` 差异为 0。
+
+**定向自动化及首次身份诊断。** SDK 9.0.302 Release，Playnite net472 的 `R11HistoryTimeNavigationBehaviorTests` 33/33、`ProgressRecapOrderBehaviorTests` 20/20、`LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13，合计 70/70；Worker net8.0 `IpcReadCancellationRegistryTests` 3/3。总计 73 通过、0 失败、0 跳过；慢读取取消及结果反馈用例的 Light/Dark 参数通过，未改断言。首次错误地把 `GscBuildCommit` 设为旧产品 `87da11d2`，而源码根 HEAD 已是只含文档提交的 `57034b58`；身份保护正确拒绝一项，结果 69/1/0，不计入通过。原始[失败 TRX](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/tests/task24-first-identity-mismatch-87da11d2.trx) 69/1/0；改用当前 SHA 后 [Playnite TRX](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/tests/task24-wait-cancel-57034b58.trx) 70/70 和 [Worker TRX](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/tests/task24-worker-cancel-57034b58.trx) 3/3 均通过。源原件及构建目录保留在本轮 `.tmp`，三份归档 TRX 的哈希与运行输出一致。
+
+**实际宿主尝试与状态。** 为确认窗口映射，复用 Task5 隔离合成 profile `.tmp/comfort-task5-hostmatrix-87da11d2/profile`，启动的 Playnite PID 26436 带唯一 `--userdatadir`。Computer Use 列表只返回一个标题 `Playnite` 的 HWND 59246084，但随后截屏实际显示系统设置与 Codex 桌面，和返回窗口身份不一致。没有点击、输入或改通知数据库；调用该 profile 的官方 `--shutdown` 后复查 Playnite/Worker 进程为 0。Task24 的历史/画廊等待、取消、重试以及深浅主题、窄窗、键盘、减少动效可见操作仍“待验及原因”；自动化子场景“已实施并验证”，Task24 总项继续待验。此次 CUA 目标错配未形成 Playnite 截图证据。
+
+**同产品交付证据。** 产品 SHA `87da11d2` 已有 Task5 根目录 `GameSaveCenter-一键构建安装运行.cmd` exit 0，实际调用 `GameSaveCenter-Run.cmd`；Release/发布/ZIP/PEXT、安装 `0.6.73`、六程序集身份匹配，TRX 2,171（2,113/0/58）。Windows [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线 [job 145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK10 [job 145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均成功。本轮只更新测试/证据文档，无产品源文件变化，不重跑入口。
+
+**清理、空间与保留。** 两个本轮输出路径 `.tmp/comfort-task24-readwait-87da11d2`、`.tmp/comfort-task24-readwait-57034b58` 已核对解析绝对路径在仓库 `.tmp`；共 992 个文件、202,387,719 B，无路径/内容重解析点、跟踪文件、嵌套工作树及进程占用。删除前 C/D 可用空间 5,972,230,144 / 5,229,862,912 B。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求在启动 shell 前被自动审查 policy block；未改用其他删除方式，目标仍在、逻辑删除 0 B。复核后 C/D 5,972,058,112 / 5,229,862,912 B，差值 −172,032 / 0，不能归因于清理。保留本轮身份拒绝与成功 TRX/构建目录以便追溯。Task13 冻结验收继续最后执行。
+
 ## 2026-12-06 舒适度任务 5 最终集成 SHA 可见宿主补核
 
 按清单第 5 项补核最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`。沿用原通知范围说明实现，保留游戏选框、滚动、Binding、筛选与真实批量命令。本次没有产品源码、测试、脚本或资源修改。
