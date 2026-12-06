@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "task": 19,
+  "checkoutSha": "a51c0a3192913acb2ac485d674b7f076dd96f8b1",
+  "productSourceSha": "87da11d21319329520af976b41e3332dcddae21c",
+  "sourceAndTestsMatchProductSha": true,
+  "sdk": "9.0.302",
+  "configuration": "Release",
+  "targetFramework": "net472",
+  "testFilter": "FullyQualifiedName~SaveHistoryImeComposition|FullyQualifiedName~ImeProcessedAndArrowKeysRemainInThePickerInputRoute",
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "file": "tests/task19-ime-a51.trx",
+      "bytes": 6199,
+      "sha256": "0B33094C792E930FF65138D69CE408AA4CE931DED447370C3E007EE456DAD423"
+    }
+  ],
+  "tested": [
+    "R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch",
+    "R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap",
+    "GamePickerKeyboardBehaviorTests.ImeProcessedAndArrowKeysRemainInThePickerInputRoute"
+  ],
+  "automatedSubscenarioStatus": "已实施并验证",
+  "overallStatus": "待验及原因",
+  "statusReason": "既有 Sogou 宿主记录不证明 Microsoft Pinyin 候选顺序；本轮当前主线只完成定向 WPF 自动化复跑。"
+}

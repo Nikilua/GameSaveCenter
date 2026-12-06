@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务19 输入法自动化复跑
+
+当前 `src/tests` 与产品 SHA `87da11d2` 一致，SDK9.0.302 Release/net472 存档搜索 IME 两项及游戏选框一项通过 3/3、0 失败/跳过，唯一 TRX/SHA 见[摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。自动化子场景“已实施并验证”；实际 Microsoft Pinyin 候选仍缺最终主线宿主核验，Task19 总项“待验及原因”。
+
 ## 2026-12-07 舒适度任务26 取消帧复跑与宿主错配
 
 当前 checkout `aa2a6958` 的取消帧客户端用例 SDK9.0.302 连续 10/10 通过，0 失败/跳过；产品 `src/tests` 与 87da 一致，摘要及 TRX 见[证据](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)。CI #1795 原基线失败的 artifact 保留；attempt 2 的 SDK10 已成功、基线仍在运行。隔离 Playnite 启动身份正确，但 CUA/`PrintWindow`/前台截图仍错配 Codex 或黑图，未输入；官方 shutdown exit 0、最终 profile 进程 0。Task26 总项仍待实机页面复核。完整记录见 [WORKLOG](WORKLOG.md)。

@@ -15453,3 +15453,11 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 **快速可见宿主复核。** 以 `PlayniteHostIsolation.ps1` 验证 `D:\software\Playnite\Playnite.DesktopApp.exe` 与 Task26 自有 `--userdatadir` 后启动 PID `34664`；本次再做两次短时截图检查，隔离进程 PID `42672`、`35268` 的可执行文件和命令行均按脚本校验。Worker 数据目录为 `.tmp/comfort-task26-remeasure-a56db8a1-worker-data`，私有 request/event pipe 分别为 `GameSaveCenter.Worker.Isolated.Task26.continue.6a00a17af42a434ea01e5c8e6376186c` / `.events`、`GameSaveCenter.Worker.Isolated.Task26.quick.b08e83be0a6d47319683f2d277fcf74f` / `.events`、以及本地生成的 capture 私有管道。`PrintWindow` 返回黑图；前台像素截图仍是 Codex 窗口，未向 Playnite 发送输入，也不计作宿主证据。各次均调用隔离 profile 的官方 `--shutdown`，helper exit 0；最后复核该 profile 的 Playnite/Worker 进程为 0。两张错配/黑图诊断共 256,222 B，仅留在 `.tmp`，未纳入仓库证据或提交。
 
 本轮没有产品源码/测试改动；根入口、安装身份与双 SDK 产品证据沿用 SHA `87da11d2` / Windows #1782。取消帧复跑目录原有 21 个文件、45,676 B，新增两张本机截图诊断 256,222 B 后均保留在 `.tmp`；归档 TRX 与 summary 为 34,474 B。未删除文件，逻辑删除 0 B。续接开始与结束的 C/D 空余分别为 5,962,178,560 / 5,189,689,344 B 和 5,958,459,392 / 5,181,022,208 B，净变化 −3,719,168 / −8,667,136 B，不归因于清理。Task26 总体仍“待验及原因”，Task13 冻结验收仍最后执行。
+
+## 2026-12-07 舒适度任务19：IME 当前主线自动化复核
+
+**场景、已有覆盖与缺口。** 对照[清单第 19 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：微软拼音候选可见时首个 Enter 应提交候选，Esc 先关闭候选并留在历史页；另验命令目录/游戏选框、粘贴、清空和英文输入。已有当前代码 WPF 自动化 `SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch`、`SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap`、`ImeProcessedAndArrowKeysRemainInThePickerInputRoute`；较早 `5919333e` 的实际隔离宿主使用 Sogou 拼音验证过候选提交、Esc、粘贴、清空与英文。`SaveCenterView` 中相关 IME 处理段从 591 到产品 SHA `87da11d2` 没有代码差异；这仍不能证明 Microsoft Pinyin 的最终候选顺序。当前主线实机操作仍缺，整体“待验及原因”。
+
+**当前主线定向复跑。** checkout `a51c0a3192913acb2ac485d674b7f076dd96f8b1` 与产品 `87da11d21319329520af976b41e3332dcddae21c` 的 `src/tests` 差异为 0。SDK 9.0.302、Release/net472、独立 `.tmp/comfort-task19-ime-a51-tests` 输出，三个用例 3/3 通过、0 失败、0 跳过；自动化子场景登记“已实施并验证”。唯一 TRX、hash 和测试身份见[结果摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。本轮未改输入法、用户配置或产品代码，也没有将受控 WPF 事件当成物理输入法验收。
+
+产品包证据沿用 SHA `87da11d2` 的根入口 exit 0 和 Windows #1782 两 SDK；本批只补当前代码自动化证据，不重跑产品入口。未删除文件，逻辑删除 0 B；本机隔离测试输出 `.tmp/comfort-task19-ime-a51-tests` 保留 1 个 TRX、6,199 B，副本已归档。测试前与批末 C/D 可用空间分别为 5,958,512,640 / 5,179,514,880 B 和 5,949,038,592 / 5,179,486,208 B，净变化 −9,474,048 / −28,672 B，不归因于删除。Task19 总项仍“待验及原因”，Task13 冻结验收最后执行。

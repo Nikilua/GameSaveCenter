@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务19：IME 当前主线自动化复核
+
+当前 checkout `a51c0a3192913acb2ac485d674b7f076dd96f8b1` 的 `src/tests` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同。SDK9.0.302 Release/net472 存档搜索 IME 组合态两项与游戏选框 `ImeProcessed` 一项 3/3、0 失败/跳过；自动化子场景“已实施并验证”。真实 Microsoft Pinyin 候选顺序仍未在当前产品宿主核验，Task19 总项保持“待验及原因”；摘要/TRX见[证据](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。
+
 ## 2026-12-07 舒适度任务26：取消帧复跑与宿主错配复核
 
 `CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest` 在 SDK9.0.302 Release/net472 连续 10/10 通过，0 失败/跳过；源码/测试与产品 SHA `87da11d2` 一致，10份 TRX 汇总见[Task26结果](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)。CI #1795 attempt 1 基线 job 失败，原始 artifact 留存；attempt 2 的 SDK10 成功，基线仍在运行。Task26 自有 profile 的隔离启动身份、Worker 数据目录和私有管道均正确，但 CUA/原生窗口截图继续映射到 Codex 或黑图，未发送输入；官方 shutdown exit 0，最终 profile 进程 0。Task26 仍待实际页面操作，根入口沿用 87da/#1782，Task13 仍最后。
