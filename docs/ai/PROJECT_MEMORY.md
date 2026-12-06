@@ -1,3 +1,7 @@
+## 2026-12-07 Task26 隔离启动复核与启动约束
+
+Task26 原有实际操作曾从 Task18 扩展目录加载，不能验收。之后的正确启动显式设置 `GameSaveCenter__DataDirectory`、`GameSaveCenter__PipeName`、`GameSaveCenter__EventPipeName`，以及 UI audit 对应变量；Task26 profile 的扩展 DLL/Worker 从同 profile 的 `Extensions` 加载，私有 dashboard 查询返回 66 款合成游戏和匹配 build identity。CUA 返回的仍是 Codex 聊天画面，未操作，也未重验页面行为；Task26 整体保持“待验及原因”。首次修复尝试曾漏传数据目录，WorkerLauncher 回退 `%LOCALAPPDATA%\GameSaveCenter`；只检查文件元数据，未读数据库内容或恢复，shutdown exit 0 后原样保留。之后任何可见宿主都必须在启动 Playnite 前设置隔离数据目录和双管道，并确认 Worker 启动日志/数据库落在仓库 `.tmp`。唯一续记见 [Task26 Worklog](WORKLOG.md#2026-12-06-舒适度任务-26-后台取消测量与带数据宿主复核)。
+
 ## 2026-12-07 舒适度任务 12 页面级 Worker 中断恢复
 
 同产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离 Playnite 实际中断了“重新加载详情”的只读读取：暂停并终止身份核验通过的 Task12 Worker 后页面显示忙碌；新 Worker 从同一私有管道和 profile 启动，之后重读恢复 100/100。合成游戏 ID `16246…`/`756582…` 的 A→B→A 页面选择仍正确。快速双击首页只读刷新仅对应一个 Worker 请求；这不等于重复备份/恢复提交，后者仍待宿主验证。页面恢复子场景“已实施并验证”，跨游戏旧响应隔离“已有证据满足”，Task12 总项仍“待验及原因”。浅/深、窄窗、键盘和减少动效样本完成后已恢复 Follow Playnite 与动画开启。SQLite integrity 为 ok、外键违规 0。唯一操作与自动化记录见[Task12 Worklog](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)和[清单第12项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。Task13 冻结验收保持最后。

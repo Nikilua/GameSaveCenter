@@ -94,6 +94,14 @@ Playnite PID 33632 经路径、会话和 profile 命令行核对后先发 `Close
 **隔离缺口与状态。** profile、Worker 可执行文件与数据目录、数据库、私有管道和测试输出为本轮独立路径；但 profile 的 extensions.log 明确记录 GameSaveCenter 插件 DLL 从 .tmp/comfort-task18-arrows-root-a56db8a1-profile/Extensions/... 加载。尽管 DLL/Worker build identity 与 a56 相符，该 UI 插件安装路径属于 Task18 批次，违反本轮“扩展安装目录独立于其他任务”的验收约束。故这次 UI 操作作为观察记录保留，不能算隔离宿主验收完成；Task26 总体仍为“待验及原因”，需在真正独立安装目录重跑代表操作。根入口报告、三轮 JSON、profile 和诊断均保留；开工 C/D 空余 6,412,873,728 / 11,909,926,912 B，结束观测 6,398,459,904 / 11,901,386,752 B，逻辑删除 0 B，卷变化 −14,413,824 / −8,540,160 B（观察值，不归因于清理）。未触碰其他任务未跟踪文件。
 
 
+**2026-12-07 隔离复核续记。** 对照[清单第 26 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)的隔离缺口。第一次直启 PID 39980 时没有给 Playnite 传 `GameSaveCenter__DataDirectory`；源码 `WorkerLauncher` 因而会回退到 `%LOCALAPPDATA%\GameSaveCenter`。只检查了默认目录文件元数据，未打开数据库内容；数据库文件时间仍为前一日，WAL/SHM 时间为本次启动时刻，因此不能证明内容未变。Playnite/Worker 已通过该 profile 的官方 `--shutdown` 正常退出，exit 0；没有删除、还原或继续访问默认目录。这次启动不作隔离证据，用户数据现场保留供后续决定。
+
+随后使用同一 Task26 合成 profile `.tmp/comfort-task26-remeasure-a56db8a1-profile` 正确重启：ProcessStartInfo 显式注入数据目录 `.tmp/comfort-task26-remeasure-a56db8a1-worker-data`、随机 request/event pipe `GameSaveCenter.Worker.Isolated.Task26.retry.87da.219e8d4ed9ab409cbd71197d0552bb3f` / `GameSaveCenter.Worker.Isolated.Task26.retry.87da.219e8d4ed9ab409cbd71197d0552bb3f.events`，并设置 UI audit 同名变量。Playnite PID 42184，Worker PID 34884；Worker 启动日志与 SQLite 均在本轮 `.tmp` 数据目录。`extensions.log` 确认产品 `0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 从 Task26 profile 自有 `Extensions\GameSaveCenter_...` 加载，观察 66 款合成游戏；私有 `dashboard.get` 返回 66 款、Worker healthy 且 build identity 匹配。由此仅关闭“扩展安装目录/Worker 数据目录/pipe 独立”子场景的路径缺口。
+
+CUA 依据新鲜 `list_apps` 窗口对象调用 `get_window`、`activate_window` 和 `get_window_state` 后，982×702 目标区域截图仍显示 Codex 聊天覆盖层，不是 Playnite。没有向该窗口发送点击或键盘输入；旧版记录里的 A→B→A、翻页和详情操作仍不能算正确隔离扩展目录下的宿主验收。隔离 profile 最后用官方 `--shutdown` exit 0，Playnite/Worker/CEF 进程为 0。Task26 仍“待验及原因”。
+
+**隔离事故与保留。** 第一次启动可能使默认 `%LOCALAPPDATA%\GameSaveCenter` 的 WAL 有写入；没有读取库内容，也没有用备份覆盖或删除文件。此后仅在明确传入 `.tmp` 数据目录与独立双 pipe 后启动。profile、Worker 数据库/日志及既有测试/诊断均仍被证据引用，逻辑删除 0 B；没有清理临时文件。复核开始/结束 C/D 空余分别为 `6,002,913,280 / 5,509,169,152 B` 和 `6,000,787,456 / 5,504,798,720 B`，变化不归因于清理。产品源码未变：根入口和双 SDK 同 SHA a56 的既有证据沿用 run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321)；本次仅文档，未重跑入口/测试。文档源校验与新文档 SHA 的 CI 另行跟踪。
+
 ## 2026-12-03 舒适度任务 18：f54 日历浮层可见宿主复核
 
 对照[清单任务 18](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)的跨月找档、空日期、清除日期与键盘返回场景。本次只补最终 f54 SHA 的可见宿主证据，不改产品代码。启动 Playnite `D:\software\Playnite\Playnite.DesktopApp.exe`，参数明确指向 `.tmp/gsc-comfort-perf-f54`。profile 标记为 ProfileId `ba3446b5-1d02-467f-b102-1c224fdf40b8`；目标 DLL 与 f54 根入口隔离安装目录中的插件和 Worker SHA-256 一致，没有使用默认库。窗口实际显示两款同名合成游戏。

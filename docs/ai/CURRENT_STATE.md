@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务 26 隔离启动复核
+
+Task26 仍为“待验及原因”。以 Task26 自有 profile 重启后，显式传入独立 Worker 数据目录及随机 request/event pipe；插件日志从 Task26 自有 `Extensions` 加载 a56 产品，观察到 66 款合成游戏，私有 `dashboard.get` 返回 66 款和匹配 build identity。CUA 截图仍是 Codex 聊天覆盖层，未向窗口发送输入，因此没有重验 A→B→A、翻页和详情操作。首次直启漏传数据目录环境变量，WorkerLauncher 会回退 `%LOCALAPPDATA%\GameSaveCenter`；只读了该目录文件元数据，没有打开数据库内容，官方 shutdown exit 0 后保留现场且未尝试恢复。今后宿主启动必须显式注入数据目录与 pipe。详情见[Task26 唯一工作日志](WORKLOG.md#2026-12-06-舒适度任务-26-后台取消测量与带数据宿主复核)。Task13 冻结验收仍最后执行。
+
 ## 2026-12-07 舒适度任务 5 浅色窄窗实际宿主补测
 
 最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的实际 Playnite GSC 通知页在 Light、980×640 下显示正常；关闭界面动画后，Tab 可将焦点移到搜索框，截图和 profile/build identity 记在 Task5 唯一 README。当前合成 profile 选中 Bongo Cat、通知页无可见行，因此数据筛选、批量操作和 3 行场景仍待；CUA UIA 仍是 EmptyWindowAutomationPeer。任务5总项继续“待验及原因”。本批只补截图/文档、不改产品，根入口与两 SDK 沿用 #1782；Task13仍最后执行。
