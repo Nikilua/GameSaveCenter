@@ -1,3 +1,13 @@
+## 2026-12-06 舒适度任务 18：最终候选带数据日历复核
+
+对照[清单第 18 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：按需浮动日历、今天/筛选日/有档日识别、切月、空/有档日期、清除范围和键盘返回。既有内容：Task18 生产 UI 在此前批次完成浮动 320×315 DIP Popup 与 38→34 DIP 日期格；R11 日期及午夜边界 33/33；最终候选 a56 的方向键自动化 Light 980/Dark 620/高对比 Dark 620 共 3/3；离屏尺寸 320×328→320×315 DIP；另一隔离宿主有最终候选浅/深、窄窗、关闭动效下日期格方向键和月份首尾焦点操作。此前同数据 10,139 历史在 SHA 870ee 完成有档/空日切换和清除，但 a56 带数据窗口尚缺。
+
+本次复用 Task30 隔离 profile `.tmp/comfort-task30-a56-upgrade/profile-host`，身份、私有 Worker pipe、66 款合成游戏、版本为 0.6.73 与六程序集 a56 SHA 在[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md)中核对。当前深色 982×702 DIP、减少动效关闭，B 游戏 1 条合成历史；该行来自旧 schema fixture，不归因为当前 Worker 生成。实机切到 2026 年 11 月，选择 11/30 显示 1/1；选择空日 11/29 显示 0/0；清除范围恢复全部时间 1/1 与原备注；日历 320×315 DIP 浮层不占历史列表常驻行。今天点、筛选轮廓、有档计数分别可见。操作后关闭浮层，没有改存档或偏好数据。截图、SHA 与逐步说明加入[Task18 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。CUA 外层 UIA 仍 `EmptyWindowAutomationPeer`。
+
+根入口与 Windows workflow 无需因本轮纯证据重复运行：同一最终产品 SHA a56 已实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,170 项（2,112/0/58）；run #1762 的基线与 SDK 10 jobs 均 completed/success，六程序集安装/包身份见 Task18/Task30 记录。R11 33/33 覆盖本地日期边界，因此无需等待真实跨午夜。Task18 状态更新为“已实施并验证”。
+
+本批只新增 5 张同一 profile 截图并更新唯一 README、manifest、WORKLOG、PROJECT_MEMORY 和清单；没有产品源码变化。Task18 起始沿用 Task23 收尾盘余量 C/D 6,277,066,752 / 10,549,379,072 B；结束 C/D 余量为 6,276,128,768 / 10,547,240,960 B，较开始分别减少 937,984 / 2,138,112 B；没有清理目标，变化不归因于清理。保留活动隔离 Playnite/Worker、Task30 旧 schema/数据快照与当前可用包。
+
 ## 2026-12-06 舒适度任务 23：最终候选通知范围 Space 宿主复核
 
 对照[清单第 23 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史日期、通知筛选和命令目录弹层在窄窗/窗口边缘可达，关闭后焦点返回，并检查另一物理 DPI。既有 WPF 几何/主题/字号矩阵 43/43、通知 ComboBox 键盘候选 11/11；此前真实宿主 Space 不能重开，旧 SHA 的日期与命令目录 Esc 有宿主证据。本次补最终候选实际 Space。

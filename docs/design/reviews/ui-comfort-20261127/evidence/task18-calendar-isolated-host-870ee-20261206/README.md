@@ -6,7 +6,7 @@
 - 带存档日期筛选、跨月、空日期及清除：已实施并验证。
 - 实际宿主键盘选择日期并关闭浮层：已实施并验证。触发器按 Enter 打开后，Shift+Tab 依次回到 12 月 1 日，Enter 筛出 100/10000；Escape 关闭 Popup，后续 Tab 到“清空范围”、Shift+Tab 回到“日历”触发器。UIA peer 为空，焦点顺序依据实际键盘操作和可见焦点框记录，不声称 UIA focused element。
 - 日期格方向键候选：已实施并验证。最终 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的可见 Playnite 在浅/深主题、982×702 DIP 窄窗、减少动效及 64 条合成游戏库中完成四向移动和月初边界核对；方向键只移焦点，日期筛选不变。
-- Task18 整体：待验及原因；真实本地午夜未等待（R11 自动化覆盖本地日期边界），其他日期筛选与跨月场景沿用已有宿主证据。
+- Task18 整体：已实施并验证；最终候选的带数据日期筛选、空日和清除见本 README 后文，真实本地日期边界由 R11 自动化 33/33 覆盖。
 
 清单场景、已有覆盖与缺口见 [UI 舒适度清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。唯一生产实现仍是产品 SHA 870ee 中的 320 DIP 锚定 Popup 和共享日期控件，本批没有源码改动。
 
@@ -26,7 +26,7 @@ Playnite 0.6.73+870ee4766823b61d1d059f4aae14995c10a5695f PID 18392 使用隔离 
 
 重新把焦点放在“日历”触发器后按 Enter 打开，Playnite 可见焦点落在今天（12 月 6 日）。在日历内按 Shift+Tab 依次聚焦 12 月 5、4、3、2、1 日；焦点读取到 12 月 1 日含 10,000 个版本，按 Enter 后历史页显示 100/10000，日历仍开且该日期标记“正在筛选”。按 Escape 后 Popup 关闭；随后 Tab 到“清空范围”、Shift+Tab 返回“日历”触发器，页面仍为 100/10000。点击清空恢复 100/10139。此为实际宿主键盘操作；CUA 的 UIA 主树是 EmptyWindowAutomationPeer，因此不声称由 UIA 读取 focused element。最终键盘操作后的浅色全历史页截图：[calendar-keyboard-return-light-643x533.jpg](calendar-keyboard-return-light-643x533.jpg)。
 
-方向键 Right 未移动日期格焦点；本次键盘日期访问使用 Shift+Tab/Enter。真实本地午夜没有等待，自动化 33/33 已覆盖本地日期边界。减少动效由自动化/离屏矩阵覆盖，但本批未在可见 Playnite 显式切换后重做日历；这是 Task18 仍“待验及原因”的剩余项。
+方向键 Right 未移动日期格焦点；本次键盘日期访问使用 Shift+Tab/Enter。真实本地午夜没有等待，自动化 33/33 已覆盖本地日期边界。减少动效由自动化矩阵覆盖；后续最终候选另在可见 Playnite 以关闭动效复核日期格方向键。最终候选的带数据日期筛选与清除补证见下节。
 
 ## 日期格方向键候选（2026-12-06）
 
@@ -42,7 +42,7 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 
 实际方向键操作：深色窄窗中 Right 将今天 12 月 6 日焦点移到 7；随后 Down、Left、Up 回到 6，再用 Left 到 1，额外 Left 留在月首。设置动画关闭后，浅色窄窗重复 Right，焦点同样移到 7。两次均未按 Enter，页面保持“全部时间 / 0 版本”。Playnite 设置已保存 `ThemeMode=Light` 与 `EnableUiAnimations=false`；切换前也在深色窄窗进行了实机复核。UIA 主树仍是 `EmptyWindowAutomationPeer`，焦点结论来自实际键盘输入与可见日期格，不声称 UIA 读到了 focused element。浅色最终宿主截图：[主窗口](arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-host.jpg)；[完整日历弹层](arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-popup.jpg)。图像大小与 SHA-256 见同目录 manifest。
 
-箭头子项现为“已实施并验证”；Task18 整体因真实本地午夜未等待而仍“待验及原因”。自动化、离屏和实际 Playnite 输入分别记录，不互相替代。
+箭头子项现为“已实施并验证”；Task18 整体已达“已实施并验证”。本地午夜边界由 R11 自动化确定性覆盖，不用跨夜等待替代测试。自动化、离屏和实际 Playnite 输入分别记录，不互相替代。
 
 ## 实际宿主截图
 
@@ -62,3 +62,11 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 ## 清理与磁盘
 
 根入口构建临时目录 .tmp/comfort-task18-arrows-root-a56db8a1-build（1,001 文件，277,796,384 B）与测试临时目录 .tmp/comfort-task18-arrows-root-a56db8a1-test-temp（32 文件，12,708,736 B）均已核对：解析路径位于仓库 .tmp、路径链及内容无重解析点、无 Git 跟踪/工作树/活动进程，文档无引用。精确 PowerShell Remove-Item -LiteralPath ... -Recurse -Force 被自动审查以 policy block 拒绝，未执行；逻辑删除 0 B，两路径仍存在。D 盘删除前/后空余均为 12,196,847,616 B；C 盘为 6,437,494,784 → 6,437,076,992 B（减少 417,792 B，无法归因于清理）。保留隔离宿主 profile（265,631,610 B）、最新 ZIP/PEXT、安装报告、入口 transcript 与正式诊断；不改用其他删除方式绕过审查。
+
+## a56 当前候选带数据实机复核（2026-12-06）
+
+复用已核身份的 Task30 隔离 profile `.tmp/comfort-task30-a56-upgrade/profile-host`：Playnite PID 28868、Worker PID 34712，插件/Worker 安装身份及私有 pipe 见[Task30 唯一证据](../task-30-upgrade-host-20261206/README.md)。窗口为深色 982×702 DIP，减少动效配置为关闭；当前游戏 `GSC Task30 Same Name Synthetic`。这个 profile 中两条旧 schema 历史记录由 SQLite fixture 写入，本次选中的 B 游戏有 1 条 2026-11-30 记录；没有把它描述成当前 Worker 生成的备份，也没有写入或删除任何存档数据。
+
+在可见日历中，12 月默认月份显示“今天”点且当月无版本；上月按钮切到 2026 年 11 月，11 月 30 日 UIA 名称为“1 个版本”。选择 11 月 30 日后历史页显示本地日期 2026-11-30、1/1；选择 11 月 29 日空日期后显示 0/0；点击“清空范围”恢复“全部时间”、1/1 和原备注。日历为按需浮动 Popup，尺寸 320×315 DIP，不占历史页常驻行。完成后日历关闭，当前游戏、版本选择及数据不变。真实宿主外层 UIA 仍为 `EmptyWindowAutomationPeer`；此处仅记录弹层按钮名称和实际页面结果，不声称读屏器验证。
+
+实际候选截图：[12 月今天标记](a56-dark-december-calendar-20261206.jpg)、[11 月有档日期](a56-dark-november-calendar-202611-20261206.jpg)、[选择 11 月 30 日后 1/1](a56-dark-nov30-selected-1of1-20261206.jpg)、[空日 0/0](a56-dark-nov29-empty-0of0-20261206.jpg)、[清除后恢复 1/1](a56-dark-date-cleared-1of1-20261206.jpg)。浅色/窄窗与减少动效的最终候选箭头操作见本 README 前文；日期边界 R11 33/33，Popup Light/Dark/高对比度离屏尺寸对照以及 a56 同 SHA 根入口、TRX 2,170（2,112/0/58）、CI #1762 两 job 成功均已记录。Task18 达到“已实施并验证”。

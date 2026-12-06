@@ -295,4 +295,65 @@
     "d_free_delta": 0,
     "retained": "isolated Playnite profile, current package ZIP/PEXT, install report, root transcript, formal diagnostics"
   }
+,
+  "current_candidate_host_recheck": {
+    "product_sha": "a56db8a11e6f2a831a5ce600aac9b9daabb04f59",
+    "profile_path": ".tmp/comfort-task30-a56-upgrade/profile-host",
+    "profile_id": "4dfa328b-a325-4459-b393-c66977e7e4d6",
+    "playnite_pid": 28868,
+    "worker_pid": 34712,
+    "window_dip": [
+      982,
+      702
+    ],
+    "theme": "Dark",
+    "reduced_motion": "disabled",
+    "game": "GSC Task30 Same Name Synthetic",
+    "history_row_source": "SQLite old-schema fixture in Task30 profile; not claimed as current Worker-generated",
+    "operations": [
+      {
+        "step": "open December calendar",
+        "result": "today marker visible; no versions in current month"
+      },
+      {
+        "step": "switch to November and select 2026-11-30",
+        "result": "1/1"
+      },
+      {
+        "step": "select empty 2026-11-29",
+        "result": "0/0"
+      },
+      {
+        "step": "clear date range",
+        "result": "all time 1/1 restored"
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "a56-dark-december-calendar-20261206.jpg",
+        "bytes": 74879,
+        "sha256": "3F70C1CAAE40A420C18E52394C2AD8CB7EB4857CDDF588B7AF7F9C35907911A4"
+      },
+      {
+        "file": "a56-dark-november-calendar-202611-20261206.jpg",
+        "bytes": 74127,
+        "sha256": "A3C727A098E6CE7ACAD44412FCBFABF0FA93191156E5D56937C2BED315041984"
+      },
+      {
+        "file": "a56-dark-nov30-selected-1of1-20261206.jpg",
+        "bytes": 77003,
+        "sha256": "E8FC72FDE83AE612577AE789C6E6225E8350FED15729B1E919C5CCCDE6EA8B79"
+      },
+      {
+        "file": "a56-dark-nov29-empty-0of0-20261206.jpg",
+        "bytes": 72927,
+        "sha256": "733482F8D45EF4A3E1F44D61AEE2C97C2C6B0E713ABF416D9B363D44620DB7F8"
+      },
+      {
+        "file": "a56-dark-date-cleared-1of1-20261206.jpg",
+        "bytes": 73605,
+        "sha256": "A3FD9DCBE8A901FCB1F94ED331362A767057145740044773A792D53B28E07D7C"
+      }
+    ]
+  }
 }

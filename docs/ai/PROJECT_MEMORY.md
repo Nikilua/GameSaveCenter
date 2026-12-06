@@ -1,3 +1,6 @@
+## 2026-12-06 Task18 最终候选带数据日历复核
+
+a56 当前可见隔离宿主在 982×702 Dark 下切月至 2026-11：合成 11/30 有档日筛出 1/1，11/29 空日为 0/0，清除后恢复 1/1；当前月今天点和有档/筛选状态可辨，Popup 320×315 DIP 按需浮动。选中的一行来自 Task30 旧 schema fixture，未声称当前 Worker 生成。已有同 SHA 方向键最终宿主、R11 午夜边界自动化 33/33、根入口和 #1762 双 SDK 证据共同覆盖场景。Task18 状态已实施并验证。唯一证据：[Task18 README 与截图/manifest](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 ## 2026-12-06 Task23 最终候选 Space 实机补证
 
 a56db8a11e6f2a831a5ce600aac9b9daabb04f59 在 Task30 隔离 Playnite 中实际复核通知范围：打开后 Escape 关闭、Space 重新打开成功，弹层 UIA 项可见“全部游戏/当前游戏”。窗口深色 982×702、减少动效启用，通知为空；没有验证带通知批量操作。自动化 11/11、同 SHA 根入口与双 SDK #1762 仍按各自证据记载，不以空通知宿主替代。浅色/窄窗、第二物理 DPI 与外层读屏顺序仍缺，Task23 保持“待验及原因”。唯一证据：[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
