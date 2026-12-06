@@ -2743,3 +2743,7 @@ Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 m
 ## 2026-12-06 Task22 87da 当前 SHA 实际操作已补齐
 
 同一 Task22 README 补录最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的带数据可见宿主与 27/27 定向测试。隔离 synthetic profile 中当前游戏 7 条通知批量已读，另一同名游戏 45 条与全局 1 条继续未读；全局计数 53→46，Toast 单次显示范围/数量/保持条件。画廊保留第1项，实际删除第2项和末项，并用 Enter 继续删除，焦点停留于剩余删除按钮。Worker identity 与私有 pipe 匹配当前 SHA，Playnite/Worker 已用官方关闭入口正常退出。87da 根入口和 workflow #1782 同 SHA 门禁已有通过证据。UIA `EmptyWindowAutomationPeer` 不提供真实读屏事件，最终 SHA 浅色/窄窗/减少动效实机矩阵未跑，Task22 整体仍待验；不阻塞其他项。勿重复创建 Task22 证据，引用 [唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+
+## 2026-12-06 Task5 最终集成 SHA 长标题宿主补核
+
+在最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离可见 Playnite 中，深色 1040×700 长标题范围说明完整换行、首屏至少 5 行，“长标题窄窗组合”记为“已实施并验证”。空库冷启动仍显示历史项 `Bongo Cat` 为当前游戏、通知页 0 条；不能记作无当前游戏覆盖。真实 UIA 读屏顺序仍待验，总项“待验及原因”。截图、SHA、profile 身份和门禁链接统一见[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。Task13 冻结验收仍最后执行。

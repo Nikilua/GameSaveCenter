@@ -1,3 +1,13 @@
+## 2026-12-06 舒适度任务 5 最终集成 SHA 可见宿主补核
+
+按清单第 5 项补核最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`。沿用原通知范围说明实现，保留游戏选框、滚动、Binding、筛选与真实批量命令。本次没有产品源码、测试、脚本或资源修改。
+
+使用隔离 Playnite profile `.tmp/comfort-task5-final-87da` 实际打开通知收件箱；窗口 1040×700、深色，合成游戏名称为长中文标题。范围说明占独立整行并完整换行，首屏可见至少 5 行通知。截图 `docs/design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/host/long-title-dark-1040x700.jpg`，SHA-256 `FF221934848C695A78D5159BA49912D14E03C38BBA2866772B3F55CEB47C1F95`。该组合“已实施并验证”。
+
+为补未选中游戏场景，在隔离 profile 中通过 Playnite 移除两款合成游戏，指向新建空 `library-empty` 并冷启动。Worker `games` 表为 0、通知记录仍有 53 条，但可见插件标题仍把 `Bongo Cat` 显示为当前游戏，通知页显示 0 条；因此这不是无当前游戏验收。失败诊断 `empty-library-stale-selection-dark-1040x700.jpg` SHA-256 `D5FC00BAE2EC16121CF31F9CCFDBB1F07B3DF1E34ED74E9CCD21E0FC76FDDA68`。Worker 使用的外部库快照/当前选择来源尚未查明。CUA UIA 仍为 `EmptyWindowAutomationPeer`，读屏顺序未验。旧候选 fc5 的浅/深、980×640、键盘和批量已读证据保留在前序记录，不冒充本 SHA 的完整主题输入矩阵。总项维持“待验及原因”。
+
+隔离进程身份核对为 Playnite PID 33172（命令行含唯一 `.tmp/comfort-task5-final-87da` `--userdatadir`）与 Worker PID 41236（可执行文件位于该 profile 的扩展目录），版本 `0.6.73`；结束时使用官方 `--shutdown --userdatadir` exit 0，Playnite/Worker 均无遗留。该 SHA 根目录入口原已实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,171（2,113 通过、0 失败、58 跳过），构建/发布/ZIP/PEXT/隔离安装及六程序集身份通过；Windows [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线 [job 145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK 10 [job 145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) completed/success。本轮仅文档与截图，沿用同产品 SHA 门禁。唯一证据入口见[Task 5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。清理核对：原计划移除本批 6 个一次性 Python 脚本，合计逻辑 10,378 B；精确 PowerShell `Remove-Item -LiteralPath` 请求在 shell 启动前被自动审查拒绝，删除未执行，逻辑删除 0 B。拒绝后复核六个脚本仍在、Playnite/Worker 进程均无；C/D 可用空间从 6,087,688,192 / 7,804,284,928 B 到 6,094,213,120 / 7,816,613,888 B。没有文件删除，余量变化不归因于清理。隔离 profile 与 2,478,080 B 的 Worker SQLite 前态副本保留供任务 5 后续复测。
+
 ## 2026-12-06 图三设置路径字段布局最终验收
 
 **场景与缺口。** 对应清单图三：常规页 Worker、Ludusavi、存档目录等路径行标签占据横向空间，窄设置窗内可见路径前缀短、表单结构与 Demo 不一致。主题同步、背景和 Owner 尺寸、搜索框提示/清除已有独立宿主证据；SHA 2927e0c 的 150→112 DIP 标签列只是过渡。本次对照 Demo SettingsPage，将七个路径 TextBox 和本地镜像选项改为标签在上、输入控件占满整行，延用原路径控件样式和内容滚动。

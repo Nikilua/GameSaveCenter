@@ -1,3 +1,7 @@
+## 2026-12-06 舒适度任务 5 最终集成 SHA 可见宿主补核
+
+产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的通知页在隔离 Playnite 深色 1040×700 可见宿主中完整换行显示长标题范围说明，至少 5 行通知，“长标题窄窗组合”为“已实施并验证”。空库冷启动仍出现 `Bongo Cat` 当前游戏且通知页为空，故任务 5 总项继续“待验及原因”；真实 UIA 读屏顺序也待验。根入口与双 SDK 复用同 SHA run #1782。唯一证据：[Task 5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。
+
 ## 2026-12-06 图三设置路径字段布局最终验收
 
 图三路径表单按 Demo 的标签在上、输入框占满整行改版，最终产品 SHA 87da11d21319329520af976b41e3332dcddae21c 已推送至 origin/main。定向源回归 2/2；根目录一键入口实际调用 GameSaveCenter-Run.cmd 并 exit 0，Release 0 warning/0 error，TRX 2,171（2,113 通过、0 失败、58 跳过），ZIP/PEXT、0.6.73 安装和六程序集身份匹配。Render QA 在同一产品 SHA 通过、0 PROBLEM；Windows run #1782 基线 SDK 与 SDK 10 jobs 均 completed/success。
