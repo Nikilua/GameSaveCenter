@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-07",
+  "task": 30,
+  "checkoutSha": "e3c5431c17c30bd6c2c4e09fb80a63c8dd074473",
+  "productSourceSha": "87da11d21319329520af976b41e3332dcddae21c",
+  "sourceAndTestsMatchProductSourceSha": true,
+  "buildIdentity": "e3c5431c17c30bd6c2c4e09fb80a63c8dd074473",
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release",
+  "groups": {
+    "workerMigration": {
+      "file": "tests/correct/task30-database-e3c5431c-current.trx",
+      "bytes": 7763,
+      "sha256": "C47493F9DFF8FA524B719774D8B2B9D73AB3AD898D9E37F65DF5C049EF29323B",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "settings": {
+      "file": "tests/correct/task30-settings-e3c5431c-current.trx",
+      "bytes": 20200,
+      "sha256": "D702225E09728562C794239C690D2EDDA94C6B94C3903399B99B9AC150B41049",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pagesTheme": {
+      "file": "tests/correct/task30-pages-theme-e3c5431c-current.trx",
+      "bytes": 41897,
+      "sha256": "49CEDA81FB910DC9C34B633DD3BEE28EE6642428435FC3AE18C486506D60FAA0",
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "preflight": {
+    "wrongProjectNoTests": {
+      "file": "tests/preflight/task30-database-e3c5431c.trx",
+      "bytes": 1854,
+      "sha256": "9B743B6539E9892384CC762E49CFF8027C24751C6688BD9EF886BAB35AB41DD4",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "wrongAssemblyIdentity": {
+      "file": "tests/preflight/task30-pages-theme-e3c5431c.trx",
+      "bytes": 44176,
+      "sha256": "922B6B9687B5B0D2DB78491638017F400ABA626E9092E7003411A34EA8F29D73",
+      "total": 24,
+      "passed": 23,
+      "failed": 1,
+      "skipped": 0
+    },
+    "wrongAssemblyIdentitySettingsRerun": {
+      "file": "tests/preflight/task30-settings-e3c5431c.trx",
+      "bytes": 20008,
+      "sha256": "8A4D16C35739FB3088D7F84042905C64E1ED24A6F7673EFD93C6759C4D5F0489",
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "total": 40,
+  "passed": 40,
+  "failed": 0,
+  "skipped": 0,
+  "automatedSubscenarioStatus": "已实施并验证",
+  "overallStatus": "待验及原因",
+  "statusReason": "当前自动化证明迁移/配置保持及页面主题行为；可见宿主仍沿用 a56 产品截图，未在 87da 当前包复开各页并采集同方法应用级耗时，不能比较首次与再次打开延迟。",
+  "preflightNotes": {
+    "wrongProjectNoTests": "DatabaseMigrationHarnessTests was filtered in the Playnite project; VSTest discovered no matching tests (0 total). Corrected to Worker.Tests with the repository target TFM.",
+    "wrongAssemblyIdentity": "The Playnite theme group was built with product SHA 87da while TestRepositoryContext required checkout HEAD e3c5431c; the guard correctly stopped one test. Rebuilt into a fresh isolated artifacts directory using checkout identity; no assertions changed.",
+    "wrongAssemblyIdentitySettingsRerun": "12 tests passed under the initial wrong identity but were rerun correctly; only the corrected 12/12 result is counted."
+  },
+  "entryAndCi": {
+    "productSha": "87da11d21319329520af976b41e3332dcddae21c",
+    "rootOneClickExitCode": 0,
+    "calls": "GameSaveCenter-Run.cmd",
+    "trx": "2171 total / 2113 passed / 0 failed / 58 skipped",
+    "windowsWorkflowRun": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677",
+    "bothJobs": "completed/success"
+  },
+  "cleanup": {
+    "path": ".tmp/comfort-task30-current-e3c5431c-tests",
+    "files": 916,
+    "logicalBytes": 189534480,
+    "pathInsideRepositoryTmp": true,
+    "reparsePoints": 0,
+    "trackedFiles": 0,
+    "nestedGitMetadata": 0,
+    "documentReferencesBeforeAttempt": 0,
+    "processUsers": 0,
+    "requestedCommand": "Remove-Item -LiteralPath <exact Task30 output path> -Recurse -Force",
+    "result": "automatic review rejected request before PowerShell started; no deletion occurred; no alternate deletion method used",
+    "logicalDeletedBytes": 0,
+    "retained": true,
+    "freeSpaceBeforeBytes": {"C": 5949091840, "D": 5175857152},
+    "freeSpaceAfterBytes": {"C": 5927923712, "D": 4983349248},
+    "freeSpaceDeltaBytes": {"C": -21168128, "D": -192507904},
+    "freeSpaceChangeAttributedToCleanup": false
+  }
+}

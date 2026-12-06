@@ -1,3 +1,13 @@
+## 2026-12-07 舒适度任务 30：当前主线迁移与主题复核
+
+**场景、已有覆盖与缺口。** 对照[清单第30项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：将隔离的旧版 Playnite 配置/SQLite 升级到当前版本，保留两款同名游戏、备注、无封面关系和视图偏好，并可首次及再次打开历史、通知、画廊。既有 Task30 唯一 README 记录 a56 产品宿主中 0.6.72→0.6.73 的浅深主题、键盘切换、旧备注与空媒体/通知页；旧迁移/配置/页面主题自动化合计40/40。当前可见宿主包是 a56，不是当前产品SHA 87da；窗口级页面首开/复开统一计时仍未覆盖。此次只复核当前源上的迁移和页面行为，不把自动化冒充实际宿主升级。
+
+**当前源码回归。** checkout `e3c5431c17c30bd6c2c4e09fb80a63c8dd074473` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的 `src/`、`tests/` 差异为0。SDK9.0.302 / VSTest17.14.1 / Release，以 checkout SHA 作为 `GscBuildCommit`，Worker `net8.0-windows10.0.19041.0` 的 `DatabaseMigrationHarnessTests` 4/4；Playnite `net472` 设置恢复类12/12；页面切换、主题、通知页与媒体缓存类24/24。总计40/40通过、0失败、0跳过。各TRX长度、SHA256及汇总见[Task30唯一README的当前代码补记](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-07-当前主线源码定向复核)。
+
+**失败诊断与修正。** 第一次迁移筛选误在 Playnite 测试项目执行，TRX为0项发现；第一次页面/主题使用错误程序集身份 `87da`，安全保护如预期阻止源码断言中的1项（24总项、23通过、1失败）。初次设置组虽12/12通过，但身份标记同样不准确，不用于汇总。三个正确组在新隔离 `--artifacts-path`、正确项目/TFM、`GscBuildCommit=e3c5431c...` 下重跑，结果40/40；断言与筛选没有删改。0项发现及身份拦截TRX也归档在唯一README引用的 `current-checkout-e3c5431c/tests/preflight/`，成功TRX在 `tests/correct/`。
+
+本批未改产品代码、未操作真实数据或可见 Playnite。根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit 0、TRX 2,171（2,113/0/58）、发布/ZIP/PEXT/0.6.73隔离安装及六程序集身份匹配，沿用产品 SHA 87da的记录；Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线 job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK10 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) completed/success。本轮只补自动化记录和TRX，不重跑产品入口。独立输出`.tmp/comfort-task30-current-e3c5431c-tests`共916个文件、189,534,480 B；已核实其位于仓库`.tmp`、无重解析点/跟踪文件/嵌套Git/进程占用/原有文档引用。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 在shell启动前被自动审查拒绝，未执行删除且未绕行，逻辑删除0 B，目录保留。C/D可用空间从5,949,091,840 / 5,175,857,152 B变为5,927,923,712 / 4,983,349,248 B；净变化−21,168,128 / −192,507,904 B，不归因于清理。Task30仍“待验及原因”，Task13冻结验收最后执行。
+
 ## 2026-12-07 舒适度任务 28：当前主线任务往返回归
 
 **场景、既有覆盖与缺口。** 对照[清单第 28 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：离开并返回扩展后首页须与后台任务重新对齐，旧订阅释放、空闲不密集重试、任务不重复。既有产品证据在 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 覆盖私有管道断连订阅释放及空闲队列往返，但实际队列为空；同批真实宿主未覆盖非空 TaskId 重入、睡眠恢复、浅色/窄窗和页内 UIA。当前 checkout 自动化补核能覆盖广播重连、旧行原位更新、UI 批处理、通知去重和空闲连接退避，不能替代非空任务可见宿主操作。

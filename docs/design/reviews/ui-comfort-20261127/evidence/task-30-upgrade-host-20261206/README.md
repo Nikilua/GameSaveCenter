@@ -53,3 +53,15 @@ Worker 初始化日志记录 storage initialization 371 ms；真实宿主日志�
 本批没有删除文件（逻辑删除量 0 B）。当前隔离 profile/Worker、旧 0.6.72 源码与包、升级前后 SQLite、有效合成 ZIP、完整根 package、当前宿主截图、Worker 原始 IPC 回包及所有定向 TRX（包括首次身份失败的原始 TRX）仍用于复核或追溯，故保留。工作树有多个既存注册 worktree，均未修改；当前分支 `main` 上游 `origin/main`，没有并行子代理任务。
 
 本批开始 C/D 盘可用空间分别为 6,325,661,696 / 10,617,286,656 B；结束为 6,293,708,800 / 10,553,917,440 B。净变化 -31,952,896 / -63,369,216 B，属于本机活动与本批构建/证据输出期间的卷余量变化，不计作清理回收。profile、输出路径均在仓库 `.tmp`；证据截图在本目录。未清理仍被使用的 profile、旧版来源或诊断。
+
+## 2026-12-07 当前主线源码定向复核
+
+重新对照[清单第30项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。本次 checkout `e3c5431c17c30bd6c2c4e09fb80a63c8dd074473` 的 `src/` 与 `tests/` 和产品源码 SHA `87da11d21319329520af976b41e3332dcddae21c` 完全相同；因此本节是当前产品源码自动化证据，不代表本轮可见宿主已升级。此前实际宿主截图/数据库仍是 SHA `a56db8a1`，没有把旧包截图算作当前包验证。
+
+SDK 9.0.302 / VSTest 17.14.1 / Release 正确身份 `GscBuildCommit=e3c5431c...` 下：Worker `net8.0-windows10.0.19041.0` `DatabaseMigrationHarnessTests` 4/4；Playnite `net472` 的 `PortableSettingsTests` 与 `PluginSettingsLoadRecoveryTests` 12/12；`R08PageSwitchBehaviorTests`、`R09ThemeSwitchBehaviorTests`、`NotificationInboxViewBehaviorTests`、`MediaWorkspaceStateCacheTests` 24/24。合计40/40通过、0失败、0跳过。每个 TRX 的精确名称、长度、SHA-256 与计数见[本轮摘要](current-checkout-e3c5431c/summary.json)；正确结果均保存在其 `tests/correct/`。
+
+启动修正过程也一并留档，且不算作通过项：首次把 Worker 迁移类筛选到 Playnite 测试项目，TRX 显示没有匹配用例（0/0），不是测试成功；首次页面/主题构建把程序集身份误传为产品 SHA `87da`，而安全夹具要求当前 checkout `e3c`，于是24项中23通过、1项由 `TestRepositoryContext` 在源码读取前拒绝。以独立新构建输出目录改用 Worker 项目/正确 TFM 和 checkout 身份后，4+12+24 项全部通过；没有修改断言、跳过项或过滤目标。上述原始 TRX 及修正说明均保存在本轮摘要的 `tests/preflight/` 和 `preflightNotes`。
+
+这轮没有修改产品代码或进行真实 Playnite 操作。产品包身份、根入口 exit 0、完整 TRX 2,171（2,113/0/58）、ZIP/PEXT 和六程序集结果沿用 `87da` 记录；Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线与 SDK 10 jobs 成功。本轮仍缺在 `87da` 当前包的隔离宿主再次打开历史、通知、媒体并用统一应用级时钟记录首次/再次打开，因此 Task30 总体保持“待验及原因”。
+
+**本批清理核对。** 输出 `.tmp/comfort-task30-current-e3c5431c-tests` 解析到仓库 `.tmp` 内，共916个文件、189,534,480 B；只读核对无重解析点、Git跟踪文件、嵌套Git元数据、文档引用或进程占用。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求被自动审查在shell启动前拒绝，故没有执行删除，也未改用其他方式；路径仍存在，逻辑删除0 B。C/D盘本批开始余量为5,949,091,840 / 5,175,857,152 B，结束为5,927,923,712 / 4,983,349,248 B，变化−21,168,128 / −192,507,904 B，不归因于清理。清理摘要见本页链接的 `summary.json`。

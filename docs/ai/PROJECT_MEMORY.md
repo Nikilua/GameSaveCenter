@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务30 当前主线回归
+
+当前 checkout `e3c5431c` 的 `src/tests` 与产品 SHA `87da11d2` 一致；Worker 迁移4/4、Playnite设置12/12、页面/主题24/24，SDK9 Release 共40/40通过。错项目0项发现和旧 build identity 被 `TestRepositoryContext` 拦截的 TRX 原样留档，均不计通过；改为正确项目、TFM、checkout SHA 后全组重跑通过。唯一证据页在[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-07-当前主线源码定向复核)。当前包的可见宿主首次/再次打开应用级耗时仍缺，任务总体保持“待验及原因”；产品入口与双 SDK 沿用87da/#1782。测试输出189,534,480 B位于独立`.tmp`，PowerShell精确清理请求在shell启动前被自动审查拒绝，逻辑删除0 B，未换方式。
+
 ## 2026-12-07 舒适度任务28 当前主线往返回归
 
 任务28在当前checkout `fc898b957dd0c8e26ab94f58ebf24f7b0f8e0139` 复跑Worker 6/6、Playnite 18/18，合计24/24通过、0失败/跳过；当前源/测试和产品SHA `87da11d2`一致。测试证据与初次TFM诊断见[唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。自动化子场景“已实施并验证”，真实非空队列跨页往返仍待，因此任务总体“待验及原因”。实际空队列宿主记录沿用[2026-12-01 Task28工作日志](WORKLOG.md#2026-12-01-舒适度任务-28-空闲任务订阅释放)。产品代码未改，根入口/CI沿用87da/#1782；文档批次不运行产品入口。Task13最后。

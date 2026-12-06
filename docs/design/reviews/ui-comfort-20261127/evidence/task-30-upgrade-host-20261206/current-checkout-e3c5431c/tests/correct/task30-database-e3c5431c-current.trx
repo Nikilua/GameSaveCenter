@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0d5f0fae-2b08-46d1-abb6-d4c4b24f76f1" name="lopmatu@SULT 2026-12-07 04:01:17" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-07T04:01:17.2259380+08:00" queuing="2026-12-07T04:01:17.2259382+08:00" start="2026-12-07T04:01:15.2744063+08:00" finish="2026-12-07T04:01:17.8883152+08:00" />
+  <TestSettings name="default" id="17e5c2de-e725-4a6c-b3bb-dc2aa230c7f7">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-07_04_01_17" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a9477f0b-fc0d-44f7-a1bb-e43c4964e370" testId="b48a2032-5907-0420-d12e-caaea7312561" testName="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.LegacyFixture_UpgradesInPlaceAndPreservesData" computerName="SULT" duration="00:00:00.8441655" startTime="2026-12-07T04:01:15.9219174+08:00" endTime="2026-12-07T04:01:16.7703292+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a9477f0b-fc0d-44f7-a1bb-e43c4964e370" />
+    <UnitTestResult executionId="56160b62-9a98-4360-a39d-69868b8ce11e" testId="a5dd8621-3d76-cd99-52e6-ae1bb1d3ea17" testName="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.InvalidLegacySchema_ReportsFailureClearly" computerName="SULT" duration="00:00:00.2781222" startTime="2026-12-07T04:01:17.5623670+08:00" endTime="2026-12-07T04:01:17.8403595+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="56160b62-9a98-4360-a39d-69868b8ce11e" />
+    <UnitTestResult executionId="c48640f8-a211-407f-87c9-46e2f79f0ad7" testId="af57c684-57c3-ce97-5ced-e267620334d6" testName="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.OlderFixture_WithoutNewerColumns_StillUpgradesAndPreservesData" computerName="SULT" duration="00:00:00.4829199" startTime="2026-12-07T04:01:17.0797364+08:00" endTime="2026-12-07T04:01:17.5620746+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c48640f8-a211-407f-87c9-46e2f79f0ad7" />
+    <UnitTestResult executionId="89239af0-cc41-4c21-b1e2-e31065d254b8" testId="aa59a236-b0ba-5184-2709-f8a179e28052" testName="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.FreshDatabase_InitializesWithoutLegacyFixture" computerName="SULT" duration="00:00:00.3085628" startTime="2026-12-07T04:01:16.7767764+08:00" endTime="2026-12-07T04:01:17.0790536+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="89239af0-cc41-4c21-b1e2-e31065d254b8" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.InvalidLegacySchema_ReportsFailureClearly" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="a5dd8621-3d76-cd99-52e6-ae1bb1d3ea17">
+      <Execution id="56160b62-9a98-4360-a39d-69868b8ce11e" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests" name="InvalidLegacySchema_ReportsFailureClearly" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.OlderFixture_WithoutNewerColumns_StillUpgradesAndPreservesData" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="af57c684-57c3-ce97-5ced-e267620334d6">
+      <Execution id="c48640f8-a211-407f-87c9-46e2f79f0ad7" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests" name="OlderFixture_WithoutNewerColumns_StillUpgradesAndPreservesData" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.LegacyFixture_UpgradesInPlaceAndPreservesData" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="b48a2032-5907-0420-d12e-caaea7312561">
+      <Execution id="a9477f0b-fc0d-44f7-a1bb-e43c4964e370" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests" name="LegacyFixture_UpgradesInPlaceAndPreservesData" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests.FreshDatabase_InitializesWithoutLegacyFixture" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="aa59a236-b0ba-5184-2709-f8a179e28052">
+      <Execution id="89239af0-cc41-4c21-b1e2-e31065d254b8" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-e3c5431c-tests\correct\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.DatabaseMigrationHarnessTests" name="FreshDatabase_InitializesWithoutLegacyFixture" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="b48a2032-5907-0420-d12e-caaea7312561" executionId="a9477f0b-fc0d-44f7-a1bb-e43c4964e370" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a5dd8621-3d76-cd99-52e6-ae1bb1d3ea17" executionId="56160b62-9a98-4360-a39d-69868b8ce11e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="af57c684-57c3-ce97-5ced-e267620334d6" executionId="c48640f8-a211-407f-87c9-46e2f79f0ad7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa59a236-b0ba-5184-2709-f8a179e28052" executionId="89239af0-cc41-4c21-b1e2-e31065d254b8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="4" executed="4" passed="4" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.18)&#xD;
+[xUnit.net 00:00:00.09]   Discovering: GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.17]   Discovered:  GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.18]   Starting:    GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:02.12]   Finished:    GameSaveCenter.Worker.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>
