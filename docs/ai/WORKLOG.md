@@ -15507,3 +15507,9 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 **当前主线定向复跑。** checkout `a51c0a3192913acb2ac485d674b7f076dd96f8b1` 与产品 `87da11d21319329520af976b41e3332dcddae21c` 的 `src/tests` 差异为 0。SDK 9.0.302、Release/net472、独立 `.tmp/comfort-task19-ime-a51-tests` 输出，三个用例 3/3 通过、0 失败、0 跳过；自动化子场景登记“已实施并验证”。唯一 TRX、hash 和测试身份见[结果摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。本轮未改输入法、用户配置或产品代码，也没有将受控 WPF 事件当成物理输入法验收。
 
 产品包证据沿用 SHA `87da11d2` 的根入口 exit 0 和 Windows #1782 两 SDK；本批只补当前代码自动化证据，不重跑产品入口。未删除文件，逻辑删除 0 B；本机隔离测试输出 `.tmp/comfort-task19-ime-a51-tests` 保留 1 个 TRX、6,199 B，副本已归档。测试前与批末 C/D 可用空间分别为 5,958,512,640 / 5,179,514,880 B 和 5,949,038,592 / 5,179,486,208 B，净变化 −9,474,048 / −28,672 B，不归因于删除。Task19 总项仍“待验及原因”，Task13 冻结验收最后执行。
+
+## 2026-12-07 舒适度任务 5 浅色带数据离屏证据校准
+
+对照[清单第 5 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)的浅色窄窗、搜索结果、批量范围与至少 3 行数据场景，复查唯一 Task5 README 和最终 SHA `87da11d21319329520af976b41e3332dcddae21c` 的可见宿主记录。实际 Playnite 浅色窄窗没有通知行，所以仍不能证明数据筛选、批量操作或真实 UIA 顺序。
+
+现有 RenderHarness 浅色 1040×700 DIP 离屏报告显示 3/3 行可读、未读 2 条并以 `render-qa OK` 结束。截图 SHA-256 `365EB86FB26E4DFC1F00E772A59C9FF46868605A3E3CBBC9AF02A2EDB861D443` 已归档到 [Task5 唯一证据页](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。报告生成于 `19a4f70d987c19088248754bb1b3e799adfd3ad8`；逐项对照至 `87da11d2`，通知视图和 RenderHarness 夹具没有变化，仅设置页/专用资源/测试有改动。离屏子场景登记“已有证据满足”，没有升格为实际宿主证据；Task5 总项保持“待验及原因”。没有改源码、测试、脚本或产品资源，因此不重跑根入口；本次纯文档批次沿用 87da 产品入口 #1782，并在本提交触发的 CI 完成后记录两 SDK 结果。

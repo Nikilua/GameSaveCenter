@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务 5 浅色带数据离屏证据
+
+RenderHarness 已有 Light 1040×700 DIP 通知离屏帧：3/3 行可读、未读 2 条、`render-qa OK`；唯一截图及哈希保存在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。结果来自 `19a4f70d987c19088248754bb1b3e799adfd3ad8`；通知视图/夹具到产品 `87da11d2` 未变，差异限设置页资源。它只满足离屏子场景。实际浅色窄窗带数据筛选、批量操作和 UIA 顺序仍待；Task5 总项待验，Task13 保持最后执行。
+
 ## 2026-12-07 舒适度任务23 当前主线通知键盘复跑
 
 当前 checkout `0ef719a6` 的 `src/tests` 与产品SHA `87da11d2` 一致；通知范围 Escape/Space 行为类 SDK9 Release/net472 11/11通过，0失败/跳过，TRX和SHA见[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前产品源码复跑)。自动化子场景“已实施并验证”；旧 a56 宿主实际只覆盖深色宽窗且通知为空，Light/窄窗/带数据和第二物理DPI仍缺，任务总体待验。输出30,850,673 B清理请求被自动审查拒绝，逻辑删除0 B，保留。

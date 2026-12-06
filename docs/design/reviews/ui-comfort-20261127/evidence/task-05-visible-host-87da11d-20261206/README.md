@@ -11,6 +11,7 @@
 | 浅色、980×640 的实际 GSC 通知页、关闭动效与键盘搜索焦点 | **已实施并验证** | 最终 SHA 的实际 Playnite 页面以 Light 显示；Tab 可聚焦搜索框。该 profile 当前游戏为 Bongo Cat，但当前通知视图没有可见行；截图只证明页面、窄窗和焦点状态，不证明数据筛选。 |
 | 浅色窄窗长标题、搜索结果、批量范围和至少 3 行数据 | **待验及原因** | 新宿主没有通知行，无法核对命中、行数或批量操作；旧候选有这些数据操作，最终 SHA 仍缺同数据场景。 |
 | 实际 UI Automation/读屏顺序 | **待验及原因** | CUA 仍只获得 `EmptyWindowAutomationPeer`。 |
+| 离屏 Light 1040×700 DIP、3 行通知数据 | **已有证据满足** | RenderHarness 报告显示 3/3 行、未读 2 条；见下方离屏记录。此项不替代 Playnite 宿主操作。 |
 
 ## 可见宿主证据
 
@@ -39,6 +40,14 @@ Playnite 和 Worker 随后通过官方 `--shutdown --userdatadir` 正常退出�
 随后将该隔离 profile 的主题设为 Light、关闭界面动效，并以 980×640 DIP 重启；扩展日志记录 `theme=Light` 与目标窗口尺寸，但可见 Playnite 最终停在原生空库页，没有在 GSC 通知页完成鼠标/键盘筛选。日志初始化不能替代可见宿主证据。未选中游戏子场景现为“已实施并验证”；浅色窄窗/键盘和真实 UIA 读屏顺序仍“待验及原因”，任务 5 总状态不变。
 
 测试 profile 已通过 Playnite 官方 `--shutdown --userdatadir` 正常关闭，结束后没有遗留 Playnite/Worker 进程。此尝试未执行备份、恢复、游戏启动或通知批量操作。 六个本批一次性 Python 脚本合计逻辑 10,378 B；精确 `Remove-Item -LiteralPath` 清理请求被自动审查在 shell 启动前拒绝，逻辑删除 0 B。C/D 可用空间读取为请求前 6,087,688,192 / 7,804,284,928 B、复核后 6,094,213,120 / 7,816,613,888 B；由于没有文件删除，余量变化不归因清理。保留复现 profile 和 SQLite 前态副本供后续 Task 5 补测。
+
+## 离屏浅色带数据补充（不计作宿主实测）
+
+现存 RenderHarness 报告在浅色 1040×700 DIP 案例中记录 `rows=3 unread=2`，通知表 `readableRows=3/3`，最终为 `render-qa OK`。截图按窗口实际内容尺寸输出为 744×460 像素，SHA-256：`365EB86FB26E4DFC1F00E772A59C9FF46868605A3E3CBBC9AF02A2EDB861D443`。
+
+![RenderHarness 浅色 1040×700 DIP 通知页，3 行合成数据](offscreen-light-data-1040x700.png)
+
+该离屏结果生成于源码提交 `19a4f70d987c19088248754bb1b3e799adfd3ad8`。与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 比较，通知视图和 RenderHarness 夹具没有变化；差异为设置页、设置专用资源令牌及相应测试，资源改动只影响设置字段/维护页帮助文字。此处仅补足离屏带数据子场景；实际浅色窄窗筛选、批量操作和 UIA 顺序仍待真实宿主验证，Task 5 总状态不变。
 
 ## 同 SHA 门禁与旧证据
 
