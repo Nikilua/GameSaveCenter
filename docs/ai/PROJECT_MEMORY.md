@@ -6,6 +6,10 @@
 
 当前 checkout `06dcc46c` 与产品SHA `87da11d2` 的 `src/tests` 一致；`CompactWorkspaceTableViewportBehaviorTests`、`ProgressRecapOrderBehaviorTests`、`R07ResizeStressBehaviorTests`、`R11HistoryTimeNavigationBehaviorTests` 在SDK9 Release/net472 72/72通过。测试TRX及SHA见[Task7摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。这些属于自动化；深浅、窄窗/宽窗和手工重排只在旧 f95 宿主看到，当前产品SHA可见操作和UIA/读屏顺序仍待，Task7整体保持“待验及原因”。产品根入口/CI沿用87da/#1782。`.tmp/comfort-task7-current-06dcc46c-tests`清理请求被自动审查阻止，30,958,443 B保留、未换删除方式。
 
+## 2026-12-07 Task3 后台事件当前源码关联复核
+
+清单 1–3 仍按原证据分别登记“已有证据满足”。Task3 的真实 GameStopped 事件宿主证据来自 SHA `3744f1189d5405ca59799063cabb9efd582d164c`；对照最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`，插件 GameStopped 处理、Worker 会话协调和备份编排文件无差异。后续变更的事件管道有 Task28 当前源码回归 24/24（Worker 6/6、Playnite 18/18），其 `src/tests` 与 87da 相同。自动化与旧主机事件操作分开记，不声称 87da 已重新触发可见 GameStopped 提示；产品根入口与双 SDK仍沿用87da/#1782。详情见[任务1–3工作日志](WORKLOG.md)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
+
 ## 2026-12-07 舒适度任务30 当前主线回归
 
 当前 checkout `e3c5431c` 的 `src/tests` 与产品 SHA `87da11d2` 一致；Worker 迁移4/4、Playnite设置12/12、页面/主题24/24，SDK9 Release 共40/40通过。错项目0项发现和旧 build identity 被 `TestRepositoryContext` 拦截的 TRX 原样留档，均不计通过；改为正确项目、TFM、checkout SHA 后全组重跑通过。唯一证据页在[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-07-当前主线源码定向复核)。当前包的可见宿主首次/再次打开应用级耗时仍缺，任务总体保持“待验及原因”；产品入口与双 SDK 沿用87da/#1782。测试输出189,534,480 B位于独立`.tmp`，PowerShell精确清理请求在shell启动前被自动审查拒绝，逻辑删除0 B，未换方式。

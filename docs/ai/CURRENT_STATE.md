@@ -1,3 +1,7 @@
+## 2026-12-07 Task3 后台事件当前源码关联复核
+
+清单 1–3 仍按原证据分别登记“已有证据满足”。Task3 的真实 GameStopped 事件宿主证据来自 SHA `3744f1189d5405ca59799063cabb9efd582d164c`；对照最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`，插件 GameStopped 处理、Worker 会话协调和备份编排文件无差异。后续变更的事件管道有 Task28 当前源码回归 24/24（Worker 6/6、Playnite 18/18），其 `src/tests` 与 87da 相同。自动化与旧主机事件操作分开记，不声称 87da 已重新触发可见 GameStopped 提示；产品根入口与双 SDK仍沿用87da/#1782。详情见[任务1–3工作日志](WORKLOG.md)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
+
 ## 2026-12-07 舒适度任务23 当前主线 Space 重开回归
 
 当前 checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的源码/测试与产品SHA `87da11d2` 相同，`NotificationInboxViewBehaviorTests` SDK9 Release/net472 11/11通过、0失败/跳过，TRX见[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前产品源码复跑)。自动化子场景“已实施并验证”；a56实际宿主已见深色宽窗 Space 重开，但通知数据为空。最终Light/窄窗带数据宿主和另一物理DPI仍待，Task23总体“待验及原因”。清理本批30,850,673 B测试输出的PowerShell请求被自动审查拒绝，逻辑删除0 B、目录保留；根入口/双SDK沿用a56/#1762和87da/#1782。
