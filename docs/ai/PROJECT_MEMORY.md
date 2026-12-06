@@ -2729,3 +2729,7 @@ Task23 Space 重开候选 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 已有 
 ## 2026-12-06 Task25 命令目录过滤收益不足
 
 Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 ms，Dispatcher/布局贡献更大且没有显示过滤收益；不改算法，子项“实测收益不足”。a56 与原性能 SHA 的命令目录代码不变，当前五个 WPF 回归组 56/56通过。整体仍缺同名游戏可见扩展宿主与冷/热输入测时。唯一证据归档在[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task-25-command-directory-performance/README.md)。
+
+## 2026-12-06 用户图三设置字段视觉基线
+
+用户图三剩余表单控件按 Demo 的 `LabFieldLabel`（12pt、Medium、主题次级色）继续打磨。路径页原共享标签列 150 DIP；候选改为 112 DIP，给每个输入多 38 DIP，并用 `GscSettingsFieldLabel` 共享动态资源样式。保留 `GscWpfUiPathTextBox`、Worker/Ludusavi/目录/Rclone/远端 Binding、Path/RemoteTarget 粘贴行为及镜像开关语义。`SettingsPathFieldLayoutSourceTests` 在 SDK 9.0.302 与显式源码身份下 1/1 通过，临时 TRX 写入本批 `.tmp`。本机当前只安装 SDK 9，完整根入口应通过 `scripts/sdk-baseline.ps1` 按 `global.json` 引导 SDK 8.0.423，且只能用最终提交 SHA 验收。先前不符合协议的两次调用诊断保存在图三同一证据目录；不要误记为产品测试失败。最终同 SHA 双 SDK CI 与可见 Playnite深浅/窄窗/键盘/减少动效仍待，当前标“待验及原因”。

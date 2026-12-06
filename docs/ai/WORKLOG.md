@@ -15317,3 +15317,13 @@ Task18 目录 12 张截图及历史宽窗参照共 766,426 B（本次键盘流�
 **可见合成 Playnite。** 安装版本在 profile .tmp/comfort-settings-search-root-6684207/profile-host 中实际运行。Playnite PID 36420，扩展 Worker PID 33276，Worker 数据与安装目录都隔离；私有 pipe GameSaveCenter.Worker.Isolated.9847d7184e71405eabb60f5b9c096f5a 的 dashboard.get 返回健康状态、0.6.73.0 与匹配 build identity，主页显示唯一合成游戏 GSC Comfort Synthetic 001。深色/浅色预览各查询 Worker 得到 2 匹配项；鼠标清除和 Ctrl+A/Backspace 清空均恢复提示并保留焦点；窗口收窄至 623×600 DIP 后仍可搜索；关闭界面动效的临时预览下结果不变，最后取消预览、没有写入主题/动效值。自动化、离屏和窗口截图分列于[同一图三唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。主窗口 UIA 返回 EmptyWindowAutomationPeer，不计为 UIA 覆盖。
 
 **清理与状态。** 没有可安全删除的本批旧中间目录；逻辑删除 0 B。保留仍运行的隔离 profile、当前可用包、成功根诊断、10d44d42 原始失败诊断及 README 引用的两张截图。其他任务输出未触碰。图三搜索控件状态“已实施并验证”，其余表单控件 Demo 对照继续下一批，Task13 冻结验收仍留到最后。
+
+## 2026-12-06 用户图三设置表单字段布局候选
+
+**场景、已有覆盖与缺口。** 用户图三要求设置页控件沿用插件页面的视觉语言，并避免较窄设置窗浪费横向空间。修改前实机基线截图显示常规页路径输入统一被 150 DIP 标签列挤窄；现有 `GscWpfUiPathTextBox` 已提供共享圆角输入、技术路径字体、主题动态填充及原生选择/光标。Demo 的 `LabFieldLabel` 使用 12pt、Medium、次级文本色；生产设置页八个标签尚未应用一致标签样式。主题、背景和 Owner 尺寸另批已有覆盖；本候选不重复实现。
+
+**候选改动与回归。** 将共享标签列从 150 调至 112 DIP，释放 38 DIP 输入宽度；新增基于动态字体、字号和主题次级色的 `GscSettingsFieldLabel`，并应用于 Worker、Ludusavi、存档目录、Rclone、云端目标、媒体目录、本地镜像和镜像目录。七个 TextBox 仍保留原 Text Binding、`GscWpfUiPathTextBox` 与 Path/RemoteTarget 粘贴规范化；镜像 CheckBox 仍绑定 `EnableLocalMirror`。游戏选框、滚动、命令与恢复保护未改。新增 XML 源回归 `SettingsPathFieldLayoutSourceTests`，核实 Demo 对齐样式、112 DIP 共享列及八行绑定/粘贴语义。使用已安装 SDK 9.0.302、注入当前源码身份、隔离 `.tmp` 测试输出后，定向测试 1/1 通过；完整 SDK 8.0.423 根入口、离屏/视觉结果及实际带数据 Playnite 操作仍待最终提交 SHA 验证。
+
+**原始调用诊断。** 首次直接在仓库运行时本机仅有 SDK 9.0.302，而 `global.json` 锁定 SDK 8.0.423；从仓库外重跑未注入 `GSC_BUILD_COMMIT`，测试身份保护按设计 fail-closed。未改断言，原始输出保留于[首次调用诊断](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/targeted-test-invocation-diagnostics-20261206.txt)。
+
+**阶段状态。** 修改前截图见[同一图三证据目录](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-controls-before-6684207.jpg)。候选产品代码已完成、定向源回归通过；最终同 SHA 一键入口、可见宿主深浅/窄窗/键盘/减少动效和双 SDK workflow 尚未执行，故本项“待验及原因”。Task13 冻结验收仍最后执行。
