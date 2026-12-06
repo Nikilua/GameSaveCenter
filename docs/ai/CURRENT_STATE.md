@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务25：高库输入微基准
+
+SDK9.0.302 下既有 `R18ContinuousInputBenchmarkTests` 在 2,000/10,000 个合成游戏上通过 1/1、0 失败/跳过；10k 搜索 P95 6.996 ms、最大 7.149 ms，清空 29.252 ms，中文查询 5.725 ms。该值只测 ViewModel 过滤，不代表命令目录或 WPF 首帧；过滤算法子项“实测收益不足”，Task25 冷/热、同名和禁用命令仍待。无产品源码变化，沿用 `87da11d2` 的根入口与 #1782 双 SDK 证据。唯一记录见 [Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。输出目录清理请求被自动审查拒绝，已归档 TRX，`.tmp` 输出保留。Task13 仍最后执行。
+
 ## 2026-12-07 舒适度任务24：等待反馈当前 checkout 回归
 
 产品源码/测试文件与 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致；文档 checkout `57034b588cb766a97680493875d04732a2bec071` 的等待/取消组 SDK9 Release 73/73、0 失败/跳过。首次身份标记错用旧 SHA 时由 `TestRepositoryContext` 正确阻止，原始 TRX 已归档。Computer Use 对唯一 Playnite HWND 截到设置/Codex 桌面，没有 UI 输入；Task24 的可见快慢、取消、重试及主题/窄窗/键盘/减少动效仍待，整体保持“待验及原因”。隔离测试输出的清理请求被自动审查在 shell 启动前拒绝，保留目录。详情见 [Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。Task13 冻结验收仍最后执行。

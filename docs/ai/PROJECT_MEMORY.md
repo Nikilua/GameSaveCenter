@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务25 高库输入微基准
+
+既有 `R18ContinuousInputBenchmarkTests` 当前 checkout 1/1；10k 合成游戏选框的 ViewModel 搜索 P95 6.996 ms、清空 29.252 ms、中文查询 5.725 ms。只作自动化/离屏性能证据，不代替真实 WPF/命令目录输入；没有证据支持再优化过滤器。Task25 全项仍待冷/热命令目录、同名游戏及禁用命令。唯一证据见 [Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。
+
 ## 2026-12-07 舒适度任务24 等待/取消当前 checkout 复核
 
 产品 `src/`、`tests/` 与 `87da11d2` 无差异；当前文档 checkout `57034b58` 定向 Playnite/Worker 测试共 73/73 通过、0 失败/跳过。第一次把测试身份设为旧 SHA 时被仓库身份保护拒绝，失败 TRX 留档且不计通过。实际 Playnite 窗口映射截图错误，未操作；任务24真实历史/回顾取消、重试和主题窄窗仍待。唯一证据见 [Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。

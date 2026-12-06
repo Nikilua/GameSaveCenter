@@ -1,3 +1,11 @@
+## 2026-12-07 舒适度任务25：高库游戏选框输入微基准
+
+**场景、已有覆盖与缺口。** 对照[清单第25项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏变化后打开命令目录，测冷/热打开、输入与首个可选结果，并核对同名游戏和禁用命令。既有命令目录自动化 68/68，200 项目录筛选微基准未显示算法是等待主因；可见隔离 Playnite 空查询 8 项、“存档”2 项并安全执行首项，仍缺冷/热分布、同名游戏和禁用命令。本轮只补一项全局游戏选框的输入基准，不把它冒充命令目录响应或实际窗口证据。
+
+**自动化/离屏测量。** 当前 checkout `8a6533fcbf1d7094e1b9a730cd7a2e7fe66502a4` 的 `src/`、`tests/` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 差异为 0。SDK9.0.302 Release/net472 的 `R18ContinuousInputBenchmarkTests.GamePicker2000And10000_ReplayTypingPasteDeleteAndImeCommit` 1/1 通过、0 失败、0 跳过。2,000 游戏模型 30 次搜索 P95 2.120 ms、最大 10.097 ms；粘贴 1.251 ms、清空 4.627 ms、中文搜索 1.155 ms、托管增量最大 319,112 B。10,000 游戏模型搜索 P95 6.996 ms、最大 7.149 ms；粘贴 6.500 ms、清空 29.252 ms、中文搜索 5.725 ms、托管增量最大 1,448,112 B；每次搜索评估 10,000 项。20 ms 防抖配置的模型刷新等待观测值为 36.162/56.312 ms。完整原始结果见[唯一 Task25 README 与 TRX](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。它设置 ViewModel `SearchText` 并调用 `RefreshNow`，未测真实键入/IME 路由、WPF 首帧或命令目录打开；因此只将全局选框过滤子项登记“实测收益不足”，Task25 总项继续“待验及原因”，没有改算法或过滤策略。
+
+**交付与清理。** 产品 SHA `87da11d2` 已有 Task5 根目录一键入口 exit 0，实际调用 `GameSaveCenter-Run.cmd`；Release/发布/ZIP/PEXT、安装版本 0.6.73、六程序集身份及 TRX 2,171（2,113/0/58）通过，Windows [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线/SDK10 两 job 均成功。本轮只有证据/文档，不重跑根入口。输出目录 `.tmp/comfort-task25-r18-input-8a6533fc` 核验为 323 文件、31,336,205 B；路径位于仓库 `.tmp`，无重解析点、Git 跟踪、嵌套工作树或进程引用。删除前 C/D 余量 5,971,345,408 / 5,195,632,640 B；唯一 `Remove-Item -LiteralPath ... -Recurse -Force` 请求在 PowerShell 启动前被自动审查 policy block 拒绝，未换其他删除方式，路径仍在、逻辑删除 0 B。复查后 C/D 5,971,128,320 / 5,195,632,640 B（−217,088 / 0，不归因于清理）。TRX 已归档于 Task25 README；临时 build 保留供诊断。Task13 冻结验收仍最后执行。
+
 ## 2026-12-07 舒适度任务24：等待反馈当前 checkout 回归
 
 **场景、已有覆盖与缺口。** 对照[清单第24项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史查询与回顾预览需要快/慢反馈、等待期间导航、可取消且取消后能重试，离页后不遗留旧状态。既有 `98b1327d` 已有 73/73 等待/取消回归；`a56db8a1` 集成 SHA 再跑相同五组也为 73/73，双 SDK 根入口 #1762 成功。本轮更新到当前可用产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的源文件核验：从 `87da11d2` 到当时 HEAD `57034b588cb766a97680493875d04732a2bec071`，`src/` 与 `tests/` 差异为 0。
