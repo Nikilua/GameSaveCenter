@@ -129,7 +129,11 @@ Playnite PID 33632 经路径、会话和 profile 命令行核对后先发 `Close
 
 用 `fe29f2764a48fd91b61f568a6401446041d661fd` 的生产 IPC 客户端、已打包 Worker、私有请求/事件管道和单独旧数据库副本。以同一个客户端读同名游戏 A→B，硬停止本轮 Worker，下一次读触发 `IPC_TIMEOUT`，以同数据和管道启动第二个 Worker 后读 B→A。四次结果的游戏 ID、版本和备注都准确对应。两个 Worker 均已退出，没有启动 Playnite。成功 JSON 和 Worker 日志在 `artifacts/comfort-task12-ipc-restart-fe29f276/verified/`，原始脚本在其父目录。保留两次旧尝试：默认沙盒中的连接超时，以及探针错误地展开到最内层 TimeoutException；后者改为沿异常链核对生产 WorkerRequestException，再复测得到明确 Timeout。
 
-同 SHA 已完成的全量 TRX 中提取客户端 12/12、最新请求上下文 4/4、账本 6/6、真实 Worker 崩溃恢复 1/1，合计 23/23，无失败或跳过。本次真实 IPC 探针补充断开期间的新读和同客户端恢复；已发出读被中断的行为沿用既有回归。实际 Playnite 页面的中断恢复、快速重复操作与相邻游戏隔离继续“待验及原因”。本批只改证据文档，没有独立产品安装动作。前两次运行日志、数据库和成功样本保留，本批无删除。
+同产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的定向回归在 `.tmp/comfort-task12-stability-87da11d2/` 完成：`WorkerIpcClientBehaviorTests | LatestRequestCoordinatorTests` 17/17，`IpcRequestLedgerTests | WorkerProcessRestartTests` 7/7，合计 24/24 通过、0 失败、0 跳过；TRX 分别为 `tests/playnite-retry/Task12-playnite.trx` 与 `tests/worker/Task12-worker.trx`。首次 Playnite 测试命令参数被 PowerShell 拆分，MSB1008 原始诊断保留在 `diagnostics/first-playnite-invocation-msb1008.txt`；修正参数传递后完整重跑成功，没有跳过测试或修改断言。
+
+实际宿主用独立复制的合成 profile `.tmp/comfort-task12-stability-87da11d2/profile-host`，清单标记和 JSON 绝对路径已改为副本自身；Playnite 扩展、Worker 可执行文件和 `GameSaveCenter` 数据目录均指向该副本，并以 `GameSaveCenter.Worker.Task12.87da11d2` 私有 IPC 管道启动。插件日志确认 Playnite DLL 为 `0.6.73+87da11d21319329520af976b41e3332dcddae21c`，主页/存档中心截图显示 Worker 正常。CUA 可见存档页执行两款同名游戏 A→B→A；配置 ID 从 `16246ed8-8a3f-4a8d-87a0-be6840afbd5f` 切到 `75658223-6718-44b4-bde0-9fc23c501a58` 再返回，表格行随选择变化并恢复。UIA 仍为 `EmptyWindowAutomationPeer`，不声称读屏覆盖；本次未在可见页面中断 Worker，也未做快速重复提交，因此这两项继续“待验及原因”。宿主以 Alt+F4 正常退出，Playnite/Worker 均无残留进程。原 Task22 源 profile 未启动；曾发现 JSON 原文反斜杠转义导致首份副本仍引用源目录，已关闭宿主后修正副本 4 个 JSON，重启确认 Worker EXE 与数据目录均落在 Task12 副本，源目录 JSON 引用为 0。
+
+开工 C/D 可用 6,069,948,416/7,644,246,016 B，结束为 6,069,940,224/7,100,391,424 B；本批复制 profile 528,609,789 B，测试与宿主运行亦产生本地输出。没有删除文件（逻辑删除 0 B），因此卷余量变化不归因于清理。保留测试 TRX、原始命令失败诊断和当前宿主 profile 供追溯；它们仍被本批证据引用。本批仅改文档，未重跑根入口或 CI；产品 SHA 87da 的根入口和 Windows Build #1782 两 SDK 通过结果沿用既有记录。Task12 总状态仍为“待验及原因”。
 
 ## 2026-12-02 舒适度任务 30 可见升级对照
 
