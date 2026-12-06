@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务26 取消帧复跑与宿主错配
+
+当前 checkout `aa2a6958` 的取消帧客户端用例 SDK9.0.302 连续 10/10 通过，0 失败/跳过；产品 `src/tests` 与 87da 一致，摘要及 TRX 见[证据](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)。CI #1795 原基线失败的 artifact 保留；attempt 2 的 SDK10 已成功、基线仍在运行。隔离 Playnite 启动身份正确，但 CUA/`PrintWindow`/前台截图仍错配 Codex 或黑图，未输入；官方 shutdown exit 0、最终 profile 进程 0。Task26 总项仍待实机页面复核。完整记录见 [WORKLOG](WORKLOG.md)。
+
 ## 2026-12-07 舒适度任务25 高库输入微基准
 
 既有 `R18ContinuousInputBenchmarkTests` 当前 checkout 1/1；10k 合成游戏选框的 ViewModel 搜索 P95 6.996 ms、清空 29.252 ms、中文查询 5.725 ms。只作自动化/离屏性能证据，不代替真实 WPF/命令目录输入；没有证据支持再优化过滤器。Task25 全项仍待冷/热命令目录、同名游戏及禁用命令。唯一证据见 [Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。

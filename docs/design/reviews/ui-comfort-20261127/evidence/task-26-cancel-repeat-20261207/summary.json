@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-07",
+  "checkoutSha": "aa2a695899b88f3877c8dfef11453784b24116c1",
+  "productSourceSha": "87da11d21319329520af976b41e3332dcddae21c",
+  "sourceAndTestsMatchProductSha": true,
+  "sdk": "9.0.302",
+  "configuration": "Release",
+  "targetFramework": "net472",
+  "test": "WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest",
+  "totalRuns": 10,
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "run": 1,
+      "file": "cancel-repeat-01.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "30A64AD35DACC1E18E15BECAF2BEB454BF61CEDB881C19790AA87864EEB0BDE2"
+    },
+    {
+      "run": 2,
+      "file": "cancel-repeat-02.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "46EB12A466F322C1BB2E90EF687598DC32A8CC5912B587A8D6B05D90478F62F9"
+    },
+    {
+      "run": 3,
+      "file": "cancel-repeat-03.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "F5B1113F017401DA14AAF2FA79D5A64B17F9B63B67A4337CAFB1B7AE4B3B9AF0"
+    },
+    {
+      "run": 4,
+      "file": "cancel-repeat-04.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "F6519A20B81252CBE4172C93D7AED4F35D7BCE2D2591B3861F4AFC9A3C2EB46E"
+    },
+    {
+      "run": 5,
+      "file": "cancel-repeat-05.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "0A7DE0E045D3D6459478739A5C646652555214A4FBB997D8D0781DC3CCB024CB"
+    },
+    {
+      "run": 6,
+      "file": "cancel-repeat-06.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "B1C8863335E71EFFF741F9DF32E0F32F2C2165BF1B5EF90B1350F56FEB17ACEC"
+    },
+    {
+      "run": 7,
+      "file": "cancel-repeat-07.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "A293E33A96B55589D2E7757AEB9049FDD7DE654D1976283B5C14BF6E5F73A500"
+    },
+    {
+      "run": 8,
+      "file": "cancel-repeat-08.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "AC5C08B4F9F2A273D1537E2868AC26D4B6F0BB21537C380159D0C5D7CDB53F99"
+    },
+    {
+      "run": 9,
+      "file": "cancel-repeat-09.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "74FB67B0B7E8657885370931D35E23E2D8B78F7EB474E38D0957ED95F3BD82BF"
+    },
+    {
+      "run": 10,
+      "file": "cancel-repeat-10.trx",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "bytes": 3161,
+      "sha256": "4C9411D34E9A8FFB8D5225EAAA71CC12E43224FA2CF9BCDC81D47A230D94563F"
+    }
+  ]
+}

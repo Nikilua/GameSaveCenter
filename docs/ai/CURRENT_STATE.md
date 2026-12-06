@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务26：取消帧复跑与宿主错配复核
+
+`CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest` 在 SDK9.0.302 Release/net472 连续 10/10 通过，0 失败/跳过；源码/测试与产品 SHA `87da11d2` 一致，10份 TRX 汇总见[Task26结果](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)。CI #1795 attempt 1 基线 job 失败，原始 artifact 留存；attempt 2 的 SDK10 成功，基线仍在运行。Task26 自有 profile 的隔离启动身份、Worker 数据目录和私有管道均正确，但 CUA/原生窗口截图继续映射到 Codex 或黑图，未发送输入；官方 shutdown exit 0，最终 profile 进程 0。Task26 仍待实际页面操作，根入口沿用 87da/#1782，Task13 仍最后。
+
 ## 2026-12-07 舒适度任务25：高库输入微基准
 
 SDK9.0.302 下既有 `R18ContinuousInputBenchmarkTests` 在 2,000/10,000 个合成游戏上通过 1/1、0 失败/跳过；10k 搜索 P95 6.996 ms、最大 7.149 ms，清空 29.252 ms，中文查询 5.725 ms。该值只测 ViewModel 过滤，不代表命令目录或 WPF 首帧；过滤算法子项“实测收益不足”，Task25 冷/热、同名和禁用命令仍待。无产品源码变化，沿用 `87da11d2` 的根入口与 #1782 双 SDK 证据。唯一记录见 [Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。输出目录清理请求被自动审查拒绝，已归档 TRX，`.tmp` 输出保留。Task13 仍最后执行。
