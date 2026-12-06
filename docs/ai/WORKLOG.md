@@ -8,6 +8,12 @@
 
 隔离进程身份核对为 Playnite PID 33172（命令行含唯一 `.tmp/comfort-task5-final-87da` `--userdatadir`）与 Worker PID 41236（可执行文件位于该 profile 的扩展目录），版本 `0.6.73`；结束时使用官方 `--shutdown --userdatadir` exit 0，Playnite/Worker 均无遗留。该 SHA 根目录入口原已实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,171（2,113 通过、0 失败、58 跳过），构建/发布/ZIP/PEXT/隔离安装及六程序集身份通过；Windows [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线 [job 145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK 10 [job 145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) completed/success。本轮仅文档与截图，沿用同产品 SHA 门禁。唯一证据入口见[Task 5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。清理核对：原计划移除本批 6 个一次性 Python 脚本，合计逻辑 10,378 B；精确 PowerShell `Remove-Item -LiteralPath` 请求在 shell 启动前被自动审查拒绝，删除未执行，逻辑删除 0 B。拒绝后复核六个脚本仍在、Playnite/Worker 进程均无；C/D 可用空间从 6,087,688,192 / 7,804,284,928 B 到 6,094,213,120 / 7,816,613,888 B。没有文件删除，余量变化不归因于清理。隔离 profile 与 2,478,080 B 的 Worker SQLite 前态副本保留供任务 5 后续复测。
 
+### 2026-12-06 后续未选中游戏复核
+
+新建独立隔离副本 `.tmp/comfort-task5-hostmatrix-87da11d2/profile`，清空 root `LastSelectedGame` 与插件 `GamePickerSelectedGameId`，Worker SQLite 完整性为 `ok`、games=0、notifications=53，设备 ID 与私有数据目录/管道均独立。最终 SHA `87da11d` 的实际 GSC 通知页截图显示未选中游戏说明、53/53 条记录、46 条未读及正常 Worker；截图分辨率 1040×720 px（SHA-256 `69AF2274F809CF9089E451844EB6476DFDF87F5B7F9C53FA17B7B791EF569727`），仅将未选中游戏语义子场景改为“已实施并验证”，不声称该截图为 1040×700 DIP。
+
+之后将该隔离设置切为 Light、关闭界面动效并按 980×640 DIP 重开。日志确认插件 theme=Light、窗口尺寸 980×640；然而可见窗口仍落在 Playnite 原生空库页，未在 GSC 工作区实际操作筛选/键盘，日志不替代宿主证据。CUA UIA 仍为 `EmptyWindowAutomationPeer`。故 Task5 总项继续“待验及原因”，缺最终 SHA 的 Light/980×640/键盘筛选矩阵和真实读屏顺序。官方 `--shutdown --userdatadir` 已正常关闭该 profile，Playnite/Worker/Cef 子进程无遗留。根入口/安装身份沿用同产品 SHA `87da11d`；Windows run #1782 两 SDK 均成功。本轮只加 README 中一张合成宿主截图和文档，后续清单总项状态同步于唯一 Task5 README。
+
 ## 2026-12-06 图三设置路径字段布局最终验收
 
 **场景与缺口。** 对应清单图三：常规页 Worker、Ludusavi、存档目录等路径行标签占据横向空间，窄设置窗内可见路径前缀短、表单结构与 Demo 不一致。主题同步、背景和 Owner 尺寸、搜索框提示/清除已有独立宿主证据；SHA 2927e0c 的 150→112 DIP 标签列只是过渡。本次对照 Demo SettingsPage，将七个路径 TextBox 和本地镜像选项改为标签在上、输入控件占满整行，延用原路径控件样式和内容滚动。

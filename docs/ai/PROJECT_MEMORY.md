@@ -1,3 +1,7 @@
+## 2026-12-06 Task5 无当前游戏语义补验
+
+产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离 Playnite 实际通知页在 `LastSelectedGame` 与 `GamePickerSelectedGameId` 清空后显示未选中游戏提示、53/53 条记录与 46 条未读；子场景“已实施并验证”，截图分辨率仅记 1040×720 px。随后切 Light/减少动效重开时，插件日志确认 theme=Light 和 980×640 DIP，但实际可见前台仍是 Playnite 原生空库页，不能算 GSC 浅色宿主通过。Task5 总项继续“待验及原因”，仍需最终 SHA 下浅色窄窗键盘筛选和真实 UIA 读屏证据。唯一证据在 [Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)；详细操作见 [WORKLOG](WORKLOG.md#2026-12-06-后续未选中游戏复核)。不重复新增截图或实现。
+
 ## 2026-12-06 舒适度任务 8：独立万条宿主续核
 
 f54 隔离 profile 重启后选择漂移到小样本 100/139；该轮不计为万条数据。之后复制到 `.tmp/comfort-task8-host-87da11d2/profile` 的 87da 扩展在实际 Playnite 正确显示合成历史 100/10,139 与 100/233，两个精确尾项查询均命中 1/1，进度图库 9/9 且 3×3 预览可见。单次页面加载和布局分别记为 165.271 ms、27.411 ms，非首屏端到端基准；慢 I/O、并发和切游戏过期工作仍待。性能路径未改。当前 checkout SHA `2596755b38331448f6147dfa871ff6a54d550ab3` 定向回归 54/54、0 失败、0 跳过；不同构建身份的失败首跑已留诊断、不计通过。Task8 保持“待验及原因”，Task13 最后执行。详见唯一 [Task8 Worklog](WORKLOG.md#2026-12-03-舒适度任务-8-15最终-f54带数据宿主复核)。

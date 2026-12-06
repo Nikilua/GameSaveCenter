@@ -7,7 +7,7 @@
 旧 f54 profile 重启后选择漂移到 100/139，不能作为本次万条样本。本轮以 SHA `87da11d21319329520af976b41e3332dcddae21c` 扩展构建复制到独立 `.tmp/comfort-task8-host-87da11d2/profile`，私有 Worker 与数据目录均隔离；实际 Playnite 看到大样本 100/10,139、小样本 100/233，两个精确尾项查询各返回 1/1，九图预览完整显示 3×3。单次 WorkspaceLoad 为 165.271 ms、页面布局 27.411 ms，未测动作到绘制的端到端时间；慢 I/O、并发及切游戏后的过期工作仍缺，因此 Task8 保持“待验及原因”，没有性能代码变更。定向回归按当前 checkout 身份最终 54/54、0 失败、0 跳过；身份不匹配首跑保留诊断不计通过。Task13 冻结验收仍最后执行。详情见 [唯一 Task8 工作日志](WORKLOG.md#2026-12-03-舒适度任务-8-15最终-f54带数据宿主复核)。
 ## 2026-12-06 舒适度任务 5 最终集成 SHA 可见宿主补核
 
-产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的通知页在隔离 Playnite 深色 1040×700 可见宿主中完整换行显示长标题范围说明，至少 5 行通知，“长标题窄窗组合”为“已实施并验证”。空库冷启动仍出现 `Bongo Cat` 当前游戏且通知页为空，故任务 5 总项继续“待验及原因”；真实 UIA 读屏顺序也待验。根入口与双 SDK 复用同 SHA run #1782。唯一证据：[Task 5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。
+产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的深色长标题通知页已完整换行且首屏至少 5 行。清空隔离 `LastSelectedGame` 后，真实通知页也显示未选中游戏说明、53/53 条记录和 46 条未读；该语义子场景“已实施并验证”，截图 1040×720 px，不声称逻辑尺寸。最终 SHA 的 Light 重开停留在 Playnite 原生空库页，980×640 Light/键盘筛选矩阵和真实 UIA 顺序仍“待验及原因”，任务 5 总状态未变。产品门禁沿用同 SHA run #1782。唯一证据：[Task 5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。
 
 ## 2026-12-06 图三设置路径字段布局最终验收
 
