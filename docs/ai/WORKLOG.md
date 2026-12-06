@@ -1,3 +1,13 @@
+## 2026-12-07 舒适度任务 7：当前主线导航与滚动回归
+
+**清单场景、已有覆盖与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：列表/详情往返、回顾图跨行换位、搜索筛选后定位，检查窄窗、最终焦点和选择。旧自动化在 b43/f95 checkout 已有57/57；旧 f95 可见合成宿主在深浅主题、760×640窄窗及最大化宽窗操作过搜索清空、历史行选择/离页返回、Inspector详情、9图选择与跨行鼠标/Tab+Enter换位。那轮已明确 UIA 为 `EmptyWindowAutomationPeer`。旧宿主包身份不是最终产品87da，因此只作为历史人工操作证据；当前SHA仍缺可见复核与读屏顺序。
+
+**当前主线自动化。** checkout `06dcc46c28c82625c943b6de2a1e3dc20c12f1b8` 与产品SHA `87da11d21319329520af976b41e3332dcddae21c` 的 `src/`、`tests/` 无差异。SDK9.0.302 / VSTest17.14.1 / Release/net472，以当前 checkout SHA 绑定测试程序集身份；紧凑视口 `CompactWorkspaceTableViewportBehaviorTests`、回顾编排 `ProgressRecapOrderBehaviorTests`、缩放压力 `R07ResizeStressBehaviorTests`、历史日期导航 `R11HistoryTimeNavigationBehaviorTests` 共72/72通过、0失败、0跳过。TRX SHA-256 `0856E316EEFE9189EBDA78C7D4B9BB9C5B4A3ACAB7AFE4356FD5EA003F9D2410` 与摘要见[Task7当前代码证据](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。自动化子场景“已实施并验证”，任务总项继续“待验及原因”。
+
+本轮未改产品代码或测试。根目录一键入口实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,171（2,113通过、0失败、58跳过）、发布/ZIP/PEXT/0.6.73安装和六程序集身份匹配，复用产品SHA 87da；Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线 job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK10 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均成功。本批只补自动化证据，不把旧 f95截图当成本SHA宿主，也不重跑根入口。
+
+**清理与磁盘。** 独立输出 `.tmp/comfort-task7-current-06dcc46c-tests` 解析在仓库 `.tmp` 内，共320个文件、30,958,443 B；核对无重解析点、Git跟踪、嵌套Git、文档引用或运行进程。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求被自动审查在 shell 启动前拒绝，未执行删除或改用其他方式；当前仍存在，逻辑删除0 B。C/D可用空间由本批测试前5,927,030,784 / 4,981,809,152 B变为拒绝后5,917,224,960 / 4,949,917,696 B，净变化−9,805,824 / −31,891,456 B，不归因于清理。Task13冻结验收最后执行。
+
 ## 2026-12-07 舒适度任务 30：当前主线迁移与主题复核
 
 **场景、已有覆盖与缺口。** 对照[清单第30项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：将隔离的旧版 Playnite 配置/SQLite 升级到当前版本，保留两款同名游戏、备注、无封面关系和视图偏好，并可首次及再次打开历史、通知、画廊。既有 Task30 唯一 README 记录 a56 产品宿主中 0.6.72→0.6.73 的浅深主题、键盘切换、旧备注与空媒体/通知页；旧迁移/配置/页面主题自动化合计40/40。当前可见宿主包是 a56，不是当前产品SHA 87da；窗口级页面首开/复开统一计时仍未覆盖。此次只复核当前源上的迁移和页面行为，不把自动化冒充实际宿主升级。

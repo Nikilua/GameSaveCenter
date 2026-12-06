@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-07",
+  "task": 7,
+  "checkoutSha": "06dcc46c28c82625c943b6de2a1e3dc20c12f1b8",
+  "productSourceSha": "87da11d21319329520af976b41e3332dcddae21c",
+  "sourceAndTestsMatchProductSha": true,
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release",
+  "targetFramework": "net472",
+  "identity": "06dcc46c28c82625c943b6de2a1e3dc20c12f1b8",
+  "filter": [
+    "CompactWorkspaceTableViewportBehaviorTests",
+    "ProgressRecapOrderBehaviorTests",
+    "R07ResizeStressBehaviorTests",
+    "R11HistoryTimeNavigationBehaviorTests"
+  ],
+  "trx": {
+    "file": "task7-navigation-current-06dcc46c.trx",
+    "bytes": 127004,
+    "sha256": "0856E316EEFE9189EBDA78C7D4B9BB9C5B4A3ACAB7AFE4356FD5EA003F9D2410",
+    "total": 72,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0
+  },
+  "total": 72,
+  "passed": 72,
+  "failed": 0,
+  "skipped": 0,
+  "automatedSubscenarioStatus": "已实施并验证",
+  "overallStatus": "待验及原因",
+  "statusReason": "当前源自动化覆盖视口、回顾排序、缩放和日期导航；可见 Playnite 输入/焦点观察仍来自较早 f95 包，且 UIA 控件顺序/读屏语义仍未实证。",
+  "hostEvidence": "docs/ai/WORKLOG.md#2026-12-01-舒适度任务-7-实机焦点与回顾换位复核",
+  "entryAndCi": {
+    "productSha": "87da11d21319329520af976b41e3332dcddae21c",
+    "rootOneClickExitCode": 0,
+    "calls": "GameSaveCenter-Run.cmd",
+    "trx": "2171 total / 2113 passed / 0 failed / 58 skipped",
+    "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677",
+    "bothJobs": "completed/success"
+  },
+  "cleanup": {
+    "path": ".tmp/comfort-task7-current-06dcc46c-tests",
+    "files": 320,
+    "logicalBytes": 30958443,
+    "pathInsideRepositoryTmp": true,
+    "reparsePoints": 0,
+    "trackedFiles": 0,
+    "nestedGitMetadata": 0,
+    "documentReferencesBeforeAttempt": 0,
+    "processUsers": 0,
+    "requestedCommand": "Remove-Item -LiteralPath <exact Task7 output path> -Recurse -Force",
+    "result": "automatic review rejected before PowerShell started; no deletion occurred and no alternate deletion method was used",
+    "logicalDeletedBytes": 0,
+    "retained": true,
+    "freeSpaceBeforeBytes": {
+      "C": 5927030784,
+      "D": 4981809152
+    },
+    "freeSpaceAfterBytes": {
+      "C": 5917224960,
+      "D": 4949917696
+    },
+    "freeSpaceDeltaBytes": {
+      "C": -9805824,
+      "D": -31891456
+    },
+    "freeSpaceChangeAttributedToCleanup": false
+  }
+}
