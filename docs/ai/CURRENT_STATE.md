@@ -14,9 +14,9 @@ Task15 已在独立 9 项画廊/10,139 条历史合成 profile 中完成 8→7�
 
 设置子窗仅在明确 Owner 时同步宿主尺寸；Owner 缩小时收窄，放大时不覆盖用户已缩小的设置窗，卸载后恢复上限。主题仍共用生产 `AdaptiveThemePaletteFactory`。最终产品 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送且 origin/main 已核对。Owner 定向 2/2、图一/图二回归 53/53 通过，Render QA 430 PNG/0 PROBLEM，均是自动化或离屏证据。根目录入口实际调用 `GameSaveCenter-Run.cmd` 后 exit 1：Playnite PID 23716 与 Task23 Worker PID 28200 阻止隔离启动，未构建/安装/启动新宿主。run [#1750](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092) 已 completed/success，基线 [job 145460546701](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092/job/145460546701) 与 SDK 10 [job 145460546976](https://github.com/Nikilua/GameSaveCenter/actions/runs/47453369092/job/145460546976) 均成功；每 job 主套件 2,170 项（2,112 通过、0 失败、58 跳过）。可见宿主、Owner 关系、安装身份和 Worker pipe 缺失，当前为“待验及原因”。清理本批临时目录逻辑 93,186,174 B，C 盘变化 0，D 盘空余 +94,863,360 B；保留最新包和归档诊断。详情见[设置窗口证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。任务13冻结验收最后执行。
 
-## 2026-12-05 舒适度任务 29：最终候选自动化复核
+## 2026-12-06 舒适度任务 29：隔离宿主共享锁失败与同路径重试
 
-清单第 29 项的空间不足恢复用例在产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 根入口中 33/33 通过，TRX 0 失败、0 跳过，目标保存后重试测试为 Passed。根入口全量 2,169 项为 2,099/0/70，ZIP/PEXT 和六程序集 build identity 已核对；但安装默认 AppData 被拒，最终 exit 1。CI #1745 基线和 SDK10 均成功。真实 Playnite 保存提示及同一路径可见重试仍待，Task29 继续“待验及原因”；本轮 SDK9 本地重跑失败诊断见[唯一 Task29 证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+清单第 29 项场景要求磁盘空间不足时保留旧 PNG、清理临时文件、保持选择顺序并允许同路径重试。既有 7930 定向 44/44、ebe05 R11 33/33，当前 a56 SDK9 定向回归 1/1。带 64 款合成游戏的本批可见 Playnite 实际显示空画廊、两条回顾、预览、保存框；共享锁失败后旧 PNG SHA 不变、临时文件 0、选中 2/9，释放后同路径保存成功。共享锁不是磁盘满，空间不足专属提示及实际 0x80070070 仍缺，故替代场景“已实施并验证”，Task29 总体“待验及原因”。a56 根入口在 Task18 profile exit 0（2,112/0/58；六程序集与打包身份匹配），CI #1762 基线及 SDK10 job 成功，不把该安装混称为本 Task29 安装。见[Task29 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
 
 ## 2026-12-05 舒适度任务 25：命令目录局部过滤收益复核
 

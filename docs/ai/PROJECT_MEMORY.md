@@ -2,9 +2,9 @@
 
 用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。生产主题原本已复用 `AdaptiveThemePaletteFactory`。`GameSaveCenterSettingsView` 只在所在窗口有明确 `Owner` 时限制设置子窗 `MaxWidth/MaxHeight`；跟随 Owner 缩小，Owner 放大不覆盖用户较小窗口，卸载后恢复原上限，无 Owner 时不改宿主策略。候选产品 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送且 `origin/main` 相同。SDK8 Release 设置 Owner 定向 2/2、图一回顾顺序 20/20、图二日历/历史 33/33 均通过，430 PNG 离屏 Render QA 0 `PROBLEM`。这些不替代 Playnite 实机。根目录入口调用 `GameSaveCenter-Run.cmd` 后在编译前因旧隔离 Playnite PID 23716 与 Task23 Worker PID 28200 exit 1；未安装或停止其他任务进程。Windows run #1750 `47453369092` 基线与 SDK10 job 均 completed/success，每 job 主套件 2,170 项、2,112 通过、0 失败、58 跳过；具体 job 与 artifact 身份见唯一证据。Owner 关系、合成宿主、pipe 尚缺，维持“待验及原因”。清理了本批已完成 `.tmp`/Render QA 输出共逻辑 93,186,174 B，D 盘空余增加 94,863,360 B；保留最新包和文档证据。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。不要强杀或覆盖 23716/28200 所在的其他任务 profile；Task13 冻结验收留最后。
 
-## 2026-12-05 舒适度任务 29：最终候选磁盘不足回归
+## 2026-12-06 舒适度任务 29：目标占用失败与同路径重试宿主复核
 
-同一产品 SHA `ebe05f94e2d51ebcd6497365a072fb25ad5fc1a1` 根入口的 `R11HistoryTimeNavigationBehaviorTests` 为 33/33 通过、0 失败/跳过，空间不足后保留旧 PNG 并可重试的目标用例通过。整体入口测试 2,169 项（2,099/0/70），但默认 AppData 安装 Access Denied、入口 exit 1；CI #1745 两个 SDK job 成功。保存对话框/提示/同路径重试仍未在可见 Playnite 验证，Task29 不算交付。SDK9 本地重跑没有 TRX，已保留诊断；唯一证据：[Task29 PNG 空间不足重试](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+清单第 29 项已有 `7930abb3` 定向 44/44、`ebe05f94` 根 R11 33/33 与磁盘不足自动化；当前 a56 的 SDK9 定向 TRX 1/1。可见隔离 Playnite 中用两条合成回顾实际走 PNG 保存框：共享锁失败后原文件散列不变、临时文件 0、选择顺序 2/9 保留；解锁后同路径重试成功。该操作验证通用发布失败恢复，不代表真实空间耗尽或 0x80070070 专属提示。Task29 总体仍“待验及原因”。a56 根入口/六程序集/安装打包同 SHA 已在 Task18 profile exit 0，CI #1762 两 SDK jobs 成功；不能声称该根安装属于 Task29 profile。唯一证据：[Task29 PNG 空间不足重试](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
 
 ## 2026-12-05 舒适度任务 25 局部过滤收益不足
 

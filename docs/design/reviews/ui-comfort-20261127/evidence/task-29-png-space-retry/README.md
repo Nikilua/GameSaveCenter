@@ -16,10 +16,22 @@ Windows workflow run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/r
 
 尝试在 SDK 8.0.423 缺失的本机环境用 SDK 9.0.302 对当前代码单独重跑该测试类。首次 `dotnet test --artifacts-path ...` 在“正在确定要还原的项目”后退出 1，没有生成 TRX；第二次 `--no-restore` 重试也没有生成 TRX，并出现 50 个同一父进程的 SDK9 MSBuild `/nodemode:1 /nodeReuse:false` 子节点。已保存[原始运行诊断](diagnostics/sdk9-restore-stall-output.txt)，核对 PID/命令行/SDK 后结束这 50 个本次测试节点；没有修改代码、降低断言或把本地失败计作通过。最终候选的 33/33 通过证据来自上面的同 SHA 根入口，而非这两次本地尝试。
 
-## 宿主缺口与判定
+## 2026-12-05 初次宿主缺口
 
-没有在可见 Playnite 中展示保存 PNG 对话框、空间不足提示、旧文件字节校验及同路径重试；也没有验证真实磁盘耗尽。自动化测试不冒充这些操作。Task29 保持“待验及原因”，在同 SHA 隔离根入口成功安装并完成可见重试前不算交付完成。本轮无产品源码变化。
+截至 2026-12-05，没有在可见 Playnite 中展示保存 PNG 对话框、旧文件字节校验及同路径重试；也没有验证真实磁盘耗尽。后续补验见下节。
 
 ## 本批临时产物清理
 
 删除前核对 `.tmp/comfort-task29-current-18a2ac31` 的仓库内绝对路径、文件来源、Git 跟踪、reparse、嵌套工作树和进程引用；只使用 `Remove-Item -LiteralPath ... -Recurse -Force` 删除本轮 SDK9 重跑目录，删除后确认路径不存在。逻辑删除 3 文件、2,981 B；C 盘余量 6,643,826,688→6,643,826,688 B（0），D 盘 15,018,242,048→15,018,246,144 B（+4,096）。无本批失效 artifacts。Task23 与 Task25 隔离 profile/Worker 未触碰：仍有进程引用，保留用于当前运行/诊断追溯。
+
+## 2026-12-06 可见宿主补验
+
+**场景、已有覆盖与缺口。** 清单第 29 项要求所选 PNG 目录空间不足时保留旧文件字节、回收临时文件、保持选图与编排顺序，并允许释放空间后重试同一路径。旧集成 SHA `7930abb3` 的定向用例 44/44；`ebe05f94` 的根入口 R11 33/33，磁盘不足测试通过；当前产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的定向 SDK9 TRX `Task29-DiskFullRetry-sdk9.trx` 为 1/1 通过、0 失败、0 未执行，完整测试覆盖仍见下文同 SHA 根入口证据。自动化不替代可见提示。
+
+**隔离宿主与实际操作。** Playnite 从 `D:\software\Playnite\Playnite.DesktopApp.exe` 以 profile `.tmp/comfort-task29-host-a56-profile` 启动，ProfileId `8aabbaa3-f0ec-4d23-a20c-0f8895368b2d`；64 款合成游戏、独立扩展目录、Worker 数据目录和私有 pipe `GameSaveCenter.Worker.Audit.0d3abdc6870e496a8b1e7ad37ba25e58`。加载的插件程序集身份为 `0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59`，宿主 Worker 状态正常。仅在 Worker 合成副本中写入两条回顾和两份 PNG 素材。Progress Gallery 从空态显示两项；实际打开 PNG 保存对话框并选择 artifacts 内同一隔离目标。尝试设为只读时，系统保存对话框在产品保存逻辑前阻止覆盖，故该次不计产品失败证据。随后由本轮 helper 以共享读取方式锁定目标；覆盖确认后产品实际显示“无法保存回顾图”。原文件 14,963 B、SHA-256 `70DC78D5FF2D71EB8C35337AA6C5C25140B511173C154990B0C935E52DFEBCCD`（操作前后相同），目标目录 `.gsc-recap-*.tmp` 数量为 0，界面仍显示选中 2/9 且顺序未变。释放共享锁后，在相同页面用相同文件路径重试，实际显示“回顾图已保存”；PNG 签名正确，大小 20,944 B，SHA-256 `92D8669BEB445C2FADCCA8DB25C09BEC434CFAD0EE6303A37360F0292D0E91F0`，临时文件数仍为 0，选择和顺序仍为 2/9。前后截图和最终文件见 [宿主证据](host/gallery-empty-before.png)：[空态](host/gallery-empty-before.png)、[两条合成回顾](host/gallery-with-two-fixtures.png)、[两项选中预览](host/recap-preview-two-selected.png)、[共享锁失败反馈](host/save-failure-sharing-lock.png)、[原路径重试成功](host/save-retry-success.png)、[重试后的 PNG](host/retry-target-after.png)。
+
+共享锁模拟的是发布失败/目标占用，不是磁盘耗尽；没有填满任何卷，也没有看到产品的空间不足专属提示。因此：目标保护、临时文件清理、编排保持和同路径重试在该宿主替代场景“已实施并验证”；清单规定的 0x80070070 空间不足提示和实机复现仍“待验及原因”，Task29 总体仍待验。
+
+**同 SHA 根入口和 CI。** 产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 已在 Task18 隔离安装运行 `20261205T200010399Z-cbfe094f` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；Release、Worker 发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。根 TRX 2,170 项（2,112 通过、0 失败、58 跳过）。该入口使用 Task18 profile，不能当作本 Task29 profile 的安装证据；本 Task29 宿主扩展目录和数据、管道均独立。Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 的基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。此批只补验证和文档，无产品源码变化，不重复根入口或 CI。
+
+**本地测试与状态。** 仓库 `global.json` 固定 SDK 8.0.423，而本机仅有 SDK 9.0.302；从仓库目录启动的首次定向测试在 SDK 解析阶段失败，未运行测试且未改 `global.json`。改从 `%TEMP%` 以 SDK9 对绝对项目路径运行后，重试成功并生成上述 1/1 TRX。完整输出的早期失败诊断见此前 [SDK9 运行记录](diagnostics/sdk9-restore-stall-output.txt)；本次失败不计入测试通过。自动化、离屏与实际宿主证据分别记录。Task29 总体登记“待验及原因”，剩余具体工作为可控地触发磁盘空间不足、看到专属提示并再次核实目标旧字节/临时文件/重试。无产品源码修改。

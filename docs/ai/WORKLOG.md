@@ -1,3 +1,15 @@
+## 2026-12-06 舒适度任务 29：PNG 保存失败后的带数据宿主复核
+
+对照[舒适度清单第 29 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：空间不足时须保留旧 PNG、清理临时文件、保持画廊选中与排序，随后可同路径重试。既有 `7930abb3` 定向用例 44/44；`ebe05f94` 的 R11 为 33/33，磁盘不足回归通过；当前产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的 SDK9 定向用例 TRX 1/1 通过、0 失败/未执行。已单独记录从仓库 cwd 使用 SDK9 时 `global.json` 所需 8.0.423 不存在的解析失败；成功重试从 `%TEMP%` 启动 SDK9，未改 pinned SDK 或测试断言。
+
+**隔离实际宿主。** 可见 Playnite 使用本轮 profile `.tmp/comfort-task29-host-a56-profile`（ProfileId `8aabbaa3-f0ec-4d23-a20c-0f8895368b2d`），64 款合成游戏、独立扩展安装目录、Worker 数据、测试输出、导出目标和管道 `GameSaveCenter.Worker.Audit.0d3abdc6870e496a8b1e7ad37ba25e58`。Playnite PID 33632、同路径 Worker PID 35636；加载程序集 `0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59`。未访问真实库或备份。
+
+**宿主结果与缺口。** 画廊先从空态显示两条本轮合成素材，实际选中两项生成预览后打开系统 PNG 保存框。只读属性试验由原生框在产品保存逻辑前拒绝，未计作产品行为。共享读取锁定测试目标后，确认覆盖并看到产品“无法保存回顾图”；旧文件 14,963 B 的 SHA `70DC78D5FF2D71EB8C35337AA6C5C25140B511173C154990B0C935E52DFEBCCD` 前后相同、临时文件 0、选中 2/9 且顺序不变。释放锁后在同页同路径重试，看到“回顾图已保存”，PNG 为 20,944 B、签名有效，SHA `92D8669BEB445C2FADCCA8DB25C09BEC434CFAD0EE6303A37360F0292D0E91F0`，临时文件仍为 0，选择顺序仍在。截图、TRX 和源文件散列收敛于[Task29 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。共享锁只是目标占用替代，没有填满磁盘或看到专属空间不足提示；该替代场景“已实施并验证”，Task29 总体因 0x80070070 可见提示仍缺而“待验及原因”。未改产品源码。
+
+**同 SHA 门禁。** 产品 SHA a56 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 在 Task18 隔离安装运行 `20261205T200010399Z-cbfe094f` 调用 `GameSaveCenter-Run.cmd` 并 exit 0；Release、Worker 发布、ZIP/PEXT、0.6.73 安装及六程序集身份匹配，TRX 2,170（2,112 通过、0 失败、58 跳过）。根安装使用 Task18 profile，不记作本 Task29 的安装证据。Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321)，基线 [job 145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK10 [job 145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。只补文档和证据，没有产品源码变化，不重复入口和 CI。
+
+Playnite PID 33632 经路径、会话和 profile 命令行核对后先发 `CloseMainWindow()`；20 秒未退出，再调用该隔离 profile 的官方 `--shutdown`。之后 Playnite 与 Worker PID 35636 均不再存在，未强制结束。profile 保留作追溯，不复用为 Task30 profile。收尾检查 C/D 空余为 6,351,626,240 / 11,213,471,744 B；测试目录仍待逐项核验后清理。
+
 ## 2026-12-06 舒适度任务 26：后台取消测量与带数据宿主复核
 
 对照[界面舒适度清单第 26 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：快速 A→B→A、搜索翻页、详情开合、最后输入生效，并区分界面丢弃迟到结果与 Worker 停止无用扫描。三轮同一 10,139 条合成历史对照，每轮 5 次预热、20 次完整查询和 20 次发送后 10 ms 取消。每轮取消 20/20 获确认；完整查询中位数/P95 为 28.15/83.50、28.03/33.73、26.66/29.68 ms，Worker CPU 为 1000、609.38、500 ms；取消 CPU 为 406.25、343.75、296.88 ms，均值 348.96 ms，比旧 SHA 基线 640.62 ms 低 45.5%。完整查询中位均值 27.61 ms、基线 27.94 ms，没有可重复延迟收益。当前候选定向回归 R11 33/33、ProgressRecap 20/20、Coordinator 4/4、Worker IPC 13/13、取消注册表 3/3，互不重复共 73/73。
