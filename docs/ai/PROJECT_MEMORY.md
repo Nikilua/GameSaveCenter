@@ -120,7 +120,7 @@ Task26 自动化与私有 IPC 三轮取消均 20/20 确认；Worker CPU 平均�
 
 ## 2026-12-02 舒适度任务 12 生产客户端跨 Worker 重启
 
-`fe29f276` 生产 IPC 客户端在隔离 Worker 停止期间得到 `IPC_TIMEOUT`，同客户端在 Worker 重启后读回两款同名游戏正确的旧版本和备注。当前产品 SHA `87da11d` 的 Task12 定向 TRX 24/24（客户端/请求协调 17、Worker 账本/重启 7）。真实暗色 Playnite 合成宿主 A→B→A 可见历史隔离，Worker 位于独立 profile 且正常退出；页面级中断恢复和快速重复提交尚未在宿主覆盖，因此任务仍待验。详见唯一[Task12 工作日志](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)。
+`fe29f276` 生产 IPC 客户端在隔离 Worker 停止期间得到 `IPC_TIMEOUT`，同客户端在 Worker 重启后读回两款同名游戏正确的旧版本和备注。当前产品 SHA `87da11d` 的 Task12 定向 TRX 24/24（客户端/请求协调 17、Worker 账本/重启 7）；另有原子 BusyOperationCoordinator 防止并发执行的定向测试 1/1 通过。真实暗色 Playnite 合成宿主 A→B→A 可见历史隔离，Worker 位于独立 profile 且正常退出；页面级中断恢复和只读首页刷新已在宿主覆盖，实际重复备份/恢复提交仍未覆盖，因此任务仍待验。详见唯一[Task12 工作日志](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)。
 
 ## 2026-12-02 舒适度任务 30 可见升级对照
 

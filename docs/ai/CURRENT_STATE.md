@@ -11,7 +11,7 @@ Task26 仍为“待验及原因”。以 Task26 自有 profile 重启后，显�
 
 ## 2026-12-07 舒适度任务 12 中断恢复宿主补测
 
-当前产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的 24 项定向回归仍为 24/24 通过、0 失败、0 跳过。隔离 Playnite 实际详情读取中断后由新 Worker 恢复并重新读出 100/100；同名游戏 A→B→A 与生产 IPC 响应隔离结果正确。双击首页只读刷新只发出一次请求。Dark/Light、942×718 px、键盘和关闭动效覆盖后已恢复跟随 Playnite和动效开启；SQLite 完整性通过。重复写入命令和 UIA 仍未验，Task12 总项继续“待验及原因”。详见[Task12 唯一工作日志](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)。Task13 冻结验收仍留到最后。
+当前产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的 24 项定向回归仍为 24/24 通过、0 失败、0 跳过。隔离 Playnite 实际详情读取中断后由新 Worker 恢复并重新读出 100/100；同名游戏 A→B→A 与生产 IPC 响应隔离结果正确。双击首页只读刷新只发出一条请求。另在同一产品文件上定向运行 `R02BusyStateTests.BusyCoordinatorRejectsDuplicateAndRestoresAfterFailureAndCancellation`，1/1 通过，证明共用执行门拒绝第二次并在失败/取消后释放忙碌状态；该测试不触发真实备份/恢复命令。Dark/Light、942×718 px、键盘和关闭动效覆盖后已恢复跟随 Playnite和动效开启；SQLite 完整性通过。真实宿主重复写入命令和 UIA 仍未验，Task12 总项继续“待验及原因”。详见[Task12 唯一工作日志](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)。Task13 冻结验收仍留到最后。
 
 ## 2026-12-06 舒适度任务 8：独立带数据宿主续核
 
