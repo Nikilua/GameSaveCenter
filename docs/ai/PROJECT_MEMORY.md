@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务 12 页面级 Worker 中断恢复
+
+同产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离 Playnite 实际中断了“重新加载详情”的只读读取：暂停并终止身份核验通过的 Task12 Worker 后页面显示忙碌；新 Worker 从同一私有管道和 profile 启动，之后重读恢复 100/100。合成游戏 ID `16246…`/`756582…` 的 A→B→A 页面选择仍正确。快速双击首页只读刷新仅对应一个 Worker 请求；这不等于重复备份/恢复提交，后者仍待宿主验证。页面恢复子场景“已实施并验证”，跨游戏旧响应隔离“已有证据满足”，Task12 总项仍“待验及原因”。浅/深、窄窗、键盘和减少动效样本完成后已恢复 Follow Playnite 与动画开启。SQLite integrity 为 ok、外键违规 0。唯一操作与自动化记录见[Task12 Worklog](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)和[清单第12项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。Task13 冻结验收保持最后。
+
 ## 2026-12-06 Task5 无当前游戏语义补验
 
 产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离 Playnite 实际通知页在 `LastSelectedGame` 与 `GamePickerSelectedGameId` 清空后显示未选中游戏提示、53/53 条记录与 46 条未读；子场景“已实施并验证”，截图分辨率仅记 1040×720 px。随后切 Light/减少动效重开时，插件日志确认 theme=Light 和 980×640 DIP，但实际可见前台仍是 Playnite 原生空库页，不能算 GSC 浅色宿主通过。Task5 总项继续“待验及原因”，仍需最终 SHA 下浅色窄窗键盘筛选和真实 UIA 读屏证据。唯一证据在 [Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)；详细操作见 [WORKLOG](WORKLOG.md#2026-12-06-后续未选中游戏复核)。不重复新增截图或实现。
