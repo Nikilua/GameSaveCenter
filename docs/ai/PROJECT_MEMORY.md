@@ -1,8 +1,9 @@
-## 2026-12-06 图三路径字段布局最终宿主
+## 2026-12-06 图三设置路径字段布局最终验收
 
-最新产品 SHA `2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 把设置字段标签列从 150 调为 112 DIP；路径控件可见前缀增长。根入口 exit 0、TRX 2,171（2,113/0/58）、ZIP/PEXT、六程序集身份和 workflow #1780 两 SDK jobs 均成功。可见 681×521 合成宿主、深浅主题、减动效预览和 Tab 焦点证据已录入唯一设置页 README。清单 1–3 的原有覆盖保持“已有证据满足”；图三路径字段细项“已实施并验证”，其他表单控件 Demo 对照仍待。
+最终产品 SHA 87da11d21319329520af976b41e3332dcddae21c 将 Demo 的设置路径行改为标签在上、TextBox 占满整行；此前 SHA 2927e0c 的 112 DIP 标签列是中间步骤，本轮最终布局取代横向行。定向回归 2/2、Render QA 0 PROBLEM、根入口 exit 0、TRX 2,171（2,113/0/58）、安装/六程序集身份和 CI #1782 双 SDK 均通过。可见合成 Playnite 中完成深浅预览、681×521 窄窗、Tab、关闭动画预览；唯一证据集中在[设置页 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。
 
-入口曾有一次未隔离的默认 `%AppData%\Playnite\Extensions` 安装并启动；官方 shutdown 后正常退出，未操作游戏/存档，但安装没有回滚。以后根入口必须在启动前显式确认 profile、Extensions、Worker 数据、pipe、BuildOutputRoot、TestTemp 和 InstallReportPath 全部位于本批隔离目录。两份失败重试临时输出的 PowerShell Remove-Item 被自动审查拒绝，未使用其他删除手段；清理待办见 WORKLOG 和唯一 README。
+游戏选框、现有滚动系统、路径绑定和粘贴规范化、真实命令与恢复保护保持不变。设置窗口 Owner 尺寸跟随及主题同步沿用之前的实机记录；本批没有改性能路径。其他设置控件仍需逐项 Demo 对照，Task13 冻结验收继续最后执行。
+
 ## 2026-12-06 用户图三：设置搜索实机复核
 
 设置搜索空态提示与共享清除按钮在产品 SHA 6684207e312d9f1338140b6dd3b789624b75cad9 已完成：最终根入口 exit 0、TRX 2,170（2,112/0/58），CI #1778 基线和 SDK 10 jobs 均 completed/success。可见合成 Playnite 的深浅主题预览都能查出 Worker 相关 2 项；鼠标和 Ctrl+A/Backspace 清空并恢复焦点；623×600 DIP 窄窗及减少动效关闭的预览期间也通过；通过独立私有 pipe 确认 Worker 身份和合成首页。测试域首跑及 10d44d42 的根/CI 失败保留原始诊断，布局负例仅改为整体容器位移并保持 40 DIP 断言。唯一实现与截图、CI、宿主身份见[设置页图三 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。设置页其余控件的 Demo 对照继续后续批次；Task13 冻结验收仍最后。

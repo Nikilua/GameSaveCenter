@@ -1,12 +1,15 @@
-## 2026-12-06 图三设置路径字段布局最终候选
+## 2026-12-06 图三设置路径字段布局最终验收
 
-对应用户图三中路径行字段拥挤、路径前缀过短的问题；此前同一证据目录已记录主题与 Owner 尺寸联动、设置搜索占位/清除。产品 SHA `2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 将共享字段标签列从 150 调到 112 DIP，并统一八个字段标签样式；输入可用宽度增加 38 DIP，Worker 路径前缀从 `D:\workplace\github\Gan…` 增至 `D:\workplace\github\GameSav…`。真实绑定、命令、游戏选择、原滚动系统和恢复保护未改。
+**场景与缺口。** 对应清单图三：常规页 Worker、Ludusavi、存档目录等路径行标签占据横向空间，窄设置窗内可见路径前缀短、表单结构与 Demo 不一致。主题同步、背景和 Owner 尺寸、搜索框提示/清除已有独立宿主证据；SHA 2927e0c 的 150→112 DIP 标签列只是过渡。本次对照 Demo SettingsPage，将七个路径 TextBox 和本地镜像选项改为标签在上、输入控件占满整行，延用原路径控件样式和内容滚动。
 
-自动化 `SettingsPathFieldLayoutSourceTests` 1/1；最终根目录 `GameSaveCenter-一键构建安装运行.cmd` 确认调用 `GameSaveCenter-Run.cmd` 并 exit 0。Release 0 warning/0 error；全量 TRX 2,171（2,113 通过、0 失败、58 跳过）；ZIP/PEXT、0.6.73 安装及六程序集 `0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 身份一致。CI #1780 基线 job 145954534664 与 SDK 10 job 145954534837 completed/success。可见合成 Playnite/Worker 使用 profile `.tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile`，PID 37300/31020，私有 dashboard.get 返回健康、正确 build identity 与一款合成游戏。浅色主页、Follow Playnite 深色主页、681×521 Owner 窄窗中的路径区域滚动和 Tab 焦点移动均在此批实际观察；进出设置没有执行备份/恢复或媒体操作。UIA 仍为 EmptyWindowAutomationPeer。
+**自动化与离屏。** SettingsPathFieldLayoutSourceTests 与 SettingsPathFieldsAreFullWidthReadableRowsPreservingEveryBinding 定向通过 2/2、0 失败、0 跳过。初次测试因本机缺少 global.json 指定 SDK、随后一次未设置 GSC_BUILD_COMMIT 的身份保护失败，保留原始诊断并用仓库 SDK 8.0.423、当前 SHA、隔离输出正确重跑；未改断言。最终 SHA 87da11d21319329520af976b41e3332dcddae21c 的 Render QA 报告 5,466 行、0 PROBLEM、render-qa OK；仓库 WPF 技能静态审查 0 errors，154 warnings/1,093 info，警告主要来自已有主题与历史目录。当前 Render QA 报告 sourceCommit 精确为 87da11d21319329520af976b41e3332dcddae21c；WorkingTreeClean=false 是由于并行任务既有未跟踪证据及本批截图，未纳入本批提交。
 
-首次入口错误地写入默认 `%AppData%\Playnite\Extensions` 并启动默认 Playnite；官方 shutdown 后退出，期间未操作游戏或存档，但安装未回滚。其后两次隔离入口因输出目录变量不合规停止，原始诊断保留；最终隔离重试 exit 0。两份无引用的失败 `.tmp` 目录共 5,943 B 已核查路径、跟踪、工作树、进程与重解析点，但自动审查拒绝精确 PowerShell 删除命令，逻辑删除 0 B，清理待办。没有删除当前运行 profile、最新包、诊断或其他任务文件。
+**同 SHA 根入口、安装及 CI。** 根目录 GameSaveCenter-一键构建安装运行.cmd 实际调用 GameSaveCenter-Run.cmd，最终运行 ID 20261206T071305325Z-77ce1748 exit 0。Release 0 warning/0 error；162 份 TRX 汇总 2,171 项，2,113 通过、0 失败、58 跳过；Core 157、Worker 445，其余 WPF 隔离组均完成。发布、ZIP/PEXT、安装版本 0.6.73 与六个程序集 0.6.73+87da11d21319329520af976b41e3332dcddae21c 身份匹配。安装报告 artifacts/comfort-settings-path-stack-87da11d2-retry2/install-report.md，诊断 artifacts/build-diagnostics/20261206T071307589Z-9ce4b885。Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980)：基线 job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK 10.0.401 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均 completed/success。
 
-图三设置路径字段布局“已实施并验证”；其他设置控件逐项 Demo 对照仍“待验及原因”。自动化、离屏、可见宿主和清理详情只维护在[设置页唯一证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。
+**可见隔离 Playnite。** 根入口 profile .tmp/comfort-settings-path-stack-87da11d2-retry2/profile、Playnite PID 33540、Worker PID 40684，扩展 DLL、Worker 数据、pipe 与本批测试输出均独立。私有 pipe GameSaveCenter.Worker.Isolated.1abb302455fc4fd787a2822c58a5f30c 的 dashboard.get 返回 Success/WorkerHealthy=true、版本 0.6.73.0、build identity 0.6.73+87da11d21319329520af976b41e3332dcddae21c、ManagedGames=1，游戏为 GSC Comfort Settings Synthetic。主页可见 Worker 正常。实际设置窗完成深色 Follow Playnite、Light 即时预览并取消、681×521 窄窗滚动、Tab 从 Worker 到 Ludusavi 且焦点框清楚、界面动画关闭预览后恢复开启并取消；无路径输入修改，无备份/恢复/媒体命令。图片与旧水平布局前态统一列在[唯一设置页证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。UIA 仅返回 EmptyWindowAutomationPeer。
+
+**尝试、清理与状态。** 首次根入口预检因旧隔离 Playnite/Worker 仍存活而 exit 1；核验身份后用 Playnite 官方 --shutdown 正常关闭并确认进程结束，最终同 SHA 入口 exit 0，未强杀。成功 profile、当前包、正式诊断和宿主截图保留；本批逻辑删除 0 B。此前对已核实旧失败目录的 Remove-Item 请求曾被自动审查拒绝；没有绕过策略。开工时 C/D 余量 6,140,141,568 / 8,307,593,216 B；收尾约 6,140,338,176 / 8,191,467,520 B，波动不归因于删除。图三路径字段“已实施并验证”；其他设置控件仍“待验及原因”，清单 1–3 既有覆盖不变。
+
 ## 2026-12-06 用户 UI 反馈 3：设置搜索占位与清除按钮
 
 对应清单的“图三 → 设置页主题、窗口尺寸和控件风格”。之前的实际隔离宿主截图 `a56-settings-dark-owner-982x702dip-20261206.jpg` 显示搜索框为空时只有一条空边框；主题、背景和 Owner 尺寸已在该 README 记录为已验证。本候选为现有设置搜索框补上动态主题的“搜索设置名称、用途或字段”提示、输入后显示的共享清除按钮；点击清除仍经原 `TextChanged` 过滤流程恢复原分类，并把焦点交回搜索框。布局宽高仍由原响应逻辑控制，未改游戏选框、滚动、业务命令、Binding 或恢复保护，也未改动画或性能路径。
@@ -15329,10 +15332,4 @@ Task18 目录 12 张截图及历史宽窗参照共 766,426 B（本次键盘流�
 
 ## 2026-12-06 用户图三设置表单字段布局候选
 
-**场景、已有覆盖与缺口。** 用户图三要求设置页控件沿用插件页面的视觉语言，并避免较窄设置窗浪费横向空间。修改前实机基线截图显示常规页路径输入统一被 150 DIP 标签列挤窄；现有 `GscWpfUiPathTextBox` 已提供共享圆角输入、技术路径字体、主题动态填充及原生选择/光标。Demo 的 `LabFieldLabel` 使用 12pt、Medium、次级文本色；生产设置页八个标签尚未应用一致标签样式。主题、背景和 Owner 尺寸另批已有覆盖；本候选不重复实现。
-
-**候选改动与回归。** 将共享标签列从 150 调至 112 DIP，释放 38 DIP 输入宽度；新增基于动态字体、字号和主题次级色的 `GscSettingsFieldLabel`，并应用于 Worker、Ludusavi、存档目录、Rclone、云端目标、媒体目录、本地镜像和镜像目录。七个 TextBox 仍保留原 Text Binding、`GscWpfUiPathTextBox` 与 Path/RemoteTarget 粘贴规范化；镜像 CheckBox 仍绑定 `EnableLocalMirror`。游戏选框、滚动、命令与恢复保护未改。新增 XML 源回归 `SettingsPathFieldLayoutSourceTests`，核实 Demo 对齐样式、112 DIP 共享列及八行绑定/粘贴语义。使用已安装 SDK 9.0.302、注入当前源码身份、隔离 `.tmp` 测试输出后，定向测试 1/1 通过；完整 SDK 8.0.423 根入口、离屏/视觉结果及实际带数据 Playnite 操作仍待最终提交 SHA 验证。
-
-**原始调用诊断。** 首次直接在仓库运行时本机仅有 SDK 9.0.302，而 `global.json` 锁定 SDK 8.0.423；从仓库外重跑未注入 `GSC_BUILD_COMMIT`，测试身份保护按设计 fail-closed。未改断言，原始输出保留于[首次调用诊断](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/targeted-test-invocation-diagnostics-20261206.txt)。
-
-**阶段状态。** 修改前截图见[同一图三证据目录](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-controls-before-6684207.jpg)。候选产品代码已完成、定向源回归通过；最终同 SHA 一键入口、可见宿主深浅/窄窗/键盘/减少动效和双 SDK workflow 尚未执行，故本项“待验及原因”。Task13 冻结验收仍最后执行。
+此候选已完成最终验收，唯一完整记录位于 WORKLOG 顶部“图三设置路径字段布局最终验收”及[设置页唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)；本节不重复维护实现、证据或门禁结论。

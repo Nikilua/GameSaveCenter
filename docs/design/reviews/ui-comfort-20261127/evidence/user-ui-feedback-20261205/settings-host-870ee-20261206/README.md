@@ -75,27 +75,26 @@ Computer Use 的实际键盘检查以 Alt+Down 展开主题 ComboBox，焦点停
 
 **本批清理与保留。** 本批逻辑删除 0 B；没有失效目录可安全清理。保留仍运行的当前隔离 Playnite/Worker profile、最新 ZIP/PEXT、成功根入口摘要及原失败诊断，并保留本 README 引用的两张截图。其他任务已有 untracked 文件与目录没有触碰。写文档前 C/D 卷可用空间为 6,212,288,512 / 9,692,934,144 B；收尾 C/D 余量 6,192,271,360 / 9,692,852,224 B，变化 -20,017,152 / -81,920 B。没有执行删除，不将卷变化归因于清理。
 
-## 设置路径字段宽度与窄窗复核（2026-12-06，产品 SHA 2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12）
+## 图三设置路径表单布局最终验证（2026-12-06，产品 SHA 87da11d21319329520af976b41e3332dcddae21c）
 
-**场景、已有覆盖与缺口。** 对应用户图三：设置页的 Worker、Ludusavi、存档目录等行标签过宽，路径输入框能显示的目录前缀太短，表单与插件页面的视觉语言不一致。此前已有主题同步、Owner 尺寸联动和设置搜索占位/清除按钮证据；仍缺普通路径行的 Demo 对照与窄窗宿主复核。前态为本 README 已记录的 6684207 设置窗截图，Worker 路径可见前缀约为 `D:\workplace\github\Gan…`。
+**场景、已有覆盖与缺口。** 对应用户图三：设置页的路径标签占用横向空间，输入框可见路径前缀短，常规表单与插件页面不一致。Demo 的 SettingsPage 使用标签在上、输入框占满整行；先前 SHA 2927e0c 的 150→112 DIP 标签列只是中间调整，仍保留横向行，本节记录最终纵向全宽实现并取代它。设置主题/背景同步、Owner 尺寸跟随、搜索占位/清除分别沿用本 README 前文证据，不重复实现或冒充本批新验收。
 
-**本轮实现。** 产品提交 `2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 把共享 `GscSettingsFieldColumnWidth` 从 150 调整到 112 DIP，并为八个字段标签共用 `GscSettingsFieldLabel` 样式：Demo 的字体层级、动态次要文字颜色和标签换行一致。字段可用宽度增加 38 DIP；保留原文本绑定、粘贴归一化、恢复保护和真实命令，没有改游戏选框、现有滚动系统或后台数据语义。与前态相比，同一 Worker 路径可见前缀延至 `D:\workplace\github\GameSav…`。本轮不含性能代码变更，不声称性能收益。
+**可见变化。** Worker、Ludusavi、存档目录、Rclone、云端目标、媒体目录和镜像目录七个路径框均改为标签在上、TextBox Stretch 占满可用列；本地镜像复选项也采用独立行。路径输入的绑定、GscWpfUiPathTextBox、Path/RemoteTarget 粘贴规范化、字段错误状态、工具与浏览命令、安全说明和恢复保护保留。游戏选框、原滚动系统与真实业务命令未改。本轮是表单布局，不改性能路径。前后对比使用相同隔离 profile、相同 Worker 路径、同一 681×521 窄窗口；新输入框宽度扩展到内容列，长路径可见前缀增加，代价是表单纵向更长，继续由原内容滚动区域访问。
 
-**自动化和离屏。** `SettingsPathFieldLayoutSourceTests` 定向测试 1/1 通过。最终产品根入口在该 SHA 完成 Release 构建（0 warning、0 error）、全量测试 2,171（2,113 通过、0 失败、58 跳过）、发布、ZIP/PEXT 打包和 0.6.73 安装版本及六程序集身份核对；同 SHA 根目录入口 exit 0，并确认调用 `GameSaveCenter-Run.cmd`。CI [run #1780](https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565) 基线 SDK [job 145954534664](https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534664) 与 SDK 10.0.401 [job 145954534837](https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534837) 均 completed/success；基线 job 的 WPF 静态审查、离屏渲染 QA 与扩展包步骤成功。
+**自动化与离屏。** SettingsPathFieldLayoutSourceTests 和 SettingsPathFieldsAreFullWidthReadableRowsPreservingEveryBinding 定向 2/2 通过（0 失败、0 跳过），覆盖全宽堆叠结构、七个文本绑定、粘贴规范化与本地镜像选项。Release 根 TRX 为 2,171（2,113 通过、0 失败、58 跳过）。Render QA 对当前 sourceCommit 87da11d21319329520af976b41e3332dcddae21c 为 render-qa OK，5,466 行、0 PROBLEM；报告 WorkingTreeClean=false，原因为并行任务未跟踪输出与本批截图，不代表产品源码 SHA 改变。仓库 WPF 技能静态审查 0 errors、154 warnings、1,093 info；警告主要在既有主题与历史证据目录。自动化、离屏与宿主截图分开记录。
 
-**可见合成宿主。** 成功根入口 profile 为 `.tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile`，Playnite PID 37300，Worker PID 31020，Worker 数据目录在同 profile 的 `GameSaveCenter`，扩展 DLL 从该 profile 的 Extensions 目录加载。私有 pipe `GameSaveCenter.Worker.Isolated.4b3192c748fb4d0390cc7cf9096b255c` 的 `dashboard.get` 返回 WorkerHealthy=true、版本 0.6.73.0、build identity `0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12`、ManagedGames=1，当前 Playnite 显示合成游戏 `GSC Comfort Layout Synthetic`。Worker 数据位于 profile 下的 GameSaveCenter；存档与媒体目录分别指向同批隔离目录 .tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/synthetic-save-root 和 synthetic-media-root；没有启动备份、恢复、媒体同步或真实游戏操作。
+**最终根入口与 CI。** 根目录 GameSaveCenter-一键构建安装运行.cmd 确认执行 GameSaveCenter-Run.cmd，成功运行 ID 20261206T071305325Z-77ce1748，入口本身 exit 0。Release 0 warning/0 error；Core 157、Worker 445、其余隔离 WPF 组完成；全套 TRX 合计 2,171（2,113/0/58）。发布包 artifacts/GameSaveCenter-0.6.73-playnite.zip 与 artifacts/GameSaveCenter-0.6.73.pext，隔离安装报告 artifacts/comfort-settings-path-stack-87da11d2-retry2/install-report.md；清单/DLL 版本 0.6.73/0.6.73.0，六程序集身份均为 0.6.73+87da11d21319329520af976b41e3332dcddae21c。原始诊断在 artifacts/build-diagnostics/20261206T071307589Z-9ce4b885。Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 两侧 jobs 均成功：基线 [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887)，SDK 10 [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677)。
 
-同一隔离宿主中，浅色主题保存后主页转浅；恢复“跟随 Playnite”并保存后，设置与主页均切回宿主深色。路径字段在设置动画关闭时检查，随后恢复动画默认开启。键盘 Tab 从存档目录输入框移动到 Rclone 输入框，焦点边框清晰可见，没有改动字段值。Owner 收窄到 681×521 的可见窄宿主中，设置窗也收至 681×521；路径区域仍可滚动访问，Worker 字段显示更长路径前缀，保存/取消按钮保持可见。UIA 根树仅返回 EmptyWindowAutomationPeer，不将此结果报告为屏幕阅读器证据。
+**可见合成宿主。** Playnite 0.6.73 在 .tmp/comfort-settings-path-stack-87da11d2-retry2/profile 启动；Playnite PID 33540，Worker PID 40684，扩展目录、Worker 数据目录、私有 pipe 和输出目录互相隔离且不触碰真实库。pipe 为 GameSaveCenter.Worker.Isolated.1abb302455fc4fd787a2822c58a5f30c；只读 dashboard.get 返回 Success=true、WorkerHealthy=true、WorkerVersion=0.6.73.0、BuildIdentity=0.6.73+87da11d21319329520af976b41e3332dcddae21c、ManagedGames=1、GameNames=[GSC Comfort Settings Synthetic]。可见主页显示此合成游戏和 Worker 正常。深色 Follow Playnite 与浅色即时预览均核对，浅色预览最终取消；窄窗设置子窗手动收至 681×521 截取，Owner 自动跟随行为沿用 a56 已有实机证据。Tab 从 Worker 路径输入框移到下一行 Ludusavi，焦点描边清楚、视区随焦点滚动；界面动画关闭状态核对后恢复开启并取消草稿。没有修改路径值或执行备份、恢复、媒体命令。UIA 返回 EmptyWindowAutomationPeer，本批只报告可见实机截图。
 
-| 对照场景 | 截图 |
+| 对照 | 截图 |
 | --- | --- |
-| 前态：Worker 路径前缀较短 | [settings-controls-before-6684207.jpg](settings-controls-before-6684207.jpg) |
-| 后态：深色路径行 | [settings-controls-after-2927e0c0-dark-700x600.jpg](settings-controls-after-2927e0c0-dark-700x600.jpg)，SHA-256 `C835A73254C2CF81A560C0BBC231C5B5E0A87C2F0034CBEEAB1E48A5937149D2` |
-| 后态：浅色字段和安全合成路径 | [settings-path-fields-after-2927e0c0-light-700x600.jpg](settings-path-fields-after-2927e0c0-light-700x600.jpg)，SHA-256 `1797A2543A037A29F51C7A1995E05B6AE0FD9063047A0D439D561CBA9951C946` |
-| 后态：Tab 焦点移动到 Rclone | [settings-path-fields-keyboard-tab-2927e0c0-light-700x600.jpg](settings-path-fields-keyboard-tab-2927e0c0-light-700x600.jpg)，SHA-256 `074F09CC67E477F3D294CFF659EB0CCA3FD8FD2932AFA837A018B9330B92B75B` |
-| Owner 681×521 窄窗中的深色 Worker 字段 | [settings-path-fields-after-2927e0c0-dark-681x521-host.jpg](settings-path-fields-after-2927e0c0-dark-681x521-host.jpg) |
-| 保存浅色后的主页 / 恢复 Follow Playnite 后的深色主页 | [浅色主页](settings-host-light-home-2927e0c0.jpg) / [深色主页](settings-host-follow-playnite-dark-home-2927e0c0.jpg) |
+| 前态：旧横向路径行（相同 681×521） | [2927 深色前态](settings-path-fields-after-2927e0c0-dark-681x521-host.jpg)；更早基线 [6684207](settings-controls-before-6684207.jpg) |
+| 后态：深色 681×521 全宽路径行 | [深色窄窗](settings-path-fields-after-87da11d2-dark-681x521-host.jpg)，SHA-256 5540C2AB88F73213FF3A0ED374367C303E9E208426387D97E8D0FC9EA3264A37 |
+| 后态：浅色 681×521 全宽路径行 | [浅色窄窗](settings-path-fields-after-87da11d2-light-681x521-host.jpg)，SHA-256 E4059029F9166661B3D19C5CBA9A428FDF40AF0881F7FF6ABE56B49E0E3D2B68 |
+| 深色/浅色 700×600 路径行 | [深色](settings-path-fields-after-87da11d2-dark-700x600-host.jpg) / [浅色](settings-path-fields-after-87da11d2-light-700x600-host.jpg) |
+| Tab 焦点移至 Ludusavi | [键盘焦点](settings-path-fields-keyboard-tab-after-87da11d2-light-700x600-host.jpg)，SHA-256 2274E848FCD31E6B062D3EEF4A52AC84D7A1C4D139BA88AF2B6848713E5F74AD |
+| 关闭界面动画的设置预览 | [减少动效](settings-reduced-motion-off-after-87da11d2-dark-681x521-host.jpg)，SHA-256 EED94DDA71BC9DDE00877CC5060073CEDA92DDA50BCF89C7597CD2292C9EFF48 |
+| 合成宿主页与 Worker 状态 | [可见 Playnite 主页](settings-path-fields-host-home-87da11d2-dark-1360x900.jpg)，SHA-256 C6845A0C83B470AB37515055FDA54008E5F86C45BDE374462BA87D41B2AA3D63 |
 
-**隔离入口的尝试记录。** 首次入口调用曾因未传齐隔离目录变量，把扩展安装到默认 `%AppData%\Playnite\Extensions` 并启动默认 Playnite；已通过 Playnite 官方 shutdown 正常关闭，期间没有打开游戏或读写存档。该安装没有回滚，不能把这一轮全部入口尝试描述成隔离。之后两个显式隔离重试先分别因 BuildOutputRoot 与 InstallReportPath 路径校验失败；原始诊断 `artifacts/build-diagnostics/20261206T043916643Z-8a1baec4/summary.json` 和成功报告 `artifacts/comfort-settings-layout-isolated-2927e0c0/install-report.txt` 保留。最终成功运行使用上述 profile、扩展目录、Worker 数据目录、pipe、构建目录和测试目录全部隔离于默认 Playnite。
-
-本批未改性能路径。两份路径校验失败重试目录共 5,943 B，经核对解析路径在仓库 `.tmp` 内、无重解析点/跟踪文件/工作树/引用/活动进程；自动审查拒绝其 `Remove-Item -LiteralPath ... -Recurse -Force` 清理，实际逻辑删除 0 B，目录仍待清理。成功 profile、构建测试输出、可用 ZIP/PEXT 与入口诊断保留供后续追溯；没有触碰其他任务的 untracked 输出。清理前 C/D 可用空间为 6,174,535,680 / 8,829,890,464 B；删除命令被拒，未把后续卷波动归因于清理。详细文件散列和运行身份见 [manifest.json](manifest.json)。
+**原始失败、清理与状态。** 首次根入口因之前的隔离 Playnite/Worker 尚在运行而停在预检；核对身份后调用 Playnite 官方 --shutdown 正常退出，之后精确 SHA 的完整入口成功，未强制结束进程。最初本机测试未选 SDK 8.0.423、一次缺 GSC_BUILD_COMMIT 的身份校验没有作为通过；保存诊断后用正确 SDK、SHA 和隔离输出定向重跑 2/2。当前运行 profile、安装版本、最新 ZIP/PEXT、构建与 TRX 原始诊断均保留；本批逻辑删除 0 B，C/D 盘余量见 WORKLOG，本批无删除量可计。其他任务的未跟踪文件未触碰。图三路径字段布局状态为“已实施并验证”；其他设置控件逐项 Demo 对照仍“待验及原因”。唯一结论与图片继续维护在本 README 与 manifest。

@@ -156,6 +156,83 @@
         1053
       ],
       "mode": "Dark main page after owner restored"
+    },
+    {
+      "file": "settings-path-fields-after-87da11d2-dark-681x521-host.jpg",
+      "bytes": 40249,
+      "sha256": "5540C2AB88F73213FF3A0ED374367C303E9E208426387D97E8D0FC9EA3264A37",
+      "pixelSize": [
+        681,
+        521
+      ],
+      "mode": "Dark narrow full-width path field",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
+    },
+    {
+      "file": "settings-path-fields-after-87da11d2-light-681x521-host.jpg",
+      "bytes": 42007,
+      "sha256": "E4059029F9166661B3D19C5CBA9A428FDF40AF0881F7FF6ABE56B49E0E3D2B68",
+      "pixelSize": [
+        681,
+        521
+      ],
+      "mode": "Light narrow full-width path field",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
+    },
+    {
+      "file": "settings-path-fields-after-87da11d2-dark-700x600-host.jpg",
+      "bytes": 50821,
+      "sha256": "23682205B9A45E6FEC8B2094414507F2EFE473279AAB6621C8439E79D00851AD",
+      "pixelSize": [
+        700,
+        600
+      ],
+      "mode": "Dark full-width path field",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
+    },
+    {
+      "file": "settings-path-fields-after-87da11d2-light-700x600-host.jpg",
+      "bytes": 54410,
+      "sha256": "F2E4D56698D117795381142587203BA1EF6A709D64C1A5E3D4F8FF53A1036617",
+      "pixelSize": [
+        700,
+        600
+      ],
+      "mode": "Light full-width path field",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
+    },
+    {
+      "file": "settings-path-fields-keyboard-tab-after-87da11d2-light-700x600-host.jpg",
+      "bytes": 48792,
+      "sha256": "2274E848FCD31E6B062D3EEF4A52AC84D7A1C4D139BA88AF2B6848713E5F74AD",
+      "pixelSize": [
+        700,
+        600
+      ],
+      "mode": "Keyboard Tab focus on Ludusavi path field",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
+    },
+    {
+      "file": "settings-reduced-motion-off-after-87da11d2-dark-681x521-host.jpg",
+      "bytes": 42877,
+      "sha256": "EED94DDA71BC9DDE00877CC5060073CEDA92DDA50BCF89C7597CD2292C9EFF48",
+      "pixelSize": [
+        681,
+        521
+      ],
+      "mode": "Reduced motion preview; restored without saving",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
+    },
+    {
+      "file": "settings-path-fields-host-home-87da11d2-dark-1360x900.jpg",
+      "bytes": 83345,
+      "sha256": "C6845A0C83B470AB37515055FDA54008E5F86C45BDE374462BA87D41B2AA3D63",
+      "pixelSize": [
+        1360,
+        900
+      ],
+      "mode": "Visible synthetic Playnite home and Worker status",
+      "productSha": "87da11d21319329520af976b41e3332dcddae21c"
     }
   ],
   "not_verified": [
@@ -290,31 +367,53 @@
     ]
   },
   "settingsFieldLayoutCandidate": {
-    "productSha": "2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
-    "change": {
-      "sharedLabelColumnDip": {
+    "productSha": "87da11d21319329520af976b41e3332dcddae21c",
+    "status": "已实施并验证",
+    "scene": "用户图三：设置路径表单行与 Demo 不一致，窄窗路径输入可见前缀短",
+    "intermediateStage": {
+      "productSha": "2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
+      "labelColumnDip": {
         "before": 150,
         "after": 112,
         "gain": 38
       },
-      "fields": 8,
-      "style": "GscSettingsFieldLabel",
-      "sourceFiles": [
-        "src/GameSaveCenter.Playnite/Themes/DesignTokens.xaml",
-        "src/GameSaveCenter.Playnite/Settings/GameSaveCenterSettingsView.xaml",
-        "tests/GameSaveCenter.Playnite.Tests/SettingsPathFieldLayoutSourceTests.cs"
+      "note": "横向标签列阶段，已由本 SHA 的纵向全宽布局取代"
+    },
+    "finalLayout": {
+      "labels": "标签置于输入框上方",
+      "textBoxes": "Stretch 占满内容列",
+      "pathFields": 7,
+      "localMirrorOption": "独立纵向行",
+      "preserved": [
+        "真实 Binding",
+        "路径粘贴规范化",
+        "GscWpfUiPathTextBox",
+        "安全/恢复保护",
+        "游戏选框",
+        "现有滚动系统",
+        "真实命令"
       ]
     },
     "focusedRegression": {
-      "name": "SettingsPathFieldLayoutSourceTests",
-      "passed": 1,
+      "name": "SettingsPathFieldLayoutSourceTests + SettingsPathFieldsAreFullWidthReadableRowsPreservingEveryBinding",
+      "passed": 2,
       "failed": 0,
-      "skipped": 0
+      "skipped": 0,
+      "report": ".tmp/comfort-settings-path-stack-20261206/tests/verified/settings-path-stack-verified.trx"
+    },
+    "renderQa": {
+      "sourceCommit": "87da11d21319329520af976b41e3332dcddae21c",
+      "ok": true,
+      "problemCount": 0,
+      "report": ".tmp/comfort-settings-path-stack-87da11d2-retry2/render-qa-exactsha/render-qa-report.txt",
+      "lines": 5466,
+      "workingTreeClean": false,
+      "reason": "并行任务未跟踪证据及本批截图存在；产品 sourceCommit 与候选 SHA 相同"
     },
     "rootEntry": {
       "entry": "GameSaveCenter-一键构建安装运行.cmd",
       "runner": "GameSaveCenter-Run.cmd",
-      "runId": "20261206T051000514Z-17f561a2",
+      "runId": "20261206T071305325Z-77ce1748",
       "exitCode": 0,
       "trx": {
         "total": 2171,
@@ -326,156 +425,64 @@
         "warnings": 0,
         "errors": 0
       },
-      "installedVersion": "0.6.73",
-      "sixAssemblyIdentity": "0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
+      "installedVersion": "0.6.73 / 0.6.73.0",
+      "sixAssemblyIdentity": "0.6.73+87da11d21319329520af976b41e3332dcddae21c",
       "package": [
         "artifacts/GameSaveCenter-0.6.73-playnite.zip",
         "artifacts/GameSaveCenter-0.6.73.pext"
       ],
-      "report": "artifacts/comfort-settings-layout-isolated-2927e0c0/install-report.txt",
-      "log": "artifacts/comfort-settings-layout-isolated-2927e0c0/one-click-install.log",
-      "diagnostics": "artifacts/build-diagnostics/20261206T051002531Z-8b36bc1f"
+      "installReport": "artifacts/comfort-settings-path-stack-87da11d2-retry2/install-report.md",
+      "diagnostics": "artifacts/build-diagnostics/20261206T071307589Z-9ce4b885/summary.json"
     },
     "workflow": {
-      "runId": 47609140565,
-      "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565",
+      "runId": 47621341980,
+      "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980",
       "baselineJob": {
-        "id": 145954534664,
-        "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534664",
+        "id": 145992891887,
+        "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887",
         "status": "completed",
         "conclusion": "success"
       },
       "sdk10Job": {
-        "id": 145954534837,
-        "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534837",
+        "id": 145992891677,
+        "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677",
         "status": "completed",
         "conclusion": "success"
       }
     },
     "hostSession": {
-      "profile": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile",
-      "playnitePid": 37300,
-      "workerPid": 31020,
-      "workerData": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile/GameSaveCenter",
-      "extensionInstallDir": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile/Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec",
-      "workerPipe": "GameSaveCenter.Worker.Isolated.4b3192c748fb4d0390cc7cf9096b255c",
+      "profile": ".tmp/comfort-settings-path-stack-87da11d2-retry2/profile",
+      "playnitePid": 33540,
+      "workerPid": 40684,
+      "extensionInstallDir": ".tmp/comfort-settings-path-stack-87da11d2-retry2/profile/Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec",
+      "workerData": ".tmp/comfort-settings-path-stack-87da11d2-retry2/profile/GameSaveCenter",
+      "workerPipe": "GameSaveCenter.Worker.Isolated.1abb302455fc4fd787a2822c58a5f30c",
       "workerHealthy": true,
       "workerVersion": "0.6.73.0",
-      "workerBuildIdentity": "0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
+      "workerBuildIdentity": "0.6.73+87da11d21319329520af976b41e3332dcddae21c",
       "managedGames": 1,
-      "syntheticGame": "GSC Comfort Layout Synthetic",
-      "uia": "EmptyWindowAutomationPeer",
-      "syntheticSaveRoot": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/synthetic-save-root",
-      "syntheticMediaRoot": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/synthetic-media-root"
+      "syntheticGame": "GSC Comfort Settings Synthetic",
+      "dashboardReadback": "Success=true"
     },
     "visibleChecks": {
-      "lightThemeSavedAndHomeChanged": true,
-      "followPlayniteRestoredAndHomeDark": true,
-      "settingsOwnerNarrowPixels": [
+      "darkFollowPlaynite": true,
+      "lightThemePreviewCancelled": true,
+      "settingsWindowDip": [
         681,
         521
       ],
       "pathRowsScrollable": true,
-      "keyboardTab": "存档目录 to Rclone",
-      "reducedMotionPreview": "in-app UI animations off; restored to on",
-      "safeSyntheticSaveAndMediaRoots": true,
-      "realBackupRestoreOrMediaOperation": false
+      "keyboardTab": "Worker path textbox to Ludusavi textbox; focus visible; field value unchanged",
+      "reducedMotionPreview": "temporarily off, restored on then cancelled",
+      "hostHomeScreenshot": "settings-path-fields-host-home-87da11d2-dark-1360x900.jpg",
+      "uia": "EmptyWindowAutomationPeer",
+      "realBackupRestoreMediaOperation": false
     },
-    "priorDefaultProfileAttempt": {
-      "occurred": true,
-      "installedExtensionUnder": "%AppData%/Playnite/Extensions",
-      "defaultPlayniteLaunched": true,
-      "officialShutdownCompleted": true,
-      "gameOrSaveOperations": false,
-      "extensionInstallRolledBack": false,
-      "diagnostic": "artifacts/build-diagnostics/20261206T043916643Z-8a1baec4/summary.json"
-    },
-    "failedIsolatedRetries": [
-      "BuildOutputRoot must be inside repository .tmp",
-      "InstallReportPath must be inside repository artifacts"
-    ],
     "cleanup": {
-      "failedDirectories": [
-        ".tmp/comfort-settings-layout-root-isolated-2927e0c0",
-        ".tmp/comfort-settings-layout-root-isolated-retry2-2927e0c0"
-      ],
-      "logicalBytes": 5943,
-      "deletedBytes": 0,
-      "removeItemBlockedByAutomaticReview": true,
-      "successfulProfileRetained": true,
-      "latestZipPextAndDiagnosticsRetained": true
-    },
-    "screenshots": [
-      {
-        "file": "settings-controls-after-2927e0c0-dark-700x600.jpg",
-        "bytes": 49749,
-        "sha256": "C835A73254C2CF81A560C0BBC231C5B5E0A87C2F0034CBEEAB1E48A5937149D2",
-        "pixelSize": [
-          700,
-          600
-        ],
-        "mode": "Dark path fields"
-      },
-      {
-        "file": "settings-controls-after-2927e0c0-light-700x600.jpg",
-        "bytes": 59977,
-        "sha256": "14CCE342C32EDE72E99A22EACE58170537CA75C65CC96B9329C93B1952B239F4",
-        "pixelSize": [
-          700,
-          600
-        ],
-        "mode": "Light settings surface"
-      },
-      {
-        "file": "settings-host-follow-playnite-dark-home-2927e0c0.jpg",
-        "bytes": 105901,
-        "sha256": "062C0B5B8DF421EC53F0F0C6EABB2D350C1B39F74D1E22859FD3E5E555DF4AB9",
-        "pixelSize": [
-          1360,
-          900
-        ],
-        "mode": "Follow Playnite dark home"
-      },
-      {
-        "file": "settings-host-light-home-2927e0c0.jpg",
-        "bytes": 92500,
-        "sha256": "D85E7217AA92E1C6A288B8483FFFA4FE4145D416FE9A78CADE0381B46109859C",
-        "pixelSize": [
-          1360,
-          900
-        ],
-        "mode": "Saved light home"
-      },
-      {
-        "file": "settings-path-fields-after-2927e0c0-dark-681x521-host.jpg",
-        "bytes": 39570,
-        "sha256": "FB871506E7FABCB5CF8A8D9B9F5B94C5AC2ABDDF4FB4A6A6831CDFBE418203A9",
-        "pixelSize": [
-          681,
-          521
-        ],
-        "mode": "Dark narrow owner path row"
-      },
-      {
-        "file": "settings-path-fields-after-2927e0c0-light-700x600.jpg",
-        "bytes": 46832,
-        "sha256": "1797A2543A037A29F51C7A1995E05B6AE0FD9063047A0D439D561CBA9951C946",
-        "pixelSize": [
-          700,
-          600
-        ],
-        "mode": "Light path rows"
-      },
-      {
-        "file": "settings-path-fields-keyboard-tab-2927e0c0-light-700x600.jpg",
-        "bytes": 47335,
-        "sha256": "074F09CC67E477F3D294CFF659EB0CCA3FD8FD2932AFA837A018B9330B92B75B",
-        "pixelSize": [
-          700,
-          600
-        ],
-        "mode": "Tab focus on Rclone"
-      }
-    ]
+      "logicalDeletedBytes": 0,
+      "keptCurrentProfile": true,
+      "keptLatestZipPextAndDiagnostics": true,
+      "unrelatedUntrackedOutputsTouched": false
+    }
   }
 }
