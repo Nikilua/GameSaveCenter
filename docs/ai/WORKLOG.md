@@ -15476,6 +15476,10 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 
 该合成 profile 当前选择 Bongo Cat，通知页当前筛选显示 0 条未读且没有可见行；搜索、级别/时间筛选和批量操作没有可供验证的行，因此不把空列表作为数据场景通过，也不作为“未选中游戏”证据。子场景“浅色窄窗 GSC 页面与搜索焦点”记为“已实施并验证”；浅色带数据筛选/至少 3 行与真实 UIA 读屏顺序“待验及原因”；任务 5 总项仍待验。CUA UIA 树为 `EmptyWindowAutomationPeer`。未改产品代码、命令、Binding 或数据。
 
+**当前源码自动化覆盖归并。** 复用 Task30 当前 checkout `e3c5431c17c30bd6c2c4e09fb80a63c8dd074473` 的页面/主题 TRX；该 checkout 的源码与测试和产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同。24 项页面/主题回归中，`NotificationInboxViewBehaviorTests` 的 11 项全部通过、0 失败/跳过：紧凑/宽布局范围行、详情显式开合、绑定命令及安全范围自动化信息；`GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape` 与 `ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable` 各在 Light/Dark 参数下通过；还覆盖标题完整自动化文本、搜索不丢焦点、无游戏空结果和清筛选回当前游戏。子场景“通知筛选与焦点自动化”记为“已实施并验证”。TRX 与 SHA 只保存在[Task30 当前源码摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-checkout-e3c5431c/summary.json)引用的现有证据中，不另复制；真实浅色带数据筛选、至少 3 行及 UIA 顺序仍待，Task5 总项继续“待验及原因”。
+
+**文档校验、清理与空间。** `python scripts/validate-source.py .` 与 `git diff --check` 均通过；本批复用已归档 TRX，没有生成临时构建或测试输出，也没有清理目标，逻辑删除 0 B。开工时 C/D 可用空间为 5,900,279,808 / 4,914,708,480 B，结束时为 5,900,255,232 / 4,914,708,480 B，变化 −24,576 / 0 B，不归因于清理；没有本批中间产物需要保留或删除。
+
 **定向验证、入口及 CI。** 本批只补宿主截图与文档，没有改测试或产品，未重跑产品入口。最终产品 SHA 的根入口此前实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，完整 TRX 2,171 项（2,113 通过、0 失败、58 跳过），Task5 两类定向测试 16/16；ZIP/PEXT、0.6.73 安装和六程序集身份匹配，Windows run [#1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 两个 SDK job 均 completed/success。文档 SHA `03b32e6c00bae53e384654f9e8d59929e6a9a1e9` 的 Windows run [#1791](https://github.com/Nikilua/GameSaveCenter/actions/runs/47672820421) 在本记录撰写时基线 job 仍在扩展包阶段、SDK 10 job 已成功；会继续跟踪至终态。本批文档提交触发的检查另按其实际 SHA 记录。
 
 **关闭、留存与空间。** Playnite 和 Worker 均使用上述 profile，最终通过官方 `--shutdown --userdatadir` 正常退出，helper exit 0、profile 相关进程清零；没有强制结束进程。该 profile 及配置前态备份留在仓库 `.tmp`，README 引用 profile 且保留它可复核。没有执行删除，逻辑删除 0 B。批次开始 C/D 可用空间为 6,017,097,728 / 5,560,197,120 B；宿主关闭后为 6,011,461,632 / 5,506,965,504 B，差值 −5,636,096 / −53,231,616 B；无清理操作，卷余量变化不归因于删除。

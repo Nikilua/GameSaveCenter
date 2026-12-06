@@ -40,7 +40,7 @@ Task26 仍为“待验及原因”。以 Task26 自有 profile 重启后，显�
 
 ## 2026-12-07 舒适度任务 5 浅色窄窗实际宿主补测
 
-最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的实际 Playnite GSC 通知页在 Light、980×640 下显示正常；关闭界面动画后，Tab 可将焦点移到搜索框，截图和 profile/build identity 记在 Task5 唯一 README。当前合成 profile 选中 Bongo Cat、通知页无可见行，因此数据筛选、批量操作和 3 行场景仍待；CUA UIA 仍是 EmptyWindowAutomationPeer。任务5总项继续“待验及原因”。本批只补截图/文档、不改产品，根入口与两 SDK 沿用 #1782；Task13仍最后执行。
+最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的实际 Playnite GSC 通知页在 Light、980×640 下显示正常；关闭界面动画后，Tab 可将焦点移到搜索框，截图和 profile/build identity 记在 Task5 唯一 README。当前合成 profile 选中 Bongo Cat、通知页无可见行，因此数据筛选、批量操作和 3 行场景仍待；CUA UIA 仍是 EmptyWindowAutomationPeer。另复用 Task30 当前主线页面/主题 TRX 中的 11 项通知行为自动化（总组 24/24），覆盖窄窗双主题筛选可达、Esc/Space 焦点恢复、范围命令与空结果；这属于自动化证据，不替代浅色带数据宿主/UIA。任务5总项继续“待验及原因”。本批不改产品，根入口与两 SDK 沿用 #1782；Task13仍最后执行。
 ## 2026-12-06 舒适度任务 9：可见宿主首图补测
 
 产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离 Playnite 浅色媒体页在 299 ms 仍空、573 ms 显示 9 项及首行封面；Worker 读取 118.267 ms，缩略图解码 1–8 ms。Dark 且关闭界面动画时，以键盘 Return 在两款同名合成游戏间切换，100 ms 采样显示当前库 13/9 项。最终代码定向回归 Worker 4/4、Playnite 缩略图 16/16，0 失败/跳过。性能候选普通 I/O 变慢、UNC 无收益，记“实测收益不足”；Task9 整体仍“待验及原因”，因为受控慢 I/O、重叠旧请求、宿主峰值并发和 1040 DIP 以下窗口尚未核验。自动化、离屏、宿主证据统一见 [Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。Task13 冻结验收仍最后执行。

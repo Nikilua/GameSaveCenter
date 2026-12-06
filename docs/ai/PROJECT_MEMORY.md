@@ -2799,6 +2799,10 @@ Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 m
 
 在最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离可见 Playnite 中，深色 1040×700 长标题范围说明完整换行、首屏至少 5 行，“长标题窄窗组合”记为“已实施并验证”。空库冷启动仍显示历史项 `Bongo Cat` 为当前游戏、通知页 0 条；不能记作无当前游戏覆盖。真实 UIA 读屏顺序仍待验，总项“待验及原因”。截图、SHA、profile 身份和门禁链接统一见[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。Task13 冻结验收仍最后执行。
 
+## 2026-12-07 Task5 通知行为自动化覆盖归并
+
+任务30 当前源码复核 checkout `e3c5431c17c30bd6c2c4e09fb80a63c8dd074473` 的 `src/tests` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致；页面/主题组 24/24 中包含 `NotificationInboxViewBehaviorTests` 11/11。用例覆盖紧凑/宽布局范围行、详情显式开合、安全范围命令、窄窗 Light/Dark 筛选可达、Esc/Space 焦点恢复、长标题自动化文本、搜索不抢焦点、无游戏空结果和清筛选回当前游戏。该自动化子场景“已实施并验证”；浅色带数据宿主、1040 窗至少三行与真实 UIA 读屏顺序仍“待验及原因”，Task5 总项不变。只复用[Task30 当前源码摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-checkout-e3c5431c/summary.json)内已有 TRX，不复制测试证据；场景及缺口见[清单](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md).
+
 ## 2026-12-07 Task5 浅色窄窗宿主续核
 
 最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离可见 Playnite 已显示 Light、980×640 的 GSC 通知页，关闭界面动画时可用 Tab 到达搜索框；该 profile 当前游戏为 Bongo Cat，通知视图没有可见行，不能证明带数据筛选、批量操作、长标题或 3 行场景。浅色窄窗页面与键盘焦点子场景“已实施并验证”；浅色带数据和真实 UIA 顺序仍“待验及原因”，Task5 总项继续待验。截图只维护在[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)，同 SHA 根入口与双 SDK 沿用 #1782。Task13 冻结验收仍最后执行。
