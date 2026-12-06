@@ -2490,6 +2490,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var icon = (FrameworkElement)viewType.GetField("SettingsHeaderIcon", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
                 var title = (FrameworkElement)viewType.GetField("SettingsHeaderTitle", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
                 var search = (FrameworkElement)viewType.GetField("SettingsSearchTextBox", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
+                var searchField = (FrameworkElement)viewType.GetField("SettingsSearchField", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
                 var resetCard = (FrameworkElement)viewType.GetField("SettingsResetDefaultsCard", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
                 var resetExpander = (Expander)viewType.GetField("SettingsResetDefaultsExpander", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
                 var resetFieldCombo = (FrameworkElement)viewType.GetField("SettingsResetFieldComboBox", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
@@ -2540,10 +2541,13 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 resetControlHeightSpread = resetHeights.Max() - resetHeights.Min();
                 resetControlDetails = string.Join(", ", resetControls.Select(control => $"{control.GetType().Name}={control.ActualWidth:0.##}×{control.ActualHeight:0.##} DIP @ {CenterY(control, resetCard):0.##}"));
 
-                search.HorizontalAlignment = HorizontalAlignment.Center;
+                // The search field now wraps the TextBox with its placeholder and clear
+                // button. Center the shared container for this negative control so the
+                // layout probe still detects the old misalignment after that refactor.
+                searchField.HorizontalAlignment = HorizontalAlignment.Center;
                 FlushLayout(window);
-                centeredRegressionDelta = Math.Abs(BoundsIn(search, headerGrid).Left - titleBounds.Left);
-                search.HorizontalAlignment = HorizontalAlignment.Left;
+                centeredRegressionDelta = Math.Abs(BoundsIn(searchField, headerGrid).Left - titleBounds.Left);
+                searchField.HorizontalAlignment = HorizontalAlignment.Left;
                 FlushLayout(window);
 
                 layoutHost.Width = 1880;

@@ -1,6 +1,6 @@
 ## 2026-12-06 用户图三：设置搜索空态与清除候选
 
-设置搜索框原来只有空边框。候选在既有 36 DIP 输入框上添加主题动态提示和复用 `GscSearchClearButton`，清除时调用原 TextChanged 筛选并恢复键盘焦点；不复制 ControlTemplate，也不改窗口大小/主题同步、游戏选择、滚动或恢复保护。R16、SettingsValidationSource、SettingsHostWindowSizing 各 1/1。首次合并执行失败是测试域复用了多个 WPF Application，并且临时程序集未带 GscBuildCommit；保留原失败 TRX 后，以提交身份构建、每个类独立进程复跑 3/3。完整的前后截图、同一宿主主题/窗口状态、根入口/CI 身份统一记在[唯一设置页证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)，不要新建第二份实现或重复证据。当前窗口深浅主题、窄窗、键盘和合成游戏 Playnite 操作以及本 SHA 根入口/CI 仍待；未完成前仅为候选。Task13 冻结验收最后执行。
+设置搜索框原来只有空边框。候选在既有 36 DIP 输入框上添加主题动态提示和复用 `GscSearchClearButton`，清除时调用原 TextChanged 筛选并恢复键盘焦点；不复制 ControlTemplate，也不改窗口大小/主题同步、游戏选择、滚动或恢复保护。R16、SettingsValidationSource、SettingsHostWindowSizing 各 1/1。首次合并执行失败是测试域复用了多个 WPF Application，并且临时程序集未带 GscBuildCommit；保留原失败 TRX 后，以提交身份构建、每个类独立进程复跑 3/3。产品 SHA `10d44d42ea8a19c51237ccd694ed3ae4da42aff1` 的根入口在完整 WPF 类回归中发现两主题的布局负例失效（TRX 1,856：1,835/2/19），同 SHA 的 CI #1777 两个 SDK job 都以该测试失败；原始本机诊断目录、CI run/job 与两个 artifact 身份已写入 WORKLOG。测试已改为移动包含 TextBox/提示/清除按钮的共享容器，保留 40 DIP 断言；SDK8 两主题聚焦复跑 2/2。修正提交后必须重跑根入口及基线/SDK10 CI，再做带合成游戏的可见宿主与私有 Worker pipe 核验；失败入口没有安装或启动本候选。完整截图和唯一设置页证据仍集中在[此 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)，不要新建第二份实现或重复证据。Task13 冻结验收最后执行。
 
 ## 2026-12-06 Task18 最终候选带数据日历复核
 
