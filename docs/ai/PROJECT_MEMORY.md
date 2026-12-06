@@ -1,3 +1,7 @@
+## 2026-12-06 Task23 最终候选 Space 实机补证
+
+a56db8a11e6f2a831a5ce600aac9b9daabb04f59 在 Task30 隔离 Playnite 中实际复核通知范围：打开后 Escape 关闭、Space 重新打开成功，弹层 UIA 项可见“全部游戏/当前游戏”。窗口深色 982×702、减少动效启用，通知为空；没有验证带通知批量操作。自动化 11/11、同 SHA 根入口与双 SDK #1762 仍按各自证据记载，不以空通知宿主替代。浅色/窄窗、第二物理 DPI 与外层读屏顺序仍缺，Task23 保持“待验及原因”。唯一证据：[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+
 ## 2026-12-06 舒适度任务 30：当前版本隔离升级实机复核
 
 清单 30 的 0.6.73 当前代码版已补实际隔离 Playnite、私有 Worker dashboard.get、同名 A/B 键盘切换、深浅主题及历史/通知/媒体空态。a56 产品包六个程序集身份匹配，Worker build identity 对齐；升级后 SQLite integrity ok、外键为空、两份备注保持。本次克隆缺少历史，所以旧 schema 的两行和有效 ZIP 是 SQLite fixture 注入；不要说这两行由本次 0.6.72 Worker 生成，真实 Worker 数据来源仍指向 12-02 旧宿主记录。当前针对迁移/配置/页面主题 40/40 通过，首次 UI 回归的 GscBuildCommit 身份失败已保留原 TRX 并同筛选复跑 24/24。Task30 继续待验仅因历史/通知/媒体应用级首开与二次打开时间没有可比记录；CUA 往返不能替代。a56 根入口与 #1762 双 SDK 门禁复用，纯文档不重复运行。唯一证据：[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md)，详细运行日志见 [WORKLOG](WORKLOG.md#2026-12-06-舒适度任务-30当前版本隔离升级实机复核)。

@@ -1,3 +1,10 @@
+## 2026-12-06 舒适度任务 23：最终候选通知范围 Space 宿主复核
+
+对照[清单第 23 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史日期、通知筛选和命令目录弹层在窄窗/窗口边缘可达，关闭后焦点返回，并检查另一物理 DPI。既有 WPF 几何/主题/字号矩阵 43/43、通知 ComboBox 键盘候选 11/11；此前真实宿主 Space 不能重开，旧 SHA 的日期与命令目录 Esc 有宿主证据。本次补最终候选实际 Space。
+
+沿用 Task30 的独立合成 profile `.tmp/comfort-task30-a56-upgrade/profile-host`，不是用户 Playnite 配置。0.6.73 插件和 Worker 身份、私有 pipe、66 款合成游戏、六程序集散列已在[Task30 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md)核对。真实通知页显示当前合成游戏及 0 未读。键盘打开“全部游戏”范围，Escape 关闭，再按 Space 确认重开；弹层 UIA 子树列出“全部游戏”和“当前游戏”，焦点项为“全部游戏”。主窗口 UIA 仍是 `EmptyWindowAutomationPeer`，所以不声称屏幕阅读器顺序已证实；空通知库也不代表批量读操作已测。浅色、760×640/减少动效最终宿主、第二块物理 DPI 尚缺，Task23 仍“待验及原因”。深色 982×702 实际截图及逐步说明集中在[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md)。
+
+同产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根入口、安装与双 SDK run #1762 已由 Task30 证据通过；本批只有记录和一张宿主截图，不重跑完整入口/CI。无源码、设置或通知数据修改。测试目录 `tests/GameSaveCenter.Playnite.Tests/TestResults/` 里的 11 份 TRX 修改时间早于本次工作，未暂存或删除。C/D 本批起始可用空间 6,277,808,128 / 10,549,444,608 B；结束 C/D 余量为 6,277,066,752 / 10,549,379,072 B，相比开工分别减少 741,376 / 65,536 B；本批未清理文件，变化不归因于清理。Playnite PID 28868 与 Worker PID 34712 仍是后续可用的 Task30 隔离环境。
 ## 2026-12-06 舒适度任务 30：当前版本隔离升级实机复核
 
 按清单第 30 项，补核 a56 产品代码的 0.6.73 插件从上一版隔离配置与 SQLite 读取两款同名游戏、备注、无封面备份及偏好的能力。既有 12-02 证据包含 0.6.72 实际宿主与 Worker/插件生成历史，再由 fe29f276 的 0.6.73 读取；本次新复核则补当前 a56 安装身份、私有 Worker IPC、浅色、键盘选择和首次/重开页面操作。

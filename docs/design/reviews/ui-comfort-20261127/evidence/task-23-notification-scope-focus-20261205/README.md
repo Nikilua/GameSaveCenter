@@ -77,3 +77,11 @@ Worker 发布、ZIP/PEXT 与程序集构建身份均匹配 `0.6.73+ebe05f94e2d51
 同 SHA Windows workflow run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882) 已到终态：基线 SDK job [145362445344](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882/job/145362445344) 与 SDK 10.0.401 job [145362444623](https://github.com/Nikilua/GameSaveCenter/actions/runs/47424819882/job/145362444623) 均 completed/success。CI 成功不替代隔离安装和实际宿主证据。
 
 清理只针对本批两份临时构建输出 `artifacts/gsc-b/34dc581b` 与 `artifacts/gsc-b/821c9716`：路径均位于仓库 artifacts，子树及路径链无 reparse point、Git 跟踪项、嵌套工作树或活动 build/test 进程，文档无引用。PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后两路径均消失。逻辑删除 456,318,282 B；C 盘余量不变（6,688,600,064 B），D 盘增加 460,836,864 B（14,682,427,392→15,143,264,256 B）。保留两次正式构建诊断目录、入口完整日志、最新 ZIP/PEXT、包 stage、旧 profile/Worker 及引用证据。
+
+## 2026-12-06 当前候选 Space 实际宿主复核
+
+复用 Task30 的独立合成 profile `.tmp/comfort-task30-a56-upgrade/profile-host`，其插件安装、Worker 子目录、SQLite、测试输出与其他任务隔离。Playnite 窗口显示 GameSaveCenter 0.6.73 和 Worker 正常；同一 profile 的私有 pipe、66 款游戏与六程序集 `0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 身份已由[Task30 README](../task-30-upgrade-host-20261206/README.md)核对。当前游戏为 `GSC Task30 Same Name Synthetic`，通知页显示 0 未读，没有为验证而制造或标记通知。
+
+实际操作顺序：通知范围保持“全部游戏”→打开下拉→按 Escape 关闭→按 Space。Space 后下拉重新显示“全部游戏”和“当前游戏”；popup 的 UIA 子树可见两项，焦点落在“全部游戏”。主窗口 UIA 仍只返回 `EmptyWindowAutomationPeer`，因此只记录弹层内的 UIA 项和可见焦点，不声称读屏器已验证。键盘重开结果截图为[实际 Playnite 截图](host/a56-space-reopened-task30-profile-20261206.jpg)，窗口 982×702，深色；配置已启用减少动效。没有改变通知过滤或数据库内容。
+
+本次实机补上的是最终候选 Space 重开这一缺口；旧候选 Space 未打开、F4 可打开的深色宽窗截图仍作为前后对照保留。本次没有在同一宿主测浅色、760×640 窄窗和带通知批量范围，也没有第二块物理 DPI 屏；WPF 的 Light/Dark、760×640、减少动效自动化仍为 11/11，不能替代这些宿主操作。Task23 总体仍为“待验及原因”。最终产品身份和门禁复用 Task30 同 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的根入口 exit 0（2,170 项，2,112 通过、0 失败、58 跳过）及 Windows run [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 的基线 job [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK 10 job [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886)，均 completed/success；本批仅补文档/截图，不重跑产品门禁。
