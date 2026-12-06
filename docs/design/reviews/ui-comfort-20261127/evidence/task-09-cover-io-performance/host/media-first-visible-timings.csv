@@ -1,0 +1,6 @@
+target_ms,elapsed_after_capture_ms,capture_utc,file
+100,181,2026-12-06T14:06:44.6062442Z,media-first-100ms.png
+250,299,2026-12-06T14:06:44.7228956Z,media-first-250ms.png
+500,573,2026-12-06T14:06:44.9973155Z,media-first-500ms.png
+1000,1055,2026-12-06T14:06:45.4788352Z,media-first-1000ms.png
+1500,1569,2026-12-06T14:06:45.9929408Z,media-first-1500ms.png

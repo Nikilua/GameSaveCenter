@@ -1,31 +1,63 @@
-# Task9：封面慢 I/O 对照
+# Task 9：封面慢 I/O 与宿主首图响应
 
-## 范围与方法
+## 清单场景与已有覆盖
 
-对照清单第 9 项：测图库 SQLite 读取、首张封面可见、切游戏后的过期工作和峰值并发；有明确玩家收益前不保留性能改动。本次只完成 Worker 端合成数据对照，不等同于 Playnite 页面首图或宿主并发测量。
+清单第 9 项要求在合成慢 I/O、离线封面下测量图库 SQLite 读取、首张封面可见、切换游戏后的过期工作及峰值并发；仅在证明确有玩家收益后优化。
 
-使用产品基线 `98b1327de2f8dfcbe8083a2a6756f3a4ef685a19` 的 Worker 实现、10,139 条合成历史、36 项图库页、21 次重复查询；运行时 .NET 8.0.29 / Windows 22000。基线与候选访问同一个隔离 `.tmp` Worker 数据库和素材。候选试验把文件检查移出 SQLite reader，并以全局 4 路并发探测；候选只在本地临时工作树中构建、回归和测量，随后完全撤回。JSON 的 `dataDirectory` 字段保留了实验时路径；证据副本哈希与来源一致。清理两个原始 benchmark 目录的精确 PowerShell 请求被自动审查拒绝，因此原始数据库、素材与构建缓存仍留在仓库 `.tmp`，详情见工作日志清理记录。
+- 自动化已有 `BackupCoverTests` 4/4，覆盖稳定身份、Offline/Reclassified；缩略图定向回归 16/16，覆盖取消、并发缓存边界、离线占位与刷新恢复。本轮在产品代码与 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致的 checkout（当前 HEAD 仅有文档差异）上复跑这两组：Worker 4/4、Playnite 16/16，失败 0、跳过 0；本机仅安装 SDK 9.0.302，因此从仓库外启动 dotnet，构建/TRX 都放在独立 `.tmp/comfort-task9-focused-tests-87da11d2`。TRX 归档为 [Worker](tests/task9-87da-worker-covers.trx)（SHA-256 `B37957079C4CBD3302A9C57A2208C28E08C0288E44170588058C62D76E060A69`）和 [Playnite 缩略图组](tests/task9-87da-playnite-thumbnails.trx)（SHA-256 `4581AE6D2B7686CE03D625FE3B92D1E034B722A30538C5ECFDB13CEC2C09D1EE`）。
+- 离屏同数据试验使用 10,139 条合成历史、36 项图库与 21 次重复查询。原 Worker 本地文件中位/P95 为 5.1893/5.6877 ms；32 本地加 4 缺失为 5.0060/5.2723 ms。把文件检查移出 reader 并限制为 4 路并发的未提交候选分别为 5.3702/5.7148 ms 和 5.3314/5.7123 ms，常规中位变慢约 3.5%/6.5%。单个不可达 UNC 两边均超过 7 秒；四个不同 UNC 均超过 10 秒。
+- 候选 Worker 回归 7/7、0 失败、0 跳过，只证明本地候选。候选代码和测试已撤回，性能方案标记“实测收益不足”。
+- 本轮新增最终产品 SHA 的可见 Playnite 测量。它补足正常本地图库首图和常规游戏切换观察；受控慢 I/O 的可见宿主、重叠旧请求和真实宿主峰值并发仍未覆盖。
 
-## 测量结果
+## 最终产品 SHA 的隔离宿主
 
-| 场景 | 原 Worker 中位数 / P95 | 未提交候选中位数 / P95 | 结论 |
-| --- | --- | --- | --- |
-| 36 个本地文件均存在 | 5.1893 / 5.6877 ms | 5.3702 / 5.7148 ms | 候选中位数增加约 3.5% |
-| 32 个本地文件 + 4 个缺失文件 | 5.0060 / 5.2723 ms | 5.3314 / 5.7123 ms | 候选中位数增加约 6.5% |
-| 1 条不可达 UNC 路径 | 超过 7 秒仍未完成 | 超过 7 秒仍未完成 | 没有收益 |
-| 4 条不同不可达 UNC 路径 | 10,009.94 ms 时未完成 | 10,005.85 ms 时未完成 | 两者均超过 10 秒阈值 |
+在产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的 Playnite `0.6.73+87da11d21319329520af976b41e3332dcddae21c` 安装上使用隔离 profile `.tmp/comfort-task9-host-87da11d2/profile`，ProfileId 为 `6a101af9-401f-408d-8eb2-e1525ea44dae`。Playnite PID 32520，Worker PID 41064，Worker 可执行文件和数据目录均在该 profile；私有管道为 `GameSaveCenter.Worker.Isolated.Task9Perf.87da11d2`（事件管道 `...Events`），云上传关闭。`extensions.log` 中插件程序集 SHA-256 为 `EE117CBD5007753268EF50EB9D216DFA83D36729656C5644692080EE1D5C4B33`，MVID `16d0c038-d46b-43d0-a686-1b53b476ba26`。
 
-因此本次并发探测候选记为“实测收益不足”，没有产品源码或测试改动被保留。常规场景未见收益，慢路径也未缩短。
+Profile 有两款同名合成游戏：Playnite ID `75658223-6718-44b4-bde0-9fc23c501a58` 有 10,139 条历史；`16246ed8-8a3f-4a8d-87a0-be6840afbd5f` 有 233 条历史。Worker 数据库完整性检查通过。原始浅色测量时主题为 Light；随后在此隔离配置的设置窗口切换并保存 Dark。配置确认 `EnableUiAnimations=false`。实际切换操作使用键盘 Return。Playnite 窗口截图为 1040×700 DIP；右边缘拖拽尝试缩窄到 920 DIP 后画面仍为 1040 DIP，因此没有把更窄窗口计作通过。
 
-## 回归与证据边界
+## 可见首图测量
 
-候选 Worker 定向回归 7/7、0 失败、0 跳过；候选 TRX 只证明该本地试验的 Offline/Reclassified、全局并发上限及取消行为，不能作为最终源码验收。第一次临时量测器构建因匿名数组推断产生 CS0826；修正量测器后完成实验，原始诊断保存在 `diagnostics/initial-harness-build-failure.txt`。原有 `BackupCoverTests` 4/4 和缩略图定向回归 16/16 记录见[此前 Task9 工作日志](../../../../../ai/WORKLOG.md#2026-12-01-舒适度任务-9-封面慢-io-测量缺口)。
+从实际 GSC 媒体页点击到首次画面的单次采样如下。时间来自[原始 capture CSV](host/media-first-visible-timings.csv)，是操作后截图的时刻，不是高精度输入到呈现事件追踪。
 
-本轮没有可见 Playnite 页面证据，也没有离屏 UI 图。真实首图可见时刻、切换游戏后的旧请求是否影响新游戏，以及宿主实际峰值并发仍待验；Task9 整体登记“待验及原因”。本轮未改产品代码，不运行根目录交付入口或新增 CI；产品基线 SHA 的既有根入口和 Windows 双 SDK 记录不验证这个已撤回候选。
+| 目标采样 | 实际截图时刻 | 可见状态 |
+| ---: | ---: | --- |
+| 100 ms | 181 ms | 媒体计数为 0，仍为空白占位 |
+| 250 ms | 299 ms | 媒体计数仍为 0，仍为空白占位 |
+| 500 ms | 573 ms | 已显示 9 项，首行合成封面可见 |
+| 1000 ms | 1055 ms | 9 项持续显示 |
+| 1500 ms | 1569 ms | 9 项持续显示 |
 
-## 文件
+这是单次、全本地素材的热/普通 I/O 宿主采样：首批可见结果只可界定为晚于 299 ms 且不晚于 573 ms，不能推导慢盘收益。日志同一请求记录 `WorkspaceLoad=118.267 ms`、媒体页首次挂载布局 `39.718 ms`；9 张本地缩略图解码为 1–8 ms。Worker 读取耗时不等于动作到屏幕首绘。
 
-- `baseline.json`、`baseline-slow-multi.json`：原 Worker 基线。
-- `candidate.json`、`candidate-slow-multi.json`：未提交候选数据。
-- `tests/candidate-worker.trx`：候选 Worker 7/7 原始 TRX。
-- `diagnostics/initial-harness-build-failure.txt`：首次临时量测器编译诊断。
+浅色实际宿主对照：
+
+![299ms 时仍无媒体项](host/light-first-299ms-1040x700.png)
+
+![573ms 时首行媒体项可见](host/light-first-573ms-1040x700.png)
+
+## 游戏切换、主题和输入
+
+在两个实际游戏选框条目之间用键盘 Return 确认：大库（10,139 条历史）画廊显示 9 项 `perf-10000-cover-*`，切到小库（233 条历史）后约 100 ms 采样显示 13 项 `perf-100-cover-*`，随后反向切回约 100 ms 采样显示 9 项大库封面。清单文件截图保留两项不同 Playnite ID，实际浅色小库图及深色小库/大库图分别记录当前结果。没有在这两次普通本地请求中观察到旧库画廊留在新选择上；它们没有制造重叠慢请求，不能代替过期异步响应的竞态验证。
+
+Dark 与减少动效下的键盘切换截图：
+
+![Dark 主题小库 13 项](host/dark-small-1040x700.jpg)
+
+| 宿主证据 | 画面 / 尺寸 | SHA-256 |
+| --- | --- | --- |
+| `host/light-host-home-worker-normal-1040x700.png` | Light 首页，两款合成游戏，Worker 正常，1560×1050 px（150% 下 1040×700 DIP） | `47BFD7659BCFB4638B18E37CD0E3B8626991426BE863731F66287127FE88880A` |
+| `host/light-game-picker-ids-1040x700.png` | Light 游戏选框，两款同名游戏及不同 ID，1560×1050 px | `30F58223F793711684BB0FD8A932F4E80FA0B33609D08FAF54B420FA16ECF269` |
+| `host/light-small-game-1040x700.png` | Light 小库当前媒体 13 项，1560×1050 px | `480A57173108FBEBA480C0B7F423D84C919CAC0DCFADD8C6AEDEFB3B7AE21CD1` |
+| `host/dark-large-1040x700.jpg` | Dark 大库当前媒体 9 项，1040×700 截图 | `992c1f5e5afbfb057521604a09bc40201e5716e30ebbfe165707c3878ee8f586` |
+| `host/dark-small-switch-after-100ms-1040x700.jpg` | Dark 键盘切换后约 100 ms，画廊已显示小库 13 项（游戏选框仍开） | `b79aecf727a1f994f90402520e47bc4fd9c900efd13b3bd50149fe7c8bbb8244` |
+| `host/dark-small-1040x700.jpg` | Dark 小库当前媒体 13 项，菜单已关闭，1040×700 截图 | `da7e7f0fdac3ea83281394dc07973b0d285bb65ecfb3a50d5d8bd530fa0db155` |
+
+UIA 主树仍为 `EmptyWindowAutomationPeer`，未声称读屏/UIA 客户端覆盖。更窄于 1040 DIP 的尺寸没有实际宿主证据。
+
+## 状态与门禁
+
+- 性能候选：**实测收益不足**。本地/缺失文件前后对照没有收益，不可达 UNC 也没有缩短，未提交产品优化。
+- Task9 整体：**待验及原因**。正常宿主首图、普通同名游戏键盘切换、Dark/Light、关闭动画及 1040×700 窗口已有实证；仍缺受控慢 I/O 下的可见宿主首图、切换时旧请求重叠/过期结果验证、实际宿主峰值并发，以及低于 1040 DIP 的可见窗口操作。
+- 根目录产品入口与双 SDK 门禁沿用同一产品 SHA 的既有验收：`GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；完整 TRX 2,171 项，2,113 通过、0 失败、58 跳过；构建、发布、ZIP/PEXT、隔离安装版本及六程序集身份均匹配 `0.6.73+87da11d21319329520af976b41e3332dcddae21c`。六项为 `GameSaveCenter.Playnite.dll`、`GameSaveCenter.Core.dll`、`GameSaveCenter.Contracts.dll`、`Worker/GameSaveCenter.Worker.dll`、`Worker/GameSaveCenter.Core.dll`、`Worker/GameSaveCenter.Contracts.dll`。GitHub Windows workflow [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 的基线 SDK job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK 10 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均 completed/success。详见[同 SHA 产品验收日志](../../../../../ai/WORKLOG.md#2026-12-06-图三设置路径字段布局最终验收)。本次仅增加证据和文档，不重跑产品入口。
+
+历史候选的完整 JSON、7/7 TRX 和 CS0826 初始量测器诊断保留在本目录；原 Task9 前后 Worker 测量及离屏 UI 覆盖仍按本 README 中的汇总维护。此前 12/04 清理请求被审查策略拒绝的原始记录在[工作日志](../../../../../ai/WORKLOG.md#2026-12-04-舒适度任务-9-封面慢路径同数据前后测量)。
