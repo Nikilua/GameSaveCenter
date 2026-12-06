@@ -1,3 +1,6 @@
+## 2026-12-06 图三设置路径字段布局交付候选
+
+产品 SHA `2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 设置字段标签列 150→112 DIP。自动化 1/1、根入口 exit 0、TRX 2,171（2,113/0/58）、ZIP/PEXT、六程序集身份、CI #1780 基线与 SDK 10 均通过；可见合成宿主完成深浅主题、681×521 窄窗、路径滚动、Tab 焦点和减动效预览。图三此字段细项“已实施并验证”，其他设置控件仍待逐项 Demo 对照。一次错误入口曾安装到默认 AppData 扩展目录，未操作游戏或存档且官方 shutdown 正常退出，但安装未回滚；以后根入口须预检全套隔离路径。失败临时目录清理遭自动审查拒绝，逻辑删除 0 B。详见[唯一设置页证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。
 ## 2026-12-06 设置搜索候选最终宿主与交付验收
 
 设置搜索提示与清除按钮在产品 SHA 6684207e312d9f1338140b6dd3b789624b75cad9 已“已实施并验证”。最终根入口 exit 0，实际调用 GameSaveCenter-Run.cmd；TRX 2,170（2,112 通过、0 失败、58 跳过），Release 构建 0 warning/0 error，ZIP/PEXT、隔离安装版本和六程序集身份匹配。Windows run [#1778](https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357) 的基线 job [145930188488](https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357/job/145930188488) 与 SDK 10 job [145930188190](https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357/job/145930188190) completed/success。隔离 Playnite 合成主页和私有 Worker dashboard 已对齐；深浅预览、窄窗、鼠标/键盘清除、减少动效关闭预览均实测。自动化、离屏、可见宿主证据集中在[唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。原 10d44d42 与 CI #1777 失败诊断保留；其余设置控件对 Demo 的全面视觉打磨待下一批。

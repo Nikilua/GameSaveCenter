@@ -74,3 +74,28 @@ Computer Use 的实际键盘检查以 Alt+Down 展开主题 ComboBox，焦点停
 **结论与剩余范围。** 设置搜索提示和清除操作为“已实施并验证”。这解决了用户图三中空边框没有用途提示、缺少快速清除入口的问题；与 Demo 中 36 DIP 输入高度一致，并沿用主题动态资源。设置页其他表单控件的逐项 Demo 视觉对照仍待继续，不把搜索控件改进扩张成整页控件重构。Task13 冻结验收仍留在 1–30 最后。
 
 **本批清理与保留。** 本批逻辑删除 0 B；没有失效目录可安全清理。保留仍运行的当前隔离 Playnite/Worker profile、最新 ZIP/PEXT、成功根入口摘要及原失败诊断，并保留本 README 引用的两张截图。其他任务已有 untracked 文件与目录没有触碰。写文档前 C/D 卷可用空间为 6,212,288,512 / 9,692,934,144 B；收尾 C/D 余量 6,192,271,360 / 9,692,852,224 B，变化 -20,017,152 / -81,920 B。没有执行删除，不将卷变化归因于清理。
+
+## 设置路径字段宽度与窄窗复核（2026-12-06，产品 SHA 2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12）
+
+**场景、已有覆盖与缺口。** 对应用户图三：设置页的 Worker、Ludusavi、存档目录等行标签过宽，路径输入框能显示的目录前缀太短，表单与插件页面的视觉语言不一致。此前已有主题同步、Owner 尺寸联动和设置搜索占位/清除按钮证据；仍缺普通路径行的 Demo 对照与窄窗宿主复核。前态为本 README 已记录的 6684207 设置窗截图，Worker 路径可见前缀约为 `D:\workplace\github\Gan…`。
+
+**本轮实现。** 产品提交 `2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 把共享 `GscSettingsFieldColumnWidth` 从 150 调整到 112 DIP，并为八个字段标签共用 `GscSettingsFieldLabel` 样式：Demo 的字体层级、动态次要文字颜色和标签换行一致。字段可用宽度增加 38 DIP；保留原文本绑定、粘贴归一化、恢复保护和真实命令，没有改游戏选框、现有滚动系统或后台数据语义。与前态相比，同一 Worker 路径可见前缀延至 `D:\workplace\github\GameSav…`。本轮不含性能代码变更，不声称性能收益。
+
+**自动化和离屏。** `SettingsPathFieldLayoutSourceTests` 定向测试 1/1 通过。最终产品根入口在该 SHA 完成 Release 构建（0 warning、0 error）、全量测试 2,171（2,113 通过、0 失败、58 跳过）、发布、ZIP/PEXT 打包和 0.6.73 安装版本及六程序集身份核对；同 SHA 根目录入口 exit 0，并确认调用 `GameSaveCenter-Run.cmd`。CI [run #1780](https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565) 基线 SDK [job 145954534664](https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534664) 与 SDK 10.0.401 [job 145954534837](https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534837) 均 completed/success；基线 job 的 WPF 静态审查、离屏渲染 QA 与扩展包步骤成功。
+
+**可见合成宿主。** 成功根入口 profile 为 `.tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile`，Playnite PID 37300，Worker PID 31020，Worker 数据目录在同 profile 的 `GameSaveCenter`，扩展 DLL 从该 profile 的 Extensions 目录加载。私有 pipe `GameSaveCenter.Worker.Isolated.4b3192c748fb4d0390cc7cf9096b255c` 的 `dashboard.get` 返回 WorkerHealthy=true、版本 0.6.73.0、build identity `0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12`、ManagedGames=1，当前 Playnite 显示合成游戏 `GSC Comfort Layout Synthetic`。Worker 数据位于 profile 下的 GameSaveCenter；存档与媒体目录分别指向同批隔离目录 .tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/synthetic-save-root 和 synthetic-media-root；没有启动备份、恢复、媒体同步或真实游戏操作。
+
+同一隔离宿主中，浅色主题保存后主页转浅；恢复“跟随 Playnite”并保存后，设置与主页均切回宿主深色。路径字段在设置动画关闭时检查，随后恢复动画默认开启。键盘 Tab 从存档目录输入框移动到 Rclone 输入框，焦点边框清晰可见，没有改动字段值。Owner 收窄到 681×521 的可见窄宿主中，设置窗也收至 681×521；路径区域仍可滚动访问，Worker 字段显示更长路径前缀，保存/取消按钮保持可见。UIA 根树仅返回 EmptyWindowAutomationPeer，不将此结果报告为屏幕阅读器证据。
+
+| 对照场景 | 截图 |
+| --- | --- |
+| 前态：Worker 路径前缀较短 | [settings-controls-before-6684207.jpg](settings-controls-before-6684207.jpg) |
+| 后态：深色路径行 | [settings-controls-after-2927e0c0-dark-700x600.jpg](settings-controls-after-2927e0c0-dark-700x600.jpg)，SHA-256 `C835A73254C2CF81A560C0BBC231C5B5E0A87C2F0034CBEEAB1E48A5937149D2` |
+| 后态：浅色字段和安全合成路径 | [settings-path-fields-after-2927e0c0-light-700x600.jpg](settings-path-fields-after-2927e0c0-light-700x600.jpg)，SHA-256 `1797A2543A037A29F51C7A1995E05B6AE0FD9063047A0D439D561CBA9951C946` |
+| 后态：Tab 焦点移动到 Rclone | [settings-path-fields-keyboard-tab-2927e0c0-light-700x600.jpg](settings-path-fields-keyboard-tab-2927e0c0-light-700x600.jpg)，SHA-256 `074F09CC67E477F3D294CFF659EB0CCA3FD8FD2932AFA837A018B9330B92B75B` |
+| Owner 681×521 窄窗中的深色 Worker 字段 | [settings-path-fields-after-2927e0c0-dark-681x521-host.jpg](settings-path-fields-after-2927e0c0-dark-681x521-host.jpg) |
+| 保存浅色后的主页 / 恢复 Follow Playnite 后的深色主页 | [浅色主页](settings-host-light-home-2927e0c0.jpg) / [深色主页](settings-host-follow-playnite-dark-home-2927e0c0.jpg) |
+
+**隔离入口的尝试记录。** 首次入口调用曾因未传齐隔离目录变量，把扩展安装到默认 `%AppData%\Playnite\Extensions` 并启动默认 Playnite；已通过 Playnite 官方 shutdown 正常关闭，期间没有打开游戏或读写存档。该安装没有回滚，不能把这一轮全部入口尝试描述成隔离。之后两个显式隔离重试先分别因 BuildOutputRoot 与 InstallReportPath 路径校验失败；原始诊断 `artifacts/build-diagnostics/20261206T043916643Z-8a1baec4/summary.json` 和成功报告 `artifacts/comfort-settings-layout-isolated-2927e0c0/install-report.txt` 保留。最终成功运行使用上述 profile、扩展目录、Worker 数据目录、pipe、构建目录和测试目录全部隔离于默认 Playnite。
+
+本批未改性能路径。两份路径校验失败重试目录共 5,943 B，经核对解析路径在仓库 `.tmp` 内、无重解析点/跟踪文件/工作树/引用/活动进程；自动审查拒绝其 `Remove-Item -LiteralPath ... -Recurse -Force` 清理，实际逻辑删除 0 B，目录仍待清理。成功 profile、构建测试输出、可用 ZIP/PEXT 与入口诊断保留供后续追溯；没有触碰其他任务的 untracked 输出。清理前 C/D 可用空间为 6,174,535,680 / 8,829,890,464 B；删除命令被拒，未把后续卷波动归因于清理。详细文件散列和运行身份见 [manifest.json](manifest.json)。

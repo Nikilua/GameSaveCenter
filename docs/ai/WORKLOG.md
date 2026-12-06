@@ -1,3 +1,12 @@
+## 2026-12-06 图三设置路径字段布局最终候选
+
+对应用户图三中路径行字段拥挤、路径前缀过短的问题；此前同一证据目录已记录主题与 Owner 尺寸联动、设置搜索占位/清除。产品 SHA `2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 将共享字段标签列从 150 调到 112 DIP，并统一八个字段标签样式；输入可用宽度增加 38 DIP，Worker 路径前缀从 `D:\workplace\github\Gan…` 增至 `D:\workplace\github\GameSav…`。真实绑定、命令、游戏选择、原滚动系统和恢复保护未改。
+
+自动化 `SettingsPathFieldLayoutSourceTests` 1/1；最终根目录 `GameSaveCenter-一键构建安装运行.cmd` 确认调用 `GameSaveCenter-Run.cmd` 并 exit 0。Release 0 warning/0 error；全量 TRX 2,171（2,113 通过、0 失败、58 跳过）；ZIP/PEXT、0.6.73 安装及六程序集 `0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12` 身份一致。CI #1780 基线 job 145954534664 与 SDK 10 job 145954534837 completed/success。可见合成 Playnite/Worker 使用 profile `.tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile`，PID 37300/31020，私有 dashboard.get 返回健康、正确 build identity 与一款合成游戏。浅色主页、Follow Playnite 深色主页、681×521 Owner 窄窗中的路径区域滚动和 Tab 焦点移动均在此批实际观察；进出设置没有执行备份/恢复或媒体操作。UIA 仍为 EmptyWindowAutomationPeer。
+
+首次入口错误地写入默认 `%AppData%\Playnite\Extensions` 并启动默认 Playnite；官方 shutdown 后退出，期间未操作游戏或存档，但安装未回滚。其后两次隔离入口因输出目录变量不合规停止，原始诊断保留；最终隔离重试 exit 0。两份无引用的失败 `.tmp` 目录共 5,943 B 已核查路径、跟踪、工作树、进程与重解析点，但自动审查拒绝精确 PowerShell 删除命令，逻辑删除 0 B，清理待办。没有删除当前运行 profile、最新包、诊断或其他任务文件。
+
+图三设置路径字段布局“已实施并验证”；其他设置控件逐项 Demo 对照仍“待验及原因”。自动化、离屏、可见宿主和清理详情只维护在[设置页唯一证据](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。
 ## 2026-12-06 用户 UI 反馈 3：设置搜索占位与清除按钮
 
 对应清单的“图三 → 设置页主题、窗口尺寸和控件风格”。之前的实际隔离宿主截图 `a56-settings-dark-owner-982x702dip-20261206.jpg` 显示搜索框为空时只有一条空边框；主题、背景和 Owner 尺寸已在该 README 记录为已验证。本候选为现有设置搜索框补上动态主题的“搜索设置名称、用途或字段”提示、输入后显示的共享清除按钮；点击清除仍经原 `TextChanged` 过滤流程恢复原分类，并把焦点交回搜索框。布局宽高仍由原响应逻辑控制，未改游戏选框、滚动、业务命令、Binding 或恢复保护，也未改动画或性能路径。

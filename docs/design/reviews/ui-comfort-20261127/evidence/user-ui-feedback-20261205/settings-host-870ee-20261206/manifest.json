@@ -228,7 +228,12 @@
       "entry": "GameSaveCenter-一键构建安装运行.cmd",
       "runner": "GameSaveCenter-Run.cmd",
       "exitCode": 0,
-      "trx": { "total": 2170, "passed": 2112, "failed": 0, "skipped": 58 },
+      "trx": {
+        "total": 2170,
+        "passed": 2112,
+        "failed": 0,
+        "skipped": 58
+      },
       "installedVersion": "0.6.73",
       "sixAssemblyIdentity": "0.6.73+6684207e312d9f1338140b6dd3b789624b75cad9",
       "zip": "artifacts/GameSaveCenter-0.6.73-playnite.zip",
@@ -254,7 +259,10 @@
     "searchChecks": {
       "darkPreviewMatches": 2,
       "lightPreviewMatches": 2,
-      "narrowWindowDip": [623, 600],
+      "narrowWindowDip": [
+        623,
+        600
+      ],
       "keyboardClear": "Ctrl+A then Backspace",
       "reducedMotionPreview": "off during search; cancelled without saving"
     },
@@ -263,15 +271,210 @@
         "file": "search-worker-dark-root-host-6684207.jpg",
         "bytes": 56927,
         "sha256": "A5CA2D1C78709C70A24B59EF322D7616E4854CC9B4610E7655B569D38318E0B0",
-        "windowDip": [700, 600],
+        "windowDip": [
+          700,
+          600
+        ],
         "mode": "Dark settings search in visible isolated Playnite"
       },
       {
         "file": "search-worker-light-root-host-6684207.jpg",
         "bytes": 61109,
         "sha256": "449ECDC0209365D1B42C802488354AC51F9A98968C3A9F802656F5C068E39529",
-        "windowDip": [700, 600],
+        "windowDip": [
+          700,
+          600
+        ],
         "mode": "Light settings search in visible isolated Playnite"
+      }
+    ]
+  },
+  "settingsFieldLayoutCandidate": {
+    "productSha": "2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
+    "change": {
+      "sharedLabelColumnDip": {
+        "before": 150,
+        "after": 112,
+        "gain": 38
+      },
+      "fields": 8,
+      "style": "GscSettingsFieldLabel",
+      "sourceFiles": [
+        "src/GameSaveCenter.Playnite/Themes/DesignTokens.xaml",
+        "src/GameSaveCenter.Playnite/Settings/GameSaveCenterSettingsView.xaml",
+        "tests/GameSaveCenter.Playnite.Tests/SettingsPathFieldLayoutSourceTests.cs"
+      ]
+    },
+    "focusedRegression": {
+      "name": "SettingsPathFieldLayoutSourceTests",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "rootEntry": {
+      "entry": "GameSaveCenter-一键构建安装运行.cmd",
+      "runner": "GameSaveCenter-Run.cmd",
+      "runId": "20261206T051000514Z-17f561a2",
+      "exitCode": 0,
+      "trx": {
+        "total": 2171,
+        "passed": 2113,
+        "failed": 0,
+        "skipped": 58
+      },
+      "releaseBuild": {
+        "warnings": 0,
+        "errors": 0
+      },
+      "installedVersion": "0.6.73",
+      "sixAssemblyIdentity": "0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
+      "package": [
+        "artifacts/GameSaveCenter-0.6.73-playnite.zip",
+        "artifacts/GameSaveCenter-0.6.73.pext"
+      ],
+      "report": "artifacts/comfort-settings-layout-isolated-2927e0c0/install-report.txt",
+      "log": "artifacts/comfort-settings-layout-isolated-2927e0c0/one-click-install.log",
+      "diagnostics": "artifacts/build-diagnostics/20261206T051002531Z-8b36bc1f"
+    },
+    "workflow": {
+      "runId": 47609140565,
+      "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565",
+      "baselineJob": {
+        "id": 145954534664,
+        "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534664",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      "sdk10Job": {
+        "id": 145954534837,
+        "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47609140565/job/145954534837",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    },
+    "hostSession": {
+      "profile": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile",
+      "playnitePid": 37300,
+      "workerPid": 31020,
+      "workerData": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile/GameSaveCenter",
+      "extensionInstallDir": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/profile/Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec",
+      "workerPipe": "GameSaveCenter.Worker.Isolated.4b3192c748fb4d0390cc7cf9096b255c",
+      "workerHealthy": true,
+      "workerVersion": "0.6.73.0",
+      "workerBuildIdentity": "0.6.73+2927e0c03d3ed7c5e3a9ffcaa6ceb2dced4fad12",
+      "managedGames": 1,
+      "syntheticGame": "GSC Comfort Layout Synthetic",
+      "uia": "EmptyWindowAutomationPeer",
+      "syntheticSaveRoot": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/synthetic-save-root",
+      "syntheticMediaRoot": ".tmp/comfort-settings-layout-root-isolated-retry3-2927e0c0/synthetic-media-root"
+    },
+    "visibleChecks": {
+      "lightThemeSavedAndHomeChanged": true,
+      "followPlayniteRestoredAndHomeDark": true,
+      "settingsOwnerNarrowPixels": [
+        681,
+        521
+      ],
+      "pathRowsScrollable": true,
+      "keyboardTab": "存档目录 to Rclone",
+      "reducedMotionPreview": "in-app UI animations off; restored to on",
+      "safeSyntheticSaveAndMediaRoots": true,
+      "realBackupRestoreOrMediaOperation": false
+    },
+    "priorDefaultProfileAttempt": {
+      "occurred": true,
+      "installedExtensionUnder": "%AppData%/Playnite/Extensions",
+      "defaultPlayniteLaunched": true,
+      "officialShutdownCompleted": true,
+      "gameOrSaveOperations": false,
+      "extensionInstallRolledBack": false,
+      "diagnostic": "artifacts/build-diagnostics/20261206T043916643Z-8a1baec4/summary.json"
+    },
+    "failedIsolatedRetries": [
+      "BuildOutputRoot must be inside repository .tmp",
+      "InstallReportPath must be inside repository artifacts"
+    ],
+    "cleanup": {
+      "failedDirectories": [
+        ".tmp/comfort-settings-layout-root-isolated-2927e0c0",
+        ".tmp/comfort-settings-layout-root-isolated-retry2-2927e0c0"
+      ],
+      "logicalBytes": 5943,
+      "deletedBytes": 0,
+      "removeItemBlockedByAutomaticReview": true,
+      "successfulProfileRetained": true,
+      "latestZipPextAndDiagnosticsRetained": true
+    },
+    "screenshots": [
+      {
+        "file": "settings-controls-after-2927e0c0-dark-700x600.jpg",
+        "bytes": 49749,
+        "sha256": "C835A73254C2CF81A560C0BBC231C5B5E0A87C2F0034CBEEAB1E48A5937149D2",
+        "pixelSize": [
+          700,
+          600
+        ],
+        "mode": "Dark path fields"
+      },
+      {
+        "file": "settings-controls-after-2927e0c0-light-700x600.jpg",
+        "bytes": 59977,
+        "sha256": "14CCE342C32EDE72E99A22EACE58170537CA75C65CC96B9329C93B1952B239F4",
+        "pixelSize": [
+          700,
+          600
+        ],
+        "mode": "Light settings surface"
+      },
+      {
+        "file": "settings-host-follow-playnite-dark-home-2927e0c0.jpg",
+        "bytes": 105901,
+        "sha256": "062C0B5B8DF421EC53F0F0C6EABB2D350C1B39F74D1E22859FD3E5E555DF4AB9",
+        "pixelSize": [
+          1360,
+          900
+        ],
+        "mode": "Follow Playnite dark home"
+      },
+      {
+        "file": "settings-host-light-home-2927e0c0.jpg",
+        "bytes": 92500,
+        "sha256": "D85E7217AA92E1C6A288B8483FFFA4FE4145D416FE9A78CADE0381B46109859C",
+        "pixelSize": [
+          1360,
+          900
+        ],
+        "mode": "Saved light home"
+      },
+      {
+        "file": "settings-path-fields-after-2927e0c0-dark-681x521-host.jpg",
+        "bytes": 39570,
+        "sha256": "FB871506E7FABCB5CF8A8D9B9F5B94C5AC2ABDDF4FB4A6A6831CDFBE418203A9",
+        "pixelSize": [
+          681,
+          521
+        ],
+        "mode": "Dark narrow owner path row"
+      },
+      {
+        "file": "settings-path-fields-after-2927e0c0-light-700x600.jpg",
+        "bytes": 46832,
+        "sha256": "1797A2543A037A29F51C7A1995E05B6AE0FD9063047A0D439D561CBA9951C946",
+        "pixelSize": [
+          700,
+          600
+        ],
+        "mode": "Light path rows"
+      },
+      {
+        "file": "settings-path-fields-keyboard-tab-2927e0c0-light-700x600.jpg",
+        "bytes": 47335,
+        "sha256": "074F09CC67E477F3D294CFF659EB0CCA3FD8FD2932AFA837A018B9330B92B75B",
+        "pixelSize": [
+          700,
+          600
+        ],
+        "mode": "Tab focus on Rclone"
       }
     ]
   }
