@@ -1,6 +1,6 @@
-## 2026-12-06 图三设置搜索控件候选
+## 2026-12-06 设置搜索候选最终宿主与交付验收
 
-设置搜索当前候选增加空态提示与共享清除按钮；R16、设置校验源测试、Owner 尺寸测试分别独立进程 1/1，合计 3/3。产品 SHA `10d44d42ea8a19c51237ccd694ed3ae4da42aff1` 的根入口在全套测试阶段 exit 1（1,856 项：1,835 通过、2 失败、19 跳过），CI #1777 基线与 SDK10 同样因设置布局测试中的旧负例失效而失败；原始诊断已保留。已把负例改为移动搜索容器，SDK8 两主题定向复跑 2/2；修正后的提交、新 SHA 根入口、带合成数据宿主与双 SDK CI 待执行。此时未完成包安装或当前候选宿主运行，不能视为交付完成。Demo `LabInput` 与生产搜索共同为 36 DIP 输入高度；主界面游戏搜索既有占位/清除模式作为复用来源。前后截图及后续验收统一维护于[图三唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)，工作日志有本轮原始诊断和空间记录。
+设置搜索提示与清除按钮在产品 SHA 6684207e312d9f1338140b6dd3b789624b75cad9 已“已实施并验证”。最终根入口 exit 0，实际调用 GameSaveCenter-Run.cmd；TRX 2,170（2,112 通过、0 失败、58 跳过），Release 构建 0 warning/0 error，ZIP/PEXT、隔离安装版本和六程序集身份匹配。Windows run [#1778](https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357) 的基线 job [145930188488](https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357/job/145930188488) 与 SDK 10 job [145930188190](https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357/job/145930188190) completed/success。隔离 Playnite 合成主页和私有 Worker dashboard 已对齐；深浅预览、窄窗、鼠标/键盘清除、减少动效关闭预览均实测。自动化、离屏、可见宿主证据集中在[唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。原 10d44d42 与 CI #1777 失败诊断保留；其余设置控件对 Demo 的全面视觉打磨待下一批。
 
 ## 2026-12-06 隔离宿主实机复核：Task18、Task25 与设置页
 

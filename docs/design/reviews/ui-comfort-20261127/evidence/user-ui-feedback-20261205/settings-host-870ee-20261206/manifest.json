@@ -221,5 +221,58 @@
       "saved": true,
       "finalMode": "Dark"
     }
-  ]
+  ],
+  "searchCandidate": {
+    "productSha": "6684207e312d9f1338140b6dd3b789624b75cad9",
+    "rootEntry": {
+      "entry": "GameSaveCenter-一键构建安装运行.cmd",
+      "runner": "GameSaveCenter-Run.cmd",
+      "exitCode": 0,
+      "trx": { "total": 2170, "passed": 2112, "failed": 0, "skipped": 58 },
+      "installedVersion": "0.6.73",
+      "sixAssemblyIdentity": "0.6.73+6684207e312d9f1338140b6dd3b789624b75cad9",
+      "zip": "artifacts/GameSaveCenter-0.6.73-playnite.zip",
+      "pext": "artifacts/GameSaveCenter-0.6.73.pext"
+    },
+    "workflow": {
+      "runId": 47601393357,
+      "url": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47601393357",
+      "baselineJobId": 145930188488,
+      "sdk10JobId": 145930188190,
+      "bothCompletedSuccessfully": true
+    },
+    "hostSession": {
+      "profile": ".tmp/comfort-settings-search-root-6684207/profile-host",
+      "playnitePid": 36420,
+      "workerPid": 33276,
+      "workerPipe": "GameSaveCenter.Worker.Isolated.9847d7184e71405eabb60f5b9c096f5a",
+      "syntheticGames": 1,
+      "visibleGame": "GSC Comfort Synthetic 001",
+      "workerHealthy": true,
+      "workerBuildIdentity": "0.6.73+6684207e312d9f1338140b6dd3b789624b75cad9"
+    },
+    "searchChecks": {
+      "darkPreviewMatches": 2,
+      "lightPreviewMatches": 2,
+      "narrowWindowDip": [623, 600],
+      "keyboardClear": "Ctrl+A then Backspace",
+      "reducedMotionPreview": "off during search; cancelled without saving"
+    },
+    "screenshots": [
+      {
+        "file": "search-worker-dark-root-host-6684207.jpg",
+        "bytes": 56927,
+        "sha256": "A5CA2D1C78709C70A24B59EF322D7616E4854CC9B4610E7655B569D38318E0B0",
+        "windowDip": [700, 600],
+        "mode": "Dark settings search in visible isolated Playnite"
+      },
+      {
+        "file": "search-worker-light-root-host-6684207.jpg",
+        "bytes": 61109,
+        "sha256": "449ECDC0209365D1B42C802488354AC51F9A98968C3A9F802656F5C068E39529",
+        "windowDip": [700, 600],
+        "mode": "Light settings search in visible isolated Playnite"
+      }
+    ]
+  }
 }
