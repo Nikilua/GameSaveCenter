@@ -1,0 +1,4 @@
+Dark window=980x640 content=684x400 grid=671.33x196 visibleRows=3 search=252 severity=124 time=124 scope=180 actions=98.67/122.67/98.67
+Dark window=1040x700 content=744x460 grid=731.33x256 visibleRows=4 search=312 severity=124 time=124 scope=180 actions=98.67/122.67/98.67
+Light window=980x640 content=684x400 grid=671.33x196 visibleRows=3 search=252 severity=124 time=124 scope=180 actions=98.67/122.67/98.67
+Light window=1040x700 content=744x460 grid=731.33x256 visibleRows=4 search=312 severity=124 time=124 scope=180 actions=98.67/122.67/98.67

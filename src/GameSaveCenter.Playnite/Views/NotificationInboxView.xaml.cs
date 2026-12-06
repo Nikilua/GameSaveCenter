@@ -12,6 +12,7 @@ namespace GameSaveCenter.Playnite.Views
         private bool isApplyingResponsiveLayout;
         private bool? compactLayout;
         private bool? stackedScopeActions;
+        private bool? compactDenseFilters;
         private bool compactInspectorOpen;
 
         public NotificationInboxView()
@@ -36,21 +37,31 @@ namespace GameSaveCenter.Playnite.Views
             if (isApplyingResponsiveLayout || double.IsNaN(width) || double.IsInfinity(width)) return;
             var useCompact = width < 980;
             var stackActions = useCompact && width < 580;
-            if (compactLayout == useCompact && stackedScopeActions == stackActions) return;
+            var useCompactDenseFilters = useCompact && width >= 680;
+            if (compactLayout == useCompact && stackedScopeActions == stackActions && compactDenseFilters == useCompactDenseFilters) return;
 
             isApplyingResponsiveLayout = true;
             try
             {
                 compactLayout = useCompact;
                 stackedScopeActions = stackActions;
+                compactDenseFilters = useCompactDenseFilters;
+                if (useCompactDenseFilters && TryFindResource("GscTableRowHeightCompact") is double compactRowHeight)
+                    Resources["GscTableRowHeight"] = compactRowHeight;
+                else
+                    Resources.Remove("GscTableRowHeight");
                 if (useCompact)
                 {
                     compactInspectorOpen = false;
                     NotificationListColumn.Width = new GridLength(1, GridUnitType.Star);
                     NotificationInspectorGap.Width = new GridLength(0);
                     NotificationInspectorColumn.Width = new GridLength(0);
-                    NotificationFilterGrid.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
-                    NotificationFilterGrid.ColumnDefinitions[2].Width = new GridLength(0);
+                    NotificationFilterGrid.ColumnDefinitions[1].Width = useCompactDenseFilters
+                        ? new GridLength(128)
+                        : new GridLength(1, GridUnitType.Star);
+                    NotificationFilterGrid.ColumnDefinitions[2].Width = useCompactDenseFilters
+                        ? new GridLength(128)
+                        : new GridLength(0);
                     NotificationCompactInspectorRow.Height = new GridLength(0);
                     Grid.SetRowSpan(NotificationTableFrame, 1);
                     Grid.SetColumn(NotificationInspectorCard, 0);
@@ -63,22 +74,27 @@ namespace GameSaveCenter.Playnite.Views
 
                     NotificationInboxSearchHost.MinWidth = 0;
                     Grid.SetColumn(NotificationInboxSearchHost, 0);
-                    Grid.SetColumnSpan(NotificationInboxSearchHost, 5);
+                    Grid.SetColumnSpan(NotificationInboxSearchHost, useCompactDenseFilters ? 1 : 5);
                     Grid.SetRow(NotificationInboxSearchHost, 0);
                     NotificationSeverityFilterComboBox.MinWidth = 0;
                     NotificationTimeFilterComboBox.MinWidth = 0;
-                    Grid.SetRow(NotificationSeverityFilterComboBox, 1);
-                    Grid.SetColumn(NotificationSeverityFilterComboBox, 0);
-                    Grid.SetRow(NotificationTimeFilterComboBox, 1);
-                    Grid.SetColumn(NotificationTimeFilterComboBox, 1);
+                    Grid.SetRow(NotificationSeverityFilterComboBox, useCompactDenseFilters ? 0 : 1);
+                    Grid.SetColumn(NotificationSeverityFilterComboBox, useCompactDenseFilters ? 1 : 0);
+                    Grid.SetRow(NotificationTimeFilterComboBox, useCompactDenseFilters ? 0 : 1);
+                    Grid.SetColumn(NotificationTimeFilterComboBox, useCompactDenseFilters ? 2 : 1);
                     Grid.SetColumnSpan(NotificationTimeFilterComboBox, 1);
-                    Grid.SetRow(NotificationScopeActionsGrid, 2);
-                    Grid.SetRow(NotificationInboxRefreshButton, 1);
+                    Grid.SetRow(NotificationScopeActionsGrid, useCompactDenseFilters ? 1 : 2);
+                    Grid.SetRow(NotificationInboxRefreshButton, useCompactDenseFilters ? 0 : 1);
                     Grid.SetColumn(NotificationInboxRefreshButton, 3);
-                    Grid.SetRow(NotificationCompactDetailsButton, 1);
+                    Grid.SetRow(NotificationCompactDetailsButton, useCompactDenseFilters ? 0 : 1);
                     Grid.SetColumn(NotificationCompactDetailsButton, 4);
-                    NotificationInboxSearchHost.Margin = new Thickness(0, 0, 0, 7);
-                    NotificationTimeFilterComboBox.Margin = new Thickness(0, 0, 8, 0);
+                    NotificationInboxSearchHost.Margin = useCompactDenseFilters
+                        ? new Thickness(0, 0, 8, 0)
+                        : new Thickness(0, 0, 0, 7);
+                    NotificationSeverityFilterComboBox.Margin = useCompactDenseFilters
+                        ? new Thickness(0, 0, 4, 0)
+                        : new Thickness(0, 0, 8, 0);
+                    NotificationTimeFilterComboBox.Margin = new Thickness(0, 0, useCompactDenseFilters ? 4 : 8, 0);
                 }
                 else
                 {
@@ -87,6 +103,9 @@ namespace GameSaveCenter.Playnite.Views
                     NotificationInspectorColumn.Width = new GridLength(320);
                     NotificationFilterGrid.ColumnDefinitions[1].Width = new GridLength(170);
                     NotificationFilterGrid.ColumnDefinitions[2].Width = new GridLength(150);
+                    NotificationInboxSearchHost.Margin = new Thickness(0, 0, 10, 0);
+                    NotificationSeverityFilterComboBox.Margin = new Thickness(0, 0, 8, 0);
+                    NotificationTimeFilterComboBox.Margin = new Thickness(0, 0, 8, 0);
                     NotificationCompactInspectorRow.Height = new GridLength(0);
                     Grid.SetRowSpan(NotificationTableFrame, 2);
                     NotificationInspectorCard.Visibility = Visibility.Visible;

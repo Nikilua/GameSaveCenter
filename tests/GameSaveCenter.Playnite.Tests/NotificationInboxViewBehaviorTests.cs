@@ -323,7 +323,7 @@ public sealed class NotificationInboxViewBehaviorTests
             var actions = Assert.IsType<WrapPanel>(view.FindName("NotificationReadActions"));
 
             view.ApplyResponsiveLayout(744, 460);
-            Assert.Equal(2, Grid.GetRow(scopeActions));
+            Assert.Equal(1, Grid.GetRow(scopeActions));
             Assert.Equal(0, Grid.GetRow(scope));
             Assert.Equal(0, Grid.GetRow(actions));
             Assert.Equal(2, Grid.GetColumn(actions));
@@ -379,6 +379,8 @@ public sealed class NotificationInboxViewBehaviorTests
                     data.NotificationInboxItems.Add(item);
                 }
                 data.SelectedNotification = data.NotificationInboxItems[0];
+                Assert.Equal(1, data.NotificationUnreadCount);
+                Assert.Equal("最近 30 天 · 最多 500 条 · 未读 1 · 显示 4/4", data.NotificationInboxCountSummary);
 
                 var view = new NotificationInboxView { DataContext = data };
                 var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
@@ -426,6 +428,8 @@ public sealed class NotificationInboxViewBehaviorTests
                     var time = Assert.IsType<ComboBox>(view.FindName("NotificationTimeFilterComboBox"));
                     var scope = Assert.IsType<ComboBox>(view.FindName("NotificationGameScopeComboBox"));
                     var scopeDescription = Assert.IsType<TextBlock>(view.FindName("NotificationGameScopeDescription"));
+                    var refresh = Assert.IsAssignableFrom<Button>(view.FindName("NotificationInboxRefreshButton"));
+                    var compactDetails = Assert.IsAssignableFrom<Button>(view.FindName("NotificationCompactDetailsButton"));
                     var markSelected = Assert.IsAssignableFrom<Button>(view.FindName("NotificationMarkSelectedReadButton"));
                     var markVisible = Assert.IsAssignableFrom<Button>(view.FindName("NotificationMarkVisibleReadButton"));
                     var clearRead = Assert.IsAssignableFrom<Button>(view.FindName("NotificationClearReadButton"));
@@ -435,16 +439,20 @@ public sealed class NotificationInboxViewBehaviorTests
                     Assert.InRange(Math.Abs(view.ActualWidth - contentWidth), 0, 1);
                     Assert.InRange(Math.Abs(view.ActualHeight - contentHeight), 0, 1);
                     Assert.True(filterGrid.ActualWidth > 600, $"filter width={filterGrid.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
+                    var denseFilterLayout = contentWidth >= 680 && contentWidth < 980;
                     Assert.Equal(0, Grid.GetRow(searchHost));
-                    Assert.Equal(1, Grid.GetRow(severity));
-                    Assert.Equal(1, Grid.GetRow(time));
-                    Assert.Equal(2, Grid.GetRow(scopeActions));
-                    Assert.Equal(5, Grid.GetColumnSpan(searchHost));
+                    Assert.Equal(denseFilterLayout ? 0 : 1, Grid.GetRow(severity));
+                    Assert.Equal(denseFilterLayout ? 0 : 1, Grid.GetRow(time));
+                    Assert.Equal(denseFilterLayout ? 1 : 2, Grid.GetRow(scopeActions));
+                    Assert.Equal(denseFilterLayout ? 1 : 0, Grid.GetColumn(severity));
+                    Assert.Equal(denseFilterLayout ? 2 : 1, Grid.GetColumn(time));
+                    Assert.Equal(denseFilterLayout ? 1 : 5, Grid.GetColumnSpan(searchHost));
                     Assert.True(search.IsVisible && search.ActualWidth >= 250, $"search={search.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
                     Assert.True(severity.IsVisible && severity.ActualWidth >= 120, $"severity={severity.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
                     Assert.True(time.IsVisible && time.ActualWidth >= 120, $"time={time.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
                     Assert.True(scope.IsVisible && scope.ActualWidth >= 160, $"scope={scope.ActualWidth:0.##} at {windowWidth}x{windowHeight}");
                     Assert.True(markSelected.IsVisible && markVisible.IsVisible && clearRead.IsVisible);
+                    Assert.True(refresh.IsVisible && compactDetails.IsVisible);
                     Assert.Equal("选择游戏后可以按稳定 ID 查看对应通知。", scopeDescription.Text);
                     Assert.Equal(scopeDescription.Text, scopeDescription.ToolTip);
                     Assert.Equal("通知游戏范围说明", AutomationProperties.GetName(scopeDescription));
@@ -457,14 +465,15 @@ public sealed class NotificationInboxViewBehaviorTests
                     window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
                     window.UpdateLayout();
                     var row = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(firstItem));
+                    Assert.InRange(Math.Abs(row.ActualHeight - (denseFilterLayout ? 44 : 52)), 0, 1);
                     var titleCell = Assert.IsType<DataGridTemplateColumn>(grid.Columns[1]).GetCellContent(row);
                     Assert.NotNull(titleCell);
                     var titleText = Assert.IsType<TextBlock>(FindTextBlock(titleCell!, firstItem.Title));
                     Assert.Equal(firstItem.Title, titleText.ToolTip);
                     Assert.Equal(firstItem.Title, AutomationProperties.GetName(titleText));
                     var visibleRows = CountFullyVisibleRows(grid);
-                    if (windowWidth == 1040)
-                        Assert.True(visibleRows >= 3, $"1040x700 should keep three complete rows visible; rows={visibleRows}, grid={grid.ActualWidth:0.##}x{grid.ActualHeight:0.##}");
+                    if (denseFilterLayout)
+                        Assert.True(visibleRows >= 3, $"{windowWidth}x{windowHeight} should keep three complete rows visible in the dense compact layout; rows={visibleRows}, grid={grid.ActualWidth:0.##}x{grid.ActualHeight:0.##}");
 
                     CaptureNarrowNotificationProbe(
                         view,
@@ -495,7 +504,12 @@ public sealed class NotificationInboxViewBehaviorTests
                         $"notifications-{themeMode.ToString().ToLowerInvariant()}-{windowWidth}x{windowHeight}-long-current-game.png");
 
                     data.HasSelectedNotificationScopeGame = false;
+                    data.NotificationInboxItems.Clear();
                     data.NotificationInboxHasNoFilterResults = true;
+                    Assert.False(data.NotificationInboxHasNoRecords);
+                    Assert.Equal(1, data.NotificationUnreadCount);
+                    Assert.Equal("最近 30 天 · 最多 500 条 · 未读 1 · 显示 0/4", data.NotificationInboxCountSummary);
+                    var noRecords = Assert.IsType<Border>(view.FindName("NotificationNoRecordsEmptyState"));
                     var noResults = Assert.IsType<Border>(view.FindName("NotificationNoResultsEmptyState"));
                     noResults.GetBindingExpression(UIElement.VisibilityProperty)?.UpdateTarget();
                     var viewAll = Assert.IsAssignableFrom<Button>(view.FindName("NotificationViewAllGamesButton"));
@@ -505,6 +519,7 @@ public sealed class NotificationInboxViewBehaviorTests
                     Assert.Equal("当前游戏", data.NotificationGameScopeFilter);
                     Assert.Equal("当前没有已选游戏；此范围暂时为空。", scopeDescription.Text);
                     Assert.Equal(scopeDescription.Text, AutomationProperties.GetHelpText(scopeDescription));
+                    Assert.Equal(Visibility.Collapsed, noRecords.Visibility);
                     Assert.Equal(Visibility.Visible, noResults.Visibility);
                     Assert.Equal(Visibility.Visible, viewAll.Visibility);
                     Assert.Same(data.ShowAllNotificationGamesCommand, viewAll.Command);
@@ -588,7 +603,7 @@ public sealed class NotificationInboxViewBehaviorTests
                 openFirstTask.GetBindingExpression(Button.CommandProperty)?.UpdateTarget();
 
                 var scopeActions = Assert.IsType<Grid>(view.FindName("NotificationScopeActionsGrid"));
-                Assert.Equal(2, Grid.GetRow(scopeActions));
+                Assert.Equal(1, Grid.GetRow(scopeActions));
                 Assert.Equal(0, Grid.GetRow(actionBar));
                 Assert.Equal(2, Grid.GetColumn(actionBar));
                 Assert.Equal(markSelected.Margin, markVisible.Margin);
@@ -759,9 +774,13 @@ public sealed class NotificationInboxViewBehaviorTests
         public System.Windows.Input.ICommand ShowAllNotificationGamesCommand { get; }
         public event PropertyChangedEventHandler? PropertyChanged;
         public string NotificationInboxSearchText { get; set; } = string.Empty;
-        public int NotificationUnreadCount => 0;
-        public string NotificationInboxCountSummary => "最近 30 天 · 暂无记录";
-        public bool NotificationInboxHasNoRecords => NotificationInboxItems.Count == 0;
+        private int totalNotificationRecords;
+        private int totalUnreadNotifications;
+        public int NotificationUnreadCount => totalUnreadNotifications;
+        public string NotificationInboxCountSummary => totalNotificationRecords == 0
+            ? "最近 30 天 · 暂无记录"
+            : $"最近 30 天 · 最多 500 条 · 未读 {NotificationUnreadCount} · 显示 {NotificationInboxItems.Count}/{totalNotificationRecords}";
+        public bool NotificationInboxHasNoRecords => totalNotificationRecords == 0;
         public bool NotificationInboxHasNoFilterResults { get; set; }
         public string NotificationInboxErrorMessage => string.Empty;
         public bool HasNotificationInboxError => false;
@@ -782,8 +801,21 @@ public sealed class NotificationInboxViewBehaviorTests
 
         public NotificationInboxData()
         {
-            NotificationInboxItems.CollectionChanged += (_, _) =>
+            NotificationInboxItems.CollectionChanged += (_, args) =>
+            {
+                if (args.NewItems != null)
+                {
+                    foreach (NotificationInboxItem item in args.NewItems)
+                    {
+                        totalNotificationRecords++;
+                        if (!item.Record.IsRead)
+                            totalUnreadNotifications++;
+                    }
+                }
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NotificationInboxHasNoRecords)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NotificationUnreadCount)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NotificationInboxCountSummary)));
+            };
             MarkSelectedNotificationReadCommand = new RelayCommand(_ => MarkSelectedExecutions++);
             MarkVisibleNotificationsReadCommand = new RelayCommand(_ => MarkVisibleExecutions++);
             ClearReadNotificationRecordsCommand = new RelayCommand(_ => ClearReadExecutions++);

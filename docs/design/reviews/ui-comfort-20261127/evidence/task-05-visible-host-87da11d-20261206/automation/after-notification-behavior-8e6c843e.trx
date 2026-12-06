@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="ba46853b-c427-42b6-9bdb-5ee94a7e164b" name="lopmatu@SULT 2026-12-07 06:38:59" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-07T06:38:59.0836466+08:00" queuing="2026-12-07T06:38:59.0836470+08:00" start="2026-12-07T06:38:53.6795137+08:00" finish="2026-12-07T06:39:21.8440050+08:00" />
+  <TestSettings name="default" id="288b0f92-81bf-42a4-bc6d-839704a7dd74">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-07_06_38_59" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="6d5c9340-b2a7-410f-af00-d7f4eb6d3274" testId="95e88d6e-3a72-13d3-f8f8-79a9868c1997" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.NewNotificationDoesNotTakeKeyboardFocusFromSearch" computerName="SULT" duration="00:00:02.8530000" startTime="2026-12-07T06:38:56.2086822+08:00" endTime="2026-12-07T06:38:59.0422935+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6d5c9340-b2a7-410f-af00-d7f4eb6d3274" />
+    <UnitTestResult executionId="aca99bcd-9a80-4c63-b361-a47d9a963296" testId="0c59ff36-c948-950f-982b-f5d34fb7ec3b" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(themeMode: Light)" computerName="SULT" duration="00:00:01.1390000" startTime="2026-12-07T06:39:01.9997505+08:00" endTime="2026-12-07T06:39:03.1383754+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aca99bcd-9a80-4c63-b361-a47d9a963296" />
+    <UnitTestResult executionId="24cd7df3-5a8d-4a5f-bd09-8ac121f52b5d" testId="9c6a2818-b4ea-8f4b-cde1-c11447b80d6b" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeUsesItsOwnRowInCompactAndWideLayouts" computerName="SULT" duration="00:00:00.0560000" startTime="2026-12-07T06:39:03.1393756+08:00" endTime="2026-12-07T06:39:03.2059873+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="24cd7df3-5a8d-4a5f-bd09-8ac121f52b5d" />
+    <UnitTestResult executionId="6a61dbd4-4671-448f-900d-145fca41dd94" testId="9758ea3e-01cf-de8c-742c-2c68d69f8758" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeKeepsKeyboardFocusAndOffersAllGamesFromEmptyResults" computerName="SULT" duration="00:00:00.4170000" startTime="2026-12-07T06:39:03.6159493+08:00" endTime="2026-12-07T06:39:04.0304828+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6a61dbd4-4671-448f-900d-145fca41dd94" />
+    <UnitTestResult executionId="c4771919-11dc-4115-9078-f089c35e1917" testId="d7f88460-08ff-ed68-e8ba-d88636c5a6a2" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(themeMode: Dark)" computerName="SULT" duration="00:00:00.5680000" startTime="2026-12-07T06:39:00.1648093+08:00" endTime="2026-12-07T06:39:00.7309220+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c4771919-11dc-4115-9078-f089c35e1917" />
+    <UnitTestResult executionId="76db2671-09a3-4ab1-9094-44e78237996d" testId="a00ff961-84bb-59e1-2c15-5a9d6e89bfd0" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ReadActionsUseBoundCommandsAndExposeTheirSafetyScopeToAutomation" computerName="SULT" duration="00:00:00.4190000" startTime="2026-12-07T06:39:04.0975410+08:00" endTime="2026-12-07T06:39:04.5144673+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="76db2671-09a3-4ab1-9094-44e78237996d" />
+    <UnitTestResult executionId="62ff3a1e-d960-4e19-911d-f3fa319022ee" testId="1d0ec54b-6cd6-f5db-8207-153ce9c83a1b" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.DenseNotificationTitleKeepsItsFullTextAvailableToMouseAndAutomation" computerName="SULT" duration="00:00:00.4200000" startTime="2026-12-07T06:39:03.2079874+08:00" endTime="2026-12-07T06:39:03.6139495+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="62ff3a1e-d960-4e19-911d-f3fa319022ee" />
+    <UnitTestResult executionId="784909c9-22c7-4a1c-a33f-bb9c91bb28fc" testId="e8b6f6bc-d009-0777-7719-081cceadb06e" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ClearFiltersResetsSearchAndScopeToCurrentGame" computerName="SULT" duration="00:00:00.4540000" startTime="2026-12-07T06:38:59.0673970+08:00" endTime="2026-12-07T06:38:59.4962211+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="784909c9-22c7-4a1c-a33f-bb9c91bb28fc" />
+    <UnitTestResult executionId="35fd9f18-daac-4fa9-ae25-1eb4cbf0a3af" testId="e4c960ea-532c-a5f2-5143-52e2c20477ff" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(themeMode: Dark)" computerName="SULT" duration="00:00:01.2680000" startTime="2026-12-07T06:39:00.7329210+08:00" endTime="2026-12-07T06:39:01.9987492+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="35fd9f18-daac-4fa9-ae25-1eb4cbf0a3af" />
+    <UnitTestResult executionId="87e97d73-185f-4cca-9b76-c9cd19558e21" testId="0466adfe-b4be-899f-954b-757aef1f0862" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(themeMode: Light)" computerName="SULT" duration="00:00:00.6660000" startTime="2026-12-07T06:38:59.4982206+08:00" endTime="2026-12-07T06:39:00.1628101+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="87e97d73-185f-4cca-9b76-c9cd19558e21" />
+    <UnitTestResult executionId="01da3e9c-c0e8-49f1-843d-e56a0475a221" testId="91604f2a-3ffc-a2db-646f-0a028bafefbf" testName="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.CompactLayoutKeepsListOpenAndMakesDetailsAnExplicitToggle" computerName="SULT" duration="00:00:00.0650000" startTime="2026-12-07T06:39:04.0320041+08:00" endTime="2026-12-07T06:39:04.0955411+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="01da3e9c-c0e8-49f1-843d-e56a0475a221" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.CompactLayoutKeepsListOpenAndMakesDetailsAnExplicitToggle" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="91604f2a-3ffc-a2db-646f-0a028bafefbf">
+      <Execution id="01da3e9c-c0e8-49f1-843d-e56a0475a221" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="CompactLayoutKeepsListOpenAndMakesDetailsAnExplicitToggle" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeUsesItsOwnRowInCompactAndWideLayouts" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="9c6a2818-b4ea-8f4b-cde1-c11447b80d6b">
+      <Execution id="24cd7df3-5a8d-4a5f-bd09-8ac121f52b5d" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="GameScopeUsesItsOwnRowInCompactAndWideLayouts" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeKeepsKeyboardFocusAndOffersAllGamesFromEmptyResults" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="9758ea3e-01cf-de8c-742c-2c68d69f8758">
+      <Execution id="6a61dbd4-4671-448f-900d-145fca41dd94" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="GameScopeKeepsKeyboardFocusAndOffersAllGamesFromEmptyResults" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(themeMode: Light)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="0466adfe-b4be-899f-954b-757aef1f0862">
+      <Execution id="87e97d73-185f-4cca-9b76-c9cd19558e21" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.DenseNotificationTitleKeepsItsFullTextAvailableToMouseAndAutomation" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="1d0ec54b-6cd6-f5db-8207-153ce9c83a1b">
+      <Execution id="62ff3a1e-d960-4e19-911d-f3fa319022ee" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="DenseNotificationTitleKeepsItsFullTextAvailableToMouseAndAutomation" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(themeMode: Light)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="0c59ff36-c948-950f-982b-f5d34fb7ec3b">
+      <Execution id="aca99bcd-9a80-4c63-b361-a47d9a963296" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(themeMode: Dark)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="e4c960ea-532c-a5f2-5143-52e2c20477ff">
+      <Execution id="35fd9f18-daac-4fa9-ae25-1eb4cbf0a3af" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(themeMode: Dark)" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="d7f88460-08ff-ed68-e8ba-d88636c5a6a2">
+      <Execution id="c4771919-11dc-4115-9078-f089c35e1917" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ClearFiltersResetsSearchAndScopeToCurrentGame" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="e8b6f6bc-d009-0777-7719-081cceadb06e">
+      <Execution id="784909c9-22c7-4a1c-a33f-bb9c91bb28fc" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="ClearFiltersResetsSearchAndScopeToCurrentGame" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ReadActionsUseBoundCommandsAndExposeTheirSafetyScopeToAutomation" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="a00ff961-84bb-59e1-2c15-5a9d6e89bfd0">
+      <Execution id="76db2671-09a3-4ab1-9094-44e78237996d" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="ReadActionsUseBoundCommandsAndExposeTheirSafetyScopeToAutomation" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.NewNotificationDoesNotTakeKeyboardFocusFromSearch" storage="d:\workplace\github\gamesavecenter\tests\gamesavecenter.playnite.tests\bin\release\net472\gamesavecenter.playnite.tests.dll" id="95e88d6e-3a72-13d3-f8f8-79a9868c1997">
+      <Execution id="6d5c9340-b2a7-410f-af00-d7f4eb6d3274" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests" name="NewNotificationDoesNotTakeKeyboardFocusFromSearch" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="95e88d6e-3a72-13d3-f8f8-79a9868c1997" executionId="6d5c9340-b2a7-410f-af00-d7f4eb6d3274" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0c59ff36-c948-950f-982b-f5d34fb7ec3b" executionId="aca99bcd-9a80-4c63-b361-a47d9a963296" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9c6a2818-b4ea-8f4b-cde1-c11447b80d6b" executionId="24cd7df3-5a8d-4a5f-bd09-8ac121f52b5d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9758ea3e-01cf-de8c-742c-2c68d69f8758" executionId="6a61dbd4-4671-448f-900d-145fca41dd94" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d7f88460-08ff-ed68-e8ba-d88636c5a6a2" executionId="c4771919-11dc-4115-9078-f089c35e1917" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a00ff961-84bb-59e1-2c15-5a9d6e89bfd0" executionId="76db2671-09a3-4ab1-9094-44e78237996d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1d0ec54b-6cd6-f5db-8207-153ce9c83a1b" executionId="62ff3a1e-d960-4e19-911d-f3fa319022ee" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e8b6f6bc-d009-0777-7719-081cceadb06e" executionId="784909c9-22c7-4a1c-a33f-bb9c91bb28fc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e4c960ea-532c-a5f2-5143-52e2c20477ff" executionId="35fd9f18-daac-4fa9-ae25-1eb4cbf0a3af" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0466adfe-b4be-899f-954b-757aef1f0862" executionId="87e97d73-185f-4cca-9b76-c9cd19558e21" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="91604f2a-3ffc-a2db-646f-0a028bafefbf" executionId="01da3e9c-c0e8-49f1-843d-e56a0475a221" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="11" executed="11" passed="11" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.39]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:01.48]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:01.54]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:09.92]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

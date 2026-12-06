@@ -1,6 +1,6 @@
 # Task 5：最终集成版本可见宿主补核
 
-产品界面没有在本批修改。现有通知范围说明换行实现已集成于产品 SHA `87da11d21319329520af976b41e3332dcddae21c`；本次补录该最终集成版本的深色长标题与浅色窄窗可见宿主证据，并复核空结果和键盘焦点。
+2026-12-06 的实际宿主续核子批次未修改产品；2026-12-07 的通知窄窗布局改进另见本文末尾。现有通知范围说明换行实现已集成于产品 SHA `87da11d21319329520af976b41e3332dcddae21c`；前述子批次补录该版本的深色长标题与浅色窄窗可见宿主证据，并复核空结果和键盘焦点。
 
 ## 场景与结果
 
@@ -49,8 +49,50 @@ Playnite 和 Worker 随后通过官方 `--shutdown --userdatadir` 正常退出�
 
 该离屏结果生成于源码提交 `19a4f70d987c19088248754bb1b3e799adfd3ad8`。与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 比较，通知视图和 RenderHarness 夹具没有变化；差异为设置页、设置专用资源令牌及相应测试，资源改动只影响设置字段/维护页帮助文字。此处仅补足离屏带数据子场景；实际浅色窄窗筛选、批量操作和 UIA 顺序仍待真实宿主验证，Task 5 总状态不变。
 
-## 同 SHA 门禁与旧证据
+## 旧产品 SHA 87da 门禁与旧证据
 
 产品 SHA 的根目录入口此前已实际调用 `GameSaveCenter-Run.cmd` 并以 exit 0 结束：Release 构建 0 warning/0 error，TRX 2,171 项（2,113 通过、0 失败、58 跳过），ZIP/PEXT、安装版本 `0.6.73` 与六个程序集身份匹配。Windows workflow [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 的基线 SDK [job 145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 和 SDK 10 [job 145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均 `completed/success`。本提交只增加证据与文档，不改产品、测试、脚本或资源，因此沿用这些同产品 SHA 门禁。
 
 旧候选的 980×640 深色、1040×700 浅色、当前游戏键盘切换及筛选结果批量已读验证，仍见[任务 5 候选与门禁记录](../../../../../ai/WORKLOG.md#2026-12-02-舒适度任务-5-通知范围说明候选)。本次证据更新不改变任务 5 总状态：最终 SHA 的深色长标题与未选中游戏说明、浅色 980×640 页面及键盘搜索焦点子场景“已实施并验证”；浅色窄窗带数据筛选/批量范围和真实 UIA 读屏顺序仍“待验及原因”。
+
+## 2026-12-07 通知页窄窗布局对照
+
+**清单场景、已有覆盖与缺口。** 对照[清单第 5 项](../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：在 980×640、1040×700 核对范围/级别/时间/搜索/批量操作和首屏通知行数。此前当前产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的浅色 980×640 实际 Playnite 通知页无数据行；因此它只验证页面、窗口和搜索焦点，不能代表筛选、批量范围或 3 行场景。此次改进先以相同 4 条合成记录、1 条未读，在 Light/Dark 的 WPF 窗口回归中比较 980×640 与 1040×700；它是自动化/离屏证据，不冒充实际 Playnite。
+
+**玩家可见变化与对照。** 980 DIP 以下且内容宽度至少 680 DIP 时，搜索、级别和时间筛选改为同一排，刷新和详情按钮保留在该排；游戏范围及批量操作在下一排。复用共享 `GscTableRowHeightCompact` 令牌，将该密集布局中的通知行从 52 DIP 收至 44 DIP，布局回到宽窗或更窄的堆叠态时恢复默认值。搜索框最小可用宽度、级别/时间/游戏范围选择、刷新/详情/批量已读/清已读命令、键盘顺序和现有滚动方式均保留。
+
+| 对照窗口 | 修改前完整可见行 | 修改后完整可见行 | 修改后筛选/操作控件 |
+| --- | ---: | ---: | --- |
+| 980×640，Light 与 Dark | 2 | 3 | 搜索 252 DIP；级别/时间各 124 DIP；游戏范围 180 DIP；刷新 98.67 DIP、详情 122.67 DIP、批量操作 98.67 DIP |
+| 1040×700，Light 与 Dark | 3 | 4 | 搜索 312 DIP；级别/时间各 124 DIP；游戏范围 180 DIP；刷新 98.67 DIP、详情 122.67 DIP、批量操作 98.67 DIP |
+
+在同一主题和窗口下，首屏完整行数各增加 1；截图可见长通知标题/来源文字仍完整显示。该结果证明视口空间使用改善，不表示异步填充耗时或真实宿主响应变快。
+
+![修改前浅色 980×640，2 行](automation/before-light-980x640.png)
+![修改后浅色 980×640，3 行](automation/after-light-980x640.png)
+![修改前深色 980×640，2 行](automation/before-dark-980x640.png)
+![修改后深色 980×640，3 行](automation/after-dark-980x640.png)
+
+![修改后浅色 1040×700，4 行](automation/after-light-1040x700.png)
+![修改后深色 1040×700，4 行](automation/after-dark-1040x700.png)
+
+同一合成筛选情境下没有当前游戏通知时，空结果状态显示“当前没有已选游戏；此范围暂时为空。”、“查看全部游戏”和“清除筛选”；没有同时露出错误的“暂无记录”面板。
+
+![Light 无当前游戏筛选结果](automation/after-light-980x640-empty-current.png)
+![Dark 无当前游戏筛选结果](automation/after-dark-980x640-empty-current.png)
+
+上述八张 WPF 测试窗口截图和具体控件宽度集中于[布局度量](automation/layout-metrics.txt)。修改前浅色/深色图 SHA-256 分别为 `9C560EAA16850A2D2397C041F01373B90162F5D4FE62C385C554CCE0875EED46`、`21FCFA930D9BCFDCF90EDB5F97D9A7DC0851B8E043DA832905851D7BBC8B83AB`；修改后 Light/Dark 980 图为 `5C7A89B316F059316FFF4E82787DB65504954FC12005BBE14A2C4A0D68870622` / `6067EA69E5A3438CBBD09DFA5B53C56AF434BFEFABA4F7DC513CF4E95A8C14AE`，Light/Dark 1040 图为 `9B80301AD5CE6E8EB2815215053720CB6F03BD6180E50242D82943FD12047E50` / `DC65B65E86F9279315E0062AB1AF09B19ACEB069524F7A9902AD7245C2CA9090`；修改后无当前游戏 Light/Dark 图为 `151A43121F65618FFC26F0FD9DE1D56EF6542AABDB34B2D69078CE7A61515CE6` / `08AE42758B85D76AAF59F344FFA232BF359AF3AFDDB7F198D990960F432CA69D`。
+
+**自动化、离屏与实机边界。** `NotificationInboxViewBehaviorTests` 修改前/候选工作树各为 11/11 通过、0 失败、0 跳过；二者 TRX 分别为 SHA-256 `C300DBFCD57AA430BE8B697830894BA7031518C320AD7B940E1DD00C22314A69` 与 `2FA97AA54EE28CF0C27D36B33866F1A53FDC2CFCF1C3A4A77D6413661966F5C9`。候选测试包含 Light/Dark、980/1040、过滤控件宽度、命令可见性、键盘可达/命令身份及 44/52 DIP 行高；测试夹具在 4 条记录、1 未读下验证无当前游戏筛选的正确空态。截图是自动化测试窗口。已有旧 SHA 的 RenderHarness Light 1040×700 3/3 行属于离屏数据；两者均未运行 Playnite。
+
+实际宿主方面，最近一次最终 SHA Playnite Light 980×640 只有空通知页，证据见本 README 前文。新候选尚未在最终产品包的可见 Playnite 带合成通知页操作，真实 UIA 仍只得到 `EmptyWindowAutomationPeer`。因此窄窗自动化与视口收益子场景当前记为“待验及原因”（精确最终 SHA 根入口和 CI 尚未运行，实际带数据宿主也未核对）；现阶段任务 5 总项仍“待验及原因”。
+
+**迭代失败与修正记录。** 以下原始 TRX 留在 `diagnostics/`，用于保留真实断言和身份失败，不计入最后通过数：
+
+| 诊断 | 原因 | 修正 |
+| --- | --- | --- |
+| [测试身份错误](diagnostics/testhost-identity-mismatch.trx)（SHA-256 `49416C79E2708FCB1EDC7526BAD3DC8B3AAD4CA949FC80F38F815B14F7DBF63C`） | 运行标记 `GscBuildCommit=87da` 与当时 checkout HEAD `8e6c843e` 不一致，安全身份断言按设计阻止。 | 之后以正确 checkout identity 运行；不能把错误标记尝试算作功能回归。 |
+| [首个紧凑筛选布局行数失败](diagnostics/first-dense-layout-rowcount-failure.trx)（SHA-256 `6721AFBAF607421128EE47229C41D60B0EF98AD0B432505865018A4DAB406D25`） | 控件集中到更少行后数据区仍显示 2 行，布局空间收益没有发生。 | 将搜索/筛选/操作分行重新编排，并使用共享 44 DIP 紧凑行令牌，再比较实际完整行数。 |
+| [响应式行断言失败](diagnostics/responsive-row-expectation-failure.trx)（SHA-256 `FCB4AC58DBA210DBE46BA73238E94961076AA8BD5508A84735C203B6A1D3F7D6`） | 断言沿用旧筛选行位置，未跟随 dense layout 的新控件位置。 | 更新断言到实际行/列；没有降低可见控件宽度、行数或命令断言。 |
+
+根目录 `GameSaveCenter-一键构建安装运行.cmd` 对这份产品候选的结果与触发该候选的 `windows-build.yml` 双 SDK job 会在最终 SHA 下方补记；通过之前不将产品候选标记为交付完成。实际宿主带数据操作仍然独立待核。Task 13 冻结验收继续放在任务 1–30 最后。
