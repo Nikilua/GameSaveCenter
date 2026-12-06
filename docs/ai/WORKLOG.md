@@ -1,3 +1,19 @@
+## 2026-12-06 舒适度任务 30：当前版本隔离升级实机复核
+
+按清单第 30 项，补核 a56 产品代码的 0.6.73 插件从上一版隔离配置与 SQLite 读取两款同名游戏、备注、无封面备份及偏好的能力。既有 12-02 证据包含 0.6.72 实际宿主与 Worker/插件生成历史，再由 fe29f276 的 0.6.73 读取；本次新复核则补当前 a56 安装身份、私有 Worker IPC、浅色、键盘选择和首次/重开页面操作。
+
+当前隔离 profile 为 .tmp/comfort-task30-a56-upgrade/profile-host，ProfileId 4dfa328b-a325-4459-b393-c66977e7e4d6。Playnite PID 28868、Worker PID 34712，Worker 数据及 SafeSaves 均在该 profile。manifest 确认为 0.6.73；六个程序集 ProductVersion 均为 0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59，逐个安装哈希匹配 package。私有 dashboard.get 返回 Success=true、WorkerHealthy=true、同一 build identity、66 款管理游戏。
+
+本轮克隆 profile 初始没有历史行。0.6.72 Worker 实际初始化旧 SQLite 后，正常关闭并使用旧 schema 注入两条合成历史记录及有效 ZIP；所以本次不声称此两行由 0.6.72 Worker 生成。之前 12-02 的真实 Worker/插件生成数据仍是来源证据。a56 读取后数据库快照 SHA ad3d54f04a0ad73b95136abdc2080fe10fe7e15124b5464f54588239cadc3683，SQLite integrity ok、外键检查为空，A/B 备注、ID、ZIP 绝对路径保持，封面/通知记录为空；数据与配置散列见[唯一 Task30 证据](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md)。
+
+可见 Playnite 角标 0.6.73、Worker 正常。深/浅主题均在实机显示，减少动效保持关闭；两条同名结果可区分 ID，键盘 Down/Enter 从 A 切到 B 后备注随之更新。首页→历史重开；通知与媒体页从其他页切回后仍分别显示 0 未读、0 项/0 B。实际窗口截图为 1473×1053 物理像素，CUA 逻辑窗口约 982×702。自动化树未提供控件信息，不记 UIA 覆盖。Worker 日志有 Dashboard fetch 25–26 ms / apply 5 ms 与 66 项选择器 0 ms；历史/通知/媒体页应用级首开及二次打开时延仍未打点，CUA 往返不计入，故 Task30 总体继续“待验及原因”。
+
+本轮定向回归最终 40/40 通过：DatabaseMigrationHarness 4、PortableSettings/PluginSettingsLoadRecovery 12、PageSwitch/ThemeSwitch/NotificationInbox/MediaWorkspaceStateCache 24，0 失败、0 跳过。仓库 global.json 所需 SDK 8.0.423 未安装，故从 %TEMP% 使用 SDK9.0.302，显式给出源码 HEAD 739eb69784bd096046ddbfca1f77bf310b3215ce。页面组第一次因程序集缺少 GscBuildCommit 为 23/1/0；TRX 保留，按身份规则重建并同筛选重跑后 24/0/0。未跳过断言。
+
+产品代码 SHA a56db8a11e6f2a831a5ce600aac9b9daabb04f59 的根入口运行记录 20261205T200010399Z-cbfe094f：调用 GameSaveCenter-Run.cmd、入口 exit 0、TRX 2,170（2,112/0/58）、发布和 ZIP/PEXT、0.6.73 安装与六程序集身份通过；该根安装使用 Task18 profile，不代表本 Task30 profile。Actions [#1762](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321) 基线 [145807264720](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264720) 与 SDK10 [145807264886](https://github.com/Nikilua/GameSaveCenter/actions/runs/47562654321/job/145807264886) 均 completed/success。本批未改源码，遵守纯文档不重跑根入口或 CI。
+
+本批未删除（逻辑删除 0 B）：profile/Worker、旧版来源和安装、升级前后数据库、有效 ZIP、package、宿主截图与全部 TRX（含首次测试身份失败）用于运行或追溯，全部保留。没有改动其他注册 worktree；当前 main 上游 origin/main，没有活跃并行代理。C/D 开始余量 6,325,661,696 / 10,617,286,656 B，结束 6,293,708,800 / 10,553,917,440 B，净变化 -31,952,896 / -63,369,216 B，非清理回收。
+
 ## 2026-12-06 舒适度任务 29：PNG 保存失败后的带数据宿主复核
 
 对照[舒适度清单第 29 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：空间不足时须保留旧 PNG、清理临时文件、保持画廊选中与排序，随后可同路径重试。既有 `7930abb3` 定向用例 44/44；`ebe05f94` 的 R11 为 33/33，磁盘不足回归通过；当前产品 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的 SDK9 定向用例 TRX 1/1 通过、0 失败/未执行。已单独记录从仓库 cwd 使用 SDK9 时 `global.json` 所需 8.0.423 不存在的解析失败；成功重试从 `%TEMP%` 启动 SDK9，未改 pinned SDK 或测试断言。

@@ -1,3 +1,9 @@
+## 2026-12-06 舒适度任务 30：当前版本隔离升级实机复核
+
+清单 30 的 0.6.73 当前代码版已补实际隔离 Playnite、私有 Worker dashboard.get、同名 A/B 键盘切换、深浅主题及历史/通知/媒体空态。a56 产品包六个程序集身份匹配，Worker build identity 对齐；升级后 SQLite integrity ok、外键为空、两份备注保持。本次克隆缺少历史，所以旧 schema 的两行和有效 ZIP 是 SQLite fixture 注入；不要说这两行由本次 0.6.72 Worker 生成，真实 Worker 数据来源仍指向 12-02 旧宿主记录。当前针对迁移/配置/页面主题 40/40 通过，首次 UI 回归的 GscBuildCommit 身份失败已保留原 TRX 并同筛选复跑 24/24。Task30 继续待验仅因历史/通知/媒体应用级首开与二次打开时间没有可比记录；CUA 往返不能替代。a56 根入口与 #1762 双 SDK 门禁复用，纯文档不重复运行。唯一证据：[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md)，详细运行日志见 [WORKLOG](WORKLOG.md#2026-12-06-舒适度任务-30当前版本隔离升级实机复核)。
+
+Task30 profile 位于 .tmp/comfort-task30-a56-upgrade/profile-host，当前 Playnite/Worker 28868/34712 与私有 pipe 保持运行供后续检查；不复用其他任务 profile。当前 main 上游 origin/main；多个历史 worktree 均未触碰。Task13 冻结验收仍留到 1–30 最后执行。
+
 ## 2026-12-05 用户 UI 反馈 3：设置窗口尺寸联动候选
 
 用户图三的独立设置窗比后方 GameSaveCenter 页面大很多。生产主题原本已复用 `AdaptiveThemePaletteFactory`。`GameSaveCenterSettingsView` 只在所在窗口有明确 `Owner` 时限制设置子窗 `MaxWidth/MaxHeight`；跟随 Owner 缩小，Owner 放大不覆盖用户较小窗口，卸载后恢复原上限，无 Owner 时不改宿主策略。候选产品 SHA `c51abd6daf3868a44da940384cdba249217c19f1` 已推送且 `origin/main` 相同。SDK8 Release 设置 Owner 定向 2/2、图一回顾顺序 20/20、图二日历/历史 33/33 均通过，430 PNG 离屏 Render QA 0 `PROBLEM`。这些不替代 Playnite 实机。根目录入口调用 `GameSaveCenter-Run.cmd` 后在编译前因旧隔离 Playnite PID 23716 与 Task23 Worker PID 28200 exit 1；未安装或停止其他任务进程。Windows run #1750 `47453369092` 基线与 SDK10 job 均 completed/success，每 job 主套件 2,170 项、2,112 通过、0 失败、58 跳过；具体 job 与 artifact 身份见唯一证据。Owner 关系、合成宿主、pipe 尚缺，维持“待验及原因”。清理了本批已完成 `.tmp`/Render QA 输出共逻辑 93,186,174 B，D 盘空余增加 94,863,360 B；保留最新包和文档证据。唯一证据：[设置页尺寸与主题对照](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-window-size/README.md)。不要强杀或覆盖 23716/28200 所在的其他任务 profile；Task13 冻结验收留最后。
