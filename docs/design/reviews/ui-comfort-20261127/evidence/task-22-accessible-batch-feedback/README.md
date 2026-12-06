@@ -53,3 +53,25 @@ PID `7988` 仍处于 `Startup Error`。任务 8 的第二次启动诊断将该 P
 为补齐数据，在保留原 profile 的前提下复制 .tmp/comfort-task22-host-72c69805-profile 到独立候选 .tmp/comfort-task22-followup-a56db8a1-profile；原库 gamesavecenter.db SHA-256 A3FEE8C113B473CE32428865F0D36D558E060AF611F37848935CB9CCEACA03CD 未改。候选 Worker DB 在离线合成副本上设当前游戏 16246ed8-8a3f-4a8d-87a0-be6840afbd5f 的 7 条通知为未读；另一同名游戏 45 条及全局 1 条原为未读且保持，数据库 integrity_check=ok，副本 DB SHA-256 E712BA2B500834A8FC21D574F32E4F6741BBC371544084E4F9E1CFB56E4FB581。两个游戏共 272 条合成备份。产品扩展 Worker 身份为 0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59。
 
 隔离 Playnite PID 2144 与 Worker PID 34088 使用候选 profile 和独立 Worker 数据路径启动，日志确认 a56 Worker 初始化；私有 pipe 名由启动环境单独生成，但本次未取得在线 pipe 响应。Computer Use 返回的窗口对象标题为 Playnite（HWND 33818020），可见截图内容却是独立 Windows“系统 > 屏幕”设置窗口；刷新并再次激活仍不一致，因此未点击、未改通知状态、未创建/删除/重排回顾顺序。对候选 profile 发出的官方 --shutdown helper exit 0，后续确认 Playnite/Worker 进程为 0；原始 profile 与候选合成副本均保留。Task22 继续“待验及原因”：还需在可见 Playnite 中选中 1–3 项，实际移除第 2、3 项并执行当前游戏批量已读，核对焦点续接、一次性 Toast、同名/全局数据保持及读屏。
+
+## 当前产品 SHA 的带数据宿主复核（2026-12-06）
+
+本节补齐并取代上节 a56 窗口错配后的待操作结论；之前日志保留为历史，不代表当前宿主仍未操作。产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的根入口、安装身份与 CI 已在 [同 SHA 图三路径布局验收](../../../../../ai/WORKLOG.md#2026-12-06-图三设置路径字段布局最终验收)验证：根目录 `GameSaveCenter-一键构建安装运行.cmd` 调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,171 项（2,113 通过、0 失败、58 跳过）；ZIP/PEXT、0.6.73 安装版本和六程序集 identity 对齐。Windows workflow [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 的[基线 SDK job](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 [SDK 10 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均 completed/success，远端包含该产品 SHA。本轮仅补文档与实机证据，未改产品文件。
+
+### 自动化
+
+最终产品 SHA 上按 `NotificationInboxReadActionsTests` 与 `ProgressRecapOrderBehaviorTests` 定向运行 27 项，27 通过、0 失败、0 未执行。TRX：[task22-87da-focused-sdk9302.trx](tests/task22-87da-focused-sdk9302.trx)，SHA-256 `B1FE79ADCA6355067FE12E5269169F518FF53C9688EFBE40CBF2E0E155ECBF10`；PowerShell 控制台原始输出：[task22-87da-focused-sdk9302-output.txt](tests/task22-87da-focused-sdk9302-output.txt)。本机只安装 SDK 9.0.302，而仓库 `global.json` 固定 8.0.423；第一次命令未能启动，原始 SDK 选择诊断保留在 [sdk-resolution-initial-20261206.txt](diagnostics/sdk-resolution-initial-20261206.txt)。随后从仓库外临时目录调用 SDK 9 对相同 net472 测试项目运行，项目仍按原测试和断言执行。该补充回归不替代 87da 根入口使用基线 SDK 的完整门禁。
+
+### 可见隔离 Playnite：当前游戏批量已读
+
+使用从 `.tmp/comfort-task22-host-72c69805-profile` 复制并重新指向自身数据库的隔离副本 `.tmp/comfort-task22-followup-a56db8a1-profile`。Profile marker、Playnite `DatabasePath`、自动备份路径、Worker 数据目录、扩展目录和私有管道均指向副本；Worker 在线 `dashboard.get` 返回健康、版本 `0.6.73.0`、build identity `0.6.73+87da11d21319329520af976b41e3332dcddae21c`，主页可见 `GSC Audit Synthetic 001`。没有将该 profile 连接到真实库。
+
+操作前通知收件箱显示 53 条未读；“当前游戏”过滤显示 `7/53`。点击“筛选结果全部已读”后页面即时显示 46 条未读，单次 Toast 写明当前合成游戏的 7 条通知已读且筛除项保持原状。离线核对副本 SQLite：`integrity_check=ok`；该游戏从 7 未读变为 0 未读，另一同名游戏仍为 45 未读，全局记录仍为 1 未读，合计 46 条未读。前后可见截图：[操作前](host/task22-current-game-before-87da11d2-visible-1200x720.png)、[Toast 与操作后](host/task22-current-game-after-toast-87da11d2-visible-1200x720.png)。
+
+### 可见隔离 Playnite：画廊移除后继续键盘操作
+
+进度画廊已有 3/3 张截图，选中三项后顺序区显示 3 项。用户已授权在该隔离副本删除第 2、3 项：点击中间项的 X 后顺序变为 2 项，原第 3 项移到第 2 位且删除按钮取得焦点；按 Enter 移除最后一项后留下第 1 项，焦点继续位于剩余项 X 按钮。截图依次为[3 项前态](host/task22-order-before-remove-3of3-87da11d2-visible-1200x720.png)、[移除中间项后](host/task22-order-after-middle-remove-2of3-87da11d2-visible-1200x720.png)、[Enter 移除末项后](host/task22-order-after-remove-last-1of3-87da11d2-visible-1200x720.png)。没有执行备份、恢复、PNG 导出或游戏命令。
+
+上述窗口图来自可见深色 Playnite，截图为 1204×718 像素；实机键盘 Enter 已覆盖。当前 UI Automation peer 返回 `EmptyWindowAutomationPeer`，没有可读取的屏幕阅读器客户端事件，因此无法据此宣称 Toast/移除焦点已被真实读屏播报。最终 SHA 的浅色、窄窗、减少动效宿主矩阵也未在本 profile 重跑（此前定向自动化覆盖不等于宿主覆盖）。两个业务场景的可见操作与数据范围状态为**已实施并验证**；Task22 整体验收仍为**待验及原因**，仅剩 UIA/读屏事件与最终宿主矩阵，继续处理其他清单项不受此缺口阻塞。
+
+隔离 Playnite PID `36052` 与 Worker PID `33268` 已通过官方 `Playnite.DesktopApp.exe --shutdown --userdatadir <profile>` 正常关闭，helper exit 0，随后确认两者均退出。

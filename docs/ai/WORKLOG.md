@@ -15333,3 +15333,19 @@ Task18 目录 12 张截图及历史宽窗参照共 766,426 B（本次键盘流�
 ## 2026-12-06 用户图三设置表单字段布局候选
 
 此候选已完成最终验收，唯一完整记录位于 WORKLOG 顶部“图三设置路径字段布局最终验收”及[设置页唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)；本节不重复维护实现、证据或门禁结论。
+
+## 2026-12-06 舒适度任务22：87da 最终 SHA 带数据宿主操作
+
+**场景、已有覆盖与缺口。** 清单第22项要求当前游戏可见通知批量已读，并在画廊移除中间项/末项后让键盘和焦点继续工作。既有自动化已覆盖稳定游戏 ID、排除同名/全局与筛除通知、一次性 Toast 文案、移除中间/末项后的 WPF 焦点；Light/Dark、760×640、键盘及减少动效亦有定向覆盖。之前 a56 实机只遇到 Playnite 窗口映射错位，未把它当作本次成功结果。本次在最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离合成副本完成实际操作，图片和逐步记录只维护于[Task22 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+
+**定向回归。** `NotificationInboxReadActionsTests` 与 `ProgressRecapOrderBehaviorTests` 在当前源码上的定向运行 27/27 通过、0 失败、0 未执行；TRX SHA-256 为 `B1FE79ADCA6355067FE12E5269169F518FF53C9688EFBE40CBF2E0E155ECBF10`，保存于 README 链接的 tests 目录。本机只有 SDK 9.0.302，第一次在仓库目录运行时被 `global.json` 要求的 8.0.423 拦截；原始输出已归档。随后由仓库外的临时工作目录调用已安装 SDK 9，对同一 net472 项目及同一过滤表达式运行，没有改动断言或过滤组。产品基线 SDK 门禁仍以同 SHA 根入口和 GitHub workflow 结果为准。
+
+**最终 SHA 的根入口与 CI（复用，不重复执行）。** 87da11d 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；完整 TRX 2,171 项（2,113 通过、0 失败、58 跳过），发布、ZIP/PEXT、0.6.73 安装版本及六程序集 build identity 均匹配 87da。细节及安装报告引用[图三路径布局最终验收](#2026-12-06-图三设置路径字段布局最终验收)。该产品 SHA 的 Windows workflow [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线 job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK 10 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均 completed/success。当前批仅改文档并添加它引用的图片/TRX，沿用此同 SHA 门禁。
+
+**可见隔离宿主结果。** 重新校验的候选 profile `.tmp/comfort-task22-followup-a56db8a1-profile` 的 Playnite、Worker 数据目录、扩展安装目录和专属 IPC 均为隔离路径；Worker 的 dashboard IPC 返回 Healthy、版本 0.6.73.0、build identity `0.6.73+87da11d21319329520af976b41e3332dcddae21c` 和两款合成游戏，主页显示 `GSC Audit Synthetic 001`。没有访问或修改真实 Playnite 库。
+
+通知页操作前全局 53 条未读，“当前游戏”显示 7/53；点击“筛选结果全部已读”后总数降至 46，单次 Toast 明确当前合成游戏 7 条已读、被筛除项保持原状。离线只读核对副本 SQLite `integrity_check=ok`：当前游戏 7 条变为已读，同名另一游戏仍 45 条未读、全局仍 1 条未读。画廊在 3/3 载入截图中选中三个回顾项；删除中间项后余 2 项且原末项移至第 2 位，再按 Enter 删除它后余第 1 项，键盘焦点停留在剩余删除按钮。没有触发备份、恢复、PNG 导出或实际游戏命令。五张实际窗口图均为深色 1204×718，列表见唯一 README。
+
+**清理与状态。** 隔离 Playnite PID 36052 与 Worker PID 33268 经官方 `--shutdown --userdatadir` 正常退出，helper exit 0，后续进程数为 0。UIA 仍返回 `EmptyWindowAutomationPeer`，没有屏幕阅读器客户端事件；最终 SHA 的浅色/窄窗/减少动效宿主矩阵还未重跑。因此本次两个可见操作和数据范围“已实施并验证”，Task22 整体仍“待验及原因”；这个剩余验证不阻塞后续清单任务。
+
+**临时输出与磁盘复核。** 本批定向测试目录 `.tmp/comfort-task22-current-87da11d2` 解析在仓库 `.tmp` 内，共 44,220 B；路径链及内容无重解析点，Git 跟踪 0，worktree 0。目录内保留当前 SHA 的 TRX 和控制台输出；隔离 Playnite/Worker 已退出。PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 精确清理请求被自动审查策略拒绝，实际删除 0 B；未用其他手段绕过。C/D 盘余量在本轮检查由 6,099,881,984 / 8,174,542,848 B 变为 6,099,353,600 / 8,174,403,584 B（−528,384 / −139,264 B），变化无法归因于删除。保留该目录以维持 stdout 指向的原始测试输出路径和诊断对应关系；另有可点击、稳定归档的 TRX/SDK 解析诊断与五张实机截图见 Task22 README。

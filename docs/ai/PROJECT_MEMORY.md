@@ -2739,3 +2739,7 @@ Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 m
 ## 2026-12-06 用户图三设置字段视觉基线
 
 用户图三剩余表单控件按 Demo 的 `LabFieldLabel`（12pt、Medium、主题次级色）继续打磨。路径页原共享标签列 150 DIP；候选改为 112 DIP，给每个输入多 38 DIP，并用 `GscSettingsFieldLabel` 共享动态资源样式。保留 `GscWpfUiPathTextBox`、Worker/Ludusavi/目录/Rclone/远端 Binding、Path/RemoteTarget 粘贴行为及镜像开关语义。`SettingsPathFieldLayoutSourceTests` 在 SDK 9.0.302 与显式源码身份下 1/1 通过，临时 TRX 写入本批 `.tmp`。本机当前只安装 SDK 9，完整根入口应通过 `scripts/sdk-baseline.ps1` 按 `global.json` 引导 SDK 8.0.423，且只能用最终提交 SHA 验收。先前不符合协议的两次调用诊断保存在图三同一证据目录；不要误记为产品测试失败。最终同 SHA 双 SDK CI 与可见 Playnite深浅/窄窗/键盘/减少动效仍待，当前标“待验及原因”。
+
+## 2026-12-06 Task22 87da 当前 SHA 实际操作已补齐
+
+同一 Task22 README 补录最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的带数据可见宿主与 27/27 定向测试。隔离 synthetic profile 中当前游戏 7 条通知批量已读，另一同名游戏 45 条与全局 1 条继续未读；全局计数 53→46，Toast 单次显示范围/数量/保持条件。画廊保留第1项，实际删除第2项和末项，并用 Enter 继续删除，焦点停留于剩余删除按钮。Worker identity 与私有 pipe 匹配当前 SHA，Playnite/Worker 已用官方关闭入口正常退出。87da 根入口和 workflow #1782 同 SHA 门禁已有通过证据。UIA `EmptyWindowAutomationPeer` 不提供真实读屏事件，最终 SHA 浅色/窄窗/减少动效实机矩阵未跑，Task22 整体仍待验；不阻塞其他项。勿重复创建 Task22 证据，引用 [唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
