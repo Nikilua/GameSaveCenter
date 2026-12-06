@@ -68,11 +68,158 @@
       "bytes": 43848,
       "sha256": "9521cdffa7312564e2f19120e9e552cfa5284d8ed1d54dd071a87c0c586cb0a6",
       "link": "../../task18-calendar-isolated-host-870ee-20261206/host-light-restored-narrow-643x533.jpg"
+    },
+    {
+      "file": "a56-host-light-main-682x522dip-20261206.jpg",
+      "bytes": 70913,
+      "sha256": "F549D2524CBB3FD2209A8B6D419EFFEBB5D0FA69FCF3D9F3AA3E272C07590231",
+      "windowDip": [
+        682,
+        522
+      ],
+      "pixelSize": [
+        1023,
+        783
+      ],
+      "mode": "Light main page"
+    },
+    {
+      "file": "a56-settings-light-owner-682x522dip-20261206.jpg",
+      "bytes": 74042,
+      "sha256": "1BF6847656159F98F8C7944CCFD63797A624BC5D426408F4C09BD34D96B6BEB7",
+      "windowDip": [
+        682,
+        522
+      ],
+      "pixelSize": [
+        1023,
+        783
+      ],
+      "mode": "Light appearance settings"
+    },
+    {
+      "file": "a56-host-dark-main-682x522dip-20261206.jpg",
+      "bytes": 70253,
+      "sha256": "BDDD6F4ECE802DE8113B1A43FCD2CC804BEE3931C9D16258F109CE509ABAEDE5",
+      "windowDip": [
+        682,
+        522
+      ],
+      "pixelSize": [
+        1023,
+        783
+      ],
+      "mode": "Dark main page"
+    },
+    {
+      "file": "a56-settings-dark-owner-682x522dip-20261206.jpg",
+      "bytes": 64500,
+      "sha256": "F8DE4BA0901646DF1BF074E3B5E7CDCFEC61F1F2C6D71D23020CA7B29C9DE438",
+      "windowDip": [
+        682,
+        522
+      ],
+      "pixelSize": [
+        1023,
+        783
+      ],
+      "mode": "Dark appearance settings"
+    },
+    {
+      "file": "a56-settings-dark-owner-982x702dip-20261206.jpg",
+      "bytes": 89998,
+      "sha256": "06DFF1D2FE2902B63F067F1DC3B42DCECA1470B4DED8E2951997674788822733",
+      "windowDip": [
+        700,
+        600
+      ],
+      "ownerDip": [
+        982,
+        702
+      ],
+      "pixelSize": [
+        1050,
+        900
+      ],
+      "mode": "Dark settings after owner restored"
+    },
+    {
+      "file": "a56-host-dark-main-982x702dip-20261206.jpg",
+      "bytes": 124508,
+      "sha256": "FC92DDDD5F596B230E8A22475583ED78492F4CC0621C8E02CEB61567012DB61F",
+      "windowDip": [
+        982,
+        702
+      ],
+      "pixelSize": [
+        1473,
+        1053
+      ],
+      "mode": "Dark main page after owner restored"
     }
   ],
   "not_verified": [
-    "settings window resizing with a narrower owner in actual Playnite",
-    "owner enlargement restoring the settings window maximum size",
-    "host-side system theme change while using Follow Playnite mode"
+    "host-side system theme change while using Follow Playnite mode",
+    "keyboard arrow selection within the theme popup (Alt+Down opens; Up did not move the focused item)",
+    "control-level visual redesign against the Demo"
+  ],
+  "a56FollowupHostSession": {
+    "productSha": "a56db8a11e6f2a831a5ce600aac9b9daabb04f59",
+    "installedVersion": "0.6.73+a56db8a11e6f2a831a5ce600aac9b9daabb04f59",
+    "profile": ".tmp/comfort-task30-a56-upgrade/profile-host",
+    "profileId": "4dfa328b-a325-4459-b393-c66977e7e4d6",
+    "playnitePid": 28868,
+    "workerPid": 34712,
+    "workerData": ".tmp/comfort-task30-a56-upgrade/profile-host/GameSaveCenter",
+    "workerPipe": "GameSaveCenter.Worker.Isolated.Task30.20261206.4dfa328ba3254459b393c66977e7e4d6",
+    "syntheticGames": 66,
+    "ownerHwnd": 21824994,
+    "settingsOwnerHwnd": 25232908,
+    "getWindowGwOwnerMatches": true,
+    "windowsScale": "150%",
+    "windowSizesDip": {
+      "ownerInitial": [
+        982,
+        702
+      ],
+      "settingsInitial": [
+        700,
+        600
+      ],
+      "ownerShrunk": [
+        682,
+        522
+      ],
+      "settingsAfterOwnerShrink": [
+        682,
+        522
+      ],
+      "ownerRestored": [
+        982,
+        702
+      ],
+      "settingsAfterOwnerRestore": [
+        700,
+        600
+      ]
+    },
+    "reducedMotionEnabled": false
+  },
+  "a56ThemeOperations": [
+    {
+      "from": "Dark",
+      "to": "Light",
+      "settingsPreviewChanged": true,
+      "hostPageChangedAfterPlayniteSave": true,
+      "saved": true
+    },
+    {
+      "from": "Light",
+      "to": "Dark",
+      "settingsPreviewChanged": true,
+      "hostPageChangedAfterPlayniteSave": true,
+      "saved": true,
+      "finalMode": "Dark"
+    }
   ]
 }
