@@ -42,7 +42,7 @@ Task30 profile 位于 .tmp/comfort-task30-a56-upgrade/profile-host，当前 Play
 
 ## 2026-12-06 舒适度任务 29：目标占用失败与同路径重试宿主复核
 
-清单第 29 项已有 `7930abb3` 定向 44/44、`ebe05f94` 根 R11 33/33 与磁盘不足自动化；当前 a56 的 SDK9 定向 TRX 1/1。可见隔离 Playnite 中用两条合成回顾实际走 PNG 保存框：共享锁失败后原文件散列不变、临时文件 0、选择顺序 2/9 保留；解锁后同路径重试成功。该操作验证通用发布失败恢复，不代表真实空间耗尽或 0x80070070 专属提示。Task29 总体仍“待验及原因”。a56 根入口/六程序集/安装打包同 SHA 已在 Task18 profile exit 0，CI #1762 两 SDK jobs 成功；不能声称该根安装属于 Task29 profile。清理测试临时副本时，两个精确目录的 `Remove-Item` 被自动审查 policy block 拒绝；逻辑删除 0 B、目录留存，清理和卷变化详见唯一证据：[Task29 PNG 空间不足重试](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+清单第 29 项已有 `7930abb3` 定向 44/44、`ebe05f94` 根 R11 33/33 与磁盘异常回归；当前 a56 曾有 SDK9 定向 1/1。2026-12-07 在产品文件等同 SHA `87da11d` 的 checkout 上重跑 `DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview`，SDK9.0.302 结果 1/1、0 失败/跳过，覆盖部分写入后 `0x80070070`、目标/顺序保护、异常提示及同路径重试。它模拟异常，不是实际填满磁盘。可见隔离 Playnite 仍只有共享锁失败后旧文件散列不变、临时文件 0、顺序 2/9 保留并同路径重试成功；真实磁盘耗尽提示和宿主实测未验，Task29 总体仍“待验及原因”。产品 SHA `87da11d` 根入口/安装/六程序集与 CI #1782 双 SDK 已通过。该批 SDK 首次解析失败的原始诊断、最终 TRX、清理 policy block 与空间读数详见唯一证据：[Task29 PNG 空间不足重试](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
 
 ## 2026-12-05 舒适度任务 25 局部过滤收益不足
 

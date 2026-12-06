@@ -1,3 +1,7 @@
+## 2026-12-07 舒适度任务 29 当前 SHA 空间不足自动化复核
+
+产品文件与 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致；`DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 在 SDK 9.0.302 下 1/1 通过、0 失败、0 跳过。它注入部分 PNG 写入后的 `0x80070070`，验证旧目标、选择顺序、临时文件、专属提示与同路径重试；该自动化子场景“已实施并验证”，没有真的填满卷。真实宿主磁盘满提示仍缺，Task29 总项保持“待验及原因”。同产品 SHA 根入口/安装/六程序集与 Windows run #1782 双 SDK已通过；本批只补测试证据和文档，不重跑产品入口。Task13 冻结验收仍最后执行，唯一记录见[Task29 README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+
 ## 2026-12-07 舒适度任务 26 隔离启动复核
 
 Task26 仍为“待验及原因”。以 Task26 自有 profile 重启后，显式传入独立 Worker 数据目录及随机 request/event pipe；插件日志从 Task26 自有 `Extensions` 加载 a56 产品，观察到 66 款合成游戏，私有 `dashboard.get` 返回 66 款和匹配 build identity。CUA 截图仍是 Codex 聊天覆盖层，未向窗口发送输入，因此没有重验 A→B→A、翻页和详情操作。首次直启漏传数据目录环境变量，WorkerLauncher 会回退 `%LOCALAPPDATA%\GameSaveCenter`；只读了该目录文件元数据，没有打开数据库内容，官方 shutdown exit 0 后保留现场且未尝试恢复。今后宿主启动必须显式注入数据目录与 pipe。详情见[Task26 唯一工作日志](WORKLOG.md#2026-12-06-舒适度任务-26-后台取消测量与带数据宿主复核)。Task13 冻结验收仍最后执行。

@@ -1,0 +1,12 @@
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'test' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+Global SDK file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs: 9.0.302 [C:\Program Files\dotnet\sdk]
+
+The PowerShell location change did not move the dotnet process out of the repository SDK resolver scope.

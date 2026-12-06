@@ -16,6 +16,14 @@ Windows workflow run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/r
 
 尝试在 SDK 8.0.423 缺失的本机环境用 SDK 9.0.302 对当前代码单独重跑该测试类。首次 `dotnet test --artifacts-path ...` 在“正在确定要还原的项目”后退出 1，没有生成 TRX；第二次 `--no-restore` 重试也没有生成 TRX，并出现 50 个同一父进程的 SDK9 MSBuild `/nodemode:1 /nodeReuse:false` 子节点。已保存[原始运行诊断](diagnostics/sdk9-restore-stall-output.txt)，核对 PID/命令行/SDK 后结束这 50 个本次测试节点；没有修改代码、降低断言或把本地失败计作通过。最终候选的 33/33 通过证据来自上面的同 SHA 根入口，而非这两次本地尝试。
 
+## 2026-12-07 当前产品文件定向复跑
+
+当前 `src/`、`tests/` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 一致。`DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 在 SDK `9.0.302` 下 1/1 通过、0 失败、0 跳过；该测试属于自动化/离屏证据。它在原文件已存在时模拟部分写入后抛出 HResult `0x80070070`，逐项断言旧 PNG 字节不变、选择和编排顺序保持、失败临时文件被删除、提示“目标磁盘空间不足。请释放空间，或选择其他目录再保存。”；随后对相同的目标路径再次写入，校验 PNG 尺寸与像素完全匹配预览。测试临时目录通过进程 `TEMP/TMP` 环境变量定向至本批 `.tmp`。
+
+成功 [TRX](tests/task29-diskfull-r11-87da11d2.trx) 为 3,276 B，SHA-256 `4775402CFB1E568F060750418A2384F310B15506218BCEA9D6DA7F1B748A4DB6`；归档内容与运行原件一致，原件仍留在 `.tmp/comfort-task29-diskfull-r11-87da11d2/TestResults/`。首轮从仓库目录启动时仍被 `global.json` 要求的 SDK 8.0.423 拒绝；已保留[原始 SDK 解析诊断](diagnostics/sdk-resolution-first-attempt.txt)，归档内容与 `.tmp/comfort-task29-diskfull-r11-87da11d2/diagnostics/` 中原件哈希一致。再从 `%TEMP%` 以 SDK9.0.302 运行成功，未改固定 SDK 或测试断言。产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的根入口此前 exit 0，TRX 2,171（2,113/0/58）、安装和六程序集身份匹配；Windows [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 基线/SDK10 jobs 均 completed/success。没有产品源码修改，因此不重复根入口。
+
+该测试以合成异常覆盖代码路径，没有填满真实卷，也没有在 Playnite 中触发 0x80070070 提示。已有实际宿主仍是共享锁拒绝替换：旧文件字节、临时文件、选中项与顺序都保持，解锁后同路径重试成功。共享锁宿主子场景“已实施并验证”；真实空间耗尽和专属提示仍“待验及原因”，Task29 整体继续“待验及原因”。精确空 scratch 目录 `.tmp/comfort-task29-diskfull-r11-87da11d2/system-temp/gsc-recap-full` 的 `Remove-Item -LiteralPath ... -Recurse -Force` 请求被自动审查在 PowerShell 启动前 policy block 拒绝；未删除、未改用其他方式，逻辑删除 0 B，目录仍保留。完整目录来源、占用、Git/reparse/worktree 检查与 C/D 余量见 WORKLOG 本项记录。
+
 ## 2026-12-05 初次宿主缺口
 
 截至 2026-12-05，没有在可见 Playnite 中展示保存 PNG 对话框、旧文件字节校验及同路径重试；也没有验证真实磁盘耗尽。后续补验见下节。
