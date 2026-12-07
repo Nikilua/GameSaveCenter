@@ -12,7 +12,7 @@ RenderHarness 已有 Light 1040×700 DIP 通知离屏帧：3/3 行可读、未�
 
 ## 2026-12-07 舒适度任务7 当前主线导航回归
 
-当前 checkout `06dcc46c` 与产品SHA `87da11d2` 的 `src/tests` 一致；`CompactWorkspaceTableViewportBehaviorTests`、`ProgressRecapOrderBehaviorTests`、`R07ResizeStressBehaviorTests`、`R11HistoryTimeNavigationBehaviorTests` 在SDK9 Release/net472 72/72通过。测试TRX及SHA见[Task7摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。这些属于自动化；深浅、窄窗/宽窗和手工重排只在旧 f95 宿主看到，当前产品SHA可见操作和UIA/读屏顺序仍待，Task7整体保持“待验及原因”。产品根入口/CI沿用87da/#1782。`.tmp/comfort-task7-current-06dcc46c-tests`清理请求被自动审查阻止，30,958,443 B保留、未换删除方式。
+Task7 自动化证据：checkout `06dcc46c` / 产品源码 `87da11d2` 的 `CompactWorkspaceTableViewportBehaviorTests`、`ProgressRecapOrderBehaviorTests`、`R07ResizeStressBehaviorTests`、`R11HistoryTimeNavigationBehaviorTests` 在 SDK9 Release/net472 72/72 通过；TRX/SHA 见[Task7摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 的隔离 Playnite 已补浅色带数据历史搜索与详情、深色图库、3/9 选择及减少动效设置截图；同 SHA 根入口 exit 0，2,171项（2,113通过/0失败/58跳过），#1807 两个 SDK job 成功。宿主正常关闭，Playnite 与 Worker 均退出。当前包下跨行换位结果仍无法从截断名称确认，UIA/读屏顺序也未取得实证，故 Task7 总项仍“待验及原因”；唯一证据页为[Task7 实机 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)。测试目录的先前清理请求被自动审查拒绝，30,958,443 B保留；宿主 profile `.tmp/comfort-task7-visible-ffb461dc-profile` 暂留为 Task8 合成数据复制源。Task13仍最后。
 
 ## 2026-12-07 Task3 后台事件当前源码关联复核
 

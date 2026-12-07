@@ -8,7 +8,7 @@
 
 ## 2026-12-07 舒适度任务7 当前主线导航回归
 
-当前 checkout `06dcc46c28c82625c943b6de2a1e3dc20c12f1b8` 的源码/测试与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同；紧凑视口、回顾排序、缩放压力、历史日期导航 SDK9 Release/net472 共72/72通过、0失败/跳过，自动化子场景“已实施并验证”。实际深浅主题、窄/宽窗、搜索清除、选择往返和回顾换位已有 f95 可见宿主记录；当前 SHA 可见宿主及 UIA/读屏顺序仍缺，Task7总体“待验及原因”。证据见[Task7当前复跑摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。根入口和双 SDK沿用87da/#1782；临时测试目录30,958,443 B清理请求被自动审查拒绝，逻辑删除0 B、目录保留。Task13仍最后。
+Task7 当前产品宿主 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 已在独立合成 Playnite profile 补浅色历史 100/10,139、全历史命中 1/1、版本详情/恢复保护提示、深色图库 9/9 与 3/9 选择，以及设置页“启用界面动画”关闭的实机证据；设置保存后插件页面实际切为深色。Task7 自动化为 SDK9 Release/net472 72/72（checkout `06dcc46c`，关联产品源 `87da11d2`），产品同 SHA 根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），#1807 基线和 SDK10 job 均成功。实机已官方 shutdown，Playnite/Worker 均退出。最终包下跨行顺序结果因卡片文字截断未确认，UIA/读屏树仍为空，Task7总项继续“待验及原因”；详情见[Task7实机证据](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)及[自动化摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。`.tmp/comfort-task7-current-06dcc46c-tests`的旧精确清理请求已被自动审查拒绝并保留；新隔离宿主 profile 暂留作 Task8 数据种子。Task13最后。
 
 ## 2026-12-07 舒适度任务30 当前主线迁移与主题回归
 
