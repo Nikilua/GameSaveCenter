@@ -2835,3 +2835,7 @@ checkout `037270759dde73d2279b24a96991f2f59efe2e69` 的 `BackupCoverTests` 4/4�
 ## 2026-12-07 Task23 当前集成 SHA 可见宿主续核
 
 在 `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的专属 profile 上，Windows-MCP 实际打开 GSC 深色首页并确认 Worker 身份与私有管道；但进入通知页的操作没有形成可核对的页面变化，故 Task23 仍“待验及原因”，不能用首页截图声称 Escape/Space 覆盖。唯一截图、profile 路径、门禁、正常退出和存储状态见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前集成-sha-带数据宿主导航尝试)。保留 profile 继续复测，Task13 仍放最后。
+
+### Task23 当前源码自动化更新
+
+FFB 的通知视图已从 87da 修改，故当前 checkout `aa1a153d` 重新运行 `NotificationInboxViewBehaviorTests`，11/11、0失败/跳过；逐树确认 `src/tests` 与产品 SHA `ffb461dc` 相同。自动化子场景“已实施并验证”，唯一 TRX 与原宿主缺口写入 Task23 README。TRX `codeBase` 指向 `.tmp/comfort-task23-current-aa1a153d` 测试 DLL，因此保留326文件/30,868,528 B构建输出供追溯，逻辑删除0 B；本批 C/D 可用空间由5,062,705,152 / 25,217,265,664 B变为5,051,322,368 / 25,185,574,912 B。Task23 实机通知页仍待验、Task13 仍最后。

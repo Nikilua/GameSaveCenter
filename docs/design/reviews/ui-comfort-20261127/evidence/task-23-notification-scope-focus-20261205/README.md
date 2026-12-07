@@ -103,3 +103,11 @@ checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的 `src/tests` 与产品 SH
 **门禁与状态。** 没有源码、测试、脚本或资源变化；产品身份沿用同 SHA `ffb461dc...` 的根目录一键入口 exit 0、TRX 2,171 项（2,113 通过、0 失败、58 跳过）及 Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 的基线与 SDK 10 两个成功 job。本批只补实机记录和截图，不重跑产品入口或重复触发 CI。Task23 总体仍为“待验及原因”；下一次复测应在此 profile 上直达通知页并完成真实 Escape→Space 操作，再补浅色/窄窗；未具备第二块实体显示器时保留跨屏场景待验。
 
 **空间与留存。** 本批未删除文件，逻辑删除 0 B。截图占 645,172 B；隔离 profile、Worker 数据及本任务已有诊断保留，原因是仍需 Task23 复测。开始时 C/D 可用空间为 5,073,604,608 / 25,220,202,496 B，收尾时为 5,057,073,152 / 25,219,473,408 B，变化 −16,531,456 / −729,088 B；未执行清理，卷余量变化不归因于删除。
+
+## 2026-12-07 FFB 当前源码通知行为回归
+
+**场景与已有覆盖。** 清单第 23 项中的通知筛选 Escape 关闭、焦点返回、Space 重开已有 87da 自动化和 a56 深色宽窗空数据宿主证据；这次刷新到集成产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b`。当前 checkout 为文档提交 `aa1a153d12f153e46621434a193cf3e2844eace9`，执行前逐树确认 `src/tests` 与 FFB 完全一致。自动化子场景登记“已实施并验证”；真实通知页浅色/窄窗带数据输入仍未验，Task23 总项继续“待验及原因”。
+
+**定向回归。** SDK 9.0.302、VSTest 17.14.1、Release/net472，筛选 `FullyQualifiedName~NotificationInboxViewBehaviorTests`：11 通过、0 失败、0 跳过。构建身份设置为 checkout SHA `aa1a153d12f153e46621434a193cf3e2844eace9`，Playnite 源码测试的仓库身份守卫通过。TRX 为 [当前源码回归](tests/notification-inbox-current-aa1a153d-sdk9.trx)，19,044 B，SHA-256 `746324F3C5B3C8D98FF4D9A38F1458448DCC07F9B58F490AB9920BCAAFB0E588`。还原期间 NuGet 漏洞数据源 `api.nuget.org` 不可达并产生 NU1900 警告；所需项目完成还原、构建和测试，没有测试错误。
+
+**临时输出与门禁。** 独立输出 `.tmp/comfort-task23-current-aa1a153d` 共 326 个文件、30,868,528 B；路径链及子树无重解析点、Git 跟踪文件、嵌套 `.git` 或工作树，测试进程均已退出。已归档 TRX 中的 `UnitTest.storage`/`TestMethod.codeBase` 指向此目录的测试程序集；按引用保护保留该输出，不改写 TRX。没有执行删除，逻辑删除 0 B。C/D 可用空间由测试前 5,062,705,152 / 25,217,265,664 B 变为收尾 5,051,322,368 / 25,185,574,912 B，变化 −11,382,784 / −31,690,752 B；不归因于清理。仅为当前自动化证据，没有源码/测试/脚本/资源变更；产品根入口 exit 0、TRX 2,171（2,113/0/58）和 Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 两 SDK 成功沿用 FFB 同 SHA 证据，不重复运行入口。

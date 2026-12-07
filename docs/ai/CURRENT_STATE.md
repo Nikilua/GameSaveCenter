@@ -1255,3 +1255,7 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-07 Task23 当前集成 SHA 宿主导航尝试
 
 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的专属 Playnite profile 已实际打开 GSC 合成首页，私有 Worker 身份正确；导航操作仍停留首页，通知范围 Escape/Space 未实测，Task23 仍“待验及原因”。同 SHA 根入口 exit 0、TRX 2,171（2,113/0/58）、run #1807 两 SDK 成功沿用。Playnite 主窗正常关闭，profile 保留重试。完整证据在[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前集成-sha-带数据宿主导航尝试)。Task13 冻结验收仍最后。
+
+## 2026-12-07 Task23 FFB 当前源码通知行为复跑
+
+当前 checkout `aa1a153d12f153e46621434a193cf3e2844eace9` 的 `src/tests` 与产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 相同，SDK9.0.302 / Release/net472 通知行为组11/11通过、0失败/跳过。自动化子场景“已实施并验证”；可见 GSC 合成首页无法证明通知页 Escape/Space，Task23 总项仍“待验及原因”。同 SHA 根入口 exit0、TRX2,171（2,113/0/58）、run #1807 两SDK成功沿用。保留 TRX `codeBase` 所引用的 `.tmp/comfort-task23-current-aa1a153d`；细节见[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-ffb-当前源码通知行为回归)。Task13仍最后。
