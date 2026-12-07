@@ -1,3 +1,17 @@
+## 2026-12-07 舒适度任务25：当前 checkout 命令目录定向回归
+
+**清单场景、既有覆盖与缺口。** 对照[清单第25项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏变化后打开命令目录，测冷/热打开、输入和首个可选结果，并核对同名游戏与禁用命令。既有 Task25 可见宿主在 10,139 条合成历史下完成空查询 8 项、“存档”2 项、首项导航与 Escape 返回；profile 只有一个游戏，缺同名切换。既有 2k/10k 游戏选框输入基准不是命令目录延迟。本轮补当前 checkout 68 项 `CommandDirectory` 自动化，覆盖键盘、IME、禁用结果及 200 项过滤控制预算；200 项用例执行 3 ms，但冷/热启动和输入到首个可执行结果仍未测。因此局部过滤“实测收益不足”，Task25 总体仍“待验及原因”。
+
+**构建与当前源码自动化。** 当前 SHA `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 通过仓库 `scripts/build.ps1 -SkipTests -Configuration Release -OutputRoot <Task25 .tmp 隔离目录>`，使用缓存 SDK 8.0.423，XAML 结构 27/27，Release 全方案 build exit 0、0警告/错误。随后以相同隔离输出、`--no-build --no-restore` 运行 `FullyQualifiedName~CommandDirectory`：VSTest17.11.1/net472，68通过、0失败、0跳过，进程 exit 0。程序集 ProductVersion `0.6.73+bae3a64d7bff04080b64ce160b40d1044dcbf1a6`，SHA-256 `A1A4C6CD4D53AD6B05FC6F3B62D16446C03FB702FAC791CD00B4EA0C26F8994D`。TRX SHA `A33364CCF70636A2A291367362B29EF34E10BF2F1A5815B3D0FF3779391A2BEC`，控制台 SHA `216BA93222F2978FA28972DE1E7BA402E9EAEA6A03CD8372F1A13F183F83468B`；构建 summary SHA `B25EA33FE176C9FEC5B3D48951F8768245D1FDABB63ADFB5BD8005584936B384`。唯一详细记录见[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。
+
+首次裸 `dotnet test` 卡在还原且未运行测试；手动误设共享 `BaseOutputPath` 的 build exit1，0错误/警告；之后旧 c34 测试程序集触发仓库身份保护，68项中67过、1失败（assembly SHA c34，checkout HEAD bae3），失败 TRX与控制台保留。按仓库脚本从当前checkout重新编译后该身份检查通过；不把旧程序集失败算作产品回归失败。
+
+**产品门禁与状态。** 本轮只补回归/诊断/文档，无源码、测试、脚本或资源修改，不重跑根一键入口。`src/tests` 与 FFB 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 相同，沿用该 SHA 根入口 exit0、TRX 2,171（2,113通过/0失败/58跳过）、安装0.6.73及六程序集 identity；Windows #1807 基线和 SDK10 jobs成功。当前文档 checkout SHA `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 的 Windows run [#1820](https://github.com/Nikilua/GameSaveCenter/actions/runs/47838971376)，基线 job [146697270493](https://github.com/Nikilua/GameSaveCenter/actions/runs/47838971376/job/146697270493) 与 SDK10.0.401 job [146697270989](https://github.com/Nikilua/GameSaveCenter/actions/runs/47838971376/job/146697270989) completed/success。没有当前同名游戏切换、冷/热分布、首个可执行结果计时和禁用命令实机操作；Task25整体“待验及原因”，不声称交付完成。Task13冻结验收仍最后。
+
+**文档校验。** `python scripts/validate-source.py .` 通过；`git diff --check` 无错误；12 个本轮说明新增/使用的本地 Markdown 链接均存在。
+
+**清理与磁盘。** `.tmp/comfort-task25-current-bae3a64` 为当前批次生成目录，725个文件、165,357,983 B。逐项确认绝对路径严格位于仓库 `.tmp`，路径链及内容无重解析点、Git跟踪文件、嵌套Git/worktree、占用进程；8份归档结果源/目标哈希一致。保留的4份原始日志含旧目录字符串仅作历史元数据。PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后目标不存在。逻辑删除165,357,983 B；C盘4,985,217,024→4,985,217,024 B，D盘24,534,188,032→24,700,911,616 B（+166,723,584 B）。保留当前安装环境、Task25旧宿主profile和已归档的必要证据。
+
 ## 2026-12-07 舒适度任务22：当前源码回归与 Windows-MCP 宿主复核
 
 **场景、已有证据与缺口。** 对照[清单第22项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏可见通知批量已读须按稳定游戏 ID 保留同名游戏与全局记录，并只播报一次；画廊删除中间项/末项后焦点须接续。SHA `87da11d2` 的既有深色可见宿主已实际完成两项操作、核对 7→0/同名45/全局1未读保持及 Enter 焦点续接；对照 `87da11d2..ffb461dc`，相关后续变化限于 980 DIP 以下通知筛选紧凑排布/行高，批量范围、命令与画廊焦点逻辑未变。最终 FFB 当前宿主窄窗矩阵、UIA/读屏客户端事件仍缺，因此总体保持“待验及原因”。

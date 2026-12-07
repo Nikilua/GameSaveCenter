@@ -1,0 +1,14 @@
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:03.56]     GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.SearchPanelUsesTheInShellOverlayAndVirtualizedResults [FAIL]
+  失败 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.SearchPanelUsesTheInShellOverlayAndVirtualizedResults [96 ms]
+  错误消息:
+   System.InvalidOperationException : Playnite 源码测试检测到 checkout/程序集身份不一致，已阻止继续读取源码：程序集 commit=c34a9c3bfe012d3a232d87a22a8974521bbf2334，源码根 HEAD=bae3a64d7bff04080b64ce160b40d1044dcbf1a6，源码根=D:\workplace\github\GameSaveCenter，程序集=C:\Users\lopmatu\AppData\Local\Temp\9e080449-5028-4be1-8a91-fda4a2cd988a\9e080449-5028-4be1-8a91-fda4a2cd988a\assembly\dl3\4b3f5c19\83eda74a_3786dd01\GameSaveCenter.Playnite.Tests.dll。请清理隔离输出并从同一 checkout 重新构建。
+  堆栈跟踪:
+     在 GameSaveCenter.Playnite.Tests.TestRepositoryContext.GetValidatedIdentity() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\TestRepositoryContext.cs:行号 43
+   在 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.SearchPanelUsesTheInShellOverlayAndVirtualizedResults() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\CommandDirectorySearchTests.cs:行号 128
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task25-current-bae3a64\results\command-directory-vstest.trx
+
+失败!  - 失败:     1，通过:    67，已跳过:     0，总计:    68，持续时间: 13 s - GameSaveCenter.Playnite.Tests.dll (net472)

@@ -1,3 +1,9 @@
+## 2026-12-07 Task25 当前 checkout 命令目录回归
+
+命令目录定向范围在 SDK 8.0.423 Release/net472 下 68/68 通过、0失败/跳过；构建必须使用 `scripts/build.ps1` 的 SDK baseline、`MSBuildEnableWorkloadResolver=false` 与 `GscBuildOutputRoot`，裸 SDK9 路径会卡还原或失去项目隔离。200项过滤用例耗时3ms，局部过滤未显示可感知收益。现有10,139条历史可见宿主只有一个游戏，未覆盖同名切换、冷/热开页分布、首个可用结果计时及禁用命令实际操作；总体保留“待验及原因”。唯一证据维护在 Task25 README。无产品改动时沿用同产品 SHA 根入口与 CI，不冒充新产品交付；Task13仍最后。
+
+Task25 运行时构建/测试输出仅留在该批 `.tmp`，完成哈希核对并归档 TRX/诊断后清理；不要把历史诊断中的 `.tmp` 路径字符串当作仍在运行的依赖。
+
 ## 2026-12-07 Task22 当前 FFB 源码宿主复核
 
 当前主线 checkout `e1acad6cedcdaa186024463e96f698347e6f6fa2` 的 `src/tests` 与 FFB 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致，Task22 两个定向行为组 27/27 通过。既有 87da 带数据宿主操作覆盖批量范围和画廊焦点；本次 Windows-MCP 截图仍与 `EmptyWindowAutomationPeer` 焦点窗口错配，未作页面操作，profile SQLite 预置状态完整。详细证据与缺口集中于[Task22 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。纯文档批次复用 FFB #1807 两 SDK门禁；任务继续，不因宿主错配停下，Task13最后执行。

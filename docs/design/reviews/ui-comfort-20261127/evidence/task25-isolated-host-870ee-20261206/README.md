@@ -29,3 +29,17 @@ SDK 9.0.302 Release、net472 下 1/1 通过、0 失败、0 跳过。2,000 项连
 ## 缺口与状态
 
 当前隔离 profile 有 10,139 条历史记录，但只有一个合成游戏；未覆盖同名游戏切换、冷/热开页分布、首个可执行结果计时及禁用命令。历史自动化和局部过滤微基准已有；局部过滤记“实测收益不足”，Task25 全场景仍“待验及原因”。没有源码改动。
+
+## 2026-12-07 当前 checkout 命令目录定向复核
+
+**场景、已有覆盖与缺口。** 对照清单第25项：切换当前游戏后打开命令目录，测冷/热打开、输入和首个可选结果，并核对同名游戏及禁用命令。既有深色可见宿主覆盖 10,139 条历史合成数据下的开页、空查询 8 项、“存档”2 项、首项导航与 Escape 返回；当时 profile 只有一个合成游戏，未覆盖同名切换。既有 2,000/10,000 项游戏选框数据也不代表命令目录响应。当前仓库 `src/`、`tests/` 与 FFB 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致。
+
+**当前 checkout 构建与自动化。** Checkout `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 使用仓库 `scripts/build.ps1` 的隔离输出目录和缓存 SDK 8.0.423，Release 全方案构建 exit 0、0 警告/错误，XAML 结构校验 27/27。Playnite `net472` 测试程序集 SHA-256 `A1A4C6CD4D53AD6B05FC6F3B62D16446C03FB702FAC791CD00B4EA0C26F8994D`，ProductVersion `0.6.73+bae3a64d7bff04080b64ce160b40d1044dcbf1a6`。`CommandDirectory` 定向回归 68/68 通过、0 失败、0 跳过（VSTest 17.11.1）；包括禁用结果编辑键、方向键/Enter/Escape、IME 组合态、注册命令可用性、结果布局及 200 项过滤控制预算。200 项过滤测试用例总耗时 3 ms；它不代表首次/再次打开命令目录或键入到首个可执行结果的实际延迟。
+
+当前源码 [TRX](tests/task25-current-bae3a64-command-directory.trx) SHA-256 `A33364CCF70636A2A291367362B29EF34E10BF2F1A5815B3D0FF3779391A2BEC`；[控制台](tests/task25-current-bae3a64-command-directory-console.txt) SHA-256 `216BA93222F2978FA28972DE1E7BA402E9EAEA6A03CD8372F1A13F183F83468B`。构建 summary SHA-256 `B25EA33FE176C9FEC5B3D48951F8768245D1FDABB63ADFB5BD8005584936B384`，见 [构建证据](diagnostics/task25-current-bae3a64-build-summary.json)。自动化子场景“已实施并验证”。
+
+**被纠正的尝试与原始诊断。** 首次裸 `dotnet test` 停在 NuGet 还原阶段，无测试发现或 TRX；绕过仓库输出隔离配置的手动 build 以 exit 1 退出且未给错误计数。随后误用 c34 的旧测试程序集运行 68 项，67 通过、1 失败；失败是仓库身份保护检测到程序集 commit `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 与 checkout HEAD `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 不同，未被记为产品回归失败。三类原始输出及失败 TRX 均留在 [diagnostics](diagnostics/)；按仓库脚本从当前 checkout 重建后，68 项全部通过。
+
+**状态与门禁。** 局部过滤测试耗时远低于 100 ms 控制预算，没有证据说明过滤算法是主要等待来源，局部过滤子项继续“实测收益不足”，本轮不改性能策略。实际冷/热打开分布、首个可执行结果计时、同名游戏切换和禁用命令可见宿主操作仍缺，Task25 总体“待验及原因”。本轮无产品源、测试、脚本或资源变化，故不重跑一键入口；`src/tests` 与 FFB 产品 SHA 相同，沿用根入口 exit 0 / TRX 2,171（2,113/0/58）及 Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 两 SDK 成功证据。当前文档 checkout SHA `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 的 Windows run [#1820](https://github.com/Nikilua/GameSaveCenter/actions/runs/47838971376) 基线 job [146697270493](https://github.com/Nikilua/GameSaveCenter/actions/runs/47838971376/job/146697270493) 和 SDK 10.0.401 job [146697270989](https://github.com/Nikilua/GameSaveCenter/actions/runs/47838971376/job/146697270989) 均 completed/success。
+
+**清理与磁盘。** 临时构建/测试目录 `.tmp/comfort-task25-current-bae3a64` 经逐项核对位于仓库 `.tmp`，共 725 个文件、165,357,983 B；无重解析点、跟踪文件、嵌套 Git/worktree 或占用进程。8 份 TRX、控制台与 build summary 已复制到本 README 的 `tests/`、`diagnostics/`，源/归档 SHA-256 一致；其中 4 份原始诊断保留旧 `.tmp` 路径作为历史元数据，不是运行依赖。使用 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后目标消失。逻辑删除 165,357,983 B；C 盘余量 4,985,217,024→4,985,217,024 B，D 盘 24,534,188,032→24,700,911,616 B（+166,723,584 B）。保留仓库原有最新安装包、之前的可见宿主 profile 和正式诊断；本批新建的测试构建输出已清理。

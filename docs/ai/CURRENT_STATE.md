@@ -1,3 +1,9 @@
+## 2026-12-07 Task25 当前 checkout 命令目录回归
+
+Checkout `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 使用仓库隔离构建脚本和 SDK 8.0.423，Release 全方案 build 0 警告/错误；`CommandDirectory` 自动化 68/68 通过、0 失败/跳过，TRX 与旧程序集身份失败诊断收敛于[唯一 Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。200 项过滤测试用例 3 ms；没有证明冷/热打开或输入到首个可用结果，亦未覆盖同名游戏切换的实际宿主。局部过滤“实测收益不足”，Task25 整体“待验及原因”。本轮无产品改动，沿用 FFB/#1807 根入口，当前 checkout 文档 SHA 的 #1820 两 SDK jobs 已成功。Task13冻结验收最后执行。
+
+本批隔离 `.tmp` 删除 725 个文件/165,357,983 B，C 盘余量不变，D 盘余量增加 166,723,584 B；有效 TRX、失败诊断及构建身份摘要已归档到 Task25 唯一 README。未运行 Playnite UI，也没有产品安装或根入口重跑。
+
 ## 2026-12-07 Task22 当前 FFB 源码回归与宿主错配
 
 `src/tests` 与 FFB 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致；`NotificationInboxReadActionsTests`、`ProgressRecapOrderBehaviorTests` 当前源码回归 27/27 通过、0 失败/跳过。87da SHA 下既有带数据宿主已完成当前游戏批量已读与画廊中间/末项移除操作。Windows-MCP 当前 profile 重试仍把焦点报告为 `EmptyWindowAutomationPeer`、实际截图显示 ChatGPT/Bettbox；未操作控件，隔离数据库仍为53/53未读，官方 shutdown exit 0。Task22 总项继续“待验及原因”，详见[唯一 Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。产品门禁沿用 FFB 根入口与 run #1807；Task13 冻结验收最后执行。
