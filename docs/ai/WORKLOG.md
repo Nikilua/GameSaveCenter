@@ -15592,3 +15592,11 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 文档检查中，`python scripts/validate-source.py`、`git diff --check` 及本批新增本地链接/锚点校验均通过。全量链接扫查另发现旧的 `CURRENT_STATE.md` 已有引用 `../../artifacts/player-followup-c-38ecae44/entry-result.json` 当前不存在；该引用已存在于本批之前的 HEAD，本批未改写或删除它。
 
 本批从当前 C/D 卷余量 3,539,783,680 / 26,767,106,048 B 开始；提交前批末余量为 3,506,360,320 / 25,136,496,640 B，变化 −33,423,360 / −1,630,609,408 B。没有删除文件（逻辑删除 0 B）；临时 CI 复现目录 `.tmp/comfort-ci-cancel-repro-d543e4ad`（50个文件、92,716 B）仍用于保留 25 次 TRX 与控制台诊断，未清理，卷余量变化不归因于删除。未清理其他 `.tmp`/`artifacts` 路径。Task13 冻结验收仍最后执行。
+
+## 2026-12-07 舒适度任务 5 当前游戏长标题浅深主题宿主续核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第5项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：通知页在980×640与1040×700读清范围、级别、时间、搜索及批量操作，且含长游戏名/未选中游戏。先前最终产品SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 已在980×640浅/深主题完成53条带数据操作，10/53搜索、范围筛选和已读保护；本轮补当前选中游戏长名，不把不同窗口尺寸混报。
+
+**实机补测。** 为避免首次配置向导，直接把同 SHA 的 Task8 合成 profile 复制到 `.tmp/comfort-task5-host-ffb461dc/profile`，重置profile/device ID，Worker SQLite和扩展安装均落在独立目录，manifest登记私有 request/event pipe。未操作真实游戏库。六个 GSC 程序集的SHA-256逐一对照源profile相同；Worker日志从本profile扩展目录启动 `0.6.73.0`，build identity为 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`，宿主状态正常。Light与Dark实际通知页均显示完整换行的当前游戏长名；搜索“退出备份摘要”后10/53，未读仍46。截图为763×644像素。实际 UIA只得 `EmptyWindowAutomationPeer`，无法提供读屏事件顺序；故当前选中长名可见/搜索子场景“已实施并验证”，指定980/1040尺寸下长名组合与读屏仍“待验及原因”，Task5总体保持待验。
+
+截图、SHA-256、pipe、程序集哈希及每类证据的边界只集中维护于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。减少动效配置已关闭，但本轮没有测动效耗时；没有执行备份、恢复或批量已读。本轮无产品改动，沿用根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过）、0.6.73安装身份和 Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 两侧成功 job；不重复跑产品入口。Playnite窗口经Alt+F4关闭，随后未发现该profile的Playnite/Worker进程；Worker日志记有exit code `-1`，不把它描述为正常退出。profile保留；Task13冻结验收仍最后执行。

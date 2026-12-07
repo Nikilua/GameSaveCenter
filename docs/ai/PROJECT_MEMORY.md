@@ -1,3 +1,7 @@
+## 2026-12-07 Task5 当前选中长游戏名宿主补核
+
+清单第5项当前选中游戏场景已在最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的隔离可见 Playnite 中补测：Light/Dark 下长名称完整换行，搜索“退出备份摘要”均为10/53；实测窗口截图为763×644像素，不能替代980×640/1040×700指定尺寸组合。Worker 从Task5独立profile扩展路径启动，0.6.73 build identity匹配，六个GSC程序集哈希匹配源profile，私有请求/事件pipe独立。真实 UIA 返回 `EmptyWindowAutomationPeer`，屏幕阅读顺序和指定尺寸当前游戏长名组合仍“待验及原因”，Task5总体不升格。截图、hash、子场景状态、同SHA入口和#1807门禁统一补到[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。没有产品代码变化，不重跑一键入口；profile已正常关闭并保留，Task13仍最后。
+
 ## 2026-12-07 舒适度任务 5 通知页窄窗布局候选
 
 清单第5项的自动化/离屏窄窗对照中，4条合成通知、1条未读在 Light/Dark 980×640 从首屏2行提升至3行，在1040×700从3行提升至4行。窄窗把搜索、级别、时间、刷新和详情排为一行，游戏范围/批量操作另排一行，并在该密集布局复用共享44 DIP紧凑行高令牌；命令、绑定、选择和现有滚动保持不变。修改前后 `NotificationInboxViewBehaviorTests` 各11/11通过，截图、度量、TRX和迭代诊断集中于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），run #1807 两个 SDK job 成功；实际 Light/Dark 980×640 Playnite 通知页显示53/53全局记录、4行数据，深色搜索命中10/53，完成单条与批量已读。未选中当前游戏说明已满足；最终 SHA 的当前游戏长标题及真实 UIA/读屏顺序仍待，因此 Task5 总项继续“待验及原因”。Task13冻结验收仍最后执行。

@@ -1,3 +1,7 @@
+## 2026-12-07 Task5 当前游戏长标题宿主续核
+
+最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的隔离 Playnite 已补浅/深主题下当前选中长游戏名换行与通知搜索：实际窄窗截图 763×644 像素，查询“退出备份摘要”命中10/53，53条中46条未读；Worker 从本 profile 扩展目录启动，build identity 与 SHA 匹配，六个 GSC DLL 哈希与同 SHA 源 profile 一致。旧 980×640 两主题和带通知操作证据保留在 Task5 唯一 README。指定尺寸的当前选中长名组合和真实 UIA 读屏顺序仍待验（`EmptyWindowAutomationPeer`）；Task5 总项继续“待验及原因”。没有改产品代码；产品入口/#1807两侧门禁沿用既有同 SHA 结果。Playnite窗口经Alt+F4关闭，随后未发现该profile的Playnite/Worker进程；Worker日志记有exit code `-1`，不把它表述成正常退出。profile保留作复核证据；Task13仍最后执行。
+
 ## 2026-12-07 Task7/9 文档 SHA 的 Windows CI 复核
 
 Task7 文档 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 run [#1813](https://github.com/Nikilua/GameSaveCenter/actions/runs/47747026150) 在 SDK10 首次遇到一次 filtered-history cancel 测试超时；保留原始 artifact 后，同 SHA 重跑的 SDK10 与基线 job 均成功，run 终态成功。Task9 文档 SHA `d543e4adf193ae3291d042f983868c19e2b0da2a` 的 run [#1814](https://github.com/Nikilua/GameSaveCenter/actions/runs/47749319982) 两侧 job 均成功。只改文档，产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根入口及 #1807 门禁沿用；详细诊断、job 身份与 TRX 见[Worklog](WORKLOG.md#2026-12-07-舒适度任务79文档-sha-windows-ci终态)。

@@ -113,3 +113,23 @@ Playnite 和 Worker 随后通过官方 `--shutdown --userdatadir` 正常退出�
 **安装身份、入口与 CI。** 宿主使用根目录一键入口产物 `0.6.73`，产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b`；插件、Worker 与六个程序集身份均匹配该 SHA。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 汇总 2,171 项（2,113 通过、0 失败、58 跳过），构建、测试、发布、ZIP/PEXT、隔离安装和启动完成。Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 的基线 [job 146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 与 SDK 10.0.401 [job 146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 对同 SHA 均 completed/success。
 
 该隔离 profile 的 Worker 数据目录及私有管道与真实库分离；宿主操作只读筛选/查看并已读标记，没有执行备份或恢复。profile 使用官方 `--shutdown --userdatadir` 正常关闭。Task5 总项继续“待验及原因”，缺最终 SHA 下当前选中长名称的实际范围说明及真实 UIA/读屏证据；本次实测的 10/53 搜索结果、两主题四行和全部已读结果不替代上述缺口。
+
+## 2026-12-07 最终 SHA 当前游戏长名浅深主题宿主补核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第 5 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：在 980×640、1040×700 读清通知范围/级别/时间/搜索/批量作用范围，并覆盖长游戏名和未选中游戏。上节已记录最终 SHA 下 980×640 两主题、53 条数据、筛选与已读操作，以及未选中游戏说明。本次专门补当前游戏已选中时的长名称显示、搜索输入与双主题；实际捕获窗口为 763×644 像素，不能替代指定尺寸的完整组合验收。
+
+| 子场景 | 状态 | 实测结果与缺口 |
+|---|---|---|
+| 当前游戏长名称在通知页内可辨认 | 已实施并验证 | 最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的浅色和深色实际 Playnite 均完整显示合成游戏长名称并自然换行；截图为 763×644 像素。 |
+| 当前游戏上下文中搜索通知 | 已实施并验证 | 两主题均输入“退出备份摘要”并显示 10/53；合成库保持 53 条通知、46 条未读。该轮只筛选和查看，没有执行备份、恢复或批量已读。 |
+| 指定 980×640/1040×700 下长名称、范围说明及真实读屏顺序 | 待验及原因 | 此次窄窗实际截图为 763×644 像素；现有 980×640 最终 SHA 实机证据未含当前选中长标题。UIA 只返回 `EmptyWindowAutomationPeer`，不能报告真实读屏事件顺序。Task 5 总项保持“待验及原因”。 |
+
+![最终 SHA 浅色 Playnite：当前游戏长名称换行](host/final-ffb461dc-light-763x644-long-selected-current-game.png)
+![最终 SHA 浅色 Playnite：搜索命中 10/53](host/final-ffb461dc-light-763x644-long-selected-search-10of53.png)
+![最终 SHA 深色 Playnite：搜索命中 10/53](host/final-ffb461dc-dark-763x644-long-selected-search-10of53.png)
+
+三张图的 SHA-256 依次为 `0C9FE7A487D8339BA97C818CD7C3B54F85705709B3DCF533BCB4A0AF010E50FF`、`C522801E23EB537036D337ECCE8D18BB614C3D84C4BF180B44AE74A71FAD1A18`、`959C3EA8360632D4B6E8D709A1ADD2C55C86794807240BB233F2ED55FC4C6FC1`。截图为实际隔离 Playnite 窗口，非离屏或自动化渲染。
+
+**宿主与隔离身份。** profile `.tmp/comfort-task5-host-ffb461dc/profile` 是从 Task8 的同产品 SHA 合成 profile 独立复制，重新生成 profile/device ID；Worker 数据库在该 profile 内，manifest 记录独立的请求管道 `GameSaveCenter.Worker.Isolated.Task5.ffb461dc.b233f45e39124e978c8cad67c862c27b` 和事件管道 `GameSaveCenter.Worker.Events.Isolated.Task5.ffb461dc.b233f45e39124e978c8cad67c862c27b`。未触发首次配置/安装向导；由本轮直接完成 Playnite 菜单、主题和搜索操作。实际 Worker 启动日志指向此 profile 的扩展目录，版本 `0.6.73.0`、构建身份 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`；界面 Worker 状态正常。与源 profile 对比的六个 GameSaveCenter 程序集 SHA-256 全部匹配：插件 Contracts `FF11471244D0E09A23C254A773DD5521417E9356DC852C3C5F15B4180D296CD8`、插件 Core `EBD57256E3512BB8082D09C14E43CD8773C64E5F17F1BA1E753F7CF0AC95C22A`、插件 Playnite `7B932EAE34F36A0DBD07ED799214E0DB56E881C247B9FD037FB109D00AF5EEE1`、Worker Contracts `83815EF80FFC6A78EFC668A2C31435D3AC3BBAFFA04C480F93756BD3764E791E`、Worker Core `725DDE5B8AD1DD72580BD318A61648D539B98657E77F1E126AA4F0E0EEE5A2AD`、Worker `CACD59F2D3C91AB30F7BD9557214DA421BC5F7B1E035765CFE27C26CE3D32DF5`。Playnite 窗口经 Alt+F4 关闭；随后进程检查未发现该 profile 的 Playnite/Worker 进程。Worker 日志记录 owned Worker exit code `-1`，因此这里只记录进程已退出，不将其描述为官方 shutdown 或正常退出。profile 保留作唯一可追溯现场。该 profile 的 `EnableUiAnimations=false`，本次没有测量动效时长，因此不把它记作动效性能验证。
+
+**自动化、离屏、宿主和门禁边界。** 自动化/离屏四条通知同数据的前后视口对照仍为 980×640 两主题 2→3 行、1040×700 两主题 3→4 行；定向 `NotificationInboxViewBehaviorTests` 11/11 通过、0 失败、0 跳过。实际宿主证据由本节截图与上节 980×640 操作截图分别记录。产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的一键入口此前已实际调用 `GameSaveCenter-Run.cmd`、exit 0，TRX 2,171 项（2,113 通过、0 失败、58 跳过）；安装版本 `0.6.73`、六程序集身份匹配。Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 基线 [job 146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 和 SDK 10 [job 146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 均 `completed/success`。本次只补最终 SHA 的宿主证据和文档，没有修改产品源码、测试、脚本或资源；不重复跑产品入口。
