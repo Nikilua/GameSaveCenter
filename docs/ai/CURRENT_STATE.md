@@ -1,3 +1,7 @@
+## 2026-12-08 Task23 当前通知键盘自动化回归
+
+checkout `fd4c849d` 的源码/测试与产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 相同；SDK9 Release/net472 `NotificationInboxViewBehaviorTests` 11/11通过、0失败/跳过，自动化子场景“已实施并验证”。Windows-MCP只能枚举到ChatGPT且截图黑帧，当前SHA带数据Playnite Escape→Space输入、浅色/窄窗/减少动效和第二物理DPI仍“待验及原因”，Task23总项不升格。TRX与输出引用见[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。Task13冻结验收仍最后执行。
+
 ## 2026-12-08 Task24 Windows-MCP 宿主页与 CEF 捕获诊断
 
 5c7161 隔离 Playnite 主库页可见两条合成游戏；点开 GSC 后扩展日志确认 Overview attach 9.855 ms、Worker dashboard 453/61 ms（fetch/apply，71游戏/50任务）。扩展页 Windows-MCP 为黑帧且 UIA 是 `EmptyWindowAutomationPeer`，没有页面等待/取消输入。进程内 WPF 捕获重试在 CEF `platform_channel.cc:108 Access Denied (0x5)` 退出，原始日志与 hash 已归档于唯一[Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。隔离实例已正常关闭；Task24页面操作和主题/尺寸/键盘/减少动效保持“待验及原因”，继续下一任务，不等待用户桌面动作。Task13冻结验收最后。

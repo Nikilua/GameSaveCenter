@@ -104,6 +104,14 @@ checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的 `src/tests` 与产品 SH
 
 **空间与留存。** 本批未删除文件，逻辑删除 0 B。截图占 645,172 B；隔离 profile、Worker 数据及本任务已有诊断保留，原因是仍需 Task23 复测。开始时 C/D 可用空间为 5,073,604,608 / 25,220,202,496 B，收尾时为 5,057,073,152 / 25,219,473,408 B，变化 −16,531,456 / −729,088 B；未执行清理，卷余量变化不归因于删除。
 
+## 2026-12-08 当前源码通知键盘回归
+
+对照[清单第23项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：通知筛选 Escape 关闭后焦点返回，再按 Space 重开；自动化还覆盖窄窗与深浅主题。checkout `fd4c849d7887c60e977aa56d786ae60a7df54c83` 的 `src/`、`tests/` 与集成产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 完全一致。SDK 9.0.302 / Release / net472 当前 `NotificationInboxViewBehaviorTests` 为 11/11 通过、0 失败、0 未执行；自动化子场景“已实施并验证”。TRX [notification-inbox-current-fd4c849d-sdk9.trx](tests/notification-inbox-current-fd4c849d-sdk9.trx)，19,000 B，SHA-256 `59FEB3179DF122BF9A96344DE78224DBA107168EF6C5FC30D79898386B58A208`；原始控制台 [日志](diagnostics/notification-inbox-current-fd4c849d-sdk9-console.log)，5,198 B，SHA-256 `37B901B732B6C6125C525C032A367FDEF36EF95537C1915841855A10B341DAC8`。恢复阶段 NuGet 审计源 `api.nuget.org` 不可达产生 NU1900 警告；项目恢复、构建和测试仍完成，测试退出码0。
+
+本轮 Windows-MCP 快速检查只看到 ChatGPT 窗口，桌面截图全黑；没有在当前产品 SHA 的可见 Playnite 中执行输入，也没有启动可能弹出首次配置的实例。既有 a56 深色宽窗 Escape→Space 宿主仅用于旧版空通知数据对照，不能替代当前 SHA 带数据操作。当前浅色、窄窗、减少动效带数据宿主与第二物理 DPI 仍“待验及原因”，Task23 总项维持“待验及原因”。当前产品 SHA `5c7161...` 的根入口 exit 0、TRX 2,171（2,101/0/70）、六程序集身份和 Windows run [#1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 双 SDK 成功记录沿用 Task24 同 SHA 证据；本轮无产品代码/测试/资源改动，不重跑入口。
+
+测试输出 `.tmp/comfort-task23-current-fd4-tests` 共321个文件、30,865,947 B；TRX 的 `storage`/`codeBase` 指向该目录内测试程序集，因此保留输出以维持原始测试身份引用。目录及路径链无重解析点、Git跟踪文件或嵌套工作树，测试进程均已退出。逻辑删除0 B；开始测试时 C/D 可用4,787,724,288 / 23,048,658,944 B，批次收尾可用4,771,852,288 / 23,016,321,024 B；卷余量变化不归因于删除。保留测试程序集和诊断供本项追溯，其他任务输出未触碰。Task13冻结验收仍最后执行。
+
 ## 2026-12-07 FFB 当前源码通知行为回归
 
 **场景与已有覆盖。** 清单第 23 项中的通知筛选 Escape 关闭、焦点返回、Space 重开已有 87da 自动化和 a56 深色宽窗空数据宿主证据；这次刷新到集成产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b`。当前 checkout 为文档提交 `aa1a153d12f153e46621434a193cf3e2844eace9`，执行前逐树确认 `src/tests` 与 FFB 完全一致。自动化子场景登记“已实施并验证”；真实通知页浅色/窄窗带数据输入仍未验，Task23 总项继续“待验及原因”。

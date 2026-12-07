@@ -1,4 +1,10 @@
-﻿## 2026-12-08 舒适度任务24：Windows-MCP 导航与 CEF 捕获重试
+﻿## 2026-12-08 舒适度任务23 当前源码通知键盘回归
+
+对照[清单第23项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：通知范围筛选按 Escape 关闭后焦点回到筛选框，再按 Space 应能展开；还需窄窗/边缘、深浅主题、减少动效和第二物理 DPI。旧 a56 深色宽窗、空通知数据已实测 Escape→Space；本次 checkout `fd4c849d7887c60e977aa56d786ae60a7df54c83` 的 `src/`、`tests/` 与产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 一致，SDK9.0.302 Release/net472 `NotificationInboxViewBehaviorTests` 为11/11通过、0失败、0跳过。TRX、原始日志、哈希和隔离输出留存在[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。自动化子场景“已实施并验证”；Task23总体“待验及原因”。
+
+Windows-MCP 当前桌面截图全黑且只枚举到ChatGPT窗口，因此未声称当前SHA可见宿主输入；未启动可能弹首次配置的Playnite。产品SHA 5c7161的入口/安装身份与 run #1822 两侧成功已在Task24唯一记录，不为纯测试/文档更新重复运行。测试输出因原TRX引用其程序集路径而保留，逻辑删除0 B；收尾磁盘余量和保留理由见同一Task23 README。Task13冻结验收最后执行。
+
+## 2026-12-08 舒适度任务24：Windows-MCP 导航与 CEF 捕获重试
 
 **清单场景、已有覆盖与缺口。** 对照[清单第24项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史查询/回顾预览的快慢提示、等待可导航、取消后旧结果可用、重试及离页返入清理忙态。共享等待实现和 SDK9 当前源码定向 73/73 结果沿用[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)，本批不重复实现。
 
