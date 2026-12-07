@@ -1,0 +1,16 @@
+{
+  "Task": 23,
+  "ProfilePath": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task23-current-host-5c7161ec\\profile",
+  "ProfileId": "9ebe56d0-d81b-4ff1-a080-933afd3bb3c1",
+  "DeviceId": "e027c5057ca14fd09e267f7ef3a0f62d",
+  "WorkerDataDirectory": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task23-current-host-5c7161ec\\worker-data",
+  "RequestPipe": "GameSaveCenter.Worker.Isolated.Task23.5c.4779d73fb49e43e59459d8e2fa4ae5da",
+  "EventPipe": "GameSaveCenter.Worker.Isolated.Task23.5c.4779d73fb49e43e59459d8e2fa4ae5da.Events",
+  "ProductSha": "5c7161ece05a4bff0b9cebd32e1d1cc64608df4d",
+  "NotificationCount": 53,
+  "SyntheticGameCount": 2,
+  "CloudUploadEnabled": false,
+  "UiAnimationsEnabled": false,
+  "CreatedUtc": "2026-12-07T22:44:00.1580851Z",
+  "SourceProfile": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task23-host-deadf5a0"
+}

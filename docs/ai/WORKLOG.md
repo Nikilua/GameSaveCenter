@@ -1,4 +1,9 @@
-﻿## 2026-12-08 舒适度任务23 当前源码通知键盘回归
+﻿## 2026-12-08 舒适度任务23：当前产品带数据宿主捕获诊断
+
+对照清单第23项，当前 SDK9 通知行为组 11/11 通过，a56 深色宽窗已实测 Escape→Space 重开；5c7161 当前 SHA 的浅色/窄窗/减少动效与第二物理 DPI仍待。为补当前带数据宿主，使用 Task23 自有两款同名合成游戏和53条通知夹具的独立副本，扩展 DLL/EXE 逐文件 SHA 与5c7161产品安装副本一致；ProfileId `9ebe56d0-d81b-4ff1-a080-933afd3bb3c1`，Worker 数据和请求/事件 pipe均在新 Task23目录。PID 29180 启动后 Playnite 记录 App started，CEF `platform_channel.cc:108` 随即 Access denied (0x5)，扩展未加载，没有 Worker/pipe响应和页面输入；回退 FFB Task23 profile 的 PID 1880也复现。当前 profile、旧profile、日志、hash、既有根入口和CI证据集中在[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前产品带数据宿主启动与捕获诊断)。自动化子场景“已实施并验证”，实机缺口“待验及原因”；Task13最后。
+
+本轮没有产品源码/测试变化。沿用5c7161同 SHA 根目录一键入口 exit 0（确认调用`GameSaveCenter-Run.cmd`，TRX 2,171：2,101/0/70）及 Windows #1822 两侧 job 成功。空白启动 profile清理尝试在CEF component cache Access denied，原计208文件/54,270,475 B，部分删除3文件/15,183 B后仍保留205文件/54,255,292 B；无重解析点/跟踪文件/嵌套worktree/活动进程。清理前后 C/D余量4,759,474,176 / 22,647,525,376 B → 4,759,232,512 / 22,647,549,952 B；C −241,664、D +24,576，不把背景卷波动归因于清理。 另将归档并逐条核验的六份日志文本副本删除138,263 B，C/D 余量4,759,625,728 / 22,645,936,128→4,759,625,728 / 22,646,083,584 B；ZIP内原始字节保留。
+## 2026-12-08 舒适度任务23 当前源码通知键盘回归
 
 对照[清单第23项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：通知范围筛选按 Escape 关闭后焦点回到筛选框，再按 Space 应能展开；还需窄窗/边缘、深浅主题、减少动效和第二物理 DPI。旧 a56 深色宽窗、空通知数据已实测 Escape→Space；本次 checkout `fd4c849d7887c60e977aa56d786ae60a7df54c83` 的 `src/`、`tests/` 与产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 一致，SDK9.0.302 Release/net472 `NotificationInboxViewBehaviorTests` 为11/11通过、0失败、0跳过。TRX、原始日志、哈希和隔离输出留存在[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。自动化子场景“已实施并验证”；Task23总体“待验及原因”。
 

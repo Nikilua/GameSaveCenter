@@ -1,6 +1,6 @@
 ## 2026-12-08 Task23 当前通知键盘自动化回归
 
-checkout `fd4c849d` 的源码/测试与产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 相同；SDK9 Release/net472 `NotificationInboxViewBehaviorTests` 11/11通过、0失败/跳过，自动化子场景“已实施并验证”。Windows-MCP只能枚举到ChatGPT且截图黑帧，当前SHA带数据Playnite Escape→Space输入、浅色/窄窗/减少动效和第二物理DPI仍“待验及原因”，Task23总项不升格。TRX与输出引用见[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。Task13冻结验收仍最后执行。
+checkout `fd4c849d` 的源码/测试与产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 相同；SDK9 Release/net472 `NotificationInboxViewBehaviorTests` 11/11通过、0失败/跳过，自动化子场景“已实施并验证”。Windows-MCP 空白隔离 profile 的首次配置由 Agent 点击“下一步”，日志进入主窗口阶段但不含 GSC；Task23 专用两游戏/53通知 profile 安装 5c7161 产品副本后，Playnite 在 CEF platform_channel.cc:108 因 Access denied (0x5) 退出，未加载扩展、未操作通知页；当前 SHA Escape→Space、浅色/窄窗/减少动效和第二物理 DPI仍“待验及原因”，Task23总项不升格。TRX与输出引用见[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。Task13冻结验收仍最后执行。
 
 ## 2026-12-08 Task24 Windows-MCP 宿主页与 CEF 捕获诊断
 

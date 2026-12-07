@@ -1,6 +1,6 @@
 ## 2026-12-08 Task23 当前通知键盘自动化复核
 
-当前 checkout `fd4c849d` 的 `src/tests` 与5c7161产品代码相同；SDK9 Release/net472 `NotificationInboxViewBehaviorTests` 11/11通过，0失败/跳过。唯一TRX、控制台、hash及保留理由见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。自动化子场景“已实施并验证”，当前最终SHA的可见浅色/窄窗/带数据操作与第二物理DPI仍“待验及原因”。Windows-MCP本次仅见黑帧/ChatGPT窗口，不启动首次配置向导；快速保留桌面边界后转下一任务，不等待用户。Task13仍最后。
+当前 checkout `fd4c849d` 的 `src/tests` 与5c7161产品代码相同；SDK9 Release/net472 `NotificationInboxViewBehaviorTests` 11/11通过，0失败/跳过。唯一TRX、控制台、hash及保留理由见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。自动化子场景“已实施并验证”，当前最终SHA的可见浅色/窄窗/带数据操作与第二物理DPI仍“待验及原因”。Windows-MCP 已由 Agent 自行推进隔离首次配置；当前 Task23 带数据 profile 的 Playnite 在 CEF platform_channel.cc:108 Access denied (0x5) 退出，未加载扩展或操作通知页。日志、身份与缺口见 Task23 唯一 README；不等待用户桌面步骤，继续下一可执行批次。Task13仍最后。
 
 ## 2026-12-08 Task24 当前源码与合成宿主边界
 
