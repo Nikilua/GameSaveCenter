@@ -1,3 +1,15 @@
+## 2026-12-07 舒适度任务22：当前源码回归与 Windows-MCP 宿主复核
+
+**场景、已有证据与缺口。** 对照[清单第22项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏可见通知批量已读须按稳定游戏 ID 保留同名游戏与全局记录，并只播报一次；画廊删除中间项/末项后焦点须接续。SHA `87da11d2` 的既有深色可见宿主已实际完成两项操作、核对 7→0/同名45/全局1未读保持及 Enter 焦点续接；对照 `87da11d2..ffb461dc`，相关后续变化限于 980 DIP 以下通知筛选紧凑排布/行高，批量范围、命令与画廊焦点逻辑未变。最终 FFB 当前宿主窄窗矩阵、UIA/读屏客户端事件仍缺，因此总体保持“待验及原因”。
+
+**当前源码自动化。** Checkout `e1acad6cedcdaa186024463e96f698347e6f6fa2` 的 `src/tests` 与产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 及复用构建 `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 完全一致。VSTest17.14.1/Release/net472 对 `NotificationInboxReadActionsTests`、`ProgressRecapOrderBehaviorTests` 定向复跑 27/27 通过、0失败、0未执行，exit 0；TRX SHA-256 `4B47D8E40768872002737866DD7CFA7CD415236B92EBB8510A43909D45BBC29C`，控制台 SHA-256 `71C7C3B8B9130BF611415B2590E060E929FEEC56ED8119AE8726D4AFBAD33641`。首次 `dotnet test` 停在 NuGet restore，exit 1且未发现/运行测试，原始诊断归档，不计入结果。
+
+**隔离宿主复核。** FFB profile 副本位于 `.tmp/comfort-task22-current-e1acad6c/host/profile`，私有 Worker 数据目录、扩展目录与请求/事件 pipe 独立。启动前及 Windows-MCP 重试后，SQLite integrity 均为 `ok`；53/53 通知未读（当前游戏7、同名45、全局1）。Windows-MCP 启动 PID12380并显式注入 profile 数据目录/pipe 后，WaitFor 报 `EmptyWindowAutomationPeer`，Snapshot 与屏幕截图不一致；即使 App switch 报告切换成功，截图仍显示 ChatGPT/Bettbox。没有点击或输入，没有 dashboard/pipe 在线响应；官方 `--shutdown --userdatadir` helper exit 0，进程清单确认 Playnite/Worker 已退出。profile 保留，窗口错配摘要和证据见[Task22唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。
+
+**产品门禁。** 本批只有回归结果、诊断及文档，没有源码、测试、脚本或资源变化，不重跑产品入口。产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根目录一键入口已实际调用 `GameSaveCenter-Run.cmd` 并 exit0；TRX 2,171（2,113通过、0失败、58跳过），0.6.73安装与六程序集身份匹配。Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 的基线 SDK job [146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 与 SDK10 job [146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 均 completed/success；这些门禁绑定产品 SHA FFB，本批文档 SHA 不冒充产品 SHA。Task13冻结验收仍最后执行。
+
+**清理与磁盘。** 已将7张截图错配产物移入本批 `.tmp` 后删除（14,554,002 B）；删除与文档归档重复的TRX/控制台（49,132 B）、restore临时文件（1,512 B）、重复克隆清单（1,618 B）及空 artifacts 目录。删除前逐项核对绝对路径、来源、占用、文档链接、Git跟踪、工作树身份、重解析点与目录内容；全部位于仓库 `.tmp`，无跟踪/重解析/嵌套Git/占用，TRX/控制台/manifest哈希均与归档副本一致。逻辑删除14,606,264 B；C盘余量4,956,868,608→4,956,868,608 B，D盘24,689,676,288→24,704,315,392 B（+14,639,104 B）。保留309 MB隔离 profile、Task8源 profile与正式文本诊断。删除后所有目标路径均消失。Task22整体验收保持“待验及原因”，后续场景继续推进。
+
 ## 2026-12-07 舒适度任务 5：最终产品 SHA 通知页宿主复核
 
 **场景、覆盖与缺口。** 对照[清单第5项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：980×640/1040×700 的通知范围、级别、时间、搜索、批量范围、长游戏名、未选中游戏与至少三行。前后自动化/离屏同数据对照为980×640首屏2→3行、1040×700 3→4行；窄窗两排筛选/操作并用44 DIP密集行高。最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的可见 Playnite Light/Dark 980×640 现在实际显示53/53条全局通知、四行数据；深色实际搜索“退出备份摘要”命中10/53，筛选范围/级别/时间并执行单条与批量已读，Worker 状态正常。未选中游戏说明实机满足；最终 SHA 下当前游戏长名说明和 UIA/读屏顺序仍“待验及原因”，Task5 总项不升格。

@@ -1,3 +1,7 @@
+## 2026-12-07 Task22 当前 FFB 源码回归与宿主错配
+
+`src/tests` 与 FFB 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致；`NotificationInboxReadActionsTests`、`ProgressRecapOrderBehaviorTests` 当前源码回归 27/27 通过、0 失败/跳过。87da SHA 下既有带数据宿主已完成当前游戏批量已读与画廊中间/末项移除操作。Windows-MCP 当前 profile 重试仍把焦点报告为 `EmptyWindowAutomationPeer`、实际截图显示 ChatGPT/Bettbox；未操作控件，隔离数据库仍为53/53未读，官方 shutdown exit 0。Task22 总项继续“待验及原因”，详见[唯一 Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。产品门禁沿用 FFB 根入口与 run #1807；Task13 冻结验收最后执行。
+
 ## 2026-12-07 Task5 当前游戏长标题宿主续核
 
 最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的隔离 Playnite 已补浅/深主题下当前选中长游戏名换行与通知搜索：实际窄窗截图 763×644 像素，查询“退出备份摘要”命中10/53，53条中46条未读；Worker 从本 profile 扩展目录启动，build identity 与 SHA 匹配，六个 GSC DLL 哈希与同 SHA 源 profile 一致。旧 980×640 两主题和带通知操作证据保留在 Task5 唯一 README。指定尺寸的当前选中长名组合和真实 UIA 读屏顺序仍待验（`EmptyWindowAutomationPeer`）；Task5 总项继续“待验及原因”。没有改产品代码；产品入口/#1807两侧门禁沿用既有同 SHA 结果。Playnite窗口经Alt+F4关闭，随后未发现该profile的Playnite/Worker进程；Worker日志记有exit code `-1`，不把它表述成正常退出。profile保留作复核证据；Task13仍最后执行。

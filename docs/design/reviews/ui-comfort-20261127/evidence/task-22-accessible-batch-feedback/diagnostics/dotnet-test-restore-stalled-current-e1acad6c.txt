@@ -1,0 +1,7 @@
+Task22 current-checkout first attempt (2026-12-07)
+
+Command class: dotnet test GameSaveCenter.Playnite.Tests.csproj, Release, isolated --artifacts-path/.tmp/comfort-task22-current-e1acad6c, isolated results/TEMP/TMP, filter NotificationInboxReadActionsTests | ProgressRecapOrderBehaviorTests, GscBuildCommit=e1acad6cedcdaa186024463e96f698347e6f6fa2.
+
+Observed stdout before the process stopped: "正在确定要还原的项目…". No test discovery, test host, or TRX was produced. The command stayed on restore with idle MSBuild child processes; an interruption returned exit 1 and was not counted as a test result. Raw captured startup line only; no further restore output was emitted by the command session.
+
+Successful retry used the retained isolated Task24 test assembly because its source and tests are byte-for-byte unchanged relative to FFB and this checkout; direct VSTest completed 27/27, 0 failed, 0 skipped. See ../tests/task22-current-e1acad6c-focused.trx and ../tests/task22-current-e1acad6c-focused-console.txt.

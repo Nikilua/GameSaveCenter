@@ -1,0 +1,17 @@
+Task22 FFB 当前隔离宿主窗口错配观察（2026-12-07）
+
+前次尝试（Playnite PID 11132，Worker PID 16344）：
+Win32 将 Playnite HWND 852964 报告为可见、已还原、前台，矩形为 (168,6)-(1480,978)；Windows-MCP 截图仍为 ChatGPT/Bettbox。没有点击产品控件，隔离数据库仍在预置状态。对该 profile 执行官方 --shutdown helper exit 0，随后 Playnite 与 Worker 均退出。
+
+本次快速复核（Playnite PID 12380）：
+仓库 checkout：e1acad6cedcdaa186024463e96f698347e6f6fa2。
+产品与扩展身份：ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+Playnite 参数：D:\software\Playnite\Playnite.DesktopApp.exe --userdatadir D:\workplace\github\GameSaveCenter\.tmp\comfort-task22-current-e1acad6c\host\profile。
+隔离 Worker 数据目录：D:\workplace\github\GameSaveCenter\.tmp\comfort-task22-current-e1acad6c\host\profile\GameSaveCenter。
+私有请求/事件 pipe：GameSaveCenter.Worker.Isolated.Task22.e1acad6c.195a7372923d4e5596bb1e310d70782a / GameSaveCenter.Worker.Isolated.Task22.e1acad6c.195a7372923d4e5596bb1e310d70782a.Events。
+
+Windows-MCP PowerShell 启动成功（PID 12380，命令 exit 0）。WaitFor(active_window=Playnite) 15 秒超时，工具报告活动窗口为 EmptyWindowAutomationPeer。随后 Snapshot 将 EmptyWindowAutomationPeer 报告为焦点窗口，大小 1144×966；Screenshot 的屏幕图像却仍显示 ChatGPT/Bettbox，没有 Playnite 内容。App switch 返回“Switched to Emptywindowautomationpeer window”，之后屏幕图像仍与目标窗口不符。
+
+本次未点击、输入或执行页面命令；没有拿到 dashboard.get 或其它 pipe 在线响应。关闭后只读访问隔离 Worker 数据库，integrity_check=ok，notification_records 为总数/未读 53/53，其中当前游戏 7/7、同名游戏 45/45、全局 1/1。官方 Playnite --shutdown --userdatadir helper exit 0；Windows-MCP 进程清单无 Playnite 或 GameSaveCenter.Worker。
+
+结论：当前屏幕输入/截图目标不一致，真实宿主场景仍待验。本 profile 保留供后续核验；没有触及真实 Playnite 库、真实 Worker 数据、游戏存档或用户浏览器状态。

@@ -1,0 +1,42 @@
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.40]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:03.18]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:03.25]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryPreviewGetsMoreRoomOnWideWindowThanCompactWindow(theme: Dark) [2 s]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryPreviewGetsMoreRoomOnWideWindowThanCompactWindow(theme: Light) [630 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits(theme: Light) [512 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.NineProgressesKeepBrowseViewportAndAllowCompactOrderEdits(theme: Dark) [495 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.BackgroundStaWorkLeavesInputResponsiveAndCancelsSupersededWork [36 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryMovesFocusToTheNextRemoveActionAndAnnouncesItsPosition(theme: Dark) [472 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryMovesFocusToTheNextRemoveActionAndAnnouncesItsPosition(theme: Light) [497 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryKeepsCheckpointFocusAndAccessiblePositionAfterKeyboardMove(theme: Light) [496 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryKeepsCheckpointFocusAndAccessiblePositionAfterKeyboardMove(theme: Dark) [481 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.RapidMovesRestartMotionAndKeepFocusOnTheMovedProgress [513 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.ReorderingAnimatesOnlyTheMovedAndAdjacentItemsWhenMotionIsEnabled [478 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.SelectionOrderEnforcesNineItemsAndRemovalUpdatesTheRemainingPositions [26 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.AsyncPreviewRenderingKeepsTheSamePixels [436 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.ReorderingSettlesImmediatelyWhenMotionIsDisabled [486 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryCardStacksAtNarrowWidthAndKeepsItsActionsReachable(theme: Dark) [478 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.GalleryCardStacksAtNarrowWidthAndKeepsItsActionsReachable(theme: Light) [479 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.CompactGalleryReturnsFocusToTheEditorHeaderAfterRemovingTheLastItem [476 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.BackgroundStaWorkShutsDownItsDispatcherOnSuccessAndFailure [4 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.SelectionOrderSurvivesPageAppendAndMovesByStableGameVersionIdentity [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.ProgressRecapOrderBehaviorTests.MovedOrderIsRenderedFirstAndSavedPngMatchesThePreviewPixels [207 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.MarkVisibleUsesOnlyUnreadItemsInTheProvidedFilteredSet [17 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.VisibleReadFeedbackNamesTheScopeAndChangedCountOnce [5 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.MarkVisibleCurrentGameSnapshotExcludesSameNameGameAndGlobalRecords [4 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.ClearReadRequiresDangerousConfirmationAndLeavesRelatedStateMessageExplicit [3 ms]
+[xUnit.net 00:00:13.26]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.VisibleReadFeedbackExplainsWhenThereWasNothingToChange [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.ConfirmedClearCallsOnlyTheReadNotificationEndpoint [6 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxReadActionsTests.MarkSelectedSendsOnlyTheUnreadSelectedRecord [1 ms]
+
+测试运行成功。
+测试总数: 27
+     通过数: 27
+总时间: 29.9484 秒
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task22-current-e1acad6c\results\task22-current-e1acad6c-focused.trx

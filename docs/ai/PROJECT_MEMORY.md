@@ -1,3 +1,7 @@
+## 2026-12-07 Task22 当前 FFB 源码宿主复核
+
+当前主线 checkout `e1acad6cedcdaa186024463e96f698347e6f6fa2` 的 `src/tests` 与 FFB 产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致，Task22 两个定向行为组 27/27 通过。既有 87da 带数据宿主操作覆盖批量范围和画廊焦点；本次 Windows-MCP 截图仍与 `EmptyWindowAutomationPeer` 焦点窗口错配，未作页面操作，profile SQLite 预置状态完整。详细证据与缺口集中于[Task22 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。纯文档批次复用 FFB #1807 两 SDK门禁；任务继续，不因宿主错配停下，Task13最后执行。
+
 ## 2026-12-07 Task5 当前选中长游戏名宿主补核
 
 清单第5项当前选中游戏场景已在最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的隔离可见 Playnite 中补测：Light/Dark 下长名称完整换行，搜索“退出备份摘要”均为10/53；实测窗口截图为763×644像素，不能替代980×640/1040×700指定尺寸组合。Worker 从Task5独立profile扩展路径启动，0.6.73 build identity匹配，六个GSC程序集哈希匹配源profile，私有请求/事件pipe独立。真实 UIA 返回 `EmptyWindowAutomationPeer`，屏幕阅读顺序和指定尺寸当前游戏长名组合仍“待验及原因”，Task5总体不升格。截图、hash、子场景状态、同SHA入口和#1807门禁统一补到[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。没有产品代码变化，不重跑一键入口；profile已正常关闭并保留，Task13仍最后。
