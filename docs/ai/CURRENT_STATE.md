@@ -1,3 +1,7 @@
+## 2026-12-08 Task24 Windows-MCP 宿主页与 CEF 捕获诊断
+
+5c7161 隔离 Playnite 主库页可见两条合成游戏；点开 GSC 后扩展日志确认 Overview attach 9.855 ms、Worker dashboard 453/61 ms（fetch/apply，71游戏/50任务）。扩展页 Windows-MCP 为黑帧且 UIA 是 `EmptyWindowAutomationPeer`，没有页面等待/取消输入。进程内 WPF 捕获重试在 CEF `platform_channel.cc:108 Access Denied (0x5)` 退出，原始日志与 hash 已归档于唯一[Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。隔离实例已正常关闭；Task24页面操作和主题/尺寸/键盘/减少动效保持“待验及原因”，继续下一任务，不等待用户桌面动作。Task13冻结验收最后。
+
 ## 2026-12-08 舒适度任务24：当前 SHA 分组回归与宿主边界
 
 当前 checkout `b8b2f2eece106e99c253e5a3b5ca8535422a1004` 的 `src/`、`tests/` 与产品SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 无差异；SDK9 Release三组定向回归73/73通过，0失败/跳过。当前产品包在独立带合成数据profile中载入正确Worker，但Windows-MCP截图黑帧、UIA空peer，没有页面输入；Task24等待/取消/返入及主题/尺寸/键盘/减少动效实机仍待验，状态不变。测试、宿主与门禁边界见[唯一Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。已关闭隔离实例并保留profile供后续复核，Task13冻结验收仍最后执行。

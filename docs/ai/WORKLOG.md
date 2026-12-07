@@ -1,4 +1,14 @@
-﻿## 2026-12-08 舒适度任务24：当前源码分组回归与合成宿主诊断
+﻿## 2026-12-08 舒适度任务24：Windows-MCP 导航与 CEF 捕获重试
+
+**清单场景、已有覆盖与缺口。** 对照[清单第24项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史查询/回顾预览的快慢提示、等待可导航、取消后旧结果可用、重试及离页返入清理忙态。共享等待实现和 SDK9 当前源码定向 73/73 结果沿用[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)，本批不重复实现。
+
+使用该 README 指定的 5c7161 合成 profile 启动 Playnite。可见库页列出两条合成游戏；点入 GameSaveCenter 侧栏后，扩展日志显示 Overview 首次 attach/layout 9.855 ms，dashboard Worker 快照 453/61 ms（fetch/apply），71 管理游戏、50 任务、2 个发现项；随后两次 fetch/apply 为149/14与134/31 ms。这不是屏幕首绘时延。扩展页 Windows-MCP 截图为黑帧，UIA 只返回 `EmptyWindowAutomationPeer`，没有对等待、取消或重试发送输入。
+
+为捕获嵌入页另启动同 profile PID `22224`，在进程环境中设置仓库 `GSC_REAL_HOST_AUDIT` 输出目录和产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`。CEF 在扩展重新加载前因 `platform_channel.cc:108 Access Denied (0x5)` 退出，审计输出目录未创建。原始 playnite/cef 日志已 hash 对照归档到 Task24 README。正常关闭首轮隔离主窗口后，确认 PID `13588`、Worker `24892`、命令窗口 `28744` 均退出；命令 `--shutdown` exit 0，Startup Error 窗口通过 `CloseMainWindow()` 正常关闭，没有强杀或访问默认库。profile保留，不把加载日志或Worker计时当作Task24页面验收。Task24总体“待验及原因”，Task13仍最后。
+
+本次不是产品源码/测试/资源变更，沿用产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 根入口 `GameSaveCenter-一键构建安装运行.cmd`→`GameSaveCenter-Run.cmd` exit 0、TRX 2,171（2,101通过/0失败/70跳过）、ZIP/PEXT、安装与六程序集身份，以及 Windows run #1822 两个成功 job；不将其表述为当前文档 SHA 的新产品二进制门禁。审计输出目录未创建，未清理文件；本批余量复核与保留 profile 的原因见唯一 README。Task13冻结验收仍最后执行。
+
+## 2026-12-08 舒适度任务24：当前源码分组回归与合成宿主诊断
 
 **清单场景、已有覆盖与缺口。** 对照[清单第24项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史读取/回顾预览快慢反馈、等待时导航、取消后可重试、离页返入不留旧忙态。既有共享 `ReadWaitFeedback`、300 ms 门槛、取消与旧结果保护覆盖见[Task24唯一README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)；本轮不重复实现。checkout `b8b2f2eece106e99c253e5a3b5ca8535422a1004` 的 `src/`、`tests/` 与最终产品SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 无差异。
 

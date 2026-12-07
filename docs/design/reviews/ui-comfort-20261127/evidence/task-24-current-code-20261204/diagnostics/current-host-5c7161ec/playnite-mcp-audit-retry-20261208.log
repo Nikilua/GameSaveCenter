@@ -1,0 +1,90 @@
+08-12 04:20:08.208|INFO |ProgramEntry:App arguments: '--startdesktop,--hidesplashscreen,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 04:20:10.095|INFO |PlayniteApplication:Application started from 'D:\software\Playnite'
+08-12 04:20:10.693|INFO |ExtensionFactory:Loaded plugin: GameSaveCenter, version 0.6.73
+08-12 04:20:10.789|DEBUG|WindowFactory:Show window Playnite.DesktopApp.Windows.MainWindowFactory: f3a0e32d-12ea-4d19-9870-9410c7caedbb
+08-12 04:20:11.545|DEBUG|GamesCollectionViewEntry:Reloading collection item view properties.
+08-12 04:20:11.664|INFO |GameDatabase:Opening db D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\library
+08-12 04:20:12.306|DEBUG|ExecutionTimer:--- Timer 'DatabaseLoadCollections', 638 ms to complete.
+08-12 04:20:12.306|INFO |DatabaseStats:Completely recalculating database statistics...
+08-12 04:20:12.516|INFO |PlayniteApplication:Executing command "SwitchMode" from pipe with arguments "desktop"
+08-12 04:20:12.516|INFO |PlayniteApplication:Application 10.56.0.23531 started
+08-12 04:20:12.992|INFO |MainViewModelBase:Starting Library Install Size scan
+08-12 04:20:12.992|INFO |MainViewModelBase:Finished Library Install Size scan
+08-12 04:20:17.530|DEBUG|Downloader:Downloading string content from https://www.playnite.link/update/stable/10.56/update.json using System.Text.UTF8Encoding encoding.
+08-12 04:23:38.504|INFO |ProgramEntry:App arguments: '--shutdown,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 04:23:38.884|INFO |PlayniteApplication:Application already running, shutting down.
+08-12 04:23:39.086|INFO |PlayniteApplication:Executing command "Shutdown" from pipe with arguments ""
+08-12 04:23:39.086|INFO |PlayniteApplication:Shutting down Playnite
+08-12 04:23:39.086|DEBUG|PlayniteApplication:Releasing Playnite resources...
+08-12 04:23:39.137|DEBUG|WindowFactory:Show dialog window Playnite.Windows.ProgressWindowFactory: ddc2202d-5260-44b9-b82f-91be143cd8d0
+08-12 04:23:39.150|DEBUG|WindowFactory:Closing window Playnite.Windows.ProgressWindowFactory: ddc2202d-5260-44b9-b82f-91be143cd8d0, True
+08-12 04:23:39.332|INFO |PlayniteApplication:Shutting down Playnite
+08-12 05:19:20.041|INFO |ProgramEntry:App arguments: '--startdesktop,--hidesplashscreen,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 05:19:22.603|INFO |PlayniteApplication:Application started from 'D:\software\Playnite'
+08-12 05:19:23.195|INFO |ExtensionFactory:Loaded plugin: GameSaveCenter, version 0.6.73
+08-12 05:19:23.281|DEBUG|WindowFactory:Show window Playnite.DesktopApp.Windows.MainWindowFactory: 5ac9efcd-048f-4851-8ddf-ff6a63aa50c7
+08-12 05:19:23.783|DEBUG|GamesCollectionViewEntry:Reloading collection item view properties.
+08-12 05:19:23.841|INFO |GameDatabase:Opening db D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\library
+08-12 05:19:23.893|DEBUG|ExecutionTimer:--- Timer 'DatabaseLoadCollections', 50 ms to complete.
+08-12 05:19:23.894|INFO |DatabaseStats:Completely recalculating database statistics...
+08-12 05:19:24.008|INFO |PlayniteApplication:Executing command "SwitchMode" from pipe with arguments "desktop"
+08-12 05:19:24.008|INFO |PlayniteApplication:Application 10.56.0.23531 started
+08-12 05:19:24.302|INFO |MainViewModelBase:Starting Library Install Size scan
+08-12 05:19:24.302|INFO |MainViewModelBase:Finished Library Install Size scan
+08-12 05:19:29.021|DEBUG|Downloader:Downloading string content from https://www.playnite.link/update/stable/10.56/update.json using System.Text.UTF8Encoding encoding.
+08-12 05:23:03.208|INFO |ProgramEntry:App arguments: '--shutdown,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 05:31:15.629|INFO |PlayniteApplication:Shutting down Playnite
+08-12 05:31:15.629|DEBUG|PlayniteApplication:Releasing Playnite resources...
+08-12 05:31:15.671|DEBUG|WindowFactory:Show dialog window Playnite.Windows.ProgressWindowFactory: f65e1d83-3e4e-41f4-8749-10c7eeb090cd
+08-12 05:31:15.682|DEBUG|WindowFactory:Closing window Playnite.Windows.ProgressWindowFactory: f65e1d83-3e4e-41f4-8749-10c7eeb090cd, True
+08-12 05:31:57.274|ERROR|PlayniteApplication:Can't process communication with other instances.
+System.ServiceModel.Security.SecurityNegotiationException: 调用 SSPI 失败，请参见内部异常。 ---> System.Security.Authentication.AuthenticationException: 调用 SSPI 失败，请参见内部异常。 ---> System.ComponentModel.Win32Exception: 安全包中没有可用的凭证
+   在 System.Net.SSPIWrapper.AcquireDefaultCredential(SSPIInterface SecModule, String package, CredentialUse intent)
+   在 System.Net.NTAuthentication.Initialize(Boolean isServer, String package, NetworkCredential credential, String spn, ContextFlags requestedContextFlags, ChannelBinding channelBinding)
+   在 System.Net.NTAuthentication..ctor(Boolean isServer, String package, NetworkCredential credential, String spn, ContextFlags requestedContextFlags, ChannelBinding channelBinding)
+   在 System.Net.Security.NegoState.ValidateCreateContext(String package, Boolean isServer, NetworkCredential credential, String servicePrincipalName, ChannelBinding channelBinding, ProtectionLevel protectionLevel, TokenImpersonationLevel impersonationLevel)
+   --- 内部异常堆栈跟踪的结尾 ---
+   在 System.Net.Security.NegoState.ValidateCreateContext(String package, Boolean isServer, NetworkCredential credential, String servicePrincipalName, ChannelBinding channelBinding, ProtectionLevel protectionLevel, TokenImpersonationLevel impersonationLevel)
+   在 System.Net.Security.NegotiateStream.AuthenticateAsClient(NetworkCredential credential, ChannelBinding binding, String targetName, ProtectionLevel requiredProtectionLevel, TokenImpersonationLevel allowedImpersonationLevel)
+   在 System.Net.Security.NegotiateStream.AuthenticateAsClient(NetworkCredential credential, String targetName, ProtectionLevel requiredProtectionLevel, TokenImpersonationLevel allowedImpersonationLevel)
+   在 System.ServiceModel.Channels.WindowsStreamSecurityUpgradeProvider.WindowsStreamSecurityUpgradeInitiator.OnInitiateUpgrade(Stream stream, SecurityMessageProperty& remoteSecurity)
+   --- 内部异常堆栈跟踪的结尾 ---
+
+Server stack trace: 
+   在 System.ServiceModel.Channels.WindowsStreamSecurityUpgradeProvider.WindowsStreamSecurityUpgradeInitiator.OnInitiateUpgrade(Stream stream, SecurityMessageProperty& remoteSecurity)
+   在 System.ServiceModel.Channels.StreamSecurityUpgradeInitiatorBase.InitiateUpgrade(Stream stream)
+   在 System.ServiceModel.Channels.ConnectionUpgradeHelper.InitiateUpgrade(StreamUpgradeInitiator upgradeInitiator, IConnection& connection, ClientFramingDecoder decoder, IDefaultCommunicationTimeouts defaultTimeouts, TimeoutHelper& timeoutHelper)
+   在 System.ServiceModel.Channels.ClientFramingDuplexSessionChannel.SendPreamble(IConnection connection, ArraySegment`1 preamble, TimeoutHelper& timeoutHelper)
+   在 System.ServiceModel.Channels.ClientFramingDuplexSessionChannel.DuplexConnectionPoolHelper.AcceptPooledConnection(IConnection connection, TimeoutHelper& timeoutHelper)
+   在 System.ServiceModel.Channels.ConnectionPoolHelper.EstablishConnection(TimeSpan timeout)
+   在 System.ServiceModel.Channels.ClientFramingDuplexSessionChannel.OnOpen(TimeSpan timeout)
+   在 System.ServiceModel.Channels.CommunicationObject.Open(TimeSpan timeout)
+   在 System.ServiceModel.Channels.ServiceChannel.OnOpen(TimeSpan timeout)
+   在 System.ServiceModel.Channels.CommunicationObject.Open(TimeSpan timeout)
+   在 System.ServiceModel.Channels.ServiceChannel.CallOpenOnce.System.ServiceModel.Channels.ServiceChannel.ICallOnce.Call(ServiceChannel channel, TimeSpan timeout)
+   在 System.ServiceModel.Channels.ServiceChannel.CallOnceManager.CallOnce(TimeSpan timeout, CallOnceManager cascade)
+   在 System.ServiceModel.Channels.ServiceChannel.EnsureOpened(TimeSpan timeout)
+   在 System.ServiceModel.Channels.ServiceChannel.Call(String action, Boolean oneway, ProxyOperationRuntime operation, Object[] ins, Object[] outs, TimeSpan timeout)
+   在 System.ServiceModel.Channels.ServiceChannelProxy.InvokeService(IMethodCallMessage methodCall, ProxyOperationRuntime operation)
+   在 System.ServiceModel.Channels.ServiceChannelProxy.Invoke(IMessage message)
+
+Exception rethrown at [0]: 
+   在 System.Runtime.Remoting.Proxies.RealProxy.HandleReturnMessage(IMessage reqMsg, IMessage retMsg)
+   在 System.Runtime.Remoting.Proxies.RealProxy.PrivateInvoke(MessageData& msgData, Int32 type)
+   在 Playnite.IPipeService.InvokeCommand(CmdlineCommand command, String args)
+   在 Playnite.PlayniteApplication.<>c__DisplayClass133_0.<CheckOtherInstances>b__1() 位置 C:\projects\playnite\source\Playnite\App\PlayniteApplication.cs:行号 959
+   在 Polly.Policy.<>c__DisplayClass23_0.<Execute>b__0(Context ctx, CancellationToken ct)
+   在 Polly.RetrySyntax.<>c__DisplayClass12_0.<WaitAndRetry>b__1(Context ctx, CancellationToken ct)
+   在 Polly.Retry.RetryEngine.Implementation[TResult](Func`3 action, Context context, CancellationToken cancellationToken, IEnumerable`1 shouldRetryExceptionPredicates, IEnumerable`1 shouldRetryResultPredicates, Func`1 policyStateFactory)
+   在 Polly.RetrySyntax.<>c__DisplayClass12_1.<WaitAndRetry>b__0(Action`2 action, Context context, CancellationToken cancellationToken)
+   在 Polly.Policy.Execute(Action`2 action, Context context, CancellationToken cancellationToken)
+   在 Polly.Policy.Execute(Action action)
+   在 Playnite.PlayniteApplication.CheckOtherInstances() 位置 C:\projects\playnite\source\Playnite\App\PlayniteApplication.cs:行号 932
+08-12 05:31:57.289|INFO |PlayniteApplication:Application already running, shutting down.
+08-12 05:39:21.503|INFO |ProgramEntry:App arguments: '--startdesktop,--hidesplashscreen,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 05:39:22.333|ERROR|Computer:Failed to get GPU vendor.
+System.Management.ManagementException: 拒绝访问 
+   在 System.Management.ManagementException.ThrowWithExtendedInfo(ManagementStatus errorCode)
+   在 System.Management.ManagementObjectSearcher.Get()
+   在 Playnite.Common.Computer.GetGpuVendors() 位置 C:\projects\playnite\source\Playnite\Common\Computer.cs:行号 332
+08-12 05:39:23.604|INFO |PlayniteApplication:Application started from 'D:\software\Playnite'

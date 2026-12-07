@@ -1,5 +1,17 @@
 # Task24 当前代码等待、取消回归
 
+## 2026-12-08 Windows-MCP 导航及进程内捕获重试
+
+**清单场景、已有覆盖与缺口。** Task24 仍要求实际历史查询与回顾预览快慢反馈、等待时可导航、取消后旧结果可用并可重试，离页返回不留旧状态。已有共享 `ReadWaitFeedback`、300 ms 提示门槛、客户端取消/Worker 计算区分及自动化矩阵见本 README 前文；本次未改实现。
+
+**可见宿主与数据。** 在前述 5c7161 隔离 profile 上用 Windows-MCP 启动 Playnite。主库窗口可见两条合成游戏记录；点击源码注册的 GameSaveCenter 侧栏入口后，扩展日志确认 `WorkspaceActivation workspace=Overview phase=first page=attach layout=9.855ms`，同一隔离 Worker 的首次 dashboard 快照为 fetch 453 ms / apply 61 ms，包含 71 个管理游戏、50 个任务和 2 个发现项。后续快照为 149/14 ms 与 134/31 ms。数字是宿主日志中的请求/应用时间，不等于屏幕首绘时间。切入扩展页后 Windows-MCP 截图黑帧、UIA 仍为空 `EmptyWindowAutomationPeer`；没有在页面上测试历史、预览、取消或重试。
+
+**进程内捕获重试。** 为绕过 Windows-MCP 对嵌入页面的黑帧，给新的同 profile 进程设置 `GSC_REAL_HOST_AUDIT` 和产品 commit `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`，尝试仓库已有的进程内 WPF 视觉捕获。Playnite PID `22224` 在 CEF 启动阶段退出，原始错误为 `mojo::public::cpp::platform_channel.cc:108 ... 拒绝访问。(0x5)`，扩展尚未再次加载；目标审计输出目录 `.tmp/comfort-task24-mcp-5c7161ec/audit-current-host-20261208` 没有创建。累计隔离 Playnite 日志见 [playnite 启动日志](diagnostics/current-host-5c7161ec/playnite-mcp-audit-retry-20261208.log)，10,576 B，SHA-256 `CA61E7AA2649ED3620B6F7A56C501C5DBA3ED94D777D702ECD6A7D33A9BA4078`；CEF 原始日志见 [CEF 失败日志](diagnostics/current-host-5c7161ec/cef-mcp-audit-retry-20261208.log)，125 B，SHA-256 `48E6950017E63534BE45D027B2028D4C0C975658762935F657F7976A6AE725FA`。
+
+**关闭与状态。** 首轮 `--shutdown --userdatadir` 命令进程记录 SSPI 通信异常；其退出码为 0，之后将已识别的隔离 Playnite 窗口用 Alt+F4 正常关闭，并对该命令产生的隔离 “Startup Error” 窗口发送 `CloseMainWindow()`，返回 `True`。复核 PID `13588`、Worker `24892` 与短暂命令 PID `28744` 均已退出；没有强制结束进程，也未触碰默认库。profile 留作后续复核，Task24 总项仍为“待验及原因”：真实历史/回顾取消与返入重试、主题/窄窗/键盘/减少动效仍缺实际页面操作。
+
+**临时输出与磁盘。** 本轮没有清理文件，逻辑删除量为0 B。隔离profile当前864文件、221,607,790 B，无重解析点或Git跟踪内容；保留它供后续等待/取消页面实机复核。未创建的审计输出目录也无需删除。开工余量 C/D 为4,789,792,768 / 23,050,240,000 B，收尾为4,785,553,408 / 23,050,211,328 B，变化不归因于清理。
+
 ## 2026-12-08 当前产品 SHA 5c7161 当前源码与合成宿主尝试
 
 **清单场景、已有覆盖与缺口。** 对照[清单第24项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史读取和回顾预览应快速完成或在慢操作时给出延迟提示；等待期间仍可导航，取消后保留可用旧结果并支持重试，离页返回不残留旧忙态。既有产品实现、300 ms 慢操作提示、结果作用域保护和旧 SHA 自动化都见本 README 后续章节。当前 checkout `b8b2f2eece106e99c253e5a3b5ca8535422a1004` 的 `src/`、`tests/` 对产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 无差异；没有新的产品或测试改动。因此本节只补当前源码回归和当前产品包宿主边界，不把文档批次或自动化冒充玩家端到端通过。

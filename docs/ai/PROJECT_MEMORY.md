@@ -1,6 +1,6 @@
 ## 2026-12-08 Task24 当前源码与合成宿主边界
 
-checkout `b8b2f2ee` 的 `src/`、`tests/` 与5c7161产品SHA无差异；SDK9 Release定向分组57+13+3=73/73通过，0失败/跳过。受限宽组11项`NotExecuted`只作权限诊断。当前5c包已在隔离合成profile加载插件和正确Worker，但Windows-MCP为黑帧、UIA空peer，未操作页面；等待/取消/返入、深浅主题、窄窗、键盘和减少动效仍待验。唯一摘要见[Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。Task24总体“待验及原因”，继续下一独立任务，不等待用户桌面步骤；Task13最后。
+checkout `b8b2f2ee` 的 `src/`、`tests/` 与5c7161产品SHA无差异；SDK9 Release定向分组57+13+3=73/73通过，0失败/跳过。隔离 Playnite 主库页可见两条合成游戏；点入 GameSaveCenter 后日志确认 Overview attach/layout 9.855 ms，dashboard fetch/apply 453/61 ms（71个管理游戏、50个任务、2个发现项）。这不是首绘计时。扩展页截图黑帧、UIA为空 peer，真实等待/取消/返入未操作。进程内 WPF 视觉捕获重试在 CEF `platform_channel.cc:108 Access Denied (0x5)`、扩展加载前退出；原始日志/hash见[Task24唯一README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。隔离进程已正常关闭，profile留存，不等待用户点击；Task24总体“待验及原因”，转下一任务，Task13最后。
 
 ## 2026-12-08 Task19 当前源与宿主边界
 
