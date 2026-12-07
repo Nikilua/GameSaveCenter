@@ -53,9 +53,10 @@ Task26 仍为“待验及原因”。以 Task26 自有 profile 重启后，显�
 
 当前产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的 24 项定向回归仍为 24/24 通过、0 失败、0 跳过。隔离 Playnite 实际详情读取中断后由新 Worker 恢复并重新读出 100/100；同名游戏 A→B→A 与生产 IPC 响应隔离结果正确。双击首页只读刷新只发出一条请求。另在同一产品文件上定向运行 `R02BusyStateTests.BusyCoordinatorRejectsDuplicateAndRestoresAfterFailureAndCancellation`，1/1 通过，证明共用执行门拒绝第二次并在失败/取消后释放忙碌状态；该测试不触发真实备份/恢复命令。Dark/Light、942×718 px、键盘和关闭动效覆盖后已恢复跟随 Playnite和动效开启；SQLite 完整性通过。真实宿主重复写入命令和 UIA 仍未验，Task12 总项继续“待验及原因”。详见[Task12 唯一工作日志](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)。Task13 冻结验收仍留到最后。
 
-## 2026-12-06 舒适度任务 8：独立带数据宿主续核
+## 2026-12-07 舒适度任务 8：当前产品 SHA 实际九图预览
 
-旧 f54 profile 重启后选择漂移到 100/139，不能作为本次万条样本。本轮以 SHA `87da11d21319329520af976b41e3332dcddae21c` 扩展构建复制到独立 `.tmp/comfort-task8-host-87da11d2/profile`，私有 Worker 与数据目录均隔离；实际 Playnite 看到大样本 100/10,139、小样本 100/233，两个精确尾项查询各返回 1/1，九图预览完整显示 3×3。单次 WorkspaceLoad 为 165.271 ms、页面布局 27.411 ms，未测动作到绘制的端到端时间；慢 I/O、并发及切游戏后的过期工作仍缺，因此 Task8 保持“待验及原因”，没有性能代码变更。定向回归按当前 checkout 身份最终 54/54、0 失败、0 跳过；身份不匹配首跑保留诊断不计通过。Task13 冻结验收仍最后执行。详情见 [唯一 Task8 工作日志](WORKLOG.md#2026-12-03-舒适度任务-8-15最终-f54带数据宿主复核)。
+产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6 的隔离 Playnite 实际显示 100/10,139、全历史查询 1/1、画廊 9/9；在浅色窄窗逐项选择后实际显示完整 3×3 九图预览。Light/Dark、键盘输入与合成数据已覆盖；UIA peer 为空。定向回归59/59通过、0失败/跳过；已有 Worker IPC 与当前选框 ViewModel 数据不构成历史页端到端首绘时间。未找到当前性能热点，候选收益不足，不改产品代码；受控慢I/O、过期请求、峰值并发和精确首绘仍待，Task8总体“待验及原因”。唯一证据见 [Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)，Task13留最后。
+
 ## 2026-12-06 舒适度任务 5 最终集成 SHA 可见宿主补核
 
 产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的深色长标题通知页已完整换行且首屏至少 5 行。清空隔离 `LastSelectedGame` 后，真实通知页也显示未选中游戏说明、53/53 条记录和 46 条未读；该语义子场景“已实施并验证”，截图 1040×720 px，不声称逻辑尺寸。最终 SHA 的 Light 重开停留在 Playnite 原生空库页，980×640 Light/键盘筛选矩阵和真实 UIA 顺序仍“待验及原因”，任务 5 总状态未变。产品门禁沿用同 SHA run #1782。唯一证据：[Task 5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。

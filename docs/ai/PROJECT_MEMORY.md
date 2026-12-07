@@ -54,9 +54,10 @@ Task26 原有实际操作曾从 Task18 扩展目录加载，不能验收。之�
 
 产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的隔离 Playnite 实际通知页在 `LastSelectedGame` 与 `GamePickerSelectedGameId` 清空后显示未选中游戏提示、53/53 条记录与 46 条未读；子场景“已实施并验证”，截图分辨率仅记 1040×720 px。随后切 Light/减少动效重开时，插件日志确认 theme=Light 和 980×640 DIP，但实际可见前台仍是 Playnite 原生空库页，不能算 GSC 浅色宿主通过。Task5 总项继续“待验及原因”，仍需最终 SHA 下浅色窄窗键盘筛选和真实 UIA 读屏证据。唯一证据在 [Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)；详细操作见 [WORKLOG](WORKLOG.md#2026-12-06-后续未选中游戏复核)。不重复新增截图或实现。
 
-## 2026-12-06 舒适度任务 8：独立万条宿主续核
+## 2026-12-07 舒适度任务 8：当前 SHA 九图宿主续核
 
-f54 隔离 profile 重启后选择漂移到小样本 100/139；该轮不计为万条数据。之后复制到 `.tmp/comfort-task8-host-87da11d2/profile` 的 87da 扩展在实际 Playnite 正确显示合成历史 100/10,139 与 100/233，两个精确尾项查询均命中 1/1，进度图库 9/9 且 3×3 预览可见。单次页面加载和布局分别记为 165.271 ms、27.411 ms，非首屏端到端基准；慢 I/O、并发和切游戏过期工作仍待。性能路径未改。当前 checkout SHA `2596755b38331448f6147dfa871ff6a54d550ab3` 定向回归 54/54、0 失败、0 跳过；不同构建身份的失败首跑已留诊断、不计通过。Task8 保持“待验及原因”，Task13 最后执行。详见唯一 [Task8 Worklog](WORKLOG.md#2026-12-03-舒适度任务-8-15最终-f54带数据宿主复核)。
+产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6 的隔离合成 Playnite 显示大库 100/10,139、精确尾项搜索 1/1、图库 9/9；浅色窄窗实机已逐项选中 9/9 并实际绘出完整 3×3 预览，深色画廊与浅色历史也留有截图。当前源定向回归59/59通过、0失败/跳过；快速选框微基准不代表历史首绘，性能候选记“实测收益不足”，未改性能代码。受控慢I/O、过期请求竞态、宿主峰值并发及精确首绘时延仍待，Task8总项保持“待验及原因”。根入口及同 SHA run #1807 双 SDK沿用产品交付证据。操作、TRX、性能分离和隔离身份见[Task8唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。Task13最后。
+
 ## 2026-12-06 图三设置路径字段布局最终验收
 
 最终产品 SHA 87da11d21319329520af976b41e3332dcddae21c 将 Demo 的设置路径行改为标签在上、TextBox 占满整行；此前 SHA 2927e0c 的 112 DIP 标签列是中间步骤，本轮最终布局取代横向行。定向回归 2/2、Render QA 0 PROBLEM、根入口 exit 0、TRX 2,171（2,113/0/58）、安装/六程序集身份和 CI #1782 双 SDK 均通过。可见合成 Playnite 中完成深浅预览、681×521 窄窗、Tab、关闭动画预览；唯一证据集中在[设置页 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。

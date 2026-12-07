@@ -1,0 +1,63 @@
+# Task 8：当前产品 SHA 大库性能与九图宿主复核
+
+## 清单场景、既有覆盖与缺口
+
+清单第 8 项要求核对百条/万条历史的首批结果、全历史搜索、图库首屏与九图预览，并先测性能再决定是否修改查询或画廊实现。
+
+- f54 的旧 Worker IPC 样本已有小库 100/233、大库 100/10,139、9 图数据，以及首批/尾项搜索/九图请求时间 2.93/3.28 ms、1.50/31.66 ms、1.34/5.73 ms。它们不是当前 Playnite 操作到屏幕首次绘制的延迟。
+- 旧 f54 profile 重启后选择漂移到 100/139，不能代表万条样本；87da 后续实机已修正并覆盖正确数据与完整 3×3 预览。那轮单次 WorkspaceLoad 165.271 ms、页面布局 27.411 ms，也不是端到端首屏时间。
+- 本轮最终产品 SHA 为 **ffb461dcfe92b969c5c2d11021599bced6ac6b6**。隔离 profile 克隆自 Task7 合成数据 profile；SQLite integrity_check 为 ok、foreign_key_check 为 0。小库 233 条，大库 10,139 条。
+- Task8 的宿主操作和回归已验证；慢 I/O、重叠旧请求、峰值宿主并发以及动作到首批/首图的精确端到端时间仍待，因此第 8 项总状态保持 **待验及原因**。
+
+## 隔离宿主身份
+
+实际 Playnite 使用 profile .tmp/comfort-task8-visible-ffb461dc/profile，ProfileId 8347dba9-69c7-47c2-90da-520b1cf36784；合成 Worker DeviceId 8a711dc8a8f5446d98750b3d61ae8e3f。独立 Worker 数据目录为该 profile 下的 GameSaveCenter，私有管道为 GameSaveCenter.Worker.Isolated.Task8.ffb461dc.8a711dc8a8f5446d98750b3d61ae8e3f，事件管道以 .Events 结尾。Profile 克隆清单记录 999 个文件、319,632,659 字节、0 个重解析点、0 个嵌套 Git 仓库，并确认数据完整性。
+
+隔离扩展与 Worker 来自产品 SHA ffb461dc，版本 0.6.73。可见宿主在窄窗截图 763×644 px 下分别核对了深色进度画廊、浅色历史页和浅色九图预览。历史页用键盘输入精确尾项查询，当前 profile 的 EnableUiAnimations=false。Playnite 主窗口 UIA 返回 EmptyWindowAutomationPeer，不声称 UIA/读屏覆盖。未执行备份、恢复或 PNG 保存；没有触碰真实 Playnite profile 与游戏库。
+
+Playnite 最终以官方 --shutdown --userdatadir 正常关闭；命令返回 0，Worker 先结束，随后 Playnite 也退出。未强制结束进程。隔离 profile 保留给 Task9 的合成封面测量复用。
+
+## 可见操作与截图
+
+实际浅色历史显示 100/10,139；输入 perf-exact-10000-tail 并执行全历史搜索后，精确尾项命中 1/1。初次采集约 240 ms 时仍显示加载中；下一次采集约 250 ms 后看到结果。这个约 240–640 ms 的动作到采集区间包括 CUA 与截图时间，不能当作应用渲染时延。
+
+实际浅色画廊逐项选择到 9/9 后打开预览，屏幕中完整绘出 3×3 合成图。之前的 3/9 画面仅作操作过程记录，最后以同一 profile 的 9/9 截图作为完成证据。
+
+| 实际宿主证据 | 画面内容 | SHA-256 |
+| --- | --- | --- |
+| [浅色历史窄窗](host/save-history-light-narrow-763x644-100of10139.jpg) | 100/10,139，64,320 B | 3FD425FE59673B5B8D7A8321C18E3D6D7830300DC4F5EDCD2C627C190C93319D |
+| [浅色全历史精确查询](host/save-history-light-narrow-763x644-search-1of1.jpg) | 尾项 1/1，63,724 B | CE9A34B0BB00A1A372B358C89C2442FBBD4FA2C00B55F43603F56C56C9EAC53B |
+| [深色窄窗进度画廊](host/progress-gallery-dark-narrow-763x644-9of9.jpg) | 合成画廊 9/9，57,597 B | F2FF1191FBF05FA3D630D21EAC371FC989F85F25F45845669702EEF1295BCB2A |
+| [深色预览中间状态](host/progress-preview-dark-narrow-763x644-3of9.jpg) | 3/9 中间状态，60,682 B | FA5635185449984CCC171D9ECECFF0DBFCFA33E945D444DC3C1A44157F3FB361 |
+| [浅色预览中间状态](host/progress-preview-light-narrow-763x644-3of9.jpg) | 3/9 中间状态，58,007 B | E4A62FCA87D97274892EB03D61ADB5F5B4EF09072C4E53C73E7B9FFBF06EC0B3 |
+| [浅色窄窗九图完整预览](host/progress-preview-light-narrow-763x644-9of9.jpg) | 已选 9/9，3×3 实际绘制，56,689 B | A508FDB5B10305B2B59BFA1F250983C1B11D4624D74D1C2CBBD264DF3D55E0AC |
+
+![浅色窄窗中的完整九图宿主预览](host/progress-preview-light-narrow-763x644-9of9.jpg)
+
+## 自动化与性能记录
+
+定向回归按当前 checkout 运行，src 与 tests 相对产品 SHA ffb461dc 无差异。TRX 汇总如下：
+
+| 测试组 | 通过 |
+| --- | ---: |
+| LargeLibraryPerformanceTests | 5 |
+| ProgressRecapOrderBehaviorTests | 20 |
+| R06SaveHistorySelectionFrameBehaviorTests | 1 |
+| R11HistoryTimeNavigationBehaviorTests | 33 |
+| **合计** | **59/59，失败 0，跳过 0** |
+
+TRX 为 [Task8 当前源码定向回归](tests/Task8-ffb461dc-current-source-isolated.trx)，SHA-256 C5B66BFC7FEE501738C53EFFA80DD8C62BC6186C73397A42BD1D5F4C8ECF4326。机器只提供 SDK 9.0.302；第一次在仓库内启动时由 global.json 要求 SDK 8.0.423，测试发现前退出，未运行测试且不计通过。随后从仓库外目录、显式隔离测试与基准输出运行，最终 59 项全部通过。原始失败诊断见 [SDK 解析失败](diagnostics/initial-sdk-resolution-diagnostic.txt)，成功运行日志见 [SDK9 定向测试日志](diagnostics/dotnet-test-sdk9-isolated.txt)，合成库性能文本见 tests 目录。
+
+当前源还有一项 2,000 游戏选框的 ViewModel 微基准：30 次变更查询 P50 46 ms、P95 47 ms、最大 77 ms，30 次结果集均变化；这不是 Task8 的实际 WPF 历史首绘时间。既有 f54 IPC 数据和本轮粗粒度宿主采集都没有定位到可归因于当前查询/画廊实现的瓶颈。性能候选状态为 **实测收益不足**，没有修改产品代码。
+
+自动化 TRX、离屏/IPC 数值和实际宿主截图各自独立记录；离屏或 Worker 时间不代替真实窗口的首绘证据。
+
+## 产品门禁与范围
+
+同一产品 SHA ffb461dc 的根目录 GameSaveCenter-一键构建安装运行.cmd 已实际调用 GameSaveCenter-Run.cmd 并以 exit 0 结束。Release 构建、测试、发布、ZIP/PEXT、隔离安装和 Playnite 启动均通过；安装版本 0.6.73，GameSaveCenter.Playnite.dll、GameSaveCenter.Core.dll、GameSaveCenter.Contracts.dll、Worker/GameSaveCenter.Worker.dll、Worker/GameSaveCenter.Core.dll、Worker/GameSaveCenter.Contracts.dll 六个程序集身份均匹配 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6。根入口 TRX 共 2,171 项：2,113 通过、0 失败、58 跳过。
+
+Windows workflow [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 的基线 SDK job [146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 和 SDK 10 job [146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 均 completed/success。当前批次只补宿主/性能证据和文档；没有源码、测试、脚本、资源或打包改动，因此复用这个产品 SHA 的根入口和双 SDK 证据。
+
+## 清理与留存
+
+Task8 profile、成功 TRX、性能文本和两份 SDK 原始诊断保留供 Task9 及追溯使用。经路径解析、路径链和内容重解析点、Git 跟踪、工作树、文档引用及进程占用检查，确认测试影子目录 .tmp/comfort-task8-visible-ffb461dc/tests/temp/045be013-4cb4-45d8-a911-5a282c3a9604 含 20 个文件、8,362,182 B；删除前目标严格位于仓库 .tmp 内，未跟踪、无运行占用或引用。按仓库规则发出的 PowerShell Remove-Item -LiteralPath ... -Recurse -Force 被执行策略拒绝，未换方式重试，目标仍在，逻辑删除 0 B。拒绝前后 C/D 空余约为 5,745,049,600 / 3,638,001,664 B 与 5,745,004,544 / 3,637,805,056 B；卷变化不归因于清理。

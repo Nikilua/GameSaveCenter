@@ -1,0 +1,18 @@
+{
+  "profilePath": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task8-visible-ffb461dc\\profile",
+  "sourcePath": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task7-visible-ffb461dc-profile",
+  "sourceProductSha": "ffb461dcfe92b969c5c2d11021599bced6ac6b6b",
+  "installedExtensionVersion": "0.6.73",
+  "profileId": "8347dba9-69c7-47c2-90da-520b1cf36784",
+  "workerDeviceId": "8a711dc8a8f5446d98750b3d61ae8e3f",
+  "fixtureIntegrity": "ok",
+  "smallGameTotal": 233,
+  "largeGameTotal": 10139,
+  "copiedFiles": 999,
+  "logicalBytes": 319632659.0,
+  "reparseCount": 0,
+  "nestedGitCount": 0,
+  "privatePipe": "GameSaveCenter.Worker.Isolated.Task8.ffb461dc.8a711dc8a8f5446d98750b3d61ae8e3f",
+  "eventPipe": "GameSaveCenter.Worker.Isolated.Task8.ffb461dc.8a711dc8a8f5446d98750b3d61ae8e3f.Events",
+  "workerDataDirectory": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task8-visible-ffb461dc\\profile\\GameSaveCenter"
+}

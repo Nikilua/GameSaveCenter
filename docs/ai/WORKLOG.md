@@ -15535,3 +15535,18 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 **状态与门禁。** 本工作树锚定 HEAD `8e6c843e4781581d0a72b796778289b6df989325`，候选代码/测试未提交。当前清单第5项总状态仍“待验及原因”：最终候选尚需在带合成通知数据的可见 Playnite 操作筛选/批量、同 SHA 根目录入口安装运行及 `windows-build.yml` 双 SDK 两侧门禁。桌面 Computer Use `list_apps` 只返回 Playnite `isRunning=false`，没有伪称宿主实测。候选最终SHA入口结果与CI完成后回填本记录和README。Task13冻结验收仍最后执行。
 
 开工C/D可用空间为5,815,767,040 / 4,904,316,928 B；本阶段截至记录时没有删除文件，逻辑删除0 B。本批生成物及失败诊断都在`.tmp`，前后图/TRX/度量已复制到唯一README引用的证据目录。Task13冻结验收仍最后执行。
+
+<a id="task-8-current-sha-host-20261207"></a>
+## 2026-12-07 舒适度任务 8：当前 SHA 九图预览宿主补测
+
+**清单场景、已有覆盖与缺口。** 对照清单第 8 项：百条/万条历史首批、全历史搜索、画廊首屏、九图预览，性能先测再决定是否修改。既有 f54 Worker IPC 小库/大库为 100/233 与 100/10,139，首批/尾项查询/九图请求分别为 2.93/3.28、1.50/31.66、1.34/5.73 ms；旧 f54 profile 重启后漂移到 100/139，不计作大库证据。87da 后续实机正确显示 100/10,139 与 100/233、精确尾项各 1/1、图库 9/9 和完整 3×3；单次 WorkspaceLoad 165.271 ms 与布局 27.411 ms 不代表首绘端到端时间。本次唯一详细证据为 [Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。
+
+**当前 SHA 与隔离宿主。** 产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6 的实际 Playnite 运行在独立 profile .tmp/comfort-task8-visible-ffb461dc/profile，ProfileId 8347dba9-69c7-47c2-90da-520b1cf36784，Worker DeviceId 8a711dc8a8f5446d98750b3d61ae8e3f。Worker 数据目录、扩展 Worker 安装目录和私有 IPC/Event pipe 均指向该 profile；pipe 是 GameSaveCenter.Worker.Isolated.Task8.ffb461dc.8a711dc8a8f5446d98750b3d61ae8e3f 及其 .Events。克隆清单核实数据完整，SQLite integrity_check 为 ok、foreign_key_check 为 0；小库233条、大库10,139条。未触碰真实库。
+
+**实际操作和状态。** 当前包 Light 历史页显示 100/10,139；键盘输入 perf-exact-10000-tail 并执行全历史搜索，命中1/1。首次约240 ms采集仍在加载，下一次采集约250 ms后显示结果；这里只能记录约240–640 ms的动作到采集粗区间，包含CUA和截图时间。Dark进度画廊显示9/9。为补足清单九图场景，我在相同 profile 逐项加入剩余进度，直到页面显示“已选9/9”，打开回顾预览并实际看到3×3合成图；没有保存 PNG、备份或恢复。Light/Dark、窄窗、键盘与合成数据操作均留图；profile的 EnableUiAnimations=false。UIA仍为 EmptyWindowAutomationPeer，不声称读屏覆盖。
+
+**自动化、性能与判断。** 当前 checkout 的 src/tests 相对产品 SHA ffb461dc 无差异。LargeLibraryPerformanceTests 5/5、ProgressRecapOrderBehaviorTests 20/20、R06SaveHistorySelectionFrameBehaviorTests 1/1、R11HistoryTimeNavigationBehaviorTests 33/33，合计59/59通过、0失败、0跳过。机器仅有SDK9.0.302；首次在global.json目录启动因要求SDK8.0.423而在测试发现前退出，不计测试结果，原始诊断保留；从仓库外目录指定隔离输出后回归通过。当前源的2,000游戏选框ViewModel 30次变更查询P50/P95/最大值为46/47/77 ms，不是历史页面首绘。既有Worker IPC数值与当前宿主粗采样未定位可归因于产品代码的性能瓶颈，性能候选记“实测收益不足”，没有改代码。受控慢I/O、旧请求与新游戏切换重叠、宿主峰值并发和首批/首图精确端到端呈现仍待，所以Task8总项继续“待验及原因”。
+
+**同 SHA 门禁。** 产品 SHA ffb461dc 的根目录一键入口实际调用 GameSaveCenter-Run.cmd 并 exit 0；构建、测试、发布、ZIP/PEXT、隔离安装版本0.6.73、Playnite启动及六程序集身份匹配，根TRX 2,171项（2,113通过/0失败/58跳过）。Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 基线 job [146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 与 SDK10 job [146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 均 completed/success。本批只有可见宿主/文档证据，没有产品代码、测试、资源或脚本变化，沿用同 SHA 门禁，不重跑根入口。
+
+**清理、验证和留存。** 隔离profile、最终TRX、性能文本、初次SDK失败诊断和成功日志均保留；profile供Task9种子复用。只审计一份已失效VSTest shadow copy：.tmp/comfort-task8-visible-ffb461dc/tests/temp/045be013-4cb4-45d8-a911-5a282c3a9604，20文件、8,362,182 B；解析路径严格位于仓库.tmp，路径链与内容无重解析点、无跟踪文件/工作树/文档引用/进程占用。按规则提交的精确 PowerShell Remove-Item 请求被执行策略拒绝，未更换方式重试，逻辑删除0 B，目录仍在。删除请求前后C/D空余由5,745,049,600/3,638,001,664 B变为5,745,004,544/3,637,805,056 B，变化−45,056/−196,608 B；本批开工到拒绝后观察从5,768,671,232/3,644,284,928 B变为5,745,004,544/3,637,805,056 B，变化−23,666,688/−6,479,872 B，不归因于清理。scripts/validate-source.py、Task8 README本地链接检查、git diff --check 在提交前运行；本批不新增源码测试或重复完整入口。Task13冻结验收仍最后。文档提交前末检C/D空余为5,707,485,184/27,382,046,720 B；相对开工观察5,768,671,232/3,644,284,928 B变化−61,186,048/+23,737,761,792 B。本批逻辑删除0 B，卷余量变化单列记录。

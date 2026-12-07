@@ -1,0 +1,5 @@
+Attempt 2 ended before test discovery; no test was run.
+Command working directory was under the repository, so global.json requested .NET SDK 8.0.423.
+Host has only SDK 9.0.302 installed.
+Exit code: -2147450735
+Observed diagnostic: a compatible .NET SDK was not found; requested SDK version 8.0.423; global.json D:\workplace\github\GameSaveCenter\global.json; installed SDKs 9.0.302.
