@@ -355,5 +355,95 @@
         "sha256": "A3FD9DCBE8A901FCB1F94ED331362A767057145740044773A792D53B28E07D7C"
       }
     ]
+  },
+  "visual_followup": {
+    "product_sha": "5c7161ece05a4bff0b9cebd32e1d1cc64608df4d",
+    "status": "已实施并验证",
+    "changes": {
+      "popup_width_dip": {
+        "before": 320,
+        "after": 280,
+        "reduction_percent": 12.5
+      },
+      "day_cell_min_height_dip": {
+        "before": 34,
+        "after": 30
+      }
+    },
+    "targeted_test": {
+      "name": "R11HistoryTimeNavigationBehaviorTests",
+      "total": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "tests/task18-calendar-followup-current-20261208.trx"
+    },
+    "render_qa": {
+      "result": "render-qa OK",
+      "problems": 0,
+      "output": ".tmp/comfort-task18-renderqa-final-5c7161ec-20261208"
+    },
+    "root_entry": {
+      "exit_code": 0,
+      "runner_called": "GameSaveCenter-Run.cmd",
+      "install_version": "0.6.73",
+      "install_run_id": "20261207T162536050Z-37bc0341",
+      "trx": {
+        "total": 2171,
+        "passed": 2101,
+        "failed": 0,
+        "skipped": 70
+      },
+      "assembly_identity": "0.6.73+5c7161ece05a4bff0b9cebd32e1d1cc64608df4d",
+      "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294",
+      "baseline_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101",
+      "sdk_10_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819"
+    },
+    "visible_host": {
+      "profile": ".tmp/comfort-task18-visible-host-5c7161ec-20261208/profile",
+      "profile_id": "b1918966-8741-4558-b94f-8d2344e880f4",
+      "playnite_pid": 7348,
+      "worker_pid": 1736,
+      "seed_run_id": "8613f141-8f81-4d01-a4d7-599c6286216e",
+      "seeded_games": 64,
+      "selected_game": "GSC Audit Synthetic 001",
+      "selected_game_history_count": 0,
+      "worker_pipe": "GameSaveCenter.Worker.Isolated.task18.127fc4135f8c41089df96333f5d37535",
+      "event_pipe": "GameSaveCenter.Worker.Isolated.task18.127fc4135f8c41089df96333f5d37535.Events",
+      "worker_data": ".tmp/comfort-task18-visible-host-5c7161ec-20261208/profile/GameSaveCenter",
+      "window_dip": [
+        1360,
+        900
+      ],
+      "narrow_window_dip": [
+        982,
+        702
+      ],
+      "theme_observed": "dark",
+      "keyboard": "Escape closed the popup and returned focus to the calendar trigger",
+      "uia_note": "EmptyWindowAutomationPeer; no screen-reader event claim"
+    },
+    "screenshots": [
+      {
+        "file": "actual-host-task18-calendar-20261208.png",
+        "bytes": 289012,
+        "sha256": "9CA4B18C7CBF22D5436DAD187F89D34733A932420D0BCA61BB5D326A208A071C"
+      },
+      {
+        "file": "actual-host-task18-calendar-narrow-20261208.png",
+        "bytes": 146401,
+        "sha256": "ED41BD776FC26D0556A7093094B0E1A3AC8CAA133A4A9AE8B366F10BC8B9551F"
+      }
+    ],
+    "cleanup": {
+      "deleted_logical_bytes": 698108,
+      "deleted_paths": [
+        ".tmp/comfort-task18-visible-host-5c7161ec-20261208/actual-host-calendar-snapshot-20261208.png",
+        ".tmp/comfort-task18-visible-host-5c7161ec-20261208/actual-host-calendar-evidence-20261208.png",
+        ".tmp/comfort-task18-visible-host-5c7161ec-20261208/actual-host-calendar-narrow-20261208.png"
+      ],
+      "preserved_trx_codebase_directory": ".tmp/comfort-task18-calendar-followup-34a63d8",
+      "preserved_trx_codebase_bytes": 201870313
+    }
   }
 }

@@ -1,6 +1,6 @@
-## 2026-12-08 Task18 日历紧凑化候选
+## 2026-12-08 Task18 日历紧凑化已验收
 
-用户图二反馈的视觉问题在既有 Task18 浮动日历上继续跟进。当前候选只改变共享 token（弹层宽320→280 DIP、日格最小高34→30 DIP），保留锚点、按钮命令、键盘、筛选和滚动。发布结论须引用用户 1279×743 原截图、离屏 Light/Dark/HC 代表图、最终 SHA 真实 Playnite 结果及同 SHA 根入口/两 SDK CI；尚无可见宿主和门禁前标记为“待验及原因”。定向 R11 33/33 已过，原始过时断言失败 TRX及MSB1008/MSB1009调用错误保留在唯一 Task18 tests 证据中。RenderHarness必须写入本批 `.tmp`，不要据隐藏桌面截图声称实机。Task13保持最后。
+清单18视觉后续在最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 完成：共享弹层宽320→280 DIP，日期格最小高34→30 DIP；R11 33/33，Light/Dark/高对比度离屏矩阵与最终SHA RenderHarness通过。当前SHA可见Playnite以64款合成游戏实测深色宽窗和982×702 DIP窄窗，Popup保持浮动，Escape可关闭并回到触发器；所选样本0历史，只用于尺寸与键盘可达性观察。有档/空日筛选、跨月和清除的实机证据仍由Task18唯一README中10,139条历史profile支持。浅色/减少动效的实际操作来自之前a56候选宿主，不混称为5c实机；尺寸改动未改变主题和动效逻辑。根一键入口在5c exit0并确认调用`GameSaveCenter-Run.cmd`；TRX 2,171（2,101/0/70），六程序集/ZIP/PEXT/安装匹配；Windows #1822 两侧job均completed/success。唯一实现与证据在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。后续性能/稳定性批次继续按玩家收益推进，Task13仍最后。
 ## 2026-12-07 Task25 当前 checkout 命令目录回归
 
 命令目录定向范围在 SDK 8.0.423 Release/net472 下 68/68 通过、0失败/跳过；构建必须使用 `scripts/build.ps1` 的 SDK baseline、`MSBuildEnableWorkloadResolver=false` 与 `GscBuildOutputRoot`，裸 SDK9 路径会卡还原或失去项目隔离。200项过滤用例耗时3ms，局部过滤未显示可感知收益。现有10,139条历史可见宿主只有一个游戏，未覆盖同名切换、冷/热开页分布、首个可用结果计时及禁用命令实际操作；总体保留“待验及原因”。唯一证据维护在 Task25 README。无产品改动时沿用同产品 SHA 根入口与 CI，不冒充新产品交付；Task13仍最后。

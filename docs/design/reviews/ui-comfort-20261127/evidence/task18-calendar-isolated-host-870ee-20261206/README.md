@@ -7,6 +7,7 @@
 - 实际宿主键盘选择日期并关闭浮层：已实施并验证。触发器按 Enter 打开后，Shift+Tab 依次回到 12 月 1 日，Enter 筛出 100/10000；Escape 关闭 Popup，后续 Tab 到“清空范围”、Shift+Tab 回到“日历”触发器。UIA peer 为空，焦点顺序依据实际键盘操作和可见焦点框记录，不声称 UIA focused element。
 - 日期格方向键候选：已实施并验证。最终 SHA `a56db8a11e6f2a831a5ce600aac9b9daabb04f59` 的可见 Playnite 在浅/深主题、982×702 DIP 窄窗、减少动效及 64 条合成游戏库中完成四向移动和月初边界核对；方向键只移焦点，日期筛选不变。
 - Task18 整体：已实施并验证；最终候选的带数据日期筛选、空日和清除见本 README 后文，真实本地日期边界由 R11 自动化 33/33 覆盖。
+- 2026-12-08 图二紧凑化后续：共享宽度从 320 收至 280 DIP，日期格最小高度从 34 收至 30 DIP；最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的根入口、双 SDK CI、定向回归、离屏和可见深色 Playnite 窄窗均已验证，本后续状态“已实施并验证”。
 
 清单场景、已有覆盖与缺口见 [UI 舒适度清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。唯一生产实现仍是产品 SHA 870ee 中的 320 DIP 锚定 Popup 和共享日期控件，本批没有源码改动。
 
@@ -74,10 +75,20 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 
 本段是 Task18 已有日期筛选/键盘场景的视觉后续；不重复建立第二份日历实现或证据。用户原始截图 [user-feedback-calendar-before-20261207.png](user-feedback-calendar-before-20261207.png) 为 1279×743 像素，SHA-256 `E1F961BFA33D0A9020042038A33C1C4522CA93B90CFCA0A1E72D145639CCDC48`。既有可见宿主弹层为 320×315 DIP。Demo 没有日历控件，继续沿用它的共享 FloatingSurface 色彩/材质；本候选保留当前锚定 Popup，不占历史列表常驻行，也保留日期选择命令、键盘与滚动行为。
 
-候选把 `GscCalendarPopupWidth` 从 320 收到 280 DIP，把共享 `GscCalendarDayCellMinHeight` 从 34 收到 30 DIP。R11HistoryTimeNavigationBehaviorTests 在 Light 980、Dark 620、高对比度 Dark 620 DIP 覆盖三组视图、空日/选中/今天标记、日期按钮实例稳定、方向键/Enter/Escape及10,000版本计数 `999+`；最终定向 TRX 33/33、0失败、0跳过：[当前源码 TRX](tests/task18-calendar-followup-current-20261208.trx)。离屏日历页/弹层 Light、Dark、High Contrast 的选日交互前后图及 SHA 集中在[紧凑弹层 manifest](calendar-compact-20261208/manifest.json)。代表弹层离屏尺寸为 280×314 DIP；历史实机截图 320×315 DIP 来自不同宿主/视口，不把它们表述成严格同条件高度对照。用户 150% 屏幕截图中旧卡片约480物理像素宽，实际最终宿主仍需确认 280 DIP 对应的呈现与锚点位置。
+候选把 `GscCalendarPopupWidth` 从 320 收到 280 DIP，把共享 `GscCalendarDayCellMinHeight` 从 34 收到 30 DIP。R11HistoryTimeNavigationBehaviorTests 在 Light 980、Dark 620、高对比度 Dark 620 DIP 覆盖三组视图、空日/选中/今天标记、日期按钮实例稳定、方向键/Enter/Escape及10,000版本计数 `999+`；最终定向 TRX 33/33、0失败、0跳过：[当前源码 TRX](tests/task18-calendar-followup-current-20261208.trx)。离屏日历页/弹层 Light、Dark、High Contrast 的选日交互前后图及 SHA 集中在[紧凑弹层 manifest](calendar-compact-20261208/manifest.json)。代表弹层离屏尺寸为 280×314 DIP；历史实机截图 320×315 DIP 来自不同宿主/视口，不把它们表述成严格同条件高度对照。最终SHA的可见Playnite已补深色宽/窄窗实际呈现；浅色/减少动效的既有宿主操作仍以此前 Task18 候选记录为准，不混称为本次SHA实机。
 
 `python scripts/validate-source.py .` 与 `git diff --check` 通过。WPF 检查器扫描 1041 个仓库/保留隔离 profile XAML：0错误、86警告、581信息项；警告集中于现存主题模板负 Margin，信息为主题资源颜色，不来自本批日期控件。仓库 `scripts/render-qa.ps1 -Configuration Release -Output <本批 .tmp>` 在隐藏桌面结束为 `render-qa OK`、0 PROBLEM；报告 1,126,938 B、357 个根层输出文件（含报告/索引），D盘隔离输出总计 431 文件/36,215,778 B。它是通用 workspace 离屏 QA，不代表实际 Playnite Popup；报告生成时源文件已改但尚未提交，故记录为候选检查，需在最终产品 SHA 再运行。
 
 首次 R11 尝试 30通过/3失败/0跳过，三个失败是旧 `34 DIP` 硬编码与新共享 token `30 DIP` 不一致。原始 TRX [保留](tests/task18-calendar-followup-pre-fix-failures-20261207.trx)，SHA-256 `CB03B8AB0FD080A3B1935D261492202B42217F6ACF5E5053C593796F305FCD8D`；更新断言以 token 为准后完整复跑 33/33。两次测试命令在发现阶段前分别因 PowerShell 属性参数拆分（MSB1008）和项目路径猜错（MSB1009）退出，原始诊断均保存在同目录，未计作产品测试结果。
 
-**状态：待验及原因。** 本候选仍需最终 SHA 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 完整 exit 0（并确认调用 `GameSaveCenter-Run.cmd`、完整 TRX 通过/失败/跳过数、发布/ZIP/PEXT、隔离安装版本、六程序集身份和私有 pipe Worker）；可见合成数据 Playnite 的深浅主题、窄窗、键盘、减少动效操作；以及该 SHA 的 Windows workflow 基线与 SDK 10 jobs completed/success。最终门禁通过后，再将此项升为“已实施并验证”。Task13继续最后。
+**状态：已实施并验证。** 最终SHA根目录一键入口exit 0并确认调用 `GameSaveCenter-Run.cmd`；TRX 2,171（2,101通过/0失败/70跳过），安装版本与六程序集身份匹配，ZIP/PEXT生成。Windows run [#1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 的基线与SDK10.0.401 jobs均completed/success。定向TRX、Light/Dark/High Contrast离屏前后图和当前SHA实机图均保留在本README同一证据目录。Task13冻结验收仍最后执行。
+
+## 2026-12-08 最终SHA实际宿主与门禁
+
+产品SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并exit 0。最终TRX共2,171项（2,101通过、0失败、70跳过，159个WPF隔离类均通过）；发布、ZIP/PEXT、0.6.73安装与六程序集身份完成。安装运行ID `20261207T162536050Z-37bc0341`，程序集身份及SHA详见 `artifacts/comfort-task18-root-5c7161ec-20261208/last-dev-install.txt`。GitHub [run #1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 的基线job [146788796101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101) 和SDK10 job [146788795819](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819) 均成功。
+
+实机profile `.tmp/comfort-task18-visible-host-5c7161ec-20261208/profile` 的 HostAuditSeeder manifest 为64/64款合成游戏；Playnite PID 7348、Worker PID 1736，扩展与Worker执行目录、Worker数据目录和私有请求/事件pipe均独立于真实库。Worker状态栏正常。当前选中的 `GSC Audit Synthetic 001` 没有历史版本（0/0），因此当前SHA这次实机只用于观察紧凑弹层和Escape关闭，不声称重做有/无历史日筛选。可见深色Playnite在1360×900与982×702 DIP下均查看了Popup；当前SHA窄窗截图为[actual-host-task18-calendar-narrow-20261208.png](actual-host-task18-calendar-narrow-20261208.png)，宽窗截图为[actual-host-task18-calendar-20261208.png](actual-host-task18-calendar-20261208.png)。窄窗打开日历后截图中弹层仍按需浮动，不占历史列表常驻行；Escape关闭后焦点回到日历触发器。顶层UIA为 `EmptyWindowAutomationPeer`，不声称读屏器覆盖。浅色与关闭动效的实际宿主输入引用本README前述Task18候选证据；本次只有共享尺寸token变化，没有改变主题或动效行为。
+
+最终SHA的 `scripts/render-qa.ps1` 报告 `render-qa OK`、0 PROBLEM、Release构建0警告/错误，报告位于 `.tmp/comfort-task18-renderqa-final-5c7161ec-20261208/`。清理时只移除三张已归档重复PNG（698,108 B）；旧候选 `.tmp/comfort-task18-calendar-followup-34a63d8` 仍被归档TRX的程序集 `codeBase` 引用，1,168文件/201,870,313 B因此保留。C/D盘删除前余量4,899,332,096/23,780,343,808 B，之后4,898,996,224/23,781,048,320 B；余量变化单独记录，不归因于删除。清理详见[最终Task18 Worklog](../../../../../ai/WORKLOG.md#2026-12-08-舒适度任务18用户图二日历弹层紧凑化验收)。
+
+\n
