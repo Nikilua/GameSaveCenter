@@ -2839,3 +2839,7 @@ checkout `037270759dde73d2279b24a96991f2f59efe2e69` 的 `BackupCoverTests` 4/4�
 ### Task23 当前源码自动化更新
 
 FFB 的通知视图已从 87da 修改，故当前 checkout `aa1a153d` 重新运行 `NotificationInboxViewBehaviorTests`，11/11、0失败/跳过；逐树确认 `src/tests` 与产品 SHA `ffb461dc` 相同。自动化子场景“已实施并验证”，唯一 TRX 与原宿主缺口写入 Task23 README。TRX `codeBase` 指向 `.tmp/comfort-task23-current-aa1a153d` 测试 DLL，因此保留326文件/30,868,528 B构建输出供追溯，逻辑删除0 B；本批 C/D 可用空间由5,062,705,152 / 25,217,265,664 B变为5,051,322,368 / 25,185,574,912 B。Task23 实机通知页仍待验、Task13 仍最后。
+
+### Task24 当前源码自动化复核
+
+checkout `c34a9c3b` 与产品 FFB 的 `src/tests` 一致；SDK9 Release/VSTest17.14.1 定向回归 Playnite 70/70、Worker 3/3，无失败或跳过，自动化子场景“已实施并验证”。受限首跑 59/70、11 项 NotExecuted 只留作诊断，最终完整进程重跑 70/70；产品宿主仍未实测带数据取消与返入重试，Task24 总项继续“待验及原因”。TRX 与失败启动诊断见[唯一 Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md#2026-12-07-当前集成源码自动化复核)。最终 TRX 引用的两 build 输出保留；无引用的临时输出已按核验清理，体积和卷余量在该 README/Worklog 记录。Task13仍最后。

@@ -142,6 +142,10 @@
 
 本轮在 SHA afb8c0fc6b3ad624ae0f90e081f89c329278b948 上用 SDK 8.0.423 Release 复跑定向组，TRX 20/20、0 失败、0 跳过。路径修正后的可见隔离首页与窗口交互失败分别记录：实际安装版本 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137；profile 位于 .tmp/comfort-task15-host-recheck-20261203。后续启动进程窗口标题 Startup Error，CUA 未返回 Playnite 窗口，未执行换序、移除或重预览。该旧 profile 仍挂起的复核与关闭请求另见本次[Task 15 图标按钮对照](reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。
 
+## 2026-12-07 任务 24 当前源码等待/取消回归
+
+清单第 24 项要求历史查询与回顾预览快慢反馈、等待可导航、取消后可重试并在离页重入时清理旧状态。当前 checkout `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 的 `src/tests` 与产品 FFB SHA 相同；SDK9 Release 定向自动化 Playnite 70/70、Worker 3/3，0失败/0跳过，自动化子场景“已实施并验证”。受限首跑 11 个本机 Named Pipe 用例为 `NotExecuted`，不计入通过；在完整进程重跑全部通过。实际带数据 Playnite 页面等待、取消、返回与重试尚无本批实机证据，Task24 总项仍“待验及原因”。门禁、诊断、TRX、清理和待验原因见[Task24 唯一 README](reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md#2026-12-07-当前集成源码自动化复核)。Task13 冻结验收仍最后。
+
 ## 2026-12-05 任务 15 图标按钮候选
 
 用户图一的“上/下/叉”默认方形按钮已修到共享 `GscIconOnlyInlineButton`，用 32×32 DIP、主题动态填充和柔和圆角；命令、Binding、参数、可访问名称、帮助、焦点和列表滚动不变。相同 760×640 九项合成数据前后图显示三列保持、第 8 项直接可见，紧凑列表仍记“实测收益不足”。SDK 8.0.423 / Release 定向回归 20/20，0 失败、0 跳过。可见宿主操作及候选最终 SHA 的根入口、基线 SDK/SDK10 CI 结果待补，本任务不提前标完成。详见[Task15 图标按钮证据](reviews/ui-comfort-20261127/evidence/task-15-icon-buttons-20261204/README.md)。

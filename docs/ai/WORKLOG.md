@@ -15607,6 +15607,16 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 
 本批没有删除 `.tmp`/`artifacts`，逻辑删除 0 B。新宿主截图 645,172 B，profile 和 Worker 数据目录保留以便复测；开始 C/D 可用空间 5,073,604,608 / 25,220,202,496 B，结束 5,057,073,152 / 25,219,473,408 B，变化 −16,531,456 / −729,088 B，不归因于清理。Task13 冻结验收仍最后执行。
 
+## 2026-12-07 舒适度任务24 当前源码等待/取消复跑
+
+对照清单第 24 项：历史读取与回顾预览快/慢反馈、等待期间导航、取消后保留结果并重试、离页重入清理旧状态。checkout `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 的 `src/tests` 与集成产品 FFB SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 完全一致，没有产品源/测试/脚本/资源改动。SDK9.0.302 / VSTest17.14.1 / Release：Playnite `net472` 的 R11HistoryTimeNavigationBehaviorTests 33、ProgressRecapOrderBehaviorTests 20、LatestRequestCoordinatorTests 4、WorkerIpcClientBehaviorTests 13，合计70/70；Worker `net8.0-windows10.0.19041.0` 的 IpcReadCancellationRegistryTests 3/3。最终总计73通过、0失败、0跳过，程序集 GscBuildCommit 绑定 c34a。唯一证据、TRX 哈希及当前宿主缺口见[Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md#2026-12-07-当前集成源码自动化复核)。自动化子场景“已实施并验证”；实际带数据历史/画廊的等待、取消、返回和重试没有在本批可见宿主执行，Task24 总项仍“待验及原因”。
+
+诊断与门禁：仓库目录启动 dotnet test 因 global.json 指定但机器未安装 SDK 8.0.423，在发现测试前退出；从 D:\ 指定 SDK 9 后受限执行返回 0，但 TRX 59 Passed/11 NotExecuted/0 Failed，不计通过。一次 `--no-build` 因没有复用 artifacts-path 找不到隔离 DLL、未启动测试；随后在完整 Windows 进程、隔离 artifacts/build/results/TEMP/TMP 上重建并跑出 Playnite 70/70 无跳过。Worker 3/3 通过。产品文件未变，根入口沿用 FFB 同 SHA exit 0、TRX 2,171（2,113/0/58）、安装与六程序集身份及 Windows #1807 两 SDK 成功，完整证据链接在 Task24 README 的同节，不重跑产品入口。
+
+清理前逐项确认 8 个目标均位于本批 `.tmp`、无重解析点、Git 跟踪、worktree、文档引用或活动测试进程。复制 TRX 后用 PowerShell `Remove-Item -LiteralPath -Recurse -Force` 清掉结果副本、测试影子程序集和编译器临时缓存，8 个路径均确认消失；逻辑删除19,699,124 B。两套 TRX codeBase 所需 build 目录共639文件、160,455,286 B保留。删除前 C/D 可用5,011,460,096 / 24,997,289,984 B，之后5,014,634,496 / 25,017,065,472 B；余量变化+3,174,400 / +19,775,488 B，不将卷余量全额归因于逻辑删除。本批仅测试证据和文档，没有代码改动；Task13仍最后。
+
+本批末再核 C/D 为5,015,322,624 / 25,016,537,088 B；相对即时清理后读数+688,128 / −528,384 B，无进一步清理且不归因于删除。开工前为5,009,068,032 / 25,179,873,280 B；受限首跑后、完整重试前为5,000,585,216 / 25,147,596,800 B。
+
 ## 2026-12-07 Task23 FFB 当前源码通知行为自动化复跑
 
 对照[清单第 23 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，当前 FFB 通知视图较 87da 有源码变化，因此复跑当前 checkout `aa1a153d12f153e46621434a193cf3e2844eace9` 的通知行为组；逐树确认 `src/tests` 与产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致。SDK 9.0.302 / VSTest 17.14.1 / Release/net472，`NotificationInboxViewBehaviorTests` 11/11 通过、0 失败、0 跳过。TRX 及 SHA、NU1900 的网络警告、`.tmp` 保留理由和 C/D 数值见[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-ffb-当前源码通知行为回归)。自动化子场景“已实施并验证”；当前 FFB 带数据通知页实机操作仍没有可核对的页面变化，Task23 总项继续“待验及原因”。由于归档 TRX 的程序集 `codeBase` 引用当前 `.tmp/comfort-task23-current-aa1a153d`，保留该326文件/30,868,528 B输出作追溯，逻辑删除0 B；本批 C/D 可用空间由5,062,705,152 / 25,217,265,664 B变为5,051,322,368 / 25,185,574,912 B，不归因于清理；未清理其他任务文件。产品根入口与 #1807 两 SDK 沿用 FFB 同 SHA 结果，不重复运行。

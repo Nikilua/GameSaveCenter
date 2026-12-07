@@ -65,3 +65,21 @@
 安装阶段只尝试对已核验的旧隔离 Playnite PID 21284 正常请求退出；20 秒仍有主窗口后，scripts/dev-install-run.ps1:316 按保护策略终止流程。入口未调用 GameSaveCenter-Run.cmd，也未完成安装版本/六个已安装程序集核验、启动新隔离 profile、启动 Worker 或私有管道主页读取。Computer Use 的窗口枚举仅返回 ChatGPT、设置和 Bettbox，没有 Playnite 可操作窗口；没有猜 HWND、强制终止进程或操作默认库。完整原始入口日志与构建诊断保留在本地 artifacts/one-click-install.log 和 artifacts/build-diagnostics/20261204T180555003Z-4ec91856，不纳入本证据提交。
 
 同 SHA Windows workflow run [#1741](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900)：基线 job [145254016257](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900/job/145254016257) 在本记录时仍处于生成扩展包；SDK 10.0.401 job [145254016702](https://github.com/Nikilua/GameSaveCenter/actions/runs/47393849900/job/145254016702) completed/success。双 SDK 门禁尚未同时 completed/success。根入口和带历史/画廊合成数据的可见宿主操作仍缺，Task24 继续“待验及原因”，本候选不标交付完成。
+
+## 2026-12-07 当前集成源码自动化复核
+
+**清单场景与源码身份。** 对照清单第 24 项：历史查询与回顾预览的快慢反馈、等待时可继续导航、取消后保留可用结果并重试、离页后不遗留旧忙态。当前 checkout `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 的 `src/`、`tests/` 与产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 相同。仅复核自动化，没有改产品文件；自动化子场景登记“已实施并验证”，Task24 总体仍“待验及原因”，因为带合成历史和预览数据的实际宿主取消/返入/重试尚未完成。
+
+**当前源码定向回归。** SDK 9.0.302、VSTest 17.14.1、Release，Playnite `net472`：`R11HistoryTimeNavigationBehaviorTests` 33/33、`ProgressRecapOrderBehaviorTests` 20/20、`LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13，合计 70/70 通过、0 失败、0 跳过；Worker `net8.0-windows10.0.19041.0` 的 `IpcReadCancellationRegistryTests` 3/3，合计 73/73、0 失败、0 跳过。测试程序集元数据绑定 checkout SHA `c34a9c3bfe012d3a232d87a22a8974521bbf2334`。
+
+- [Playnite 当前源码全量 TRX](tests/task24-current-c34a9c3b-playnite-full.trx)：113,723 B，SHA-256 `0186084E401DE545AF6947B7CD1756F19AFAB2023F4D389683B7671FEDC12451`，70 Passed。
+- [Worker 当前源码 TRX](tests/task24-current-c34a9c3b-worker.trx)：6,270 B，SHA-256 `B942DDF26BD16C0A883F31A6BE09D7C9989F41BD734E5790A69921F75D414E9E`，3 Passed。
+- [受限环境首跑诊断 TRX](tests/task24-current-c34a9c3b-playnite-sandbox-diagnostic.trx)：123,227 B，SHA-256 `206A899D4B34578003569759D7C58E1C97D767D7FA9D671161E6F12C342BE171`，59 Passed、11 `NotExecuted`、0 Failed；仅记录默认受限进程无法创建本地 Named Pipe 的结果，不计入通过。
+
+仓库 `global.json` 固定 SDK 8.0.423，但机器仅安装 SDK 9.0.302；从仓库目录启动的首条命令在测试发现前退出 1。改从 `D:\` 调用 SDK9 后，默认受限执行虽返回 0，却将 11 个 Named Pipe 用例列为 `NotExecuted`。一次 `--no-build` 重试因未沿用 `--artifacts-path` 而找不到隔离输出 DLL、退出 1，未启动测试。最终从隔离 `.tmp` 同时指定 artifacts、build、results、TEMP/TMP 路径重建复跑，70/70 无跳过；没有降低断言或将诊断计为通过。
+
+**门禁、宿主与临时输出。** 没有代码、测试、资源或脚本变更，故不重复根入口和产品 CI。共用产品 SHA `ffb461dc...` 的根入口结果为 exit 0、TRX 2,171（2,113 通过/0 失败/58 跳过）、安装版本及六程序集身份一致，Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 基线 SDK 与 SDK 10 job 均 completed/success，详见[Task23 唯一 FFB 门禁记录](../task-23-notification-scope-focus-20261205/README.md#2026-12-07-ffb-当前源码通知行为回归)。本批没有执行 Task24 页面输入；既有可见宿主尝试只到空首页/窗口错配，不能证明等待、取消及重试，故总体保持“待验及原因”。
+
+最终 TRX 的 `storage`/`codeBase` 指向 `.tmp/comfort-task24-current-c34a9c3b/playnite-build` 与 `worker-build`；两目录共 639 文件、160,455,286 B，保留供证据重现。两 build tree 无重解析点、Git 跟踪项或 worktree；测试进程退出。已复制归档 TRX 后，核验并移除 8 个无引用的本批结果/临时目录，逻辑删除 19,699,124 B；C 盘可用空间由 5,011,460,096 增至 5,014,634,496 B（+3,174,400），D 盘由 24,997,289,984 增至 25,017,065,472 B（+19,775,488）；卷余量变化不完全归因于删除。无其他任务输出被触碰。Task13 冻结验收仍最后。
+
+本批末复核时 C/D 可用空间为 5,015,322,624 / 25,016,537,088 B；相对删除后的即时读数分别 +688,128 / −528,384 B，期间没有再次清理，这些变化不归因于清理。开工前为 5,009,068,032 / 25,179,873,280 B；完成前一轮受限测试后的重试前复核为 5,000,585,216 / 25,147,596,800 B。

@@ -1259,3 +1259,7 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-07 Task23 FFB 当前源码通知行为复跑
 
 当前 checkout `aa1a153d12f153e46621434a193cf3e2844eace9` 的 `src/tests` 与产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 相同，SDK9.0.302 / Release/net472 通知行为组11/11通过、0失败/跳过。自动化子场景“已实施并验证”；可见 GSC 合成首页无法证明通知页 Escape/Space，Task23 总项仍“待验及原因”。同 SHA 根入口 exit0、TRX2,171（2,113/0/58）、run #1807 两SDK成功沿用。保留 TRX `codeBase` 所引用的 `.tmp/comfort-task23-current-aa1a153d`；细节见[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-ffb-当前源码通知行为回归)。Task13仍最后。
+
+## 2026-12-07 Task24 当前源码等待/取消回归
+
+当前 checkout `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 的 `src/tests` 与产品 FFB SHA 相同。SDK9.0.302 / Release 当前代码定向回归 Playnite 70/70、Worker 3/3，0失败、0跳过；自动化子场景“已实施并验证”。同 SHA FFB 根入口与 #1807 双 SDK成功沿用；当前带数据 Playnite 等待、取消与返入重试仍缺可见证据，Task24 总项继续“待验及原因”。TRX、受限首跑诊断、输出留存和精确缺口集中在[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md#2026-12-07-当前集成源码自动化复核)。Task13仍最后。
