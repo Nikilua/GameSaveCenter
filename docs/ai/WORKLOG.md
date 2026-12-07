@@ -1,3 +1,13 @@
+## 2026-12-08 舒适度任务5：5c7161 最终产品 SHA 宿主续核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第5项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：980×640、1040×700 通知页要能辨识范围、级别、时间、搜索与批量范围，覆盖选中长游戏名、未选中游戏和多行数据。先前的 `87da11d2` 深色 1040×700 长标题及多行、`ffb461dc` 两主题通知筛选/已读操作仍集中在[唯一 Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。本轮在 5c7161 的 980×640 隔离可见 Playnite 中补当前选中长名：Dark/Light 两主题均完整显示，Dark 键盘搜索显示 10/53。5c7161 这次没有重做 1040×700 全控件组合，UIA 仍为 `EmptyWindowAutomationPeer`，真实读屏顺序待验；Task5 总项仍“待验及原因”。
+
+**宿主隔离、数据与身份。** profile `.tmp/comfort-task5-host-5c7161ec/profile`，ProfileId `98612f9e-f854-4c65-a9a7-2ab41e8d6cab`，请求 pipe `GameSaveCenter.Worker.Isolated.Task5.5c.d2373764e5e447f9abdb99b59cd54972`，事件 pipe 为其 `.Events`。数据目录在 profile 内。页面 Worker 状态正常，7 个 GSC payload 文件 ProductVersion 均为 `0.6.73+5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`；六程序集与 Worker exe 哈希列于唯一 README。SQLite `integrity=ok`，2 游戏、53 通知、46 未读。启动期间 Ludusavi 自动匹配 1 款合成游戏；未执行备份、恢复或通知批量操作。Playnite 经官方 profile shutdown 后无残留进程；Worker 日志 exit `-1`，不称作正常退出。
+
+**证据与门禁。** 新增深/浅当前长标题、深色搜索截图，均为 980×640 实际 Playnite HWND 截图；窗口截图哈希、输入/UIA 边界、运行日志和程序集身份见唯一 README。本轮未新增自动化或离屏运行，也未改源码、测试、脚本、资源；沿用最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 根入口与双 SDK 证据：入口调用 `GameSaveCenter-Run.cmd`、exit 0，TRX 2,171（2,101 通过/0 失败/70 跳过）；Windows [run #1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 基线 [job 146788796101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101) 与 SDK 10 [job 146788795819](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819) 均成功。纯文档批次不重复根入口。
+
+**清理与磁盘。** 只清理 4 张本轮 GDI 中间截图 `.tmp/task5-screen-{gdi,light,search,window}.png`：路径位于仓库 `.tmp`，逐项核对非重解析点、未跟踪、无进程占用和文档引用；逻辑 502,247 B。Windows-MCP PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后四条路径均消失。C 盘余量 4,847,271,936→4,847,271,936 B，D 盘 23,453,827,072→23,454,339,072 B（+512,000 B）。保留最新可用包、宿主 profile、私有管道配置及 Worker 诊断日志。
+
 ## 2026-12-08 舒适度任务18：用户图二日历弹层紧凑化验收
 
 **场景与已有覆盖。** 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：切月、筛选有档/空日期、清除、键盘回到原日期，并区分今天/筛选/有档标记。既有 Task18 宿主在 10,139 条历史下完成跨月筛选、空日、清除、深浅主题和键盘操作；用户图二指出浮动日历偏大。原反馈截图 1279×743，SHA-256 `E1F961BFA33D0A9020042038A33C1C4522CA93B90CFCA0A1E72D145639CCDC48`。本轮没有另建日历实现或证据目录。

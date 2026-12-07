@@ -133,3 +133,39 @@ Playnite 和 Worker 随后通过官方 `--shutdown --userdatadir` 正常退出�
 **宿主与隔离身份。** profile `.tmp/comfort-task5-host-ffb461dc/profile` 是从 Task8 的同产品 SHA 合成 profile 独立复制，重新生成 profile/device ID；Worker 数据库在该 profile 内，manifest 记录独立的请求管道 `GameSaveCenter.Worker.Isolated.Task5.ffb461dc.b233f45e39124e978c8cad67c862c27b` 和事件管道 `GameSaveCenter.Worker.Events.Isolated.Task5.ffb461dc.b233f45e39124e978c8cad67c862c27b`。未触发首次配置/安装向导；由本轮直接完成 Playnite 菜单、主题和搜索操作。实际 Worker 启动日志指向此 profile 的扩展目录，版本 `0.6.73.0`、构建身份 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`；界面 Worker 状态正常。与源 profile 对比的六个 GameSaveCenter 程序集 SHA-256 全部匹配：插件 Contracts `FF11471244D0E09A23C254A773DD5521417E9356DC852C3C5F15B4180D296CD8`、插件 Core `EBD57256E3512BB8082D09C14E43CD8773C64E5F17F1BA1E753F7CF0AC95C22A`、插件 Playnite `7B932EAE34F36A0DBD07ED799214E0DB56E881C247B9FD037FB109D00AF5EEE1`、Worker Contracts `83815EF80FFC6A78EFC668A2C31435D3AC3BBAFFA04C480F93756BD3764E791E`、Worker Core `725DDE5B8AD1DD72580BD318A61648D539B98657E77F1E126AA4F0E0EEE5A2AD`、Worker `CACD59F2D3C91AB30F7BD9557214DA421BC5F7B1E035765CFE27C26CE3D32DF5`。Playnite 窗口经 Alt+F4 关闭；随后进程检查未发现该 profile 的 Playnite/Worker 进程。Worker 日志记录 owned Worker exit code `-1`，因此这里只记录进程已退出，不将其描述为官方 shutdown 或正常退出。profile 保留作唯一可追溯现场。该 profile 的 `EnableUiAnimations=false`，本次没有测量动效时长，因此不把它记作动效性能验证。
 
 **自动化、离屏、宿主和门禁边界。** 自动化/离屏四条通知同数据的前后视口对照仍为 980×640 两主题 2→3 行、1040×700 两主题 3→4 行；定向 `NotificationInboxViewBehaviorTests` 11/11 通过、0 失败、0 跳过。实际宿主证据由本节截图与上节 980×640 操作截图分别记录。产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的一键入口此前已实际调用 `GameSaveCenter-Run.cmd`、exit 0，TRX 2,171 项（2,113 通过、0 失败、58 跳过）；安装版本 `0.6.73`、六程序集身份匹配。Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 基线 [job 146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 和 SDK 10 [job 146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 均 `completed/success`。本次只补最终 SHA 的宿主证据和文档，没有修改产品源码、测试、脚本或资源；不重复跑产品入口。
+
+## 2026-12-08 最终产品 SHA 5c7161：当前长游戏名 980×640 宿主续核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第 5 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：在 980×640、1040×700 核对通知范围、级别、时间、搜索和批量范围，并覆盖当前游戏长名称、未选中游戏与多行通知。此前唯一 README 已记录 SHA `87da11d2` 的深色 1040×700 长标题及至少 5 行、`ffb461dc` 的两主题搜索/已读操作和未选中游戏说明；这些旧宿主证据继续作为历史依据。本节只补当前产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的 980×640 当前游戏长名称与搜索，不复制实现或旧截图。
+
+| 子场景 | 状态 | 5c7161 实测与缺口 |
+| --- | --- | --- |
+| 980×640 当前游戏长名称，Dark / Light | 已实施并验证 | 可见 Playnite 两主题都显示所选合成游戏的完整长名称；窗口截图为 980×640 像素。 |
+| Dark 键盘搜索 | 已实施并验证 | 实际键入“退出备份摘要”，可见页面显示该搜索和 10/53 结果；真实 UIA 没有文本回读，因此以实际窗口截图记录，不声称自动化读回。 |
+| 范围、级别、时间、搜索及批量操作的完整组合；1040×700 多行场景 | 待验及原因 | 本轮没有在 5c7161 宿主重做全组合；早前 SHA 的宿主操作保留在本 README 前文，不冒充本 SHA 操作。 |
+| 实际 UIA / 读屏顺序 | 待验及原因 | Windows-MCP 只看到 `EmptyWindowAutomationPeer`，无法观察读屏客户端事件顺序；这不影响截图证明实际窗口中可见的文字和计数。 |
+
+![5c7161 Dark 980×640，当前选中长游戏名](host/final-5c7161ec-dark-980x640-long-selected-visible.png)
+![5c7161 Dark 980×640，键盘搜索结果 10/53](host/final-5c7161ec-dark-980x640-search-10-of-53.png)
+![5c7161 Light 980×640，当前选中长游戏名](host/final-5c7161ec-light-980x640-long-selected.png)
+
+三张实际 Playnite 窗口图 SHA-256 依次为 `8301ECFB6FE89FBBB45FB0CCA584269D00B61C5B87FE1957CB8B1C37C8F1817D`、`A3CB260C8F91E63A9E161FC0031F2F2C72380AAF3BF78D136B103FF2D5E9B709`、`0CD4173FC4F3005F6AB9423AE024B37249976A7B931652EFA4DB741B2C89A04D`。窗口缩放为 100%；截图像素尺寸为 980×640。
+
+**隔离宿主与程序集身份。** profile `.tmp/comfort-task5-host-5c7161ec/profile`，ProfileId `98612f9e-f854-4c65-a9a7-2ab41e8d6cab`。Playnite、扩展、Worker 与 Worker 数据目录均在此独立 profile；请求/事件管道分别是 `GameSaveCenter.Worker.Isolated.Task5.5c.d2373764e5e447f9abdb99b59cd54972` 与其 `.Events` 后缀。Worker 从 profile 自带的 `Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec/Worker/` 启动，ProductVersion 为 `0.6.73+5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`；主页状态栏显示 Worker 正常。
+
+| 程序集 | SHA-256 |
+| --- | --- |
+| GameSaveCenter.Contracts.dll | `9CA5F05107ACB3D7E4BF96C1566B18150F7C44271EF764A13E480667A26656CB` |
+| GameSaveCenter.Core.dll | `F5732DA0E848EF201A3B9CF012289756B8D26C0711B10191872E379A54C8B51D` |
+| GameSaveCenter.Playnite.dll | `78A8760EF1580DD57C6990B4BA01DAD271CF386E71FB2867DD192D778AAE512C` |
+| Worker/GameSaveCenter.Contracts.dll | `D336685710272A6F4A4563B236D609315285099C93025CD90C3FC5C8B3DC54D0` |
+| Worker/GameSaveCenter.Core.dll | `CC802635B58DDA3A2F4E8CD3ABB4E857393E4F0A8C182BB0868112717CACDAC0` |
+| Worker/GameSaveCenter.Worker.dll | `43F9BBAA2ACFF38555A4DB98C2194401F07D693506F85CAEA0C7F0864246369B` |
+
+Worker 可执行文件 `GameSaveCenter.Worker.exe` SHA-256 为 `B9671CD2638DA596D400AEFDDA0F70F090703EE6CF9AF5DDB41046AF983AC20D`。七个文件的 ProductVersion 均与 5c7161 SHA 一致。Worker 数据库 SHA-256 为 `F8E546DE86749C79494EE6AD724742AA341F1D4C4FE4631C8E51562D63A7C31A`，复核 `integrity=ok`，包含 2 个合成游戏、53 条通知、46 条未读。启动时 Playnite 自动对一款合成游戏执行了 Ludusavi changed/new 匹配；本轮没有执行备份、恢复或通知批量操作。
+
+Playnite 通过该 profile 的官方 `--shutdown --userdatadir` 退出，并用 profile、可执行文件路径及命令行身份检查确认无残留 Playnite/Worker。Worker 启动日志的退出码是 `-1`（随启动器结束），不把它记作 Worker 正常退出。
+
+**自动化、离屏、宿主与产品门禁边界。** 本节新增的是可见 Playnite 宿主证据；没有新增自动化或离屏运行。此前的自动化/离屏结果仍按本 README 原段落引用。产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的一键入口已实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,171 项（2,101 通过、0 失败、70 跳过），ZIP/PEXT、隔离安装 `0.6.73` 和六个程序集身份一致。Windows workflow [run #1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 的基线 [job 146788796101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101) 与 SDK 10 [job 146788795819](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819) 均 `completed/success`。本轮没有修改源码、测试、脚本或资源，因此沿用 5c7161 的入口与双 SDK 门禁，不为纯文档追加构建。
+
+Task 5 总项仍为“待验及原因”：当前 980×640 长标题已补齐两主题可见宿主证据；完整组合与真实 UIA/读屏顺序尚未在该 SHA 上验证。

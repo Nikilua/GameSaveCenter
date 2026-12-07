@@ -1,3 +1,9 @@
+## 2026-12-08 舒适度任务5：5c7161 当前游戏长标题宿主续核
+
+最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的隔离 Playnite 已在 980×640 可见窗口补测当前选中长游戏名：Dark/Light 两主题完整显示，Dark 键盘搜索“退出备份摘要”显示 10/53。Profile、Worker、私有 pipe、数据库和程序集身份独立于真实库；主页显示 Worker 正常。截图及全部 SHA-256 在[唯一 Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。自动化、离屏、实际宿主分别记录；此节仅新增实际宿主证据。
+
+UIA 仍只有 `EmptyWindowAutomationPeer`；5c7161 未在 1040×700 重做通知范围/级别/时间/搜索/批量操作完整组合，Task5 总项保持“待验及原因”。本轮无产品文件修改；复用产品 SHA 5c7161 根入口 exit 0、TRX 2,171（2,101/0/70）和 Windows run #1822 两个成功 job。四张已归档 `.tmp` 截图逻辑删除 502,247 B，C 盘余量不变，D 盘增加 512,000 B。Task13 冻结验收仍最后执行。
+
 ## 2026-12-08 Task18 用户图二日历视觉回访（已验）
 
 产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 将共享日历弹层宽度320→280 DIP（-12.5%）、日期格最小高度34→30 DIP，保留锚定Popup、命令/Binding、筛选和滚动。R11定向33/33（Light 980、Dark 620、高对比度Dark 620；0失败/跳过），最终SHA RenderHarness `render-qa OK` / 0 PROBLEM，WPF审查无错误。最终SHA真实可见Playnite使用64款合成游戏，深色1360×900与982×702 DIP均核对浮动弹层；Escape关闭后焦点回到日历触发器。所选合成游戏0条历史，这次只据此证明尺寸/可达性；有档/空日/筛选/清除实机流程仍引用Task18此前带10,139条历史的唯一README。Light与减少动效实际操作来自此前Task18候选SHA `a56db8a1`，不混称为5c宿主实测；当前更改只涉及共享尺寸token。根目录一键入口在5c实际调用`GameSaveCenter-Run.cmd`并exit 0，TRX 2,171（2,101通过、0失败、70跳过），安装、ZIP/PEXT、六程序集身份一致。Windows run [#1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 基线job [146788796101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101) 与SDK10 job [146788795819](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819) 均completed/success。唯一前后图、hash和隔离身份见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task18图二后续“已实施并验证”；Task13冻结验收仍最后执行。
