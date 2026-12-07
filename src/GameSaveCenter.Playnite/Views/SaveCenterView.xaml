@@ -323,7 +323,7 @@
                                                StaysOpen="False" Focusable="True"
                                                Opened="OnBackupCalendarPopupOpened"
                                                Closed="OnBackupCalendarPopupClosed">
-                                            <Border x:Name="BackupCalendarCard" Style="{StaticResource GscWpfUiFloatingSurface}" Padding="8" Width="320" MaxHeight="560"
+                                            <Border x:Name="BackupCalendarCard" Style="{StaticResource GscWpfUiFloatingSurface}" Padding="8" Width="{DynamicResource GscCalendarPopupWidth}" MaxHeight="560"
                                                     AutomationProperties.Name="存档历史日历" FocusManager.IsFocusScope="True"
                                                     PreviewKeyDown="OnBackupCalendarPopupPreviewKeyDown">
                                             <Grid>

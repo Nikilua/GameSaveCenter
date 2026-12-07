@@ -1,3 +1,6 @@
+## 2026-12-08 Task18 用户图二日历视觉回访（候选待验）
+
+本轮按清单第18项保留日期命令、锚定浮层与滚动，仅把弹层宽度 320→280 DIP、日期格最小高度 34→30 DIP；R11 定向回归 33/33，覆盖浅/深/高对比度、窄窗、10,000 单日计数 `999+`、选日/清除/键盘与按钮实例稳定。原用户截图和离屏前后图、TRX及失败诊断归于 Task18 唯一 README。RenderHarness `render-qa OK`；WPF 检查0错误。产品 SHA 的根入口、实际可见 Playnite 和双 SDK CI 尚未完成，因此当前 follow-up 与清单第18项状态“待验及原因”，不得标为交付；Task13最后执行。
 ## 2026-12-07 Task25 当前 checkout 命令目录回归
 
 Checkout `bae3a64d7bff04080b64ce160b40d1044dcbf1a6` 使用仓库隔离构建脚本和 SDK 8.0.423，Release 全方案 build 0 警告/错误；`CommandDirectory` 自动化 68/68 通过、0 失败/跳过，TRX 与旧程序集身份失败诊断收敛于[唯一 Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。200 项过滤测试用例 3 ms；没有证明冷/热打开或输入到首个可用结果，亦未覆盖同名游戏切换的实际宿主。局部过滤“实测收益不足”，Task25 整体“待验及原因”。本轮无产品改动，沿用 FFB/#1807 根入口，当前 checkout 文档 SHA 的 #1820 两 SDK jobs 已成功。Task13冻结验收最后执行。

@@ -1,0 +1,7 @@
+Raw harness invocation diagnostic, 2026-12-07
+
+Command failed before test discovery because the project path was guessed one directory too shallow. MSBuild returned MSB1009: project file does not exist. `rg --files tests` located the actual project at tests/GameSaveCenter.Playnite.Tests/GameSaveCenter.Playnite.Tests.csproj. No tests ran; this is not counted as a product failure.
+
+Original tool output:
+MSBUILD : error MSB1009: 项目文件不存在。
+开关:D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests.csproj

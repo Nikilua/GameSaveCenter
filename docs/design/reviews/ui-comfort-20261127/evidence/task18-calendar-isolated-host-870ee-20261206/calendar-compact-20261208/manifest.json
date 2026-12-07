@@ -1,0 +1,108 @@
+{
+  "scenario": "Task18 compact calendar popup",
+  "evidenceClass": "offscreen WPF test screenshots; not visible Playnite",
+  "test": "R11HistoryTimeNavigationBehaviorTests",
+  "trx": {
+    "file": "../tests/task18-calendar-followup-current-20261208.trx",
+    "bytes": 55963,
+    "sha256": "4B9EF98FB104FBEED3495B5002618EB307214059D54AD4138178D8C0701BDA0C",
+    "total": 33,
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0
+  },
+  "reference": {
+    "file": "../user-feedback-calendar-before-20261207.png",
+    "sha256": "E1F961BFA33D0A9020042038A33C1C4522CA93B90CFCA0A1E72D145639CCDC48",
+    "previousHostPopup": "arrow-focus-candidate-a56db8a1-light-narrow-reduced-motion-popup.jpg",
+    "previousHostPopupSize": "320x315 DIP"
+  },
+  "screenshots": [
+    {
+      "file": "calendar-popup-before-light-980.png",
+      "width": 280,
+      "height": 314,
+      "bytes": 14515,
+      "sha256": "110A76C59F24070900B8639F897AB0149CE823705011E8661C2F996D660F7B4A"
+    },
+    {
+      "file": "calendar-popup-after-light-980.png",
+      "width": 280,
+      "height": 314,
+      "bytes": 14971,
+      "sha256": "E786320CF391B868A0A0837AA724709E865AFDDE6D47E01E8B3764EAB811F0FB"
+    },
+    {
+      "file": "calendar-popup-before-dark-620.png",
+      "width": 280,
+      "height": 314,
+      "bytes": 14848,
+      "sha256": "0605652A40B028F5970D48DB35658B0A6A764EDB6D85F123459F8CEDEC27E3A5"
+    },
+    {
+      "file": "calendar-popup-after-dark-620.png",
+      "width": 280,
+      "height": 314,
+      "bytes": 15304,
+      "sha256": "6C64D33BB1BD702362A4922550D00E8EC942504E45ACA189A0CB13757970E111"
+    },
+    {
+      "file": "calendar-popup-before-high-contrast-620.png",
+      "width": 280,
+      "height": 314,
+      "bytes": 12617,
+      "sha256": "E17E4B38F29A4CA42E86650B3B129E243D60992F590A41A0027CBB9FF44B65D0"
+    },
+    {
+      "file": "calendar-popup-after-high-contrast-620.png",
+      "width": 280,
+      "height": 314,
+      "bytes": 12846,
+      "sha256": "1A42A8CD8E33FF3A2D59707082A0DF76EF245A2286AB964E6107392D1C9BD5D5"
+    },
+    {
+      "file": "calendar-page-before-light-980.png",
+      "width": 964,
+      "height": 861,
+      "bytes": 54204,
+      "sha256": "9B655B9FB5D0C4BC657AFD554BC6C019774A7DC90E467434D9D4532CB880C045"
+    },
+    {
+      "file": "calendar-page-after-light-980.png",
+      "width": 964,
+      "height": 861,
+      "bytes": 57009,
+      "sha256": "2C217557DFB8648ED187188245E3EF80610A6F04AAA85E797C553CAB49DD8EB4"
+    },
+    {
+      "file": "calendar-page-before-dark-620.png",
+      "width": 604,
+      "height": 861,
+      "bytes": 53684,
+      "sha256": "F13321C664603B7DDCA4A7C97DE45C1662823709A98D13E4C8AB92501A538EBF"
+    },
+    {
+      "file": "calendar-page-after-dark-620.png",
+      "width": 604,
+      "height": 861,
+      "bytes": 56718,
+      "sha256": "2BEDD0CAD4EFAB9E7F67A277D2A5877F979C624B88491C8B4289F75EDAD3396C"
+    },
+    {
+      "file": "calendar-page-before-high-contrast-620.png",
+      "width": 604,
+      "height": 861,
+      "bytes": 44812,
+      "sha256": "C33B2773B6D94F2E576E835E12A1B5ED111ABA8C3F5431EE55EA5BB54C50959B"
+    },
+    {
+      "file": "calendar-page-after-high-contrast-620.png",
+      "width": 604,
+      "height": 861,
+      "bytes": 46169,
+      "sha256": "C79EE9D832773561575C539062980DAEA538ECE1000B469054F221BC393764E8"
+    }
+  ],
+  "parentCommit": "34a63d8d7baafce2ffcf8b35a9cc4b3b5fa04b89",
+  "sourceState": "Working-tree candidate built and tested before product commit; exact source changes are included in the following candidate commit."
+}

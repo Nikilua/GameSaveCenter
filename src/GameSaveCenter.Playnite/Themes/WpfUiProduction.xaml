@@ -1258,7 +1258,7 @@
         <!-- Calendar dates should read as a grid of days instead of a row of keycaps.
              The shared button template still supplies its hover, pressed and focus layers. -->
         <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="MinHeight" Value="{DynamicResource GscCalendarDayCellMinHeight}"/>
         <Setter Property="Padding" Value="2"/>
         <Setter Property="Margin" Value="1"/>
         <Setter Property="Background" Value="Transparent"/>

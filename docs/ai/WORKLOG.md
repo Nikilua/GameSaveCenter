@@ -1,3 +1,12 @@
+## 2026-12-08 舒适度任务18：用户图二日历弹层紧凑化候选
+
+**场景与已有覆盖。** 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：切月、筛选有档/空日期、清除、键盘回到原日期，并区分今天/筛选/有档标记。旧 Task18 的实际宿主基准是 320×315 DIP 浮动 Popup，已验证 10,139 条历史、跨月筛选、清除、深浅主题和键盘；用户本次图二指出日历视觉仍显大、空间利用不协调。原反馈截图为 1279×743 像素，SHA-256 `E1F961BFA33D0A9020042038A33C1C4522CA93B90CFCA0A1E72D145639CCDC48`。
+
+**当前候选与局部结果。** 产品候选将共享日历宽度 token 从 320 收到 280 DIP（-12.5%），日期格最小高度从 34 收到 30 DIP；保留锚定 Popup、原日期命令/Binding、滚动和状态标记。R11HistoryTimeNavigationBehaviorTests 在 Light 980、Dark 620、高对比度 Dark 620 DIP 下 33/33 通过、0 失败、0 跳过；10,000 条单日计数仍显示 `999+`，更新筛选后日期按钮实例不重建。离屏弹层截图 280×314 DIP；旧宿主截图 320×315 DIP 是不同证据类别/宿主设置，不能据此宣称完整同条件对照。代表截图及哈希见[紧凑弹层证据目录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/calendar-compact-20261208/manifest.json)；原反馈图在本 README 同目录 `user-feedback-calendar-before-20261207.png`。RenderHarness 在隐藏桌面 `render-qa OK`、0 PROBLEM；WPF 静态扫描 1041 个 XAML 为 0 错误（86 warning/581 info 含保留的 Playnite profile 主题），源校验和 `git diff --check` 通过。
+
+首次定向测试的三个失败均来自测试仍硬编码旧 34 DIP；检查确认实际 token 是 30，已把断言改为共享资源值并复跑 33/33。原始失败 TRX（30 通过/3 失败/0 跳过，SHA-256 `CB03B8AB0FD080A3B1935D261492202B42217F6ACF5E5053C593796F305FCD8D`）与两次未进入发现阶段的 MSB1008/MSB1009 调用诊断都保存在 `tests/`，不冒充产品运行失败。当前截图/TRX先于产品提交生成；提交后须以最终 SHA 重跑定向组与 RenderHarness，确保程序集身份一致。
+
+**尚待。** 本段为候选，不标交付：需先在最终产品 SHA 实际运行根目录 `GameSaveCenter-一键构建安装运行.cmd`，确认调用 `GameSaveCenter-Run.cmd`、exit 0、测试/发布/ZIP/PEXT/安装/六程序集身份、隔离 Playnite 与私有 pipe Worker；在可见合成数据 Playnite 核对浅深主题、窄窗、键盘、减少动效；并跟踪同 SHA Windows workflow 两 SDK job completed/success。结果完成后再更新本 README 与唯一清单记录。Task13 冻结验收继续留最后。
 ## 2026-12-07 舒适度任务25：当前 checkout 命令目录定向回归
 
 **清单场景、既有覆盖与缺口。** 对照[清单第25项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏变化后打开命令目录，测冷/热打开、输入和首个可选结果，并核对同名游戏与禁用命令。既有 Task25 可见宿主在 10,139 条合成历史下完成空查询 8 项、“存档”2 项、首项导航与 Escape 返回；profile 只有一个游戏，缺同名切换。既有 2k/10k 游戏选框输入基准不是命令目录延迟。本轮补当前 checkout 68 项 `CommandDirectory` 自动化，覆盖键盘、IME、禁用结果及 200 项过滤控制预算；200 项用例执行 3 ms，但冷/热启动和输入到首个可执行结果仍未测。因此局部过滤“实测收益不足”，Task25 总体仍“待验及原因”。

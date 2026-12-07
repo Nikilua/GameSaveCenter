@@ -70,3 +70,14 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 在可见日历中，12 月默认月份显示“今天”点且当月无版本；上月按钮切到 2026 年 11 月，11 月 30 日 UIA 名称为“1 个版本”。选择 11 月 30 日后历史页显示本地日期 2026-11-30、1/1；选择 11 月 29 日空日期后显示 0/0；点击“清空范围”恢复“全部时间”、1/1 和原备注。日历为按需浮动 Popup，尺寸 320×315 DIP，不占历史页常驻行。完成后日历关闭，当前游戏、版本选择及数据不变。真实宿主外层 UIA 仍为 `EmptyWindowAutomationPeer`；此处仅记录弹层按钮名称和实际页面结果，不声称读屏器验证。
 
 实际候选截图：[12 月今天标记](a56-dark-december-calendar-20261206.jpg)、[11 月有档日期](a56-dark-november-calendar-202611-20261206.jpg)、[选择 11 月 30 日后 1/1](a56-dark-nov30-selected-1of1-20261206.jpg)、[空日 0/0](a56-dark-nov29-empty-0of0-20261206.jpg)、[清除后恢复 1/1](a56-dark-date-cleared-1of1-20261206.jpg)。浅色/窄窗与减少动效的最终候选箭头操作见本 README 前文；日期边界 R11 33/33，Popup Light/Dark/高对比度离屏尺寸对照以及 a56 同 SHA 根入口、TRX 2,170（2,112/0/58）、CI #1762 两 job 成功均已记录。Task18 达到“已实施并验证”。
+## 2026-12-08 用户图二视觉回访：紧凑日历候选
+
+本段是 Task18 已有日期筛选/键盘场景的视觉后续；不重复建立第二份日历实现或证据。用户原始截图 [user-feedback-calendar-before-20261207.png](user-feedback-calendar-before-20261207.png) 为 1279×743 像素，SHA-256 `E1F961BFA33D0A9020042038A33C1C4522CA93B90CFCA0A1E72D145639CCDC48`。既有可见宿主弹层为 320×315 DIP。Demo 没有日历控件，继续沿用它的共享 FloatingSurface 色彩/材质；本候选保留当前锚定 Popup，不占历史列表常驻行，也保留日期选择命令、键盘与滚动行为。
+
+候选把 `GscCalendarPopupWidth` 从 320 收到 280 DIP，把共享 `GscCalendarDayCellMinHeight` 从 34 收到 30 DIP。R11HistoryTimeNavigationBehaviorTests 在 Light 980、Dark 620、高对比度 Dark 620 DIP 覆盖三组视图、空日/选中/今天标记、日期按钮实例稳定、方向键/Enter/Escape及10,000版本计数 `999+`；最终定向 TRX 33/33、0失败、0跳过：[当前源码 TRX](tests/task18-calendar-followup-current-20261208.trx)。离屏日历页/弹层 Light、Dark、High Contrast 的选日交互前后图及 SHA 集中在[紧凑弹层 manifest](calendar-compact-20261208/manifest.json)。代表弹层离屏尺寸为 280×314 DIP；历史实机截图 320×315 DIP 来自不同宿主/视口，不把它们表述成严格同条件高度对照。用户 150% 屏幕截图中旧卡片约480物理像素宽，实际最终宿主仍需确认 280 DIP 对应的呈现与锚点位置。
+
+`python scripts/validate-source.py .` 与 `git diff --check` 通过。WPF 检查器扫描 1041 个仓库/保留隔离 profile XAML：0错误、86警告、581信息项；警告集中于现存主题模板负 Margin，信息为主题资源颜色，不来自本批日期控件。仓库 `scripts/render-qa.ps1 -Configuration Release -Output <本批 .tmp>` 在隐藏桌面结束为 `render-qa OK`、0 PROBLEM；报告 1,126,938 B、357 个根层输出文件（含报告/索引），D盘隔离输出总计 431 文件/36,215,778 B。它是通用 workspace 离屏 QA，不代表实际 Playnite Popup；报告生成时源文件已改但尚未提交，故记录为候选检查，需在最终产品 SHA 再运行。
+
+首次 R11 尝试 30通过/3失败/0跳过，三个失败是旧 `34 DIP` 硬编码与新共享 token `30 DIP` 不一致。原始 TRX [保留](tests/task18-calendar-followup-pre-fix-failures-20261207.trx)，SHA-256 `CB03B8AB0FD080A3B1935D261492202B42217F6ACF5E5053C593796F305FCD8D`；更新断言以 token 为准后完整复跑 33/33。两次测试命令在发现阶段前分别因 PowerShell 属性参数拆分（MSB1008）和项目路径猜错（MSB1009）退出，原始诊断均保存在同目录，未计作产品测试结果。
+
+**状态：待验及原因。** 本候选仍需最终 SHA 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 完整 exit 0（并确认调用 `GameSaveCenter-Run.cmd`、完整 TRX 通过/失败/跳过数、发布/ZIP/PEXT、隔离安装版本、六程序集身份和私有 pipe Worker）；可见合成数据 Playnite 的深浅主题、窄窗、键盘、减少动效操作；以及该 SHA 的 Windows workflow 基线与 SDK 10 jobs completed/success。最终门禁通过后，再将此项升为“已实施并验证”。Task13继续最后。

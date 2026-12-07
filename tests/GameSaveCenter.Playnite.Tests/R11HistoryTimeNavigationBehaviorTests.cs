@@ -77,7 +77,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                         return new BackupCalendarDay
                         {
                             Date = date,
-                            Count = date.Date == today.Date ? 2 : date.Date == today.AddDays(-2).Date ? 1 : 0
+                            Count = date.Date == today.Date ? 10_000 : date.Date == today.AddDays(-2).Date ? 1 : 0
                         };
                     })));
             var currentDay = days.Single(day => day.Date == today);
@@ -105,7 +105,12 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(PlacementMode.Bottom, calendarPopup.Placement);
                 Assert.Same(view.FindName("BackupCalendarToggleButton"), calendarPopup.PlacementTarget);
                 var calendarCard = Assert.IsType<Border>(calendarPopup.Child);
-                Assert.Equal(320, calendarCard.ActualWidth);
+                var popupWidth = Assert.IsType<double>(view.TryFindResource("GscCalendarPopupWidth"));
+                var dayCellMinHeight = Assert.IsType<double>(view.TryFindResource("GscCalendarDayCellMinHeight"));
+                Assert.Equal(280, popupWidth);
+                Assert.Equal(30, dayCellMinHeight);
+                Assert.Equal(popupWidth, calendarCard.ActualWidth);
+                Assert.True(calendarCard.ActualWidth < 320);
                 CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, "before");
 
                 var weekdayHeader = FindVisualChildren<UniformGrid>(calendarCard)
@@ -130,12 +135,12 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var beforeCurrentButton = FindVisualChildren<ButtonBase>(calendarCard).Single(button => AutomationProperties.GetName(button) == currentDay.AccessibleLabel);
                 var beforeEmptyButton = FindVisualChildren<ButtonBase>(calendarCard).Single(button => AutomationProperties.GetName(button) == emptyDay.AccessibleLabel);
                 Assert.Equal(beforeCurrentButton.ActualHeight, beforeEmptyButton.ActualHeight);
-                Assert.Equal(34d, beforeCurrentButton.MinHeight);
+                Assert.Equal(dayCellMinHeight, beforeCurrentButton.MinHeight);
                 Assert.Equal(new Thickness(0), beforeCurrentButton.BorderThickness);
                 Assert.Equal(Colors.Transparent, Assert.IsType<SolidColorBrush>(beforeCurrentButton.Background).Color);
                 var unchangedDayHeight = beforeCurrentButton.ActualHeight;
                 var unselectedBorderThickness = beforeEmptyButton.BorderThickness.Left;
-                Assert.Contains(FindVisualChildren<TextBlock>(beforeCurrentButton), text => text.IsVisible && text.Text == "2");
+                Assert.Contains(FindVisualChildren<TextBlock>(beforeCurrentButton), text => text.IsVisible && text.Text == "999+");
                 Assert.DoesNotContain(FindVisualChildren<Ellipse>(beforeEmptyButton), marker => marker.IsVisible);
                 Assert.True(beforeEmptyButton.Focusable);
                 Assert.True(beforeEmptyButton.IsEnabled);
@@ -148,7 +153,8 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Same(beforeCurrentButton, currentButton);
                 Assert.Same(beforeEmptyButton, emptyButton);
                 Assert.Contains(FindVisualChildren<Ellipse>(currentButton), marker => marker.IsVisible);
-                Assert.Contains(FindVisualChildren<TextBlock>(currentButton), text => text.IsVisible && text.Text == "2");
+                Assert.Contains(FindVisualChildren<TextBlock>(currentButton), text => text.IsVisible && text.Text == "999+");
+                Assert.Equal(dayCellMinHeight, currentButton.MinHeight);
                 Assert.Equal(unchangedDayHeight, currentButton.ActualHeight);
 
                 var arrowStartDay = days.Single(day => day.Date?.Day == 15);

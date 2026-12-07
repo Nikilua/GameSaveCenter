@@ -1,0 +1,8 @@
+Raw harness invocation diagnostic, 2026-12-07
+
+Command failed before test discovery. PowerShell expanded `-p:GscBuildOutputRoot=(Join-Path $out 'build')` as multiple native arguments because the property value was not quoted. MSBuild returned MSB1008 (only one project may be specified) and showed the trailing build path as an extra switch. No tests ran; this is not counted as a product failure.
+
+Original tool output:
+MSBUILD : error MSB1008: 只能指定一个项目。
+完整命令行 ended with -p:GscBuildOutputRoot= D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-calendar-followup-34a63d8\build
+开关:D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-calendar-followup-34a63d8\build
