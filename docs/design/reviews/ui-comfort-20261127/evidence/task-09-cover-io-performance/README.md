@@ -54,6 +54,11 @@ Dark 与减少动效下的键盘切换截图：
 
 UIA 主树仍为 `EmptyWindowAutomationPeer`，未声称读屏/UIA 客户端覆盖。更窄于 1040 DIP 的尺寸没有实际宿主证据。
 
+## 当前 checkout 定向回归（2026-12-07）
+
+当前 checkout `037270759dde73d2279b24a96991f2f59efe2e69` 重新构建并执行两组回归，使用 SDK 9.0.302，TRX 位于隔离 `.tmp/comfort-task9-current-03727075` 后归档于本目录。Worker `BackupCoverTests` 为 4/4 通过、0 失败、0 跳过；Playnite `AsyncThumbnailLoaderTests|R09ThumbnailPlaceholderBehaviorTests|R18ThumbnailBudgetTests` 为 16/16 通过、0 失败、0 跳过。总计 20/20，退出码均为 0。具体见 [Worker 当前 checkout TRX](tests/task9-03727075-worker-covers.trx)（SHA-256 `FAEBF149CFFFF0435B9B41741C2B59AF76E2EB06CDB5B4D1464ECB09037889AD`）、[Playnite 当前 checkout TRX](tests/task9-03727075-playnite-thumbnails.trx)（SHA-256 `A061C491B97AE926231E0356EFA934AADBF0D4DA12A97E894A8EC615E31AE85C`）、[Playnite 控制台记录](tests/task9-03727075-playnite-focused-run.log)和[结果摘要](tests/task9-03727075-current-checkout-summary.txt)。
+
+任务9相关的 Worker 封面存储、缩略图加载器和上述测试文件与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 无源码差异。87da 的真实宿主图仍只代表安装过的 87da 产品整包；它验证的是与当前 checkout 相同的封面/缩略图文件，不宣称当前整包被重新安装。封面查询和首图的历史受控慢 I/O、正常宿主数据、性能候选及边界仍按本 README 记录；当前仍缺真实宿主慢路径、过期请求重叠和峰值并发。
 ## 状态与门禁
 
 - 性能候选：**实测收益不足**。本地/缺失文件前后对照没有收益，不可达 UNC 也没有缩短，未提交产品优化。

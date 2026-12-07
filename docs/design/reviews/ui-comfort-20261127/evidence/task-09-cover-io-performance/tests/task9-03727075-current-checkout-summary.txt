@@ -1,0 +1,8 @@
+Task9 当前 checkout 自动化回归（2026-12-07）
+checkout/测试程序集身份：037270759dde73d2279b24a96991f2f59efe2e69
+SDK：9.0.302；测试输出与TRX：独立 .tmp/comfort-task9-current-03727075
+Worker BackupCoverTests：exit 0，4/4 通过，0 失败，0 跳过。
+Playnite AsyncThumbnailLoaderTests|R09ThumbnailPlaceholderBehaviorTests|R18ThumbnailBudgetTests：exit 0，16/16 通过，0 失败，0 跳过。
+TRX SHA-256：Worker FAEBF149CFFFF0435B9B41741C2B59AF76E2EB06CDB5B4D1464ECB09037889AD；Playnite A061C491B97AE926231E0356EFA934AADBF0D4DA12A97E894A8EC615E31AE85C。
+Playnite 控制台日志另存 task9-03727075-playnite-focused-run.log。
+Task9涉及的Worker封面、缩略图加载器及上述测试文件与产品SHA 87da11d21319329520af976b41e3332dcddae21c 无源码差异；Task8后续源变更不触及这些文件。现有87da可见宿主不冒充当前整包 SHA；只证明路径实现一致。
