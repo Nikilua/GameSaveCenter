@@ -2822,4 +2822,4 @@ Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 m
 
 ## 2026-12-07 舒适度任务9 当前 checkout 定向复核
 
-checkout `037270759dde73d2279b24a96991f2f59efe2e69` 的 `BackupCoverTests` 4/4、缩略图取消/占位/缓存组16/16通过，0失败/跳过；任务9相关源与87da产品SHA一致，TRX唯一归档在Task9 README。历史慢I/O候选本地性能略退且UNC无收益，保持“实测收益不足”、不改代码。87da可见宿主已有正常首图和同名切换；真实慢路径、重叠过期请求、宿主峰值并发及更窄窗仍缺，Task9整体“待验及原因”。产品门禁沿用同源ffb/#1807。Task13最后执行。
+checkout `037270759dde73d2279b24a96991f2f59efe2e69` 的 `BackupCoverTests` 4/4、缩略图取消/占位/缓存组16/16通过，0失败/跳过；TRX唯一归档在Task9 README。逐文件比较确认Task9的`SqliteStateStore.BackupCovers.cs`、`AsyncThumbnailLoader.cs`及4组定向测试与当前产品SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 完全一致，故87da宿主的正常本地首图与同名切换可复用于这些实现的场景证据，但不声称FFB安装包宿主重放。历史慢I/O候选本地性能略退、10秒UNC样本无收益，保持“实测收益不足”、不改代码；可见慢路径、重叠过期请求、宿主峰值并发及更窄窗仍缺，Task9总项“待验及原因”。最终产品入口与#1807双SDK门禁沿用FFB证据。Task13最后。详见[Task9唯一README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。

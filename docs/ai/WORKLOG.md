@@ -15572,3 +15572,10 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 为补新隔离环境，从Task8 profile复制986文件、309,452,444 B至 `.tmp/comfort-task7-recheck-4b097330/profile`，新ProfileId/DeviceId、扩展、Worker数据、Ludusavi、库路径及私有请求/事件pipe均独立，云上传关闭；重定位Worker数据库内旧fixture绝对路径后，SQLite integrity_check=ok、外键0，22条媒体记录中21条文件存在且SHA匹配，1条缺失媒体记录保留。Task8源profile未改。第一次可见启动能够打开主页及媒体中心，修正克隆路径后再次启动时，Computer Use从新鲜Playnite HWND调用activate并复核Escape仍只回传1707×919 Codex/Tabby桌面，故没有声称看到了修正后的图库或执行当前SHA换位。Playnite PID 59576/Worker PID 59416经官方 `--shutdown --userdatadir` 退出码0，均结束。隔离profile保留供后续可见窗口恢复重试。
 
 本批无产品源码/测试/资源/脚本修改，不重跑根入口；沿用同一产品SHA `ffb461...` 的已验证入口和双SDK run #1807。CUA返回旧桌面窗口期间未删除任何文件；新profile及需追溯的诊断保留。具体管道、ProfileId、源码比较和缺口见[Task7唯一README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)。Task13冻结验收仍最后。
+## 2026-12-07 舒适度任务9性能收益与当前源码同源复核
+
+清单第9项要求在合成慢I/O、离线封面下测图库读取、首图、切游戏过期工作与峰值并发，并先测后改。既有10,139历史/36图/21次查询数据中，原Worker本地与混合中位/P95为5.1893/5.6877和5.0060/5.2723 ms；移出文件存在检查候选为5.3702/5.7148和5.3314/5.7123 ms，常规中位退化约3.5%/6.5%，未保留性能改动。4个UNC候选/基线均在10秒超时，不能证明收益，候选登记“实测收益不足”。
+
+本批逐文件比较`87da11d21319329520af976b41e3332dcddae21c`至当前集成`ffb461dcfe92b969c5c2d11021599bced6ac6b6b`的`SqliteStateStore.BackupCovers.cs`、`Converters/AsyncThumbnailLoader.cs`及`BackupCoverTests.cs`、`AsyncThumbnailLoaderTests.cs`、`R09ThumbnailPlaceholderBehaviorTests.cs`、`R18ThumbnailBudgetTests.cs`，六文件均相同。因此87da隔离宿主已观察的正常首图与同名游戏切换可复用于这组实现；证据仍清楚标注87da安装身份，未称在FFB包重放。Task9整体继续“待验及原因”：仍需可见慢I/O首图、重叠旧请求/过期结果、宿主峰值并发及低于1040 DIP窄窗覆盖。自动化20/20（Worker4/4、Playnite16/16）和本地/混合性能数据见[Task9唯一README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。
+
+本批只改证据/清单/项目记忆，无源码、测试、脚本、资源或打包变化，不重跑一键入口；FFB同源产品入口TRX 2,171项（2,113通过/0失败/58跳过）与run #1807两SDK成功记录沿用Task8证据。没有生成临时输出或删除文件，逻辑删除0 B；批次开始C/D卷可用量为3,755,278,336/26,786,656,256 B；收尾检查为3,751,514,112/26,786,455,552 B，变化−3,764,224/−200,704 B。本批未清理文件，卷余量变化不归因于清理。Task13冻结验收仍最后执行。
