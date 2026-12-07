@@ -1,0 +1,21 @@
+08-12 04:20:08.208|INFO |ProgramEntry:App arguments: '--startdesktop,--hidesplashscreen,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 04:20:10.095|INFO |PlayniteApplication:Application started from 'D:\software\Playnite'
+08-12 04:20:10.693|INFO |ExtensionFactory:Loaded plugin: GameSaveCenter, version 0.6.73
+08-12 04:20:10.789|DEBUG|WindowFactory:Show window Playnite.DesktopApp.Windows.MainWindowFactory: f3a0e32d-12ea-4d19-9870-9410c7caedbb
+08-12 04:20:11.545|DEBUG|GamesCollectionViewEntry:Reloading collection item view properties.
+08-12 04:20:11.664|INFO |GameDatabase:Opening db D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\library
+08-12 04:20:12.306|DEBUG|ExecutionTimer:--- Timer 'DatabaseLoadCollections', 638 ms to complete.
+08-12 04:20:12.306|INFO |DatabaseStats:Completely recalculating database statistics...
+08-12 04:20:12.516|INFO |PlayniteApplication:Executing command "SwitchMode" from pipe with arguments "desktop"
+08-12 04:20:12.516|INFO |PlayniteApplication:Application 10.56.0.23531 started
+08-12 04:20:12.992|INFO |MainViewModelBase:Starting Library Install Size scan
+08-12 04:20:12.992|INFO |MainViewModelBase:Finished Library Install Size scan
+08-12 04:20:17.530|DEBUG|Downloader:Downloading string content from https://www.playnite.link/update/stable/10.56/update.json using System.Text.UTF8Encoding encoding.
+08-12 04:23:38.504|INFO |ProgramEntry:App arguments: '--shutdown,--userdatadir,D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile'
+08-12 04:23:38.884|INFO |PlayniteApplication:Application already running, shutting down.
+08-12 04:23:39.086|INFO |PlayniteApplication:Executing command "Shutdown" from pipe with arguments ""
+08-12 04:23:39.086|INFO |PlayniteApplication:Shutting down Playnite
+08-12 04:23:39.086|DEBUG|PlayniteApplication:Releasing Playnite resources...
+08-12 04:23:39.137|DEBUG|WindowFactory:Show dialog window Playnite.Windows.ProgressWindowFactory: ddc2202d-5260-44b9-b82f-91be143cd8d0
+08-12 04:23:39.150|DEBUG|WindowFactory:Closing window Playnite.Windows.ProgressWindowFactory: ddc2202d-5260-44b9-b82f-91be143cd8d0, True
+08-12 04:23:39.332|INFO |PlayniteApplication:Shutting down Playnite

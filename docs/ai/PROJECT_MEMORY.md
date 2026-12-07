@@ -1,3 +1,7 @@
+## 2026-12-08 Task24 当前源码与合成宿主边界
+
+checkout `b8b2f2ee` 的 `src/`、`tests/` 与5c7161产品SHA无差异；SDK9 Release定向分组57+13+3=73/73通过，0失败/跳过。受限宽组11项`NotExecuted`只作权限诊断。当前5c包已在隔离合成profile加载插件和正确Worker，但Windows-MCP为黑帧、UIA空peer，未操作页面；等待/取消/返入、深浅主题、窄窗、键盘和减少动效仍待验。唯一摘要见[Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。Task24总体“待验及原因”，继续下一独立任务，不等待用户桌面步骤；Task13最后。
+
 ## 2026-12-08 Task19 当前源与宿主边界
 
 Task19 当前 `src/tests` 与 5c7161 产品源相同；SDK9.0.302 下 IME 定向 3/3 通过，TRX 和 CEF 启动诊断集中在[Task19 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。搜狗历史实机只作控制组；5c7161 Playnite 重试在 CEF `platform_channel` Access Denied 时退出，未测试 Microsoft Pinyin，整体仍待验。

@@ -1,4 +1,16 @@
-﻿## 2026-12-08 舒适度任务19：当前源码 IME 回归与 5c7161 宿主启动诊断
+﻿## 2026-12-08 舒适度任务24：当前源码分组回归与合成宿主诊断
+
+**清单场景、已有覆盖与缺口。** 对照[清单第24项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史读取/回顾预览快慢反馈、等待时导航、取消后可重试、离页返入不留旧忙态。既有共享 `ReadWaitFeedback`、300 ms 门槛、取消与旧结果保护覆盖见[Task24唯一README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)；本轮不重复实现。checkout `b8b2f2eece106e99c253e5a3b5ca8535422a1004` 的 `src/`、`tests/` 与最终产品SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 无差异。
+
+**当前源码回归。** SDK 9.0.302 / Release / 独立输出及当前 SHA 程序集身份下，Playnite 核心组57/57、提升权限独立进程 `WorkerIpcClientBehaviorTests` 13/13、Worker 取消注册表3/3，共73/73通过、0失败、0跳过。受限沙箱宽组59通过、11项 `NotExecuted`、0失败，仅为 Named Pipe 诊断，不计入通过。普通还原运行在测试发现前exit 1；设置忽略源/关闭 NuGetAudit 的还原重试停在“正在确定要还原的项目…”，随后中断。最终以隔离目录的现有NuGet assets `--no-restore` 重建并运行全组；保留TRX、可用控制台和原始重试日志，身份与hash见唯一README。
+
+**隔离宿主边界。** 5c产品包使用独立合成profile `.tmp/comfort-task24-mcp-5c7161ec/profile`、profile内Worker数据、独立私有request/event pipe。profile SQLite integrity为ok、外键违规0，包含2游戏、372备份版本、22媒体、53通知、55任务；Playnite载入自己的GSC扩展并观察到2款游戏，Worker日志为 `0.6.73+5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`。Windows-MCP截到黑帧、UIA仅 `EmptyWindowAutomationPeer`；没有向页面发输入。官方 `--shutdown` exit 0，Get-Process确认本次Playnite/Worker/shutdown PID均消失。故加载/身份/隔离成立，历史和回顾页等待取消、返回重试及深浅主题/窄窗/键盘/减少动效实操仍“待验及原因”。
+
+**产品门禁。** 本批仅测试证据和文档改动；产品SHA仍为5c7161，沿用根入口实际调用 `GameSaveCenter-Run.cmd`、exit 0、TRX 2,171（2,101通过/0失败/70跳过）、ZIP/PEXT/隔离安装和六程序集身份结果；Windows [run #1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 基线[job](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101) 与SDK10[job](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819) completed/success。未将该产品门禁表述为b8文档SHA的新二进制验收；此阶段不重跑产品入口。Task24总体保持“待验及原因”，Task13仍最后执行。
+
+**清理与磁盘。** 已核实待删路径均在仓库.tmp、无重解析点、Git跟踪文件、工作树/嵌套工作树、文档引用或本批进程占用；四份TRX与六份测试/还原日志及两份Playnite/Worker启动日志已归档并校验hash。随后使用PowerShell Remove-Item -LiteralPath ... -Recurse -Force移除本批重复测试TRX、shadow-copy临时程序集、obj、已归档日志和两处失败还原目录，共433个文件/38,617,606 B，9个路径删除后均确认消失。C盘余量4,825,825,280→4,825,825,280 B；D盘23,034,429,440→23,073,783,808 B（+39,354,368 B），卷变化不全归因于逻辑删除。保留测试bin目录420文件/145,548,607 B，因为三份通过TRX的codeBase仍指向其中程序集；保留Task24隔离profile 819文件/203,962,335 B供未完成的可见宿主复试。其它任务输出、最新安装包与真实资料未触碰。
+
+## 2026-12-08 舒适度任务19：当前源码 IME 回归与 5c7161 宿主启动诊断
 
 **清单场景、已有覆盖与缺口。** 对照[清单第19项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：存档搜索、命令目录、游戏选框需正确处理中文输入法候选的 Enter/Esc；还需检查粘贴、清空、英文及显式搜索。既有 `ffb461dc` 可见宿主的搜狗 `nihao` 候选操作显示 Enter 留原拼音、Esc 关闭组合、Space 提交“你好”、显式搜索后 0/0；搜狗作为控制组“已有证据满足”，不能证明 Microsoft Pinyin。当前包启动前 Windows 默认输入法仍为搜狗。
 

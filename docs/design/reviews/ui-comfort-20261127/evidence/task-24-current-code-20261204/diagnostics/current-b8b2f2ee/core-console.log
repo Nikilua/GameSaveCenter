@@ -1,0 +1,8 @@
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\results\core\task24-core-57.trx
+
+已通过! - 失败:     0，通过:    57，已跳过:     0，总计:    57，持续时间: 24 s - GameSaveCenter.Playnite.Tests.dll (net472)

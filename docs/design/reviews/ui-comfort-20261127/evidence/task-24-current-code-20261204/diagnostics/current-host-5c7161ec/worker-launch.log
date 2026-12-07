@@ -1,0 +1,220 @@
+2026-12-03 12:58:27 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 190ms
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 12:58:28 2026-12-03 12:58:28 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 13:00:45 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 13:00:45 Worker exited with code -1.
+2026-12-03 13:00:55 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 3ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 156ms
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 13:00:55 2026-12-03 13:00:55 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 13:02:02 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 13:02:02 Worker exited with code -1.
+2026-12-03 14:10:44 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 14:10:44 2026-12-03 14:10:44 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 14:10:44 2026-12-03 14:10:44 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 14:10:44 2026-12-03 14:10:44 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 151ms
+2026-12-03 14:10:44 2026-12-03 14:10:44 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 14:10:44 2026-12-03 14:10:44 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 14:10:44 2026-12-03 14:10:44 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 14:10:45 2026-12-03 14:10:45 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 14:22:20 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 14:22:20 Worker exited with code -1.
+2026-12-03 14:30:48 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 14:30:48 2026-12-03 14:30:48 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 14:30:48 2026-12-03 14:30:48 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 14:30:48 2026-12-03 14:30:48 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 147ms
+2026-12-03 14:30:48 2026-12-03 14:30:48 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 14:30:48 2026-12-03 14:30:48 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 14:30:48 2026-12-03 14:30:48 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 14:30:55 2026-12-03 14:30:55 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 14:32:43 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 14:32:43 Worker exited with code -1.
+2026-12-03 14:33:24 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 14:33:25 2026-12-03 14:33:25 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 1ms: recovered 0, recovery required 0.
+2026-12-03 14:33:25 2026-12-03 14:33:25 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 14:33:25 2026-12-03 14:33:25 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 130ms
+2026-12-03 14:33:25 2026-12-03 14:33:25 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 14:33:25 2026-12-03 14:33:25 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 14:33:25 2026-12-03 14:33:25 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 14:33:30 2026-12-03 14:33:30 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 14:37:51 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 14:37:51 Worker exited with code -1.
+2026-12-03 14:37:51 Worker exited before its exit code could be read.
+2026-12-03 15:05:29 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 136ms
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 15:05:29 2026-12-03 15:05:29 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 15:07:44 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 15:07:44 Worker exited with code -1.
+2026-12-03 15:07:44 Worker exited before its exit code could be read.
+2026-12-03 16:24:58 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 16:24:58 2026-12-03 16:24:58 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 16:24:58 2026-12-03 16:24:58 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 3ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 16:24:58 2026-12-03 16:24:58 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 151ms
+2026-12-03 16:24:58 2026-12-03 16:24:58 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 16:24:58 2026-12-03 16:24:58 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 16:24:58 2026-12-03 16:24:58 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 16:27:55 Worker exited with code 1073807364.
+2026-12-03 17:04:10 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+f54d67e6cdc053e2a947ce20407fee2da5de1137)
+2026-12-03 17:04:11 2026-12-03 17:04:11 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 17:04:11 2026-12-03 17:04:11 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 17:04:11 2026-12-03 17:04:11 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 152ms
+2026-12-03 17:04:11 2026-12-03 17:04:11 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 17:04:11 2026-12-03 17:04:11 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 17:04:11 2026-12-03 17:04:11 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\gsc-comfort-perf-f54\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 17:08:06 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 17:08:06 Worker exited with code -1.
+2026-12-03 20:31:58 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107)
+2026-12-03 20:31:59 2026-12-03 20:31:59 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 20:31:59 2026-12-03 20:31:59 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 20:31:59 2026-12-03 20:31:59 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 221ms
+2026-12-03 20:31:59 2026-12-03 20:31:59 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 20:31:59 2026-12-03 20:31:59 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 20:31:59 2026-12-03 20:31:59 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 20:46:00 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 20:46:00 Worker exited with code -1.
+2026-12-03 20:46:00 Worker exited before its exit code could be read.
+2026-12-03 21:18:59 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107)
+2026-12-03 21:18:59 2026-12-03 21:18:59 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-03 21:18:59 2026-12-03 21:18:59 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-03 21:18:59 2026-12-03 21:18:59 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 124ms
+2026-12-03 21:18:59 2026-12-03 21:18:59 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-03 21:18:59 2026-12-03 21:18:59 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-03 21:18:59 2026-12-03 21:18:59 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-03 21:21:01 2026-12-03 21:21:01 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-03 21:26:13 Stopping owned Worker: Playnite 正在退出.
+2026-12-03 21:26:13 Worker exited with code -1.
+2026-12-03 21:26:13 Worker exited before its exit code could be read.
+2026-12-07 07:47:46 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:47:47 2026-12-07 07:47:47 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 07:47:47 2026-12-07 07:47:47 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 3ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 07:47:47 2026-12-07 07:47:47 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 235ms
+2026-12-07 07:47:47 2026-12-07 07:47:47 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 07:47:47 2026-12-07 07:47:47 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 07:47:47 2026-12-07 07:47:47 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 07:48:16 Worker 启动超时健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:48:16 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:48:16 GameSaveCenter Worker is already running; exiting duplicate instance.
+2026-12-07 07:48:16 Worker exited with code 0.
+2026-12-07 07:48:17 Worker 启动子进程退出健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:49:11 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:49:11 GameSaveCenter Worker is already running; exiting duplicate instance.
+2026-12-07 07:49:11 Worker exited with code 0.
+2026-12-07 07:49:11 Worker 启动子进程退出健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:49:12 2026-12-07 07:49:12 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-07 07:49:13 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:49:13 GameSaveCenter Worker is already running; exiting duplicate instance.
+2026-12-07 07:49:13 Worker exited with code 0.
+2026-12-07 07:49:13 Worker 启动子进程退出健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:49:27 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:49:27 GameSaveCenter Worker is already running; exiting duplicate instance.
+2026-12-07 07:49:27 Worker exited with code 0.
+2026-12-07 07:49:27 Worker 启动子进程退出健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:49:37 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:49:37 GameSaveCenter Worker is already running; exiting duplicate instance.
+2026-12-07 07:49:37 Worker exited with code 0.
+2026-12-07 07:49:37 Worker 启动子进程退出健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:49:47 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-visible-6ce33162-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:49:47 GameSaveCenter Worker is already running; exiting duplicate instance.
+2026-12-07 07:49:47 Worker exited with code 0.
+2026-12-07 07:49:47 Worker 启动子进程退出健康探测：构建身份不兼容；详情=Worker 构建身份不一致。；实际版本=0.6.73.0，期望版本=0.6.73.0；实际构建身份=0.6.73+6ce331620aa43ee393c6cb8bef457b20b1c88107，期望构建身份=0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b。
+2026-12-07 07:54:13 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task7-visible-ffb461dc-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 07:54:13 2026-12-07 07:54:13 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 07:54:13 2026-12-07 07:54:13 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 07:54:13 2026-12-07 07:54:13 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 163ms
+2026-12-07 07:54:13 2026-12-07 07:54:13 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 07:54:13 2026-12-07 07:54:13 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 07:54:13 2026-12-07 07:54:13 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task7-visible-ffb461dc-profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 07:54:29 2026-12-07 07:54:29 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-07 08:13:08 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 08:13:08 Worker exited with code -1.
+2026-12-07 08:13:08 Worker exited before its exit code could be read.
+2026-12-07 08:41:50 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-visible-ffb461dc\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 08:41:51 2026-12-07 08:41:51 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 08:41:51 2026-12-07 08:41:51 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 3ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 08:41:51 2026-12-07 08:41:51 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 252ms
+2026-12-07 08:41:51 2026-12-07 08:41:51 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 08:41:51 2026-12-07 08:41:51 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 08:41:51 2026-12-07 08:41:51 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-visible-ffb461dc\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 08:43:11 2026-12-07 08:43:11 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-07 08:56:07 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 08:56:07 Worker exited with code -1.
+2026-12-07 08:56:07 Worker exited before its exit code could be read.
+2026-12-07 09:01:29 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-visible-ffb461dc\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 09:01:30 2026-12-07 09:01:30 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 09:01:30 2026-12-07 09:01:30 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 09:01:30 2026-12-07 09:01:30 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 131ms
+2026-12-07 09:01:30 2026-12-07 09:01:30 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 09:01:30 2026-12-07 09:01:30 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 09:01:30 2026-12-07 09:01:30 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-visible-ffb461dc\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 09:01:40 2026-12-07 09:01:40 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-07 09:10:59 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 09:10:59 Worker exited with code -1.
+2026-12-07 09:53:39 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 09:53:40 2026-12-07 09:53:40 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 09:53:40 2026-12-07 09:53:40 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 09:53:40 2026-12-07 09:53:40 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 170ms
+2026-12-07 09:53:40 2026-12-07 09:53:40 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 09:53:40 2026-12-07 09:53:40 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 09:53:40 2026-12-07 09:53:40 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 09:56:47 2026-12-07 09:56:47 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-07 09:59:11 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 09:59:11 Worker exited with code -1.
+2026-12-07 10:01:31 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 10:01:31 2026-12-07 10:01:31 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 10:01:31 2026-12-07 10:01:31 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 10:01:31 2026-12-07 10:01:31 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 141ms
+2026-12-07 10:01:31 2026-12-07 10:01:31 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 10:01:31 2026-12-07 10:01:31 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 10:01:31 2026-12-07 10:01:31 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 10:01:55 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 10:01:55 Worker exited with code -1.
+2026-12-07 10:01:55 Worker exited before its exit code could be read.
+2026-12-07 10:03:00 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 10:03:00 2026-12-07 10:03:00 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 2ms: recovered 0, recovery required 0.
+2026-12-07 10:03:00 2026-12-07 10:03:00 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 10:03:00 2026-12-07 10:03:00 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 139ms
+2026-12-07 10:03:00 2026-12-07 10:03:00 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 10:03:00 2026-12-07 10:03:00 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 10:03:00 2026-12-07 10:03:00 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 10:04:14 2026-12-07 10:04:14 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 1 argument(s)
+2026-12-07 10:15:58 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 10:15:58 Worker exited with code -1.
+2026-12-07 10:15:58 Worker exited before its exit code could be read.
+2026-12-07 10:25:11 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b)
+2026-12-07 10:25:12 2026-12-07 10:25:12 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 3ms: recovered 0, recovery required 0.
+2026-12-07 10:25:12 2026-12-07 10:25:12 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-07 10:25:12 2026-12-07 10:25:12 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 157ms
+2026-12-07 10:25:12 2026-12-07 10:25:12 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-07 10:25:12 2026-12-07 10:25:12 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-07 10:25:12 2026-12-07 10:25:12 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-07 11:04:39 2026-12-07 11:04:39 info: GameSaveCenter.Worker.Services.GameSessionCoordinator[0] Session started for GSC Audit Synthetic 001 from ProcessDetection; timed backup is scheduled every 30 minute(s) (safe mode: False)
+2026-12-07 11:19:06 2026-12-07 11:19:06 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 17 argument(s)
+2026-12-07 11:19:06 2026-12-07 11:19:06 info: GameSaveCenter.Worker.Services.GameSessionCoordinator[0] Session stopped for GSC Audit Synthetic 001 (safe mode: False)
+2026-12-07 11:19:07 2026-12-07 11:19:07 info: GameSaveCenter.Worker.Infrastructure.ExternalProcessRunner[0] Starting ludusavi.exe with 5 argument(s)
+2026-12-07 11:19:15 Stopping owned Worker: Playnite 正在退出.
+2026-12-07 11:19:15 Worker exited with code -1.
+2026-12-07 11:19:15 Worker exited before its exit code could be read.
+2026-12-08 04:20:16 Starting Worker: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe (expected GameSaveCenter Worker version 0.6.73.0, build 0.6.73+5c7161ece05a4bff0b9cebd32e1d1cc64608df4d)
+2026-12-08 04:20:16 2026-12-08 04:20:16 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Media classification recovery completed in 1ms: recovered 0, recovery required 0.
+2026-12-08 04:20:16 2026-12-08 04:20:16 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] Retention quarantine recovery completed in 2ms: restored 0, deleted 0, recovery required 0.
+2026-12-08 04:20:16 2026-12-08 04:20:16 info: GameSaveCenter.Worker.Services.WorkerInitializationService[0] GameSaveCenter Worker 0.6.73.0 storage initialized and stale tasks reconciled in 145ms
+2026-12-08 04:20:17 2026-12-08 04:20:17 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+2026-12-08 04:20:17 2026-12-08 04:20:17 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+2026-12-08 04:20:17 2026-12-08 04:20:17 info: Microsoft.Hosting.Lifetime[0] Content root path: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-mcp-5c7161ec\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker
+2026-12-08 04:23:39 Stopping owned Worker: Playnite 正在退出.
+2026-12-08 04:23:39 Worker exited with code -1.
+2026-12-08 04:23:39 Worker exited before its exit code could be read.

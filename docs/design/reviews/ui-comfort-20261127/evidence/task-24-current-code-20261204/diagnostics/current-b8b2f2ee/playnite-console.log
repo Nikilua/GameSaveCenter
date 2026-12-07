@@ -1,0 +1,35 @@
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Contracts\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Core\Release\netstandard2.0\GameSaveCenter.Core.dll
+  GameSaveCenter.Playnite -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Playnite\Release\net462\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.HostAuditSeeder -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Playnite.HostAuditSeeder\Release\net462\GameSaveCenter.Playnite.HostAuditSeeder.dll
+  GameSaveCenter.Playnite.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\playnite-build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:03.36]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationBeforeConnectDoesNotOpenARequest [SKIP]
+[xUnit.net 00:00:03.36]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.HostShutdownDuringReadIsDistinctFromCallerCancellation [SKIP]
+[xUnit.net 00:00:03.36]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReadClosesThePipeAndReturnsPromptly [SKIP]
+[xUnit.net 00:00:03.37]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAnUnconnectedServerAfterScenarioFailure [SKIP]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationBeforeConnectDoesNotOpenARequest [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.HostShutdownDuringReadIsDistinctFromCallerCancellation [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReadClosesThePipeAndReturnsPromptly [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAnUnconnectedServerAfterScenarioFailure [1 ms]
+[xUnit.net 00:00:03.38]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.ReplayDisconnectBeforeCallerCancellationRemainsAnAmbiguousTransportFailure [SKIP]
+[xUnit.net 00:00:03.38]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.LostWriteResponseIsRecoveredWithTheSameRequestId [SKIP]
+[xUnit.net 00:00:03.38]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReplayWaitStopsWithAmbiguousOutcome [SKIP]
+[xUnit.net 00:00:03.38]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest [SKIP]
+[xUnit.net 00:00:03.39]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CancellationDuringLargeWriteIsReportedAsAmbiguousAndIsNotRetried [SKIP]
+[xUnit.net 00:00:03.39]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask [SKIP]
+[xUnit.net 00:00:03.39]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAConnectedServerAfterScenarioFailure [SKIP]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.ReplayDisconnectBeforeCallerCancellationRemainsAnAmbiguousTransportFailure [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.LostWriteResponseIsRecoveredWithTheSameRequestId [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReplayWaitStopsWithAmbiguousOutcome [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CancellationDuringLargeWriteIsReportedAsAmbiguousAndIsNotRetried [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAConnectedServerAfterScenarioFailure [1 ms]
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-no-restore-b8b2f2ee\results\playnite\task24-playnite.trx
+
+已通过! - 失败:     0，通过:    59，已跳过:    11，总计:    70，持续时间: 24 s - GameSaveCenter.Playnite.Tests.dll (net472)

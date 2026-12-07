@@ -1,0 +1,14 @@
+[2026-12-08 04:29:54.365] [00002D0C] === Logging started ===
+[2026-12-08 04:29:54.371] [00002D0C] Executing: "C:\Program Files\dotnet\dotnet.exe" test D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj --configuration Release --framework net472 --filter FullyQualifiedName~R11HistoryTimeNavigationBehaviorTests|FullyQualifiedName~ProgressRecapOrderBehaviorTests|FullyQualifiedName~LatestRequestCoordinatorTests|FullyQualifiedName~WorkerIpcClientBehaviorTests --results-directory D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-b8b2f2ee\results\playnite --logger trx;LogFileName=task24-playnite.trx, PID: 11532, PPID: 24876
+[2026-12-08 04:29:54.373] [00002D0C] IsElevated: False
+[2026-12-08 04:29:54.373] [00002D0C] Is64BitProcess: True
+[2026-12-08 04:29:54.373] [00002D0C] RebootPending: False
+[2026-12-08 04:29:54.373] [00002D0C] ProcessorArchitecture: amd64
+[2026-12-08 04:29:54.373] [00002D0C] HostArchitecture: x64
+[2026-12-08 04:29:54.373] [00002D0C] SdkDirectory: 9.0.302
+[2026-12-08 04:29:54.373] [00002D0C] VerifySignatures: False
+[2026-12-08 04:29:54.373] [00002D0C] SDK feature band: 9.0.300
+[2026-12-08 04:29:55.878] [00002D0C] Shutting down
+[2026-12-08 04:29:55.878] [00002D0C] Shutdown completed.
+[2026-12-08 04:29:55.878] [00002D0C] Restart required: False
+[2026-12-08 04:29:55.878] [00002D0C] === Logging ended ===
