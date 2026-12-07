@@ -1,10 +1,10 @@
 ## 2026-12-07 舒适度任务 5 通知页窄窗布局候选
 
-清单第5项的自动化/离屏窄窗对照中，4条合成通知、1条未读在 Light/Dark 980×640 从首屏2行提升至3行，在1040×700从3行提升至4行。窄窗把搜索、级别、时间、刷新和详情排为一行，游戏范围/批量操作另排一行，并在该密集布局复用共享44 DIP紧凑行高令牌；命令、绑定、选择和现有滚动保持不变。修改前后 `NotificationInboxViewBehaviorTests` 各11/11通过，截图、度量、TRX和迭代诊断集中于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。这些是WPF自动化窗口/离屏像素，不是Playnite宿主实测。新的最终 SHA 根入口与双SDK CI、带数据实际宿主尚待运行/复核，Task5总项继续“待验及原因”；Task13冻结验收仍最后执行。
+清单第5项的自动化/离屏窄窗对照中，4条合成通知、1条未读在 Light/Dark 980×640 从首屏2行提升至3行，在1040×700从3行提升至4行。窄窗把搜索、级别、时间、刷新和详情排为一行，游戏范围/批量操作另排一行，并在该密集布局复用共享44 DIP紧凑行高令牌；命令、绑定、选择和现有滚动保持不变。修改前后 `NotificationInboxViewBehaviorTests` 各11/11通过，截图、度量、TRX和迭代诊断集中于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 的根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），run #1807 两个 SDK job 成功；实际 Light/Dark 980×640 Playnite 通知页显示53/53全局记录、4行数据，深色搜索命中10/53，完成单条与批量已读。未选中当前游戏说明已满足；最终 SHA 的当前游戏长标题及真实 UIA/读屏顺序仍待，因此 Task5 总项继续“待验及原因”。Task13冻结验收仍最后执行。
 
 ## 2026-12-07 舒适度任务 5 浅色带数据离屏证据
 
-RenderHarness 已有 Light 1040×700 DIP 通知离屏帧：3/3 行可读、未读 2 条、`render-qa OK`；唯一截图及哈希保存在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。结果来自 `19a4f70d987c19088248754bb1b3e799adfd3ad8`；通知视图/夹具到产品 `87da11d2` 未变，差异限设置页资源。它只满足离屏子场景。实际浅色窄窗带数据筛选、批量操作和 UIA 顺序仍待；Task5 总项待验，Task13 保持最后执行。
+RenderHarness 已有 Light 1040×700 DIP 通知离屏帧：3/3 行可读、未读 2 条、`render-qa OK`；唯一截图及哈希保存在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。结果来自 `19a4f70d987c19088248754bb1b3e799adfd3ad8`；通知视图/夹具到产品 `87da11d2` 未变，差异限设置页资源。离屏子场景“已有证据满足”；最终 SHA 的实际浅/深色 980×640 带数据筛选与已读操作现已覆盖，当前选中长游戏名范围说明和 UIA/读屏顺序仍待，Task5 总项仍“待验及原因”。
 
 ## 2026-12-07 舒适度任务23 当前主线通知键盘复跑
 

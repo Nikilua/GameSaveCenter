@@ -57,7 +57,7 @@ Playnite 和 Worker 随后通过官方 `--shutdown --userdatadir` 正常退出�
 
 ## 2026-12-07 通知页窄窗布局对照
 
-**清单场景、已有覆盖与缺口。** 对照[清单第 5 项](../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：在 980×640、1040×700 核对范围/级别/时间/搜索/批量操作和首屏通知行数。此前当前产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的浅色 980×640 实际 Playnite 通知页无数据行；因此它只验证页面、窗口和搜索焦点，不能代表筛选、批量范围或 3 行场景。此次改进先以相同 4 条合成记录、1 条未读，在 Light/Dark 的 WPF 窗口回归中比较 980×640 与 1040×700；它是自动化/离屏证据，不冒充实际 Playnite。
+**清单场景、已有覆盖与缺口。** 对照[清单第 5 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：在 980×640、1040×700 核对范围/级别/时间/搜索/批量操作和首屏通知行数。此前当前产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的浅色 980×640 实际 Playnite 通知页无数据行；因此它只验证页面、窗口和搜索焦点，不能代表筛选、批量范围或 3 行场景。此次改进先以相同 4 条合成记录、1 条未读，在 Light/Dark 的 WPF 窗口回归中比较 980×640 与 1040×700；它是自动化/离屏证据，不冒充实际 Playnite。
 
 **玩家可见变化与对照。** 980 DIP 以下且内容宽度至少 680 DIP 时，搜索、级别和时间筛选改为同一排，刷新和详情按钮保留在该排；游戏范围及批量操作在下一排。复用共享 `GscTableRowHeightCompact` 令牌，将该密集布局中的通知行从 52 DIP 收至 44 DIP，布局回到宽窗或更窄的堆叠态时恢复默认值。搜索框最小可用宽度、级别/时间/游戏范围选择、刷新/详情/批量已读/清已读命令、键盘顺序和现有滚动方式均保留。
 
@@ -96,3 +96,20 @@ Playnite 和 Worker 随后通过官方 `--shutdown --userdatadir` 正常退出�
 | [响应式行断言失败](diagnostics/responsive-row-expectation-failure.trx)（SHA-256 `FCB4AC58DBA210DBE46BA73238E94961076AA8BD5508A84735C203B6A1D3F7D6`） | 断言沿用旧筛选行位置，未跟随 dense layout 的新控件位置。 | 更新断言到实际行/列；没有降低可见控件宽度、行数或命令断言。 |
 
 根目录 `GameSaveCenter-一键构建安装运行.cmd` 对这份产品候选的结果与触发该候选的 `windows-build.yml` 双 SDK job 会在最终 SHA 下方补记；通过之前不将产品候选标记为交付完成。实际宿主带数据操作仍然独立待核。Task 13 冻结验收继续放在任务 1–30 最后。
+
+## 2026-12-07 最终产品 SHA 带通知数据宿主复核
+
+**场景与状态。** 对照[清单第 5 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：980×640、1040×700 下读清通知范围、级别、时间、搜索和批量范围；含长游戏名、未选中游戏及至少三行。产品布局优化由自动化/离屏同数据对照验证：980×640 首屏完整行数 2→3，1040×700 为 3→4，窄窗改用两排控件并在密集态复用 44 DIP 行高；没有声称筛选耗时变快。
+
+| 子场景 | 状态 | 最终 SHA 实测与缺口 |
+|---|---|---|
+| Light/Dark 980×640 可见通知页、三行数据 | 已实施并验证 | 最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 的浅色/深色隔离 Playnite 均显示 53/53 条全局通知及四行可见数据；Worker 正常。两个主题都实际进入同一通知页。 |
+| 搜索、通知级别/时间、游戏范围与已读操作 | 已实施并验证 | 最终 SHA 宿主实际输入“退出备份摘要”，命中 10/53；使用通知级别、时间和“全部游戏”范围，并完成单条/批量已读，状态回到 0 未读。深色搜索框有可见焦点边框。 |
+| 未选中当前游戏的通知说明 | 已有证据满足 | 最终 SHA 实际页面显示“选择游戏后可以按稳定 ID 查看对应通知。”、53/53 条全局记录；该 profile 没有当前选中游戏。旧 SHA 的 46 条未读截图仅作历史证据，不冒充最终 SHA 状态。 |
+| 当前选中长游戏名下的范围说明与读屏顺序 | 待验及原因 | 最终 SHA 带数据 profile 当前无选中游戏；旧 `87da` 深色 1040×700 长标题宿主不是 `ffb461dc`，当前 UIA 仍仅暴露 `EmptyWindowAutomationPeer`，因此这两项不升格为最终 SHA 已验证。 |
+
+本节的实机截图分别为[深色全部已读](host/final-ffb461dc-dark-980x640-all-read.jpg)（SHA-256 `87FAAC62BA70D4E506A089BBFCBD17B81F68B67D13919716E948094EC1CFE25D`）、[深色搜索 10/53](host/final-ffb461dc-dark-980x640-search-10of53.jpg)（`6BD257F5975EFD39D4B322A81EF6685B2484B1EAAC25B20535DC22C57EF23F8E`）、[浅色全部已读](host/final-ffb461dc-light-980x640-all-read.jpg)（`6AA829A012BEB2EBF44FEB44CBEC39A2F297926D690715861FEC5E454D94F01B`）。三张图均来自实际 Playnite 窗口；暗色搜索页右上显示 10/53，页面底部 Worker/Ludusavi 状态正常。
+
+**安装身份、入口与 CI。** 宿主使用根目录一键入口产物 `0.6.73`，产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b`；插件、Worker 与六个程序集身份均匹配该 SHA。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 汇总 2,171 项（2,113 通过、0 失败、58 跳过），构建、测试、发布、ZIP/PEXT、隔离安装和启动完成。Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 的基线 [job 146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 与 SDK 10.0.401 [job 146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 对同 SHA 均 completed/success。
+
+该隔离 profile 的 Worker 数据目录及私有管道与真实库分离；宿主操作只读筛选/查看并已读标记，没有执行备份或恢复。profile 使用官方 `--shutdown --userdatadir` 正常关闭。Task5 总项继续“待验及原因”，缺最终 SHA 下当前选中长名称的实际范围说明及真实 UIA/读屏证据；本次实测的 10/53 搜索结果、两主题四行和全部已读结果不替代上述缺口。

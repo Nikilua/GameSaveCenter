@@ -1,3 +1,13 @@
+## 2026-12-07 舒适度任务 5：最终产品 SHA 通知页宿主复核
+
+**场景、覆盖与缺口。** 对照[清单第5项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：980×640/1040×700 的通知范围、级别、时间、搜索、批量范围、长游戏名、未选中游戏与至少三行。前后自动化/离屏同数据对照为980×640首屏2→3行、1040×700 3→4行；窄窗两排筛选/操作并用44 DIP密集行高。最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 的可见 Playnite Light/Dark 980×640 现在实际显示53/53条全局通知、四行数据；深色实际搜索“退出备份摘要”命中10/53，筛选范围/级别/时间并执行单条与批量已读，Worker 状态正常。未选中游戏说明实机满足；最终 SHA 下当前游戏长名说明和 UIA/读屏顺序仍“待验及原因”，Task5 总项不升格。
+
+**实机与隔离身份。** 三张最终 SHA 截图和 SHA-256 保存在[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)：深色全部已读 `87FAAC62BA70D4E506A089BBFCBD17B81F68B67D13919716E948094EC1CFE25D`、深色搜索10/53 `6BD257F5975EFD39D4B322A81EF6685B2484B1EAAC25B20535DC22C57EF23F8E`、浅色全部已读 `6AA829A012BEB2EBF44FEB44CBEC39A2F297926D690715861FEC5E454D94F01B`。截图中的全局提示说明没有当前选中游戏。使用隔离 profile `.tmp/comfort-task5-root-ffb461dc/profile`；Playnite 库及 Worker SQLite 均位于该 profile，未使用真实游戏库。旧 `87da` 深色1040长标题宿主仅作历史证据，不冒充最终 SHA。没有执行备份或恢复。
+
+**最终 SHA 门禁。** 根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；构建/测试/发布/ZIP/PEXT/隔离安装/启动完成，TRX 2,171（2,113通过、0失败、58跳过），版本0.6.73与六程序集身份匹配 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b`。Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 基线 [job 146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 与 SDK10.0.401 [job 146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 对同 SHA 均 completed/success。本次只是补最终宿主记录，没有重跑产品入口。
+
+**清理与磁盘。** 未删除文件，逻辑删除0 B；保留隔离 profile 与最新安装/证据以便复核。本批记录检查点 C/D 可用空间从5,797,683,200 / 4,081,029,120 B变为5,795,450,880 / 4,079,153,152 B，变化−2,232,320 / −1,875,968 B，无删除操作，不归因于清理。Task13冻结验收仍最后执行。
+
 ## 2026-12-07 舒适度任务 23：当前主线通知范围键盘复跑
 
 **场景、已有覆盖与缺口。** 对照[清单第23项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：通知范围框按Esc关闭后焦点回到筛选框，Space再次展开，并覆盖窄窗、深浅主题与减少动效。既有a56可见 Playnite 在深色982×702中实际完成“全部游戏→Esc→Space”，弹层UIA列出“全部游戏/当前游戏”且焦点回到首项，但该 profile 没有通知记录；此前失败截图来自另一次错配，不能覆盖成功实机记录。当前仍缺最终产品SHA下的浅色/窄窗带数据宿主、第二物理DPI及真实读屏顺序。
