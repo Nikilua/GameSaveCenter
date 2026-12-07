@@ -1,6 +1,6 @@
 ## 2026-12-07 舒适度任务 5 通知页窄窗布局候选
 
-清单第5项的自动化/离屏窄窗对照中，4条合成通知、1条未读在 Light/Dark 980×640 从首屏2行提升至3行，在1040×700从3行提升至4行。窄窗把搜索、级别、时间、刷新和详情排为一行，游戏范围/批量操作另排一行，并在该密集布局复用共享44 DIP紧凑行高令牌；命令、绑定、选择和现有滚动保持不变。修改前后 `NotificationInboxViewBehaviorTests` 各11/11通过，截图、度量、TRX和迭代诊断集中于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 的根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），run #1807 两个 SDK job 成功；实际 Light/Dark 980×640 Playnite 通知页显示53/53全局记录、4行数据，深色搜索命中10/53，完成单条与批量已读。未选中当前游戏说明已满足；最终 SHA 的当前游戏长标题及真实 UIA/读屏顺序仍待，因此 Task5 总项继续“待验及原因”。Task13冻结验收仍最后执行。
+清单第5项的自动化/离屏窄窗对照中，4条合成通知、1条未读在 Light/Dark 980×640 从首屏2行提升至3行，在1040×700从3行提升至4行。窄窗把搜索、级别、时间、刷新和详情排为一行，游戏范围/批量操作另排一行，并在该密集布局复用共享44 DIP紧凑行高令牌；命令、绑定、选择和现有滚动保持不变。修改前后 `NotificationInboxViewBehaviorTests` 各11/11通过，截图、度量、TRX和迭代诊断集中于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），run #1807 两个 SDK job 成功；实际 Light/Dark 980×640 Playnite 通知页显示53/53全局记录、4行数据，深色搜索命中10/53，完成单条与批量已读。未选中当前游戏说明已满足；最终 SHA 的当前游戏长标题及真实 UIA/读屏顺序仍待，因此 Task5 总项继续“待验及原因”。Task13冻结验收仍最后执行。
 
 ## 2026-12-07 舒适度任务 5 浅色带数据离屏证据
 
@@ -12,7 +12,7 @@ RenderHarness 已有 Light 1040×700 DIP 通知离屏帧：3/3 行可读、未�
 
 ## 2026-12-07 舒适度任务7 当前主线导航回归
 
-Task7 自动化证据：checkout `06dcc46c` / 产品源码 `87da11d2` 的 `CompactWorkspaceTableViewportBehaviorTests`、`ProgressRecapOrderBehaviorTests`、`R07ResizeStressBehaviorTests`、`R11HistoryTimeNavigationBehaviorTests` 在 SDK9 Release/net472 72/72 通过；TRX/SHA 见[Task7摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 的隔离 Playnite 已补浅色带数据历史搜索与详情、深色图库、3/9 选择及减少动效设置截图；同 SHA 根入口 exit 0，2,171项（2,113通过/0失败/58跳过），#1807 两个 SDK job 成功。宿主正常关闭，Playnite 与 Worker 均退出。当前包下跨行换位结果仍无法从截断名称确认，UIA/读屏顺序也未取得实证，故 Task7 总项仍“待验及原因”；唯一证据页为[Task7 实机 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)。测试目录的先前清理请求被自动审查拒绝，30,958,443 B保留；宿主 profile `.tmp/comfort-task7-visible-ffb461dc-profile` 暂留为 Task8 合成数据复制源。Task13仍最后。
+Task7 自动化证据：checkout `06dcc46c` / 产品源码 `87da11d2` 的四类定向回归 SDK9 Release/net472 72/72；最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的宿主与根入口 exit 0（TRX 2,171：2,113通过/0失败/58跳过），#1807 两 SDK job 成功。回顾跨行换位子场景复用 Task15 实际宿主 870ee 下 8→7、移除、重预览及键盘恢复证据；对比 870ee 与 ffb461，回顾 XAML、ProgressRecap VM、共享按钮样式和测试文件完全相同，后台文件差异限于日历键盘处理；子场景登记“已有证据满足”。Task7 总项仍待，因为 UIA/读屏顺序无实证。新隔离副本 `.tmp/comfort-task7-recheck-4b097330/profile` 已重定位媒体/Worker绝对路径，SQLite完整性通过；CUA重试仍只返回Codex/Tabby桌面，官方shutdown exit0后Playnite/Worker均退出。唯一证据页见[Task7实机 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)，Task13仍最后。
 
 ## 2026-12-07 Task3 后台事件当前源码关联复核
 
@@ -56,7 +56,7 @@ Task26 原有实际操作曾从 Task18 扩展目录加载，不能验收。之�
 
 ## 2026-12-07 舒适度任务 8：当前 SHA 九图宿主续核
 
-产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6 的隔离合成 Playnite 显示大库 100/10,139、精确尾项搜索 1/1、图库 9/9；浅色窄窗实机已逐项选中 9/9 并实际绘出完整 3×3 预览，深色画廊与浅色历史也留有截图。当前源定向回归59/59通过、0失败/跳过；快速选框微基准不代表历史首绘，性能候选记“实测收益不足”，未改性能代码。受控慢I/O、过期请求竞态、宿主峰值并发及精确首绘时延仍待，Task8总项保持“待验及原因”。根入口及同 SHA run #1807 双 SDK沿用产品交付证据。操作、TRX、性能分离和隔离身份见[Task8唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。Task13最后。
+产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6b 的隔离合成 Playnite 显示大库 100/10,139、精确尾项搜索 1/1、图库 9/9；浅色窄窗实机已逐项选中 9/9 并实际绘出完整 3×3 预览，深色画廊与浅色历史也留有截图。当前源定向回归59/59通过、0失败/跳过；快速选框微基准不代表历史首绘，性能候选记“实测收益不足”，未改性能代码。受控慢I/O、过期请求竞态、宿主峰值并发及精确首绘时延仍待，Task8总项保持“待验及原因”。根入口及同 SHA run #1807 双 SDK沿用产品交付证据。操作、TRX、性能分离和隔离身份见[Task8唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。Task13最后。
 
 ## 2026-12-06 图三设置路径字段布局最终验收
 

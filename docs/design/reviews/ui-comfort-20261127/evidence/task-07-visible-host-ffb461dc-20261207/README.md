@@ -6,17 +6,27 @@
 
 | 子场景 | 状态 | 证据与边界 |
 |---|---|---|
-| 紧凑视口、回顾编排、调整大小、日期导航 | 已实施并验证 | [当前代码定向回归](../task-07-current-checkout-20261207/summary.json)：72/72 通过，0 失败、0 跳过。测试 checkout `06dcc46c28c82625c943b6de2a1e3dc20c12f1b8` 的源码/测试与其记录的产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同；本轮最终宿主包为 `ffb461dcfe92b969c2d11021599bced6ac6b6b`，另由该 SHA 的根入口完整回归覆盖。 |
+| 紧凑视口、回顾编排、调整大小、日期导航 | 已实施并验证 | [当前代码定向回归](../task-07-current-checkout-20261207/summary.json)：72/72 通过，0 失败、0 跳过。测试 checkout `06dcc46c28c82625c943b6de2a1e3dc20c12f1b8` 的源码/测试与其记录的产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同；本轮最终宿主包为 `ffb461dcfe92b969c5c2d11021599bced6ac6b6b`，另由该 SHA 的根入口完整回归覆盖。 |
 | 窄窗历史搜索、选中详情和恢复保护 | 已实施并验证 | 浅色实机页显示 100 / 10,139 条；全历史精确查询命中 1/1，打开版本详情可见“先创建引导当前快照、完成后可撤销”的安全恢复提示。只查看提示，没有执行备份或恢复命令。 |
 | 进度图选择及深浅主题 | 已实施并验证 | 实机图库载入 9/9，回顾选择 3/9；在隔离设置页保存深色后，插件页面实际切为深色。设置页实际显示“启用界面动画”关闭，并保留深色主页面证据。 |
-| 最终产品 SHA 下的跨行换位结果 | 待验及原因 | 本轮在回顾顺序卡片尝试鼠标及键盘操作；窄窗中各卡片名称被截断为相同前缀，且 Playnite UIA 仅暴露 `EmptyWindowAutomationPeer`，无法确认操作后所选记录的实际顺序，因此不计为换位通过。旧 f95 宿主曾验证鼠标跨行及 Tab/Enter 换位，保留为历史证据，不替代当前包复核。 |
+| 回顾顺序跨行换位、移除后重预览 | 已有证据满足 | [Task15 实际宿主证据](../task-15-icon-buttons-20261204/README.md)记录按钮样式包 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 下 9 项画廊的 8→7、移除及 7 项重预览，并实测键盘换位/恢复、浅深主题与减少动效。与当前产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 比对，`SaveCenterView.xaml`、`WpfUiProduction.xaml`、`DashboardViewModel.ProgressRecap.cs` 和 `ProgressRecapOrderBehaviorTests.cs` 完全相同；`SaveCenterView.xaml.cs` 差异只涉及日历焦点/方向键处理，DesignTokens 差异只涉及设置字段标签。当前 SHA 的实机图库 9/9 与3/9选择及 #1807 两侧门禁另见本 README。故复用该同源回顾操作证据，不声称本次重跑了当前包的换位动作。 |
 | UI Automation / 读屏顺序 | 待验及原因 | 当前最终包的可见宿主树仍只有 `EmptyWindowAutomationPeer`，未取得控件顺序或屏幕阅读器播报实证。 |
 
-任务 7 总项仍为“待验及原因”。本轮没有修改产品代码、资源或测试，也没有可声称的前后产品布局改进；本轮目标是把最终产品 SHA 的真实数据宿主证据补齐并明确保留剩余缺口。未生成新的独立离屏帧；自动化、已有离屏结果和实际 Playnite 宿主不互相代替。
+任务 7 总项仍为“待验及原因”：列表/详情与搜索定位已有当前 SHA 宿主证据，回顾跨行换位/移除/预览由同源 Task15 实际宿主证据满足；仍缺当前可见宿主的 UIA/读屏顺序证据。本轮没有修改产品代码、资源或测试。最新隔离副本的数据库和媒体路径核验、CUA复核结果见下节；自动化、离屏和实际 Playnite 证据分开记载。
+
+## 2026-12-07 同源宿主证据与隔离复核
+
+**Task15 同源宿主操作复用。** Task15 实际 Playnite 在产品 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 上完成 9 项画廊的第 8 项上移到第 7 项、移除并重预览 7 项，以及浅/深主题、键盘恢复和减少动效操作，截图与 PNG 哈希见[Task15 唯一 README](../task-15-icon-buttons-20261204/README.md)。与当前产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 比对，回顾 XAML、`WpfUiProduction.xaml`、`DashboardViewModel.ProgressRecap.cs`、行为测试完全相同；`SaveCenterView.xaml.cs` 的差异只在日历键盘导航，`DesignTokens.xaml` 的差异只在设置字段标签。故该真实操作适用于同一回顾页面/命令实现，登记为子场景“已有证据满足”；这不是声称在 ffb461 安装包上重新点过换位。当前 ffb461 的 9/9 图库和 3/9 选择、根入口和 #1807 双 SDK 门禁见本 README 上文。
+
+**最新隔离副本。** 为复核 Task7 另从 Task8 合成 profile 克隆到 `.tmp/comfort-task7-recheck-4b097330/profile`，唯一 ProfileId `cd900037-7e00-4b4b-a3a2-4147029ee210`、DeviceId `61da86fce86c4a4f85ed3659ef38f5e7`。Playnite 数据库、GameSaveCenter Worker 数据、扩展配置、Ludusavi 与 fixture 均重定位到该副本；请求/事件私有管道分别为 `GameSaveCenter.Worker.Isolated.Task7.4b097330.61da86fce86c4a4f85ed3659ef38f5e7` 与 `GameSaveCenter.Worker.Events.Isolated.Task7.4b097330.61da86fce86c4a4f85ed3659ef38f5e7`，云上传关闭。克隆含986个文件、309,452,444 B，路径链与内容没有重解析点、Git跟踪文件或嵌套工作树。Worker SQLite `integrity_check=ok`、外键违规0；22条媒体记录中21条已核验本副本文件存在且SHA-256匹配，另1条仍是缺失媒体数据。旧目录中的绝对媒体路径已在副本数据库中改写至本 profile，未修改 Task8 源 profile。
+
+**CUA 尝试与关闭。** 第一次可见启动确认插件主页、合成同名游戏和 Worker；打开媒体中心看见9条记录，但发现克隆路径遗留，故关闭后完成上述隔离修正。修正后重启的窗口从 Computer Use 新鲜窗口列表选出并尝试激活，`get_window_state` 与一次 Escape 复核仍返回1707×919 Codex/Tabby桌面截图，无法验证画廊图像或换位；没有把这次重试计为当前 ffb461 宿主通过。Playnite PID 59576、Worker PID 59416 使用上列隔离路径，经官方 `--shutdown --userdatadir` 正常退出，shutdown exit 0，二者均已结束。profile 保留供后续可见桌面恢复时复用。
+
+Task7 总项仍待 UIA/读屏顺序核验；不得将 UIA 空 Peer 描述为通过。Task13 冻结验收仍最后。
 
 ## 实际 Playnite 宿主
 
-- 产品/安装身份：最终产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b`，版本 `0.6.73`；插件与 Worker 均报告 `0.6.73+ffb461dcfe92b969c2d11021599bced6ac6b6b`。根入口安装的六个程序集身份与该版本及 SHA 一致，实际插件 DLL 从本隔离 profile 的扩展目录加载。
+- 产品/安装身份：最终产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b`，版本 `0.6.73`；插件与 Worker 均报告 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`。根入口安装的六个程序集身份与该版本及 SHA 一致，实际插件 DLL 从本隔离 profile 的扩展目录加载。
 - 隔离 profile：`.tmp/comfort-task7-visible-ffb461dc-profile`。Worker 数据位于该 profile 的 `GameSaveCenter`，请求与事件私有管道分别为 `GameSaveCenter.Worker.Isolated.task7.ffb461dc.1c88fe17`、`GameSaveCenter.Worker.Events.Isolated.task7.ffb461dc.1c88fe17`。没有访问真实游戏库。
 - 实机窗口截图为 763×644。浅色页面完成历史列表、搜索和详情操作；深色设置保存后，同一插件图库显示深色页面和 3/9 选择。Worker 状态显示“正常”，Ludusavi 显示“可用”。
 - 关闭前身份核对：Playnite PID 45364，命令行 `--userdatadir` 指向上述 profile；Worker PID 46020 的可执行文件及父进程均属于该 profile/Playnite。使用官方 `--shutdown --userdatadir` 正常退出，入口 exit 0；确认两个 PID 均退出，没有强制结束进程。
@@ -34,7 +44,7 @@
 
 ## 根入口与 CI
 
-产品 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 已实际运行仓库根目录 `GameSaveCenter-一键构建安装运行.cmd`，入口调用 `GameSaveCenter-Run.cmd` 并以 exit 0 结束；构建、测试、发布、ZIP/PEXT 打包、隔离安装和启动完成。TRX 汇总 2,171 项：2,113 通过、0 失败、58 跳过。安装版本为 `0.6.73`，六个程序集的版本及 build identity 均匹配 `0.6.73+ffb461dcfe92b969c2d11021599bced6ac6b6b`。隔离 Playnite 的主页及本页记录的历史/图库均由已安装该 SHA 的插件实际显示。
+产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 已实际运行仓库根目录 `GameSaveCenter-一键构建安装运行.cmd`，入口调用 `GameSaveCenter-Run.cmd` 并以 exit 0 结束；构建、测试、发布、ZIP/PEXT 打包、隔离安装和启动完成。TRX 汇总 2,171 项：2,113 通过、0 失败、58 跳过。安装版本为 `0.6.73`，六个程序集的版本及 build identity 均匹配 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`。隔离 Playnite 的主页及本页记录的历史/图库均由已安装该 SHA 的插件实际显示。
 
 Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 对同一产品 SHA 的两个 job 均 completed/success：基线 [job 146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086)，SDK 10.0.401 [job 146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431)。
 

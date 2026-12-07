@@ -8,7 +8,7 @@
 
 ## 2026-12-07 舒适度任务7 当前主线导航回归
 
-Task7 当前产品宿主 SHA `ffb461dcfe92b969c2d11021599bced6ac6b6b` 已在独立合成 Playnite profile 补浅色历史 100/10,139、全历史命中 1/1、版本详情/恢复保护提示、深色图库 9/9 与 3/9 选择，以及设置页“启用界面动画”关闭的实机证据；设置保存后插件页面实际切为深色。Task7 自动化为 SDK9 Release/net472 72/72（checkout `06dcc46c`，关联产品源 `87da11d2`），产品同 SHA 根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），#1807 基线和 SDK10 job 均成功。实机已官方 shutdown，Playnite/Worker 均退出。最终包下跨行顺序结果因卡片文字截断未确认，UIA/读屏树仍为空，Task7总项继续“待验及原因”；详情见[Task7实机证据](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)及[自动化摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-current-checkout-20261207/summary.json)。`.tmp/comfort-task7-current-06dcc46c-tests`的旧精确清理请求已被自动审查拒绝并保留；新隔离宿主 profile 暂留作 Task8 数据种子。Task13最后。
+Task7 当前产品宿主 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的带数据 Playnite 已验证浅色历史搜索/详情、深色图库9/9与3/9选择，以及减少动效设置。自动化 SDK9 Release/net472 72/72；同 SHA 根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），#1807 两个 SDK job 成功。跨行换位子场景由 Task15 实际宿主 8→7、移除、重预览证据满足；870ee 与 ffb461 的回顾 XAML、命令 VM、共享按钮样式和行为测试相同，后台类差异限于日历键盘处理。Task7 最新 profile `.tmp/comfort-task7-recheck-4b097330/profile` 数据/Worker/pipe 独立，SQLite完整性通过；CUA重试仍只截到Codex/Tabby桌面，官方shutdown exit0后进程均退出。UIA/读屏顺序仍待，Task7总项“待验及原因”；见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)。Task13最后。
 
 ## 2026-12-07 舒适度任务30 当前主线迁移与主题回归
 
@@ -55,7 +55,7 @@ Task26 仍为“待验及原因”。以 Task26 自有 profile 重启后，显�
 
 ## 2026-12-07 舒适度任务 8：当前产品 SHA 实际九图预览
 
-产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6 的隔离 Playnite 实际显示 100/10,139、全历史查询 1/1、画廊 9/9；在浅色窄窗逐项选择后实际显示完整 3×3 九图预览。Light/Dark、键盘输入与合成数据已覆盖；UIA peer 为空。定向回归59/59通过、0失败/跳过；已有 Worker IPC 与当前选框 ViewModel 数据不构成历史页端到端首绘时间。未找到当前性能热点，候选收益不足，不改产品代码；受控慢I/O、过期请求、峰值并发和精确首绘仍待，Task8总体“待验及原因”。唯一证据见 [Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)，Task13留最后。
+产品 SHA ffb461dcfe92b969c5c2d11021599bced6ac6b6b 的隔离 Playnite 实际显示 100/10,139、全历史查询 1/1、画廊 9/9；在浅色窄窗逐项选择后实际显示完整 3×3 九图预览。Light/Dark、键盘输入与合成数据已覆盖；UIA peer 为空。定向回归59/59通过、0失败/跳过；已有 Worker IPC 与当前选框 ViewModel 数据不构成历史页端到端首绘时间。未找到当前性能热点，候选收益不足，不改产品代码；受控慢I/O、过期请求、峰值并发和精确首绘仍待，Task8总体“待验及原因”。唯一证据见 [Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)，Task13留最后。
 
 ## 2026-12-06 舒适度任务 5 最终集成 SHA 可见宿主补核
 
