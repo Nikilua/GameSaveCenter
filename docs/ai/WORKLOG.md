@@ -15510,13 +15510,17 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 
 本轮没有产品源码/测试改动；根入口、安装身份与双 SDK 产品证据沿用 SHA `87da11d2` / Windows #1782。取消帧复跑目录原有 21 个文件、45,676 B，新增两张本机截图诊断 256,222 B 后均保留在 `.tmp`；归档 TRX 与 summary 为 34,474 B。未删除文件，逻辑删除 0 B。续接开始与结束的 C/D 空余分别为 5,962,178,560 / 5,189,689,344 B 和 5,958,459,392 / 5,181,022,208 B，净变化 −3,719,168 / −8,667,136 B，不归因于清理。Task26 总体仍“待验及原因”，Task13 冻结验收仍最后执行。
 
-## 2026-12-07 舒适度任务19：IME 当前主线自动化复核
+## 2026-12-07 舒适度任务19：当前搜狗宿主控制与微软拼音待验
 
-**场景、已有覆盖与缺口。** 对照[清单第 19 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：微软拼音候选可见时首个 Enter 应提交候选，Esc 先关闭候选并留在历史页；另验命令目录/游戏选框、粘贴、清空和英文输入。已有当前代码 WPF 自动化 `SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch`、`SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap`、`ImeProcessedAndArrowKeysRemainInThePickerInputRoute`；较早 `5919333e` 的实际隔离宿主使用 Sogou 拼音验证过候选提交、Esc、粘贴、清空与英文。`SaveCenterView` 中相关 IME 处理段从 591 到产品 SHA `87da11d2` 没有代码差异；这仍不能证明 Microsoft Pinyin 的最终候选顺序。当前主线实机操作仍缺，整体“待验及原因”。
+**清单场景与已有覆盖。** 对照[清单第 19 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史搜索、命令目录、游戏选框的 IME Enter/Esc 次序，并检查候选、粘贴、清空、英文及显式搜索。当前代码定向 WPF 测试沿用[唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)的 3/3（0 失败、0 跳过）；测试 checkout `a51c0a3192913acb2ac485d674b7f076dd96f8b1` 的相关源码/测试文件与集成产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 相同。旧 SHA `5919333e` 的宿主覆盖搜狗候选、粘贴、清空、英文、命令目录和深浅主题，但不证明 Microsoft Pinyin。
 
-**当前主线定向复跑。** checkout `a51c0a3192913acb2ac485d674b7f076dd96f8b1` 与产品 `87da11d21319329520af976b41e3332dcddae21c` 的 `src/tests` 差异为 0。SDK 9.0.302、Release/net472、独立 `.tmp/comfort-task19-ime-a51-tests` 输出，三个用例 3/3 通过、0 失败、0 跳过；自动化子场景登记“已实施并验证”。唯一 TRX、hash 和测试身份见[结果摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。本轮未改输入法、用户配置或产品代码，也没有将受控 WPF 事件当成物理输入法验收。
+**隔离可见宿主。** 使用已安装的 `D:\software\Playnite\Playnite.DesktopApp.exe`，PID 52484，命令行 `--startdesktop --hidesplashscreen --userdatadir ".tmp/comfort-task19-ime-5bf8aad5/profile"`，启动校验 `verified-isolated-process`。合成库含两款同名游戏，历史页显示 100/10,139；浅色窗口截图 763×644 px，`EnableUiAnimations=false`。Worker PID 42628 的可执行文件和数据均在 Task19 profile，云上传关闭、设备 ID `00980800293f4e608a05fee651fd5e94`；实际观测到专用管道 `GameSaveCenter.Worker.Isolated.Task19.5bf8aad5.20261207` 和 `.Events`，页脚显示 Worker 正常。克隆配置中的五份绝对路径和数据库内 9 个嵌入路径均重定位到 Task19 profile；SQLite integrity 为 `ok`、外键违规 0，操作配置无 Task8 源目录残留。首次宿主关闭时 Playnite 与 Worker 均正常退出。
 
-产品包证据沿用 SHA `87da11d2` 的根入口 exit 0 和 Windows #1782 两 SDK；本批只补当前代码自动化证据，不重跑产品入口。未删除文件，逻辑删除 0 B；本机隔离测试输出 `.tmp/comfort-task19-ime-a51-tests` 保留 1 个 TRX、6,199 B，副本已归档。测试前与批末 C/D 可用空间分别为 5,958,512,640 / 5,179,514,880 B 和 5,949,038,592 / 5,179,486,208 B，净变化 −9,474,048 / −28,672 B，不归因于删除。Task19 总项仍“待验及原因”，Task13 冻结验收最后执行。
+**输入法身份与实际结果。** 后续只读核对 `Get-WinDefaultInputMethodOverride` 得到 `0804:{E7EA138E-69F8-11D7-A6EA-00065B844310}{E7EA138F-69F8-11D7-A6EA-00065B844311}`，描述为搜狗拼音。此前归档的候选/Enter/Space/显式搜索图属于搜狗控制组，不能称作 Microsoft Pinyin。虽然 Microsoft Pinyin TIP 已安装，`Set-WinDefaultInputMethodOverride` 后读回仍为搜狗；没有持续系统设置变更。重开隔离宿主后 CUA 报告窗口有用户输入，刷新时 Playnite 不再有可操作窗口，之后进程也已不存在。本轮不声称完成 Microsoft Pinyin 实机测试。
+
+**自动化、门禁与状态。** `SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch`、组合范围测试及游戏选框 IME 路由共 3/3 通过。产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根目录一键入口实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,171 项（2,113 通过、0 失败、58 跳过），ZIP/PEXT/安装版 0.6.73 与六程序集身份匹配。Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 基线 job [146280996086](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996086) 与 SDK 10 job [146280996431](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242/job/146280996431) 均 completed/success。本轮只有现有 Sogou 控制组与文档证据，不改产品代码，不重复运行根入口。Task19 整体保持“待验及原因”；转入下一可执行项，Task13 冻结验收仍最后执行。
+
+**清理与空间。** Task19 profile 保留为合成宿主；未删除文件，逻辑删除 0 B。续接核查 C/D 空余为 3,814,117,376 / 27,095,592,960 B，收尾核查为 3,809,722,368 / 27,095,412,736 B，净变化 −4,395,008 / −180,224 B，不归因于清理。
 
 ## 2026-12-07 舒适度任务 5 浅色带数据离屏证据校准
 

@@ -26,9 +26,9 @@ Task7 自动化证据：checkout `06dcc46c` / 产品源码 `87da11d2` 的 `Compa
 
 任务28在当前checkout `fc898b957dd0c8e26ab94f58ebf24f7b0f8e0139` 复跑Worker 6/6、Playnite 18/18，合计24/24通过、0失败/跳过；当前源/测试和产品SHA `87da11d2`一致。测试证据与初次TFM诊断见[唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。自动化子场景“已实施并验证”，真实非空队列跨页往返仍待，因此任务总体“待验及原因”。实际空队列宿主记录沿用[2026-12-01 Task28工作日志](WORKLOG.md#2026-12-01-舒适度任务-28-空闲任务订阅释放)。产品代码未改，根入口/CI沿用87da/#1782；文档批次不运行产品入口。Task13最后。
 
-## 2026-12-07 舒适度任务19 输入法自动化复跑
+## 2026-12-07 舒适度任务19 输入法身份复核
 
-当前 `src/tests` 与产品 SHA `87da11d2` 一致，SDK9.0.302 Release/net472 存档搜索 IME 两项及游戏选框一项通过 3/3、0 失败/跳过，唯一 TRX/SHA 见[摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。自动化子场景“已实施并验证”；实际 Microsoft Pinyin 候选仍缺最终主线宿主核验，Task19 总项“待验及原因”。
+当前代码存档搜索 IME 两项与游戏选框一项定向回归 3/3、0 失败/跳过；相关源/测试文件与集成产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致。可见合成 Playnite 的候选/Enter/Esc/Space/显式搜索图来自搜狗控制组；Windows 默认输入法只读核验为搜狗。Microsoft Pinyin 已安装但本轮未激活，尝试设置默认覆盖读回不变，后续 CUA 窗口不可操作，因此不将搜狗实测误报为 Microsoft Pinyin。唯一摘要记录了自动化、宿主身份、隔离 Worker/管道和截图；Task19 总项仍“待验及原因”。Task13 最后。
 
 ## 2026-12-07 舒适度任务26 取消帧复跑与宿主错配
 

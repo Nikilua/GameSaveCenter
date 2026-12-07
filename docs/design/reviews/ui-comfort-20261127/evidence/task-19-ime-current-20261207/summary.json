@@ -26,5 +26,108 @@
   ],
   "automatedSubscenarioStatus": "已实施并验证",
   "overallStatus": "待验及原因",
-  "statusReason": "既有 Sogou 宿主记录不证明 Microsoft Pinyin 候选顺序；本轮当前主线只完成定向 WPF 自动化复跑。"
+  "statusReason": "当前 host 实际默认输入法由 Get-WinDefaultInputMethodOverride 确认为搜狗，而不是 Microsoft Pinyin。Microsoft Pinyin 虽已安装，但未能激活；因此本轮图像/Enter/Esc/Space/显式搜索仅作为当前 Sogou 控制组，不能填补清单要求的 Microsoft Pinyin 候选顺序。",
+  "integratedProductSha": "ffb461dcfe92b969c5c2d11021599bced6ac6b6b",
+  "task19FilesMatchIntegratedProductSha": true,
+  "existingHostEvidence": {
+    "productSha": "5919333e",
+    "worklog": "../../../../../../docs/ai/WORKLOG.md#2026-11-29-舒适度第四批存档搜索输入法组合态",
+    "coverage": [
+      "Sogou candidate Enter/Esc",
+      "history paste",
+      "clear",
+      "English query",
+      "command picker Enter/Esc",
+      "light and dark host observations"
+    ],
+    "limitation": "This does not prove Microsoft Pinyin candidate key behavior."
+  },
+  "actualHost": {
+    "playniteExecutable": "D:\\software\\Playnite\\Playnite.DesktopApp.exe",
+    "playnitePid": 52484,
+    "processIdentity": "verified-isolated-process",
+    "userDataDirectory": ".tmp/comfort-task19-ime-5bf8aad5/profile",
+    "profileId": "406cfbee-4802-4ae8-9bb2-f5d6ceb928b5",
+    "productSha": "ffb461dcfe92b969c5c2d11021599bced6ac6b6b",
+    "syntheticLibrary": "2 same-name games; selected GSC Audit Synthetic 001; history loaded 100/10,139",
+    "theme": "Light",
+    "windowPixels": {
+      "width": 763,
+      "height": 644
+    },
+    "enableUiAnimations": false,
+    "worker": {
+      "pid": 42628,
+      "executable": ".tmp/comfort-task19-ime-5bf8aad5/profile/Extensions/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec/Worker/GameSaveCenter.Worker.exe",
+      "dataDirectory": ".tmp/comfort-task19-ime-5bf8aad5/profile/GameSaveCenter",
+      "pipeName": "GameSaveCenter.Worker.Isolated.Task19.5bf8aad5.20261207",
+      "eventPipeName": "GameSaveCenter.Worker.Isolated.Task19.5bf8aad5.20261207.Events",
+      "cloudUploadEnabled": false,
+      "deviceId": "00980800293f4e608a05fee651fd5e94",
+      "runtimeStatus": "Playnite footer showed Worker normal; both private pipes were observed"
+    },
+    "dataValidation": {
+      "sqliteIntegrity": "ok",
+      "foreignKeyViolations": 0,
+      "staleTask8ProfilePathsInOperationalJson": 0
+    },
+    "normalShutdown": true,
+    "operations": [
+      {
+        "operation": "Default Sogou candidate visible for `nihao`",
+        "result": "Candidate window showed `1 你好`."
+      },
+      {
+        "operation": "First Enter while composing `nihao`",
+        "result": "Sogou closed its candidate window and left literal `nihao` in the box; history remained locally filtered with 100/10,139 versions loaded. The global-history result state did not appear."
+      },
+      {
+        "operation": "Esc while a candidate was visible",
+        "result": "Candidate/composition closed and the input cleared; the history page remained open."
+      },
+      {
+        "operation": "Space candidate selection",
+        "result": "`你好` was committed into the input; the local loaded-history filter showed 0/100."
+      },
+      {
+        "operation": "Explicit 搜索全部历史 button",
+        "result": "The view changed to the global-history result state and displayed 0/0 for `你好`."
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "host/default-sogou-candidate-light-763x644.jpg",
+        "bytes": 65013,
+        "sha256": "3B64A47A9C7C14B22993B439D27E11C59647C79BF1C49B6ED9508E9B83D0F072"
+      },
+      {
+        "file": "host/default-sogou-enter-raw-pinyin-light-763x644.jpg",
+        "bytes": 64081,
+        "sha256": "FD428435D1FFBB8698D443FB05209BE25C33DDDD52FB426134C07B0BAA803ADF"
+      },
+      {
+        "file": "host/default-sogou-explicit-search-light-763x644.jpg",
+        "bytes": 59783,
+        "sha256": "1DC4565FF87209AC42A18D110F1DCCCD0E0CBE6A3EAD0A3C8AA7558D7B69F7B8"
+      }
+    ],
+    "coverageLimit": "These current-host captures are Sogou, not Microsoft Pinyin. Microsoft Pinyin is installed as a second input method but was not activated. Existing Sogou and clipboard/English evidence remains in the earlier Task19 record; no dark Microsoft Pinyin host evidence exists.",
+    "inputMethod": "Sogou Pinyin",
+    "inputMethodIdentityEvidence": {
+      "source": "Get-WinDefaultInputMethodOverride",
+      "inputMethodTip": "0804:{E7EA138E-69F8-11D7-A6EA-00065B844310}{E7EA138F-69F8-11D7-A6EA-00065B844311}",
+      "description": "中文(简体，中国) - 搜狗拼音输入法"
+    }
+  },
+  "microsoftPinyinKeyContract": {
+    "source": "https://support.microsoft.com/en-us/windows/hardware/input-devices/microsoft-simplified-chinese-ime",
+    "space": "Selects the focused candidate.",
+    "enter": "Closes the candidate window without selecting; entered Pinyin remains.",
+    "escape": "Closes the candidate window and deletes the entered composition."
+  },
+  "attemptedMicrosoftPinyinActivation": {
+    "installedTip": "0804:{81D4E9C9-1D3B-41BC-9E6C-4B40BF79E35E}{FA550B04-5AD7-411F-A5AC-CA038EC515D7}",
+    "defaultOverrideCommand": "Set-WinDefaultInputMethodOverride returned the unchanged Sogou override; no persistent setting change was made.",
+    "computerUse": "A user-input notification interrupted the visible Playnite interaction; subsequent fresh window enumeration returned no Playnite window. No Microsoft Pinyin interaction is claimed."
+  }
 }
