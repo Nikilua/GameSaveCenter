@@ -2823,3 +2823,7 @@ Task25 性能结论：200项局部过滤约0.15 ms，热态1,000次 P95 0.0632 m
 ## 2026-12-07 舒适度任务9 当前 checkout 定向复核
 
 checkout `037270759dde73d2279b24a96991f2f59efe2e69` 的 `BackupCoverTests` 4/4、缩略图取消/占位/缓存组16/16通过，0失败/跳过；TRX唯一归档在Task9 README。逐文件比较确认Task9的`SqliteStateStore.BackupCovers.cs`、`AsyncThumbnailLoader.cs`及4组定向测试与当前产品SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 完全一致，故87da宿主的正常本地首图与同名切换可复用于这些实现的场景证据，但不声称FFB安装包宿主重放。历史慢I/O候选本地性能略退、10秒UNC样本无收益，保持“实测收益不足”、不改代码；可见慢路径、重叠过期请求、宿主峰值并发及更窄窗仍缺，Task9总项“待验及原因”。最终产品入口与#1807双SDK门禁沿用FFB证据。Task13最后。详见[Task9唯一README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。
+
+## 2026-12-07 Task7/9 文档门禁终态
+
+文档提交 `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Actions #1813 首次 SDK10 attempt 单测超时，基线通过；保留失败诊断后，最新 attempt 两 job 均成功，run 终态成功。随后 Task9 文档提交 `d543e4adf193ae3291d042f983868c19e2b0da2a` 的 Actions #1814 基线与 SDK10 均成功。具体 job、原始诊断 artifact、重跑计数和链接以[唯一 Worklog 记录](WORKLOG.md#2026-12-07-舒适度任务79文档-sha-windows-ci终态)为准。工作仍在 Task13 冻结验收之前。

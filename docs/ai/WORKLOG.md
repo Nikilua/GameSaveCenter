@@ -15579,3 +15579,16 @@ Light 媒体页首屏一次采样：299 ms 时仍空、573 ms 时 9 项和首行
 本批逐文件比较`87da11d21319329520af976b41e3332dcddae21c`至当前集成`ffb461dcfe92b969c5c2d11021599bced6ac6b6b`的`SqliteStateStore.BackupCovers.cs`、`Converters/AsyncThumbnailLoader.cs`及`BackupCoverTests.cs`、`AsyncThumbnailLoaderTests.cs`、`R09ThumbnailPlaceholderBehaviorTests.cs`、`R18ThumbnailBudgetTests.cs`，六文件均相同。因此87da隔离宿主已观察的正常首图与同名游戏切换可复用于这组实现；证据仍清楚标注87da安装身份，未称在FFB包重放。Task9整体继续“待验及原因”：仍需可见慢I/O首图、重叠旧请求/过期结果、宿主峰值并发及低于1040 DIP窄窗覆盖。自动化20/20（Worker4/4、Playnite16/16）和本地/混合性能数据见[Task9唯一README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md)。
 
 本批只改证据/清单/项目记忆，无源码、测试、脚本、资源或打包变化，不重跑一键入口；FFB同源产品入口TRX 2,171项（2,113通过/0失败/58跳过）与run #1807两SDK成功记录沿用Task8证据。没有生成临时输出或删除文件，逻辑删除0 B；批次开始C/D卷可用量为3,755,278,336/26,786,656,256 B；收尾检查为3,751,514,112/26,786,455,552 B，变化−3,764,224/−200,704 B。本批未清理文件，卷余量变化不归因于清理。Task13冻结验收仍最后执行。
+
+<a id="2026-12-07-舒适度任务79文档-sha-windows-ci终态"></a>
+## 2026-12-07 舒适度任务7/9文档 SHA Windows CI 终态
+
+Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows workflow [#1813](https://github.com/Nikilua/GameSaveCenter/actions/runs/47747026150) 首次 SDK10 job `146391058047` 失败，基线 job `146391058319` 成功。原始日志记录 `WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest` 在 `WorkerIpcClientBehaviorTests.cs:247` 等待 5 秒后超时：server task 未收到取消请求，等待延迟任务胜出。原始诊断 artifact [16027704015](https://github.com/Nikilua/GameSaveCenter/actions/runs/47747026150/artifacts/16027704015)，SHA-256 `3268a66d909773e6b4b7d44dbc3bfb1de309ee86e241ad63041a831df1c3e0c7`，已保留。
+
+原始诊断保留后，仅重跑该 SHA 的失败 job。最新 attempt 的 SDK10 job `146417098085` 与基线 job `146417100314` 均 `completed/success`，run #1813 最终 `completed/success`。TRX 为 2,171 项（2,113 通过、0 失败、58 跳过；0 errors/timeouts/aborts，159 个 WPF isolated class runs）。重跑诊断 artifact [16032904602](https://github.com/Nikilua/GameSaveCenter/actions/runs/47747026150/artifacts/16032904602)，SHA-256 `ca24004de3851454c4a37c6733ebe64fbb9bf096d73bee9163195ce44517a26f`。同一取消用例另由 SDK 9.0.302 在本地复跑 25/25；原 CI 首次失败未复现。本次没有改产品代码、测试或断言，也没有跳过测试，按单次 CI 超时处理。
+
+随后 Task9 文档提交 SHA `d543e4adf193ae3291d042f983868c19e2b0da2a` 的 workflow [#1814](https://github.com/Nikilua/GameSaveCenter/actions/runs/47749319982) 也到终态：基线 job `146398264425` 与 SDK10 job `146398264166` 均 `completed/success`。这两笔都是纯文档提交；未重跑产品入口。产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根入口 exit 0、TRX 2,171（2,113/0/58）、安装身份和六程序集核验以及 run #1807 两 SDK 门禁沿用既有产品证据。
+
+文档检查中，`python scripts/validate-source.py`、`git diff --check` 及本批新增本地链接/锚点校验均通过。全量链接扫查另发现旧的 `CURRENT_STATE.md` 已有引用 `../../artifacts/player-followup-c-38ecae44/entry-result.json` 当前不存在；该引用已存在于本批之前的 HEAD，本批未改写或删除它。
+
+本批从当前 C/D 卷余量 3,539,783,680 / 26,767,106,048 B 开始；提交前批末余量为 3,506,360,320 / 25,136,496,640 B，变化 −33,423,360 / −1,630,609,408 B。没有删除文件（逻辑删除 0 B）；临时 CI 复现目录 `.tmp/comfort-ci-cancel-repro-d543e4ad`（50个文件、92,716 B）仍用于保留 25 次 TRX 与控制台诊断，未清理，卷余量变化不归因于删除。未清理其他 `.tmp`/`artifacts` 路径。Task13 冻结验收仍最后执行。

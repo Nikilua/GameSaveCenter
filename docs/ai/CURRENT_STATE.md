@@ -1,3 +1,7 @@
+## 2026-12-07 Task7/9 文档 SHA 的 Windows CI 复核
+
+Task7 文档 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 run [#1813](https://github.com/Nikilua/GameSaveCenter/actions/runs/47747026150) 在 SDK10 首次遇到一次 filtered-history cancel 测试超时；保留原始 artifact 后，同 SHA 重跑的 SDK10 与基线 job 均成功，run 终态成功。Task9 文档 SHA `d543e4adf193ae3291d042f983868c19e2b0da2a` 的 run [#1814](https://github.com/Nikilua/GameSaveCenter/actions/runs/47749319982) 两侧 job 均成功。只改文档，产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的根入口及 #1807 门禁沿用；详细诊断、job 身份与 TRX 见[Worklog](WORKLOG.md#2026-12-07-舒适度任务79文档-sha-windows-ci终态)。
+
 ## 2026-12-07 Task3 后台事件当前源码关联复核
 
 清单 1–3 仍按原证据分别登记“已有证据满足”。Task3 的真实 GameStopped 事件宿主证据来自 SHA `3744f1189d5405ca59799063cabb9efd582d164c`；对照最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`，插件 GameStopped 处理、Worker 会话协调和备份编排文件无差异。后续变更的事件管道有 Task28 当前源码回归 24/24（Worker 6/6、Playnite 18/18），其 `src/tests` 与 87da 相同。自动化与旧主机事件操作分开记，不声称 87da 已重新触发可见 GameStopped 提示；产品根入口与双 SDK仍沿用87da/#1782。详情见[任务1–3工作日志](WORKLOG.md)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
