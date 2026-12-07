@@ -1,3 +1,9 @@
+## 2026-12-08 Task19 当前源与宿主边界
+
+Task19 当前 `src/tests` 与 5c7161 产品源相同；SDK9.0.302 下 IME 定向 3/3 通过，TRX 和 CEF 启动诊断集中在[Task19 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。搜狗历史实机只作控制组；5c7161 Playnite 重试在 CEF `platform_channel` Access Denied 时退出，未测试 Microsoft Pinyin，整体仍待验。
+
+Windows-MCP 黑屏/空桌面或 UIA 空 Peer 时快速保留诊断，停止重复抢焦点；不等用户点向导或桌面步骤，转到下一项可执行回归。Task13 保持最后。
+
 ## 2026-12-08 Task5 当前 SHA 宿主证据
 
 Task5 当前产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的实际 Playnite 980×640 长游戏名在 Dark/Light 均可见，Dark 键盘搜索为 10/53；隔离 profile、Worker 数据库、私有 pipe 和程序集版本/hash 均记录于[唯一 Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。真实 UIA 仍返回 `EmptyWindowAutomationPeer`，Task5 总项待验；不能把旧 SHA 场景写成本 SHA 操作。

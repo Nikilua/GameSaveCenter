@@ -26,7 +26,7 @@
   ],
   "automatedSubscenarioStatus": "已实施并验证",
   "overallStatus": "待验及原因",
-  "statusReason": "当前 host 实际默认输入法由 Get-WinDefaultInputMethodOverride 确认为搜狗，而不是 Microsoft Pinyin。Microsoft Pinyin 虽已安装，但未能激活；因此本轮图像/Enter/Esc/Space/显式搜索仅作为当前 Sogou 控制组，不能填补清单要求的 Microsoft Pinyin 候选顺序。",
+  "statusReason": "Microsoft Pinyin 输入法候选顺序尚未验证。此次更新到5c7161包的隔离宿主在CEF platform_channel访问被拒绝后退出，未能开始新的输入操作；此前搜狗候选证据仅作为控制组。",
   "integratedProductSha": "ffb461dcfe92b969c5c2d11021599bced6ac6b6b",
   "task19FilesMatchIntegratedProductSha": true,
   "existingHostEvidence": {
@@ -129,5 +129,75 @@
     "installedTip": "0804:{81D4E9C9-1D3B-41BC-9E6C-4B40BF79E35E}{FA550B04-5AD7-411F-A5AC-CA038EC515D7}",
     "defaultOverrideCommand": "Set-WinDefaultInputMethodOverride returned the unchanged Sogou override; no persistent setting change was made.",
     "computerUse": "A user-input notification interrupted the visible Playnite interaction; subsequent fresh window enumeration returned no Playnite window. No Microsoft Pinyin interaction is claimed."
+  },
+  "currentSourceRecheck": {
+    "date": "2026-12-08",
+    "checkoutSha": "a2a85adc03d5cae339106448c9b804a021839d01",
+    "productSourceSha": "5c7161ece05a4bff0b9cebd32e1d1cc64608df4d",
+    "sourceAndTestsMatchProductSha": true,
+    "sdk": "9.0.302",
+    "vstest": "17.14.1",
+    "configuration": "Release",
+    "targetFramework": "net472",
+    "testFilter": "FullyQualifiedName~SaveHistoryImeComposition|FullyQualifiedName~ImeProcessedAndArrowKeysRemainInThePickerInputRoute",
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "testAssembly": {
+      "path": ".tmp/comfort-task19-current-a2a85adc/bin/GameSaveCenter.Playnite.Tests/Release/net472/GameSaveCenter.Playnite.Tests.dll",
+      "sha256": "DF54F6DE32743C992B0509752EF0AEFB96BBAA641F3967922C23237A3B0437C0",
+      "productVersion": "0.6.73+a2a85adc03d5cae339106448c9b804a021839d01"
+    },
+    "trx": {
+      "path": "tests/task19-ime-current-a2a85adc.trx",
+      "bytes": 6654,
+      "sha256": "77C1EC4E9A76749DBE0125A0413F4AC48773F2A31075CF74D97125EEC9F6F30D"
+    },
+    "automatedSubscenarioStatus": "已实施并验证",
+    "actualSogouControlStatus": "已有证据满足",
+    "microsoftPinyinActualHostStatus": "待验及原因",
+    "hostRetry": {
+      "productSha": "5c7161ece05a4bff0b9cebd32e1d1cc64608df4d",
+      "userDataDirectory": ".tmp/comfort-task19-ime-5bf8aad5/profile",
+      "requestPipe": "GameSaveCenter.Worker.Isolated.Task19.5c.a2a85adc",
+      "eventPipe": "GameSaveCenter.Worker.Isolated.Task19.5c.a2a85adc.Events",
+      "extensionPayloadFilesCopiedAndHashMatched": 7,
+      "processId": 23712,
+      "processPath": "D:\\software\\Playnite\\Playnite.DesktopApp.exe",
+      "isolationCommandLineVerified": true,
+      "processExitedBeforeVisibleHost": true,
+      "defaultInputMethod": "中文(简体，中国) - 搜狗拼音输入法",
+      "windowsMcpSnapshot": "桌面/黑屏；无活动 Playnite 窗口",
+      "cefFatal": "mojo::public::cpp::platform_channel.cc:108 Check failed: . : 拒绝访问。 (0x5)",
+      "diagnostics": [
+        "diagnostics/current-host-startup-failure.md"
+      ],
+      "microsoftPinyinInteractionPerformed": false,
+      "diagnosticSha256": {
+        "playniteLog": "BF1D719CBDBEA064CD07A448F33C68F2BA93387AFD803380819E726ED2FC08AB",
+        "cefLog": "C675AAEEA170CAF39000399CE18374C3984A20B2BCD1E10B6B3F0CEA8A228281"
+      },
+      "rawLogsRetainedInProfile": true
+    },
+    "overallStatus": "待验及原因",
+    "statusReason": "Microsoft Pinyin 输入法候选顺序尚未验证。此次更新到5c7161包的隔离宿主在CEF platform_channel访问被拒绝后退出，未能开始新的输入操作；此前搜狗候选证据仅作为控制组。",
+    "cleanup": {
+      "removedPaths": [
+        ".tmp/comfort-task19-current-a2a85adc/obj",
+        ".tmp/comfort-task19-current-a2a85adc/test-temp",
+        ".tmp/comfort-task19-current-a2a85adc/trx"
+      ],
+      "logicalDeletedBytes": 17837487,
+      "deletedFiles": 165,
+      "remainingBinFiles": 182,
+      "remainingBinBytes": 21374737,
+      "retentionReason": "TRX TestMethod codeBase 与测试程序集哈希引用 bin 下程序集；保留以供复核/重放",
+      "cFreeBytesBefore": 4841291776,
+      "cFreeBytesAfter": 4841291776,
+      "dFreeBytesBefore": 23412330496,
+      "dFreeBytesAfter": 23430471680
+    }
   }
 }

@@ -1,3 +1,9 @@
+## 2026-12-08 舒适度任务19：当前 SHA 输入法回归与宿主启动诊断
+
+对照清单第19项：历史搜索、命令目录和游戏选框的 IME Enter/Esc 次序，并覆盖候选、粘贴、清空、英文及显式搜索。当前 checkout `a2a85adc03d5cae339106448c9b804a021839d01` 的 `src/tests` 与产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 完全一致；SDK 9.0.302 / Release / net472 定向 3/3 通过、0 失败、0 跳过，测试 TRX 已归档在[Task19 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。IME 自动化子场景“已实施并验证”；此前搜狗候选可见宿主控制组“已有证据满足”，不替代 Microsoft Pinyin。
+
+Task19 profile 的七个扩展程序集/Worker 文件已换为 5c7161 当前包并完成哈希匹配。Playnite PID 23712 经隔离命令行校验后启动，但 Chromium CEF 随即因 `platform_channel` Access Denied 退出；没有可见窗口或输入操作，原始日志留在唯一摘要 `diagnostics/`。系统默认输入法仍是搜狗，Microsoft Pinyin 场景“待验及原因”，Task19 总项保持待验。Task13 冻结验收最后执行。
+
 ## 2026-12-08 舒适度任务5：5c7161 当前游戏长标题宿主续核
 
 最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的隔离 Playnite 已在 980×640 可见窗口补测当前选中长游戏名：Dark/Light 两主题完整显示，Dark 键盘搜索“退出备份摘要”显示 10/53。Profile、Worker、私有 pipe、数据库和程序集身份独立于真实库；主页显示 Worker 正常。截图及全部 SHA-256 在[唯一 Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。自动化、离屏、实际宿主分别记录；此节仅新增实际宿主证据。
