@@ -2831,3 +2831,7 @@ checkout `037270759dde73d2279b24a96991f2f59efe2e69` 的 `BackupCoverTests` 4/4�
 ## 2026-12-07 Task7/9 文档门禁终态
 
 文档提交 `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Actions #1813 首次 SDK10 attempt 单测超时，基线通过；保留失败诊断后，最新 attempt 两 job 均成功，run 终态成功。随后 Task9 文档提交 `d543e4adf193ae3291d042f983868c19e2b0da2a` 的 Actions #1814 基线与 SDK10 均成功。具体 job、原始诊断 artifact、重跑计数和链接以[唯一 Worklog 记录](WORKLOG.md#2026-12-07-舒适度任务79文档-sha-windows-ci终态)为准。工作仍在 Task13 冻结验收之前。
+
+## 2026-12-07 Task23 当前集成 SHA 可见宿主续核
+
+在 `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的专属 profile 上，Windows-MCP 实际打开 GSC 深色首页并确认 Worker 身份与私有管道；但进入通知页的操作没有形成可核对的页面变化，故 Task23 仍“待验及原因”，不能用首页截图声称 Escape/Space 覆盖。唯一截图、profile 路径、门禁、正常退出和存储状态见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前集成-sha-带数据宿主导航尝试)。保留 profile 继续复测，Task13 仍放最后。

@@ -1251,3 +1251,7 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-06 Task22 最终 SHA 带数据宿主复核
 
 最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 上，通知批量已读和画廊顺序行为定向测试 27/27、0 失败/跳过；此前 87da 根入口 exit 0（2,113/0/58）及 Windows run #1782 两 SDK job 成功，细节沿用 [Task22 唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md)。实际合成 Playnite 已完成当前游戏 7 条批量已读，页面总未读 53→46，同名另一游戏 45 条与全局 1 条保持未读；画廊 3 项删除第2/末项后余第1项，Enter 后焦点续接。隔离 Worker identity 匹配，Playnite 与 Worker 均已正常退出。当前深色宿主 1204×718，UIA peer 为空，未能读取真实屏幕阅读器事件；最终浅色/窄窗/减少动效宿主矩阵仍待，故 Task22 整体“待验及原因”，继续下一任务。
+
+## 2026-12-07 Task23 当前集成 SHA 宿主导航尝试
+
+产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的专属 Playnite profile 已实际打开 GSC 合成首页，私有 Worker 身份正确；导航操作仍停留首页，通知范围 Escape/Space 未实测，Task23 仍“待验及原因”。同 SHA 根入口 exit 0、TRX 2,171（2,113/0/58）、run #1807 两 SDK 成功沿用。Playnite 主窗正常关闭，profile 保留重试。完整证据在[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前集成-sha-带数据宿主导航尝试)。Task13 冻结验收仍最后。

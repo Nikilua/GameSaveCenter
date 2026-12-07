@@ -15600,3 +15600,9 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 **实机补测。** 为避免首次配置向导，直接把同 SHA 的 Task8 合成 profile 复制到 `.tmp/comfort-task5-host-ffb461dc/profile`，重置profile/device ID，Worker SQLite和扩展安装均落在独立目录，manifest登记私有 request/event pipe。未操作真实游戏库。六个 GSC 程序集的SHA-256逐一对照源profile相同；Worker日志从本profile扩展目录启动 `0.6.73.0`，build identity为 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`，宿主状态正常。Light与Dark实际通知页均显示完整换行的当前游戏长名；搜索“退出备份摘要”后10/53，未读仍46。截图为763×644像素。实际 UIA只得 `EmptyWindowAutomationPeer`，无法提供读屏事件顺序；故当前选中长名可见/搜索子场景“已实施并验证”，指定980/1040尺寸下长名组合与读屏仍“待验及原因”，Task5总体保持待验。
 
 截图、SHA-256、pipe、程序集哈希及每类证据的边界只集中维护于[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。减少动效配置已关闭，但本轮没有测动效耗时；没有执行备份、恢复或批量已读。本轮无产品改动，沿用根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过）、0.6.73安装身份和 Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 两侧成功 job；不重复跑产品入口。Playnite窗口经Alt+F4关闭，随后未发现该profile的Playnite/Worker进程；Worker日志记有exit code `-1`，不把它描述为正常退出。profile保留；Task13冻结验收仍最后执行。
+
+## 2026-12-07 舒适度任务 23 当前集成 SHA 宿主导航尝试
+
+对照[清单第 23 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，现有 11/11 自动化和 a56 深色宽窗空通知宿主仍不能替代当前 SHA 带数据 Escape→Space 操作。当前产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的隔离 profile 显示合成首页，私有 Worker 管道、2 款游戏、扩展/Worker identity 均匹配；双击 GSC 侧栏成功打开首页，但通知导航/键盘尝试没有造成可核对的页面变化，因此未声称完成通知交互，Task23 继续“待验及原因”。唯一截图、管道、PIDs、准确缺口和门禁范围见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-当前集成-sha-带数据宿主导航尝试)。Playnite 主窗通过 `CloseMainWindow()` 正常退出，专属 Worker 随后退出；profile 保留供重试。本批无产品源码变化，沿用 FFB 根入口 exit 0、TRX 2,171（2,113/0/58）和 Windows #1807 两 SDK 成功；没有重跑门禁。
+
+本批没有删除 `.tmp`/`artifacts`，逻辑删除 0 B。新宿主截图 645,172 B，profile 和 Worker 数据目录保留以便复测；开始 C/D 可用空间 5,073,604,608 / 25,220,202,496 B，结束 5,057,073,152 / 25,219,473,408 B，变化 −16,531,456 / −729,088 B，不归因于清理。Task13 冻结验收仍最后执行。

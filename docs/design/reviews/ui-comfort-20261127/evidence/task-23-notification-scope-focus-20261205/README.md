@@ -91,3 +91,15 @@ Worker 发布、ZIP/PEXT 与程序集构建身份均匹配 `0.6.73+ebe05f94e2d51
 checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的 `src/tests` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 无差异。SDK 9.0.302 / VSTest 17.14.1 / Release/net472，以当前 checkout SHA 作为 `GscBuildCommit` 复跑 `NotificationInboxViewBehaviorTests`：11/11 通过、0失败、0跳过。TRX `tests/notification-inbox-current-0ef719a6.trx`，19,022 B，SHA-256 `B71EB7588C42E3C2269D2DDC61C0C08FAC7B7626804FE466B19AF76CD09E6D62`。该自动化复核确认 Esc 后焦点恢复并由 Space 重开；现有 a56 可见宿主已记录深色宽窗同序列，但当时通知数据为空。Light/窄窗带数据宿主、另一物理 DPI 仍缺，Task23总项维持“待验及原因”。产品根入口和双SDK沿用 a56/#1762、87da/#1782既有结果；本批没有代码改动。
 
 本批测试目录 `.tmp/comfort-task23-current-0ef719a6-tests` 为本次独立 `--artifacts-path`，320个文件、30,850,673 B；路径在仓库`.tmp`、无重解析点/跟踪文件/嵌套Git/文档引用/进程使用。精确 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 请求被自动审查在shell启动前拒绝，未删除且未尝试其他删除方式；逻辑删除0 B，目录保留。C/D余量由5,916,844,032 / 4,948,406,272 B变为5,907,402,752 / 4,916,215,808 B，变化−9,441,280 / −32,190,464 B，不归因于清理。
+
+## 2026-12-07 当前集成 SHA 带数据宿主导航尝试
+
+**清单场景、已有覆盖与缺口。** 对照[清单第 23 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：窄窗/窗口边缘打开通知筛选，Escape 关闭后焦点返回并由 Space 重开；还需检查其他 DPI 屏。已有自动化为 Light/Dark、760×640 DIP、减少动效下 11/11；a56 宿主曾在深色宽窗、空通知数据下验证 Space 重开。当前仍缺当前集成 SHA 的带数据通知页实机操作、浅色/窄窗矩阵和第二块物理 DPI 屏。
+
+**隔离宿主身份。** 本次启动的是当前产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的专属 Playnite profile `.tmp/comfort-task23-host-deadf5a0/profile`，独立 Worker 数据目录 `.tmp/comfort-task23-host-deadf5a0/worker-data`。ProfileId `6d4fc562-e376-43f6-92d6-325f8dc16033`、DeviceId `e027c5057ca14fd09e267f7ef3a0f62d`；请求管道 `GameSaveCenter.Worker.Isolated.Task23.deadf5a0.541ddc0c6f3247db8072715321c53b4a`，事件管道以 `.Events` 结尾。Playnite PID 17252 的命令行明确指向该 profile，Worker PID 4516 来自该 profile 的扩展目录。私有管道 `system.handshake` 与 `dashboard.get` 返回 WorkerHealthy、版本 `0.6.73.0`、身份 `0.6.73+ffb461dcfe92b969c5c2d11021599bced6ac6b6b`；主页报告 2 款游戏。没有操作真实库，也没有执行备份、恢复、云写或批量通知命令。
+
+**实机尝试与结果。** Windows-MCP 双击 GSC 侧栏后实际打开深色首页，画面含 `GSC Audit Synthetic 001`、最近任务和 Worker 正常状态；Playnite 窗口为 1144×966 像素。随后尝试进入通知侧栏、打开失败任务及键盘操作，画面仍停留首页；没有确认输入由目标控件接收，因此不把它记成通知页交互成功，也不据此判断产品控件故障。Playnite 主窗口 UIA 仍为空 `EmptyWindowAutomationPeer`。当前截图仅证明合成首页可见：[实机首页截图](host/task23-current-deadf5a0-dashboard-20261207.png)，645,172 B，SHA-256 `A665153FF4E57641D23541470B0587ED12A55768F3D3B6969836AB3A3EB3A1B1`。Playnite `CloseMainWindow()` 返回 true；随后精确 profile 下 Playnite 与 Worker 进程均为 0。profile 保留供继续复核。
+
+**门禁与状态。** 没有源码、测试、脚本或资源变化；产品身份沿用同 SHA `ffb461dc...` 的根目录一键入口 exit 0、TRX 2,171 项（2,113 通过、0 失败、58 跳过）及 Windows run [#1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712434242) 的基线与 SDK 10 两个成功 job。本批只补实机记录和截图，不重跑产品入口或重复触发 CI。Task23 总体仍为“待验及原因”；下一次复测应在此 profile 上直达通知页并完成真实 Escape→Space 操作，再补浅色/窄窗；未具备第二块实体显示器时保留跨屏场景待验。
+
+**空间与留存。** 本批未删除文件，逻辑删除 0 B。截图占 645,172 B；隔离 profile、Worker 数据及本任务已有诊断保留，原因是仍需 Task23 复测。开始时 C/D 可用空间为 5,073,604,608 / 25,220,202,496 B，收尾时为 5,057,073,152 / 25,219,473,408 B，变化 −16,531,456 / −729,088 B；未执行清理，卷余量变化不归因于删除。
