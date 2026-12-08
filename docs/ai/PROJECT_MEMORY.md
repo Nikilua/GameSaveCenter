@@ -2906,3 +2906,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ### Task25 当前源码响应复核（2026-12-09）
 
 产品 SHA 4a9df01d 与 checkout 8b77db64 的 src/tests 一致；当前 CommandDirectory 68/68 通过。200条目录别名过滤单次0.939 ms，表明本地过滤不是主要等待来源，子项“实测收益不足”；冷/热打开、首个可执行结果和同名/禁用命令仍缺可见宿主测量，Task25总体“待验及原因”。TRX和隔离桌面证据收在唯一 Task25 README，不重复维护。
+
+### Task26 当前源码取消复核（2026-12-09）
+
+产品 SHA 4a9df01d 与 checkout 1d283095 的 src/tests 相同；历史筛选取消 IPC 在 SDK8 Release 完整 Windows 环境10/10通过。该组只证明取消帧重放，当前可见宿主的 A→B→A、分页、详情和最后输入仍待，Task26总体“待验及原因”。更新同一 Task26 summary.json，不另造摘要；编译输出引用需保留的状态见 Worklog。

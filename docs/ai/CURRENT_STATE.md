@@ -1,3 +1,7 @@
+## 2026-12-09 Task26 当前源码取消稳定性复核
+
+产品 SHA 4a9df01d 与 checkout 1d283095 的 src/tests 一致；SDK 8.0.423 Release/net472 下同一历史查询取消 IPC 用例在完整 Windows 环境重复10/10通过、0失败/跳过，Default输入桌面前后不变。自动化取消帧子场景“已实施并验证”，证据更新在[Task26 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)。当前源码快速A→B→A、搜索翻页、详情开关和最后输入的合格宿主操作仍缺，Task26整体“待验及原因”。产品 SHA 4a9 #1836 双 SDK成功；本机入口预检限制沿用Task18记录，Task13仍最后。
+
 ## 2026-12-09 Task25 当前源码命令目录响应复核
 
 对照清单第25项，产品 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 与当前 checkout 8b77db647e9d47c3720d56c343e748e9329a860f 的 src/tests 相同；SDK 8.0.423 Release/net472 CommandDirectory 68/68 通过、0失败/跳过，Default 输入桌面前后不变。200 项别名本地过滤单次0.939 ms、200项命中；只测 Search.Filter，不含冷/热打开或首个可执行结果，过滤子项“实测收益不足”。实际带合成命令数据的可见 Playnite输入仍缺，Task25 总项“待验及原因”。TRX/隔离桌面摘要集中于[Task25唯一README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。产品 SHA 4a9 Windows #1836 基线和 SDK 10 job 均成功；根入口因 PID 40980 预检未调用 GameSaveCenter-Run.cmd，Task18 已记录。Task13冻结验收仍最后。

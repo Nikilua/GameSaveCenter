@@ -15805,3 +15805,13 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 产品 SHA 4a9 的根入口和门禁沿用 Task18/24 唯一记录：一键入口因隔离 PID40980 预检 exit 1、未调用 GameSaveCenter-Run.cmd；Windows #1836 基线 [job 147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK10 [job 147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) completed/success。本批没有源码、测试、资源或脚本变化，不重复产品根入口或重跑产品双SDK门禁。
 
 本批开工前 C/D 余量5,275,541,504 / 22,275,268,608 B；收尾隔离测试输出暂存后为5,293,228,032 / 22,244,843,520 B。只清理 .tmp/comfort-task25-current-8b77db64/test-temp：共核实5个空目录、0文件/0 B，路径严格在仓库 .tmp 内且路径链无重解析点、Git跟踪内容、worktree、文档引用和活动测试进程；使用 PowerShell Remove-Item -LiteralPath -Recurse -Force 后目标消失。逻辑删除0 B；清理前后 C 为5,293,228,032 / 5,293,228,032 B，D 为22,244,843,520 / 22,244,851,712 B，卷余量变化0 / +8,192 B。保留主输出 .tmp/comfort-task25-current-8b77db64（330文件、30,994,023 B），TRX codeBase 引用 bin 测试程序集，保留用于重放；未清理其他任务产物。Task13冻结验收仍最后执行。
+
+## 2026-12-09 Task26 当前源码取消稳定性复核
+
+对照清单第26项：快速 A→B→A、搜索翻页、打开/关闭详情后仍让最后输入生效，并区分界面抛弃迟到结果与 Worker 停止无用扫描。既有三轮 10 ms 取消/CPU 基准、A/B/A 与分页宿主观察详见本 Task26 唯一工作日志前文；其中旧宿主轮曾加载 Task18 profile 的扩展，不能计作合格页面操作。正确 profile 重启确认 Task26 自有 Extensions DLL、隔离 Worker 数据目录/管道和 dashboard 响应，但只证明宿主身份与数据，不补足该 SHA 页面输入。
+
+当前 checkout 1d2830959b2639ab396a50b2a24ac3e8ea845595 的 src/tests 与产品 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 完全一致。使用 SDK 8.0.423、Release/net472、完整 Windows 本地 Named Pipe 环境，以相同 filter 重复 WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest 10 次；每次各1通过，合计10通过、0失败、0跳过，全部 dotnet test 退出0。运行时 Input Desktop 为 Default，前后未变化；没有打开可见 Playnite 窗口。当前测试程序集 ProductVersion 0.6.73+1d2830959b2639ab396a50b2a24ac3e8ea845595，程序集 SHA-256 3F5A8FDB5A10022B8C9667939EEB814561449EB61C039A120645857A93271512。十份 TRX 及 SHA-256 写入既有[Task26 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)的 currentSourceRun 字段，并归档在其 tests/current-source-1d283095 子目录；原有 a56/87da 十次结果完整保留。
+
+取消帧自动化子场景“已实施并验证”；A→B→A、分页、详情开关、最后输入和 Worker 省略无用扫描的当前源码可见宿主操作仍缺，Task26 总体继续“待验及原因”。产品 SHA 4a9 的 Windows #1836 基线与 SDK10 jobs均completed/success；本机一键入口因隔离 PID40980 预检失败，没有调用 GameSaveCenter-Run.cmd，复用Task18唯一诊断；本批无源码/测试/脚本/资源改动，不重跑产品入口。
+
+开工前 C/D 余量5,289,435,136 / 22,242,951,168 B；当前测试后 C/D 为5,286,789,120 / 22,210,039,808 B。隔离输出 .tmp/comfort-task26-current-1d283095 有348文件、31,405,860 B；归档TRX codeBase指向其中测试程序集。测试后发现唯一 dotnet 进程 PID28512 是 SDK8.0.423 的 VBCSCompiler，启动于本批构建，且临时路径位于隔离输出内；不结束该共享编译服务，不删除可能仍使用的 temp。核验重解析点、跟踪内容、worktree和进程引用后，本批逻辑删除0 B；保留该目录供 TRX 重放和编译器临时缓存自然结束。用户资料、真实库及其他任务输出未触碰。Task13冻结验收仍最后执行。

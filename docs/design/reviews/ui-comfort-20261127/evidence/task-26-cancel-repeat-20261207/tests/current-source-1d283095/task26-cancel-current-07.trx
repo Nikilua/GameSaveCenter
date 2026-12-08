@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="42542741-f022-43e0-8bbb-9086fdfa6e69" name="lopmatu@SULT 2026-12-09 01:15:41" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T01:15:41.4897846+08:00" queuing="2026-12-09T01:15:41.4897847+08:00" start="2026-12-09T01:15:38.5322046+08:00" finish="2026-12-09T01:15:41.4963444+08:00" />
+  <TestSettings name="default" id="fa453e12-b6e8-445e-b99b-8f20fc006b4c">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-09_01_15_41" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="5b96570b-d4e6-49f1-b01e-f491f9df2dda" testId="a9bdcd4e-85fa-3eac-51ce-0cc6d5d0a5a7" testName="GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest" computerName="SULT" duration="00:00:00.3860000" startTime="2026-12-09T01:15:40.8744655+08:00" endTime="2026-12-09T01:15:41.2387246+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5b96570b-d4e6-49f1-b01e-f491f9df2dda" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task26-current-1d283095\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="a9bdcd4e-85fa-3eac-51ce-0cc6d5d0a5a7">
+      <Execution id="5b96570b-d4e6-49f1-b01e-f491f9df2dda" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task26-current-1d283095\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests" name="CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="a9bdcd4e-85fa-3eac-51ce-0cc6d5d0a5a7" executionId="5b96570b-d4e6-49f1-b01e-f491f9df2dda" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.43]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:00.82]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:00.86]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:01.35]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="SULT" outcome="Warning" timestamp="2026-12-09T01:15:41.4473893+08:00">
+        <Text>数据收集器“Blame”消息: 所有测试都已运行完毕，将不生成序列文件。</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

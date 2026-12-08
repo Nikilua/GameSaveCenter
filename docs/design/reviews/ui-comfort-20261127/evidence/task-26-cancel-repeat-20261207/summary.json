@@ -102,5 +102,121 @@
       "bytes": 3161,
       "sha256": "4C9411D34E9A8FFB8D5225EAAA71CC12E43224FA2CF9BCDC81D47A230D94563F"
     }
-  ]
+  ],
+  "currentSourceRun": {
+    "Date": "2026-12-09",
+    "ProductSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "CheckoutSha": "1d2830959b2639ab396a50b2a24ac3e8ea845595",
+    "SourceAndTestsMatchProductSha": true,
+    "Sdk": "8.0.423",
+    "Configuration": "Release",
+    "TargetFramework": "net472",
+    "Test": "WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest",
+    "TotalRuns": 10,
+    "Passed": 10,
+    "Failed": 0,
+    "Skipped": 0,
+    "WindowStation": "WinSta0",
+    "InputDesktopBefore": "Default",
+    "InputDesktopAfter": "Default",
+    "TestAssembly": {
+      "ProductVersion": "0.6.73+1d2830959b2639ab396a50b2a24ac3e8ea845595",
+      "Sha256": "3F5A8FDB5A10022B8C9667939EEB814561449EB61C039A120645857A93271512"
+    },
+    "ResultsFolder": "tests/current-source-1d283095",
+    "ResultFiles": [
+      {
+        "Run": 1,
+        "File": "task26-cancel-current-01.trx",
+        "Bytes": 3492,
+        "Sha256": "3CF017CE1970A0737A79F28404B2AAEABE36DECBFA668072499FD4463FFD25EA",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 2,
+        "File": "task26-cancel-current-02.trx",
+        "Bytes": 3492,
+        "Sha256": "34BD948C08DBB43F1E7A1B1145518128378ED6202BF0EFC47F05EC78504A3CBA",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 3,
+        "File": "task26-cancel-current-03.trx",
+        "Bytes": 3492,
+        "Sha256": "911EA868D5338C108F09FFD8ED1CAC2D4655F3810E6BAE918B15BCA8617CC920",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 4,
+        "File": "task26-cancel-current-04.trx",
+        "Bytes": 3492,
+        "Sha256": "C7DDB6DE030DD69CE6DB036F617785AA24AEE70B54AA2B7E598883263BDCA95C",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 5,
+        "File": "task26-cancel-current-05.trx",
+        "Bytes": 3492,
+        "Sha256": "4320E2FA06FD751170CDF11DEF6BC6FA597A962321922C2A14DCCBAC87ECDE08",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 6,
+        "File": "task26-cancel-current-06.trx",
+        "Bytes": 3492,
+        "Sha256": "095B5C178D769FB528926461A61FBD8FFE9D8CCCFF8FCCBD9456995A969D1E7C",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 7,
+        "File": "task26-cancel-current-07.trx",
+        "Bytes": 3492,
+        "Sha256": "CC8A19CB6ADF32A9C7962AA92BD686ECD28940E87AFAAC4BAF7FAE7A725EB226",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 8,
+        "File": "task26-cancel-current-08.trx",
+        "Bytes": 3492,
+        "Sha256": "878E68E09DB0D4DFD5724497D4AA4EFDFB9C39CE017E4589416712D650A7C1DC",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 9,
+        "File": "task26-cancel-current-09.trx",
+        "Bytes": 3492,
+        "Sha256": "0E3848529F8386DD1FB5979075DE1EDFF3A115C8B41A7703328C6E9F8463513E",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      },
+      {
+        "Run": 10,
+        "File": "task26-cancel-current-10.trx",
+        "Bytes": 3492,
+        "Sha256": "0E0137DC7A2B7411768A6D655D8BB4CA7087740280E76A26AFFA0F202EDBDA31",
+        "Passed": 1,
+        "Failed": 0,
+        "Skipped": 0
+      }
+    ],
+    "VisibleHostMeasured": false,
+    "HostGap": "Repeated IPC cancellation only; current-source A→B→A, pagination, detail open/close, and final keyboard input remain unverified in a qualified visible Playnite host."
+  }
 }
