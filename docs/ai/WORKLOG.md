@@ -120,6 +120,14 @@ Windows-MCP 当前桌面截图全黑且只枚举到ChatGPT窗口，因此未声�
 
 **清理与磁盘。** 历史独立测试输出 `.tmp/comfort-task7-current-06dcc46c-tests` 有320个文件、30,958,443 B；此前已核对无重解析点、Git跟踪、嵌套Git、运行进程或文档依赖。其精确 `Remove-Item -LiteralPath ... -Recurse -Force` 请求先前在 PowerShell 启动前被自动审查拒绝，未删除且未换其他方式；逻辑删除0 B。本次隔离宿主 profile `.tmp/comfort-task7-visible-ffb461dc-profile` 保留为下一个性能批次复制的数据种子；官方 shutdown 后 Playnite/Worker 均已退出。任务收尾 C/D 可用空间为5,797,683,200 / 4,081,029,120 B，没有文件删除，也不把余量变化归因于清理。Task13冻结验收最后执行。
 
+## 2026-12-09 舒适度任务 8：当前4a9产品源性能复测
+
+**场景、已有覆盖与缺口。** 对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：测百/万条历史首批、全历史搜索、画廊首屏和九图预览，并在确认瓶颈后才调整实现。既有实机状态和d525微基准不足以证明动作到首批/首图延迟；本批只复测2,000款游戏选框的`SearchText→FilteredCount`，不把它当作WPF首绘。
+
+**当前源回归与判断。** checkout `95bff82c94f82fe9639330dd4a2e87b7b323bf72` 的`src/tests`与产品SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`相同。使用SDK9.0.302 / VSTest17.14.1的Release/net472测试程序集运行`LargeLibraryPerformanceTests`，5/5通过、0失败、0跳过、exit0；程序集ProductVersion为`0.6.73+bf791d62ecfc6264f834479b10c5a449fa999213`，该差异仅跨文档提交，源码与测试一致且本筛选未调用仓库身份测试。预热5次后30次样本P50/P95/max为45/47/60 ms；d525样本为45/46/46 ms，中位不变、P95差1 ms、最大值属单轮尾部，未证明可感知收益或回归。该微基准“实测收益不足”，未改产品代码；任务8总体仍“待验及原因”，慢I/O、旧请求重叠、峰值宿主并发与真实首批/首图时延待补。唯一TRX、原始样本与程序集身份见[Task8摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-4a9df01d-20261209/summary.json)。
+
+**产品门禁、清理与余留。** 4a9产品SHA的Windows #1836基线及SDK10 jobs completed/success；根入口沿用Task18/24诊断，PID40980预检exit1、未调用`GameSaveCenter-Run.cmd`，本批没有产品文件变化。临时目录`.tmp/comfort-task08-current-4a9df01d-20261209`经路径链/重解析点/跟踪文件/嵌套Git/注册工作树/进程/引用核对后，用PowerShell`Remove-Item -LiteralPath ... -Recurse -Force`删除4文件、3目录、11,053 B，目标已消失；摘要中的outputRoot是历史来源记录，不是重放依赖。C/D余量5,269,487,616 / 20,218,343,424 B→5,269,487,616 / 20,218,359,808 B，观测0 / +16,384 B，不把卷变化都归因于清理。保留Task30 artifacts，因为成功TRX的codeBase仍依赖其中程序集和依赖。Task13仍最后执行。
+
 ## 2026-12-09 舒适度任务 30：当前产品源回归与清理收尾
 
 **场景、已有覆盖与缺口。** 对照[清单第30项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：隔离升级旧设置/SQLite，保留同名游戏、备注、无封面备份与偏好，并检查历史、通知、媒体页首开/复开。既有 a56 可见宿主覆盖备注、主题、键盘 A/B 和页面重开；当前4a9产品源带升级数据、私有 IPC 与应用级首开/复开时延仍未实测，Task30总体“待验及原因”。

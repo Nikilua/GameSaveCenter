@@ -1,3 +1,7 @@
+## 2026-12-09 Task8 当前4a9产品源性能复测
+
+产品SHA 4a9与checkout `95bff82c94f82fe9639330dd4a2e87b7b323bf72` 的src/tests一致。SDK9/VSTest17.14.1当前源码选框性能回归5/5通过、0失败/0跳过；2,000款游戏30次SearchText→FilteredCount为P50/P95/max 45/47/60 ms，对d525的45/46/46 ms无稳定收益，因此微基准“实测收益不足”，不改产品。ViewModel计时不代表WPF首绘；慢I/O、旧请求重叠、宿主峰值并发和首批/首图时延仍待，Task8总体“待验及原因”。唯一样本、TRX和清理数据见[Task8摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-4a9df01d-20261209/summary.json)。
+
 ## 2026-12-09 Task30 当前产品源迁移与页面自动化复核
 
 当前checkout `bf791d62ecfc6264f834479b10c5a449fa999213` 的 `src/tests` 与产品SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 相同。显式设置程序集源码根/提交元数据后，SDK9 Release/VSTest17.14.1 的SQLite迁移4/4、设置12/12、页切5/5、主题1/1、通知13/13、媒体7/7共42/42通过，0失败/0跳过；构建0警告/错误。第一次用Task28旧99c程序集对bf checkout运行时R08身份保护正确拒绝源码读取，37/38，原TRX/console保留，随后同SHA正确重建并42/42通过。自动化“已实施并验证”；现有a56宿主不是当前4a9，可见升级profile、私有IPC及应用级首开/复开耗时仍“待验及原因”。清理逻辑删除18,943,414 B；volume读数及保留的TRX依赖产物见[Task30唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。产品#1836两SDK成功；根入口PID40980预检exit1未调用Run.cmd，本批无产品文件改动。Task13仍最后。

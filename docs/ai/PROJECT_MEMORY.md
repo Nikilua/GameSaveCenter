@@ -1,3 +1,7 @@
+## 2026-12-09 Task8 当前源性能复测
+
+4a9产品与checkout `95bff82c94f82fe9639330dd4a2e87b7b323bf72` 的src/tests一致。SDK9/VSTest17.14.1 `LargeLibraryPerformanceTests` 5/5；2,000游戏筛选P50/P95/max为45/47/60 ms，d525为45/46/46 ms，实测收益不足，不改实现。该ViewModel计时不含WPF首绘，Task8总体仍待慢I/O、过期请求、峰值并发与端到端体验复核。唯一摘要：[Task8当前源](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-4a9df01d-20261209/summary.json)。
+
 ## 2026-12-09 Task30 当前产品源回归
 
 4a9产品源码与checkout `bf791d62` 的src/tests相同。SDK9 Release/VSTest17.14.1当前源SQLite迁移4、设置12、导航5、主题1、通知13、媒体7，共42/42通过。旧99c程序集对新checkout触发的身份拒绝预检37/38已原样归档；用显式GscBuildCommit/GscSourceRoot重新构建后42/42通过。既有66款可见宿主为a56 SHA；当前4a9升级profile与页面首开/复开实机时延仍缺，Task30总体待验。清理18,943,414 B逻辑量、卷读数与TRX依赖保留见[Task30摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。产品4a9 #1836双SDK成功；PID40980根入口预检沿用前记，Task13最后。

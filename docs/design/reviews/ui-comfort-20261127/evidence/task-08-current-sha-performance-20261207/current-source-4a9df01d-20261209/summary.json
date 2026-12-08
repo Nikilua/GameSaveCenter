@@ -1,0 +1,146 @@
+{
+  "checkoutSha": "95bff82c94f82fe9639330dd4a2e87b7b323bf72",
+  "sourceAndTestsMatchProductSource": true,
+  "sdk": "9.0.302",
+  "remaining": "Controlled slow I/O, stale request overlap, peak host concurrency, and end-to-end action-to-first-page/first-image latency remain unmeasured.",
+  "vstest": "17.14.1",
+  "benchmark": {
+    "searchClearMs": 45,
+    "warmupSamples": 5,
+    "games": 2000,
+    "measurement": "SearchText_to_FilteredCount",
+    "file": "tests/large-library-current-4a9-bf791d62.txt",
+    "maxMs": 60,
+    "p50Ms": 45,
+    "p95Ms": 47,
+    "firstSetMs": 10,
+    "unchangedSetMs": 0,
+    "measuredSamples": 30,
+    "changedResultSets": 30,
+    "sampleMs": [
+      45,
+      46,
+      45,
+      46,
+      46,
+      45,
+      45,
+      46,
+      46,
+      46,
+      45,
+      45,
+      60,
+      45,
+      45,
+      45,
+      45,
+      44,
+      45,
+      45,
+      46,
+      46,
+      45,
+      45,
+      47,
+      46,
+      47,
+      45,
+      44,
+      46
+    ],
+    "changedSetMs": 16,
+    "searchRefreshMs": 40,
+    "fileSha256": "42DAA3885F32D9EA21F0DA15266CCD5D976E3E764F8995A11104ADD4307737C1"
+  },
+  "run": {
+    "consoleSha256": "99DA547A75B716FC86204205E3101C8738CDFE96C87E1ACCE2F30A05D1260B42",
+    "console": "diagnostics/vstest-console.txt",
+    "exitCode": 0,
+    "failed": 0,
+    "filter": "FullyQualifiedName~GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests",
+    "passed": 5,
+    "total": 5,
+    "trxBytes": 9409,
+    "runner": "dotnet exec C:\\Program Files\\dotnet\\sdk\\9.0.302\\vstest.console.dll",
+    "skipped": 0,
+    "trx": "tests/Task8-current-4a9-bf791d62.trx",
+    "trxSha256": "213A823D3EFB4F08E762AD7F97AEAC118508E6F804695B60D819E073077E9012"
+  },
+  "productGate": {
+    "baseline": "completed/success",
+    "sdk10Job": 147471760653,
+    "productSourceSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "localRootEntry": "Reused Task18/24 diagnosis: isolated PID40980 preflight exit 1; GameSaveCenter-Run.cmd was not called. No product files changed in this measurement batch.",
+    "windowsRun": 1836,
+    "baselineJob": 147471760018,
+    "sdk10": "completed/success"
+  },
+  "target": "net472",
+  "task": 8,
+  "priorMeasuredSourceSha": "d525b7e606156567e562f91df950a57a4d25ab1d",
+  "assembly": {
+    "identityNote": "Test assembly was built at bf791, a documentation-only checkout before current HEAD 95bff82; src/tests at that checkout, current HEAD, and product 4a9 are identical. The selected performance tests do not invoke TestRepositoryContext.",
+    "productVersion": "0.6.73+bf791d62ecfc6264f834479b10c5a449fa999213",
+    "path": ".tmp/comfort-task30-current-bf791d62/artifacts/bin/GameSaveCenter.Playnite.Tests/release/GameSaveCenter.Playnite.Tests.dll",
+    "bytes": 2646528,
+    "sha256": "C279CE16209862EBD98E2824309C82DA82CDA072E4C66118EB1AD8545CFE137F"
+  },
+  "overallStatus": "待验及原因",
+  "schemaVersion": 1,
+  "productSourceSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+  "scenario": "4a9产品源下复测2000款游戏选框SearchText到FilteredCount，检查微基准是否有可归因的玩家收益。",
+  "configuration": "Release",
+  "date": "2026-12-09",
+  "comparison": {
+    "reason": "Median unchanged; p95 moved by 1 ms and maximum is a single-run tail. This ViewModel endpoint is not WPF first paint or first usable history/image.",
+    "currentMinusPreviousMs": {
+      "p50": 0,
+      "p95": 1,
+      "max": 14
+    },
+    "previousP50Ms": 45,
+    "previousMaxMs": 46,
+    "conclusion": "实测收益不足",
+    "previousProductSha": "d525b7e606156567e562f91df950a57a4d25ab1d",
+    "previousP95Ms": 46
+  },
+  "outputRoot": ".tmp/comfort-task08-current-4a9df01d-20261209",
+  "cleanup": {
+    "deletedFiles": 4,
+    "deletedDirectories": 3,
+    "logicalDeletedBytes": 11053,
+    "targetAbsentAfterDelete": true,
+    "preDeleteChecks": {
+      "resolvedInsideRepositoryTmp": true,
+      "reparsePoints": 0,
+      "trackedFiles": 0,
+      "nestedGit": 0,
+      "registeredWorktree": false,
+      "activeBuildOrTestProcesses": 0,
+      "trxCodeBasePointsToRetainedTask30Artifacts": true
+    },
+    "historicalMetadataReferences": [
+      "This summary's outputRoot field records the former test directory for provenance; it is not a replay dependency."
+    ],
+    "volumeFreeBytes": {
+      "beforeCleanup": {
+        "C": 5269487616,
+        "D": 20218343424
+      },
+      "afterCleanup": {
+        "C": 5269487616,
+        "D": 20218359808
+      },
+      "observedDelta": {
+        "C": 0,
+        "D": 16384
+      },
+      "interpretation": "Logical deletion is 11,053 B. Volume measurements bracket cleanup; the observed D delta includes background activity and is not attributed wholly to deletion."
+    },
+    "retainedArtifacts": {
+      "path": ".tmp/comfort-task30-current-bf791d62/artifacts",
+      "reason": "The archived TRX codeBase references the performance test assembly and dependencies in this Task30 tree."
+    }
+  }
+}

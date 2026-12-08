@@ -77,3 +77,13 @@ src 与 tests 相对产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 无差�
 产品代码仍为 d525b7e606156567e562f91df950a57a4d25ab1d，根入口 exit 0、TRX 2,173（2,115通过、0失败、58跳过），Windows run #1830 的基线 job 147084583768 与 SDK 10 job 147084583448 均成功；详见 Task5 同 SHA 最终门禁记录，本批无源码、测试、脚本、资源或打包改动，不重跑产品入口。
 
 本轮临时测试目录共 23 个文件、8,299,519 B；确认路径、父链与内容无重解析点、无 Git 跟踪文件、工作树、文档引用或 dotnet/testhost 进程后，用 PowerShell Remove-Item -LiteralPath -Recurse -Force 删除并核实路径消失。逻辑删除 8,299,519 B；C 盘空余前后均为 4,365,959,168 B（变化 0），D 盘由 19,974,062,080 增至 19,982,401,536 B（变化 +8,339,456 B）。卷余量变化不全额归因于逻辑删除。唯一可见宿主、IPC、旧微基准与缺口仍集中在本 README。
+
+## 2026-12-09 当前4a9产品源选框性能复测
+
+对照[清单第8项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、全历史搜索、图库首屏和九图预览；既有真实 Playnite 只覆盖过呈现状态，动作到首批/首图、受控慢 I/O、重叠旧请求和峰值宿主并发仍缺。本次只复测 2,000 款游戏选框的 ViewModel 输入到 `FilteredCount`。
+
+产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `95bff82c94f82fe9639330dd4a2e87b7b323bf72` 的 `src/tests` 相同。使用 Task30 已构建的 SDK9 Release/net472 测试程序集，程序集 ProductVersion 是 `0.6.73+bf791d62ecfc6264f834479b10c5a449fa999213`；bf791 到当前 checkout 是文档提交，源码与测试未变。VSTest17.14.1 仅运行 `LargeLibraryPerformanceTests`，5/5通过、0失败、0跳过、exit0。程序集完整身份、TRX、控制台和原始30个样本见[唯一当前源码摘要](current-source-4a9df01d-20261209/summary.json)。
+
+5次预热后30次 `SearchText→FilteredCount` 样本为 P50/P95/max 45/47/60 ms；相对 d525 的45/46/46 ms，中位数不变、P95差1 ms、最大值是单次长尾，未证明可感知收益或回归。此数据不是 WPF 首绘或首张历史/图片可用时间，因此微基准“实测收益不足”，未改产品代码；Task8总体仍“待验及原因”。
+
+4a9 产品根入口复用Task18/24记录：PID40980预检exit1，未调用 `GameSaveCenter-Run.cmd`；产品#1836基线与SDK10 jobs成功，本批没有产品文件变化。测试临时目录 `.tmp/comfort-task08-current-4a9df01d-20261209` 经路径/重解析点/Git/工作树/进程及TRX引用核对后删除4文件、3目录、逻辑11,053 B；目标消失。清理前后 C/D余量为5,269,487,616 / 20,218,343,424 B → 5,269,487,616 / 20,218,359,808 B；读数差0 / +16,384 B，不能把卷变化全归因于删除。保留Task30构建目录，因为归档TRX的 `codeBase` 指向它。本批没有实机宿主操作。

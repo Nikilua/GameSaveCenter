@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="2ff5924b-4f0b-4955-ac1e-f68d43830724" name="lopmatu@SULT 2026-12-09 03:24:50" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T03:24:51.0077751+08:00" queuing="2026-12-09T03:24:51.0077754+08:00" start="2026-12-09T03:24:44.9124609+08:00" finish="2026-12-09T03:25:06.8861733+08:00" />
+  <TestSettings name="default" id="58c943a0-d4f7-46cc-b0c0-2acaf7496928">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-09_03_24_50" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="d9eee0ca-6887-422e-856f-c82d33601a8d" testId="0fdb2ec2-c053-f7e9-90ab-21badf56b103" testName="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedTasksWith2000Rows_EmitsNoSecondCollectionChanged" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-09T03:24:51.4393369+08:00" endTime="2026-12-09T03:24:51.4403368+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d9eee0ca-6887-422e-856f-c82d33601a8d" />
+    <UnitTestResult executionId="e4b7cc52-a658-4c95-b655-8a766c99bd11" testId="3b83d156-7ee0-b7f1-af54-434ea7572e45" testName="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePicker2000_Benchmark_WritesMeasuredTimings" computerName="SULT" duration="00:00:01.7260000" startTime="2026-12-09T03:24:49.6372834+08:00" endTime="2026-12-09T03:24:51.3327913+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e4b7cc52-a658-4c95-b655-8a766c99bd11" />
+    <UnitTestResult executionId="5ee7caf3-8a6f-48f7-9a38-9e4a89af45af" testId="b9a12789-1c1c-8e2f-f85a-f9465b293336" testName="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.ChangedGamePickerWith2000Games_EmitsOneResetWithoutPerItemAdds" computerName="SULT" duration="00:00:00.0250000" startTime="2026-12-09T03:24:51.4143358+08:00" endTime="2026-12-09T03:24:51.4373370+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5ee7caf3-8a6f-48f7-9a38-9e4a89af45af" />
+    <UnitTestResult executionId="c86a0fa0-d841-4c4d-a63f-9d74cd932fd1" testId="b98fec0f-f23f-ac2b-2d80-e192d2c30299" testName="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePickerBenchmarkWaitTimesOutOnAnImpossibleExpectedCount" computerName="SULT" duration="00:00:00.0790000" startTime="2026-12-09T03:24:51.3347899+08:00" endTime="2026-12-09T03:24:51.4123378+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c86a0fa0-d841-4c4d-a63f-9d74cd932fd1" />
+    <UnitTestResult executionId="ff1d5be1-9419-44be-a571-2e3895e77b13" testId="4582cfdc-8c6c-657b-3eca-1694e1990c5d" testName="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedGamePickerWith2000Games_EmitsNoSecondCollectionNotification" computerName="SULT" duration="00:00:00.1450000" startTime="2026-12-09T03:24:49.4811874+08:00" endTime="2026-12-09T03:24:49.6062828+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff1d5be1-9419-44be-a571-2e3895e77b13" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePicker2000_Benchmark_WritesMeasuredTimings" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="3b83d156-7ee0-b7f1-af54-434ea7572e45">
+      <Execution id="e4b7cc52-a658-4c95-b655-8a766c99bd11" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests" name="GamePicker2000_Benchmark_WritesMeasuredTimings" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.ChangedGamePickerWith2000Games_EmitsOneResetWithoutPerItemAdds" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="b9a12789-1c1c-8e2f-f85a-f9465b293336">
+      <Execution id="5ee7caf3-8a6f-48f7-9a38-9e4a89af45af" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests" name="ChangedGamePickerWith2000Games_EmitsOneResetWithoutPerItemAdds" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedTasksWith2000Rows_EmitsNoSecondCollectionChanged" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="0fdb2ec2-c053-f7e9-90ab-21badf56b103">
+      <Execution id="d9eee0ca-6887-422e-856f-c82d33601a8d" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests" name="UnchangedTasksWith2000Rows_EmitsNoSecondCollectionChanged" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePickerBenchmarkWaitTimesOutOnAnImpossibleExpectedCount" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="b98fec0f-f23f-ac2b-2d80-e192d2c30299">
+      <Execution id="c86a0fa0-d841-4c4d-a63f-9d74cd932fd1" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests" name="GamePickerBenchmarkWaitTimesOutOnAnImpossibleExpectedCount" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedGamePickerWith2000Games_EmitsNoSecondCollectionNotification" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="4582cfdc-8c6c-657b-3eca-1694e1990c5d">
+      <Execution id="ff1d5be1-9419-44be-a571-2e3895e77b13" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests" name="UnchangedGamePickerWith2000Games_EmitsNoSecondCollectionNotification" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="0fdb2ec2-c053-f7e9-90ab-21badf56b103" executionId="d9eee0ca-6887-422e-856f-c82d33601a8d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3b83d156-7ee0-b7f1-af54-434ea7572e45" executionId="e4b7cc52-a658-4c95-b655-8a766c99bd11" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9a12789-1c1c-8e2f-f85a-f9465b293336" executionId="5ee7caf3-8a6f-48f7-9a38-9e4a89af45af" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b98fec0f-f23f-ac2b-2d80-e192d2c30299" executionId="c86a0fa0-d841-4c4d-a63f-9d74cd932fd1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4582cfdc-8c6c-657b-3eca-1694e1990c5d" executionId="ff1d5be1-9419-44be-a571-2e3895e77b13" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.46]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.35]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.40]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:05.44]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>
