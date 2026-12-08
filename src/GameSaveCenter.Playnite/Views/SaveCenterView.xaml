@@ -320,7 +320,7 @@
                                     <Border x:Name="BackupCalendarPanel" Grid.Row="1"
                                             Style="{DynamicResource GscRedesignSectionCard}"
                                             Padding="12" Margin="0,0,0,8" MaxHeight="560"
-                                            Visibility="{Binding IsBackupCalendarOpen, Converter={StaticResource SaveCalendarVisibility}}"
+                                            Visibility="{Binding IsBackupCalendarOpen, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
                                             IsVisibleChanged="OnBackupCalendarPanelIsVisibleChanged"
                                             AutomationProperties.Name="存档历史日历" FocusManager.IsFocusScope="True"
                                             PreviewKeyDown="OnBackupCalendarPanelPreviewKeyDown">

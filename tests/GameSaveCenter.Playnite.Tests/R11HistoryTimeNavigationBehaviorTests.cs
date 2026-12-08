@@ -54,6 +54,35 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         Assert.Equal("2", day.CountLabel);
     }
 
+    [Fact]
+    public void CalendarPanelStaysCollapsedWhenOpenStateIsUnavailable()
+    {
+        RunSta(() =>
+        {
+            var view = new SaveCenterView();
+            var window = new Window { Width = 620, Height = 500, Content = view, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+
+                var calendarPanel = Assert.IsType<Border>(view.FindName("BackupCalendarPanel"));
+                Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
+                Assert.Equal(0, calendarPanel.ActualHeight);
+
+                view.DataContext = new object();
+                PumpLayout(window);
+
+                Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
+                Assert.Equal(0, calendarPanel.ActualHeight);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
     [Theory]
     [InlineData(GameSaveCenterThemeMode.Light, false, 980, 640)]
     [InlineData(GameSaveCenterThemeMode.Dark, false, 980, 640)]

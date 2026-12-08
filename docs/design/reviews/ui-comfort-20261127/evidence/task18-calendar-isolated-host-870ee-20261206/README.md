@@ -102,3 +102,17 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 曾有两次 SDK9/MSBuild 自动并行启动命令未生成 TRX，50 个节点的进程诊断归档在 `followup-inline-20261208/diagnostics/orphan-msbuild-diagnostic.txt`；它们不计测试结果，随后从同一已编译候选程序集直接运行 VSTest 完成 40/40。当前机器没有仓库 `global.json` 指定的 SDK 8.0.423；这里的 SDK9诊断不是基线SDK交付门禁。
 
 **当前状态：待验及原因。** 工作树尚未形成最终候选 SHA；根目录一键入口、安装/打包与六程序集身份、隔离 Playnite/Worker 私有管道、候选全宽行内布局的可见宿主复核以及该 SHA 的基线 SDK/SDK10 workflow 都未执行。上述证据只支持候选实现与自动化/离屏子场景，Task18 总项保持“待验及原因”；完成交付时在本节续记最终 SHA、根入口和 CI 终态，并核对深浅主题、窄窗、键盘、减少动效和带合成数据宿主。
+
+## 2026-12-08 首个推送候选的 CI 回归与修正
+
+首个候选 SHA `7035f346792f50d09a40de667220748e4f3e67fa` 已推送到 `origin/main`。Windows workflow [run #1835](https://github.com/Nikilua/GameSaveCenter/actions/runs/48049387303) 的[基线 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/48049387303/job/147418838734) 与[SDK 10.0.401 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/48049387303/job/147418838107) 均 completed/failure。两边在 `CompactWorkspaceTableViewportBehaviorTests` 都遇到相同 5 项失败：历史表格随窗口增高没有扩展 1 项、详情滚动不可达 2 项、批量选择后键盘焦点离开历史表格 2 项。基线原始诊断 artifact `16163210876`，SHA-256 `56d6d2d8b840fbc396eca78b8a17906af33c4530179aac5ed76cf424fecc753f`；SDK 10 artifact `16163127459`，SHA-256 `35827468a6ee3bca654ef04ca780675f246490c4371c36cb3a49d61f75fa44bc`。两份原始诊断已由 workflow 保存在 run #1835。
+
+失败定位为日历从 Popup 改成行内之后，有两处仍沿用旧布局假设：ViewModel 缺少 `IsBackupCalendarOpen` 时 WPF Binding 会让面板默认显示；历史表格高度预算还把旧第 2 行（索引 1）当作 DataGrid，未排除新布局的数据行。修正为 Binding fallback/null 时折叠，并把 `GetTableFrameChromeHeight` 的历史表格行索引改为 2；新增 R11 回归验证无状态和缺少属性时均不保留行高。真实 DashboardViewModel 的开关、日期命令、游戏选框、滚动和恢复保护未改。
+
+修正工作树用 SDK 8.0.423 / Release 构建 0 warning、0 error；`CompactWorkspaceTableViewportBehaviorTests` 18/18、R11 全类 41/41 通过，均为 0 失败、0 跳过。R11 内含 `NewVersionsWaitOutsideTheViewportAndRevealTogetherOnlyOnRequest` 的 Light/Dark 两个后台到达提示场景。定向 TRX 归档在本目录 `followup-inline-20261208/tests/task18-compact-workspace-ci-regression-fix-18of18.trx` 与 `task18-r11-calendar-ci-regression-fix-41of41.trx`。这只是当前未提交工作树上的自动化证据；不把它冒充为新 SHA 的 CI 或可见 Playnite 验收。
+
+修正后将日历离屏主题/尺寸矩阵另跑 5/5（Light 980/1040、Dark 620/980、高对比度 Dark 620 DIP，均关闭动效）；表格宽 383.3/623.3/663.3 DIP 时日历卡宽 380.7/620.7/660.7 DIP，分别占 TableFrame 99.3%–99.6%，窄窗继续由页面 ScrollViewer 滚动。Light 1040、Dark 620、High Contrast 620 的修正后页面图与指标归档于 `followup-inline-20261208/offline-after-ci-fix/`；该离屏证据核对行高回归后的布局，不代表可见 Playnite。
+
+修正后 `python scripts/validate-source.py .` exit 0；仓库 WPF skill 的 `validate_wpf_ui.py .` 扫描 77 个 XAML，0 errors、26 warnings、173 info，与原候选计数相同，警告仍为仓库现有 StackPanel/模板提示；`git diff --check` exit 0。输出分别归档于 `followup-inline-20261208/diagnostics/ci-fix-after/`。修正后的完整 Render QA 尚未重跑，等待新候选 SHA 的门禁。
+
+修正候选的真实宿主、根目录一键入口与 ZIP/PEXT/安装及六程序集身份仍待验证。入口预检发现隔离 profile `.tmp/comfort-task5-root-d525b7e6-retry2-20261208/profile` 仍有无主窗口的 Playnite `--shutdown` 进程 PID 40980 和 9648；脚本在预检阶段因任一 Playnite/Worker 进程而停止。正常 `CloseMainWindow()` 返回 false。自动审查拒绝了结束 PID 40980 的强制终止请求（先前授权仅覆盖其他 PID），已请求该 PID 的明确授权；不通过其他 API 绕开拒绝。PID 9648 是后续 `--shutdown` 请求产生的另一进程，须单独复核。Task18 修正仍登记“待验及原因”，继续后续可执行工作；Task13 冻结验收仍最后执行。

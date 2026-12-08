@@ -1,6 +1,6 @@
 ## 2026-12-08 Task18 用户图二后续日历候选（验收中）
 
-用户指出 280 DIP 浮动 Popup 仍只占列表一部分宽度、空白浪费明显。工作树候选改为历史表格内部全宽行内日历，DataGrid 随面板打开下移、关闭回位；保留日期命令、键盘焦点、选框及滚动系统。当前 checkout 的日历矩阵10/10、R11全类40/40通过，Render QA 0 PROBLEM、源码校验通过、WPF扫描77 XAML/0 errors；候选离屏宽度占表格99.3%–99.8%。实际当前SHA可见宿主、根一键入口、安装和双SDK workflow尚未执行，Task18后续状态为“待验及原因”。唯一证据在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-08-用户图二后续全宽行内日历候选)。
+用户指出 280 DIP 浮动 Popup 仍只占列表一部分宽度、空白浪费明显。Task18 首候选 SHA 7035f346 的 Windows workflow #1835 双 SDK 均暴露 5 个历史表格视口/焦点失败；工作树已修正无 `IsBackupCalendarOpen` 时折叠，并更新 DataGrid 行高预算索引。修正后 SDK8 Release build 0 warning/error，CompactWorkspace 18/18、R11 41/41 通过（0失败/0跳过），TRX 和原始 CI 诊断见[唯一 Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-08-首个推送候选的-ci-回归与修正)。修复仍未形成新 SHA；双 SDK CI、可见宿主和根目录入口未完成。隔离 profile 的 Playnite --shutdown PID 40980、9648 阻止入口，强制结束 PID40980 的请求遭自动审查拒绝，已请求该 PID 的明确授权；不绕过。Task18 后续仍“待验及原因”，其余可执行任务继续，Task13最后。
 
 ## 2026-12-08 Task29 d525 当前源保护/重试回归
 

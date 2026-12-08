@@ -656,7 +656,7 @@ namespace GameSaveCenter.Playnite.Views
                 var historyFrameChromeHeight = GetTableFrameChromeHeight(
                     SaveHistoryTableLayout,
                     SaveHistoryTableFrame,
-                    tableRow: 1,
+                    tableRow: 2,
                     fallbackHeight: 168d);
                 var candidateFrameChromeHeight = GetTableFrameChromeHeight(
                     SaveCandidateTableLayout,
