@@ -1373,3 +1373,7 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-09 Task23 当前通知筛选键盘适用性
 
 a56 可见深色宿主的 Escape→Space 重开及弹层焦点项，与当前 4a9 的 Space/Escape 路由实现同源；4a9 通知行为自动化 13/13（Task30 checkout 的 src/tests 与 4a9 相同）。该子场景“已有证据满足”。当前浅色/窄窗带数据、减少动效实机组合及第二物理 DPI 仍缺，Task23 总项“待验及原因”；4a9 CEF 当前宿主启动失败诊断保留，未把旧截图冒称新包。唯一说明见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-09-当前源键盘行为适用性复核)。
+
+## 2026-12-09 Task8 当前历史与画廊路径适用性
+
+产品 4a9 与 ffb 实机宿主 SHA 的历史查询/详情、MediaCenter、缩略图和回顾排序实现及相关测试相同；差异限 SaveCenter 行内日历/焦点和 R11 日历测试。当前 4a9 微基准 45/47/60 ms 对 d525 的45/46/46 ms无稳定收益，登记“实测收益不足”，不改代码。旧宿主的10,139历史、尾项查询、9/9画廊与3×3预览可复用于不变页面路径；慢I/O、竞态、峰值和首屏端到端时间仍待，Task8总项“待验及原因”。4a9根入口仍受 PID40980 阻挡。唯一说明见[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。

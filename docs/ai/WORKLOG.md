@@ -15888,3 +15888,11 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **当前产品源比对。** a56 与产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 的键盘路由代码未变。`NotificationInboxView.xaml` 的变化是列宽/摘要截断；`.xaml.cs` 变化是 980 DIP 以下紧凑筛选布局和行高，没有修改 Escape/Space 路由。行为测试增加紧凑布局、行摘要与状态列断言；Task30 checkout `bf791d62` 与 4a9 的 `src/tests` 完全相同，其 `NotificationInboxViewBehaviorTests` 13/13 通过（0失败/跳过），见[Task30当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。所以旧宿主按键顺序可复用于这条未改路由，键盘子场景“已有证据满足”；截图不是 4a9 新通知列/紧凑布局实机。
 
 **宿主失败与剩余覆盖。** 4a9 当前带数据 profile 的启动诊断记录 CEF `platform_channel.cc:108 Access denied (0x5)`，未加载扩展；本机根入口历史 exit 1、没有调用 `GameSaveCenter-Run.cmd`，当前包安装身份和可见宿主操作仍缺。浅色/窄窗带通知数据、减少动效实际操作和第二物理 DPI 仍“待验及原因”，故 Task23 总项不升格。4a9 Windows #1836 两 SDK jobs 已 success；本批只做源码与现有证据适用性核对，无产品改动，详情集中于[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-09-当前源键盘行为适用性复核)。Task13 冻结验收仍最后执行。
+
+## 2026-12-09 舒适度任务8：4a9 历史/画廊宿主证据源适用性
+
+**场景、既有覆盖与缺口。** 对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、全历史搜索、图库首屏与九图预览，并先测再改。ffb 实际宿主已有 100/10,139 历史、尾项搜索 1/1、图库 9/9、浅色完整 3×3 预览；粗采集的 240–640 ms 包含 UI 操作和截图时间，不能当作真实渲染时延。现有性能缺口仍是慢 I/O、旧请求重叠、峰值并发及输入到首批/首图可见的端到端时间。
+
+**当前产品源比较。** 比较 ffb 实机 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6` 与 4a9 产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`：`MediaCenterView.xaml`/`.xaml.cs`、`AsyncThumbnailLoader`、封面读取和 `ProgressRecap` 实现/排序及 `LargeLibraryPerformanceTests`、`ProgressRecapOrderBehaviorTests`、`R06SaveHistorySelectionFrameBehaviorTests` 无差异。变化限 `SaveCenterView.xaml`/`.xaml.cs` 的日历行内布局/焦点和 R11 日历测试；日历关闭时不改历史查询、选择、画廊或缩略图加载路径。因此既有正常历史/画廊宿主操作可复用于这些未变实现，不能称为4a9安装包新实机。
+
+**性能结论和状态。** 4a9 当前 2,000 游戏 `SearchText→FilteredCount` 微基准 30 次 P50/P95/max 45/47/60 ms，d525 为45/46/46 ms，中位/P95无稳定收益；该终点也不是 WPF首绘，故性能候选“实测收益不足”，未改代码。当前宿主加载数据/图片的慢路径、重叠请求和峰值仍缺，Task8总项“待验及原因”。4a9根入口沿用 Task18/24 唯一记录：隔离PID `40980` 预检exit1，未调用 `GameSaveCenter-Run.cmd`；Windows #1836 基线/SDK10均success。本批只读源比较和文档更新，无产品变更；数据、截图哈希与性能边界集中于[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。Task13最后。

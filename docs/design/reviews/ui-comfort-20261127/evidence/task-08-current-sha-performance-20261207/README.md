@@ -87,3 +87,12 @@ src 与 tests 相对产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 无差�
 5次预热后30次 `SearchText→FilteredCount` 样本为 P50/P95/max 45/47/60 ms；相对 d525 的45/46/46 ms，中位数不变、P95差1 ms、最大值是单次长尾，未证明可感知收益或回归。此数据不是 WPF 首绘或首张历史/图片可用时间，因此微基准“实测收益不足”，未改产品代码；Task8总体仍“待验及原因”。
 
 4a9 产品根入口复用Task18/24记录：PID40980预检exit1，未调用 `GameSaveCenter-Run.cmd`；产品#1836基线与SDK10 jobs成功，本批没有产品文件变化。测试临时目录 `.tmp/comfort-task08-current-4a9df01d-20261209` 经路径/重解析点/Git/工作树/进程及TRX引用核对后删除4文件、3目录、逻辑11,053 B；目标消失。清理前后 C/D余量为5,269,487,616 / 20,218,343,424 B → 5,269,487,616 / 20,218,359,808 B；读数差0 / +16,384 B，不能把卷变化全归因于删除。保留Task30构建目录，因为归档TRX的 `codeBase` 指向它。本批没有实机宿主操作。
+
+
+## 2026-12-09 当前源与历史/画廊宿主适用性复核
+
+**场景与源比较。** 对照[清单第8项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、尾项全历史搜索、图库首屏和九图预览。产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与可见宿主 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6` 的 `MediaCenterView.xaml`/`.xaml.cs`、`AsyncThumbnailLoader.cs`、`SqliteStateStore.BackupCovers.cs`、`DashboardViewModel.ProgressRecap.cs`、`ProgressRecapSelectionOrder.cs` 及 `LargeLibraryPerformanceTests`、`ProgressRecapOrderBehaviorTests`、`R06SaveHistorySelectionFrameBehaviorTests` 无差异。变化限 `SaveCenterView.xaml`/`.xaml.cs` 中的日历全宽行与方向键焦点，以及 `R11HistoryTimeNavigationBehaviorTests`；不改变历史数据查询、历史表选择或画廊加载路径。
+
+**可复用范围与性能判断。** ffb 实际宿主 100/10,139、尾项 1/1、图库 9/9、浅色 3×3完整预览和深浅主题操作可复用于上述相同操作路径，仍是 ffb 安装包截图。当前 4a9 微基准 30次 45/47/60 ms，与 d525 的45/46/46 ms没有稳定收益；旧端到端粗采集包括 UI 输入/截图耗时。性能优化候选继续“实测收益不足”，没有改产品实现。受控慢I/O可见首批/首图、重叠旧请求、峰值宿主并发和精确端到端首绘仍“待验及原因”，Task8总项不升格。
+
+**交付边界。** 当前 4a9 Windows #1836 两 SDK jobs success；本机根入口沿用Task18/24诊断，PID `40980`隔离预检exit1，未调用 `GameSaveCenter-Run.cmd`，无4a9安装身份/当前包宿主证据。本次只读源比较和文档更新，没有启动 Playnite或改合成数据。清单状态、自动化和旧宿主截图继续集中于本 README；Task13冻结验收仍最后执行。

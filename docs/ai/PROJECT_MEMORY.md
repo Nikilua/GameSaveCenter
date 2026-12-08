@@ -2943,3 +2943,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-09 Task23 当前源范围
 
 4a9 通知筛选 Escape 关闭/焦点返回/Space 重开路由与 a56 可见宿主相同；当前源 NotificationInboxViewBehaviorTests 13/13。可将该键盘子场景登记“已有证据满足”；新通知列/紧凑布局没被旧宿主截图覆盖。浅色、带数据窄窗、减少动效实机及第二物理 DPI 仍待，Task23 总项保持“待验及原因”。唯一证据见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-09-当前源键盘行为适用性复核)。
+
+## 2026-12-09 Task8 当前源范围
+
+4a9 与 ffb 旧实机包的历史数据查询、缩略图/MediaCenter及回顾操作实现不变；XAML 差异仅是行内日历与日历键盘焦点。旧数据宿主证据可用于未变历史/画廊操作，不证明4a9安装外观。2,000游戏筛选的当前源性能测量没有稳定/体感收益，记“实测收益不足”；慢 I/O、旧请求重叠、峰值和动作到首批/首图时延仍待，Task8总项不升格。详情见[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。
