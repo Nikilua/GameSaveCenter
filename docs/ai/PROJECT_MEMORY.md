@@ -2935,3 +2935,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-09 Task9 当前源范围
 
 正常本地封面宿主证据可复用于 4a9：Task9 涉及的 Worker 查询、MediaCenter 页面、缩略图实现及相关测试与宿主产品 SHA 87da 逐文件一致；共享主题文件的唯一差异是日历格高度 token。只将已有正常数据与双主题操作登记“已有证据满足”；慢 I/O、旧响应竞态、宿主峰值和更窄窗口仍待，Task9 总项不升级。细节与 SHA 集中在[Task9 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-09-当前产品源适用性复核)。
+
+## 2026-12-09 Task7 源行为适用范围
+
+历史详情/搜索与回顾换序、移除命令的旧隔离宿主操作可复用于 4a9 未变的行为实现；SaveCenter XAML/代码及共享资源的变化是日历行内呈现和焦点处理，不证明新布局实机。只登记未变操作子场景“已有证据满足”；当前真实 UIA/读屏仍待，Task7 总项保持“待验及原因”。详细 diff 与证据留在[Task7 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-09-当前源行为适用性复核)。

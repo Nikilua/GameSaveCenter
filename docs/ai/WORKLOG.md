@@ -15872,3 +15872,11 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **当前产品源比较。** 逐项比较产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与实机 SHA `87da11d21319329520af976b41e3332dcddae21c`：`SqliteStateStore.BackupCovers.cs`、`AsyncThumbnailLoader.cs`、`MediaThumbnailConverter.cs`、`AsyncThumbnailImage.cs`、`MediaThumbnailPreview.cs`、`MediaCenterView.xaml`/`.xaml.cs` 及 Worker/Playnite 缩略图测试均无差异。共享 `WpfUiProduction.xaml` 与 `DesignTokens.xaml` 的差异仅针对日历日期格高度，不作用于 MediaCenter。故相同正常媒体路径可登记“已有证据满足”；87da 仍是旧产品整包宿主，不能称作 4a9 重新安装实测。
 
 **自动化、门禁和实际宿主边界。** Task9 当前 checkout 的 Worker 4/4、Playnite 16/16（共20/20）和 4a9 Task8 查询微基准 5/5 均无失败/跳过；性能候选结论仍为“实测收益不足”，未改产品代码。4a9 的 Windows #1836 基线/SDK10 均成功；本机根入口历史诊断为 PID `40980` 预检 exit 1、没有调用 `GameSaveCenter-Run.cmd`，本次未重启可见宿主。现有 87da 图像只复用于不变页面与加载实现。Task9 总项继续“待验及原因”，完整比较和唯一宿主证据见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-09-当前产品源适用性复核)。本批文档校验后仅提交本批记录，不重跑无产品改动的根入口；Task13 最后执行。
+
+## 2026-12-09 舒适度任务7：4a9 当前源行为适用性复核
+
+**场景、既有覆盖与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：列表与详情往返、回顾图跨行换位、搜索/筛选后定位，并检查窄窗、键盘选择和恢复保护。ffb 可见宿主有浅色历史搜索 1/1、所选详情与安全恢复提示、深色图库 9/9 和回顾选择；Task15 的 870ee 实际 Playnite 已完成 8→7、移除并预览、键盘换序/焦点恢复、深浅主题和关闭动效。它们是旧产品包的实际操作。
+
+**当前源比对。** 对比两组实机 SHA 与产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`：`DashboardViewModel.ProgressRecap.cs`、`ProgressRecapSelectionOrder.cs`、`ProgressRecapOrderBehaviorTests.cs` 和 `R06SaveHistorySelectionFrameBehaviorTests.cs` 一致；`SaveCenterView.xaml`/`.xaml.cs` 及 `WpfUiProduction.xaml`/`DesignTokens.xaml` 变化限于行内日历布局、日历方向键焦点和日历高度资源，另有设置标签 token。日历行为的当前测试改动另按 Task18 的 R11 41/41 记录。因页面/回顾命令路径未变，旧宿主的搜索/详情与回顾编辑子场景“已有证据满足”；不复用旧截图证明 4a9 新布局外观。
+
+**自动化、实际宿主与门禁边界。** 4a9 根入口历史预检 exit 1、未调用 `GameSaveCenter-Run.cmd`，没有本 SHA 安装身份或当前包可见页面；4a9 Windows #1836 基线与 SDK10 jobs 已 success。EmptyWindowAutomationPeer 仍不提供可读屏顺序，UIA/读屏子场景和 Task7 总项继续“待验及原因”。本批只读比较和文档更新，没有重放 Playnite操作或产品文件变更；唯一详细 diff、截图、TRX及SHA见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-09-当前源行为适用性复核)。Task13 冻结验收仍最后执行。

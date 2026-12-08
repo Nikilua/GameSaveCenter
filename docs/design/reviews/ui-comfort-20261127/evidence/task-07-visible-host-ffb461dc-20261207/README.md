@@ -51,3 +51,11 @@ Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712
 ## 磁盘与临时数据
 
 本批没有删除文件，逻辑删除 0 B，没有可归因于清理的卷余量回收。收尾 C 盘可用 `5,797,683,200` B，D 盘可用 `4,081,029,120` B。最终宿主 profile 继续保留，供下一个独立性能批次从同一合成数据种子复制；历史 Task7 测试目录 `.tmp/comfort-task7-current-06dcc46c-tests` 仍保留，其既有精确清理请求曾在 PowerShell 启动前被自动审查拒绝，未换其他删除方式。其已归档 TRX 见上方定向回归摘要。
+
+## 2026-12-09 当前源行为适用性复核
+
+**场景与比较范围。** 对照[清单第7项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、搜索或筛选后定位，回顾图跨行换序/移除后重预览，以及键盘、窄窗和恢复保护。产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与本 README 的实机 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6`、Task15 换序宿主 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 比较：`DashboardViewModel.ProgressRecap.cs`、`ProgressRecapSelectionOrder.cs`、`ProgressRecapOrderBehaviorTests.cs`、`R06SaveHistorySelectionFrameBehaviorTests.cs` 均无差异。变化文件仅为 `SaveCenterView.xaml`/`.xaml.cs`、`WpfUiProduction.xaml`、`DesignTokens.xaml` 和日历测试，内容限全宽行内日历、方向键焦点与日历高度资源，以及设置页标签 token；不会改变历史详情命令或回顾排序命令。当前日历回归 41/41 见 Task18 唯一 README。
+
+**可复用证据与限制。** ffb 历史搜索 1/1、版本详情安全恢复提示、深色图库 9/9/选择与 870ee 的 8→7/移除/重预览/键盘焦点操作，适用于这些未变业务路径，对应子场景登记“已有证据满足”。截图仍分别来自旧产品包；不证明 4a9 的行内日历布局或安装包实机。Task7 当前源完整入口沿用隔离 PID `40980` 的预检失败记录，入口未调用 `GameSaveCenter-Run.cmd`，也没有 4a9 安装身份。
+
+**待验状态。** 实机主窗口 UIA 仍为 `EmptyWindowAutomationPeer`，没有实际可读屏顺序或播报证据。当前源 UIA/读屏子场景和 Task7 总项均“待验及原因”；4a9 Windows #1836 两 SDK jobs 已 success。本批仅做文件级适用性核对，没有启动 Playnite或改合成 profile；Task13 冻结验收仍最后执行。
