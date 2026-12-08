@@ -2931,3 +2931,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ### Task26 当前源码取消复核（2026-12-09）
 
 产品 SHA 4a9df01d 与 checkout 1d283095 的 src/tests 相同；历史筛选取消 IPC 在 SDK8 Release 完整 Windows 环境10/10通过。该组只证明取消帧重放，当前可见宿主的 A→B→A、分页、详情和最后输入仍待，Task26总体“待验及原因”。更新同一 Task26 summary.json，不另造摘要；编译输出引用需保留的状态见 Worklog。
+
+## 2026-12-09 Task9 当前源范围
+
+正常本地封面宿主证据可复用于 4a9：Task9 涉及的 Worker 查询、MediaCenter 页面、缩略图实现及相关测试与宿主产品 SHA 87da 逐文件一致；共享主题文件的唯一差异是日历格高度 token。只将已有正常数据与双主题操作登记“已有证据满足”；慢 I/O、旧响应竞态、宿主峰值和更窄窗口仍待，Task9 总项不升级。细节与 SHA 集中在[Task9 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-09-当前产品源适用性复核)。

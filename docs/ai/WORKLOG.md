@@ -15864,3 +15864,11 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **场景和既有覆盖。** 对照清单第5项的长游戏名、未选中游戏、多行通知、范围/级别/时间/搜索和批量操作。逐文件比较产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`、本次文档 checkout `c38ed518be42ec0a498889e859a37f724fc3a41b` 与宿主 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`：当前 `src/tests` 与 4a9一致；`NotificationInboxView.xaml`、`.xaml.cs`、`NotificationInboxViewBehaviorTests.cs`、`NotificationInboxReadActionsTests.cs` 在 5c716 与 4a9间无差异，通知 ViewModel 和批量命令亦未变化。5c716 实际宿主的深浅主题 980×640 长标题与深色 10/53 键盘搜索，适用于相同视图实现。
 
 **当前源自动化与边界。** 与 4a9 `src/tests` 相同的 Task30 checkout 对 `NotificationInboxViewBehaviorTests` 执行 13/13 通过，0失败/跳过，见[Task30唯一README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)。Task5 原有 Light/Dark 800/684 DIP 状态列自动化、两主题离屏对照及 5c716 带数据宿主证据保留在[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md)。这些证据支持现有长标题/搜索视图子场景“已有证据满足”，不替代 4a9 根入口、安装程序集身份、真实 UIA/读屏或完整范围组合。当前 4a9 根入口历史预检 exit 1、未调用 `GameSaveCenter-Run.cmd`；清单 Task5 总项继续“待验及原因”。本批没有产品、测试、脚本或资源修改，不重跑入口；同 SHA 4a9 的 Windows #1836 两 SDK jobs 已成功。
+
+## 2026-12-09 舒适度任务9：4a9 当前封面与缩略图源适用性
+
+**场景、已有覆盖与缺口。** 对照[清单第9项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#9-编号)：合成慢 I/O/离线封面下测首图、切游戏后丢弃旧请求、峰值并发。87da 可见宿主已完成正常本地双主题封面、同名游戏键盘切换、关闭界面动效和 1040×700 DIP 操作；这些只是普通本地 I/O 的可见证据，不证明慢路径、过期请求重叠、峰值或更窄窗口。
+
+**当前产品源比较。** 逐项比较产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与实机 SHA `87da11d21319329520af976b41e3332dcddae21c`：`SqliteStateStore.BackupCovers.cs`、`AsyncThumbnailLoader.cs`、`MediaThumbnailConverter.cs`、`AsyncThumbnailImage.cs`、`MediaThumbnailPreview.cs`、`MediaCenterView.xaml`/`.xaml.cs` 及 Worker/Playnite 缩略图测试均无差异。共享 `WpfUiProduction.xaml` 与 `DesignTokens.xaml` 的差异仅针对日历日期格高度，不作用于 MediaCenter。故相同正常媒体路径可登记“已有证据满足”；87da 仍是旧产品整包宿主，不能称作 4a9 重新安装实测。
+
+**自动化、门禁和实际宿主边界。** Task9 当前 checkout 的 Worker 4/4、Playnite 16/16（共20/20）和 4a9 Task8 查询微基准 5/5 均无失败/跳过；性能候选结论仍为“实测收益不足”，未改产品代码。4a9 的 Windows #1836 基线/SDK10 均成功；本机根入口历史诊断为 PID `40980` 预检 exit 1、没有调用 `GameSaveCenter-Run.cmd`，本次未重启可见宿主。现有 87da 图像只复用于不变页面与加载实现。Task9 总项继续“待验及原因”，完整比较和唯一宿主证据见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-09-当前产品源适用性复核)。本批文档校验后仅提交本批记录，不重跑无产品改动的根入口；Task13 最后执行。

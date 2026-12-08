@@ -69,3 +69,12 @@ UIA 主树仍为 `EmptyWindowAutomationPeer`，未声称读屏/UIA 客户端覆�
 - 根目录产品入口与双 SDK 门禁沿用同一产品 SHA 的既有验收：`GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；完整 TRX 2,171 项，2,113 通过、0 失败、58 跳过；构建、发布、ZIP/PEXT、隔离安装版本及六程序集身份均匹配 `0.6.73+87da11d21319329520af976b41e3332dcddae21c`。六项为 `GameSaveCenter.Playnite.dll`、`GameSaveCenter.Core.dll`、`GameSaveCenter.Contracts.dll`、`Worker/GameSaveCenter.Worker.dll`、`Worker/GameSaveCenter.Core.dll`、`Worker/GameSaveCenter.Contracts.dll`。GitHub Windows workflow [run #1782](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980) 的基线 SDK job [145992891887](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891887) 与 SDK 10 job [145992891677](https://github.com/Nikilua/GameSaveCenter/actions/runs/47621341980/job/145992891677) 均 completed/success。详见[同 SHA 产品验收日志](../../../../../ai/WORKLOG.md#2026-12-06-图三设置路径字段布局最终验收)。本次仅增加证据和文档，不重跑产品入口。
 
 历史候选的完整 JSON、7/7 TRX 和 CS0826 初始量测器诊断保留在本目录；原 Task9 前后 Worker 测量及离屏 UI 覆盖仍按本 README 中的汇总维护。此前 12/04 清理请求被审查策略拒绝的原始记录在[工作日志](../../../../../ai/WORKLOG.md#2026-12-04-舒适度任务-9-封面慢路径同数据前后测量)。
+
+
+## 2026-12-09 当前产品源适用性复核
+
+**场景与源比对。** 对照[清单第9项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#9-编号)：10,139 条历史/36 张画廊、普通与慢 I/O、首张可见、游戏切换及丢弃迟到结果。产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与已有可见宿主 SHA `87da11d21319329520af976b41e3332dcddae21c` 之间，`SqliteStateStore.BackupCovers.cs`、`AsyncThumbnailLoader.cs`、`MediaThumbnailConverter.cs`、`AsyncThumbnailImage.cs`、`MediaThumbnailPreview.cs`、`MediaCenterView.xaml`/`.xaml.cs`，以及 `BackupCoverTests`、`AsyncThumbnailLoaderTests`、`AsyncThumbnailImageTests`、`MediaThumbnailConverterTests`、`R09ThumbnailPlaceholderBehaviorTests`、`R18ThumbnailBudgetTests` 均无差异。共享 `WpfUiProduction.xaml`/`DesignTokens.xaml` 的唯一变化是日历日期格高度资源，不影响媒体页控件。
+
+**可复用范围。** 87da 宿主可见的正常本地首图、同名游戏键盘切换、Light/Dark、关闭界面动效及 1040×700 DIP 结果因此仍适用于 4a9 的相同媒体页面/加载实现，对应子场景登记“已有证据满足”。Task9 当前 checkout 的 Worker 与 Playnite 定向测试共20/20，4a9当前选框微基准5/5；既有慢 I/O 前后测量没有证明玩家可感知收益，封面性能候选继续“实测收益不足”。这些结果不能外推到慢 I/O 下的可见首图、重叠旧请求、峰值宿主并发或低于 1040 DIP 的窗口。
+
+**当前宿主/交付边界。** 实机截图仍来自安装 SHA 87da 的隔离 profile，不冒称为 4a9 包。4a9 的 Windows #1836 两 SDK jobs 已成功；本机 4a9 根入口此前因隔离 PID `40980` 预检 exit 1，未调用 `GameSaveCenter-Run.cmd`，没有 4a9 安装身份和当前源可见宿主结果。此次只读源比较和更新文档，未启动 Playnite、改合成数据或产品文件。Task9 总项继续“待验及原因”，缺口按上段列明；Task13 冻结验收仍最后执行。

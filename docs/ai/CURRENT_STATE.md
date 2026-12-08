@@ -1361,3 +1361,7 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-08 Task5 通知列表窄窗候选
 
 状态列窄视口子场景自动化 13/13、Light/Dark 离屏对比和 render QA 已验证；最终候选 SHA 的可见 Playnite、根入口、安装身份及双 SDK CI 尚待。Task5 总项继续待验，详细场景、既有覆盖和缺口见[唯一证据 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-窄视口通知状态列)。继续 Task5 后再向下处理，Task13 最后。
+
+## 2026-12-09 Task9 当前产品源封面路径适用性
+
+对照清单第9项，4a9 与正常封面实机宿主 SHA 87da 的封面读取、缩略图加载/预览、MediaCenter 页面及相关测试文件逐项无差异；共享资源差异仅是日历日期格高度 token，不涉及媒体页。87da 的本地首图/同名游戏切换、浅深主题、关闭动效和 1040×700 DIP 证据可复用于相同实现；慢 I/O 可见首图、过期响应重叠、峰值并发和更窄窗口仍缺，Task9 总项“待验及原因”。本次无产品变更；4a9 根入口仍受 PID 40980 预检阻挡，Task13 冻结验收仍最后执行。唯一来源见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-09-当前产品源适用性复核)。
