@@ -2,6 +2,10 @@
 
 用户指出 280 DIP 浮动 Popup 仍只占列表一部分宽度、空白浪费明显。首候选 SHA 7035f346 的 Windows workflow #1835 双 SDK 均暴露 5 个历史表格视口/焦点失败；已修正无 `IsBackupCalendarOpen` 时折叠并更新 DataGrid 行高预算索引。最终修正 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 已推送 `origin/main`；Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线 job [147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK10 job [147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) 均 completed/success。定向 CompactWorkspace 18/18、R11 41/41，0失败/0跳过；run #1836 的构建、测试、Render QA、WPF 审查与扩展包步骤通过。根目录一键入口本机 exit 1，停在 Playnite 预检，未调用 `GameSaveCenter-Run.cmd`，未产生根入口 TRX。启动错误对话框已正常关闭；PID9648 后续已消失，隔离 profile 的 PID40980 仍无主窗口/Worker，`CloseMainWindow()` 返回 false。结束该 PID 的强制操作此前遭自动审查拒绝，不绕过。当前 SHA 可见 Playnite 与根入口/安装身份仍待验；Task18 后续“待验及原因”，其他可执行项继续，Task13最后。
 
+## 2026-12-08 Task19 日历集成后的输入回归
+
+产品代码 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 的 IME 路由复核在文档 checkout `14ff185f0c053cce728c885ecf60a7b8ca2aa325` 上运行；两者 `src/tests` 相同。SDK 8.0.423 / Release / net472 隔离回归 3/3 通过，0 失败/0 跳过；WinSta0 私有桌面运行，Default 输入桌面前后不变。唯一摘要和 TRX 见[Task19 证据](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。这仅验证自动化 IME 路由；Microsoft Pinyin 的可见候选行为仍待验。Task19 总项保持“待验及原因”。
+
 ## 2026-12-08 Task29 d525 当前源保护/重试回归
 
 清单第29项的自动保护子场景在当前产品源复跑 1/1：隔离隐藏 WPF 桌面注入 HResult 0x80070070，验证旧 PNG、临时文件、选中顺序与同路径重试；输入桌面 Default 前后不变。真实磁盘耗尽与可见 Playnite 专属提示仍待验，因此Task29总体仍“待验及原因”。TRX/桌面记录及既有共享锁宿主证据集中于[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。产品源码未变，复用 d525 根入口与 Windows #1830 双 SDK成功。Task13冻结验收仍最后。

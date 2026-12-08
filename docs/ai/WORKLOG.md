@@ -15775,3 +15775,13 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 本机在该 SHA 执行根目录 `GameSaveCenter-一键构建安装运行.cmd`，入口 exit 1，`scripts/PlayniteHostIsolation.ps1:67` 预检因 PID 40980 拒绝继续；没有调用 `GameSaveCenter-Run.cmd`，因此本机没有构建/安装运行结果或根入口 TRX。原始控制台保存在 `artifacts/comfort-task18-root-4a9df01d-20261208/preflight-console.txt`。入口尝试前 C/D 余量为 5,609,799,680 / 22,474,072,064 B，失败后为 5,608,919,040 / 22,474,072,064 B；仅有空目录 `.tmp/comfort-task18-root-4a9df01d-20261208`，已核对绝对路径在仓库、路径链无 reparse point、无子项/跟踪文件/工作树/进程引用后安全删除。逻辑删除 0 B，后续空目录清理前后 C/D 余量相同（5,593,223,168 / 22,478,548,992 B），保留入口失败日志和 CI 诊断。
 
 通过 Windows-MCP 正常关闭可见的隔离 Playnite `Startup Error` 对话框后，PID 9648 已不在进程表；PID 40980 仍为隔离 profile 的无主窗口进程，`CloseMainWindow()` 返回 false。此前自动审查已拒绝强制结束 PID 40980，原授权针对其他 PID；没有用其他 API 规避。当前 SHA 可见 Playnite/Worker 私有管道未核验，实际根入口/ZIP/PEXT安装与六程序集身份也未执行。本地定向 CompactWorkspace 18/18、R11 41/41 通过，均0失败/0跳过；全量根入口 TRX 不存在，不能提供该入口的通过/失败/跳过总数。Task18 仍为“待验及原因”，Task13 最后。
+
+## 2026-12-08 舒适度任务19：全宽日历候选后的 IME 定向回归
+
+对照[清单第 19 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#19-编号)：检查存档搜索、命令目录与游戏选框中的 IME Enter/Esc 路由，以及粘贴、清空、英文输入和显式搜索。已有实际宿主证据来自搜狗控制组；Microsoft Pinyin 候选 Enter/Esc 次序仍未实测。
+
+本次文档 checkout SHA 14ff185f0c053cce728c885ecf60a7b8ca2aa325 是产品提交后的文档记录提交；对照产品代码 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75，src/、tests/、scripts/、SDK配置、构建属性及两个根入口文件均无差异。SDK 8.0.423 / Release / net472，按 SaveHistoryImeComposition|ImeProcessedAndArrowKeysRemainInThePickerInputRoute 过滤，3/3通过、0失败、0跳过、exit 0。测试运行于 WinSta0 私有桌面 GscTask19_c4d5447ddfbc4085b2164e6ba0119efa；Default 输入桌面前后相同，测试进程 PID 37428 已退出。唯一摘要增加了当前集成复核，原始 TRX 在 tests/task19-ime-current-4a9df01d.trx，SHA-256 64238E5185B03ABAC73F699AD73DBF8D8BE6814E0406DB479D48065243742033。自动化输入路由子场景“已实施并验证”；Microsoft Pinyin 实际候选、粘贴和英文宿主操作没有发生，Task19 总项仍“待验及原因”。
+
+产品代码 SHA 4a9df01d 的 Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线与 SDK10 两侧均 completed/success，产品变更的本机一键入口与可见 Playnite 身份仍按 Task18 状态待验。本阶段仅新增当前源码自动化证据和文档，没有产品代码变化；根入口与同 SHA 两侧门禁不因本证据提交重复运行。
+
+两次测试启动前包装器错误均 exit 1，未启动测试：第一次将文档 HEAD 误当作产品 SHA；第二次使用了 PowerShell 不支持的 New-Item -LiteralPath。原始原因记录于 .tmp/comfort-task19-current-4a9df01d/diagnostics/launcher-precheck-failures.txt，SHA-256 D5F82F78E9976D8B525FDDE9ECE9D17A1BC0EFEB75FFA89C378E74F280F992C8。修正后 3 个测试全部实际运行，未改过滤条件或断言。测试前 C/D 余量为 5,263,826,944 / 22,474,338,304 B；测试进程结束后立即记录 5,263,474,688 / 22,442,651,648 B。独立输出共 30,872,035 B 保留，因为 TRX TestMethod codeBase 引用其中的 bin 程序集，另保留 obj 和私有桌面诊断便于重放。只删除本批 test-temp 下4个空目录：路径核验在仓库 .tmp、无 reparse point、无跟踪项/工作树、测试进程已退出；逻辑删除0 B、文件0个，删除后目标消失。删除前后 C 为 5,261,033,472 / 5,261,033,472 B，D 为 22,442,311,680 / 22,442,319,872 B；余量变化不归因于删除。Task13冻结验收仍最后执行。

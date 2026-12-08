@@ -16,7 +16,7 @@ checkout `b8b2f2ee` 的 `src/`、`tests/` 与5c7161产品SHA无差异；SDK9 Rel
 
 ## 2026-12-08 Task19 当前源与宿主边界
 
-Task19 当前 `src/tests` 与 5c7161 产品源相同；SDK9.0.302 下 IME 定向 3/3 通过，TRX 和 CEF 启动诊断集中在[Task19 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。搜狗历史实机只作控制组；5c7161 Playnite 重试在 CEF `platform_channel` Access Denied 时退出，未测试 Microsoft Pinyin，整体仍待验。
+清单第 19 项覆盖历史搜索、命令目录与游戏选框的 IME Enter/Esc 次序、粘贴、清空、英文和显式搜索。Task19 的当前集成源码复核使用文档 checkout `14ff185f0c053cce728c885ecf60a7b8ca2aa325`，其 `src/tests` 与产品代码 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 无差异；SDK 8.0.423 / Release / net472 隔离 WPF 回归 3/3 通过、0 失败、0 跳过，运行于 WinSta0 私有桌面，输入桌面 Default 前后不变。TRX SHA 和进程身份见[Task19 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。此前搜狗候选、粘贴、清空、英文和显式搜索仍是实际宿主控制组；Microsoft Pinyin 候选次序未验证，5c7161 隔离宿主重试因 CEF `platform_channel` Access Denied 退出，未发生新输入操作，因此 Task19 总项仍“待验及原因”。
 
 Windows-MCP 黑屏/空桌面或 UIA 空 Peer 时快速保留诊断，停止重复抢焦点；不等用户点向导或桌面步骤，转到下一项可执行回归。Task13 保持最后。
 

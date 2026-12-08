@@ -199,5 +199,60 @@
       "dFreeBytesBefore": 23412330496,
       "dFreeBytesAfter": 23430471680
     }
+  },
+  "currentCalendarIntegrationRecheck": {
+    "date": "2026-12-08",
+    "checkoutSha": "14ff185f0c053cce728c885ecf60a7b8ca2aa325",
+    "productCodeSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "sourceAndTestFilesMatchProductCodeSha": true,
+    "sdk": "8.0.423",
+    "configuration": "Release",
+    "targetFramework": "net472",
+    "testFilter": "FullyQualifiedName~SaveHistoryImeComposition|FullyQualifiedName~ImeProcessedAndArrowKeysRemainInThePickerInputRoute",
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "tested": [
+      "GameSaveCenter.Playnite.Tests.GamePickerKeyboardBehaviorTests.ImeProcessedAndArrowKeysRemainInThePickerInputRoute",
+      "GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch",
+      "GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap"
+    ],
+    "exitCode": 0,
+    "trx": {
+      "path": "tests/task19-ime-current-4a9df01d.trx",
+      "bytes": 6654,
+      "sha256": "64238E5185B03ABAC73F699AD73DBF8D8BE6814E0406DB479D48065243742033"
+    },
+    "wpfDesktop": {
+      "windowStation": "WinSta0",
+      "desktop": "GscTask19_c4d5447ddfbc4085b2164e6ba0119efa",
+      "inputDesktopBefore": "Default",
+      "inputDesktopAfter": "Default",
+      "testProcessId": 37428,
+      "testProcessExited": true
+    },
+    "isolatedOutputRoot": ".tmp/comfort-task19-current-4a9df01d",
+    "preTestLauncherDiagnostics": {
+      "path": ".tmp/comfort-task19-current-4a9df01d/diagnostics/launcher-precheck-failures.txt",
+      "sha256": "D5F82F78E9976D8B525FDDE9ECE9D17A1BC0EFEB75FFA89C378E74F280F992C8",
+      "attempts": 2,
+      "testsStartedDuringFailures": false
+    },
+    "retainedOutputBytes": 30872035,
+    "cleanup": {
+      "removedPaths": [
+        ".tmp/comfort-task19-current-4a9df01d/test-temp"
+      ],
+      "removedEmptyDirectories": 4,
+      "logicalDeletedBytes": 0,
+      "deletedFiles": 0,
+      "cFreeBytesBefore": 5261033472,
+      "cFreeBytesAfter": 5261033472,
+      "dFreeBytesBefore": 22442311680,
+      "dFreeBytesAfter": 22442319872,
+      "retainedOutputReason": "The TRX TestMethod codeBase points into the isolated bin output; build output and raw run diagnostics remain available for replay."
+    },
+    "status": "Automated IME routing subscenario verified; Microsoft Pinyin real-host interaction remains pending."
   }
 }
