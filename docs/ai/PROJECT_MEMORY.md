@@ -1,3 +1,7 @@
+## 2026-12-09 Task22 当前产品源一致性
+
+Task22 的 87da 可见宿主批量已读数据边界及画廊移除焦点可继续用于当前 4a9 未变的命令路径：通知批量命令/VM、回顾移除命令和 `NotificationInboxReadActionsTests` / `ProgressRecapOrderBehaviorTests` 未变。4a9 后续变更是通知列宽/紧凑响应式排布与历史日历行布局；这不证明 4a9 的窄窗宿主表现。真实 UIA/读屏事件和最终浅色、窄窗、减少动效宿主矩阵仍待，Task22 总项不升格。唯一依据在[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-09-当前产品源一致性复核)。
+
 ## 2026-12-09 Task12 当前源复核
 
 当前产品 4a9 的 `src/tests` 与文档 HEAD ef7d 相同。SDK9 Release重建后，R02忙态组在私有 WinSta0 6/6通过；自动化执行门有当前源证据，真实备份/恢复双击和 UIA仍待验，Task12总体不升格。唯一摘要和哈希见[Task12 Worklog / summary](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)与[summary.json](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-ef7d-20261209/summary.json)。Task13冻结验收仍最后；遇到不可操作宿主时记录限制并继续其他任务。

@@ -1,3 +1,7 @@
+## 2026-12-09 Task22 当前产品源动作一致性复核
+
+对照清单第22项的当前游戏批量已读范围与画廊移除后焦点续接。产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与文档 HEAD `c38ed518be42ec0a498889e859a37f724fc3a41b` 的 `src/tests` 一致；与 87da 实机 SHA 对比，通知读写命令/VM、回顾移除命令及两项定向测试文件未变。后续改动限通知页列宽/980 DIP 以下紧凑布局行高，以及历史页日历插入和焦点回位。因此 87da 深色宽窗已读范围、Toast 与画廊键盘焦点的旧宿主证据仍适用于未变业务路径；不代表 4a9 的窄窗外观。当前浅色/窄窗/减少动效宿主矩阵及真实 UIA/读屏事件仍缺，业务子场景“已有证据满足”，Task22 总项“待验及原因”。细节见[Task22唯一README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-09-当前产品源一致性复核)。
+
 ## 2026-12-09 Task12 当前产品源忙态复核
 
 产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `ef7d9283f35bcb45b98774dcefdf6bee5d49e176` 的 `src/tests` 完全一致。SDK9 Release重建0警告/错误；R02BusyStateTests 私有WinSta0 6/6通过、0失败/跳过，Default输入桌面未变，覆盖原子拒绝重复调用、失败/取消恢复及生产按钮忙态视觉。复用 bf791 程序集时仓库身份保护正确拒绝1项，随后按当前HEAD重建再测，不计旧程序集结果。自动化执行门“已实施并验证”；当前SHA实际宿主重复备份/恢复及UIA仍待，总项“待验及原因”。详细计数、TRX和程序集哈希见[Task12当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-ef7d-20261209/summary.json)。产品代码未改，4a9 #1836双SDK沿用；Task13仍最后。
