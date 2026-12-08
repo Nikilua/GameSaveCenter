@@ -1,3 +1,6 @@
+## 2026-12-09 Task29 当前产品源空间不足保护复核
+
+产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `2d3b3f645e2561cd19776912743b004a50de08b4` 的 `src/tests` 一致。SDK 9.0.302 / Release / VSTest 17.14.1 当前源码回归 `DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 1/1 通过、0失败/0跳过，进程 exit 0；用例注入 `0x80070070` 并检查旧 PNG、临时文件、选中顺序、同路径重试和像素。TRX、console 与程序集身份归档在[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-09-当前产品源空间不足保护复核)。既有带64款合成游戏可见宿主只模拟共享锁占用，目标保护及重试“已实施并验证”，不代表真实磁盘耗尽；真实耗尽专属提示仍待，Task29总体“待验及原因”。产品4a9 #1836两侧CI成功；本机根入口沿用PID40980预检exit1、未调用Run.cmd诊断，本批无产品文件改动。Task13仍最后。
 ## 2026-12-09 Task28 当前产品源事件、通知与页面重入回归
 
 清单第28项当前产品源 `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `99c2107292120fe625e90d872dc92cf661b2a3a4` 的 `src/tests` 相同。SDK 9.0.302 / Release / VSTest 17.14.1 下，Worker 事件广播6/6，Playnite任务索引、同TaskId集合、UI批处理、通知去重、离页、空闲连接退避、通知视图、页面重入和仓库身份38/38，合计44/44通过、0失败、0跳过；Playnite构建0警告/错误。9组在私有WinSta0桌面退出，输入桌面Default前后不变。自动化子场景“已实施并验证”；当前没有同SHA可见宿主操作，既有a56宿主队列0/0不能证明非空任务去重；睡眠恢复、浅色/窄窗和页内键盘/UIA仍待，Task28总体“待验及原因”。TRX、程序集身份、桌面记录和预检诊断集中于[唯一Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。产品SHA 4a9的#1836双SDK成功；根入口沿用Task18/24的PID40980预检exit 1诊断，未调用`GameSaveCenter-Run.cmd`；本批仅自动化与文档，没有产品代码变化。Task13仍最后。

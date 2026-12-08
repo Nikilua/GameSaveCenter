@@ -1,3 +1,6 @@
+## 2026-12-09 Task29 当前产品源复核
+
+产品源4a9与checkout 2d3的`src/tests`一致；SDK9 Release/net472定向空间不足回归1/1通过，0失败/跳过，exit0。TRX及当前程序集身份集中在[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-09-当前产品源空间不足保护复核)。既有64款合成宿主证据只验证共享锁替代、旧文件保护及同路径重试；真实磁盘耗尽与专属提示仍缺，总项待验。产品4a9 #1836两个SDK job已成功；本地入口PID40980预检未调用Run.cmd。Task13保持最后。
 ## 2026-12-08 舒适度任务29 d525 当前源保护回归
 
 清单第29项的场景是 PNG 保存空间不足时旧目标保留、临时文件清理、选择顺序不变并可同路径重试。现有可见宿主只用共享锁模拟目标占用，已看到旧 PNG 不变、0 临时文件、2/9 顺序保持及同路径保存成功；不等于真实磁盘不足或专属提示。当前 d525 源的 DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview 使用独立 WinSta0 隐藏桌面执行，SDK9/Release/net472 1/1 通过、0失败/跳过，输入桌面 Default前后不变；单测注入 0x80070070，检查旧字节/清理/顺序/重试及导出像素。当前自动化子场景“已实施并验证”，Task29整体继续“待验及原因”。唯一 TRX、console、desktop result及逻辑清理量见[Task29 README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-08-d525-当前产品源磁盘不足保护回归)。复用d525根入口与Windows #1830双SDK，产品代码未变。Task13最后。
