@@ -1,0 +1,21 @@
+[repo]\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.43]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.82]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.87]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.RapidNavigationUpdatesPageTitleSelectionAndKeepsFocusOnTheChosenNavigationItem [13 s]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.CachedProductionPagesPreserveBindingSelectionAndScrollAcrossNavigation [2 s]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ProductionPageHostUsesLightEntranceOnlyWhenContentChangesAndNeverBlurs [117 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.CachedWorkspacePagesRestoreTabsAndTaskFiltersWithoutRefreshing [3 s]
+[xUnit.net 00:00:22.22]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ResponsiveLayoutUpdatesOnlyTheHostedPageAndRefreshesItOnActivation [385 ms]
+
+测试运行成功。
+测试总数: 5
+     通过数: 5
+总时间: 23.6856 秒
+结果文件: [repo]\.tmp\comfort-task30-current-890180e2-rerun1-20261208\current-tests\results\playnite-R08PageSwitchBehaviorTests\Task30-current-R08PageSwitchBehaviorTests.trx

@@ -1,0 +1,10 @@
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Contracts\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Core\Release\netstandard2.0\GameSaveCenter.Core.dll
+  GameSaveCenter.Worker -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Worker\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.dll
+  GameSaveCenter.Worker.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:10.70

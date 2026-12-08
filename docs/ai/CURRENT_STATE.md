@@ -67,10 +67,9 @@ Task7 文档 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 run [#1813](http
 
 Task7 当前产品宿主 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的带数据 Playnite 已验证浅色历史搜索/详情、深色图库9/9与3/9选择，以及减少动效设置。自动化 SDK9 Release/net472 72/72；同 SHA 根入口 exit 0、TRX 2,171（2,113通过/0失败/58跳过），#1807 两个 SDK job 成功。跨行换位子场景由 Task15 实际宿主 8→7、移除、重预览证据满足；870ee 与 ffb461 的回顾 XAML、命令 VM、共享按钮样式和行为测试相同，后台类差异限于日历键盘处理。Task7 最新 profile `.tmp/comfort-task7-recheck-4b097330/profile` 数据/Worker/pipe 独立，SQLite完整性通过；CUA重试仍只截到Codex/Tabby桌面，官方shutdown exit0后进程均退出。UIA/读屏顺序仍待，Task7总项“待验及原因”；见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md)。Task13最后。
 
-## 2026-12-07 舒适度任务30 当前主线迁移与主题回归
+## 2026-12-08 舒适度任务30 d525 当前产品源回归
 
-当前 checkout `e3c5431c17c30bd6c2c4e09fb80a63c8dd074473` 的源码/测试和已交付产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 相同；Worker 数据迁移4/4、Playnite设置12/12、页面/主题24/24，SDK9 Release 共40/40通过、0失败/跳过。首次错选测试项目导致0项发现、首次错误程序集身份被安全夹具拒绝1项，均保留诊断且不计通过；正确项目、TFM、checkout身份的重跑得到40/40。自动化子场景“已实施并验证”。可见升级宿主仍是旧 SHA a56，当前 SHA 首开/复开页面应用级耗时与再开操作未核验，故Task30整体“待验及原因”；详情见[Task30唯一README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-07-当前主线源码定向复核)。本批189,534,480 B测试输出的精确清理请求被自动审查在PowerShell启动前拒绝，逻辑删除0 B，保留目录；Task13仍最后。
-
+当前产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 的 src/tests 与 checkout HEAD 890180e28a8e4eb69f5330e0a6d4071672c180bd 一致（两者间仅文档提交）。SDK9 Release 定向迁移/设置/页面/主题/通知/媒体回归 42/42 通过、0失败、0跳过；Playnite 六类测试使用 WinSta0 隐藏桌面，输入桌面 Default 前后不变。错误身份旧程序集的一次 R08 检查由安全夹具拒绝并已保留诊断；以当前 checkout SHA 重建后全组通过。自动化子场景“已实施并验证”。实际带数据 d525 Playnite 页复开及应用级时延仍缺，Task30 总体“待验及原因”。产品根入口和 #1830 两 SDK jobs 沿用 d525 已通过记录；本批纯证据不重复入口。唯一证据见[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-08-d525-当前产品源迁移与页面回归)。相关测试输出与保留/清理原因亦记于该页；Task13最后。
 ## 2026-12-07 舒适度任务28 当前主线往返回归
 
 任务28的当前代码自动化复核共24/24通过、0失败、0跳过（Worker事件广播6/6；Playnite任务行更新、批处理、通知去重及空闲事件连接18/18），源码/测试与产品SHA `87da11d21319329520af976b41e3332dcddae21c`一致。该自动化子场景“已实施并验证”；现有实际宿主队列为空，非空任务离页再入后的去重仍“待验及原因”。唯一汇总与TRX见[Task28结果](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。首轮错误请求`net8.0`在测试发现前报NETSDK1005，保留原始诊断；随后按Worker实际TFM重跑，无断言变更。产品入口与双SDK沿用87da/#1782，Task13仍最后。

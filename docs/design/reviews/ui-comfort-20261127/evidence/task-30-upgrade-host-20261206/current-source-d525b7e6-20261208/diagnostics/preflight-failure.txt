@@ -1,0 +1,1 @@
+PlayniteTests restore exit 1

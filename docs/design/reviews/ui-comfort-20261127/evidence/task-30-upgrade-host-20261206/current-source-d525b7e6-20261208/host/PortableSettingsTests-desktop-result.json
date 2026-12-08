@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  16076,
+    "testProcessStartedUtc":  "2026-12-08T05:59:30.8111725Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T05:59:30.7347656Z",
+    "completedUtc":  "2026-12-08T05:59:36.5297793Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscWpfTask30_1416814fbd4f4c2eb8e4d026b9f68d7c",
+    "expectedDesktop":  "GscWpfTask30_1416814fbd4f4c2eb8e4d026b9f68d7c",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

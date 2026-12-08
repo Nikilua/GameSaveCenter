@@ -1,0 +1,32 @@
+[repo]\artifacts\gsc-b\4e4d59bc\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.45]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.82]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.87]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.RapidNavigationUpdatesPageTitleSelectionAndKeepsFocusOnTheChosenNavigationItem [13 s]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.CachedProductionPagesPreserveBindingSelectionAndScrollAcrossNavigation [2 s]
+[xUnit.net 00:00:18.77]       System.InvalidOperationException : Playnite 源码测试检测到 checkout/程序集身份不一致，已阻止继续读取源码：程序集 commit=d525b7e606156567e562f91df950a57a4d25ab1d，源码根 HEAD=890180e28a8e4eb69f5330e0a6d4071672c180bd，源码根=[repo]，程序集=[repo]\artifacts\gsc-b\4e4d59bc\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll。请清理隔离输出并从同一 checkout 重新构建。
+[xUnit.net 00:00:18.77]       Stack Trace:
+[xUnit.net 00:00:18.77]            在 GameSaveCenter.Playnite.Tests.TestRepositoryContext.GetValidatedIdentity() 位置 [repo]\tests\GameSaveCenter.Playnite.Tests\TestRepositoryContext.cs:行号 43
+[xUnit.net 00:00:18.77]            在 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ProductionPageHostUsesLightEntranceOnlyWhenContentChangesAndNeverBlurs() 位置 [repo]\tests\GameSaveCenter.Playnite.Tests\R08PageSwitchBehaviorTests.cs:行号 745
+  失败 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ProductionPageHostUsesLightEntranceOnlyWhenContentChangesAndNeverBlurs [132 ms]
+  错误消息:
+   System.InvalidOperationException : Playnite 源码测试检测到 checkout/程序集身份不一致，已阻止继续读取源码：程序集 commit=d525b7e606156567e562f91df950a57a4d25ab1d，源码根 HEAD=890180e28a8e4eb69f5330e0a6d4071672c180bd，源码根=[repo]，程序集=[repo]\artifacts\gsc-b\4e4d59bc\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll。请清理隔离输出并从同一 checkout 重新构建。
+  堆栈跟踪:
+     在 GameSaveCenter.Playnite.Tests.TestRepositoryContext.GetValidatedIdentity() 位置 [repo]\tests\GameSaveCenter.Playnite.Tests\TestRepositoryContext.cs:行号 43
+   在 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ProductionPageHostUsesLightEntranceOnlyWhenContentChangesAndNeverBlurs() 位置 [repo]\tests\GameSaveCenter.Playnite.Tests\R08PageSwitchBehaviorTests.cs:行号 745
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.CachedWorkspacePagesRestoreTabsAndTaskFiltersWithoutRefreshing [3 s]
+[xUnit.net 00:00:22.38]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ResponsiveLayoutUpdatesOnlyTheHostedPageAndRefreshesItOnActivation [374 ms]
+
+测试总数: 5
+     通过数: 4
+     失败数: 1
+总时间: 23.8851 秒
+结果文件: [repo]\.tmp\comfort-task30-current-d525b7e6-retry-20261208\results\playnite-R08PageSwitchBehaviorTests\Task30-d525-R08PageSwitchBehaviorTests.trx
+[xUnit.net 00:00:18.76]     GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ProductionPageHostUsesLightEntranceOnlyWhenContentChangesAndNeverBlurs [FAIL]
+测试运行失败。

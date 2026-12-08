@@ -1,0 +1,88 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="c4d17aef-fe88-470f-a601-fddb7d2ca481" name="lopmatu@SULT 2026-12-08 13:59:36" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-08T13:59:36.2344268+08:00" queuing="2026-12-08T13:59:36.2344273+08:00" start="2026-12-08T13:59:31.5677094+08:00" finish="2026-12-08T13:59:36.4014601+08:00" />
+  <TestSettings name="default" id="c6d0553a-ece4-493e-9d80-dbee2243a73a">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-08_13_59_36" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="10bf39c9-490c-4902-b984-fc0cc7f403aa" testId="cc85b38b-d205-fc19-f0b8-1dd505234ab1" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_ReportsMissingProgramsAndDirectoriesWithoutCreatingThem" computerName="SULT" duration="00:00:00.1200000" startTime="2026-12-08T13:59:36.0358413+08:00" endTime="2026-12-08T13:59:36.1367003+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="10bf39c9-490c-4902-b984-fc0cc7f403aa" />
+    <UnitTestResult executionId="86be9b28-3796-4c05-a699-e82e85097dc3" testId="43dcabf7-e9d3-bb71-af0f-3eab87bea5f1" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_RejectsUnknownSchemaEnumAndOversizedInput" computerName="SULT" duration="00:00:00.0110000" startTime="2026-12-08T13:59:36.1526986+08:00" endTime="2026-12-08T13:59:36.1556979+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="86be9b28-3796-4c05-a699-e82e85097dc3" />
+    <UnitTestResult executionId="8c2a9fd3-a2fd-4747-a154-1ba53249ff67" testId="294dc8bf-11d4-817b-064f-3c2b1538f915" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_InvalidTaskHistoryStateFallsBackToDefaults" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-08T13:59:36.1516987+08:00" endTime="2026-12-08T13:59:36.1516987+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8c2a9fd3-a2fd-4747-a154-1ba53249ff67" />
+    <UnitTestResult executionId="e60486c5-a9fc-4257-becb-641fdd40e73b" testId="9ee4a090-dd09-01c0-586b-ea87a0e68f6f" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.EditBaselineSurvivesDetachedViewAndCommitClearsTheBuffer" computerName="SULT" duration="00:00:00.0070000" startTime="2026-12-08T13:59:36.1526986+08:00" endTime="2026-12-08T13:59:36.1526986+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e60486c5-a9fc-4257-becb-641fdd40e73b" />
+    <UnitTestResult executionId="cbe9aa44-3372-408c-bfd5-bb870e683823" testId="1794b420-53e2-f90e-762f-bca405ca5e58" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.DeviceIdentityRoundTripsInInstalledSettingsButNotPortableTransfer" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-08T13:59:36.2086982+08:00" endTime="2026-12-08T13:59:36.2096981+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cbe9aa44-3372-408c-bfd5-bb870e683823" />
+    <UnitTestResult executionId="9bb63cd9-770a-45b7-82c6-18a1df4cb611" testId="7cd776a0-df15-98b4-7ebe-4a8be65336e9" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.SettingsFingerprintIgnoresDeviceIdentityButTracksEditableValues" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-08T13:59:36.2166996+08:00" endTime="2026-12-08T13:59:36.2166996+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9bb63cd9-770a-45b7-82c6-18a1df4cb611" />
+    <UnitTestResult executionId="4d90afde-ec86-4f3a-9844-c1530c652b89" testId="f56a8009-16cf-ae19-b6ef-83896a951609" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.ExportImport_RoundTripsNonSecretSettings" computerName="SULT" duration="00:00:00.0490000" startTime="2026-12-08T13:59:36.1576978+08:00" endTime="2026-12-08T13:59:36.2056983+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4d90afde-ec86-4f3a-9844-c1530c652b89" />
+    <UnitTestResult executionId="db6694f6-147e-4f90-a4a7-c442f31b2dd5" testId="526690af-3b6e-a57c-ff68-c6e35089f8f5" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_InvalidValuesDoesNotMutateCurrentSettings" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-08T13:59:36.1566988+08:00" endTime="2026-12-08T13:59:36.1566988+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="db6694f6-147e-4f90-a4a7-c442f31b2dd5" />
+    <UnitTestResult executionId="db4da3b1-a7bd-4800-a536-c526f47f3b86" testId="f117335c-6797-40fb-0803-68b15c15e919" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_LegacyPackageUsesDefaultsForNewFields" computerName="SULT" duration="00:00:00.0020000" startTime="2026-12-08T13:59:36.2076987+08:00" endTime="2026-12-08T13:59:36.2086982+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="db4da3b1-a7bd-4800-a536-c526f47f3b86" />
+    <UnitTestResult executionId="c5c261dc-ceb2-4109-afcf-1a0eb26a2bed" testId="81e7424a-d7b8-d275-27d6-46a81e39677b" testName="GameSaveCenter.Playnite.Tests.PortableSettingsTests.CancelEditRaisesRevertedNotificationAfterRestoringValues" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-08T13:59:36.2066977+08:00" endTime="2026-12-08T13:59:36.2066977+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c5c261dc-ceb2-4109-afcf-1a0eb26a2bed" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.EditBaselineSurvivesDetachedViewAndCommitClearsTheBuffer" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="9ee4a090-dd09-01c0-586b-ea87a0e68f6f">
+      <Execution id="e60486c5-a9fc-4257-becb-641fdd40e73b" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="EditBaselineSurvivesDetachedViewAndCommitClearsTheBuffer" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_ReportsMissingProgramsAndDirectoriesWithoutCreatingThem" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="cc85b38b-d205-fc19-f0b8-1dd505234ab1">
+      <Execution id="10bf39c9-490c-4902-b984-fc0cc7f403aa" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="Import_ReportsMissingProgramsAndDirectoriesWithoutCreatingThem" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_LegacyPackageUsesDefaultsForNewFields" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="f117335c-6797-40fb-0803-68b15c15e919">
+      <Execution id="db4da3b1-a7bd-4800-a536-c526f47f3b86" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="Import_LegacyPackageUsesDefaultsForNewFields" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.SettingsFingerprintIgnoresDeviceIdentityButTracksEditableValues" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="7cd776a0-df15-98b4-7ebe-4a8be65336e9">
+      <Execution id="9bb63cd9-770a-45b7-82c6-18a1df4cb611" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="SettingsFingerprintIgnoresDeviceIdentityButTracksEditableValues" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_InvalidValuesDoesNotMutateCurrentSettings" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="526690af-3b6e-a57c-ff68-c6e35089f8f5">
+      <Execution id="db6694f6-147e-4f90-a4a7-c442f31b2dd5" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="Import_InvalidValuesDoesNotMutateCurrentSettings" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_RejectsUnknownSchemaEnumAndOversizedInput" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="43dcabf7-e9d3-bb71-af0f-3eab87bea5f1">
+      <Execution id="86be9b28-3796-4c05-a699-e82e85097dc3" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="Import_RejectsUnknownSchemaEnumAndOversizedInput" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.DeviceIdentityRoundTripsInInstalledSettingsButNotPortableTransfer" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="1794b420-53e2-f90e-762f-bca405ca5e58">
+      <Execution id="cbe9aa44-3372-408c-bfd5-bb870e683823" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="DeviceIdentityRoundTripsInInstalledSettingsButNotPortableTransfer" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.ExportImport_RoundTripsNonSecretSettings" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="f56a8009-16cf-ae19-b6ef-83896a951609">
+      <Execution id="4d90afde-ec86-4f3a-9844-c1530c652b89" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="ExportImport_RoundTripsNonSecretSettings" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.CancelEditRaisesRevertedNotificationAfterRestoringValues" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="81e7424a-d7b8-d275-27d6-46a81e39677b">
+      <Execution id="c5c261dc-ceb2-4109-afcf-1a0eb26a2bed" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="CancelEditRaisesRevertedNotificationAfterRestoringValues" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_InvalidTaskHistoryStateFallsBackToDefaults" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="294dc8bf-11d4-817b-064f-3c2b1538f915">
+      <Execution id="8c2a9fd3-a2fd-4747-a154-1ba53249ff67" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-890180e2-rerun1-20261208\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.PortableSettingsTests" name="Import_InvalidTaskHistoryStateFallsBackToDefaults" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="cc85b38b-d205-fc19-f0b8-1dd505234ab1" executionId="10bf39c9-490c-4902-b984-fc0cc7f403aa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="43dcabf7-e9d3-bb71-af0f-3eab87bea5f1" executionId="86be9b28-3796-4c05-a699-e82e85097dc3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="294dc8bf-11d4-817b-064f-3c2b1538f915" executionId="8c2a9fd3-a2fd-4747-a154-1ba53249ff67" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9ee4a090-dd09-01c0-586b-ea87a0e68f6f" executionId="e60486c5-a9fc-4257-becb-641fdd40e73b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1794b420-53e2-f90e-762f-bca405ca5e58" executionId="cbe9aa44-3372-408c-bfd5-bb870e683823" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7cd776a0-df15-98b4-7ebe-4a8be65336e9" executionId="9bb63cd9-770a-45b7-82c6-18a1df4cb611" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f56a8009-16cf-ae19-b6ef-83896a951609" executionId="4d90afde-ec86-4f3a-9844-c1530c652b89" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="526690af-3b6e-a57c-ff68-c6e35089f8f5" executionId="db6694f6-147e-4f90-a4a7-c442f31b2dd5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f117335c-6797-40fb-0803-68b15c15e919" executionId="db4da3b1-a7bd-4800-a536-c526f47f3b86" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="81e7424a-d7b8-d275-27d6-46a81e39677b" executionId="c5c261dc-ceb2-4109-afcf-1a0eb26a2bed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="10" executed="10" passed="10" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.49]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:02.96]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.00]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.26]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

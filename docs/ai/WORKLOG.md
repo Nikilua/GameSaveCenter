@@ -15746,3 +15746,16 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 本批在与产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 相同的 src/tests 上，使用 SDK 9.0.302、Release/net472，从仓库外运行根入口构建输出。精确 R11HistoryTimeNavigationBehaviorTests.DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview 在独立 WinSta0 隐藏 WPF 桌面 1/1 通过、0失败/跳过，exit 0；隔离输入桌面 Default 前后未变。测试注入 IOException/HResult 0x80070070，验证旧 PNG 字节、临时目录、选择与顺序、同路径成功重试及逐像素输出。TRX及原始桌面结果见[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-08-d525-当前产品源磁盘不足保护回归)。当前自动化保护与重试子场景“已实施并验证”；真实耗尽磁盘/可见 Playnite 专属提示仍“待验及原因”，总体Task29不升格。
 产品未改；d525根入口实际调用 GameSaveCenter-Run.cmd 并exit 0，TRX 2,173（2,115通过、0失败、58跳过），ZIP/PEXT/0.6.73、六程序集身份和Windows run #1830双SDK结果已在[Task5同SHA门禁](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)记录。本批是定向回归与文档/证据补记，没有源码、测试、脚本、资源或打包改动，不重跑产品入口。
 隔离临时测试目录 5文件、7,925 B；已按路径、reparse、跟踪/worktree/文档引用及进程占用规则核验并删除，PowerShell执行后路径消失。逻辑删除7,925 B，C盘空余4,308,545,536 B前后不变，D盘从19,972,071,424到19,972,096,000 B（+24,576 B）。批次起始C/D约4.01/18.60 GiB。Task13冻结验收仍最后。
+
+<a id="task30-d525-current-source-20261208"></a>
+## 2026-12-08 舒适度任务 30：d525 当前产品源迁移与页面回归
+
+**清单场景、已有覆盖与缺口。** 对照第 30 项：旧配置/SQLite 升级后，同名游戏、备注、无封面备份和偏好保持，历史、通知、媒体页首开及复开可用。既有可见宿主证据来自旧产品 SHA a56，深浅主题、键盘 A/B 和页面复开均已核；87da 当前源已有 40/40 自动化。当前产品 SHA d525 与 checkout HEAD 890180e28a8e4eb69f5330e0a6d4071672c180bd 的 src/tests 逐树比较相同，SHA 间只有文档提交。本次补的是当前产品源自动化，不宣称在 d525 可见宿主重放或页面耗时已测。
+
+**定向回归。** SDK 9.0.302 / VSTest 17.14.1 / Release，程序集 GscBuildCommit 绑定 checkout 890180e2。Worker DatabaseMigrationHarnessTests 4/4；Playnite 设置组 12/12（PortableSettings 10、PluginSettingsLoadRecovery 2）、页面导航 R08 5/5、主题 R09 1/1、通知 13/13、媒体状态 7/7；合计 42/42 通过、0 失败、0 跳过。Playnite 六组各在隔离 WinSta0 隐藏桌面启动，六份记录均是 exit 0、输入桌面 Default 前后不变；另有 Worker 4/4。自动化子场景登记“已实施并验证”。结果、程序集与 TRX 哈希、桌面身份及分组计数集中于[Task30 唯一 README 与摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-08-d525-当前产品源迁移与页面回归)。
+
+**失败诊断与修正。** 首次使用 d525 旧 DLL 对照 890 checkout，R08 有 4/5；TestRepositoryContext 正确阻止 1 项读取不匹配 checkout 的源码。原始 TRX、控制台和桌面规格均保留，不计为产品测试失败。重新在独立 .tmp 输出以 GscBuildCommit=890 重建后，R08 5/5，全组42/42。初次 restore exit 1 的原始输出只有项目发现提示及包装器失败文本，原因不能确证；后续从仓库外层用 SDK9 还原与两项目构建均 exit 0，构建0警告/0错误。证据目录 diagnostics/ 保留原始输出。没有更改断言或筛选目标。
+
+**产品门禁与宿主边界。** 产品代码/测试/脚本/资源/包均未改。复用 d525 产品根入口实际调用 GameSaveCenter-Run.cmd、exit 0、TRX 2,173（2,115/0/58）、ZIP/PEXT、0.6.73 安装和六程序集身份；Windows run #1830 基线 job 147084583768、SDK10 job 147084583448 均成功，具体见 Task5 唯一 README。本批纯证据/文档不重复产品入口。当前 d525 可见带数据 Playnite 与统一应用级页面首开/复开时间仍待，因此 Task30 总项继续“待验及原因”。
+
+**磁盘与清理。** C/D 起始余量 6,490,902,528 / 22,564,253,696 B。首次还原失败输出 .tmp/comfort-task30-current-890180e2-build 共 2 文件、67 B；核实路径在仓库 .tmp、无重解析点、Git 跟踪、工作树、文档引用和活动构建/测试进程后，归档日志并用 PowerShell Remove-Item -LiteralPath -Recurse -Force 删除，确认路径消失。逻辑删除67 B；删除前后 C/D 均为6,464,532,480 / 21,328,613,376 B，卷余量变化0/0 B。新测试输出 .tmp/comfort-task30-current-890180e2-rerun1-20261208 共637文件、158,730,832 B，TRX codeBase 与精确桌面规格引用它，保留以便复核；身份拒绝尝试 .tmp/comfort-task30-current-d525b7e6-retry-20261208 保留原始失败链。测试桌面输入未变，运行后无 dotnet、testhost、vstest 或 MSBuild 进程。最终盘余量变化不归因于清理。Task13 冻结验收仍最后执行。
