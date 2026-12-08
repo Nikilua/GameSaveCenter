@@ -2963,3 +2963,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-09 Task8 当前源范围
 
 4a9 与 ffb 旧实机包的历史数据查询、缩略图/MediaCenter及回顾操作实现不变；XAML 差异仅是行内日历与日历键盘焦点。旧数据宿主证据可用于未变历史/画廊操作，不证明4a9安装外观。2,000游戏筛选的当前源性能测量没有稳定/体感收益，记“实测收益不足”；慢 I/O、旧请求重叠、峰值和动作到首批/首图时延仍待，Task8总项不升格。详情见[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。
+
+## 2026-12-09 Task18 Playnite CEF 启动阻塞
+
+全宽行内日历当前候选的真实可见宿主仍缺。Windows-MCP 两次隔离启动均在 CEF `platform_channel` 以 `拒绝访问 (0x5)`、主窗口出现前退出；第二次从同仓库隔离 profile 复制配置后仍复现。仅第二次完成 SDK8 Release 构建、Worker发布、隔离安装；其测试由宿主观察用途显式跳过，不是根入口验收。保留启动/CEF/安装诊断，Task18为“待验及原因”，不再重试同一路线并继续其他项。唯一证据见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-host-retry)。Task13最后。

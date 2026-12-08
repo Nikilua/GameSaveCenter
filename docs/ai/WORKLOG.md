@@ -15927,3 +15927,7 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 ## 2026-12-09 Task19 当前根入口 IME 自动化复核
 
 **场景、已有覆盖与缺口。** 对照清单第19项：在存档搜索、命令目录和游戏选框中保持中文输入法候选的 Enter/Esc 次序，并实际验证粘贴、清空、英文及显式搜索。当前根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的原始分组 TRX 含三项相关回归，合计3/3通过、0失败、0跳过：两项覆盖存档搜索 IME 组合态/Enter显式搜索，一项覆盖游戏选框 IME 已处理键路由。它们是当前根入口自动化证据，不等于微软拼音实际候选窗操作。Microsoft Pinyin 候选、粘贴和英文输入实机仍“待验及原因”；该唯一摘要含测试名、TRX哈希与门禁身份，见[Task19摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。本次从已生成 TRX 读取，无代码变更或重跑测试；Task13仍最后。
+
+## 2026-12-09 Task18 Windows-MCP 隔离宿主重试
+
+对照清单第18项的全宽行内日历场景。新建合成 profile 首启和复制隔离配置后的重试，都在 Playnite 主窗口前因 CEF `platform_channel` `拒绝访问 (0x5)` 退出；第二轮 PID47808 的启动路径和 `--userdatadir` 与 profile 一致，Windows-MCP 窗口暴露结果为 `playnite-process-not-observed`，没有生成64款合成库 manifest、GSC 首页、Worker 或私有 pipe 握手。隔离 Release 构建与安装成功、0 warning/error、六程序集身份同为 `0.6.73+69d32c4163057f71d9d6d404585d0f395b9249b0`；宿主审计按用途显式跳过测试，没有 TRX，不能算根入口门禁。69d32 相对产品 SHA 4a9 只有文档差异，本批没有产品修改；旧 4a9/7afd 根入口及 #1836/#1852 双 SDK 记录不因此改变。原始 CEF、启动、进程暴露和安装诊断统一保留于 artifacts；详见[Task18 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-host-retry)。当前日历候选没有带数据可见宿主操作，Task18“待验及原因”；不再重试同一启动路线，继续其他可执行清单项。Task13 冻结验收仍最后。

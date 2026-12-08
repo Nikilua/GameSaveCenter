@@ -139,3 +139,14 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 **空间与验收。** 开工前 C/D 余量为 `5,019,226,112 / 19,861,475,328` B，收尾为 `4,993,077,248 / 19,386,462,208` B；逻辑删除 0 B。保留当前可用包、profile、build/test 输出与诊断，卷余量变化不归因于删除。当前自动化、离屏、根入口和双 SDK 门禁已通过；可见宿主与日历真实操作待验，Task18 继续“待验及原因”。Task13 冻结验收仍最后执行。
 
 **Windows-MCP 短时重试。** 同日再次以 `Playnite.DesktopApp.exe --startdesktop --hidesplashscreen --userdatadir` 启动此隔离 profile，进程 PID `45428`、完整路径与命令行匹配；`MainWindowTitle=Playnite`、响应正常、窗口矩形 `(260,9)-(2300,1359)`。屏幕截图和 UIA 窗口枚举仍只呈现仓库 Explorer/aTrust，未显示 Playnite 或 GSC 页面。最小化 Explorer 的 UIA label 点击被自动审核拒绝，原因是目标 ID 无法可靠识别；未通过坐标或其他方式绕过。没有向应用输入按键，也没有执行 IME/日历动作。使用相同 profile 的 Playnite `--shutdown` 正常关闭，PID 随后退出；未强制结束或修改配置/游戏数据。此尝试仅补充窗口捕获诊断，不构成带数据宿主验证。
+
+<a id="2026-12-09-windows-mcp-host-retry"></a>
+### 2026-12-09 Windows-MCP 隔离宿主重试
+
+**对照场景。** 清单第18项的全宽行内日历需要在可见 Playnite 中用合成库检查布局、切月、日期筛选/清除、键盘与减少动效。此前 10,139 条历史宿主和 5c7161 Popup 截图只覆盖旧布局，离屏图不能替代当前宿主。
+
+**尝试与结果。** 新建 profile `.tmp/comfort-task18-host-69d32c-20261209/profile` 时，Playnite 首次配置在 CEF `platform_channel` 报 `拒绝访问 (0x5)`，进程于主窗口前退出；原始诊断保留在 `artifacts/comfort-task18-host-69d32c-20261209/host-startup-blocker.json` 和该 profile 的 `cef.log`。随后只复制同仓库隔离 profile 的 `config.json`、`windowPositions.json`、`fullscreenConfig.json` 到新建的 `.tmp/comfort-task18-host-69d32c-retry-20261209/profile`，并把 `DatabasePath` 重定向到新 profile。此重试 SDK 8.0.423 Release 构建成功（0 警告、0 错误），Worker win-x64 发布和隔离安装成功；六个程序集磁盘身份均为 `0.6.73+69d32c4163057f71d9d6d404585d0f395b9249b0`。宿主审计显式使用 `-SkipInstallTests`，因此本次没有 TRX、也不计入产品回归或根入口门禁。
+
+第二次以 profile 专属 `--userdatadir` 启动 PID `47808`；runner 核对可执行路径与 profile 一致，Worker 数据目录、请求/事件 pipe 和测试临时目录各自隔离。但 CEF 再次在主窗口前因同一 `0x5` 退出，Windows-MCP 的窗口暴露诊断为 `playnite-process-not-observed`，合成库 manifest 未生成；没有 GSC 页面、Worker 进程、pipe 握手或实际 UI 操作。具体诊断、安装报告和 Playnite/CEF 日志保留在 `artifacts/comfort-task18-host-69d32c-retry-20261209/` 与上述 profile。当前分支 `69d32c4163057f71d9d6d404585d0f395b9249b0` 相对产品/CI SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 只有文档差异；本次未运行根目录一键入口或触发新产品 CI。产品门禁沿用 4a9/7afd 的既有证据，不将本次隔离构建说成完整验收。
+
+**空间与状态。** 重试前 C/D 可用 `5,005,320,192 / 19,372,834,816` B，收尾 `5,001,494,528 / 18,973,106,176` B；本次逻辑删除 0 B。保留两份启动诊断、隔离 profile、构建/Worker 输出与安装报告，供定位 CEF 权限并避免重编；空间变化来自构建或卷上其他活动，不能归因于清理。Task18 继续“待验及原因”，缺口是当前全宽候选的带数据可见 Playnite 页面及日历实机操作；本次失败不升级状态，转继续其他清单项。Task13 冻结验收仍最后执行。

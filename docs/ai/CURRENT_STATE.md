@@ -1389,3 +1389,7 @@ a56 可见深色宿主的 Escape→Space 重开及弹层焦点项，与当前 4a
 ## 2026-12-09 Task8 当前历史与画廊路径适用性
 
 产品 4a9 与 ffb 实机宿主 SHA 的历史查询/详情、MediaCenter、缩略图和回顾排序实现及相关测试相同；差异限 SaveCenter 行内日历/焦点和 R11 日历测试。当前 4a9 微基准 45/47/60 ms 对 d525 的45/46/46 ms无稳定收益，登记“实测收益不足”，不改代码。旧宿主的10,139历史、尾项查询、9/9画廊与3×3预览可复用于不变页面路径；慢I/O、竞态、峰值和首屏端到端时间仍待，Task8总项“待验及原因”。4a9根入口仍受 PID40980 阻挡。唯一说明见[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。
+
+## 2026-12-09 Task18 可见宿主重试边界
+
+对照清单第18项全宽行内日历。Windows-MCP 隔离启动在 CEF `platform_channel` 拒绝访问 `0x5`，包括复用仓库隔离 Playnite 配置后的重试；第二轮已经完成隔离 Release 构建/安装，但 Playnite 主窗口未出现，未生成64款合成库 manifest、Worker 或 pipe 握手，也没有可见 UI 操作。测试明确跳过，不计产品门禁；当前布局的自动化、离屏、4a9/7afd根入口和双 SDK证据仍分别有效，Task18总体保持“待验及原因”。详见[唯一 Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-host-retry)。不继续重试同一启动路线，转做其他清单工作；Task13最后执行。
