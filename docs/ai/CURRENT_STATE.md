@@ -1,6 +1,6 @@
 ## 2026-12-08 Task18 用户图二后续日历候选（验收中）
 
-用户指出 280 DIP 浮动 Popup 仍只占列表一部分宽度、空白浪费明显。Task18 首候选 SHA 7035f346 的 Windows workflow #1835 双 SDK 均暴露 5 个历史表格视口/焦点失败；工作树已修正无 `IsBackupCalendarOpen` 时折叠，并更新 DataGrid 行高预算索引。修正后 SDK8 Release build 0 warning/error，CompactWorkspace 18/18、R11 41/41 通过（0失败/0跳过），TRX 和原始 CI 诊断见[唯一 Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-08-首个推送候选的-ci-回归与修正)。修复仍未形成新 SHA；双 SDK CI、可见宿主和根目录入口未完成。隔离 profile 的 Playnite --shutdown PID 40980、9648 阻止入口，强制结束 PID40980 的请求遭自动审查拒绝，已请求该 PID 的明确授权；不绕过。Task18 后续仍“待验及原因”，其余可执行任务继续，Task13最后。
+用户指出 280 DIP 浮动 Popup 仍只占列表一部分宽度、空白浪费明显。首候选 SHA 7035f346 的 Windows workflow #1835 双 SDK 均暴露 5 个历史表格视口/焦点失败；已修正无 `IsBackupCalendarOpen` 时折叠并更新 DataGrid 行高预算索引。最终修正 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 已推送 `origin/main`；Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线 job [147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK10 job [147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) 均 completed/success。定向 CompactWorkspace 18/18、R11 41/41，0失败/0跳过；run #1836 的构建、测试、Render QA、WPF 审查与扩展包步骤通过。根目录一键入口本机 exit 1，停在 Playnite 预检，未调用 `GameSaveCenter-Run.cmd`，未产生根入口 TRX。启动错误对话框已正常关闭；PID9648 后续已消失，隔离 profile 的 PID40980 仍无主窗口/Worker，`CloseMainWindow()` 返回 false。结束该 PID 的强制操作此前遭自动审查拒绝，不绕过。当前 SHA 可见 Playnite 与根入口/安装身份仍待验；Task18 后续“待验及原因”，其他可执行项继续，Task13最后。
 
 ## 2026-12-08 Task29 d525 当前源保护/重试回归
 

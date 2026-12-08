@@ -113,6 +113,16 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 
 修正后将日历离屏主题/尺寸矩阵另跑 5/5（Light 980/1040、Dark 620/980、高对比度 Dark 620 DIP，均关闭动效）；表格宽 383.3/623.3/663.3 DIP 时日历卡宽 380.7/620.7/660.7 DIP，分别占 TableFrame 99.3%–99.6%，窄窗继续由页面 ScrollViewer 滚动。Light 1040、Dark 620、High Contrast 620 的修正后页面图与指标归档于 `followup-inline-20261208/offline-after-ci-fix/`；该离屏证据核对行高回归后的布局，不代表可见 Playnite。
 
-修正后 `python scripts/validate-source.py .` exit 0；仓库 WPF skill 的 `validate_wpf_ui.py .` 扫描 77 个 XAML，0 errors、26 warnings、173 info，与原候选计数相同，警告仍为仓库现有 StackPanel/模板提示；`git diff --check` exit 0。输出分别归档于 `followup-inline-20261208/diagnostics/ci-fix-after/`。修正后的完整 Render QA 尚未重跑，等待新候选 SHA 的门禁。
+修正后 `python scripts/validate-source.py .` exit 0；仓库 WPF skill 的 `validate_wpf_ui.py .` 扫描 77 个 XAML，0 errors、26 warnings、173 info，与原候选计数相同，警告仍为仓库现有 StackPanel/模板提示；`git diff --check` exit 0。输出分别归档于 `followup-inline-20261208/diagnostics/ci-fix-after/`。修正工作树未单独重跑完整 Render QA；修正最终 SHA 的 CI Render QA 已在 run #1836 成功（见后续终态记录）。
 
 修正候选的真实宿主、根目录一键入口与 ZIP/PEXT/安装及六程序集身份仍待验证。入口预检发现隔离 profile `.tmp/comfort-task5-root-d525b7e6-retry2-20261208/profile` 仍有无主窗口的 Playnite `--shutdown` 进程 PID 40980 和 9648；脚本在预检阶段因任一 Playnite/Worker 进程而停止。正常 `CloseMainWindow()` 返回 false。自动审查拒绝了结束 PID 40980 的强制终止请求（先前授权仅覆盖其他 PID），已请求该 PID 的明确授权；不通过其他 API 绕开拒绝。PID 9648 是后续 `--shutdown` 请求产生的另一进程，须单独复核。Task18 修正仍登记“待验及原因”，继续后续可执行工作；Task13 冻结验收仍最后执行。
+
+### 2026-12-08 修正 SHA 双 SDK 终态与根入口预检
+
+修正候选已提交并推送到 `origin/main`，最终 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`。Windows workflow [run #1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 的 head SHA 与该提交一致；基线 job [147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK 10.0.401 job [147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) 均 completed/success。基线 job 的编译/测试、离屏 Render QA、WPF UI 静态审查、Playnite 扩展包生成和 artifact 上传步骤全成功；SDK10 Release 编译/测试成功。run #1836 的 CI 原始诊断仍保留在 GitHub：基线 artifact `16174494171`，2,628,042 B，SHA-256 `81655d9a514553f412ffdcc58580b0f61f0098e3d8e00ba11407a91a69a28103`；SDK10 artifact `16169954764`，1,328,555 B，SHA-256 `60c73e3a8df414e6acc95feba0dd5ce87e90ec326b32df65ea260a0428db36`。扩展预览 artifact 为 `16174504217`，90,009,280 B，SHA-256 `40c1a4b2eca7196ef8ca46b3b983a5286ff7c27c0a734da6ffa48279fe9e3cdb`。
+
+当前 SHA 本机实际启动根目录 `GameSaveCenter-一键构建安装运行.cmd`，入口 exit 1，失败在 `scripts/PlayniteHostIsolation.ps1:67` Playnite 预检。控制台原始输出保留在 `artifacts/comfort-task18-root-4a9df01d-20261208/preflight-console.txt`；入口未调用 `GameSaveCenter-Run.cmd`，也未进入本机 build/test/package/install，因此不存在本机根入口 TRX 或安装身份。预检时 profile `.tmp/comfort-task5-root-d525b7e6-retry2-20261208/profile` 中 PID 40980、9648 均为 Playnite `--shutdown`。用 Windows-MCP 正常关闭可见 `Startup Error` 对话框后，PID9648 在后续复核已退出；PID40980 仍在，`MainWindowHandle=0` 且没有 Worker，`CloseMainWindow()` 返回 false。此前自动审查拒绝了强制结束 PID40980 的请求，理由为现有授权只针对另一 PID/profile；没有用别的进程工具绕过。
+
+根入口失败后唯一临时目录 `.tmp/comfort-task18-root-4a9df01d-20261208` 为空。删除前核对绝对路径严格位于仓库、路径链及内容无 reparse point、没有跟踪文件/工作树/进程引用；PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后路径消失。逻辑删除 0 B，C/D 盘余量均未变化（删除前后分别 5,593,223,168 / 22,478,548,992 B）。保留 `artifacts/` 中的预检失败日志、CI诊断 artifact 和最新预览包。
+
+当前修正 SHA 的定向 CompactWorkspace 测试 18/18、R11 全类 41/41 均通过，0失败/0跳过；修正后主题/窄窗离屏矩阵 5/5。run #1836 两个 workflow job 成功，但根目录入口在测试前已退出，不能将 CI 结果写成根入口 TRX 统计。全宽行内日历的当前 SHA 可见 Playnite操作仍未完成，因此 Task18 仍登记“待验及原因”；本记录不把旧 Popup SHA 的宿主操作冒充成新布局实测。Task13 冻结验收仍最后执行。

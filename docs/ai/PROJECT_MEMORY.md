@@ -28,7 +28,7 @@ Task5 当前产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的实际 Play
 
 ## 2026-12-08 Task18 用户图二全宽行内后续候选
 
-前次把日历 Popup 缩到280 DIP已有5c716实机/入口/CI证据；用户再次反馈浮层未占满历史列表空间。本次候选将日期面板放入 DataGrid 上方的独立全宽行，关闭后列表回位。原有日期筛选命令、焦点/Escape/方向键、游戏选框和滚动器保留。首个推送候选 SHA 7035f346 的双 SDK workflow #1835 均暴露 5 个 CompactWorkspaceTableViewportBehaviorTests 失败；根因为缺失 ViewModel 状态时面板默认可见、表格高度预算仍使用旧 DataGrid 行索引。已修正折叠 fallback 与行索引，并新增缺状态回归。SDK8.0.423 Release build 0 warning/error，CompactWorkspace 18/18、R11 41/41通过，0失败/跳过（R11包含后台新档提示 Light/Dark两例）。原始 CI诊断、修复 TRX 及唯一实现见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。修复待提交/新SHA双 SDK CI，根入口和可见宿主仍因隔离 Playnite 进程未完成；自动审查拒绝了结束PID40980，已请求授权，不绕过。Task18“待验及原因”，Task13冻结验收仍最后。
+前次把日历 Popup 缩到280 DIP已有5c716实机/入口/CI证据；用户再次反馈浮层未占满历史列表空间。本次候选将日期面板放入 DataGrid 上方的独立全宽行，关闭后列表回位。原有日期筛选命令、焦点/Escape/方向键、游戏选框和滚动器保留。首个推送候选 SHA 7035f346 的双 SDK workflow #1835 均暴露 5 个 CompactWorkspaceTableViewportBehaviorTests 失败；根因为缺失 ViewModel 状态时面板默认可见、表格高度预算仍使用旧 DataGrid 行索引。修复已提交并推送，最终 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 的 Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线与 SDK10 jobs 均 completed/success；本地定向 CompactWorkspace 18/18、R11 41/41，0失败/跳过。根目录一键入口 exit 1，停在 `PlayniteHostIsolation.ps1:67` 进程预检，未调用 `GameSaveCenter-Run.cmd`、未生成本机根入口 TRX。Startup Error 对话框已正常关闭，PID9648后续消失；PID40980仍无主窗口/Worker，`CloseMainWindow()` false。结束此 PID 的强制请求遭自动审查拒绝，不从其他 API 绕过。自动化、离屏与唯一实现见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)；当前 SHA 可见宿主、根入口安装/六程序集身份仍“待验及原因”，Task13最后。
 
 ## 2026-12-08 Task18 前次日历紧凑化已验收
 
