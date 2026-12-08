@@ -1,3 +1,7 @@
+## 2026-12-09 Task18 全宽行内日历当前 SHA 状态
+
+当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的一键入口 exit 0、TRX 2,181（2,111/0/70）、ZIP/PEXT/0.6.73与六程序集身份匹配；run #1852 基线和 SDK10 job 均成功。隔离 Playnite 主进程日志曾确认加载 GSC，但桌面截图仍与 Playnite 窗口错配，UIA 子树为空，未见带合成数据的 GSC 首页、Worker 私有管道或日历操作。Task18 全宽行内候选继续“待验及原因”；诊断仅集中在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。清单1–3继续依赖已记录的带数据宿主和后台新档事件证据，Task13最后执行。
+
 ## 2026-12-09 Task5 当前通知页源适用性复核
 
 清单第5项对照当前产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与可见宿主 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d`：通知页 XAML、视图代码后端及通知视图行为测试文件逐项相同，通知 VM/批量命令无差异。5c716 已实测深浅主题 980×640 长游戏名与搜索，可复用于这些未变视图场景；不能替代 4a9 的安装身份/根入口，也没有完成读屏或完整组合。Task5 子场景“已有证据满足”，真实 UIA/读屏顺序及最终合成数据综合操作仍“待验及原因”，总项不升格。唯一细节见[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-09-当前产品源适用性复核)。

@@ -126,3 +126,14 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 根入口失败后唯一临时目录 `.tmp/comfort-task18-root-4a9df01d-20261208` 为空。删除前核对绝对路径严格位于仓库、路径链及内容无 reparse point、没有跟踪文件/工作树/进程引用；PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 后路径消失。逻辑删除 0 B，C/D 盘余量均未变化（删除前后分别 5,593,223,168 / 22,478,548,992 B）。保留 `artifacts/` 中的预检失败日志、CI诊断 artifact 和最新预览包。
 
 当前修正 SHA 的定向 CompactWorkspace 测试 18/18、R11 全类 41/41 均通过，0失败/0跳过；修正后主题/窄窗离屏矩阵 5/5。run #1836 两个 workflow job 成功，但根目录入口在测试前已退出，不能将 CI 结果写成根入口 TRX 统计。全宽行内日历的当前 SHA 可见 Playnite操作仍未完成，因此 Task18 仍登记“待验及原因”；本记录不把旧 Popup SHA 的宿主操作冒充成新布局实测。Task13 冻结验收仍最后执行。
+
+<a id="task18-20261209-final-sha-host-status"></a>
+## 2026-12-09 当前源全宽行内候选根入口与宿主状态
+
+**场景、已有覆盖与缺口。** 清单第18项为跨本地午夜、切月、筛选有档/空日期、清除、键盘焦点及今天/筛选/有档标记。全宽行内日历自动化和离屏结果已在上文记录；旧 Popup 的 10,139 条宿主只证明未变的筛选命令，不代表本候选布局。日历仍使用真实筛选与月份命令、原游戏选框、现有滚动器和 Escape/方向键焦点回还。本候选带数据可见宿主操作仍缺。
+
+**最终 SHA 门禁。** 根目录 `GameSaveCenter-一键构建安装运行.cmd` 在 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` exit 0，入口调用 `GameSaveCenter-Run.cmd`；该 SHA 相对产品代码 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 的 `src/tests` 无差异。Release 构建 0 warning/0 error，TRX 2,181（2,111通过、0失败、70跳过；0错误/超时/中止；159个WPF类隔离通过），Worker win-x64发布，ZIP/PEXT生成，安装版本0.6.73。六程序集构建身份均为 `0.6.73+7afd340cbb3220843fd74794a2394ee22ceca882`。运行 ID `20261208T213255101Z-c5bda0af`，安装报告 `artifacts/comfort-task18-root-7afd340c-20261209-report.txt`；TRX与分组清单 `artifacts/build-diagnostics/20261208T213257379Z-5776473c/`。Windows workflow [#1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 基线 job [147823903649](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823903649) 和 SDK10.0.401 job [147823902971](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823902971) 均 completed/success。
+
+**隔离宿主状态。** Playnite报告进程PID44588与隔离目录 `.tmp/comfort-task18-root-7afd340c-20261209/profile` 相符，Worker数据目录和私有pipe名称均是profile内专用值。Agent 自行处理 Playnite 启动提示，随后在本地 `playnite.log` 观察到 GameSaveCenter 0.6.73 扩展和 MainWindow 创建；但 Windows-MCP 桌面持续显示 Explorer/aTrust，Playnite UIA 只有 `EmptyWindowAutomationPeer` 且子树为0。profile没有合成游戏，未见 GSC 首页、Worker进程或私有 pipe 握手。后续用官方 `--shutdown` 对该精确隔离 profile 正常退出，helper exit0、进程消失；没有强制终止或触碰真实库。安装报告、TRX、Playnite/CEF日志和根入口诊断均保留。该结果不能当作带数据宿主验收。
+
+**空间与验收。** 开工前 C/D 余量为 `5,019,226,112 / 19,861,475,328` B，收尾为 `4,993,077,248 / 19,386,462,208` B；逻辑删除 0 B。保留当前可用包、profile、build/test 输出与诊断，卷余量变化不归因于删除。当前自动化、离屏、根入口和双 SDK 门禁已通过；可见宿主与日历真实操作待验，Task18 继续“待验及原因”。Task13 冻结验收仍最后执行。

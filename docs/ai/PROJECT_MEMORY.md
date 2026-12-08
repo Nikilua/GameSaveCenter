@@ -1,3 +1,11 @@
+## 2026-12-09 Task18 全宽行内日历最终 SHA 核验
+
+代码候选为 4a9 的全宽行内日历；当前提交 `7afd340cbb3220843fd74794a2394ee22ceca882` 相对 4a9 的 `src/tests` 无差异。本 SHA 根目录一键入口 exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装与六程序集身份匹配。Windows workflow [#1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 基线 job [147823903649](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823903649) 与 SDK10 job [147823902971](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823902971) 均成功。隔离 Playnite 主窗/扩展进程曾启动，但 Windows-MCP 截图错显 Explorer/aTrust、Playnite UIA 子树为空；没有可见 GSC 首页、合成数据、Worker 握手或私有管道响应，因此 Task18 总项仍“待验及原因”。唯一证据见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。根入口、安装身份、TRX与Playnite启动日志保留；Task13仍最后。
+
+## 2026-12-09 任务1–3当前源码身份复核
+
+清单1–3现有数据宿主、A/B与PNG操作、后台GameStopped新档提示及同名游戏隔离证据继续分别登记“已有证据满足”。实机操作仍引用各自原始合成 profile；对比产品源至 `7afd340cbb3220843fd74794a2394ee22ceca882`，Task3 的 `GameSaveCenterPlugin.cs`、Worker `GameSessionCoordinator.cs`、`BackupOrchestrator.cs` 均无差异；当前 `src/tests` 与产品代码 `4a9df01d816c199aabc16512746a4dd4fab77a75` 也无差异。故旧宿主的 1→2 待处理提示、135→138 计数与跨同名游戏保护仍适用；不将本次空白隔离 profile 的启动冒充为新档宿主重放。详见[任务1–3当前源复核](WORKLOG.md#task-1-3-current-source-recheck)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
+
 ## 2026-12-09 Task5 当前产品源适用性
 
 当前 4a9 与 5c716 可见宿主的通知页 XAML/代码后端/视图行为测试一致，批量业务 VM/命令也未变。5c716 深浅主题 980×640 长标题与搜索的实际宿主证据可复用于相同页面实现；不能代表 4a9 根入口/安装身份，也不补足读屏客户端或完整组合。Task5 总项继续待验，唯一说明在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-09-当前产品源适用性复核)。

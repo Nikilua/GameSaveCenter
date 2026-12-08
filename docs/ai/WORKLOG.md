@@ -15896,3 +15896,22 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **当前产品源比较。** 比较 ffb 实机 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6` 与 4a9 产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`：`MediaCenterView.xaml`/`.xaml.cs`、`AsyncThumbnailLoader`、封面读取和 `ProgressRecap` 实现/排序及 `LargeLibraryPerformanceTests`、`ProgressRecapOrderBehaviorTests`、`R06SaveHistorySelectionFrameBehaviorTests` 无差异。变化限 `SaveCenterView.xaml`/`.xaml.cs` 的日历行内布局/焦点和 R11 日历测试；日历关闭时不改历史查询、选择、画廊或缩略图加载路径。因此既有正常历史/画廊宿主操作可复用于这些未变实现，不能称为4a9安装包新实机。
 
 **性能结论和状态。** 4a9 当前 2,000 游戏 `SearchText→FilteredCount` 微基准 30 次 P50/P95/max 45/47/60 ms，d525 为45/46/46 ms，中位/P95无稳定收益；该终点也不是 WPF首绘，故性能候选“实测收益不足”，未改代码。当前宿主加载数据/图片的慢路径、重叠请求和峰值仍缺，Task8总项“待验及原因”。4a9根入口沿用 Task18/24 唯一记录：隔离PID `40980` 预检exit1，未调用 `GameSaveCenter-Run.cmd`；Windows #1836 基线/SDK10均success。本批只读源比较和文档更新，无产品变更；数据、截图哈希与性能边界集中于[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。Task13最后。
+<a id="task-1-3-current-source-recheck"></a>
+## 2026-12-09 舒适度任务1–3当前源码身份复核
+
+**场景与既有覆盖。** 对照清单1–3：任务1的两个同名游戏、独立存档目录、三张截图和离线媒体由原隔离宿主夹具覆盖，并有 64 款合成游戏的当前首页基线；任务2的差异目录 A/B 往返、当前游戏通知范围和 PNG 导出沿用 3744/a3c 的实际宿主结果；任务3由真实 Playnite/Worker 会话入口触发多次 GameStopped 备份，记录了待处理提示 1→2、计数 135→138、旧锁定选择保持及切换到同名游戏后不串页。各原始 profile 和截图仍引用各自旧宿主 SHA，本批没有把空白新 profile 写成带数据实测。
+
+**当前源码关联与状态。** 对比产品代码从宿主 SHA `3744f1189d5405ca59799063cabb9efd582d164c` 到当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882`，Task3 的 `GameSaveCenterPlugin.cs`、Worker `GameSessionCoordinator.cs` 与 `BackupOrchestrator.cs` 无差异；4a9 到 7afd 的 `src/tests` 也无差异。当前事件广播/页面批处理/通知去重回归已有 44/44 通过证据，见[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。故1、2、3仍登记“已有证据满足”；实际事件与数据仍引用旧宿主记录，不声称在 7afd profile 上重新触发。
+
+本轮根入口与 7afd 的双 SDK 门禁见下方 Task18 单一记录；Playnite启动日志未形成可操作的合成数据首页，不能替代任务1–3具体操作。Task13冻结验收仍最后执行。
+
+<a id="task18-20261209-final-sha-host-status"></a>
+## 2026-12-09 舒适度任务18：全宽行内日历最终 SHA 根入口与宿主状态
+
+**场景、已有覆盖与缺口。** 清单第18项要求跨本地午夜、切月、筛选有档日与空日期、清除范围、键盘焦点及“今天/筛选/有档”标记。旧 Popup SHA 的 10,139 条历史筛选仍可作为既有行为覆盖；本候选把日历改为 TableFrame 内全宽行，离屏实测占表格宽度 99.3%–99.8%，并已有 Light/Dark/高对比度窄窗、键盘焦点和 reduced-motion 自动化/离屏证据。日历命令、游戏选框、共享滚动条和 Escape/方向键焦点逻辑保留。最终全宽布局的可见带数据宿主操作仍缺。
+
+**最终 SHA 根入口与 CI。** 候选代码已在 4a9 产品源；本次构建验证的完整 SHA 为 `7afd340cbb3220843fd74794a2394ee22ceca882`，与 4a9 的 `src/tests` 无差异。一键入口实际调用根目录 `GameSaveCenter-Run.cmd`（根入口脚本第11行），最终退出码 0；Release 构建 0 warning/0 error，Worker win-x64 发布，ZIP/PEXT生成并安装版本 0.6.73。TRX 共 2,181 项，2,111通过、0失败、70跳过，0 error/timeout/abort，159个 WPF 测试类隔离通过。安装运行 ID `20261208T213255101Z-c5bda0af`；Playnite、Plugin Core/Contracts、Worker、Worker Core/Contracts 六程序集均为 `0.6.73+7afd340cbb3220843fd74794a2394ee22ceca882`。安装报告见 `artifacts/comfort-task18-root-7afd340c-20261209-report.txt`；原始 TRX/分组计数见 `artifacts/build-diagnostics/20261208T213257379Z-5776473c/`。GitHub workflow [run #1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 的基线 job [147823903649](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823903649) 与 SDK 10.0.401 job [147823902971](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823902971) 均 completed/success。
+
+**隔离宿主复核。** 根入口报告的 Playnite PID 44588 与 profile `.tmp/comfort-task18-root-7afd340c-20261209/profile` 一致；Worker 数据目录和私有请求/事件管道名也指向该隔离 profile，但这只是进程创建/安装身份。按用户此前的授权由 Agent 自行处理首次配置：遇到 Startup Error 后选择不进入 safe mode，再正常启动；第二次启动日志确认 `Loaded plugin: GameSaveCenter, version 0.6.73` 与 Playnite MainWindow 创建。Windows-MCP 截图仍显示 Explorer/aTrust，不是 Playnite 页面；Playnite窗口 UIA `EmptyWindowAutomationPeer` 的子树数量为0。隔离库没有种入合成游戏，未见 GSC 首页、Worker进程、私有 pipe 握手或正确 Worker dashboard 响应，因此不计作带数据宿主/日历交互验证。用隔离 profile 的 Playnite `--shutdown` 正常退出，helper exit 0，随后进程消失；未强制结束进程，也未触碰真实库。相关安装报告、`playnite.log`、CEF启动日志及构建诊断保留在本批路径。
+
+**清理、空间与状态。** 开工前 C/D 可用字节为 `5,019,226,112 / 19,861,475,328`，收尾为 `4,993,077,248 / 19,386,462,208`；本批逻辑删除 0 B。保留最新 ZIP/PEXT、安装 profile、TRX、构建输出和启动诊断，用于当前候选复核；没有删除其他任务文件。卷余量变化不归因于清理。Task18 整体继续“待验及原因”：全宽候选通过自动化/离屏、同 SHA 本地入口和双 SDK CI，但当前 SHA 的合成数据可见宿主、Worker 私有管道及代表日历操作仍未核实。Task13冻结验收仍最后执行。
