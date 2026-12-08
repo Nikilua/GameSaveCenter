@@ -2,6 +2,16 @@
 
 状态：局部过滤“实测收益不足”；全场景“待验及原因”。
 
+## 2026-12-09 当前源码命令目录回归与过滤测量
+
+**清单场景与已有覆盖。** 对照清单第25项：当前游戏变化后打开命令目录，测冷/热打开、输入到首个可执行结果，并检查同名游戏、禁用命令与绑定上下文。已有目录导航/键盘/搜索/当前游戏路由/禁用状态自动化，早期过滤微基准也没有显示过滤算法是等待来源。本轮在当前产品源码上复跑，不修改实现。
+
+**当前源码自动化。** 产品 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 与文档 checkout 8b77db647e9d47c3720d56c343e748e9329a860f 的 src/、tests/ 无差异。SDK 8.0.423、Release/net472，CommandDirectory 前缀筛选共68/68通过、0失败、0跳过；WinSta0 私有桌面 GscTask25_cmd-dir_15b47df73e934146a3bf406aa8cbe0d9 上运行，Default 输入桌面前后不变，测试进程正常退出。当前自动化 TRX 与摘要见[Task25当前源码摘要](tests/current-source-4a9df01d/summary.json)；[TRX](tests/current-source-4a9df01d/task25-command-directory-current-4a9df01d.trx)，SHA-256 FE28B05262510A5D0767FF2327D72F88F5BBB1F658C644B924818045AEA10FD0。
+
+**性能判定。** 200条命令别名的单次同步过滤为0.939 ms，得到200个结果，测试预算为100 ms。这个数值只覆盖 CommandDirectorySearch.Filter 调用，不包含命令目录冷/热打开、键盘输入路由、WPF首绘或首个可执行项呈现；样本数仅1。它支持“本地过滤不值得再优化”，子项标记“实测收益不足”，不能代替宿主输入到首个可选结果的响应数据。
+
+**实际宿主与缺口。** 本轮没有在可见 Playnite 操作冷/热打开和首项执行；当前桌面显示用户 aTrust 工作会话，本轮只用隔离测试桌面，没有将实际宿主证据记成自动化结果。清单中的命令冷/热打开分布、输入至首个可执行结果、同名游戏切换及禁用命令仍待实机，Task25 总项继续“待验及原因”。产品 SHA 4a9 的 Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线 job [147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK 10 job [147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) 均 completed/success；本机根入口已因隔离 PID40980 预检退出1，未调用 GameSaveCenter-Run.cmd，见 Task18 诊断。本批仅回归与证据文档，不重跑产品安装入口。
+
 ## 2026-12-07 2,000/10,000 项游戏选框输入微基准
 
 Task25 场景包括更换当前游戏后打开命令目录。为区分“游戏选择输入”与“命令目录结果”，本次单独重跑既有 `R18ContinuousInputBenchmarkTests.GamePicker2000And10000_ReplayTypingPasteDeleteAndImeCommit`；合成游戏数为 2,000/10,000，不代表历史记录数或命令目录项数。文档 checkout `8a6533fcbf1d7094e1b9a730cd7a2e7fe66502a4` 与产品 SHA `87da11d21319329520af976b41e3332dcddae21c` 的 `src/`、`tests/` 差异为 0。

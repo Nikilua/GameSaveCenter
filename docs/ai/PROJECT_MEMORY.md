@@ -2902,3 +2902,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ### Task24 当前集成源码复核（2026-12-09）
 
 产品 SHA 4a9df01d 与 checkout b9bf7500 的 src/tests 一致；SDK 8.0.423 Release 当前源码定向 81/81 通过。IPC 受限沙箱11项 NotExecuted 只作诊断，完整 Windows 重跑13/13。自动化子场景“已实施并验证”，带数据可见 Playnite 等待/取消/返入仍缺，Task24 总项“待验及原因”。同一份 Task24 README 收敛 TRX、哈希、私有桌面和宿主边界；不要重复建证据。Task13 仍最后。
+
+### Task25 当前源码响应复核（2026-12-09）
+
+产品 SHA 4a9df01d 与 checkout 8b77db64 的 src/tests 一致；当前 CommandDirectory 68/68 通过。200条目录别名过滤单次0.939 ms，表明本地过滤不是主要等待来源，子项“实测收益不足”；冷/热打开、首个可执行结果和同名/禁用命令仍缺可见宿主测量，Task25总体“待验及原因”。TRX和隔离桌面证据收在唯一 Task25 README，不重复维护。

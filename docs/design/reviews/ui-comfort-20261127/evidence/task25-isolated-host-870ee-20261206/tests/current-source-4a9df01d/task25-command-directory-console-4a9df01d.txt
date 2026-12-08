@@ -1,0 +1,96 @@
+  正在确定要还原的项目…
+  已还原 [repo]\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj (用时 143 毫秒)。
+  已还原 [repo]\src\GameSaveCenter.Core\GameSaveCenter.Core.csproj (用时 143 毫秒)。
+  已还原 [repo]\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj (用时 143 毫秒)。
+  已还原 [repo]\src\GameSaveCenter.Contracts\GameSaveCenter.Contracts.csproj (用时 143 毫秒)。
+  已还原 [repo]\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj (用时 155 毫秒)。
+  GameSaveCenter.Contracts -> [repo]\.tmp\comfort-task25-current-8b77db64\bin\GameSaveCenter.Contracts\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> [repo]\.tmp\comfort-task25-current-8b77db64\bin\GameSaveCenter.Core\Release\netstandard2.0\GameSaveCenter.Core.dll
+  GameSaveCenter.Playnite -> [repo]\.tmp\comfort-task25-current-8b77db64\bin\GameSaveCenter.Playnite\Release\net462\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.HostAuditSeeder -> [repo]\.tmp\comfort-task25-current-8b77db64\bin\GameSaveCenter.Playnite.HostAuditSeeder\Release\net462\GameSaveCenter.Playnite.HostAuditSeeder.dll
+  GameSaveCenter.Playnite.Tests -> [repo]\.tmp\comfort-task25-current-8b77db64\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll
+[repo]\.tmp\comfort-task25-current-8b77db64\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.11.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.49]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.90]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.99]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryResultLayoutBehaviorTests.LongResultsKeepTheirMetadataAccessibleAtBothThemesAndTwoHundredPercentText [8 s]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.AvailabilityRefreshNotifiesBoundStatusAndAccessibleName [6 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.EmptyQueryShowsOnlyTheFirstEightCommonItems [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.TwoHundredItemFilterCompletesWithinTheControlledLatencyBudget [5 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.SearchPanelUsesTheInShellOverlayAndVirtualizedResults [116 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.FilterMatchesNameAliasesAndCategoryWithoutCaseSensitivity [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectorySearchTests.SuccessfulInvocationRaisesOneUsageEventAndUnavailableItemsRaiseNone [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.DisabledResultsStayOpenAndEditingKeysAreNotCaptured [468 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.PinnedCommandsSortBeforeRecentCommandsAndCatalogItems [392 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.SelectedResultUpdatesTheContextPreviewAndShowsItsUnavailableReason [393 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.EmptyResultsConsumeEnterWithoutExecutingAndEscapeReturnsFocus [393 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.OpenShortcutIsBoundToThePluginShellAndDoesNotCaptureTextEditing [409 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.ArrowKeysSelectResultsAndEnterExecutesOnlyTheSelectedCommandOnce [409 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.ImeCompositionKeepsEnterAndEscapeOutOfCommandRoutingUntilCommit [375 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryReviewBehaviorTests.RestoreReviewRejectsChangedRemovedAndMissingCapturedGamesBeforeChangingTheTab [11 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryReviewBehaviorTests.EnterOnARegisteredReviewOnlyNavigatesOnceAndKeepsTheProtectedVersion(query: "恢复", expectedId: "review.restore", expectedWorkspace: Saves) [396 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryReviewBehaviorTests.EnterOnARegisteredReviewOnlyNavigatesOnceAndKeepsTheProtectedVersion(query: "cleanup", expectedId: "review.retention", expectedWorkspace: Maintenance) [394 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryReviewBehaviorTests.BothReviewRoutesRecheckNavigationAvailabilityBeforeChangingTabs [3 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryBehaviorTests.ObjectSummaryStaysCapturedUntilANewSnapshotAndNotifiesTheRowBindings [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryBehaviorTests.DirectoryItemRechecksAvailabilityAndForwardsTheBoundParameterOnce [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryBehaviorTests.DirectoryRoutesExistingNavigationAndExplainsMissingGameOrTaskContext [8 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryBehaviorTests.CatalogTargetsIncludeStableIdsAndAdvertiseOnlyTheExistingSearchShortcut [4 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryBehaviorTests.ContextSnapshotShowsCapturedTargetsAndRequiresReselectionWhenTheyChangeOrDisappear [12 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "game-picker.open", alias: "Switch game", commandIndex: 2, target: Tasks) [6 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.notifications", alias: "Unread notifications", commandIndex: 0, target: Notifications) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "review.retention", alias: "Review cleanup", commandIndex: 0, target: Maintenance) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "game.session-history", alias: "Session history", commandIndex: 0, target: Saves) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "review.restore", alias: "Review restore", commandIndex: 0, target: Saves) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.maintenance", alias: "Diagnostics", commandIndex: 0, target: Maintenance) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.saves", alias: "Save history", commandIndex: 0, target: Saves) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.media", alias: "Screenshots", commandIndex: 0, target: Media) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "settings.open", alias: "Plugin settings", commandIndex: 1, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.overview", alias: "Overview", commandIndex: 0, target: Overview) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.tasks", alias: "View tasks", commandIndex: 0, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.trainers", alias: "Trainers", commandIndex: 0, target: Trainers) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "task.open-associated-game", alias: "Open related game", commandIndex: 4, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.SearchExecutesOnlyTheRegisteredSelectedRouteOnce(id: "workspace.focus-search", alias: "Ctrl+F", commandIndex: 3, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.AssociatedGameRejectsStaleTaskAndBusyState(mutation: "removed-task") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.AssociatedGameRejectsStaleTaskAndBusyState(mutation: "busy") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.AssociatedGameRejectsStaleTaskAndBusyState(mutation: "changed-game") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RemovedCapturedGameNeverFallsThroughToAnotherGame(id: "workspace.trainers") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RemovedCapturedGameNeverFallsThroughToAnotherGame(id: "workspace.saves") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RemovedCapturedGameNeverFallsThroughToAnotherGame(id: "review.restore") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RemovedCapturedGameNeverFallsThroughToAnotherGame(id: "game.session-history") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RemovedCapturedGameNeverFallsThroughToAnotherGame(id: "workspace.media") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "game.session-history", alias: "Session history", commandIndex: 0, target: Saves) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "review.retention", alias: "Review cleanup", commandIndex: 0, target: Maintenance) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.media", alias: "Screenshots", commandIndex: 0, target: Media) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.saves", alias: "Save history", commandIndex: 0, target: Saves) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "settings.open", alias: "Plugin settings", commandIndex: 1, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.notifications", alias: "Unread notifications", commandIndex: 0, target: Notifications) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "game-picker.open", alias: "Switch game", commandIndex: 2, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.focus-search", alias: "Ctrl+F", commandIndex: 3, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.maintenance", alias: "Diagnostics", commandIndex: 0, target: Maintenance) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.tasks", alias: "View tasks", commandIndex: 0, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "task.open-associated-game", alias: "Open related game", commandIndex: 4, target: Tasks) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "review.restore", alias: "Review restore", commandIndex: 0, target: Saves) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.trainers", alias: "Trainers", commandIndex: 0, target: Trainers) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.RevokedUnderlyingAvailabilityRejectsBothExecutionEntrypoints(id: "workspace.overview", alias: "Overview", commandIndex: 0, target: Overview) [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.PageBoundCommandsRejectAChangedWorkspace(id: "game-picker.open") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.PageBoundCommandsRejectAChangedWorkspace(id: "workspace.focus-search") [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryRegisteredRouteTests.ActualRegistryHasNoUntestedRouteAndPreservesTheDefaultEight [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryPreferencePolicyTests.SettingsRoundTripKeepsCommandHistorySeparateAndBounded [99 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryPreferencePolicyTests.OldSettingsWithoutCommandPreferencesLoadWithEmptyLists [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryPreferencePolicyTests.CatalogNormalizationDropsRemovedIdsAndUsesCanonicalStableIds [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryPreferencePolicyTests.GameShortcutsKeepGameIdentityAndOrderAcrossSettingsReload [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryPreferencePolicyTests.PinOrderIsStableAndTheSixthPinRequiresRemovingOneFirst [4 ms]
+[xUnit.net 00:00:15.48]   Finished:    GameSaveCenter.Playnite.Tests
+数据收集器“Blame”消息: 所有测试都已运行完毕，将不生成序列文件。
+  已通过 GameSaveCenter.Playnite.Tests.CommandDirectoryPreferencePolicyTests.RecentUseMovesCommandToFrontAndEvictsTheOldestAfterTwentyEntries [3 ms]
+
+测试运行成功。
+测试总数: 68
+     通过数: 68
+总时间: 17.1566 秒
+结果文件: [repo]\.tmp\comfort-task25-current-8b77db64\tests\task25-command-directory-current-4a9df01d.trx

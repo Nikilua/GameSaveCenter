@@ -1,0 +1,88 @@
+{
+  "CheckoutSha": "8b77db647e9d47c3720d56c343e748e9329a860f",
+  "ProductSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+  "SourceAndTestFilesMatch": true,
+  "Sdk": "8.0.423",
+  "Filter": "FullyQualifiedName~CommandDirectory",
+  "Passed": 68,
+  "Failed": 0,
+  "Skipped": 0,
+  "Total": 68,
+  "ExitCode": 0,
+  "WindowStation": "WinSta0",
+  "Desktop": "GscTask25_cmd-dir_15b47df73e934146a3bf406aa8cbe0d9",
+  "InputDesktopBefore": "Default",
+  "InputDesktopAfter": "Default",
+  "TestProcessExited": true,
+  "Trx": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task25-current-8b77db64\\tests\\task25-command-directory-current-4a9df01d.trx",
+  "TrxSha256": "FE28B05262510A5D0767FF2327D72F88F5BBB1F658C644B924818045AEA10FD0",
+  "CDriveBefore": 5275541504,
+  "DDriveBefore": 22275268608,
+  "TargetFramework": "net472",
+  "Classes": [
+    {
+      "Class": "CommandDirectoryBehaviorTests",
+      "Count": 5
+    },
+    {
+      "Class": "CommandDirectoryKeyboardBehaviorTests",
+      "Count": 7
+    },
+    {
+      "Class": "CommandDirectoryPreferencePolicyTests",
+      "Count": 6
+    },
+    {
+      "Class": "CommandDirectoryRegisteredRouteTests",
+      "Count": 39
+    },
+    {
+      "Class": "CommandDirectoryResultLayoutBehaviorTests",
+      "Count": 1
+    },
+    {
+      "Class": "CommandDirectoryReviewBehaviorTests",
+      "Count": 4
+    },
+    {
+      "Class": "CommandDirectorySearchTests",
+      "Count": 6
+    }
+  ],
+  "CommandFilterBenchmark": {
+    "Items": 200,
+    "Query": "trainer-",
+    "Matches": 200,
+    "ElapsedMilliseconds": 0.939,
+    "ThresholdMilliseconds": 100,
+    "SampleCount": 1,
+    "Measures": "CommandDirectorySearch.Filter only; excludes open/render/input-to-first-actionable-result"
+  },
+  "TestAssembly": {
+    "ProductVersion": "0.6.73+8b77db647e9d47c3720d56c343e748e9329a860f",
+    "Sha256": "40B107121F5AE446288F4F3EA302EA15411458EC8F88F69FE7B35900A1F808D4"
+  },
+  "VisiblePlayniteHostMeasured": false,
+  "EvidenceFiles": [
+    {
+      "File": "task25-command-directory-console-4a9df01d.txt",
+      "Bytes": 14847,
+      "Sha256": "72A7CC079CD291164A0CF32E06451A011ADE64D95FA443083E5A4BF21E1E6330"
+    },
+    {
+      "File": "task25-command-directory-current-4a9df01d.trx",
+      "Bytes": 116410,
+      "Sha256": "FE28B05262510A5D0767FF2327D72F88F5BBB1F658C644B924818045AEA10FD0"
+    },
+    {
+      "File": "task25-command-directory-desktop-result-4a9df01d.json",
+      "Bytes": 598,
+      "Sha256": "E9D0389A36D7DFA68E74952BB0F99E9F7689DFB7B31993CD84F3079B9B157877"
+    },
+    {
+      "File": "task25-command-directory-specification-4a9df01d.json",
+      "Bytes": 1541,
+      "Sha256": "6E66D7336110D5ABAEADC13AFD13D1CB231ADEDCBDF65ECA362DA551B57B8196"
+    }
+  ]
+}

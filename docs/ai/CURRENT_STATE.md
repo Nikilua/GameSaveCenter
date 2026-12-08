@@ -1,3 +1,7 @@
+## 2026-12-09 Task25 当前源码命令目录响应复核
+
+对照清单第25项，产品 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 与当前 checkout 8b77db647e9d47c3720d56c343e748e9329a860f 的 src/tests 相同；SDK 8.0.423 Release/net472 CommandDirectory 68/68 通过、0失败/跳过，Default 输入桌面前后不变。200 项别名本地过滤单次0.939 ms、200项命中；只测 Search.Filter，不含冷/热打开或首个可执行结果，过滤子项“实测收益不足”。实际带合成命令数据的可见 Playnite输入仍缺，Task25 总项“待验及原因”。TRX/隔离桌面摘要集中于[Task25唯一README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md)。产品 SHA 4a9 Windows #1836 基线和 SDK 10 job 均成功；根入口因 PID 40980 预检未调用 GameSaveCenter-Run.cmd，Task18 已记录。Task13冻结验收仍最后。
+
 ## 2026-12-09 Task24 当前源码取消回归
 
 对照清单第24项，产品源码 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 与当前 checkout b9bf7500e84f26bf8b26771c5f7215750a9b0240 的 src/tests 无差异。SDK 8.0.423 / Release 定向测试 81/81 通过、0 失败、0 跳过：历史/预览 65、完整 Windows IPC 13、Worker 取消 3；受限进程曾将 IPC 中 11 项标为 NotExecuted，已作为诊断留存并在完整 Windows 本机进程 13/13 复跑成功。自动化子场景“已实施并验证”，证据集中于[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。带合成历史/预览的可见页面取消、等待中导航、返入重试及主题/窄窗/键盘/减少动效仍缺，Task24 总项“待验及原因”。产品 SHA 4a9 的 Windows #1836 两个 SDK job 已成功；同 SHA 本机根入口停在 PID 40980 预检、未调用 GameSaveCenter-Run.cmd，Task18 已保留诊断。Task13 冻结验收仍最后。
