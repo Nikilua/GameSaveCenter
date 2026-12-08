@@ -2881,3 +2881,9 @@ checkout `c34a9c3b` 与产品 FFB 的 `src/tests` 一致；SDK9 Release/VSTest17
 ## 2026-12-08 Task5 窄窗通知列候选续办
 
 当前 Task5 候选只改变通知表格列宽与摘要裁切。800 DIP 下状态信息从视口外移入可视区；684 DIP 保持现有水平滚动。自动化 13/13、两主题离屏截图及通用 render QA 已通过，真实 Playnite 与最终 SHA 入口/双 SDK 门禁尚待；Task5 总项不能提前标完成。唯一实现与证据集中在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-窄视口通知状态列)。下一步先完成候选提交与根目录入口，自己处理隔离 Playnite 向导，再查同 SHA 两个 workflow job；遇阻留存诊断并继续其余任务。Task13 冻结验收仍最后。
+
+## 2026-12-08 Task5 d525 门禁与实机状态
+
+Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606156567e562f91df950a57a4d25ab1d` 的根入口 exit 0、TRX 2,173（2,115/0/58）、ZIP/PEXT/0.6.73与六程序集身份相符；Windows run #1830 两侧 job 均成功。带数据 Playnite实际操作与UIA仍待，细节见唯一[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)。
+
+首次漏隔离变量使根入口替换了真实 Playnite profile 内的插件，事务已删除原插件备份；没有进行真实库数据操作，旧包无精确本地副本。随后隔离启动完成首次配置并加载插件，但没有进入 GSC 页或启动 Worker。一次 shutdown 命令留下隔离 PID 31484 和 Startup Error PID 40980；当前桌面控制权在用户，不再做桌面操作或强杀。下一步处理非桌面工作并推进清单；Task13 仍最后。

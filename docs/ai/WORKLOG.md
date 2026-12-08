@@ -15719,3 +15719,13 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 按清单第 5 项的通知阅读场景复核更窄内容视口：保留选框、水平滚动、真实命令、虚拟化及摘要详情。只收窄级别、标题、摘要、尝试次数、问题和时间列；摘要超长时省略。改动前 800 DIP 总列宽 825 / 视口 762，状态列被裁；候选为 777 / 762，状态标题和未读/已读文字可见。684 DIP 视口继续使用水平滚动，滚至最右后状态列可读。
 
 自动化先测再改：原通知行为组 11/11 通过；候选 Light/Dark、800/684、窄窗右滚动与状态文本回归 13/13 通过，均 0 失败、0 跳过。两份 TRX、六张前后图、几何测量和 render-qa 报告只存于[Task5 唯一证据 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-窄视口通知状态列)。WPF 插件源码检查 27 个 XAML、0 errors；scripts/render-qa.ps1 隐藏桌面 exit 0，报告 render-qa OK。本次实机尚待最终候选 SHA 完成根入口后复核，故清单 Task5 总项仍待验；13 号冻结验收仍最后。
+
+## 2026-12-08 Task5 d525 最终入口、CI 与宿主结果
+
+清单第 5 项场景与前序覆盖见[唯一 Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)。产品 SHA `d525b7e606156567e562f91df950a57a4d25ab1d` 已在 `origin/main`；根目录一键入口实际调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,173 项（2,115通过、0失败、58跳过），ZIP/PEXT、0.6.73 安装及六程序集身份相符。Windows run #1830 的基线 job 147084583768 与 SDK 10 job 147084583448 均 completed/success。
+
+隔离 Playnite 完成首次配置，日志确认加载 d525 的 `GameSaveCenter 0.6.73`，但只显示空库主页；未打开插件页，Worker 数据目录没有文件，隔离 pipe 未出现。UIA 仅有 `EmptyWindowAutomationPeer`，Windows-MCP 两次点击 GSC 侧栏被自动审查拒绝；随后桌面控制状态为 user，停止桌面操作。Task5 带合成数据的最终 SHA 筛选/批量实际操作和真实读屏仍“待验及原因”，不将空库首页当作完成证据。
+
+首轮根入口漏设 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR`，误把 d525 插件安装到真实 `%APPDATA%/Playnite/Extensions`；安装事务显示先前扩展的 `.__old-...` 备份已删除，无法逐字节恢复。未操作真实库数据，此后不再写真实 profile。隔离 profile PID 31484 仍在运行；一次 `--shutdown --userdatadir` 尝试未退出原进程，另启动出标题为 `Startup Error` 的 PID 40980。两者均未强杀；当前桌面属于用户，后续清理由用户恢复桌面控制后再处理。Task13 冻结验收仍最后。
+
+本批清理核对与保留理由、逻辑删除量 0 B、检查前后 C/D 余量记录在[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)；无安全可删除目标，不清理其他任务输出。

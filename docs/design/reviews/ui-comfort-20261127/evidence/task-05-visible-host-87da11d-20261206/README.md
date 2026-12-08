@@ -186,4 +186,18 @@ Task 5 总项仍为“待验及原因”：当前 980×640 长标题已补齐两
 | 窄窗横向滚动后 | [Dark 684](offline/task05-column-fit-20261208/narrow-dark-status-after-scroll.png)、[Light 684](offline/task05-column-fit-20261208/narrow-light-status-after-scroll.png) |
 | 自动化、布局测量和通用渲染报告 | [前测 11/11 TRX](offline/task05-column-fit-20261208/before-11-pass.trx)、[候选 13/13 TRX](offline/task05-column-fit-20261208/after-13-pass.trx)、[前测指标](offline/task05-column-fit-20261208/before-metrics.txt)、[候选指标](offline/task05-column-fit-20261208/after-metrics.txt)、[Render QA](offline/task05-column-fit-20261208/render-qa-report.txt) |
 
-该子场景“已实施并验证”（自动化 + 离屏）；修改后同 SHA 的真实 Playnite 页面仍需复核。Task 5 总项保持“待验及原因”，待最终候选根入口、同 SHA 双 SDK CI、实际宿主及 UIA/读屏顺序复核。
+该子场景“已实施并验证”（自动化 + 离屏）；修改后同 SHA 的真实 Playnite 页面仍需复核。Task 5 总项保持“待验及原因”，最终入口、双 SDK CI 与宿主核验结果见下节。
+
+## 2026-12-08 Task5 d525 最终入口与门禁复核
+
+**对应场景与既有覆盖。** 清单第 5 项要求在 980×640、1040×700 下阅读通知筛选、搜索、时间、级别和批量范围，并覆盖长游戏名、未选中游戏及多行数据。前文保留的候选实机证据覆盖旧 SHA；本轮新增的窄列宽自动化和双主题离屏证据只证明列宽子场景，不能代替 d525 最终 SHA 带数据宿主操作。
+
+**产品入口及构件。** 最终产品 SHA `d525b7e606156567e562f91df950a57a4d25ab1d` 已推送到 `origin/main`。根目录 `GameSaveCenter-一键构建安装运行.cmd` 调用了 `GameSaveCenter-Run.cmd`，正确隔离 profile 运行退出码为 0。入口摘要位于 `artifacts/build-diagnostics/20261208T004144628Z-d7976300/summary.json`：TRX 共 2,173 项，2,115 通过、0 失败、58 跳过、0 超时/异常；162 个 TRX、159 个隔离 WPF 类运行。ZIP `artifacts/GameSaveCenter-0.6.73-playnite.zip`、PEXT `artifacts/GameSaveCenter-0.6.73.pext`、隔离安装版本 `0.6.73` 均生成；安装报告列出六个插件/Worker 程序集，身份均为 `0.6.73+d525b7e606156567e562f91df950a57a4d25ab1d`，各文件哈希见 `artifacts/build-diagnostics/comfort-task5-root-d525b7e6-20261208/attempt-2/install-report.txt`。运行摘要的 `workingTreeClean=false` 是因为工作树存在多组未跟踪历史证据与 `tests/GameSaveCenter.Playnite.Tests/TestResults/`；未将它们纳入本批提交。
+
+**同 SHA CI。** Windows workflow [run #1830](https://github.com/Nikilua/GameSaveCenter/actions/runs/47949799413) 对 d525 的基线 [job 147084583768](https://github.com/Nikilua/GameSaveCenter/actions/runs/47949799413/job/147084583768) 和 SDK 10 [job 147084583448](https://github.com/Nikilua/GameSaveCenter/actions/runs/47949799413/job/147084583448) 均为 `completed/success`。
+
+**隔离宿主与缺口。** 安装报告将 Playnite profile、扩展目录、Worker 数据目录及私有 pipe 指向 `.tmp/comfort-task5-root-d525b7e6-retry2-20261208/profile`，进程身份记录为 PID 31484。自行完成首次配置后，Playnite 日志确认加载 `GameSaveCenter 0.6.73`；屏幕上显示的是空库主页，没有 Task5 合成通知行。profile 的 `GameSaveCenter` 数据目录没有 Worker 文件，报告中的私有 pipe 也未出现，故不能证明主页读取到了正确 Worker，更没有完成通知筛选/批量操作。Windows-MCP UIA 只暴露 `EmptyWindowAutomationPeer`；点击 GSC 侧栏目标两次都被自动审查拒绝（未识别控件、可能误点用户窗口），随后控制状态显示用户接管桌面，因此不再操作。该实机项与真实读屏顺序均保持“待验及原因”，Task5 总状态仍为“待验及原因”。
+
+**误装与清理边界。** 首次入口运行漏设 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR`，将 d525 安装到了真实 `%APPDATA%/Playnite/Extensions`。事务 `artifacts/install-attempts/d1e10ae33ca3419eb43411c86fe58057.json` 证明原扩展被移动到 `.__old-57af63d970ff49f69a3733efab394e0f` 后该备份路径已不存在；没有可逐字节恢复的先前安装包。未对真实库执行任何导入、备份或恢复；后续不再写入真实 profile。紧接着正确隔离入口再次通过。错误尝试的构建/安装摘要与原始诊断保存在 `artifacts/build-diagnostics/`；它们不是通过证据。
+
+**清理核对。** C/D 余量在检查前为 4.02/18.65 GiB，检查后为 4.01/17.65 GiB；本轮未删除文件（逻辑删除 0 B），这些余量波动不计作本轮回收。唯一 `.tmp/comfort-task5-root-d525b7e6-retry2-20261208` 共 263,451,277 B / 632 个文件，因隔离 Playnite 仍运行而保留。`artifacts/gsc-b/4e4d59bc`（284,714,126 B）是当前运行对应的最新构建，保留；旧 `artifacts/gsc-b/823bdf53`（290,541,583 B / 1,033 个文件）被 `artifacts/build-diagnostics/20261208T000149796Z-49098b6b/` 的入口/测试诊断引用，按证据留存规则保留。没有发现其他 `comfort-task5-root-*` 临时目录可清理。
