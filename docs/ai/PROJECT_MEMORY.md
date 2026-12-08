@@ -1,3 +1,6 @@
+## 2026-12-09 Task30 当前产品源回归
+
+4a9产品源码与checkout `bf791d62` 的src/tests相同。SDK9 Release/VSTest17.14.1当前源SQLite迁移4、设置12、导航5、主题1、通知13、媒体7，共42/42通过。旧99c程序集对新checkout触发的身份拒绝预检37/38已原样归档；用显式GscBuildCommit/GscSourceRoot重新构建后42/42通过。既有66款可见宿主为a56 SHA；当前4a9升级profile与页面首开/复开实机时延仍缺，Task30总体待验。清理18,943,414 B逻辑量、卷读数与TRX依赖保留见[Task30摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。产品4a9 #1836双SDK成功；PID40980根入口预检沿用前记，Task13最后。
 ## 2026-12-09 Task29 当前产品源复核
 
 产品源4a9与checkout 2d3的`src/tests`一致；SDK9 Release/net472定向空间不足回归1/1通过，0失败/跳过，exit0。TRX及当前程序集身份集中在[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-09-当前产品源空间不足保护复核)。既有64款合成宿主证据只验证共享锁替代、旧文件保护及同路径重试；真实磁盘耗尽与专属提示仍缺，总项待验。产品4a9 #1836两个SDK job已成功；本地入口PID40980预检未调用Run.cmd。Task13保持最后。

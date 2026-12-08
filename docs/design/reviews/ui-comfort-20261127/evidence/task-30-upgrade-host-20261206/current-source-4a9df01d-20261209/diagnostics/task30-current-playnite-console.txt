@@ -1,0 +1,68 @@
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.46]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:03.32]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:03.39]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.InboxCacheCaptionUsesRelativeTimeAndFullTimeTooltip [24 ms]
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.SameContextFailureKeepsTheLastSuccessfulTimestampAndBecomesStale [18 ms]
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.NewContextFailureDoesNotReuseThePreviousContextCache [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.InboxStaleCaptionUsesRelativeTimeAndKeepsFullTimeAvailable [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.InboxCacheCaptionWithoutSuccessDoesNotInventTimestamp [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.CancellingAContextWithoutCacheDoesNotInventAReadyState [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.MediaWorkspaceStateCacheTests.InboxModesDoNotShareSuccessTimestamps [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_ReportsMissingProgramsAndDirectoriesWithoutCreatingThem [263 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_InvalidTaskHistoryStateFallsBackToDefaults [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.EditBaselineSurvivesDetachedViewAndCommitClearsTheBuffer [6 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_RejectsUnknownSchemaEnumAndOversizedInput [17 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_InvalidValuesDoesNotMutateCurrentSettings [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.ExportImport_RoundTripsNonSecretSettings [40 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.CancelEditRaisesRevertedNotificationAfterRestoringValues [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.Import_LegacyPackageUsesDefaultsForNewFields [2 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.DeviceIdentityRoundTripsInInstalledSettingsButNotPortableTransfer [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PortableSettingsTests.SettingsFingerprintIgnoresDeviceIdentityButTracksEditableValues [1 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.NewNotificationDoesNotTakeKeyboardFocusFromSearch [2 s]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ClearFiltersResetsSearchAndScopeToCurrentGame [404 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(themeMode: Light) [732 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape(themeMode: Dark) [651 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(themeMode: Dark) [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ShellEquivalentNarrowInboxKeepsFiltersAndBatchScopeReachable(themeMode: Light) [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeUsesItsOwnRowInCompactAndWideLayouts [57 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.DenseNotificationTitleKeepsItsFullTextAvailableToMouseAndAutomation [383 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.GameScopeKeepsKeyboardFocusAndOffersAllGamesFromEmptyResults [396 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.CompactHostColumnFitKeepsAutoScrollAvailable(themeMode: Light) [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.CompactHostColumnFitKeepsAutoScrollAvailable(themeMode: Dark) [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.CompactLayoutKeepsListOpenAndMakesDetailsAnExplicitToggle [59 ms]
+  已通过 GameSaveCenter.Playnite.Tests.NotificationInboxViewBehaviorTests.ReadActionsUseBoundCommandsAndExposeTheirSafetyScopeToAutomation [412 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R09ThemeSwitchBehaviorTests.ThemeSwitchUpdatesPopupIconAndPlaceholderBeforeTheNextRenderWithoutHostPollution [92 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PluginSettingsLoadRecoveryTests.CorruptViewPreferencesAreDiscardedWhileOtherSettingsAndOriginalFileArePreserved [19 ms]
+  已通过 GameSaveCenter.Playnite.Tests.PluginSettingsLoadRecoveryTests.MalformedSettingsJsonFallsBackAndKeepsRecoverableBackup [4 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.RapidNavigationUpdatesPageTitleSelectionAndKeepsFocusOnTheChosenNavigationItem [7 s]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.CachedProductionPagesPreserveBindingSelectionAndScrollAcrossNavigation [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ProductionPageHostUsesLightEntranceOnlyWhenContentChangesAndNeverBlurs [110 ms]
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.CachedWorkspacePagesRestoreTabsAndTaskFiltersWithoutRefreshing [2 s]
+[xUnit.net 00:00:28.00]   Finished:    GameSaveCenter.Playnite.Tests
+δ���������쳣:  System.Runtime.InteropServices.InvalidComObjectException: COM ����������� RCW �ֿ���Ͳ�����ʹ�á�
+   �� System.Windows.Input.TextServicesContext.StopTransitoryExtension()
+   �� System.Windows.Input.TextServicesContext.Uninitialize(Boolean appDomainShutdown)
+   �� MS.Internal.ShutDownListener.HandleShutDown(Object sender, EventArgs e)
+δ���������쳣:  System.Runtime.InteropServices.InvalidComObjectException: COM ����������� RCW �ֿ���Ͳ�����ʹ�á�
+   �� System.Windows.Documents.TextServicesHost.OnUnregisterTextStore(Object arg)
+   �� System.Windows.Documents.TextStore.OnDetach(Boolean finalizer)
+   �� System.Windows.Documents.TextEditor.DetachTextStore(Boolean finalizer)
+   �� MS.Internal.ShutDownListener.HandleShutDown(Object sender, EventArgs e)
+δ���������쳣:  System.Runtime.InteropServices.InvalidComObjectException: COM ����������� RCW �ֿ���Ͳ�����ʹ�á�
+   �� System.Windows.Documents.TextServicesHost.OnUnregisterTextStore(Object arg)
+   �� System.Windows.Documents.TextStore.OnDetach(Boolean finalizer)
+   �� System.Windows.Documents.TextEditor.DetachTextStore(Boolean finalizer)
+   �� MS.Internal.ShutDownListener.HandleShutDown(Object sender, EventArgs e)
+  已通过 GameSaveCenter.Playnite.Tests.R08PageSwitchBehaviorTests.ResponsiveLayoutUpdatesOnlyTheHostedPageAndRefreshesItOnActivation [338 ms]
+
+测试运行成功。
+测试总数: 38
+     通过数: 38
+总时间: 41.0780 秒
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\playnite\current-trx\task30-current-playnite-bf791d62.trx

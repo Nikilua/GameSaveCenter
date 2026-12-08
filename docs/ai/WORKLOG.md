@@ -120,6 +120,14 @@ Windows-MCP 当前桌面截图全黑且只枚举到ChatGPT窗口，因此未声�
 
 **清理与磁盘。** 历史独立测试输出 `.tmp/comfort-task7-current-06dcc46c-tests` 有320个文件、30,958,443 B；此前已核对无重解析点、Git跟踪、嵌套Git、运行进程或文档依赖。其精确 `Remove-Item -LiteralPath ... -Recurse -Force` 请求先前在 PowerShell 启动前被自动审查拒绝，未删除且未换其他方式；逻辑删除0 B。本次隔离宿主 profile `.tmp/comfort-task7-visible-ffb461dc-profile` 保留为下一个性能批次复制的数据种子；官方 shutdown 后 Playnite/Worker 均已退出。任务收尾 C/D 可用空间为5,797,683,200 / 4,081,029,120 B，没有文件删除，也不把余量变化归因于清理。Task13冻结验收最后执行。
 
+## 2026-12-09 舒适度任务 30：当前产品源回归与清理收尾
+
+**场景、已有覆盖与缺口。** 对照[清单第30项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：隔离升级旧设置/SQLite，保留同名游戏、备注、无封面备份与偏好，并检查历史、通知、媒体页首开/复开。既有 a56 可见宿主覆盖备注、主题、键盘 A/B 和页面重开；当前4a9产品源带升级数据、私有 IPC 与应用级首开/复开时延仍未实测，Task30总体“待验及原因”。
+
+**当前源码回归与诊断。** checkout `bf791d62ecfc6264f834479b10c5a449fa999213` 的 `src/tests` 与产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 相同。SDK9.0.302 / Release / VSTest17.14.1 的 SQLite 迁移4、设置12、页面导航5、主题1、通知13、媒体7，共42/42通过、0失败、0跳过；两测试项目构建均exit0、0警告/错误。首次旧99c程序集对bf791 checkout触发仓库身份保护，37/38、1失败；原始TRX/console保留后，以显式 `GscBuildCommit` 与 `GscSourceRoot` 重建并42/42通过，未改断言和筛选。自动化子场景“已实施并验证”，结果与程序集/TRX身份见[Task30唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。
+
+**产品门禁、清理与余留。** 4a9产品 SHA 的 Windows #1836 基线和 SDK10 jobs均completed/success；本机根入口复用Task18/24诊断，隔离PID40980预检exit1、未调用 `GameSaveCenter-Run.cmd`，本批只有测试和文档证据，无产品文件改动。清理前确认9个目标均在仓库 `.tmp/comfort-task30-current-bf791d62`，路径链/内容无重解析点、跟踪文件、嵌套Git/注册工作树和活动构建/测试进程；10份归档源哈希一致。执行精确 `Remove-Item -LiteralPath ... -Recurse -Force` 后，58文件、75目录、18,943,414 B逻辑删除，9个目标均消失。最后测试后样本至清理复核读数的C/D余量变化为+286,720 / +18,849,792 B，采样并非同步即时前后值，不将全部变化归因于删除。保留749文件/177目录/172,260,015 B的 `artifacts`，因为成功TRX `codeBase` 依赖其中测试程序集和依赖；详细数字与路径见唯一摘要。Task13仍最后执行。
+
 ## 2026-12-07 舒适度任务 30：当前主线迁移与主题复核
 
 **场景、已有覆盖与缺口。** 对照[清单第30项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：将隔离的旧版 Playnite 配置/SQLite 升级到当前版本，保留两款同名游戏、备注、无封面关系和视图偏好，并可首次及再次打开历史、通知、画廊。既有 Task30 唯一 README 记录 a56 产品宿主中 0.6.72→0.6.73 的浅深主题、键盘切换、旧备注与空媒体/通知页；旧迁移/配置/页面主题自动化合计40/40。当前可见宿主包是 a56，不是当前产品SHA 87da；窗口级页面首开/复开统一计时仍未覆盖。此次只复核当前源上的迁移和页面行为，不把自动化冒充实际宿主升级。

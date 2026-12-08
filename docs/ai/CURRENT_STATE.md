@@ -1,3 +1,6 @@
+## 2026-12-09 Task30 当前产品源迁移与页面自动化复核
+
+当前checkout `bf791d62ecfc6264f834479b10c5a449fa999213` 的 `src/tests` 与产品SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 相同。显式设置程序集源码根/提交元数据后，SDK9 Release/VSTest17.14.1 的SQLite迁移4/4、设置12/12、页切5/5、主题1/1、通知13/13、媒体7/7共42/42通过，0失败/0跳过；构建0警告/错误。第一次用Task28旧99c程序集对bf checkout运行时R08身份保护正确拒绝源码读取，37/38，原TRX/console保留，随后同SHA正确重建并42/42通过。自动化“已实施并验证”；现有a56宿主不是当前4a9，可见升级profile、私有IPC及应用级首开/复开耗时仍“待验及原因”。清理逻辑删除18,943,414 B；volume读数及保留的TRX依赖产物见[Task30唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。产品#1836两SDK成功；根入口PID40980预检exit1未调用Run.cmd，本批无产品文件改动。Task13仍最后。
 ## 2026-12-09 Task29 当前产品源空间不足保护复核
 
 产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `2d3b3f645e2561cd19776912743b004a50de08b4` 的 `src/tests` 一致。SDK 9.0.302 / Release / VSTest 17.14.1 当前源码回归 `DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 1/1 通过、0失败/0跳过，进程 exit 0；用例注入 `0x80070070` 并检查旧 PNG、临时文件、选中顺序、同路径重试和像素。TRX、console 与程序集身份归档在[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-09-当前产品源空间不足保护复核)。既有带64款合成游戏可见宿主只模拟共享锁占用，目标保护及重试“已实施并验证”，不代表真实磁盘耗尽；真实耗尽专属提示仍待，Task29总体“待验及原因”。产品4a9 #1836两侧CI成功；本机根入口沿用PID40980预检exit1、未调用Run.cmd诊断，本批无产品文件改动。Task13仍最后。

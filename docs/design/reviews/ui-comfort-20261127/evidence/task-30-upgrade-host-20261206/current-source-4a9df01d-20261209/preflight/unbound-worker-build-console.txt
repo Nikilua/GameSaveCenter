@@ -1,0 +1,10 @@
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Contracts\release\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Core\release\GameSaveCenter.Core.dll
+  GameSaveCenter.Worker -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Worker\release\GameSaveCenter.Worker.dll
+  GameSaveCenter.Worker.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task30-current-bf791d62\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:01:10.01

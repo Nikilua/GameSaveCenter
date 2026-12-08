@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "task": 30,
+  "date": "2026-12-09",
+  "scenario": "隔离升级旧配置/SQLite并核对历史、通知、媒体页；保留设置、同名游戏、备注、无封面备份及偏好。",
+  "checkoutSha": "bf791d62ecfc6264f834479b10c5a449fa999213",
+  "productSourceSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+  "sourceAndTestsMatchProductSource": true,
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release",
+  "targets": {
+    "playnite": "net472",
+    "worker": "net8.0-windows10.0.19041.0"
+  },
+  "successfulBuild": {
+    "mechanism": "dotnet build --no-restore --no-incremental; explicitly supplied GscBuildCommit and GscSourceRoot to bind assemblies to current checkout",
+    "playnite": {
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0,
+      "console": "diagnostics/task30-current-playnite-build-console.txt"
+    },
+    "worker": {
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0,
+      "console": "diagnostics/task30-current-worker-build-console.txt"
+    }
+  },
+  "assemblies": {
+    "playnite": {
+      "productVersion": "0.6.73+bf791d62ecfc6264f834479b10c5a449fa999213",
+      "bytes": 2646528,
+      "sha256": "C279CE16209862EBD98E2824309C82DA82CDA072E4C66118EB1AD8545CFE137F"
+    },
+    "worker": {
+      "productVersion": "0.6.73+bf791d62ecfc6264f834479b10c5a449fa999213",
+      "bytes": 938496,
+      "sha256": "6898514D23E6FDA76680056C7E1CB89F5461C6CED9390A05C5F22CBB40DEE162"
+    }
+  },
+  "currentSourceRun": {
+    "playnite": {
+      "filter": "PortableSettingsTests|PluginSettingsLoadRecoveryTests|R08PageSwitchBehaviorTests|R09ThemeSwitchBehaviorTests|NotificationInboxViewBehaviorTests|MediaWorkspaceStateCacheTests",
+      "total": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "trx": "tests/Task30-current-playnite-bf791d62.trx",
+      "bytes": 62826,
+      "sha256": "60844973331D3C4DC4B360FEE15961CB83162673B7A10916EFFF266ACA3601EB",
+      "groups": [
+        {
+          "name": "PortableSettingsTests",
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "PluginSettingsLoadRecoveryTests",
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "R08PageSwitchBehaviorTests",
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "R09ThemeSwitchBehaviorTests",
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "NotificationInboxViewBehaviorTests",
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "MediaWorkspaceStateCacheTests",
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "worker": {
+      "filter": "DatabaseMigrationHarnessTests",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "trx": "tests/Task30-current-worker-bf791d62.trx",
+      "bytes": 7683,
+      "sha256": "6BCEF42A54FABF71F8457A24061DCB4969C12D8EA3959252CEDD9B1098A1CEEB"
+    },
+    "total": {
+      "tests": 42,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0
+    },
+    "execution": "Console automated test run; no claim of current visible Playnite rendering or isolated desktop."
+  },
+  "preflight": {
+    "identityMismatch": {
+      "checkoutSha": "bf791d62ecfc6264f834479b10c5a449fa999213",
+      "assemblyCommit": "99c2107292120fe625e90d872dc92cf661b2a3a4",
+      "total": 38,
+      "passed": 37,
+      "failed": 1,
+      "skipped": 0,
+      "exitCode": 1,
+      "failure": "TestRepositoryContext correctly rejected reading source because assembly commit and checkout HEAD differed.",
+      "trx": "preflight/task30-current-playnite-identity-preflight-bf791d62.trx",
+      "trxSha256": "98FA2987E9187B7BB94A79456E3D436AA89D9D7886BC4208B960E5A707447A25",
+      "console": "preflight/identity-mismatch-playnite-console.txt",
+      "consoleSha256": "07B8F791FA1B42B61646BD2844E04CF0B9DFF487E4EDA02A4D37EF9B313DAE0B"
+    },
+    "unboundRebuild": {
+      "playniteProductVersion": "0.6.73+unknown",
+      "playniteAssemblyBytes": 2646016,
+      "playniteAssemblySha256": "4CE38AE202BFA3C4B8F779002AA9A70F3B3937F42BCB912A6EE4D626D6E04EB2",
+      "workerProductVersion": "0.6.73+unknown",
+      "workerAssemblyBytes": 938496,
+      "workerAssemblySha256": "4D017CDFA21C240634F9655B8BFC173F319D550AFC233D02FBB9923EFE6620DC",
+      "resolution": "Rebuilt again with explicit source and commit metadata; no assertions or filters were changed.",
+      "playniteConsole": "preflight/unbound-playnite-build-console.txt",
+      "workerConsole": "preflight/unbound-worker-build-console.txt"
+    }
+  },
+  "visibleHost": {
+    "latestRealHostProductSha": "a56db8a11e6f2a831a5ce600aac9b9daabb04f59",
+    "evidence": "Existing Task30 README host screenshots and 66-game synthetic profile",
+    "currentProductShaHostRun": false,
+    "gap": "Current 4a9 visible upgraded-profile launch, page first-open/reopen timing and IPC not verified.",
+    "status": "待验及原因"
+  },
+  "productGate": {
+    "productSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "windowsRun": 1836,
+    "baselineJob": 147471760018,
+    "baseline": "completed/success",
+    "sdk10Job": 147471760653,
+    "sdk10": "completed/success",
+    "localRootEntry": "Existing Task18/24 diagnosis: isolated PID40980 preflight exit 1; GameSaveCenter-Run.cmd not called. This batch changed no product files; no new root entry run."
+  },
+  "outputRoot": ".tmp/comfort-task30-current-bf791d62",
+  "retainedArtifacts": {
+    "path": ".tmp/comfort-task30-current-bf791d62/artifacts",
+    "reason": "Successful current TRX codeBase points into this current-source test artifact tree."
+  },
+  "cleanup": {
+    "targets": [
+      ".tmp/comfort-task30-current-bf791d62/diagnostics",
+      ".tmp/comfort-task30-current-bf791d62/playnite/temp",
+      ".tmp/comfort-task30-current-bf791d62/playnite/current-temp",
+      ".tmp/comfort-task30-current-bf791d62/playnite/trx",
+      ".tmp/comfort-task30-current-bf791d62/playnite/current-trx",
+      ".tmp/comfort-task30-current-bf791d62/worker/temp",
+      ".tmp/comfort-task30-current-bf791d62/worker/current-temp",
+      ".tmp/comfort-task30-current-bf791d62/worker/trx",
+      ".tmp/comfort-task30-current-bf791d62/worker/current-trx"
+    ],
+    "deletedFiles": 58,
+    "deletedDirectories": 75,
+    "logicalDeletedBytes": 18943414,
+    "allTargetsAbsentAfterDelete": true,
+    "preDeleteChecks": {
+      "allResolvedInsideRepositoryTmp": true,
+      "reparsePoints": 0,
+      "trackedFiles": 0,
+      "nestedGitOrRegisteredWorktrees": 0,
+      "activeBuildOrTestProcesses": 0,
+      "archivedSourceHashesMatched": 10
+    },
+    "volumeFreeBytes": {
+      "lastPostTestSample": {
+        "C": 5277200384,
+        "D": 20200374272
+      },
+      "postCleanupVerification": {
+        "C": 5277487104,
+        "D": 20219224064
+      },
+      "observedDeltaBetweenSamples": {
+        "C": 286720,
+        "D": 18849792
+      },
+      "interpretation": "The measurements bracket cleanup but were not synchronized immediate before/after samples; report only the observed delta and do not attribute all volume movement to deletion."
+    },
+    "retainedArtifacts": {
+      "path": ".tmp/comfort-task30-current-bf791d62/artifacts",
+      "files": 749,
+      "directories": 177,
+      "bytes": 172260015,
+      "reason": "Successful TRX codeBase references the current-source test assemblies and dependencies in this tree."
+    }
+  }
+}
