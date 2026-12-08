@@ -1,3 +1,6 @@
+## 2026-12-09 Task12 当前源复核
+
+当前产品 4a9 的 `src/tests` 与文档 HEAD ef7d 相同。SDK9 Release重建后，R02忙态组在私有 WinSta0 6/6通过；自动化执行门有当前源证据，真实备份/恢复双击和 UIA仍待验，Task12总体不升格。唯一摘要和哈希见[Task12 Worklog / summary](WORKLOG.md#2026-12-02-舒适度任务-12-生产客户端跨-worker-重启)与[summary.json](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-ef7d-20261209/summary.json)。Task13冻结验收仍最后；遇到不可操作宿主时记录限制并继续其他任务。
 ## 2026-12-09 Task8 当前源性能复测
 
 4a9产品与checkout `95bff82c94f82fe9639330dd4a2e87b7b323bf72` 的src/tests一致。SDK9/VSTest17.14.1 `LargeLibraryPerformanceTests` 5/5；2,000游戏筛选P50/P95/max为45/47/60 ms，d525为45/46/46 ms，实测收益不足，不改实现。该ViewModel计时不含WPF首绘，Task8总体仍待慢I/O、过期请求、峰值并发与端到端体验复核。唯一摘要：[Task8当前源](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-4a9df01d-20261209/summary.json)。

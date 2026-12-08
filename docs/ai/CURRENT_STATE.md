@@ -1,3 +1,6 @@
+## 2026-12-09 Task12 当前产品源忙态复核
+
+产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `ef7d9283f35bcb45b98774dcefdf6bee5d49e176` 的 `src/tests` 完全一致。SDK9 Release重建0警告/错误；R02BusyStateTests 私有WinSta0 6/6通过、0失败/跳过，Default输入桌面未变，覆盖原子拒绝重复调用、失败/取消恢复及生产按钮忙态视觉。复用 bf791 程序集时仓库身份保护正确拒绝1项，随后按当前HEAD重建再测，不计旧程序集结果。自动化执行门“已实施并验证”；当前SHA实际宿主重复备份/恢复及UIA仍待，总项“待验及原因”。详细计数、TRX和程序集哈希见[Task12当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-ef7d-20261209/summary.json)。产品代码未改，4a9 #1836双SDK沿用；Task13仍最后。
 ## 2026-12-09 Task8 当前4a9产品源性能复测
 
 产品SHA 4a9与checkout `95bff82c94f82fe9639330dd4a2e87b7b323bf72` 的src/tests一致。SDK9/VSTest17.14.1当前源码选框性能回归5/5通过、0失败/0跳过；2,000款游戏30次SearchText→FilteredCount为P50/P95/max 45/47/60 ms，对d525的45/46/46 ms无稳定收益，因此微基准“实测收益不足”，不改产品。ViewModel计时不代表WPF首绘；慢I/O、旧请求重叠、宿主峰值并发和首批/首图时延仍待，Task8总体“待验及原因”。唯一样本、TRX和清理数据见[Task8摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-4a9df01d-20261209/summary.json)。

@@ -1,0 +1,138 @@
+{
+  "task": 12,
+  "productSourceCommit": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+  "buildCheckoutCommit": "ef7d9283f35bcb45b98774dcefdf6bee5d49e176",
+  "sourceAndTestTreeEqualsProduct": true,
+  "sourceComparison": "git diff --quiet bf791d62ecfc6264f834479b10c5a449fa999213..4a9df01d816c199aabc16512746a4dd4fab77a75 -- src tests; git diff --quiet 4a9df01d816c199aabc16512746a4dd4fab77a75..HEAD -- src tests",
+  "build": {
+    "sdk": "9.0.302",
+    "configuration": "Release",
+    "framework": "net472",
+    "exitCode": 0,
+    "warnings": 0,
+    "errors": 0,
+    "assemblyProductVersion": "0.6.73+ef7d9283f35bcb45b98774dcefdf6bee5d49e176",
+    "assemblyPath": ".tmp/comfort-task12-current-4a9df01d-20261209/artifacts/bin/GameSaveCenter.Playnite.Tests/release/GameSaveCenter.Playnite.Tests.dll",
+    "assemblyBytes": 2646528,
+    "assemblySha256": "B4CAA9E978AB8973048A31444824D0A908521F1BD498245CBB61EA643C33B49C"
+  },
+  "test": {
+    "runner": "VSTest 17.14.1",
+    "class": "GameSaveCenter.Playnite.Tests.R02BusyStateTests",
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "trx": ".tmp/comfort-task12-current-4a9df01d-20261209/tests-current/task12-current-busy-state.trx",
+    "trxBytes": 11084,
+    "trxSha256": "ED6C6B54375D79CC2022ABE66D3458FACD47CCEB63B76A7F12C78250E41E1619",
+    "console": ".tmp/comfort-task12-current-4a9df01d-20261209/diagnostics-current/vstest-console.txt",
+    "consoleBytes": 1776,
+    "consoleSha256": "A211C536339A63BC84FD0AF86367F04D0D50385F62851D69538B470E2DD1A3A3",
+    "coverage": [
+      "BusyOperationCoordinator pending lifecycle and duplicate rejection",
+      "Busy state restored after exception and cancellation",
+      "Production button width, text, focus and busy indicator states"
+    ]
+  },
+  "desktop": {
+    "windowStation": "WinSta0",
+    "desktop": "GscTask12Busy_d77a45873cd94ac7afcbfbafaf79dbdc",
+    "inputDesktopBefore": "Default",
+    "inputDesktopAfter": "Default",
+    "timedOut": false,
+    "testProcessExited": true
+  },
+  "priorIdentityGuardAttempt": {
+    "assemblyBuildCommit": "bf791d62ecfc6264f834479b10c5a449fa999213",
+    "checkoutHead": "ef7d9283f35bcb45b98774dcefdf6bee5d49e176",
+    "total": 6,
+    "passed": 5,
+    "failed": 1,
+    "skipped": 0,
+    "reason": "TestRepositoryContext correctly rejected reading source because assembly and checkout HEAD did not match; not counted as a product regression",
+    "trx": ".tmp/comfort-task12-current-4a9df01d-20261209/tests/task12-current-busy-state.trx",
+    "trxBytes": 14056,
+    "trxSha256": "FFDD123C3B53C664F66871F520D8F8D494B9514F44ACC5061CB28B5513FE9895",
+    "console": ".tmp/comfort-task12-current-4a9df01d-20261209/diagnostics/task12-vstest-console.txt",
+    "consoleSha256": "F4873EB62B6BBD2D38B089AE4EA04006697239A68C954ED9BECFEDBE91AE9963",
+    "vstestHostDiagnostic": ".tmp/comfort-task12-current-4a9df01d-20261209/diagnostics/vstest-diagnostics.host.26-12-09_03-55-25_90165_5.txt",
+    "vstestHostDiagnosticSha256": "01AECB106CEC8A5720F15561B4D5E1DCCFC989BDA63D33A593E9798955BCDC68"
+  },
+  "coverageBoundary": "Automation/off-screen WPF only. The visible Playnite repeated backup/restore submission and UIA remain unverified; overall Task12 stays 待验及原因.",
+  "productGate": {
+    "productCodeChanged": false,
+    "rootEntryRerun": false,
+    "priorProductRootEntry": "4a9df01d: isolated Playnite preflight exited 1 before GameSaveCenter-Run.cmd; this evidence-only batch did not rerun it",
+    "workflow1836": "baseline and SDK 10 jobs completed/success"
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": ".tmp/comfort-task12-current-4a9df01d-20261209/test-temp",
+        "files": 19,
+        "directories": 24,
+        "logicalBytes": 8901884
+      },
+      {
+        "path": ".tmp/comfort-task12-current-4a9df01d-20261209/test-temp-current",
+        "files": 18,
+        "directories": 24,
+        "logicalBytes": 8292506
+      },
+      {
+        "path": ".tmp/comfort-task12-current-4a9df01d-20261209/global.json",
+        "files": 1,
+        "directories": 0,
+        "logicalBytes": 85
+      }
+    ],
+    "totalFiles": 38,
+    "totalDirectories": 48,
+    "totalLogicalBytes": 17194475,
+    "allTargetsVerifiedAbsent": true,
+    "reparsePoints": 0,
+    "gitTrackedEntries": 0,
+    "registeredWorktrees": 0,
+    "documentReferences": 0,
+    "temporaryTestProcesses": [
+      30344,
+      45752,
+      47360,
+      51000,
+      48912
+    ],
+    "allTemporaryTestProcessesExited": true,
+    "folderDeletionVolumeFreeBefore": {
+      "C": 5251108864,
+      "D": 19893268480
+    },
+    "folderDeletionVolumeFreeAfter": {
+      "C": 5250977792,
+      "D": 19910520832
+    },
+    "folderDeletionObservedDelta": {
+      "C": -131072,
+      "D": 17252352
+    },
+    "globalFileVolumeFreeBefore": {
+      "C": 5250355200,
+      "D": 19910324224
+    },
+    "globalFileVolumeFreeAfter": {
+      "C": 5250355200,
+      "D": 19910324224
+    },
+    "globalFileObservedDelta": {
+      "C": 0,
+      "D": 0
+    },
+    "retainedArtifactRoot": {
+      "path": ".tmp/comfort-task12-current-4a9df01d-20261209/artifacts",
+      "files": 523,
+      "logicalBytes": 49222934,
+      "reason": "The successful TRX CodeBase points to the rebuilt test DLL here; retained for replay."
+    }
+  }
+}
