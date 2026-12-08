@@ -1,3 +1,7 @@
+## 2026-12-09 Task5 当前产品源适用性
+
+当前 4a9 与 5c716 可见宿主的通知页 XAML/代码后端/视图行为测试一致，批量业务 VM/命令也未变。5c716 深浅主题 980×640 长标题与搜索的实际宿主证据可复用于相同页面实现；不能代表 4a9 根入口/安装身份，也不补足读屏客户端或完整组合。Task5 总项继续待验，唯一说明在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-09-当前产品源适用性复核)。
+
 ## 2026-12-09 Task22 当前产品源一致性
 
 Task22 的 87da 可见宿主批量已读数据边界及画廊移除焦点可继续用于当前 4a9 未变的命令路径：通知批量命令/VM、回顾移除命令和 `NotificationInboxReadActionsTests` / `ProgressRecapOrderBehaviorTests` 未变。4a9 后续变更是通知列宽/紧凑响应式排布与历史日历行布局；这不证明 4a9 的窄窗宿主表现。真实 UIA/读屏事件和最终浅色、窄窗、减少动效宿主矩阵仍待，Task22 总项不升格。唯一依据在[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-09-当前产品源一致性复核)。

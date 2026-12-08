@@ -201,3 +201,11 @@ Task 5 总项仍为“待验及原因”：当前 980×640 长标题已补齐两
 **误装与清理边界。** 首次入口运行漏设 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR`，将 d525 安装到了真实 `%APPDATA%/Playnite/Extensions`。事务 `artifacts/install-attempts/d1e10ae33ca3419eb43411c86fe58057.json` 证明原扩展被移动到 `.__old-57af63d970ff49f69a3733efab394e0f` 后该备份路径已不存在；没有可逐字节恢复的先前安装包。未对真实库执行任何导入、备份或恢复；后续不再写入真实 profile。紧接着正确隔离入口再次通过。错误尝试的构建/安装摘要与原始诊断保存在 `artifacts/build-diagnostics/`；它们不是通过证据。
 
 **清理核对。** C/D 余量在检查前为 4.02/18.65 GiB，检查后为 4.01/17.65 GiB；本轮未删除文件（逻辑删除 0 B），这些余量波动不计作本轮回收。唯一 `.tmp/comfort-task5-root-d525b7e6-retry2-20261208` 共 263,451,277 B / 632 个文件，因隔离 Playnite 仍运行而保留。`artifacts/gsc-b/4e4d59bc`（284,714,126 B）是当前运行对应的最新构建，保留；旧 `artifacts/gsc-b/823bdf53`（290,541,583 B / 1,033 个文件）被 `artifacts/build-diagnostics/20261208T000149796Z-49098b6b/` 的入口/测试诊断引用，按证据留存规则保留。没有发现其他 `comfort-task5-root-*` 临时目录可清理。
+
+## 2026-12-09 当前产品源适用性复核
+
+**场景与源比对。** 对照[清单第5项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#5-编号)：980×640/1040×700 阅读范围、级别、时间、搜索和批量范围，覆盖当前游戏长名称、未选中游戏与多行通知。产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与本次文档 checkout `c38ed518be42ec0a498889e859a37f724fc3a41b` 的 `src/tests` 一致；通知页 XAML、`NotificationInboxView.xaml.cs`、`NotificationInboxViewBehaviorTests.cs`、`NotificationInboxReadActionsTests.cs` 与宿主 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 完全一致，业务 ViewModel/命令没有变化。后续 5c716→4a9 的差异只在日历/主题资源，不涉及通知页。
+
+**可复用证据与边界。** 5c716 的实际 Playnite 已在 980×640 深浅主题核对当前游戏长标题；深色键盘搜索到 10/53，Worker build identity、合成 profile 和私有管道见上节。由于通知页实现与当前 4a9 相同，这些视图场景可以复用为“已有证据满足”；同一 SHA 的 Task30 checkout 又对 4a9 相同的 `src/tests` 执行 `NotificationInboxViewBehaviorTests` 13/13 通过（见[Task30当前源摘要](../task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)）。它们不替代 4a9 的根入口/安装程序集身份，也不证明本轮没有实际重放的完整筛选组合、真实读屏顺序或未在 980×640 宿主覆盖的 1040×700 组合。
+
+本次只比较文件身份和既有记录，没有启动 Playnite或改合成数据；4a9 的根入口此前在宿主隔离预检处退出，未调用 `GameSaveCenter-Run.cmd`，当前 UIA 仍只能得到 `EmptyWindowAutomationPeer`。因此 Task5 的相同页面/操作子场景“已有证据满足”，最终安装身份、组合宿主与真实 UIA/读屏仍“待验及原因”，总项不升格。Task13 冻结验收仍最后执行。
