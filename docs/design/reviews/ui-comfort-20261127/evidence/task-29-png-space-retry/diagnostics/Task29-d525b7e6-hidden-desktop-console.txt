@@ -1,0 +1,17 @@
+[repo]\artifacts\gsc-b\4e4d59bc\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.50]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.89]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:02.94]   Starting:    GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:03.66]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview [659 ms]
+
+测试运行成功。
+测试总数: 1
+     通过数: 1
+总时间: 5.1667 秒
+结果文件: [repo]\.tmp\comfort-task29-current-d525b7e6-20261208\results\Task29-d525b7e6-disk-full-retry.trx

@@ -15739,3 +15739,10 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 根入口与双 SDK 证据绑定产品 SHA d525b7e6，本批代码测试未变，重用[Task5 d525 最终门禁](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)：入口实际调用 GameSaveCenter-Run.cmd、exit 0，TRX 2,173（2,115通过、0失败、58跳过），安装 0.6.73 与六程序集 identity 匹配；Windows run #1830 基线 job 147084583768、SDK 10 job 147084583448 completed/success。本批纯文档和证据归档，不重跑入口。
 
 临时目录位于 .tmp/comfort-task8-current-d525b7e6-20261208；核实 23 文件共8,299,519 B，无重解析点、Git跟踪、worktree、文档引用或活动 dotnet/testhost 进程，PowerShell Remove-Item -LiteralPath -Recurse -Force 后确认路径消失。逻辑删除8,299,519 B；C盘空余4,365,959,168 B前后不变，D盘空余从19,974,062,080到19,982,401,536 B（+8,339,456 B），不把卷增量全归因清理。清理过程中第一次 CIM 进程枚举因拒绝访问中止、未删除；随后普通进程查询确认无 dotnet/testhost/vstest.console，重新核路径和空间后才删除。Task13 冻结验收仍最后。
+
+## 2026-12-08 Task29 d525 当前源磁盘不足保护回归
+
+对照[清单第29项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：保存回顾 PNG 遇到磁盘空间不足时保留旧文件、清理部分写入临时文件、保留选择/编排并支持同路径重试。已有可见宿主 2/9 选择在共享锁失败后保留旧 PNG 字节、0 临时文件及原顺序，释放锁后同路径成功；这是目标占用替代，不是真实磁盘耗尽或 0x80070070 用户提示。
+本批在与产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 相同的 src/tests 上，使用 SDK 9.0.302、Release/net472，从仓库外运行根入口构建输出。精确 R11HistoryTimeNavigationBehaviorTests.DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview 在独立 WinSta0 隐藏 WPF 桌面 1/1 通过、0失败/跳过，exit 0；隔离输入桌面 Default 前后未变。测试注入 IOException/HResult 0x80070070，验证旧 PNG 字节、临时目录、选择与顺序、同路径成功重试及逐像素输出。TRX及原始桌面结果见[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md#2026-12-08-d525-当前产品源磁盘不足保护回归)。当前自动化保护与重试子场景“已实施并验证”；真实耗尽磁盘/可见 Playnite 专属提示仍“待验及原因”，总体Task29不升格。
+产品未改；d525根入口实际调用 GameSaveCenter-Run.cmd 并exit 0，TRX 2,173（2,115通过、0失败、58跳过），ZIP/PEXT/0.6.73、六程序集身份和Windows run #1830双SDK结果已在[Task5同SHA门禁](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)记录。本批是定向回归与文档/证据补记，没有源码、测试、脚本、资源或打包改动，不重跑产品入口。
+隔离临时测试目录 5文件、7,925 B；已按路径、reparse、跟踪/worktree/文档引用及进程占用规则核验并删除，PowerShell执行后路径消失。逻辑删除7,925 B，C盘空余4,308,545,536 B前后不变，D盘从19,972,071,424到19,972,096,000 B（+24,576 B）。批次起始C/D约4.01/18.60 GiB。Task13冻结验收仍最后。

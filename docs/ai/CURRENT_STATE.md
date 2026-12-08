@@ -1,3 +1,7 @@
+## 2026-12-08 Task29 d525 当前源保护/重试回归
+
+清单第29项的自动保护子场景在当前产品源复跑 1/1：隔离隐藏 WPF 桌面注入 HResult 0x80070070，验证旧 PNG、临时文件、选中顺序与同路径重试；输入桌面 Default 前后不变。真实磁盘耗尽与可见 Playnite 专属提示仍待验，因此Task29总体仍“待验及原因”。TRX/桌面记录及既有共享锁宿主证据集中于[Task29唯一README](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。产品源码未变，复用 d525 根入口与 Windows #1830 双 SDK成功。Task13冻结验收仍最后。
+
 ## 2026-12-08 舒适度任务8：d525 当前源微基准复核
 
 清单第 8 项仍缺慢 I/O、过期请求重叠、宿主峰值并发和真实首批/首图端到端计时。本轮在与产品 SHA d525b7e6 相同的源码/测试上复跑 LargeLibraryPerformanceTests，5/5 通过、0 失败/跳过；2,000 项选框30次查询 P50/P95 从46/47 ms到45/46 ms，只有1 ms差异且测到 FilteredCount，不代表 WPF 首绘。性能候选“实测收益不足”，没有产品代码改动；Task8整体“待验及原因”。旧宿主与新测试分证据记录于[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。复用 d525 产品根入口 exit 0、TRX 2,173（2,115/0/58）和 Windows #1830 双 SDK 成功。Task13冻结验收仍最后。

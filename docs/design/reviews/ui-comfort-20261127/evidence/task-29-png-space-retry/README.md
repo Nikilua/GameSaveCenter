@@ -47,3 +47,17 @@ Windows workflow run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/r
 ## 2026-12-06 本地临时目录清理结果
 
 清理目标仅为 `.tmp/comfort-task29-host-a56-tests-20261206`（SDK8 解析失败后留下的空目录）和 `.tmp/comfort-task29-host-a56-tests-sdk9`（已将 TRX 归档到本目录 `tests/` 后留下 3,214 B 的副本）。逐项核对解析路径位于仓库 `.tmp`，父链和目录内容无重解析点，无 Git 跟踪文件、工作树、文档引用或本轮外的进程占用。执行 `Remove-Item -LiteralPath ... -Recurse -Force` 被自动审查以 policy block 拒绝；命令未执行、没有改用其他删除方式。复查后两路径仍存在，逻辑删除 0 B。卷空余在删除尝试前后 C 为 6,348,263,424→6,347,931,648 B（−331,776 B，系统变化，不归因清理），D 为 11,189,530,624→11,189,530,624 B（0）。因此保留空目录和 TRX 副本，正式 TRX、宿主截图及运行环境继续保留。
+
+## 2026-12-08 d525 当前产品源磁盘不足保护回归
+
+对照清单第 29 项：所选 PNG 目录写入遇到空间不足时保护旧目标、清理部分写入临时文件、维持已选项目与顺序，并允许同路径重试。既有可见宿主在同一隔离页面验证共享锁失败、旧 PNG 字节不变、0 临时文件、2/9 顺序保留及释放锁后同路径成功；共享锁是目标占用替代，不能证明真实 0x80070070 提示。当前回归补测注入空间不足 HResult，仍不声称真实磁盘耗尽。
+
+当前 checkout 的 src/tests 与产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 无差异。在 SDK 9.0.302、Release、net472 下，单独复跑 R11HistoryTimeNavigationBehaviorTests.DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview：1/1 通过、0 失败、0 跳过，TRX SHA-256 04EB68E217E0093E7B4778574C8969A3C4467084BCDE3386C4FE9C781ED1AE5E。测试在 WinSta0 的独立 GscWpfTask29_ed729c3baccb44fe88ab375ee0b79f16 桌面运行，Default 输入桌面前后不变。用例在目标写入一个字节后抛出 IOException/HResult 0x80070070，检查旧 PNG 逐字节保留、临时文件清零、选择与顺序未变；随后对同路径成功重试并逐像素核对导出图。此为自动化/隐藏桌面测试，不是可见 Playnite 窗口，也没有填满任何磁盘。
+
+- [当前 d525 单测 TRX](tests/Task29-d525b7e6-disk-full-retry.trx)
+- [隐藏桌面控制台](diagnostics/Task29-d525b7e6-hidden-desktop-console.txt)，SHA-256 B52F07E9E2F6721D288AAAEFDC3648312C7495B37DDEBA77CA72831917184492
+- [桌面及进程结果](diagnostics/Task29-d525b7e6-hidden-desktop-result.json)，SHA-256 D583D48FC9E3A0AE7DD3D693E9DD43B557E71FA2DC67BF6C3D0D5C09B3E87ED8
+
+自动化保护/重试子场景按当前 d525 源“已实施并验证”；清单要求的真实磁盘空间不足操作和专属提示仍“待验及原因”，Task29 总体不升格。产品代码未变，沿用 d525 根入口 exit 0、TRX 2,173（2,115通过、0失败、58跳过）与 Windows run #1830 双 SDK 结果；详见[同 SHA 产品门禁](../task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)。
+
+临时目录 .tmp/comfort-task29-current-d525b7e6-20261208 共 5 文件、7,925 B。确认绝对路径严格位于仓库 .tmp、路径链和内容无重解析点、无跟踪文件/工作树/文档引用或 dotnet/testhost/vstest 进程后，PowerShell Remove-Item -LiteralPath -Recurse -Force 删除并核实路径消失。逻辑删除 7,925 B；C 盘空余 4,308,545,536 B 前后不变；D 盘由 19,972,071,424 增至 19,972,096,000 B（+24,576 B），卷变化不全归因于清理。
