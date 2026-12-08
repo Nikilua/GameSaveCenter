@@ -1,3 +1,7 @@
+## 2026-12-08 舒适度任务8：d525 当前源微基准复核
+
+清单第 8 项仍缺慢 I/O、过期请求重叠、宿主峰值并发和真实首批/首图端到端计时。本轮在与产品 SHA d525b7e6 相同的源码/测试上复跑 LargeLibraryPerformanceTests，5/5 通过、0 失败/跳过；2,000 项选框30次查询 P50/P95 从46/47 ms到45/46 ms，只有1 ms差异且测到 FilteredCount，不代表 WPF 首绘。性能候选“实测收益不足”，没有产品代码改动；Task8整体“待验及原因”。旧宿主与新测试分证据记录于[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。复用 d525 产品根入口 exit 0、TRX 2,173（2,115/0/58）和 Windows #1830 双 SDK 成功。Task13冻结验收仍最后。
+
 ## 2026-12-08 Task5 d525 最终门禁与宿主边界
 
 产品 SHA `d525b7e606156567e562f91df950a57a4d25ab1d` 在 `origin/main`；一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,173（2,115通过、0失败、58跳过），ZIP/PEXT/0.6.73和六程序集身份匹配；run #1830 基线与 SDK10 job 均 completed/success。Task5 窄列宽自动化 13/13 与双主题离屏证据只验证列宽子场景。隔离 Playnite 加载了 d525 插件，但停在空库首页、没有 Worker/私有 pipe，最终 SHA 带数据通知操作和真实 UIA仍“待验及原因”；Windows-MCP UIA只给 `EmptyWindowAutomationPeer`，两次侧栏点击被自动审查拒绝，且桌面控制权现属用户。误设缺失的隔离变量曾将 d525 插件安装到真实扩展目录，安装事务已删除原包备份；未操作真实库数据，不再写真实 profile。隔离 PID 31484 与 `Startup Error` PID 40980 尚存，不强杀。详情只见[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)。Task13 冻结验收仍最后。

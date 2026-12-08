@@ -1,3 +1,7 @@
+## 2026-12-08 舒适度任务8性能微基准当前源复核
+
+清单第 8 项：既有 ffb461dc 可见 Playnite 覆盖 100/10,139 历史、精确尾项 1/1、图库 9/9 与 3×3，但操作到首批/首图精确耗时、受控慢 I/O、重叠旧请求和宿主峰值并发仍缺。当前源与 d525b7e606156567e562f91df950a57a4d25ab1d 的 src/tests 相同；从仓库外使用 SDK 9.0.302、Release、.NET Framework 4.7.2，在该 SHA 根入口隔离构建目录执行 LargeLibraryPerformanceTests，TRX 5/5通过、0失败/跳过。2000游戏30次SearchText到FilteredCount的 P50/P95/max 为45/46/46 ms，旧样本为46/47/77 ms；只有1 ms中位差，max分布单轮不可说明收益，且未测UI首绘，因此这项“实测收益不足”，不改性能实现。Task8总体“待验及原因”。唯一数据与清理记录见[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-08-d525-当前源性能复测)。产品 d525 根入口/TRX/六程序集安装与 run #1830 两侧门禁沿用；只改文档与归档证据。Task13仍最后。
+
 ## 2026-12-08 Task23 当前通知键盘自动化复核
 
 当前 checkout `fd4c849d` 的 `src/tests` 与5c7161产品代码相同；SDK9 Release/net472 `NotificationInboxViewBehaviorTests` 11/11通过，0失败/跳过。唯一TRX、控制台、hash及保留理由见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前源码通知键盘回归)。自动化子场景“已实施并验证”，当前最终SHA的可见浅色/窄窗/带数据操作与第二物理DPI仍“待验及原因”。Windows-MCP 已由 Agent 自行推进隔离首次配置；当前 Task23 带数据 profile 的 Playnite 在 CEF platform_channel.cc:108 Access denied (0x5) 退出，未加载扩展或操作通知页。日志、身份与缺口见 Task23 唯一 README；不等待用户桌面步骤，继续下一可执行批次。Task13仍最后。

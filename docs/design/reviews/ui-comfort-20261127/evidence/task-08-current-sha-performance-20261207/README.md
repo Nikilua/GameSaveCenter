@@ -61,3 +61,19 @@ Windows workflow [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/r
 ## 清理与留存
 
 Task8 profile、成功 TRX、性能文本和两份 SDK 原始诊断保留供 Task9 及追溯使用。经路径解析、路径链和内容重解析点、Git 跟踪、工作树、文档引用及进程占用检查，确认测试影子目录 .tmp/comfort-task8-visible-ffb461dc/tests/temp/045be013-4cb4-45d8-a911-5a282c3a9604 含 20 个文件、8,362,182 B；删除前目标严格位于仓库 .tmp 内，未跟踪、无运行占用或引用。按仓库规则发出的 PowerShell Remove-Item -LiteralPath ... -Recurse -Force 被执行策略拒绝，未换方式重试，目标仍在，逻辑删除 0 B。拒绝前后 C/D 空余约为 5,745,049,600 / 3,638,001,664 B 与 5,745,004,544 / 3,637,805,056 B；卷变化不归因于清理。
+
+## 2026-12-08 d525 当前源性能复测
+
+对照清单第 8 项：百/万条历史首批、全历史搜索、图库首屏和九图预览。既有 ffb461dc 实际 Playnite 已验证深浅主题、763×644 窄窗中的 100/10,139、尾项搜索 1/1、图库 9/9 和 3×3 预览；操作到首批/首图的计时、受控慢 I/O、重叠旧请求及宿主峰值并发仍缺。此次复测只补当前 d525 源的 2,000 项游戏选框微基准，不替代上述宿主缺口。
+
+src 与 tests 相对产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 无差异。SDK 9.0.302 / Release / .NET Framework 4.7.2，LargeLibraryPerformanceTests 5/5 通过、0 失败、0 跳过。使用 d525 根入口构建目录的测试程序集（--no-build），结果独立写入本轮 .tmp；入口之外没有重新安装或操作 Playnite。TRX、性能文本和控制台分别归档：
+
+- [d525 定向 TRX](tests/Task8-d525b7e6-current-source-performance.trx)，SHA-256 2DE155FAA0D7BE04A7EBDC938D1970EEA1F91638766049E6CF4DFD790655F1BD
+- [原始 2,000 项性能文本](tests/large-library-d525b7e6.txt)，SHA-256 1183D1D71B27BC910546B77994CBAA453BAC764380C75020239C6AE94B20B25A
+- [定向测试控制台](tests/Task8-d525b7e6-console.txt)，SHA-256 D3BC1322B1FDE4C7319579CB7DAC8B99E2C08F6D62C49DDF72A970BD785B42A8
+
+30 次 SearchText→FilteredCount 样本 P50/P95/max 从此前 46/47/77 ms 变为 45/46/46 ms；中位和 P95 各差 1 ms，测量终点仍只是 ViewModel 筛选结果，不是 WPF 首绘。该微基准改进没有可归因且可感知的玩家收益，候选记为“实测收益不足”，未改产品实现。任务 8 整体仍“待验及原因”，待补慢 I/O、旧请求重叠、宿主峰值并发和动作到首批/首图的真实端到端延迟。
+
+产品代码仍为 d525b7e606156567e562f91df950a57a4d25ab1d，根入口 exit 0、TRX 2,173（2,115通过、0失败、58跳过），Windows run #1830 的基线 job 147084583768 与 SDK 10 job 147084583448 均成功；详见 Task5 同 SHA 最终门禁记录，本批无源码、测试、脚本、资源或打包改动，不重跑产品入口。
+
+本轮临时测试目录共 23 个文件、8,299,519 B；确认路径、父链与内容无重解析点、无 Git 跟踪文件、工作树、文档引用或 dotnet/testhost 进程后，用 PowerShell Remove-Item -LiteralPath -Recurse -Force 删除并核实路径消失。逻辑删除 8,299,519 B；C 盘空余前后均为 4,365,959,168 B（变化 0），D 盘由 19,974,062,080 增至 19,982,401,536 B（变化 +8,339,456 B）。卷余量变化不全额归因于逻辑删除。唯一可见宿主、IPC、旧微基准与缺口仍集中在本 README。

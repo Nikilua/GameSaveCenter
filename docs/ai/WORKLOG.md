@@ -1,4 +1,4 @@
-﻿## 2026-12-08 舒适度任务23：当前产品带数据宿主捕获诊断
+## 2026-12-08 舒适度任务23：当前产品带数据宿主捕获诊断
 
 对照清单第23项，当前 SDK9 通知行为组 11/11 通过，a56 深色宽窗已实测 Escape→Space 重开；5c7161 当前 SHA 的浅色/窄窗/减少动效与第二物理 DPI仍待。为补当前带数据宿主，使用 Task23 自有两款同名合成游戏和53条通知夹具的独立副本，扩展 DLL/EXE 逐文件 SHA 与5c7161产品安装副本一致；ProfileId `9ebe56d0-d81b-4ff1-a080-933afd3bb3c1`，Worker 数据和请求/事件 pipe均在新 Task23目录。PID 29180 启动后 Playnite 记录 App started，CEF `platform_channel.cc:108` 随即 Access denied (0x5)，扩展未加载，没有 Worker/pipe响应和页面输入；回退 FFB Task23 profile 的 PID 1880也复现。当前 profile、旧profile、日志、hash、既有根入口和CI证据集中在[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前产品带数据宿主启动与捕获诊断)。自动化子场景“已实施并验证”，实机缺口“待验及原因”；Task13最后。
 
@@ -15729,3 +15729,13 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 首轮根入口漏设 `GSC_ISOLATED_PLAYNITE_USER_DATA_DIR`，误把 d525 插件安装到真实 `%APPDATA%/Playnite/Extensions`；安装事务显示先前扩展的 `.__old-...` 备份已删除，无法逐字节恢复。未操作真实库数据，此后不再写真实 profile。隔离 profile PID 31484 仍在运行；一次 `--shutdown --userdatadir` 尝试未退出原进程，另启动出标题为 `Startup Error` 的 PID 40980。两者均未强杀；当前桌面属于用户，后续清理由用户恢复桌面控制后再处理。Task13 冻结验收仍最后。
 
 本批清理核对与保留理由、逻辑删除量 0 B、检查前后 C/D 余量记录在[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)；无安全可删除目标，不清理其他任务输出。
+
+## 2026-12-08 舒适度任务8 d525 当前源性能复测
+
+对照[清单第 8 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：百/万条历史首批、全历史搜索、图库首屏与九图预览。已有 ffb461dc 当前 Playnite 深浅主题窄窗实测 100/10,139、尾项查询 1/1、图库 9/9 和实际绘制的 3×3 预览；慢 I/O、重叠过期请求、宿主峰值并发和首批/首图动作至实际绘制的精确延迟仍缺。
+
+当前 checkout 的 src/tests 与产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 无差异。在 Windows SDK 9.0.302、Release、net472 下，从仓库外使用该 SHA 的 artifacts/gsc-b/4e4d59bc 构建输出执行 LargeLibraryPerformanceTests（--no-build、隔离 TEMP/TMP/结果目录），exit 0；TRX 总计 5，5 通过、0失败、0跳过。30 次 2,000 游戏选框 SearchText→FilteredCount 搜索的 P50/P95/max=45/46/46 ms。此前相同查询微基准为46/47/77 ms；中位和P95仅差1 ms，且指标不是历史页首绘。性能候选登记“实测收益不足”，未修改产品代码。TRX、原始计时和控制台哈希集中在[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-08-d525-当前源性能复测)；清单第8项总体仍“待验及原因”。
+
+根入口与双 SDK 证据绑定产品 SHA d525b7e6，本批代码测试未变，重用[Task5 d525 最终门禁](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)：入口实际调用 GameSaveCenter-Run.cmd、exit 0，TRX 2,173（2,115通过、0失败、58跳过），安装 0.6.73 与六程序集 identity 匹配；Windows run #1830 基线 job 147084583768、SDK 10 job 147084583448 completed/success。本批纯文档和证据归档，不重跑入口。
+
+临时目录位于 .tmp/comfort-task8-current-d525b7e6-20261208；核实 23 文件共8,299,519 B，无重解析点、Git跟踪、worktree、文档引用或活动 dotnet/testhost 进程，PowerShell Remove-Item -LiteralPath -Recurse -Force 后确认路径消失。逻辑删除8,299,519 B；C盘空余4,365,959,168 B前后不变，D盘空余从19,974,062,080到19,982,401,536 B（+8,339,456 B），不把卷增量全归因清理。清理过程中第一次 CIM 进程枚举因拒绝访问中止、未删除；随后普通进程查询确认无 dotnet/testhost/vstest.console，重新核路径和空间后才删除。Task13 冻结验收仍最后。
