@@ -48,5 +48,283 @@
     "requestedFramework": "net8.0",
     "correctedRun": "Passed worker 6/6 and Playnite 18/18; no assertions changed.",
     "rawDiagnostic": ".tmp/comfort-task28-current-fc898-tests/worker-attempt01-target-framework-error.log"
+  },
+  "currentSourceRun": {
+    "date": "2026-12-09",
+    "checkoutSha": "99c2107292120fe625e90d872dc92cf661b2a3a4",
+    "productSourceSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "sourceAndTestsMatchProductSha": true,
+    "sdk": "9.0.302",
+    "vstest": "17.14.1",
+    "configuration": "Release",
+    "buildExitCode": 0,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "total": 44,
+    "passed": 44,
+    "failed": 0,
+    "skipped": 0,
+    "worker": {
+      "targetFramework": "net8.0-windows10.0.19041.0",
+      "test": "TaskEventBroadcasterTests",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "assembly": {
+        "productVersion": "0.6.73+99c2107292120fe625e90d872dc92cf661b2a3a4",
+        "bytes": 938496,
+        "sha256": "CF5FED76C5DA5977E687F061E5596559B669B3CB1F7C90A3F8A191D6D7354ECE"
+      }
+    },
+    "playnite": {
+      "targetFramework": "net472",
+      "total": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-idle-backoff.trx",
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "D88486B17073CA77223D0668B96F17E0EFCF815648F3AEBBF78599295B4AC56F"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-leave-page.trx",
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "8BF44696C1482D72DD4A5527C727C79D6BEA106457C30AAB29686BA3CCFA8A6D"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-notification-deduper.trx",
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "6ABBF79FE6416A3DDBF16EB2779575E76C89BD4FD8581BC00E09BEB27E03A071"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-notification-view.trx",
+          "total": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "21740F68AB3506281358BCB630ABCC0546A5D0E377A9A40B0DE614E54C29423F"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-page-reentry.trx",
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "310BCB15D70A1E614CD0CAE6E295431DAE6A118384CAA7EF6445FF9273E1DFDF"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-repository-identity.trx",
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "40867CF5C615653FF8B43FACDD8BB535021B641CBE64917F3516CC32A3AAEBFC"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-task-id-set.trx",
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "2332AC9B740BB25FF9FAFA32DD49F698106C27EA6048DF38321A9BC848A22B19"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-task-indexed.trx",
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "DBE17A6B169B9C34D61A5153AEA201A545A44BA19B8D9C119C716B52E743922D"
+        },
+        {
+          "file": "tests/current-source-99c21072/playnite/task28-current-ui-batcher.trx",
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "4693EDB48E43ECEB43EF2BB94B6C367D46D6F84C15F1164BECCFCD6A337A397E"
+        }
+      ],
+      "assembly": {
+        "productVersion": "0.6.73+99c2107292120fe625e90d872dc92cf661b2a3a4",
+        "bytes": 2646528,
+        "sha256": "3CE1F18026AF80F65509D6823D09B7A5B78AF62C0505140DB92DD71C4490B28A"
+      }
+    },
+    "hiddenDesktopRuns": {
+      "file": "host/current-source-99c21072/desktop-runs.json",
+      "groups": 9,
+      "windowStation": "WinSta0",
+      "inputDesktopBefore": "Default",
+      "inputDesktopAfter": "Default",
+      "allExited": true,
+      "rawGroupResultsFolder": "host/current-source-99c21072/groups"
+    },
+    "visibleHost": "本轮未在可见Playnite重做非空任务离页/返入；沿用的a56宿主队列为0/0，不能证明去重。睡眠恢复、浅色/窄窗与页内键盘焦点仍待。",
+    "status": "待验及原因",
+    "resultFiles": [
+      {
+        "file": "tests/current-source-99c21072/worker/task28-worker-current.trx",
+        "bytes": 10575,
+        "sha256": "39A9310661EAF160025BB6B433A34920F8359251906E3892F16030F736D9A569",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-idle-backoff.trx",
+        "bytes": 3486,
+        "sha256": "D88486B17073CA77223D0668B96F17E0EFCF815648F3AEBBF78599295B4AC56F",
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-leave-page.trx",
+        "bytes": 5073,
+        "sha256": "8BF44696C1482D72DD4A5527C727C79D6BEA106457C30AAB29686BA3CCFA8A6D",
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-notification-deduper.trx",
+        "bytes": 11091,
+        "sha256": "6ABBF79FE6416A3DDBF16EB2779575E76C89BD4FD8581BC00E09BEB27E03A071",
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-notification-view.trx",
+        "bytes": 22365,
+        "sha256": "21740F68AB3506281358BCB630ABCC0546A5D0E377A9A40B0DE614E54C29423F",
+        "total": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-page-reentry.trx",
+        "bytes": 10522,
+        "sha256": "310BCB15D70A1E614CD0CAE6E295431DAE6A118384CAA7EF6445FF9273E1DFDF",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-repository-identity.trx",
+        "bytes": 4666,
+        "sha256": "40867CF5C615653FF8B43FACDD8BB535021B641CBE64917F3516CC32A3AAEBFC",
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-task-id-set.trx",
+        "bytes": 4869,
+        "sha256": "2332AC9B740BB25FF9FAFA32DD49F698106C27EA6048DF38321A9BC848A22B19",
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-task-indexed.trx",
+        "bytes": 7818,
+        "sha256": "DBE17A6B169B9C34D61A5153AEA201A545A44BA19B8D9C119C716B52E743922D",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "file": "tests/current-source-99c21072/playnite/task28-current-ui-batcher.trx",
+        "bytes": 6333,
+        "sha256": "4693EDB48E43ECEB43EF2BB94B6C367D46D6F84C15F1164BECCFCD6A337A397E",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "preflight": [
+      {
+        "issue": "隔离artifacts未带Worker项目project.assets.json，NETSDK1004，测试发现前退出；未计入失败测试。补齐同产品源码obj后构建通过。",
+        "diagnostic": "diagnostics/current-source-99c21072/worker-assets-preflight-failure.txt"
+      },
+      {
+        "issue": "首次隐藏桌面测试的工作目录落在仓库内，SDK解析命中缺失的固定8.0.423，exit -2147450735，测试未启动；改用仓库外工作目录后成功。",
+        "diagnostic": "diagnostics/current-source-99c21072/playnite-sdk-resolution-failure.txt",
+        "desktopResult": "host/current-source-99c21072/sdk-resolution-preflight-result.json",
+        "specification": "host/current-source-99c21072/sdk-resolution-preflight-specification.json"
+      }
+    ],
+    "outputRoot": ".tmp/comfort-task28-current-99c21072",
+    "retainedReason": "最终TRX codeBase指向该隔离输出中的当前源码测试程序集与依赖，保留用于重放。"
+  },
+  "cleanup": {
+    "date": "2026-12-09",
+    "removedTargets": [
+      ".tmp/comfort-task28-current-99c21072/test-temp",
+      ".tmp/comfort-task28-current-99c21072/tests",
+      ".tmp/comfort-task28-current-99c21072/results",
+      ".tmp/comfort-task28-current-99c21072/diagnostics"
+    ],
+    "resolvedUnderRepositoryTmp": true,
+    "reparsePoints": 0,
+    "gitTrackedFiles": 0,
+    "registeredWorktrees": 0,
+    "liveTestProcesses": 0,
+    "historicalReferenceNote": "Archived test console and SDK preflight specification contain former output paths only; no live link depends on deleted folders.",
+    "archivedSourceHashPairsVerified": 33,
+    "deletedFiles": 51,
+    "deletedDirectories": 43,
+    "logicalDeletedBytes": 139102,
+    "isolatedOutputBefore": {
+      "files": 801,
+      "bytes": 172373213
+    },
+    "isolatedOutputAfter": {
+      "files": 750,
+      "bytes": 172234111
+    },
+    "volumeFreeBytesBefore": {
+      "C": 5261430784,
+      "D": 20398292992
+    },
+    "volumeFreeBytesAfter": {
+      "C": 5261430784,
+      "D": 20398583808
+    },
+    "volumeFreeBytesDelta": {
+      "C": 0,
+      "D": 290816
+    },
+    "targetsAbsentAfterDeletion": true,
+    "retainedArtifacts": {
+      "path": ".tmp/comfort-task28-current-99c21072/artifacts",
+      "files": 750,
+      "bytes": 172234111,
+      "reason": "TRX codeBase points to the current test assemblies and dependencies for replay."
+    }
   }
 }

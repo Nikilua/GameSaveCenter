@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  45928,
+    "testProcessStartedUtc":  "2026-12-08T17:52:43.4994611Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T17:52:43.4288932Z",
+    "completedUtc":  "2026-12-08T17:52:46.9041895Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscT28_ui_batcher_7b923ca4",
+    "expectedDesktop":  "GscT28_ui_batcher_7b923ca4",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

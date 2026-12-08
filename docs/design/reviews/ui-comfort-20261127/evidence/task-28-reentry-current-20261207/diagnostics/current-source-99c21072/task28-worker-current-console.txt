@@ -1,0 +1,12 @@
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Contracts\release\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Core\release\GameSaveCenter.Core.dll
+  GameSaveCenter.Worker -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker\release\GameSaveCenter.Worker.dll
+  GameSaveCenter.Worker.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll (.NETCoreApp,Version=v8.0)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\results\task28-worker-current.trx
+
+已通过! - 失败:     0，通过:     6，已跳过:     0，总计:     6，持续时间: 778 ms - GameSaveCenter.Worker.Tests.dll (net8.0)

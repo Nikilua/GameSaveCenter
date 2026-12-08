@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  45276,
+    "testProcessStartedUtc":  "2026-12-08T17:52:48.1145498Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T17:52:48.0451917Z",
+    "completedUtc":  "2026-12-08T17:52:51.5461179Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscT28_notification_deduper_1ef24b5b",
+    "expectedDesktop":  "GscT28_notification_deduper_1ef24b5b",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

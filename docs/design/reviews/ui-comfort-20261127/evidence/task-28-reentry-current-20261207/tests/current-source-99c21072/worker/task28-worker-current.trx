@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="13b3291b-b06b-4606-abeb-5134e50dc3ba" name="lopmatu@SULT 2026-12-09 01:45:01" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-09T01:45:01.7676445+08:00" queuing="2026-12-09T01:45:01.7676449+08:00" start="2026-12-09T01:44:59.9744325+08:00" finish="2026-12-09T01:45:01.7732783+08:00" />
+  <TestSettings name="default" id="5d878345-4dbd-40b7-bd37-494e51e78abf">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-09_01_45_01" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="b07d551c-2624-4ea1-89ef-ef531738f67e" testId="09c0c356-3a2d-9d2c-a403-16884ca7a27f" testName="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.Dispose_CompletesOnlyThatSubscriber" computerName="SULT" duration="00:00:00.0004689" startTime="2026-12-09T01:45:00.9254580+08:00" endTime="2026-12-09T01:45:00.9254866+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b07d551c-2624-4ea1-89ef-ef531738f67e" />
+    <UnitTestResult executionId="943900f7-d9ec-47ae-84fb-ca755e1c9f4a" testId="6300d6c1-ecf0-d6d1-6d83-8fc27d4cb478" testName="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.TerminalOutcomeSurvivesLaterProgressPressure" computerName="SULT" duration="00:00:00.0200859" startTime="2026-12-09T01:45:00.8931800+08:00" endTime="2026-12-09T01:45:00.9182476+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="943900f7-d9ec-47ae-84fb-ca755e1c9f4a" />
+    <UnitTestResult executionId="afb9b607-77ee-4c40-9997-e2a4401e2fd6" testId="740453cd-28dd-1776-b860-4a5df3548657" testName="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.Publish_FansOutIndependentTaskSnapshots" computerName="SULT" duration="00:00:00.0011436" startTime="2026-12-09T01:45:00.9248892+08:00" endTime="2026-12-09T01:45:00.9249551+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="afb9b607-77ee-4c40-9997-e2a4401e2fd6" />
+    <UnitTestResult executionId="00cf5e0b-324c-4074-998b-e92226bb95e6" testId="e921daf7-6fc0-9754-7fb8-bf090e95a2b7" testName="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.SlowSubscriberSeesOnlyBoundedDropOldestWindow" computerName="SULT" duration="00:00:00.0011946" startTime="2026-12-09T01:45:00.9253472+08:00" endTime="2026-12-09T01:45:00.9253834+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="00cf5e0b-324c-4074-998b-e92226bb95e6" />
+    <UnitTestResult executionId="869b1f48-5404-498b-9119-5a8fd7ed4fea" testId="03b25dd3-f7be-55e0-4700-5f54cec4c32a" testName="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.RepeatedSubscribeDisposeLeavesNoSubscriberResidue" computerName="SULT" duration="00:00:00.0012632" startTime="2026-12-09T01:45:01.6703091+08:00" endTime="2026-12-09T01:45:01.6715674+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="869b1f48-5404-498b-9119-5a8fd7ed4fea" />
+    <UnitTestResult executionId="0ea75d3a-87da-4853-9fad-ab3f92c71c74" testId="ca01c608-7608-95b4-6587-c7a51e6f495f" testName="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.IdleDisconnectedClientReleasesItsSlotBeforeTheNextTaskEvent" computerName="SULT" duration="00:00:00.7461151" startTime="2026-12-09T01:45:00.9255550+08:00" endTime="2026-12-09T01:45:01.6694790+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0ea75d3a-87da-4853-9fad-ab3f92c71c74" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.TerminalOutcomeSurvivesLaterProgressPressure" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="6300d6c1-ecf0-d6d1-6d83-8fc27d4cb478">
+      <Execution id="943900f7-d9ec-47ae-84fb-ca755e1c9f4a" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests" name="TerminalOutcomeSurvivesLaterProgressPressure" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.IdleDisconnectedClientReleasesItsSlotBeforeTheNextTaskEvent" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="ca01c608-7608-95b4-6587-c7a51e6f495f">
+      <Execution id="0ea75d3a-87da-4853-9fad-ab3f92c71c74" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests" name="IdleDisconnectedClientReleasesItsSlotBeforeTheNextTaskEvent" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.RepeatedSubscribeDisposeLeavesNoSubscriberResidue" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="03b25dd3-f7be-55e0-4700-5f54cec4c32a">
+      <Execution id="869b1f48-5404-498b-9119-5a8fd7ed4fea" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests" name="RepeatedSubscribeDisposeLeavesNoSubscriberResidue" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.Dispose_CompletesOnlyThatSubscriber" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="09c0c356-3a2d-9d2c-a403-16884ca7a27f">
+      <Execution id="b07d551c-2624-4ea1-89ef-ef531738f67e" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests" name="Dispose_CompletesOnlyThatSubscriber" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.Publish_FansOutIndependentTaskSnapshots" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="740453cd-28dd-1776-b860-4a5df3548657">
+      <Execution id="afb9b607-77ee-4c40-9997-e2a4401e2fd6" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests" name="Publish_FansOutIndependentTaskSnapshots" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests.SlowSubscriberSeesOnlyBoundedDropOldestWindow" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="e921daf7-6fc0-9754-7fb8-bf090e95a2b7">
+      <Execution id="00cf5e0b-324c-4074-998b-e92226bb95e6" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.TaskEventBroadcasterTests" name="SlowSubscriberSeesOnlyBoundedDropOldestWindow" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="09c0c356-3a2d-9d2c-a403-16884ca7a27f" executionId="b07d551c-2624-4ea1-89ef-ef531738f67e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6300d6c1-ecf0-d6d1-6d83-8fc27d4cb478" executionId="943900f7-d9ec-47ae-84fb-ca755e1c9f4a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="740453cd-28dd-1776-b860-4a5df3548657" executionId="afb9b607-77ee-4c40-9997-e2a4401e2fd6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e921daf7-6fc0-9754-7fb8-bf090e95a2b7" executionId="00cf5e0b-324c-4074-998b-e92226bb95e6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="03b25dd3-f7be-55e0-4700-5f54cec4c32a" executionId="869b1f48-5404-498b-9119-5a8fd7ed4fea" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca01c608-7608-95b4-6587-c7a51e6f495f" executionId="0ea75d3a-87da-4853-9fad-ab3f92c71c74" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="6" executed="6" passed="6" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.18)&#xD;
+[xUnit.net 00:00:00.10]   Discovering: GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.18]   Discovered:  GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.20]   Starting:    GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:01.00]   Finished:    GameSaveCenter.Worker.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  45720,
+    "testProcessStartedUtc":  "2026-12-08T17:53:00.0164962Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T17:52:59.9405114Z",
+    "completedUtc":  "2026-12-08T17:53:04.3546255Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscT28_idle_backoff_d747b96d",
+    "expectedDesktop":  "GscT28_idle_backoff_d747b96d",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

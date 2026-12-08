@@ -65,14 +65,14 @@ Task7 自动化证据：checkout `06dcc46c` / 产品源码 `87da11d2` 的四类�
 
 ## 2026-12-07 Task3 后台事件当前源码关联复核
 
-清单 1–3 仍按原证据分别登记“已有证据满足”。Task3 的真实 GameStopped 事件宿主证据来自 SHA `3744f1189d5405ca59799063cabb9efd582d164c`；对照最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`，插件 GameStopped 处理、Worker 会话协调和备份编排文件无差异。后续变更的事件管道有 Task28 当前源码回归 24/24（Worker 6/6、Playnite 18/18），其 `src/tests` 与 87da 相同。自动化与旧主机事件操作分开记，不声称 87da 已重新触发可见 GameStopped 提示；产品根入口与双 SDK仍沿用87da/#1782。详情见[任务1–3工作日志](WORKLOG.md)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
+清单1–3仍按原证据分别登记“已有证据满足”。Task3真实GameStopped宿主证据来自SHA `3744f1189d5405ca59799063cabb9efd582d164c`；相关处理代码对照产品SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 保持一致。事件广播及订阅路径的当前源码自动化在checkout `99c2107292120fe625e90d872dc92cf661b2a3a4` 为Worker6/6、Playnite相关项38/38，合计44/44；不把自动化写成当前宿主重新触发提示。见[任务1–3工作日志](WORKLOG.md)与[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
 
 ## 2026-12-08 舒适度任务30 d525 当前产品源回归
 
 当前 d525 产品源与 checkout HEAD 890180e2 的 src/tests 完全一致。SDK9 Release 迁移4项、设置12项、页面/主题/通知/媒体26项，总计42/42通过，0失败、0跳过；Playnite 六组在隔离隐藏桌面执行且输入桌面未变。一次旧程序集身份不匹配被仓库防护拦截，正确 SHA 重建后全组通过。自动化子场景“已实施并验证”，但 d525 当前包的可见宿主复开与应用级页面耗时仍缺，Task30 总体“待验及原因”。根入口及 #1830 两 SDK 成功沿用 Task5 产品证据，不复制门禁实现。唯一证据在[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-08-d525-当前产品源迁移与页面回归)；引用中的 .tmp 测试环境保留用于原始 TRX 追溯。
 ## 2026-12-07 舒适度任务28 当前主线往返回归
 
-任务28在当前checkout `fc898b957dd0c8e26ab94f58ebf24f7b0f8e0139` 复跑Worker 6/6、Playnite 18/18，合计24/24通过、0失败/跳过；当前源/测试和产品SHA `87da11d2`一致。测试证据与初次TFM诊断见[唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。自动化子场景“已实施并验证”，真实非空队列跨页往返仍待，因此任务总体“待验及原因”。实际空队列宿主记录沿用[2026-12-01 Task28工作日志](WORKLOG.md#2026-12-01-舒适度任务-28-空闲任务订阅释放)。产品代码未改，根入口/CI沿用87da/#1782；文档批次不运行产品入口。Task13最后。
+Task28当前产品源码SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 与checkout `99c2107292120fe625e90d872dc92cf661b2a3a4` 的 `src/tests` 相同；SDK9 Release/VSTest17.14.1 Worker6/6、Playnite38/38，合计44/44通过、0失败/跳过。含通知视图、页面重入与仓库身份的9组WPF测试均在私有WinSta0结束，Default输入桌面前后不变。唯一摘要及当前TRX见[Task28证据](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。自动化子场景“已实施并验证”；非空任务跨页重入、睡眠恢复和可见主题/窄窗/键盘操作仍待，因此总体“待验及原因”。旧a56空队列宿主记录仍见[2026-12-01 Task28工作日志](WORKLOG.md#2026-12-01-舒适度任务-28-空闲任务订阅释放)。本批无产品改动，根入口与当前产品双SDK沿用4a9/#1836；Task13最后。
 
 ## 2026-12-07 舒适度任务19 输入法身份复核
 

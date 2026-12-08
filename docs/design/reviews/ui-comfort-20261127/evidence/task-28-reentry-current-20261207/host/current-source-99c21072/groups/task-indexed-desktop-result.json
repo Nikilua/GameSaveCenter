@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  31356,
+    "testProcessStartedUtc":  "2026-12-08T17:52:33.9825793Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T17:52:33.9076967Z",
+    "completedUtc":  "2026-12-08T17:52:37.6405586Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscT28_task_indexed_f0d245ab",
+    "expectedDesktop":  "GscT28_task_indexed_f0d245ab",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

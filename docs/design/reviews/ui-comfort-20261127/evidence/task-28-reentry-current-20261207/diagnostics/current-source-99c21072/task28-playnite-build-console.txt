@@ -1,0 +1,11 @@
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Contracts\release\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Core\release\GameSaveCenter.Core.dll
+  GameSaveCenter.Playnite.HostAuditSeeder -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Playnite.HostAuditSeeder\release\GameSaveCenter.Playnite.HostAuditSeeder.dll
+  GameSaveCenter.Playnite -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Playnite\release\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task28-current-99c21072\artifacts\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:09.03

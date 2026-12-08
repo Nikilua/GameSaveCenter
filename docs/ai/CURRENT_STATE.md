@@ -1,3 +1,7 @@
+## 2026-12-09 Task28 当前产品源事件、通知与页面重入回归
+
+清单第28项当前产品源 `4a9df01d816c199aabc16512746a4dd4fab77a75` 与 checkout `99c2107292120fe625e90d872dc92cf661b2a3a4` 的 `src/tests` 相同。SDK 9.0.302 / Release / VSTest 17.14.1 下，Worker 事件广播6/6，Playnite任务索引、同TaskId集合、UI批处理、通知去重、离页、空闲连接退避、通知视图、页面重入和仓库身份38/38，合计44/44通过、0失败、0跳过；Playnite构建0警告/错误。9组在私有WinSta0桌面退出，输入桌面Default前后不变。自动化子场景“已实施并验证”；当前没有同SHA可见宿主操作，既有a56宿主队列0/0不能证明非空任务去重；睡眠恢复、浅色/窄窗和页内键盘/UIA仍待，Task28总体“待验及原因”。TRX、程序集身份、桌面记录和预检诊断集中于[唯一Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。产品SHA 4a9的#1836双SDK成功；根入口沿用Task18/24的PID40980预检exit 1诊断，未调用`GameSaveCenter-Run.cmd`；本批仅自动化与文档，没有产品代码变化。Task13仍最后。
+
 ## 2026-12-09 Task26 当前源码取消稳定性复核
 
 产品 SHA 4a9df01d 与 checkout 1d283095 的 src/tests 一致；SDK 8.0.423 Release/net472 下同一历史查询取消 IPC 用例在完整 Windows 环境重复10/10通过、0失败/跳过，Default输入桌面前后不变。自动化取消帧子场景“已实施并验证”，证据更新在[Task26 唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-26-cancel-repeat-20261207/summary.json)。当前源码快速A→B→A、搜索翻页、详情开关和最后输入的合格宿主操作仍缺，Task26整体“待验及原因”。产品 SHA 4a9 #1836 双 SDK成功；本机入口预检限制沿用Task18记录，Task13仍最后。
@@ -77,7 +81,7 @@ Task7 文档 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 run [#1813](http
 
 ## 2026-12-07 Task3 后台事件当前源码关联复核
 
-清单 1–3 仍按原证据分别登记“已有证据满足”。Task3 的真实 GameStopped 事件宿主证据来自 SHA `3744f1189d5405ca59799063cabb9efd582d164c`；对照最终产品 SHA `87da11d21319329520af976b41e3332dcddae21c`，插件 GameStopped 处理、Worker 会话协调和备份编排文件无差异。后续变更的事件管道有 Task28 当前源码回归 24/24（Worker 6/6、Playnite 18/18），其 `src/tests` 与 87da 相同。自动化与旧主机事件操作分开记，不声称 87da 已重新触发可见 GameStopped 提示；产品根入口与双 SDK仍沿用87da/#1782。详情见[任务1–3工作日志](WORKLOG.md)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
+清单1–3仍按原证据分别登记“已有证据满足”。Task3真实GameStopped宿主证据来自SHA `3744f1189d5405ca59799063cabb9efd582d164c`；其插件处理、Worker会话协调和备份编排在产品SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 仍与原宿主证据代码一致。当前事件广播及订阅路径的自动化在checkout `99c2107292120fe625e90d872dc92cf661b2a3a4` 为Worker6/6、Playnite相关项38/38，合计44/44；不冒充4a9已重新触发可见GameStopped提示。唯一自动化摘要见[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)，任务1–3工作日志见[WORKLOG](WORKLOG.md)。
 
 ## 2026-12-07 舒适度任务23 当前主线 Space 重开回归
 
@@ -92,7 +96,7 @@ Task7 当前产品宿主 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 的带�
 当前产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 的 src/tests 与 checkout HEAD 890180e28a8e4eb69f5330e0a6d4071672c180bd 一致（两者间仅文档提交）。SDK9 Release 定向迁移/设置/页面/主题/通知/媒体回归 42/42 通过、0失败、0跳过；Playnite 六类测试使用 WinSta0 隐藏桌面，输入桌面 Default 前后不变。错误身份旧程序集的一次 R08 检查由安全夹具拒绝并已保留诊断；以当前 checkout SHA 重建后全组通过。自动化子场景“已实施并验证”。实际带数据 d525 Playnite 页复开及应用级时延仍缺，Task30 总体“待验及原因”。产品根入口和 #1830 两 SDK jobs 沿用 d525 已通过记录；本批纯证据不重复入口。唯一证据见[Task30 README](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/README.md#2026-12-08-d525-当前产品源迁移与页面回归)。相关测试输出与保留/清理原因亦记于该页；Task13最后。
 ## 2026-12-07 舒适度任务28 当前主线往返回归
 
-任务28的当前代码自动化复核共24/24通过、0失败、0跳过（Worker事件广播6/6；Playnite任务行更新、批处理、通知去重及空闲事件连接18/18），源码/测试与产品SHA `87da11d21319329520af976b41e3332dcddae21c`一致。该自动化子场景“已实施并验证”；现有实际宿主队列为空，非空任务离页再入后的去重仍“待验及原因”。唯一汇总与TRX见[Task28结果](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。首轮错误请求`net8.0`在测试发现前报NETSDK1005，保留原始诊断；随后按Worker实际TFM重跑，无断言变更。产品入口与双SDK沿用87da/#1782，Task13仍最后。
+任务28当前源码复核见本文件顶部“2026-12-09 Task28 当前产品源事件、通知与页面重入回归”；自动化44/44通过，产品源仍为4a9。旧可见宿主队列0/0未验证非空任务去重，任务总体“待验及原因”。
 
 ## 2026-12-07 舒适度任务19：IME 当前主线自动化复核
 

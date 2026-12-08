@@ -1,0 +1,16 @@
+{
+    "exitCode":  -2147450735,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  46044,
+    "testProcessStartedUtc":  "2026-12-08T17:49:46.0321470Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T17:49:45.9478600Z",
+    "completedUtc":  "2026-12-08T17:49:46.1554434Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscT28_task_indexed_e74170af",
+    "expectedDesktop":  "GscT28_task_indexed_e74170af",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}
