@@ -1,3 +1,7 @@
+## 2026-12-09 Task25 命令目录当前根入口复核
+
+清单25的当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 根入口分组 TRX 中，命令目录测试68/68通过、0失败、0跳过；200项别名本地过滤单次0.711 ms、200项命中。该读数不含冷/热开页或首个可执行结果展示，因此不改过滤实现；过滤子项“实测收益不足”，Task25总项仍“待验及原因”。唯一计数和缺口见[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md#task25-20261209-current-root)；根入口/CI完整身份沿用[Task18 SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。无代码改动，Task13最后。
+
 ## 2026-12-09 Task18 全宽行内日历当前 SHA 状态
 
 当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的一键入口 exit 0、TRX 2,181（2,111/0/70）、ZIP/PEXT/0.6.73与六程序集身份匹配；run #1852 基线和 SDK10 job 均成功。隔离 Playnite 主进程日志曾确认加载 GSC，但桌面截图仍与 Playnite 窗口错配，UIA 子树为空，未见带合成数据的 GSC 首页、Worker 私有管道或日历操作。Task18 全宽行内候选继续“待验及原因”；诊断仅集中在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。清单1–3继续依赖已记录的带数据宿主和后台新档事件证据，Task13最后执行。

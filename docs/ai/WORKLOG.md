@@ -15919,3 +15919,7 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 ## 2026-12-09 Task18 隔离 Playnite 窗口短时捕获重试
 
 **场景与结果。** 对照清单第18项的全宽行内日历操作。为避免仅凭启动日志下结论，再以根入口已核验的隔离 profile `.tmp/comfort-task18-root-7afd340c-20261209/profile` 直接启动 Playnite。PID `45428` 的可执行路径和 `--userdatadir` 与该 profile 一致，进程响应正常、主窗标题为 `Playnite`，可见矩形约 `2040×1350`；但 Windows-MCP 桌面截图仍显示仓库 Explorer/aTrust，UIA 枚举未给出 Playnite 页面，因此不能操作 GSC 或日历。最小化 Explorer 的 UIA 点击被自动审核拒绝，理由是 `label 2` 目标不明确；未改用坐标绕过。没有执行键盘输入或更改隔离数据。随后对同一 profile 调用 Playnite 官方 `--shutdown`，PID 正常退出，无强制结束。此次只增加宿主捕获诊断，不声称带数据宿主验收，也不改变 Task18 的“待验及原因”状态。唯一详情见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task19 的 Microsoft Pinyin 候选操作本次同样未发生；按既定计划转向下一项可独立验证工作，不等待此宿主问题。
+
+## 2026-12-09 Task25 当前根入口 TRX 性能读数
+
+**场景、已有覆盖与缺口。** 对照清单第25项：命令目录冷/热打开、输入至首个可执行结果、同名游戏及禁用项。最终 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 根入口已实际运行；从唯一保留的分组TRX读取到命令目录相关68/68通过、0失败、0跳过，200项别名同步过滤的单次测试输出0.711 ms、匹配200项，低于100 ms预算。它只测过滤函数，不能代表目录冷/热打开或首个可执行结果呈现；过滤子项“实测收益不足”，不改实现。带数据宿主对应操作仍缺，Task25整体“待验及原因”。原始分组 TRX 与根入口/CI身份统一见[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md#task25-20261209-current-root)和[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。本次只读取已生成TRX，无构建、测试或产品源改动；Task13仍最后。

@@ -1,3 +1,7 @@
+## 2026-12-09 Task25 当前根入口命令目录测量
+
+对照清单25的当前根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 原始TRX：命令目录相关68/68通过、0失败/跳过；200个别名本地过滤一次0.711 ms，测试命中200项。单次Filter调用远低于100 ms预算，不能推断冷/热打开或首个可执行项呈现；不改过滤算法，子项“实测收益不足”。同名切换、禁用命令及首项时延仍无当前SHA带数据宿主证据，Task25总项“待验及原因”。唯一记录见[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md#task25-20261209-current-root)；根入口/安装/CI不重复存，复用[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。Task13仍最后。
+
 ## 2026-12-09 Task18 全宽行内日历最终 SHA 核验
 
 代码候选为 4a9 的全宽行内日历；当前提交 `7afd340cbb3220843fd74794a2394ee22ceca882` 相对 4a9 的 `src/tests` 无差异。本 SHA 根目录一键入口 exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装与六程序集身份匹配。Windows workflow [#1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 基线 job [147823903649](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823903649) 与 SDK10 job [147823902971](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823902971) 均成功。隔离 Playnite 主窗/扩展进程曾启动，但 Windows-MCP 截图错显 Explorer/aTrust、Playnite UIA 子树为空；没有可见 GSC 首页、合成数据、Worker 握手或私有管道响应，因此 Task18 总项仍“待验及原因”。唯一证据见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。根入口、安装身份、TRX与Playnite启动日志保留；Task13仍最后。
