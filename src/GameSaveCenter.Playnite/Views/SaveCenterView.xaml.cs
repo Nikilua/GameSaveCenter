@@ -976,14 +976,20 @@ namespace GameSaveCenter.Playnite.Views
             e.Handled = true;
         }
 
-        private void OnBackupCalendarPopupOpened(object? sender, EventArgs e)
+        private void OnBackupCalendarPanelIsVisibleChanged(object? sender, DependencyPropertyChangedEventArgs e)
         {
+            if (e.NewValue is not true)
+            {
+                ScheduleBackupCalendarToggleFocusRestore();
+                return;
+            }
+
             var focusScope = FocusManager.GetFocusScope(BackupCalendarToggleButton);
             FocusManager.SetFocusedElement(focusScope, BackupCalendarToggleButton);
 
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
             {
-                if (!BackupCalendarPopup.IsOpen) return;
+                if (!BackupCalendarPanel.IsVisible) return;
 
                 var days = DataContext is DashboardViewModel model
                     ? model.BackupCalendarDays
@@ -998,23 +1004,34 @@ namespace GameSaveCenter.Playnite.Views
                     ? null
                     : FindVisualChildren<ButtonBase>(container).FirstOrDefault(button => button.IsVisible && button.IsEnabled);
 
-                (dayButton ?? BackupCalendarToggleButton).Focus();
+                if (dayButton == null)
+                {
+                    BackupCalendarToggleButton.Focus();
+                    return;
+                }
+
+                dayButton.Focus();
+                dayButton.BringIntoView();
             }));
         }
 
-        private void OnBackupCalendarPopupPreviewKeyDown(object sender, KeyEventArgs e)
+        private void OnBackupCalendarPanelPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (!BackupCalendarPopup.IsOpen) return;
+            if (!BackupCalendarPanel.IsVisible) return;
 
             if (e.Key == Key.Escape)
             {
                 restoreCalendarToggleFocusOnClose = true;
                 if (BackupCalendarToggleButton.IsVisible && BackupCalendarToggleButton.IsEnabled)
+                {
+                    BackupCalendarToggleButton.BringIntoView();
                     Keyboard.Focus(BackupCalendarToggleButton);
+                }
                 if (DataContext is DashboardViewModel model)
                     model.IsBackupCalendarOpen = false;
                 else
-                    BackupCalendarPopup.IsOpen = false;
+                    BackupCalendarPanel.SetCurrentValue(VisibilityProperty, Visibility.Collapsed);
+                ScheduleBackupCalendarToggleFocusRestore();
 
                 e.Handled = true;
                 return;
@@ -1056,19 +1073,21 @@ namespace GameSaveCenter.Playnite.Views
                 Keyboard.Focus(targetButton);
         }
 
-        private void OnBackupCalendarPopupClosed(object? sender, EventArgs e)
+        private void ScheduleBackupCalendarToggleFocusRestore()
         {
             if (!restoreCalendarToggleFocusOnClose) return;
             restoreCalendarToggleFocusOnClose = false;
 
             Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
             {
-                if (BackupCalendarToggleButton.IsVisible && BackupCalendarToggleButton.IsEnabled)
-                {
-                    var focusScope = FocusManager.GetFocusScope(BackupCalendarToggleButton);
-                    FocusManager.SetFocusedElement(focusScope, BackupCalendarToggleButton);
-                    Keyboard.Focus(BackupCalendarToggleButton);
-                }
+                if (BackupCalendarToggleButton.Visibility != Visibility.Visible || !BackupCalendarToggleButton.IsEnabled)
+                    return;
+
+                BackupCalendarToggleButton.BringIntoView();
+                var focusScope = FocusManager.GetFocusScope(BackupCalendarToggleButton);
+                FocusManager.SetFocusedElement(focusScope, BackupCalendarToggleButton);
+                BackupCalendarToggleButton.Focus();
+                Keyboard.Focus(BackupCalendarToggleButton);
             }));
         }
 

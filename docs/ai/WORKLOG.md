@@ -15759,3 +15759,13 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 **产品门禁与宿主边界。** 产品代码/测试/脚本/资源/包均未改。复用 d525 产品根入口实际调用 GameSaveCenter-Run.cmd、exit 0、TRX 2,173（2,115/0/58）、ZIP/PEXT、0.6.73 安装和六程序集身份；Windows run #1830 基线 job 147084583768、SDK10 job 147084583448 均成功，具体见 Task5 唯一 README。本批纯证据/文档不重复产品入口。当前 d525 可见带数据 Playnite 与统一应用级页面首开/复开时间仍待，因此 Task30 总项继续“待验及原因”。
 
 **磁盘与清理。** C/D 起始余量 6,490,902,528 / 22,564,253,696 B。首次还原失败输出 .tmp/comfort-task30-current-890180e2-build 共 2 文件、67 B；核实路径在仓库 .tmp、无重解析点、Git 跟踪、工作树、文档引用和活动构建/测试进程后，归档日志并用 PowerShell Remove-Item -LiteralPath -Recurse -Force 删除，确认路径消失。逻辑删除67 B；删除前后 C/D 均为6,464,532,480 / 21,328,613,376 B，卷余量变化0/0 B。新测试输出 .tmp/comfort-task30-current-890180e2-rerun1-20261208 共637文件、158,730,832 B，TRX codeBase 与精确桌面规格引用它，保留以便复核；身份拒绝尝试 .tmp/comfort-task30-current-d525b7e6-retry-20261208 保留原始失败链。测试桌面输入未变，运行后无 dotnet、testhost、vstest 或 MSBuild 进程。最终盘余量变化不归因于清理。Task13 冻结验收仍最后执行。
+
+## 2026-12-08 舒适度任务18：用户图二后续全宽行内日历候选
+
+对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。旧版 280 DIP 浮动 Popup 虽已通过 5c716 实机复核，但用户再次反馈日历只占部分宽度、剩余整行浪费。本候选移除 Popup，将日期面板放在历史表格内部一行、横跨完整 TableFrame；打开时 DataGrid 下移，关闭后回位。真实日期/月命令、当前游戏选框、DataGrid 与页面滚动组件、方向键和 Escape 焦点逻辑保留。
+
+当前工作树（基于 HEAD `6860646bdb37629c4ebc840cb41e39929da97cdd`，尚未提交）修改 `SaveCenterView.xaml`、`SaveCenterView.xaml.cs`、共享 `DesignTokens.xaml` 和 R11 回归。SDK9.0.302 / VSTest17.14.1 / Release/net472 从候选程序集直接运行 R11 全类 40/40 通过、0失败、0跳过；新增候选主题/窄窗/焦点矩阵 10/10，0失败、0跳过。离屏 Light1040×700、Dark及高对比度620×500几何证据显示日历宽度为 TableFrame 的99.3%–99.8%、高度322.7 DIP，窄窗仍由原页面滚动。Render QA `render-qa OK`、0 PROBLEM；`validate-source.py`通过；WPF扫描77个XAML、0 errors/26 warnings/173 info；`git diff --check`通过。自动化、离屏与静态证据只代表候选，不当成Playnite实机。
+
+运行入口前的两次 SDK9/MSBuild 并行启动尝试均未生成 TRX、以 exit 1 结束；第二次精确记录到 50 个属于该孤立命令的 SDK9 MSBuild 节点，父进程已退出后逐一核验并结束残留节点，0 个遗留。该诊断不计测试结果；随后直接运行该候选编译输出并取得40/40。当前机器未安装 `global.json` 锁定的 SDK8.0.423，尚无产品根入口或基线 SDK/SDK10 workflow 结果。
+
+唯一证据维护于[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-08-用户图二后续全宽行内日历候选)，其中 `followup-inline-20261208/` 保存两份 TRX、Light/Dark/HC离屏全页截图、指标、Render QA和静态扫描。候选尚未形成最终 SHA；当前 SHA 实际 Playnite 带合成数据复核、根目录 `GameSaveCenter-一键构建安装运行.cmd`、ZIP/PEXT/安装及六程序集身份、基线与 SDK10 CI 均待执行，故任务18后续“待验及原因”。当前输出与程序集被TRX codeBase引用，先保留；批次未结束，不作临时清理。本批开始时 C/D 可用空间为5,804,634,112 / 22,545,850,368 B，后续在最终门禁/清理时再记录。Task13冻结验收仍最后。

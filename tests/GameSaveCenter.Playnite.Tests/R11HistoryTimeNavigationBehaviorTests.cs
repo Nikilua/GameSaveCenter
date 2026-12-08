@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -54,11 +55,13 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Theory]
-    [InlineData(GameSaveCenterThemeMode.Light, false, 980)]
-    [InlineData(GameSaveCenterThemeMode.Dark, false, 620)]
-    [InlineData(GameSaveCenterThemeMode.Dark, true, 620)]
+    [InlineData(GameSaveCenterThemeMode.Light, false, 980, 640)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false, 980, 640)]
+    [InlineData(GameSaveCenterThemeMode.Light, false, 1040, 700)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false, 620, 500)]
+    [InlineData(GameSaveCenterThemeMode.Dark, true, 620, 500)]
     public void CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton(
-        GameSaveCenterThemeMode theme, bool highContrast, double windowWidth)
+        GameSaveCenterThemeMode theme, bool highContrast, double windowWidth, double windowHeight)
     {
         RunSta(() =>
         {
@@ -91,7 +94,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
             var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, theme, highContrast);
             AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: false, motionEnabled: false);
             AdaptiveThemePaletteFactory.SetHighContrastActive(view, highContrast);
-            var window = new Window { Width = windowWidth, Height = 900, Content = view, ShowInTaskbar = false };
+            var window = new Window { Width = windowWidth, Height = windowHeight, Content = view, ShowInTaskbar = false };
             try
             {
                 currentDay.UpdateState(DateTime.MinValue, null);
@@ -99,19 +102,24 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 window.Show();
                 window.Activate();
                 PumpLayout(window);
-                var calendarPopup = Assert.IsType<Popup>(view.FindName("BackupCalendarPopup"));
-                Assert.True(calendarPopup.IsOpen);
-                Assert.False(calendarPopup.StaysOpen);
-                Assert.Equal(PlacementMode.Bottom, calendarPopup.Placement);
-                Assert.Same(view.FindName("BackupCalendarToggleButton"), calendarPopup.PlacementTarget);
-                var calendarCard = Assert.IsType<Border>(calendarPopup.Child);
-                var popupWidth = Assert.IsType<double>(view.TryFindResource("GscCalendarPopupWidth"));
+                var calendarCard = Assert.IsType<Border>(view.FindName("BackupCalendarPanel"));
+                Assert.Equal(Visibility.Visible, calendarCard.Visibility);
+                var historyTableFrame = Assert.IsType<Border>(view.FindName("SaveHistoryTableFrame"));
+                var historyGrid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
+                var historyScrollViewer = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryPageScrollViewer"));
                 var dayCellMinHeight = Assert.IsType<double>(view.TryFindResource("GscCalendarDayCellMinHeight"));
-                Assert.Equal(280, popupWidth);
+                Assert.Equal(1, Grid.GetRow(calendarCard));
+                Assert.Equal(2, Grid.GetRow(historyGrid));
+                Assert.Equal(ScrollBarVisibility.Auto, historyScrollViewer.VerticalScrollBarVisibility);
+                Assert.False(historyScrollViewer.CanContentScroll);
+                Assert.InRange(calendarCard.ActualWidth, historyTableFrame.ActualWidth * 0.98, historyTableFrame.ActualWidth);
+                Assert.True(calendarCard.ActualHeight > 150);
                 Assert.Equal(30, dayCellMinHeight);
-                Assert.Equal(popupWidth, calendarCard.ActualWidth);
-                Assert.True(calendarCard.ActualWidth < 320);
-                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, "before");
+                Assert.True(calendarCard.ActualWidth > 320);
+                if (windowHeight <= 500) Assert.True(historyScrollViewer.VerticalOffset > 0);
+                var expandedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                Assert.True(expandedHistoryTop > calendarCard.ActualHeight);
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "before");
 
                 var weekdayHeader = FindVisualChildren<UniformGrid>(calendarCard)
                     .Single(panel => AutomationProperties.GetName(panel) == "星期标题");
@@ -211,7 +219,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(unchangedDayHeight, emptyButton.ActualHeight);
                 Assert.StartsWith($"本地日期 {emptyDay.Date:yyyy-MM-dd}", model.BackupHistoryRangeSummary);
                 Assert.DoesNotContain("正在筛选", currentDay.AccessibleLabel);
-                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, "after");
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "after");
 
                 var moveBackToToday = moveToEmptyDay == FocusNavigationDirection.Next
                     ? FocusNavigationDirection.Previous
@@ -234,11 +242,94 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.True(currentButton.Focus());
                 RaisePreviewKeyDown(currentButton, Key.Escape);
                 PumpLayout(window);
-                Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() => { }));
+                Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                PumpLayout(window);
                 Assert.False(model.IsBackupCalendarOpen);
-                Assert.False(calendarPopup.IsOpen);
+                Assert.Equal(Visibility.Collapsed, calendarCard.Visibility);
+                var collapsedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                Assert.True(collapsedHistoryTop < expandedHistoryTop);
                 var calendarToggle = Assert.IsAssignableFrom<ButtonBase>(view.FindName("BackupCalendarToggleButton"));
                 Assert.True(calendarToggle.Focusable);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light, false, 980, 640)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false, 980, 640)]
+    [InlineData(GameSaveCenterThemeMode.Light, false, 1040, 700)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false, 620, 500)]
+    [InlineData(GameSaveCenterThemeMode.Dark, true, 620, 500)]
+    public void CalendarEscapeRestoresFocusToTheEnabledToggle(
+        GameSaveCenterThemeMode theme, bool highContrast, double windowWidth, double windowHeight)
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel();
+            using var picker = new GamePickerViewModel
+            {
+                SelectedItem = new GamePickerItem(new GameStatusDto
+                {
+                    PlayniteId = "calendar-focus-test-game",
+                    Name = "日历焦点测试游戏"
+                })
+            };
+            SetField(model, "gamePicker", picker);
+            SetField(model, "currentWorkspace", WorkspaceKind.Saves);
+
+            var today = DateTime.Today;
+            var month = new DateTime(today.Year, today.Month, 1);
+            var blankDays = ((int)month.DayOfWeek + 6) % 7;
+            var days = new BatchObservableCollection<BackupCalendarDay>(
+                Enumerable.Range(0, blankDays).Select(_ => new BackupCalendarDay())
+                    .Concat(Enumerable.Range(1, DateTime.DaysInMonth(today.Year, today.Month)).Select(day =>
+                    {
+                        var date = month.AddDays(day - 1);
+                        return new BackupCalendarDay { Date = date, Count = date.Date == today.Date ? 1 : 0 };
+                    })));
+            SetField(model, "backupCalendarMonth", month);
+            SetField(model, "<BackupCalendarDays>k__BackingField", days);
+            SetField(model, "isBackupCalendarOpen", true);
+            Invoke(model, "UpdateBackupCalendarDayStates");
+
+            var view = new SaveCenterView { DataContext = model, PreferencePersistenceOverrideForBehaviorTest = () => { } };
+            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, theme, highContrast);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: false, motionEnabled: false);
+            AdaptiveThemePaletteFactory.SetHighContrastActive(view, highContrast);
+            var window = new Window { Width = windowWidth, Height = windowHeight, Content = view, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                window.Activate();
+                PumpLayout(window);
+
+                var calendarPanel = Assert.IsType<Border>(view.FindName("BackupCalendarPanel"));
+                var historyTableFrame = Assert.IsType<Border>(view.FindName("SaveHistoryTableFrame"));
+                var historyGrid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
+                var calendarToggle = Assert.IsAssignableFrom<ButtonBase>(view.FindName("BackupCalendarToggleButton"));
+                Assert.True(calendarToggle.IsEnabled);
+                Assert.True(calendarToggle.Command?.CanExecute(null));
+                Assert.Equal(1, Grid.GetRow(calendarPanel));
+                Assert.Equal(2, Grid.GetRow(historyGrid));
+
+                var todayDay = days.Single(day => day.Date?.Date == today.Date);
+                var todayButton = FindVisualChildren<ButtonBase>(calendarPanel)
+                    .Single(button => ReferenceEquals(button.DataContext, todayDay));
+                Assert.True(todayButton.Focus());
+                Assert.Same(todayButton, Keyboard.FocusedElement);
+
+                var expandedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                RaisePreviewKeyDown(todayButton, Key.Escape);
+                PumpLayout(window);
+                Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                PumpLayout(window);
+
+                Assert.False(model.IsBackupCalendarOpen);
+                Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
+                var collapsedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                Assert.True(collapsedHistoryTop < expandedHistoryTop);
+                Assert.Same(calendarToggle, Keyboard.FocusedElement);
             }
             finally { window.Close(); }
         });
@@ -1473,6 +1564,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         GameSaveCenterThemeMode theme,
         bool highContrast,
         double windowWidth,
+        double windowHeight,
         string state)
     {
         var evidenceRoot = Environment.GetEnvironmentVariable("GSC_CALENDAR_EVIDENCE_ROOT");
@@ -1480,8 +1572,24 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
 
         Directory.CreateDirectory(evidenceRoot);
         var themeName = highContrast ? "high-contrast" : theme.ToString().ToLowerInvariant();
-        SaveElementEvidence(view, Path.Combine(evidenceRoot, $"calendar-page-{state}-{themeName}-{windowWidth:0}.png"));
-        SaveElementEvidence(calendarCard, Path.Combine(evidenceRoot, $"calendar-popup-{state}-{themeName}-{windowWidth:0}.png"));
+        SaveElementEvidence(view, Path.Combine(evidenceRoot, $"calendar-page-{state}-{themeName}-{windowWidth:0}x{windowHeight:0}.png"));
+        SaveElementEvidence(calendarCard, Path.Combine(evidenceRoot, $"calendar-inline-panel-{state}-{themeName}-{windowWidth:0}x{windowHeight:0}.png"));
+
+        var historyTableFrame = (FrameworkElement)view.FindName("SaveHistoryTableFrame");
+        var historyGrid = (FrameworkElement)view.FindName("SaveHistoryGrid");
+        var historyScrollViewer = (ScrollViewer)view.FindName("SaveHistoryPageScrollViewer");
+        var historyGridTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+        var metrics = string.Join("\t", state, themeName,
+            $"{windowWidth.ToString("0", CultureInfo.InvariantCulture)}x{windowHeight.ToString("0", CultureInfo.InvariantCulture)}",
+            historyTableFrame.ActualWidth.ToString("F1", CultureInfo.InvariantCulture),
+            calendarCard.ActualWidth.ToString("F1", CultureInfo.InvariantCulture),
+            calendarCard.ActualHeight.ToString("F1", CultureInfo.InvariantCulture),
+            historyGridTop.ToString("F1", CultureInfo.InvariantCulture),
+            historyScrollViewer.VerticalOffset.ToString("F1", CultureInfo.InvariantCulture));
+        var metricsPath = Path.Combine(evidenceRoot, "calendar-inline-layout-metrics.tsv");
+        if (!File.Exists(metricsPath))
+            File.WriteAllText(metricsPath, "state\ttheme\twindowDip\ttableWidthDip\tcalendarWidthDip\tcalendarHeightDip\thistoryGridTopDip\tpageScrollOffsetDip" + Environment.NewLine);
+        File.AppendAllText(metricsPath, metrics + Environment.NewLine);
     }
 
     private static void SaveElementEvidence(FrameworkElement element, string path)

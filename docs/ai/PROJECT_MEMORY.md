@@ -26,7 +26,11 @@ Task5 当前产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的实际 Play
 
 继续执行剩余任务时按玩家收益推进，不因 UIA/窗口定位不可靠而停住：记录实际覆盖与缺口后转做下一个可执行独立批次；不要等待用户点击向导或确认桌面步骤。Task13 冻结验收保持最后。
 
-## 2026-12-08 Task18 日历紧凑化已验收
+## 2026-12-08 Task18 用户图二全宽行内后续候选
+
+前次把日历 Popup 缩到280 DIP已有5c716实机/入口/CI证据；用户再次反馈浮层未占满历史列表空间。本次候选将日期面板放入 DataGrid 上方的独立全宽行，关闭后列表回位。原有日期筛选命令、焦点/Escape/方向键、游戏选框和滚动器保留。SDK9当前源回归：日历矩阵10/10、R11全类40/40；Render QA无PROBLEM，源校验通过，WPF静态扫描77 XAML/0 errors。候选离屏只证明几何与布局，不代表Playnite宿主。根目录一键入口、带合成数据可见宿主及当前候选 SHA 的基线/SDK10 workflow尚待，故后续状态“待验及原因”，不把前次Popup验收证据套用到候选。唯一证据维护在 Task18 README。Task13冻结验收仍最后。
+
+## 2026-12-08 Task18 前次日历紧凑化已验收
 
 清单18视觉后续在最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 完成：共享弹层宽320→280 DIP，日期格最小高34→30 DIP；R11 33/33，Light/Dark/高对比度离屏矩阵与最终SHA RenderHarness通过。当前SHA可见Playnite以64款合成游戏实测深色宽窗和982×702 DIP窄窗，Popup保持浮动，Escape可关闭并回到触发器；所选样本0历史，只用于尺寸与键盘可达性观察。有档/空日筛选、跨月和清除的实机证据仍由Task18唯一README中10,139条历史profile支持。浅色/减少动效的实际操作来自之前a56候选宿主，不混称为5c实机；尺寸改动未改变主题和动效逻辑。根一键入口在5c exit0并确认调用`GameSaveCenter-Run.cmd`；TRX 2,171（2,101/0/70），六程序集/ZIP/PEXT/安装匹配；Windows #1822 两侧job均completed/success。唯一实现与证据在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。后续性能/稳定性批次继续按玩家收益推进，Task13仍最后。
 ## 2026-12-07 Task25 当前 checkout 命令目录回归

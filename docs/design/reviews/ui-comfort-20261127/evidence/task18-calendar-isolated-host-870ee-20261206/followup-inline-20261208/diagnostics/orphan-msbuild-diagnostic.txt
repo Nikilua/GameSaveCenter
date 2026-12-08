@@ -1,0 +1,304 @@
+parentExists=False
+nodeCount=50
+oldest=
+newest=
+
+ProcessId       : 24724
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:29
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 25308
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:29
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 31924
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:29
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 28556
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 36108
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 43576
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 16852
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 1588
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 40068
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 43212
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 19912
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 34264
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 19732
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 15176
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 16116
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 38952
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 36576
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 5880
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 37716
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 40440
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 28552
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 29860
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 36804
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 29912
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 12352
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 35400
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 33684
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:30
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 42216
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 38116
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 30680
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 40580
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 12508
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 35060
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 33872
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 43220
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 6408
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 39320
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 36688
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 43332
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 33828
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 2916
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 40056
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 41040
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 40584
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:31
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 30764
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:32
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 16828
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:32
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 32764
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:32
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 5484
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:32
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 24012
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:32
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false
+
+ProcessId       : 42452
+ParentProcessId : 19876
+CreationDate    : 2026/12/8 18:27:32
+ExecutablePath  : C:\Program Files\dotnet\dotnet.exe
+CommandLine     : "C:\Program Files\dotnet\dotnet.exe" "C:\Program Files\dotnet\sdk\9.0.302\MSBuild.dll" /noautoresponse /nologo /nodemode:1 /nodeReuse:false /low:false

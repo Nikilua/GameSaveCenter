@@ -160,9 +160,7 @@
          have their own token so dense toolbars do not need page-level overrides. -->
     <sys:Double x:Key="GscButtonHeight">36</sys:Double>
     <sys:Double x:Key="GscCompactButtonHeight">30</sys:Double>
-    <!-- The date picker is an anchored overlay; keep it compact enough to sit beside
-         its trigger without dominating a narrow Playnite viewport. -->
-    <sys:Double x:Key="GscCalendarPopupWidth">280</sys:Double>
+    <!-- Calendar day targets stay compact vertically inside the in-flow date filter panel. -->
     <sys:Double x:Key="GscCalendarDayCellMinHeight">30</sys:Double>
     <!-- Vertical rhythm between section cards inside a page scroll channel. -->
     <sys:Double x:Key="GscSectionSpacing">14</sys:Double>
