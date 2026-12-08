@@ -1,3 +1,7 @@
+## 2026-12-09 Task19 当前根入口输入路由复核
+
+最终已运行根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的 TRX 含 Task19 三个相关测试：存档搜索的两个 IME 组合态/Enter测试与游戏选框 `ImeProcessed` 路由，3/3通过、0失败/跳过。自动化子场景“已实施并验证”；真实微软拼音候选排序、粘贴/英文操作仍“待验及原因”。不得把合成文本组合事件冒充实际输入法候选。唯一摘要含原始TRX哈希及 Windows 根入口 run #1852 关联：[Task19摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。Task13最后。
+
 ## 2026-12-09 Task25 当前根入口命令目录测量
 
 对照清单25的当前根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 原始TRX：命令目录相关68/68通过、0失败/跳过；200个别名本地过滤一次0.711 ms，测试命中200项。单次Filter调用远低于100 ms预算，不能推断冷/热打开或首个可执行项呈现；不改过滤算法，子项“实测收益不足”。同名切换、禁用命令及首项时延仍无当前SHA带数据宿主证据，Task25总项“待验及原因”。唯一记录见[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md#task25-20261209-current-root)；根入口/安装/CI不重复存，复用[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。Task13仍最后。

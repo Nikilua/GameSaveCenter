@@ -254,5 +254,34 @@
       "retainedOutputReason": "The TRX TestMethod codeBase points into the isolated bin output; build output and raw run diagnostics remain available for replay."
     },
     "status": "Automated IME routing subscenario verified; Microsoft Pinyin real-host interaction remains pending."
+  },
+  "currentRootAutomationRecheck": {
+    "date": "2026-12-09",
+    "rootEntrySha": "7afd340cbb3220843fd74794a2394ee22ceca882",
+    "rootRunUrl": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729",
+    "productSourceSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "sourceAndTestsMatchRootSha": true,
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "tested": [
+      "GameSaveCenter.Playnite.Tests.GamePickerKeyboardBehaviorTests.ImeProcessedAndArrowKeysRemainInThePickerInputRoute",
+      "GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap",
+      "GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch"
+    ],
+    "trxFiles": [
+      {
+        "path": "artifacts/build-diagnostics/20261208T213257379Z-5776473c/tests/wpf.GamePickerKeyboardBehaviorTests/wpf.GamePickerKeyboardBehaviorTests.trx",
+        "sha256": "B67F99F73FCA2122A6DF575807A14E56EE60C3E32B7286FC2A9D33996C63D940"
+      },
+      {
+        "path": "artifacts/build-diagnostics/20261208T213257379Z-5776473c/tests/wpf.R11HistoryTimeNavigationBehaviorTests/wpf.R11HistoryTimeNavigationBehaviorTests.trx",
+        "sha256": "10A7F1B98C469F6941C5BBAE83D6FB1AE9E3347BFD3D11209560601257DCE2D8"
+      }
+    ],
+    "automatedSubscenarioStatus": "已实施并验证",
+    "microsoftPinyinActualHostStatus": "待验及原因",
+    "interpretation": "These are current-root automated composition and key-routing tests, not a Microsoft Pinyin candidate-window interaction. The brief Playnite capture attempt used an empty isolated profile and is documented in the Task18 README; no IME input was sent."
   }
 }

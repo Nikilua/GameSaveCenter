@@ -15923,3 +15923,7 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 ## 2026-12-09 Task25 当前根入口 TRX 性能读数
 
 **场景、已有覆盖与缺口。** 对照清单第25项：命令目录冷/热打开、输入至首个可执行结果、同名游戏及禁用项。最终 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 根入口已实际运行；从唯一保留的分组TRX读取到命令目录相关68/68通过、0失败、0跳过，200项别名同步过滤的单次测试输出0.711 ms、匹配200项，低于100 ms预算。它只测过滤函数，不能代表目录冷/热打开或首个可执行结果呈现；过滤子项“实测收益不足”，不改实现。带数据宿主对应操作仍缺，Task25整体“待验及原因”。原始分组 TRX 与根入口/CI身份统一见[Task25 README](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/README.md#task25-20261209-current-root)和[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。本次只读取已生成TRX，无构建、测试或产品源改动；Task13仍最后。
+
+## 2026-12-09 Task19 当前根入口 IME 自动化复核
+
+**场景、已有覆盖与缺口。** 对照清单第19项：在存档搜索、命令目录和游戏选框中保持中文输入法候选的 Enter/Esc 次序，并实际验证粘贴、清空、英文及显式搜索。当前根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的原始分组 TRX 含三项相关回归，合计3/3通过、0失败、0跳过：两项覆盖存档搜索 IME 组合态/Enter显式搜索，一项覆盖游戏选框 IME 已处理键路由。它们是当前根入口自动化证据，不等于微软拼音实际候选窗操作。Microsoft Pinyin 候选、粘贴和英文输入实机仍“待验及原因”；该唯一摘要含测试名、TRX哈希与门禁身份，见[Task19摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。本次从已生成 TRX 读取，无代码变更或重跑测试；Task13仍最后。
