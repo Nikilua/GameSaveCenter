@@ -15880,3 +15880,11 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **当前源比对。** 对比两组实机 SHA 与产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75`：`DashboardViewModel.ProgressRecap.cs`、`ProgressRecapSelectionOrder.cs`、`ProgressRecapOrderBehaviorTests.cs` 和 `R06SaveHistorySelectionFrameBehaviorTests.cs` 一致；`SaveCenterView.xaml`/`.xaml.cs` 及 `WpfUiProduction.xaml`/`DesignTokens.xaml` 变化限于行内日历布局、日历方向键焦点和日历高度资源，另有设置标签 token。日历行为的当前测试改动另按 Task18 的 R11 41/41 记录。因页面/回顾命令路径未变，旧宿主的搜索/详情与回顾编辑子场景“已有证据满足”；不复用旧截图证明 4a9 新布局外观。
 
 **自动化、实际宿主与门禁边界。** 4a9 根入口历史预检 exit 1、未调用 `GameSaveCenter-Run.cmd`，没有本 SHA 安装身份或当前包可见页面；4a9 Windows #1836 基线与 SDK10 jobs 已 success。EmptyWindowAutomationPeer 仍不提供可读屏顺序，UIA/读屏子场景和 Task7 总项继续“待验及原因”。本批只读比较和文档更新，没有重放 Playnite操作或产品文件变更；唯一详细 diff、截图、TRX及SHA见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-09-当前源行为适用性复核)。Task13 冻结验收仍最后执行。
+
+## 2026-12-09 舒适度任务23：4a9 当前通知键盘路由适用性
+
+**场景、覆盖与缺口。** 对照[清单第23项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#23-编号)：范围筛选 Escape 关闭后焦点回到控件，Space 再次展开，并检查窄窗/窗口边缘、主题、减少动效及第二物理 DPI。a56 可见 Playnite 在深色宽窗已实际完成 Escape→Space，弹层显示“全部游戏/当前游戏”并有焦点项目；该合成 profile 当时通知记录数为0，证据只覆盖弹层导航，不覆盖通知列表数据操作。
+
+**当前产品源比对。** a56 与产品 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 的键盘路由代码未变。`NotificationInboxView.xaml` 的变化是列宽/摘要截断；`.xaml.cs` 变化是 980 DIP 以下紧凑筛选布局和行高，没有修改 Escape/Space 路由。行为测试增加紧凑布局、行摘要与状态列断言；Task30 checkout `bf791d62` 与 4a9 的 `src/tests` 完全相同，其 `NotificationInboxViewBehaviorTests` 13/13 通过（0失败/跳过），见[Task30当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-30-upgrade-host-20261206/current-source-4a9df01d-20261209/summary.json)。所以旧宿主按键顺序可复用于这条未改路由，键盘子场景“已有证据满足”；截图不是 4a9 新通知列/紧凑布局实机。
+
+**宿主失败与剩余覆盖。** 4a9 当前带数据 profile 的启动诊断记录 CEF `platform_channel.cc:108 Access denied (0x5)`，未加载扩展；本机根入口历史 exit 1、没有调用 `GameSaveCenter-Run.cmd`，当前包安装身份和可见宿主操作仍缺。浅色/窄窗带通知数据、减少动效实际操作和第二物理 DPI 仍“待验及原因”，故 Task23 总项不升格。4a9 Windows #1836 两 SDK jobs 已 success；本批只做源码与现有证据适用性核对，无产品改动，详情集中于[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-09-当前源键盘行为适用性复核)。Task13 冻结验收仍最后执行。

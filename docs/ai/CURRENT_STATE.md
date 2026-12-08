@@ -1369,3 +1369,7 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-09 Task7 当前历史与回顾源适用性
 
 4a9 与旧可见宿主 ffb/870ee 的回顾编排 ViewModel、选择顺序实现和对应测试一致；历史搜索/详情命令路径也未改。SaveCenter 页面和共享资源差异限行内日历及日历焦点/尺寸、设置标签；不把旧截图当作当前布局。旧宿主操作可复用于未变行为子场景“已有证据满足”；UIA/读屏顺序仍待，Task7 总项不升格。4a9 根入口预检仍受隔离 PID 40980 阻挡。唯一对照见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-09-当前源行为适用性复核)。
+
+## 2026-12-09 Task23 当前通知筛选键盘适用性
+
+a56 可见深色宿主的 Escape→Space 重开及弹层焦点项，与当前 4a9 的 Space/Escape 路由实现同源；4a9 通知行为自动化 13/13（Task30 checkout 的 src/tests 与 4a9 相同）。该子场景“已有证据满足”。当前浅色/窄窗带数据、减少动效实机组合及第二物理 DPI 仍缺，Task23 总项“待验及原因”；4a9 CEF 当前宿主启动失败诊断保留，未把旧截图冒称新包。唯一说明见[Task23 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-09-当前源键盘行为适用性复核)。
