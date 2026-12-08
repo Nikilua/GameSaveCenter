@@ -169,3 +169,21 @@ Playnite 通过该 profile 的官方 `--shutdown --userdatadir` 退出，并用 
 **自动化、离屏、宿主与产品门禁边界。** 本节新增的是可见 Playnite 宿主证据；没有新增自动化或离屏运行。此前的自动化/离屏结果仍按本 README 原段落引用。产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的一键入口已实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,171 项（2,101 通过、0 失败、70 跳过），ZIP/PEXT、隔离安装 `0.6.73` 和六个程序集身份一致。Windows workflow [run #1822](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294) 的基线 [job 146788796101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788796101) 与 SDK 10 [job 146788795819](https://github.com/Nikilua/GameSaveCenter/actions/runs/47864986294/job/146788795819) 均 `completed/success`。本轮没有修改源码、测试、脚本或资源，因此沿用 5c7161 的入口与双 SDK 门禁，不为纯文档追加构建。
 
 Task 5 总项仍为“待验及原因”：当前 980×640 长标题已补齐两主题可见宿主证据；完整组合与真实 UIA/读屏顺序尚未在该 SHA 上验证。
+
+## 2026-12-08 窄视口通知状态列
+
+**对应清单与既有覆盖。** 清单第 5 项要求在 980×640、1040×700 阅读通知筛选、搜索与批量范围，覆盖长游戏名、未选中游戏和多行数据。既有最终宿主证据仍是 5c7161 下的 Light/Dark 980×640 长游戏名，以及更早 SHA 的批量已读、未选中游戏与 1040×700 多行场景；完整组合、最终 SHA 带数据宿主与真实 UIA 顺序仍未满足。本次只补通知表格在更窄内容视口中的状态列可见性子场景，不把离屏图算作 Playnite 实机证据。
+
+**变更与前后结果。** 级别、通知标题、摘要、尝试次数、问题、时间列适度收窄，长摘要改为省略显示，状态列与现有水平滚动、虚拟化不变。基线与候选均使用 20 条合成通知、Light/Dark、减少动效。800 DIP 内容宽度下，基线总列宽 825 DIP、可视区 762 DIP，状态列在视口外；候选总列宽 777 DIP、可视区仍为 762 DIP，状态表头与“未读/已读”行内文本均可见。仍有约 15 DIP 空白延伸，因此水平滚动条继续显示。684 DIP 下候选总列宽 756 DIP、可视区 646 DIP，水平滚动可用，滚至右侧后状态列完整可读。
+
+**自动化证据。** 改动前通知行为组 11/11 通过、0 失败、0 跳过；TRX SHA-256 `DCBAA15A245EA75ECE0074056182A6C79502B729D53DA544749D2CD15DB5DD0F`。候选 SDK 9.0.302 定向组 13/13 通过、0 失败、0 跳过；TRX SHA-256 `A2E9D8AF6DB96F5515B26456EBCBD48FA9DE9BF00C33EE63EA0450F9170CD50E`。用例验证 Light/Dark 的 800/684 DIP、状态单元可见几何、右滚动后状态单元、水平 Auto 滚动和虚拟化；既有命令和选择范围没有改动。
+
+**渲染质量检查。** `scripts/render-qa.ps1` 在隐藏桌面完成，入口 exit 0，报告末行为 `render-qa OK`，主题 Light/Dark，无切换输入桌面；报告源提交为 `33150e601fc3a3366a6d18fac25487f8583f8439`，标记 `WorkingTreeClean=false`，故作为当前工作树离屏渲染检查，不声称为已提交 SHA 的宿主证据。WPF 技能检查插件源码扫描 27 个 XAML、0 error，现有 26 warnings 与本次文件无关。
+
+| 类型 | 证据 |
+| --- | --- |
+| 前后离屏图 | [Before Dark 800](offline/task05-column-fit-20261208/before-dark-800x560.png)、[Before Light 800](offline/task05-column-fit-20261208/before-light-800x560.png)、[After Dark 800](offline/task05-column-fit-20261208/after-dark-800x560.png)、[After Light 800](offline/task05-column-fit-20261208/after-light-800x560.png) |
+| 窄窗横向滚动后 | [Dark 684](offline/task05-column-fit-20261208/narrow-dark-status-after-scroll.png)、[Light 684](offline/task05-column-fit-20261208/narrow-light-status-after-scroll.png) |
+| 自动化、布局测量和通用渲染报告 | [前测 11/11 TRX](offline/task05-column-fit-20261208/before-11-pass.trx)、[候选 13/13 TRX](offline/task05-column-fit-20261208/after-13-pass.trx)、[前测指标](offline/task05-column-fit-20261208/before-metrics.txt)、[候选指标](offline/task05-column-fit-20261208/after-metrics.txt)、[Render QA](offline/task05-column-fit-20261208/render-qa-report.txt) |
+
+该子场景“已实施并验证”（自动化 + 离屏）；修改后同 SHA 的真实 Playnite 页面仍需复核。Task 5 总项保持“待验及原因”，待最终候选根入口、同 SHA 双 SDK CI、实际宿主及 UIA/读屏顺序复核。

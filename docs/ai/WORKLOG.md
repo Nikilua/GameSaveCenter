@@ -15712,3 +15712,10 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 ## 2026-12-07 Task23 FFB 当前源码通知行为自动化复跑
 
 对照[清单第 23 项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，当前 FFB 通知视图较 87da 有源码变化，因此复跑当前 checkout `aa1a153d12f153e46621434a193cf3e2844eace9` 的通知行为组；逐树确认 `src/tests` 与产品 SHA `ffb461dcfe92b969c5c2d11021599bced6ac6b6b` 一致。SDK 9.0.302 / VSTest 17.14.1 / Release/net472，`NotificationInboxViewBehaviorTests` 11/11 通过、0 失败、0 跳过。TRX 及 SHA、NU1900 的网络警告、`.tmp` 保留理由和 C/D 数值见[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-07-ffb-当前源码通知行为回归)。自动化子场景“已实施并验证”；当前 FFB 带数据通知页实机操作仍没有可核对的页面变化，Task23 总项继续“待验及原因”。由于归档 TRX 的程序集 `codeBase` 引用当前 `.tmp/comfort-task23-current-aa1a153d`，保留该326文件/30,868,528 B输出作追溯，逻辑删除0 B；本批 C/D 可用空间由5,062,705,152 / 25,217,265,664 B变为5,051,322,368 / 25,185,574,912 B，不归因于清理；未清理其他任务文件。产品根入口与 #1807 两 SDK 沿用 FFB 同 SHA 结果，不重复运行。
+
+
+## 2026-12-08 Task5 窄视口通知状态列候选
+
+按清单第 5 项的通知阅读场景复核更窄内容视口：保留选框、水平滚动、真实命令、虚拟化及摘要详情。只收窄级别、标题、摘要、尝试次数、问题和时间列；摘要超长时省略。改动前 800 DIP 总列宽 825 / 视口 762，状态列被裁；候选为 777 / 762，状态标题和未读/已读文字可见。684 DIP 视口继续使用水平滚动，滚至最右后状态列可读。
+
+自动化先测再改：原通知行为组 11/11 通过；候选 Light/Dark、800/684、窄窗右滚动与状态文本回归 13/13 通过，均 0 失败、0 跳过。两份 TRX、六张前后图、几何测量和 render-qa 报告只存于[Task5 唯一证据 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-窄视口通知状态列)。WPF 插件源码检查 27 个 XAML、0 errors；scripts/render-qa.ps1 隐藏桌面 exit 0，报告 render-qa OK。本次实机尚待最终候选 SHA 完成根入口后复核，故清单 Task5 总项仍待验；13 号冻结验收仍最后。

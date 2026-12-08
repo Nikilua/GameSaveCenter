@@ -1,0 +1,4 @@
+Light content=800 grid=774 extent=825 viewport=762 horizontal=Visible columns=825
+Light content=684 grid=658 extent=825 viewport=646 horizontal=Visible columns=825
+Dark content=800 grid=774 extent=825 viewport=762 horizontal=Visible columns=825
+Dark content=684 grid=658 extent=825 viewport=646 horizontal=Visible columns=825

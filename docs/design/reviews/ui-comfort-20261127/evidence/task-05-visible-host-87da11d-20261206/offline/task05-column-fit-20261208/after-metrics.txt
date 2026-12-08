@@ -1,0 +1,4 @@
+Light content=800 grid=774 extent=777 viewport=762 horizontal=Visible columns=777.4 readState=78
+Light content=684 grid=658 extent=756 viewport=646 horizontal=Visible columns=756 readState=78
+Dark content=800 grid=774 extent=777 viewport=762 horizontal=Visible columns=777.4 readState=78
+Dark content=684 grid=658 extent=756 viewport=646 horizontal=Visible columns=756 readState=78

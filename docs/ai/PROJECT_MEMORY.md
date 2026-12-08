@@ -2876,3 +2876,8 @@ FFB 的通知视图已从 87da 修改，故当前 checkout `aa1a153d` 重新运�
 ### Task24 当前源码自动化复核
 
 checkout `c34a9c3b` 与产品 FFB 的 `src/tests` 一致；SDK9 Release/VSTest17.14.1 定向回归 Playnite 70/70、Worker 3/3，无失败或跳过，自动化子场景“已实施并验证”。受限首跑 59/70、11 项 NotExecuted 只留作诊断，最终完整进程重跑 70/70；产品宿主仍未实测带数据取消与返入重试，Task24 总项继续“待验及原因”。TRX 与失败启动诊断见[唯一 Task24 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md#2026-12-07-当前集成源码自动化复核)。最终 TRX 引用的两 build 输出保留；无引用的临时输出已按核验清理，体积和卷余量在该 README/Worklog 记录。Task13仍最后。
+
+
+## 2026-12-08 Task5 窄窗通知列候选续办
+
+当前 Task5 候选只改变通知表格列宽与摘要裁切。800 DIP 下状态信息从视口外移入可视区；684 DIP 保持现有水平滚动。自动化 13/13、两主题离屏截图及通用 render QA 已通过，真实 Playnite 与最终 SHA 入口/双 SDK 门禁尚待；Task5 总项不能提前标完成。唯一实现与证据集中在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-窄视口通知状态列)。下一步先完成候选提交与根目录入口，自己处理隔离 Playnite 向导，再查同 SHA 两个 workflow job；遇阻留存诊断并继续其余任务。Task13 冻结验收仍最后。

@@ -546,6 +546,154 @@ public sealed class NotificationInboxViewBehaviorTests
         });
     }
 
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void CompactHostColumnFitKeepsAutoScrollAvailable(GameSaveCenterThemeMode themeMode)
+    {
+        RunSta(() =>
+        {
+            var probeRoot = Environment.GetEnvironmentVariable("GSC_NOTIFICATION_PROBE_ROOT");
+            foreach (var contentWidth in new[] { 800d, 684d })
+            {
+                var data = new NotificationInboxData
+                {
+                    HasSelectedNotificationScopeGame = false,
+                    NotificationScopeGameName = "合成验收游戏：长标题与后台存档摘要"
+                };
+                for (var index = 0; index < 20; index++)
+                {
+                    data.NotificationInboxItems.Add(new NotificationInboxItem(new NotificationRecordDto
+                    {
+                        NotificationId = $"notice-column-fit-{index}",
+                        Severity = index == 0 ? NotificationSeverity.Error : NotificationSeverity.Success,
+                        Title = index == 0 ? "后台存档检查未完成" : $"合成游戏 {index + 1} · 存档摘要已生成",
+                        Source = "游戏会话",
+                        Summary = "后台检查已结束，完整摘要和时间保留在通知详情中。",
+                        GameId = $"synthetic-game-{index % 2}",
+                        CreatedUtc = DateTime.UtcNow.AddMinutes(-index * 5),
+                        IsRead = index > 0
+                    }));
+                }
+                data.SelectedNotification = data.NotificationInboxItems[0];
+
+                var view = new NotificationInboxView { DataContext = data };
+                var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
+                    view,
+                    glassEnabled: true,
+                    strengthPercent: 78,
+                    themeMode: themeMode,
+                    highContrastOverride: false);
+                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(
+                    view.Resources,
+                    palette,
+                    glassEnabled: true,
+                    motionEnabled: false);
+                AdaptiveThemePaletteFactory.SetHighContrastActive(view, false);
+                AdaptiveThemePaletteFactory.SetMotionEnabledActive(view, false);
+
+                var window = new Window
+                {
+                    Content = view,
+                    Width = contentWidth,
+                    Height = 560,
+                    ShowInTaskbar = false,
+                    WindowStyle = WindowStyle.None,
+                    ShowActivated = false,
+                    Opacity = 0.01
+                };
+                try
+                {
+                    window.Show();
+                    window.UpdateLayout();
+                    view.ApplyResponsiveLayout(contentWidth, 560);
+                    window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                    window.UpdateLayout();
+
+                    var grid = Assert.IsType<DataGrid>(view.FindName("NotificationGrid"));
+                    var scrollViewer = Assert.Single(FindVisualChildren<ScrollViewer>(grid));
+                    grid.UpdateLayout();
+                    Assert.Equal(7, grid.Columns.Count);
+                    Assert.Equal(ScrollBarVisibility.Auto, grid.HorizontalScrollBarVisibility);
+                    Assert.True(grid.EnableRowVirtualization);
+                    Assert.True(grid.EnableColumnVirtualization);
+                    var stateColumn = grid.Columns[6];
+
+                    CaptureNarrowNotificationProbe(
+                        view,
+                        probeRoot,
+                        $"notification-columns-{themeMode.ToString().ToLowerInvariant()}-{contentWidth:0}x560.png");
+
+                    if (!string.IsNullOrWhiteSpace(probeRoot))
+                    {
+                        Directory.CreateDirectory(probeRoot);
+                        var metrics = FormattableString.Invariant(
+                            $"{themeMode} content={contentWidth:0} grid={grid.ActualWidth:0.##} extent={scrollViewer.ExtentWidth:0.##} viewport={scrollViewer.ViewportWidth:0.##} horizontal={scrollViewer.ComputedHorizontalScrollBarVisibility} columns={grid.Columns.Sum(column => column.ActualWidth):0.##} readState={stateColumn.ActualWidth:0.##}");
+                        File.AppendAllText(Path.Combine(probeRoot, "notification-column-fit-metrics.txt"), metrics + Environment.NewLine);
+                    }
+
+                    Assert.True(stateColumn.ActualWidth >= 70,
+                        $"read-state column width={stateColumn.ActualWidth:0.##} at content width={contentWidth:0}");
+                    var stateHeader = Assert.Single(
+                        FindVisualChildren<System.Windows.Controls.Primitives.DataGridColumnHeader>(grid),
+                        header => ReferenceEquals(header.Column, stateColumn));
+                    var stateHeaderText = Assert.Single(
+                        FindVisualChildren<TextBlock>(stateHeader),
+                        text => string.Equals(text.Text, "状态", StringComparison.Ordinal));
+                    var firstItem = data.NotificationInboxItems[0];
+                    grid.ScrollIntoView(firstItem);
+                    window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                    window.UpdateLayout();
+                    grid.UpdateLayout();
+                    var row = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(firstItem));
+                    var stateCell = Assert.IsAssignableFrom<FrameworkElement>(stateColumn.GetCellContent(row));
+                    var stateText = Assert.Single(
+                        FindVisualChildren<TextBlock>(stateCell),
+                        text => string.Equals(text.Text, firstItem.ReadStateDisplay, StringComparison.Ordinal));
+                    Assert.Equal(firstItem.ReadStateDisplay, stateText.Text);
+
+                    if (contentWidth < 800)
+                    {
+                        Assert.Equal(Visibility.Visible, scrollViewer.ComputedHorizontalScrollBarVisibility);
+                        Assert.True(scrollViewer.ExtentWidth > scrollViewer.ViewportWidth + 1,
+                            $"narrow fallback should scroll horizontally: extent={scrollViewer.ExtentWidth:0.##}, viewport={scrollViewer.ViewportWidth:0.##}");
+                        scrollViewer.ScrollToHorizontalOffset(scrollViewer.ScrollableWidth);
+                        window.Dispatcher.Invoke(DispatcherPriority.DataBind, new Action(() => { }));
+                        window.UpdateLayout();
+                        grid.UpdateLayout();
+                        row = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(firstItem));
+                        stateCell = Assert.IsAssignableFrom<FrameworkElement>(stateColumn.GetCellContent(row));
+                        stateText = Assert.Single(
+                            FindVisualChildren<TextBlock>(stateCell),
+                            text => string.Equals(text.Text, firstItem.ReadStateDisplay, StringComparison.Ordinal));
+                    }
+
+                    static Rect BoundsInAncestor(FrameworkElement element, System.Windows.Media.Visual ancestor)
+                        => element.TransformToAncestor(ancestor).TransformBounds(new Rect(new Point(), element.RenderSize));
+
+                    var headerBounds = BoundsInAncestor(stateHeaderText, grid);
+                    var stateBounds = BoundsInAncestor(stateText, grid);
+                    Assert.True(headerBounds.Left >= -1 && headerBounds.Right <= scrollViewer.ViewportWidth + 1,
+                        $"state header must fit after horizontal positioning: bounds={headerBounds}, viewport={scrollViewer.ViewportWidth:0.##}, content={contentWidth:0}");
+                    Assert.True(stateBounds.Left >= -1 && stateBounds.Right <= scrollViewer.ViewportWidth + 1,
+                        $"read state must fit after horizontal positioning: bounds={stateBounds}, viewport={scrollViewer.ViewportWidth:0.##}, content={contentWidth:0}");
+
+                    if (contentWidth < 800)
+                    {
+                        CaptureNarrowNotificationProbe(
+                            view,
+                            probeRoot,
+                            $"notification-columns-{themeMode.ToString().ToLowerInvariant()}-{contentWidth:0}x560-status-visible-after-scroll.png");
+                    }
+                }
+                finally
+                {
+                    window.Close();
+                }
+            }
+        });
+    }
+
     [Fact]
     public void ReadActionsUseBoundCommandsAndExposeTheirSafetyScopeToAutomation()
     {

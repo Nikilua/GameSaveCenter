@@ -1300,3 +1300,8 @@ Task25 局部过滤既有实测为200项约0.15 ms、热态1,000次 P95 0.0632 m
 ## 2026-12-07 Task24 当前源码等待/取消回归
 
 当前 checkout `c34a9c3bfe012d3a232d87a22a8974521bbf2334` 的 `src/tests` 与产品 FFB SHA 相同。SDK9.0.302 / Release 当前代码定向回归 Playnite 70/70、Worker 3/3，0失败、0跳过；自动化子场景“已实施并验证”。同 SHA FFB 根入口与 #1807 双 SDK成功沿用；当前带数据 Playnite 等待、取消与返入重试仍缺可见证据，Task24 总项继续“待验及原因”。TRX、受限首跑诊断、输出留存和精确缺口集中在[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md#2026-12-07-当前集成源码自动化复核)。Task13仍最后。
+
+
+## 2026-12-08 Task5 通知列表窄窗候选
+
+状态列窄视口子场景自动化 13/13、Light/Dark 离屏对比和 render QA 已验证；最终候选 SHA 的可见 Playnite、根入口、安装身份及双 SDK CI 尚待。Task5 总项继续待验，详细场景、既有覆盖和缺口见[唯一证据 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-窄视口通知状态列)。继续 Task5 后再向下处理，Task13 最后。

@@ -131,10 +131,10 @@
                 <Border x:Name="NotificationTableFrame" Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Style="{DynamicResource GscRedesignTableFrame}" Padding="5" ClipToBounds="True">
                     <DataGrid x:Name="NotificationGrid" Style="{StaticResource NotificationDataGrid}" ItemsSource="{Binding NotificationInboxItems}" SelectedItem="{Binding SelectedNotification, Mode=TwoWay}" SelectionMode="Single" AutomationProperties.Name="通知列表">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="级别" Width="88" MinWidth="80">
+                            <DataGridTemplateColumn Header="级别" Width="84" MinWidth="76">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource NotificationSeverityPill}" HorizontalAlignment="Left" Padding="7,3"><TextBlock Text="{Binding SeverityDisplay}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold"/></Border></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="通知" Width="2*" MinWidth="160" SortMemberPath="Title" ClipboardContentBinding="{Binding Title, Mode=OneWay}">
+                            <DataGridTemplateColumn Header="通知" Width="2*" MinWidth="148" SortMemberPath="Title" ClipboardContentBinding="{Binding Title, Mode=OneWay}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center" Margin="0,2">
@@ -144,12 +144,18 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="摘要" Binding="{Binding Summary}" Width="3*" MinWidth="200"/>
-                            <DataGridTextColumn Header="尝试" Binding="{Binding OccurrenceDisplay}" Width="68" MinWidth="64"/>
-                            <DataGridTemplateColumn Header="问题" Width="76" MinWidth="70">
+                            <DataGridTextColumn Header="摘要" Binding="{Binding Summary}" Width="3*" MinWidth="170">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="尝试" Binding="{Binding OccurrenceDisplay}" Width="64" MinWidth="60"/>
+                            <DataGridTemplateColumn Header="问题" Width="70" MinWidth="64">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ResolvedDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="时间" Width="155" MinWidth="145">
+                            <DataGridTemplateColumn Header="时间" Width="142" MinWidth="132">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding CreatedRelativeDisplay, Mode=OneWay}" ToolTip="{Binding CreatedFullDisplay, Mode=OneWay}" AutomationProperties.HelpText="{Binding CreatedFullDisplay, Mode=OneWay}" VerticalAlignment="Center"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="状态" Width="78" MinWidth="70">
