@@ -2898,3 +2898,7 @@ checkout `c34a9c3b` 与产品 FFB 的 `src/tests` 一致；SDK9 Release/VSTest17
 Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606156567e562f91df950a57a4d25ab1d` 的根入口 exit 0、TRX 2,173（2,115/0/58）、ZIP/PEXT/0.6.73与六程序集身份相符；Windows run #1830 两侧 job 均成功。带数据 Playnite实际操作与UIA仍待，细节见唯一[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-08-task5-d525-最终入口与门禁复核)。
 
 首次漏隔离变量使根入口替换了真实 Playnite profile 内的插件，事务已删除原插件备份；没有进行真实库数据操作，旧包无精确本地副本。随后隔离启动完成首次配置并加载插件，但没有进入 GSC 页或启动 Worker。一次 shutdown 命令留下隔离 PID 31484 和 Startup Error PID 40980；当前桌面控制权在用户，不再做桌面操作或强杀。下一步处理非桌面工作并推进清单；Task13 仍最后。
+
+### Task24 当前集成源码复核（2026-12-09）
+
+产品 SHA 4a9df01d 与 checkout b9bf7500 的 src/tests 一致；SDK 8.0.423 Release 当前源码定向 81/81 通过。IPC 受限沙箱11项 NotExecuted 只作诊断，完整 Windows 重跑13/13。自动化子场景“已实施并验证”，带数据可见 Playnite 等待/取消/返入仍缺，Task24 总项“待验及原因”。同一份 Task24 README 收敛 TRX、哈希、私有桌面和宿主边界；不要重复建证据。Task13 仍最后。

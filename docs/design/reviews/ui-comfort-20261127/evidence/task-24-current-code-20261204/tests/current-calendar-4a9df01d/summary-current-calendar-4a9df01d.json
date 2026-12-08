@@ -1,0 +1,121 @@
+{
+  "Task": 24,
+  "Scenario": "历史查询与缩略图预览快/慢反馈、等待期间继续导航、取消后保留旧结果并可重试、离页返回清除旧状态。",
+  "AutomatedSubscenarioStatus": "已实施并验证",
+  "OverallStatus": "待验及原因",
+  "ProductSha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+  "CheckoutSha": "b9bf7500e84f26bf8b26771c5f7215750a9b0240",
+  "SourceAndTestTreesEqualProductSha": true,
+  "Sdk": "8.0.423",
+  "Configuration": "Release",
+  "PlayniteTargetFramework": "net472",
+  "WorkerTargetFramework": "net8.0-windows10.0.19041.0",
+  "BuildCommit": "b9bf7500e84f26bf8b26771c5f7215750a9b0240",
+  "TestAssemblies": [
+    {
+      "Name": "GameSaveCenter.Playnite.Tests.dll",
+      "ProductVersion": "0.6.73+b9bf7500e84f26bf8b26771c5f7215750a9b0240",
+      "Sha256": "E9CB7F8DA85E788F1A5940AE8A548B3E21FBE21DE29606EBE183A0404FB78192"
+    },
+    {
+      "Name": "GameSaveCenter.Worker.Tests.dll",
+      "ProductVersion": "0.6.73+b9bf7500e84f26bf8b26771c5f7215750a9b0240",
+      "Sha256": "48E99D758BE8DFBDEE1DE496006F2A7EF6833BD1580B0F6528C240E5A8BFB234"
+    }
+  ],
+  "Groups": [
+    {
+      "Name": "Playnite历史/预览与请求排序",
+      "Classes": {
+        "R11HistoryTimeNavigationBehaviorTests": 41,
+        "ProgressRecapOrderBehaviorTests": 20,
+        "LatestRequestCoordinatorTests": 4
+      },
+      "Passed": 65,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "task24-playnite-core-65-4a9df01d.trx"
+    },
+    {
+      "Name": "Playnite Worker IPC",
+      "Passed": 13,
+      "Failed": 0,
+      "Skipped": 0,
+      "Runner": "完整 Windows 本机进程；沙箱首跑未计入",
+      "Trx": "task24-playnite-ipc-full-13-4a9df01d.trx"
+    },
+    {
+      "Name": "Worker取消注册",
+      "Passed": 3,
+      "Failed": 0,
+      "Skipped": 0,
+      "Trx": "task24-worker-cancel-3-4a9df01d.trx"
+    }
+  ],
+  "Totals": {
+    "Passed": 81,
+    "Failed": 0,
+    "Skipped": 0
+  },
+  "RestrictedSandboxDiagnostic": {
+    "Passed": 2,
+    "Failed": 0,
+    "Skipped": 11,
+    "CountedInTotals": false,
+    "Trx": "restricted-task24-playnite-ipc-11-skipped-4a9df01d.trx",
+    "Reason": "本地 Named Pipe 客户端被受限环境禁止；完整 Windows 本机进程复跑 13/13。"
+  },
+  "HostGap": "本轮无带合成历史/缩略图数据的可见页面取消、等待中导航及离页返入重试；Light/Dark、窄窗、键盘和减少动效的最终宿主组合仍待。",
+  "Artifacts": [
+    {
+      "File": "playnite-core-desktop-result.json",
+      "Bytes": 610,
+      "Sha256": "262C46446C44B079273076D331073BA398D40CF4B2C9270D29A22A47EC0C36DB"
+    },
+    {
+      "File": "playnite-core-desktop-specification.json",
+      "Bytes": 1605,
+      "Sha256": "08488591341FB2447DEA4EC03654E0199D745C9A7A3E7215B4059D518A76F8B3"
+    },
+    {
+      "File": "restricted-task24-playnite-ipc-11-skipped-4a9df01d.trx",
+      "Bytes": 31459,
+      "Sha256": "1BA45BE160441DDDCBBB3E731492F7DF167D2816621ACC6D3394D89759446F6C"
+    },
+    {
+      "File": "restricted-task24-playnite-ipc-console-4a9df01d.txt",
+      "Bytes": 7004,
+      "Sha256": "9AC5C1F1B9195CCF5A5C15A4BAF6D8C525CD32F5F8B5B837787DE5ADE5F9502C"
+    },
+    {
+      "File": "task24-playnite-core-65-4a9df01d.trx",
+      "Bytes": 106326,
+      "Sha256": "6DED07C99BCDD739FAD60B99B49DE96CDF42C95CAB479F625B95162FB909F058"
+    },
+    {
+      "File": "task24-playnite-ipc-full-13-4a9df01d.trx",
+      "Bytes": 21990,
+      "Sha256": "9DB93784A1BBF847419B73EB5226D529DB72C8D21DC6D6D0D6F10CC13138B53A"
+    },
+    {
+      "File": "task24-playnite-ipc-full-console-4a9df01d.txt",
+      "Bytes": 2830,
+      "Sha256": "D6496C0E5AF6AED4B8CBCD6217A03D2490C6DF231A3837D4C5B2B532E0CDFF59"
+    },
+    {
+      "File": "task24-worker-cancel-3-4a9df01d.trx",
+      "Bytes": 6623,
+      "Sha256": "9B3FD0FC5FD6EAAEA14FF0ABF5CA41E7D75C218D4FB64C3FCF30663C8109B30D"
+    },
+    {
+      "File": "worker-cancel-desktop-result.json",
+      "Bytes": 610,
+      "Sha256": "D2776A331789FA48680FB7D11343B4F3BFEB4E62B62B7F7EAD9C0D2F8DFDC1E1"
+    },
+    {
+      "File": "worker-cancel-desktop-specification.json",
+      "Bytes": 1496,
+      "Sha256": "C1059395881493A6750F2EF0B9ABB67D2AF9F23455AA17C4C7C67DD0475CBC6B"
+    }
+  ]
+}

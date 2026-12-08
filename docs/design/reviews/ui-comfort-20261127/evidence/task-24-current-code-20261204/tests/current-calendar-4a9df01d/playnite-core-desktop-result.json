@@ -1,0 +1,16 @@
+{
+    "exitCode":  0,
+    "timedOut":  false,
+    "outputDrained":  true,
+    "testProcessId":  44980,
+    "testProcessStartedUtc":  "2026-12-08T16:14:19.9709883Z",
+    "testProcessExited":  true,
+    "startedUtc":  "2026-12-08T16:14:19.8829985Z",
+    "completedUtc":  "2026-12-08T16:16:10.0286257Z",
+    "windowStation":  "WinSta0",
+    "desktop":  "GscTask24_playnite-core_26e3c313cdae4c46ad63c623b6a9d0fd",
+    "expectedDesktop":  "GscTask24_playnite-core_26e3c313cdae4c46ad63c623b6a9d0fd",
+    "inputDesktopBefore":  "Default",
+    "inputDesktopAfter":  "Default",
+    "launchError":  null
+}

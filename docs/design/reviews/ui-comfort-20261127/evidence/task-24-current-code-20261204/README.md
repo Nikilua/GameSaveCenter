@@ -1,5 +1,17 @@
 # Task24 当前代码等待、取消回归
 
+## 2026-12-09 当前集成源码 4a9 回归
+
+**清单场景、已有覆盖与缺口。** 对照清单第24项：历史查询与缩略图预览的快/慢反馈，等待中仍能导航，取消后旧结果可用并可重试，离页返回时不残留忙态。已有共享 ReadWaitFeedback 的 300 ms 慢操作门槛、历史查询/回顾预览取消语义、旧结果保护及离页清理自动化。本轮只复核当前源码，没有更改产品实现。带合成历史与缩略图数据的真实 Playnite 页仍缺取消、导航、返入重试操作；Light/Dark、窄窗、键盘及减少动效的最终宿主组合也未完成，Task24 总项继续“待验及原因”。
+
+**源码身份与自动化结果。** 文档 checkout b9bf7500e84f26bf8b26771c5f7215750a9b0240 的 src/、tests/ 与产品 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 无差异；测试程序集版本记录 checkout SHA b9，源码/测试树则与产品 SHA 完全一致。SDK 8.0.423、Release：Playnite net472 的 R11HistoryTimeNavigationBehaviorTests 41 项、ProgressRecapOrderBehaviorTests 20 项、LatestRequestCoordinatorTests 4 项，实际发现并通过 65/65；IPC 客户端 13/13；Worker net8.0-windows10.0.19041.0 的 IpcReadCancellationRegistryTests 3/3。合计 81 通过、0 失败、0 跳过，没有减少过滤范围或断言。R11 旧计划数 33 已过时，因此核心组合的计划值 57 修正为实测 65。
+
+Playnite 核心组和 Worker 取消组在 WinSta0 私有桌面运行，Default 输入桌面运行前后不变，两个测试进程均退出；桌面规格与结果 JSON 已一并归档。IPC 组在受限沙箱首次运行时，Named Pipe 能力探测使 11 项标记 NotExecuted，另外2项通过；这些结果只作诊断、不计最终通过。保留受限 TRX 后，在完整 Windows 本机进程以相同筛选复跑，13/13 全部通过。
+
+唯一摘要：[当前集成复核 JSON](tests/current-calendar-4a9df01d/summary-current-calendar-4a9df01d.json)。通过 TRX：[历史/预览核心组](tests/current-calendar-4a9df01d/task24-playnite-core-65-4a9df01d.trx)、[完整 Windows IPC 组](tests/current-calendar-4a9df01d/task24-playnite-ipc-full-13-4a9df01d.trx)、[Worker 取消注册组](tests/current-calendar-4a9df01d/task24-worker-cancel-3-4a9df01d.trx)。受限环境跳过诊断：[受限 IPC TRX](tests/current-calendar-4a9df01d/restricted-task24-playnite-ipc-11-skipped-4a9df01d.trx)。
+
+**实际宿主与产品门禁。** 本轮没有新的可见 Playnite 页面输入，自动化不替代真实等待、取消、导航与重试。产品 SHA 4a9 的既有 Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线 job [147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK 10 job [147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) 均 completed/success。根入口仍有 Task18 已记录的本机限制：一键入口 exit 1 停在 PID 40980 的隔离 Playnite 预检，没有调用 GameSaveCenter-Run.cmd，因而没有本机安装、启动身份或根入口 TRX；原始诊断见 CURRENT_STATE 的 Task18 记录。没有因本次文档/自动化复核重跑产品入口。
+
 ## 2026-12-08 Windows-MCP 导航及进程内捕获重试
 
 **清单场景、已有覆盖与缺口。** Task24 仍要求实际历史查询与回顾预览快慢反馈、等待时可导航、取消后旧结果可用并可重试，离页返回不留旧状态。已有共享 `ReadWaitFeedback`、300 ms 提示门槛、客户端取消/Worker 计算区分及自动化矩阵见本 README 前文；本次未改实现。

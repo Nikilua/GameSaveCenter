@@ -1,3 +1,7 @@
+## 2026-12-09 Task24 当前源码取消回归
+
+对照清单第24项，产品源码 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 与当前 checkout b9bf7500e84f26bf8b26771c5f7215750a9b0240 的 src/tests 无差异。SDK 8.0.423 / Release 定向测试 81/81 通过、0 失败、0 跳过：历史/预览 65、完整 Windows IPC 13、Worker 取消 3；受限进程曾将 IPC 中 11 项标为 NotExecuted，已作为诊断留存并在完整 Windows 本机进程 13/13 复跑成功。自动化子场景“已实施并验证”，证据集中于[Task24 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/README.md)。带合成历史/预览的可见页面取消、等待中导航、返入重试及主题/窄窗/键盘/减少动效仍缺，Task24 总项“待验及原因”。产品 SHA 4a9 的 Windows #1836 两个 SDK job 已成功；同 SHA 本机根入口停在 PID 40980 预检、未调用 GameSaveCenter-Run.cmd，Task18 已保留诊断。Task13 冻结验收仍最后。
+
 ## 2026-12-08 Task18 用户图二后续日历候选（验收中）
 
 用户指出 280 DIP 浮动 Popup 仍只占列表一部分宽度、空白浪费明显。首候选 SHA 7035f346 的 Windows workflow #1835 双 SDK 均暴露 5 个历史表格视口/焦点失败；已修正无 `IsBackupCalendarOpen` 时折叠并更新 DataGrid 行高预算索引。最终修正 SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 已推送 `origin/main`；Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线 job [147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK10 job [147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) 均 completed/success。定向 CompactWorkspace 18/18、R11 41/41，0失败/0跳过；run #1836 的构建、测试、Render QA、WPF 审查与扩展包步骤通过。根目录一键入口本机 exit 1，停在 Playnite 预检，未调用 `GameSaveCenter-Run.cmd`，未产生根入口 TRX。启动错误对话框已正常关闭；PID9648 后续已消失，隔离 profile 的 PID40980 仍无主窗口/Worker，`CloseMainWindow()` 返回 false。结束该 PID 的强制操作此前遭自动审查拒绝，不绕过。当前 SHA 可见 Playnite 与根入口/安装身份仍待验；Task18 后续“待验及原因”，其他可执行项继续，Task13最后。
