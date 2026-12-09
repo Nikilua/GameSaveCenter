@@ -8,7 +8,7 @@
 
 ## 2026-12-09 Task18 全宽行内日历当前 SHA 状态
 
-当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的一键入口 exit 0、TRX 2,181（2,111/0/70）、ZIP/PEXT/0.6.73与六程序集身份匹配；run #1852 基线和 SDK10 job 均成功。Windows-MCP 隔离宿主已实际显示当前全宽日历：64/64款合成游戏、选中 `GSC Audit Synthetic 001`，浅色约980×700 DIP，Worker 正常。点击12月16日显示0/0；焦点到“清空范围”后按 Right、Enter 返回全部时间0/0。此 profile 没有任何归档版本，故有档日/跨月完整场景仍“待验及原因”；UIA 子树仍是 EmptyWindowAutomationPeer，未留独立截图文件。设置曾关闭动效并固定浅色，之后已恢复跟随 Playnite/动效开启。官方 `--shutdown` 已请求，但隔离 PID 50168 和 Worker 48328 仍无窗口运行；未强制结束，保留 profile。清单1–3继续依赖既有带数据宿主和后台新档事件证据，Task13最后执行。唯一细节见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-visible-host-replay)。
+产品 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的一键入口 exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装及六程序集身份匹配；Windows run [#1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 基线与 SDK10 job 均 completed/success。64款合成游戏的可见 Playnite 中，浅色旧轮次与本次深色约980×700 DIP均显示全宽日历，Worker正常。本次深色截图为2026年12月；实际切月到11月并选中11月15日，历史摘要显示0/0。四张原图及SHA只在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-visible-host-replay)维护。无归档版本，有档日/有档标记仍待；本次深色清除点击误显EasyConnect退出对话框，未操作对话框按钮，不计清除成功；日期格Right没有可辨认移动。浅色前轮次从“清空范围”按钮焦点按Right、Enter返回全部时间0/0，不代表日期格键盘通过。UIA仍为EmptyWindowAutomationPeer，未读Worker私有pipe dashboard；官方shutdown后隔离PID 50168、Worker 48328仍无窗口运行，未强制结束，profile保留。Task18整体“待验及原因”，Task13最后。
 
 ## 2026-12-09 Task5 当前通知页源适用性复核
 

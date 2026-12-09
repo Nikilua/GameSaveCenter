@@ -169,3 +169,18 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 **操作与边界。** Playnite窗口约980×700 DIP时，Light主题下看到日历以行内卡片占满历史页宽度。鼠标选12月16日后页面显示 `本地日期 2026-12-16 · 显示0/0个版本`。焦点此时转至“清空范围”按钮，按Right后按Enter，范围回到“全部时间”、结果仍为0/0；这不证明Right在日期格中移动焦点。Settings弹窗随窗口缩放；浅色及关闭界面动效用于观察后，已保存恢复为`ThemeMode=0`（跟随Playnite）及`EnableUiAnimations=true`。没有核对有档标点、跨月、带数据空日与有档筛选、方向键月首边界或真实本地午夜；这些继续“待验及原因”。
 
 **退出与状态。** 对该精确隔离profile调用Playnite官方 `--shutdown --userdatadir`；日志确认发送Shutdown，但helper等待20秒未退出并显示Startup Error，随后helper的`CloseMainWindow()`正常关闭返回true。原Playnite PID `50168` 和profile内Worker PID `48328` 仍在运行但无主窗口；未强制终止，保留profile/运行环境。Task18全宽日历整体仍“待验及原因”，因为有数据日期操作、专属截图文件与UIA证据缺失。旧Popup带10,139条历史的筛选结果只覆盖不变命令，不替代当前布局。
+
+### 深色主题可见回放补充
+
+**场景与数据。** 继续对照清单第18项的全宽日历在可见宿主切月、筛选空/有档日期、清除和键盘场景。使用当前已安装SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的隔离 profile `.tmp/comfort-task18-wmcp-host-20261209/profile`；同一轮身份已核实：Playnite PID `50168`、Worker PID `48328`、64/64款合成游戏、当前 `GSC Audit Synthetic 001`、Worker健康。本次页面为深色约980×700 DIP；没有更改扩展安装目录、真实库或存档。当前游戏没有归档版本，因此没有执行备份、恢复或媒体命令。
+
+**可见操作。** 首屏显示2026年12月全宽行内日历；截图可见今天点与单独的日期边框。点上月后标题变为2026年11月；点击11月15日并向下滚动后，页面明确显示 `本地日期 2026-11-15 · 显示 0/0 个版本` 和“暂无存档历史”。截图只证明切月、选择空日期及零结果的可见反馈，不覆盖有档日期标记或数据恢复。选择日期时按Right没有可辨认的日期格焦点移动，日期格键盘仍待验。随后尝试点击“清空范围”时，Windows桌面弹出EasyConnect/VPN退出对话框；没有点击对话框中的任何按钮，也没有把这次操作记作清除成功。深色回放清除仍待验。前一浅色回放中“清空范围”按钮聚焦后Right、Enter回到“全部时间”0/0，仍只证明该浅色轮次的清除路径。
+
+| 可见宿主截图 | 文件大小 | SHA-256 |
+| --- | ---: | --- |
+| [12月全宽日历与空历史](visible-7afd-full-width-dark-empty-980x700-20261209.png) | 232,419 B | `D8849CB3EA1F869C8FE94E38AF3AF18D211C2CE7CE08D8266C32EF18A312D6D3` |
+| [切至11月](visible-7afd-full-width-dark-november-980x700-20261209.png) | 229,105 B | `1C46DB0383A220E5B7059C04024C3F0926802565A70CBC457D078B28B0F6A80F` |
+| [选中11月15日](visible-7afd-full-width-dark-selected-nov15-empty-20261209.png) | 221,396 B | `C0F18BC0D8C68F329500404E3605C2FDBF71F8746AE00178CE0BF004F511FF8D` |
+| [11月15日筛选摘要0/0](visible-7afd-full-width-dark-nov15-summary-20261209.png) | 241,015 B | `942636B0A16D44851F203DF1A9C236EFCC7E68271F6FEDB3B85CDA7798F427A0` |
+
+截图由Windows-MCP在实际可见Playnite窗口回放期间捕获，不是RenderHarness或离屏合成。Playnite主UIA仍返回`EmptyWindowAutomationPeer`；本次没有读取Worker私有pipe dashboard响应。此前官方 `--shutdown` 留下的无窗口隔离PID `50168` 与Worker `48328` 仍在；本轮没有再次发起结束请求、没有强杀，也没有删除仍在用的profile。新增回放把“全宽布局、切月、空日期筛选”子场景登记为“已实施并验证”；当前候选的清除/日期格键盘、有档日期和午夜仍“待验及原因”，Task18总项不升格。
