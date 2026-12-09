@@ -158,3 +158,14 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 **隔离启动。** 从该产品 SHA 的隔离配置复制 `config.json`、`windowPositions.json`、`fullscreenConfig.json`，并将数据库路径指向新 profile `.tmp/comfort-task18-wmcp-host-20261209/profile`。HostAuditSeeder manifest 为 `seeded`、64/64 款、assembly identity `0.6.73+7afd340cbb3220843fd74794a2394ee22ceca882`，run ID `c6c3d003-77ca-4f69-908e-1ca1d69d92c8`。Playnite PID `49896` 的完整命令行明确指向此 profile；Worker PID `38708` 的可执行文件来自该 profile 的独立扩展目录。独立 Worker 数据目录及请求/事件管道 `GameSaveCenter.Worker.Audit.1eeaf1817727dcda5e010ab36a0f9b9e`、`.Events` 已核实。这里只确认 Worker 进程和管道存在；没有读取 `dashboard.get` 响应，不记作私有管道握手或首页 Worker 身份验收。
 
 **窗口观察与安全退出。** Windows-MCP 截图仍显示其他桌面应用而非 Playnite，UIA 根只报告 `EmptyWindowAutomationPeer`；Win32 查询虽能枚举隔离 Playnite 窗口，截图与输入桌面不一致，不能据此认定可见宿主或对日历控件操作。一次 Alt+F4 原本用于关闭隔离设置窗，实际关闭了仓库根目录 Explorer 窗口；没有文件改动。随后停止键盘操作，使用该 profile 的官方 Playnite `--shutdown --userdatadir` 正常关闭，helper exit 0，Playnite/Worker 进程均消失。保留已播种 profile 与原诊断以供后续重试；未删除文件，逻辑清理量 0 B。Task18 总项继续“待验及原因”，Task13 冻结验收仍最后执行。
+
+<a id="task18-20261209-visible-host-replay"></a>
+## 2026-12-09 Windows-MCP 当前 SHA 可见宿主复核
+
+**场景、已有覆盖与缺口。** 清单第18项要求在当前全宽行内日历上切月、筛选有存档日和空日期、清除，并核对日期格键盘、今天/筛选/有档标记。自动化和离屏主题/窄窗矩阵、SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 根入口、TRX 2,181（2,111/0/70）、ZIP/PEXT、0.6.73与六程序集身份及 Windows #1852 两 SDK 成功仍沿用上一节，不复制。本轮只补充当前源的可见页面、空历史状态和清除操作。
+
+**可见宿主与数据。** 使用隔离 profile `.tmp/comfort-task18-wmcp-host-20261209/profile`，ProfileId `45269c10-a823-49a9-934a-ed90bff776f3`。实际 Playnite PID `50168` 的启动命令指向该 profile；其扩展目录中的 Playnite/Contracts/Core 三程序集 `ProductVersion` 均为 `0.6.73+7afd340cbb3220843fd74794a2394ee22ceca882`，Worker日志及进程路径同样指向该 profile。页面实际显示64/64款合成游戏、当前游戏 `GSC Audit Synthetic 001`、`Worker · 正常`；Ludusavi不可用。当前所选游戏没有归档版本，因此不触发任何备份、恢复或媒体写入，配置中涉及的用户文档路径未被使用。Windows-MCP截屏显示的是当前Playnite/GSC页面；本轮没有另存PNG，UIA主树仍为`EmptyWindowAutomationPeer`，没有UIA元素级读取证据，也未执行dashboard.pipe请求或声称私有IPC响应正确。
+
+**操作与边界。** Playnite窗口约980×700 DIP时，Light主题下看到日历以行内卡片占满历史页宽度。鼠标选12月16日后页面显示 `本地日期 2026-12-16 · 显示0/0个版本`。焦点此时转至“清空范围”按钮，按Right后按Enter，范围回到“全部时间”、结果仍为0/0；这不证明Right在日期格中移动焦点。Settings弹窗随窗口缩放；浅色及关闭界面动效用于观察后，已保存恢复为`ThemeMode=0`（跟随Playnite）及`EnableUiAnimations=true`。没有核对有档标点、跨月、带数据空日与有档筛选、方向键月首边界或真实本地午夜；这些继续“待验及原因”。
+
+**退出与状态。** 对该精确隔离profile调用Playnite官方 `--shutdown --userdatadir`；日志确认发送Shutdown，但helper等待20秒未退出并显示Startup Error，随后helper的`CloseMainWindow()`正常关闭返回true。原Playnite PID `50168` 和profile内Worker PID `48328` 仍在运行但无主窗口；未强制终止，保留profile/运行环境。Task18全宽日历整体仍“待验及原因”，因为有数据日期操作、专属截图文件与UIA证据缺失。旧Popup带10,139条历史的筛选结果只覆盖不变命令，不替代当前布局。

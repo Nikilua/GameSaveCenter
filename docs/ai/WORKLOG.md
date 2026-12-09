@@ -15937,3 +15937,9 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 ## 2026-12-09 Task18 Windows-MCP 合成库播种重试
 
 对照清单第18项：当前全宽行内日历需用带数据可见 Playnite 实测切月、有档/空日筛选、清除和键盘焦点；旧 Popup 宿主与离屏图不能代替。以已通过根入口/CI 的产品 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 启动全新隔离 profile，HostAuditSeeder 成功播种64/64款；命令行、Playnite PID `49896`、Worker PID `38708`、独立 Worker 路径/数据目录及私有请求和事件 pipe 名均核实。未从私有 pipe 读取 dashboard 响应。Windows-MCP 截图仍与 Playnite 窗口不一致，UIA 只见 EmptyWindowAutomationPeer，未操作日历。一次 Alt+F4 关闭了仓库根目录 Explorer 窗口（无文件改动）；随即停止快捷键交互。隔离 profile 官方 `--shutdown` helper exit 0，Playnite/Worker 均退出。保留新 profile 和诊断，未清理；Task18 总项仍“待验及原因”。唯一事实与管道边界见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-已播种宿主但可见窗口未核实)。本批无源码、测试、脚本或资源变更；根入口/CI沿用相同产品 SHA 的 #1852，不为文档重跑。Task13 冻结验收仍最后。
+
+## 2026-12-09 Task18 当前全宽日历可见宿主复核
+
+对照清单第18项：当前全宽行内日历需实际核对窄窗布局、切月、有档/空日筛选、清除和键盘焦点；旧Popup截图不能代替。以产品SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的隔离安装运行，profile `comfort-task18-wmcp-host-20261209` 中Playnite PID `50168`、Worker PID `48328`；ProfileId、扩展目录和程序集ProductVersion均指向该隔离profile/7afd SHA。64/64款合成游戏首页和 `GSC Audit Synthetic 001` 可见，Worker正常。Light/约980×700 DIP窄窗显示全宽行内日历；点12月16日结果为0/0，再从“清空范围”焦点按Right、Enter回到全部时间0/0。关闭动效状态被观察后恢复开启，主题设置恢复跟随Playnite。没有归档版本，未操作真实路径、未调用备份或恢复；因此仅登记空态布局/清除子场景的可见宿主结果，Task18总项仍“待验及原因”。UIA为空且本轮没有PNG落盘，私有pipe dashboard未读，不把它们说成已核验。
+
+随后对隔离profile发送官方 `--shutdown`；Playnite日志显示Shutdown请求，但helper等待20秒超时并产生Startup Error窗口。仅对本次请求产生的PID `36324` 通过`CloseMainWindow()`正常关闭；原隔离PID `50168` 与Worker `48328` 仍无窗口运行，未强制结束，保留运行现场。详情统一收敛于[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-visible-host-replay)。本轮只有文档更新，不改代码/测试/脚本/资源；调用源码校验与diff检查，未为文档重跑一键入口或CI。Task13冻结验收仍最后。
