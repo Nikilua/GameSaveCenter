@@ -8,7 +8,7 @@
 
 ## 2026-12-09 Task18 全宽行内日历当前 SHA 状态
 
-当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的一键入口 exit 0、TRX 2,181（2,111/0/70）、ZIP/PEXT/0.6.73与六程序集身份匹配；run #1852 基线和 SDK10 job 均成功。隔离 Playnite 主进程日志曾确认加载 GSC，但桌面截图仍与 Playnite 窗口错配，UIA 子树为空，未见带合成数据的 GSC 首页、Worker 私有管道或日历操作。Task18 全宽行内候选继续“待验及原因”；诊断仅集中在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-final-sha-host-status)。清单1–3继续依赖已记录的带数据宿主和后台新档事件证据，Task13最后执行。
+当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的一键入口 exit 0、TRX 2,181（2,111/0/70）、ZIP/PEXT/0.6.73与六程序集身份匹配；run #1852 基线和 SDK10 job 均成功。最新 WMCP 重试已在隔离 profile 播种64/64款并启动匹配的 Worker，独立请求/事件 pipe 存在；未读取 dashboard 响应。截图仍与 Playnite 窗口错配、UIA 子树为空，没有全宽日历实际操作，Task18 继续“待验及原因”。安全退出与桌面输入错配记录集中于[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-已播种宿主但可见窗口未核实)。清单1–3继续依赖既有带数据宿主和后台新档事件证据，Task13最后执行。
 
 ## 2026-12-09 Task5 当前通知页源适用性复核
 

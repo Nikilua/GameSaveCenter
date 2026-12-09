@@ -150,3 +150,11 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 第二次以 profile 专属 `--userdatadir` 启动 PID `47808`；runner 核对可执行路径与 profile 一致，Worker 数据目录、请求/事件 pipe 和测试临时目录各自隔离。但 CEF 再次在主窗口前因同一 `0x5` 退出，Windows-MCP 的窗口暴露诊断为 `playnite-process-not-observed`，合成库 manifest 未生成；没有 GSC 页面、Worker 进程、pipe 握手或实际 UI 操作。具体诊断、安装报告和 Playnite/CEF 日志保留在 `artifacts/comfort-task18-host-69d32c-retry-20261209/` 与上述 profile。当前分支 `69d32c4163057f71d9d6d404585d0f395b9249b0` 相对产品/CI SHA `4a9df01d816c199aabc16512746a4dd4fab77a75` 只有文档差异；本次未运行根目录一键入口或触发新产品 CI。产品门禁沿用 4a9/7afd 的既有证据，不将本次隔离构建说成完整验收。
 
 **空间与状态。** 重试前 C/D 可用 `5,005,320,192 / 19,372,834,816` B，收尾 `5,001,494,528 / 18,973,106,176` B；本次逻辑删除 0 B。保留两份启动诊断、隔离 profile、构建/Worker 输出与安装报告，供定位 CEF 权限并避免重编；空间变化来自构建或卷上其他活动，不能归因于清理。Task18 继续“待验及原因”，缺口是当前全宽候选的带数据可见 Playnite 页面及日历实机操作；本次失败不升级状态，转继续其他清单项。Task13 冻结验收仍最后执行。
+
+## 2026-12-09 Windows-MCP 已播种宿主但可见窗口未核实
+
+**场景、已有覆盖与缺口。** 对照清单第18项，当前全宽行内日历已有自动化和 Light/Dark/高对比度离屏证据；`7afd340cbb3220843fd74794a2394ee22ceca882` 的根入口、安装身份及 #1852 双 SDK 成功证据见上文。10,139 条历史的旧布局宿主不替代当前全宽布局的切月、有档/空日筛选、清除和焦点操作；当前 SHA 带数据可见宿主仍“待验及原因”。
+
+**隔离启动。** 从该产品 SHA 的隔离配置复制 `config.json`、`windowPositions.json`、`fullscreenConfig.json`，并将数据库路径指向新 profile `.tmp/comfort-task18-wmcp-host-20261209/profile`。HostAuditSeeder manifest 为 `seeded`、64/64 款、assembly identity `0.6.73+7afd340cbb3220843fd74794a2394ee22ceca882`，run ID `c6c3d003-77ca-4f69-908e-1ca1d69d92c8`。Playnite PID `49896` 的完整命令行明确指向此 profile；Worker PID `38708` 的可执行文件来自该 profile 的独立扩展目录。独立 Worker 数据目录及请求/事件管道 `GameSaveCenter.Worker.Audit.1eeaf1817727dcda5e010ab36a0f9b9e`、`.Events` 已核实。这里只确认 Worker 进程和管道存在；没有读取 `dashboard.get` 响应，不记作私有管道握手或首页 Worker 身份验收。
+
+**窗口观察与安全退出。** Windows-MCP 截图仍显示其他桌面应用而非 Playnite，UIA 根只报告 `EmptyWindowAutomationPeer`；Win32 查询虽能枚举隔离 Playnite 窗口，截图与输入桌面不一致，不能据此认定可见宿主或对日历控件操作。一次 Alt+F4 原本用于关闭隔离设置窗，实际关闭了仓库根目录 Explorer 窗口；没有文件改动。随后停止键盘操作，使用该 profile 的官方 Playnite `--shutdown --userdatadir` 正常关闭，helper exit 0，Playnite/Worker 进程均消失。保留已播种 profile 与原诊断以供后续重试；未删除文件，逻辑清理量 0 B。Task18 总项继续“待验及原因”，Task13 冻结验收仍最后执行。
