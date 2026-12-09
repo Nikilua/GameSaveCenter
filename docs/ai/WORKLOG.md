@@ -1,3 +1,29 @@
+## 2026-12-10 图三设置头部与日历今天标记视觉候选
+
+**场景、既有证据与缺口。** 对照[舒适度清单图三/第3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#用户三图反馈映射-2026-12-05)，设置页闭合态“恢复默认”卡片占满一行；搜索、主题/Owner、路径字段和安全恢复行为已有既存记录。本轮把“恢复默认”按钮并入顶部搜索工具行，默认不显示整宽卡片，展开仍保留全宽安全说明和原字段/全部恢复操作。对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，用户反馈当前日期圆点仍贴选框；共享 `GscCalendarTodayMarkerMargin` 留在8 DIP，另加共享 `TranslateTransform(-4,4)` 让视觉落点达到有效12 DIP上/右内缩，同时不参与布局测量。日期选择、游戏选框、滚动系统、真实设置绑定/命令、恢复保护均未改；没有性能代码变化。对照[清单第15项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，真实库无回顾样本，既有 Task15 九项合成真实Playnite图显示圆角↑/↓/×按钮、排序、移除和重预览；相关XAML、命令、共享32 DIP图标模板未变，状态“已有证据满足”，没有往真实profile播种。
+
+**量化与定向自动化。** 设置短窗相同760/920×560 DIP条件由头部282、正文197.33 DIP变为213.33、266 DIP，释放68.67 DIP，正文视口增加34.8%。最终候选工作树下 SDK 8.0.423 Release `ReportedWorkspaceLayoutBehaviorTests` 59/59通过，0失败、0跳过；含Light/Dark/FollowPlaynite、键盘Space、UI Automation Invoke、窄窗和展开后的全宽安全操作。日历 R11 `R11HistoryTimeNavigationBehaviorTests` 41/41通过，0失败、0跳过；以 `TranslatePoint` 和设备变换核对8→12 DIP同格前后视觉位移，并断言标记显示不改变日期格高度。通过证据只有自动化与离屏，不混称Playnite。
+
+`python scripts/validate-source.py .`通过；仓库 WPF skill validator 扫描161个XAML，0 errors、31 warnings、207 info。警告未新增，主要来自既有Playnite模板、开发页和长列表StackPanel审查项。`git diff --check`通过。当前候选 Render QA 报告将在最终产品SHA上重跑并归档。
+
+**调试诊断。** 首次直接把 Margin 改成12 DIP时，日期格实际高度从38到39.33 DIP，R11有5/41失败；原始 [失败TRX](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/today-marker/r11-12dip-first-layout-failure.trx) 保留。将12 DIP改为8 DIP布局Margin+(-4,+4)视觉变换后，格高恢复稳定，完整R11 41/41复跑通过，没有放宽断言。最终前后图/哈希及浅色、窄窗、高对比度矩阵只维护在[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)；设置首屏几何、截图与测试唯一维护在[图三设置页README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/README.md)。
+
+**交付门禁与状态。** 本地候选尚未提交；源基线为 `dd402feffd030e53ab1567ef4b511ecae28961cf`。新候选的根目录 `GameSaveCenter-一键构建安装运行.cmd`/`GameSaveCenter-Run.cmd` exit、构建、全TRX、发布ZIP/PEXT、隔离安装六程序集身份、可见Playnite与私有Worker pipe、同 SHA Windows基线/SDK10 workflow仍待。当前Windows桌面截图全黑，不记实际宿主结果；Task18总项和设置密度子场景仍“待验及原因”，圆点自动化/离屏子场景“已实施并验证”，画廊按钮子场景“已有证据满足”。Task1–3当前SHA带数据宿主及后台新档提示复核仍“待验及原因”；Task13仍最后执行。
+
+**清理。** 本轮候选 `.tmp/comfort-ui-feedback-20261210` 目前仍保留定向TRX、失败诊断、R11 WPF截图和设置RenderQA中间文件；为保留可审计诊断及后续根入口/宿主安装现场，暂不删除。独立根入口完成后再按解析路径、重解析点、Git跟踪、引用和运行进程逐项核验本目录中确属本批失效的目标，其他任务未跟踪文件保持不动。Task13仍最后。
+
+## 2026-12-10 图三设置头部密度候选（产品门禁待最终 SHA）
+
+**场景、已有覆盖与缺口。** 对照[舒适度清单用户图三](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#用户三图反馈映射-2026-12-05)：设置页主题/背景与 Owner 尺寸已有 a56 实际宿主记录，搜索/字段标签和路径行已有 6684207、87da 的宿主证据；本批只处理闭合态“恢复默认”整宽卡片造成首屏空间浪费。Demo SettingsPage 从分类与设置卡片开始，生产页需要保留真实搜索、保存状态和校验提示；不重写业务、不改性能路径。相同设置 XAML/响应式实现从 87da 到当前源码未再改过，因此旧 681×521 深色合成 Playnite 截图可做头部前态参考。圆角进度画廊按钮继续复用Task15九项合成宿主证据；不向真实库播种。
+
+**候选实现与量化。** 设置搜索继续占星列，主题工具按钮“恢复默认”在右侧；原全宽恢复卡片只在展开时显示，安全说明、路径/云目标/设备身份保留语义、字段/全部默认命令及 Playnite 保存/取消草稿行为原样。工作树候选来自基线父提交 `dd402feffd030e53ab1567ef4b511ecae28961cf`，改动位于 `GameSaveCenterSettingsView.xaml`、同名 `.xaml.cs` 与 `ReportedWorkspaceLayoutBehaviorTests.cs`。前态短页测试头部282 DIP、设置正文视口197.33 DIP；后态分别213.33与266 DIP，省出68.67 DIP，正文视口增加34.8%。没有测或声称性能收益。
+
+**自动化、离屏和质量检查。** SDK8.0.423 Release 的 `ReportedWorkspaceLayoutBehaviorTests` 最终59/59通过、0失败/跳过，覆盖760/920×560 DIP短页、Light/Dark/FollowPlaynite、键盘Space展开、UI Automation Invoke收起、展开后恢复卡片仍为全宽；已复核既有 SettingsHostWindowSizing 1/1、R16 reset source 1/1。`python scripts/validate-source.py .`通过；WPF技能静态审查扫描161个XAML、0 errors/31 warnings/207 info（警告/信息来自仓库既有资源、开发页及旧 profile，没有本批error）；Render QA precommit报告5466行、0 PROBLEM，报告提交字段仍是父SHA且WorkingTreeClean=false（候选代码尚未提交），所以将由最终源码SHA再次运行并替换记录。亮/深离屏图与前态实际宿主截图区分保存；缩小范围、复位安全操作当前未在真实Playnite中复核。首轮混跑TRX 4通过/2失败分别来自跨类WPF Application Dispatcher和缺少GscBuildCommit；原TRX保留，按逐类隔离、锁定SDK和提交身份后59/59通过，没有改断言。
+
+**门禁状态。** 当前唯一产品子场景“恢复默认卡片默认折叠并缩短设置头部”此时仍为“待验及原因”：最终产品提交 SHA、根目录 `GameSaveCenter-一键构建安装运行.cmd`/`GameSaveCenter-Run.cmd` exit、构建/全 TRX/ZIP/PEXT/安装六程序集身份、可见隔离 Playnite与私有 Worker pipe，以及同 SHA Windows基线/SDK10成功均待补。Owner尺寸/主题背景不重复实现。最终同SHA实机和CI完成前不标交付完成；Task13仍按要求留最后。
+
+证据与一次失败原始TRX见[设置头部密度](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md)。本阶段临时render/test输出待复制必要证据后按路径审计清理，不影响其他未跟踪任务目录。
+
 ## 2026-12-09 舒适度任务18：最终 SHA 根入口、双 SDK 与宿主边界
 
 **清单场景、已有覆盖与缺口。** 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨本地午夜、切月、筛选空/有档日期、清除、日期格键盘焦点及今天/筛选/有档标记。1→4 DIP今天圆点内缩已有WPF像素舍入断言和深浅/窄窗/高对比度离屏前后图，子场景“已实施并验证”。Task15第8→7、移除并重预览已由9项合成画廊的可见宿主证据覆盖；当前源码中回顾按钮XAML/命令/共享图标模板与图示SHA相同，按钮子场景“已有证据满足”，未向真实profile播种。

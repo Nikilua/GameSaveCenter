@@ -98,3 +98,11 @@ Computer Use 的实际键盘检查以 Alt+Down 展开主题 ComboBox，焦点停
 | 合成宿主页与 Worker 状态 | [可见 Playnite 主页](settings-path-fields-host-home-87da11d2-dark-1360x900.jpg)，SHA-256 C6845A0C83B470AB37515055FDA54008E5F86C45BDE374462BA87D41B2AA3D63 |
 
 **原始失败、清理与状态。** 首次根入口因之前的隔离 Playnite/Worker 尚在运行而停在预检；核对身份后调用 Playnite 官方 --shutdown 正常退出，之后精确 SHA 的完整入口成功，未强制结束进程。最初本机测试未选 SDK 8.0.423、一次缺 GSC_BUILD_COMMIT 的身份校验没有作为通过；保存诊断后用正确 SDK、SHA 和隔离输出定向重跑 2/2。当前运行 profile、安装版本、最新 ZIP/PEXT、构建与 TRX 原始诊断均保留；本批逻辑删除 0 B，C/D 盘余量见 WORKLOG，本批无删除量可计。其他任务的未跟踪文件未触碰。图三路径字段布局状态为“已实施并验证”；其他设置控件逐项 Demo 对照仍“待验及原因”。唯一结论与图片继续维护在本 README 与 manifest。
+
+## 2026-12-10 设置页默认恢复入口紧凑化
+
+**场景、已有覆盖与缺口。** 用户图三的设置页主题/背景同步、Owner 尺寸跟随、搜索提示/清除、七个路径字段全宽均沿用本 README 前文和各自唯一宿主证据；本次只收起默认折叠时占满一行的“恢复默认”卡片，给短窗口设置正文释放空间。
+
+**前后变化。** 搜索框与“恢复默认”入口现在共用顶部工具行。默认时不保留整行空卡片；点击或键盘 Space 展开后，原全宽安全说明、单字段及全部安全默认操作仍可见。路径、云目标和设备身份保护、真实设置 Binding、Playnite 保存/取消草稿、选框、滚动和恢复保护保持。相同760/920×560 DIP测试中头部从282变为213.33 DIP，正文视口从197.33增加到266 DIP（+68.67 DIP，+34.8%）。本轮没有性能改动。
+
+**自动化、离屏与交付缺口。** `ReportedWorkspaceLayoutBehaviorTests` 当前候选59/59通过、0失败、0跳过，覆盖浅/深/跟随Playnite、Space、UI Automation Invoke、短窗及展开后的恢复操作。真实前态是681×521深色合成Playnite截图，候选Light/Dark图是离屏渲染，分别保存，不混作同一宿主前后图。最终产品SHA根入口、六程序集安装身份、当前SHA可见合成Playnite和同SHA双SDK CI仍待；完成前此子场景为“待验及原因”。唯一测试、截图和几何记录见[设置头部密度证据](settings-header-density-20261210/README.md)。

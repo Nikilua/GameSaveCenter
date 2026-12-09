@@ -2288,6 +2288,10 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
         var resetCollapsedForShortLayout = false;
         var resetActionsAvailableWhenExpanded = false;
         var resetExpandedAfterReturningToTallLayout = false;
+        var resetCardHiddenByDefault = false;
+        var resetCardVisibleWhenExpanded = false;
+        var resetToggleTracksExpandedState = false;
+        var headerHeight = 0d;
         var geometry = string.Empty;
         var resetTransitions = string.Empty;
 
@@ -2316,6 +2320,8 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var categoryPresenter = FindVisualChildren<ScrollContentPresenter>(categoryScroller).FirstOrDefault();
                 var bodyScroller = FindVisualChildren<ScrollViewer>(host).Single(item => item.Name == "SettingsScroller");
                 var resetExpander = FindVisualChildren<Expander>(host).Single(item => item.Name == "SettingsResetDefaultsExpander");
+                var resetCard = FindVisualChildren<FrameworkElement>(host).Single(item => item.Name == "SettingsResetDefaultsCard");
+                var resetToggle = FindVisualChildren<ButtonBase>(host).Single(item => item.Name == "SettingsResetDefaultsToggleButton");
                 var resetFieldCombo = (ComboBox)viewType.GetField("SettingsResetFieldComboBox", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
                 var header = FindVisualChildren<FrameworkElement>(host).Single(item => item.Name == "SettingsHeader");
                 var headerGrid = FindVisualChildren<Grid>(header).Single(item => item.Name == "SettingsHeaderGrid");
@@ -2324,7 +2330,11 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 categoryViewportHeight = categoryPresenter?.ActualHeight ?? categoryScroller.ActualHeight;
                 lastCategoryHeight = lastTab.ActualHeight;
                 bodyViewportHeight = bodyScroller.ViewportHeight;
+                headerHeight = header.ActualHeight;
                 resetCollapsedForShortLayout = !resetExpander.IsExpanded;
+                resetCardHiddenByDefault = resetCard.Visibility == Visibility.Collapsed;
+                resetToggleTracksExpandedState = Equals(resetToggle.Content, "恢复默认")
+                    && AutomationProperties.GetName(resetToggle) == "展开恢复默认设置";
                 categoryScroller.ScrollToVerticalOffset(categoryScroller.ScrollableHeight);
                 host.UpdateLayout();
                 var categoryViewport = (FrameworkElement?)categoryPresenter ?? categoryScroller;
@@ -2337,7 +2347,11 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 geometry = $"shell={shell.ActualWidth:0.##}x{shell.ActualHeight:0.##}, header={header.ActualHeight:0.##}, headerRows=[{headerRows}], workspace={workspace.ActualWidth:0.##}x{workspace.ActualHeight:0.##}, rail={rail.ActualWidth:0.##}x{rail.ActualHeight:0.##}, tabs={tabs.ActualWidth:0.##}x{tabs.ActualHeight:0.##}, categoryViewportDip={categoryViewportHeight:0.##}, logicalViewport={categoryScroller.ViewportHeight:0.##}, canContentScroll={categoryScroller.CanContentScroll}, lastTab={lastCategoryHeight:0.##}/{lastCategoryBottom:0.##}, bodyViewport={bodyViewportHeight:0.##}, resetCollapsed={resetCollapsedForShortLayout}";
                 resetExpander.IsExpanded = true;
                 host.UpdateLayout();
+                resetCardVisibleWhenExpanded = resetCard.Visibility == Visibility.Visible;
+                resetToggleTracksExpandedState &= Equals(resetToggle.Content, "收起")
+                    && AutomationProperties.GetName(resetToggle) == "收起恢复默认设置";
                 resetActionsAvailableWhenExpanded = resetExpander.IsExpanded
+                    && resetCardVisibleWhenExpanded
                     && resetFieldCombo.Visibility == Visibility.Visible;
                 apply.Invoke(view, new object[] { width, 560d });
                 host.UpdateLayout();
@@ -2348,6 +2362,8 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 apply.Invoke(view, new object[] { width, 900d });
                 host.UpdateLayout();
                 resetExpandedAfterReturningToTallLayout = resetExpander.IsExpanded;
+                resetToggleTracksExpandedState &= resetCard.Visibility == Visibility.Visible
+                    && Equals(resetToggle.Content, "收起");
                 resetTransitions = $"expandedActionsAvailable={resetActionsAvailableWhenExpanded}, restoredExpandedAtTallHeight={resetExpandedAfterReturningToTallLayout}";
             }
             catch (Exception caught)
@@ -2356,14 +2372,88 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
             }
         });
 
-        output.WriteLine($"Settings {width:0}x560: {geometry}; reset transition: {resetTransitions}");
+        output.WriteLine($"Settings {width:0}x560: header={headerHeight:0.##} DIP; {geometry}; reset hidden by default={resetCardHiddenByDefault}, toggle state={resetToggleTracksExpandedState}; reset transition: {resetTransitions}");
         Assert.Null(exception);
         Assert.True(categoryViewportHeight >= lastCategoryHeight - 0.5, geometry);
         Assert.True(lastCategoryBottom <= categoryViewportHeight + 1, geometry);
         Assert.True(bodyViewportHeight >= 160, geometry);
         Assert.True(resetCollapsedForShortLayout, geometry);
+        Assert.True(resetCardHiddenByDefault, "the collapsed reset area should not reserve a full-width card row");
+        Assert.True(headerHeight <= 225, $"collapsed reset card should keep the compact header at or below 225 DIP; measured {headerHeight:0.##} DIP");
+        Assert.True(bodyViewportHeight >= 260, $"collapsing the reset card should return at least 260 DIP to the settings body; measured {bodyViewportHeight:0.##} DIP");
+        Assert.True(resetCardVisibleWhenExpanded, "the full-width reset card should appear when the toolbar action expands it");
+        Assert.True(resetToggleTracksExpandedState, "the toolbar action text and UI Automation name must reflect the reset panel state");
         Assert.True(resetActionsAvailableWhenExpanded, geometry);
         Assert.True(resetExpandedAfterReturningToTallLayout, geometry);
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite)]
+    public void SettingsResetDefaultsToolbarTogglesWithKeyboardAndUiAutomation(GameSaveCenterThemeMode theme)
+    {
+        Exception? exception = null;
+        RunSta(() =>
+        {
+            Window? window = null;
+            try
+            {
+                EnsureApplicationResources();
+                var settings = new GameSaveCenterSettings { EnableUiAnimations = false };
+                var view = new GameSaveCenter.Playnite.Settings.GameSaveCenterSettingsView { DataContext = settings };
+                ApplyTheme(view, theme);
+                window = CreateWindow(view, 760, 560);
+                window.Show();
+                FlushLayout(window);
+
+                var toggle = Assert.IsAssignableFrom<ButtonBase>(view.FindName("SettingsResetDefaultsToggleButton"));
+                var card = Assert.IsAssignableFrom<FrameworkElement>(view.FindName("SettingsResetDefaultsCard"));
+                var expander = Assert.IsAssignableFrom<Expander>(view.FindName("SettingsResetDefaultsExpander"));
+                Assert.False(expander.IsExpanded);
+                Assert.Equal(Visibility.Collapsed, card.Visibility);
+                Assert.Equal("恢复默认", (toggle as ContentControl)?.Content);
+                Assert.Equal("展开恢复默认设置", AutomationProperties.GetName(toggle));
+                Assert.Contains("路径、云端目标和设备身份始终保留", AutomationProperties.GetHelpText(toggle));
+
+                Assert.Same(toggle, Keyboard.Focus(toggle));
+                var source = PresentationSource.FromVisual(toggle)
+                    ?? throw new InvalidOperationException("Settings reset toolbar button is not connected to a WPF presentation source.");
+                toggle.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Space)
+                {
+                    RoutedEvent = Keyboard.KeyDownEvent
+                });
+                toggle.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, Environment.TickCount, Key.Space)
+                {
+                    RoutedEvent = Keyboard.KeyUpEvent
+                });
+                FlushLayout(window);
+                Assert.True(expander.IsExpanded, "Space should expand the reset card from the focused toolbar button.");
+                Assert.Equal(Visibility.Visible, card.Visibility);
+                Assert.Equal("收起", (toggle as ContentControl)?.Content);
+                Assert.Equal("收起恢复默认设置", AutomationProperties.GetName(toggle));
+                Assert.Contains("收起恢复默认选项", AutomationProperties.GetHelpText(toggle));
+
+                var peer = FrameworkElementAutomationPeer.CreatePeerForElement(toggle);
+                var invoke = Assert.IsAssignableFrom<IInvokeProvider>(peer!.GetPattern(PatternInterface.Invoke));
+                invoke.Invoke();
+                FlushLayout(window);
+                Assert.False(expander.IsExpanded, "UI Automation Invoke should close the same reset panel.");
+                Assert.Equal(Visibility.Collapsed, card.Visibility);
+                Assert.Equal("恢复默认", (toggle as ContentControl)?.Content);
+                Assert.Equal("展开恢复默认设置", AutomationProperties.GetName(toggle));
+            }
+            catch (Exception caught)
+            {
+                exception = caught;
+            }
+            finally
+            {
+                window?.Close();
+            }
+        });
+
+        Assert.Null(exception);
     }
 
     [Theory]

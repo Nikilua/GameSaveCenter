@@ -236,3 +236,21 @@ GitHub Actions [run #1863](https://github.com/Nikilua/GameSaveCenter/actions/run
 **本轮8 DIP证据的具体文件。** 同树前后图：[4 DIP 深色980×640](today-marker/r10-calendar-before-4dip-dark-980x640.png) → [8 DIP 深色980×640](today-marker/r10-calendar-after-8dip-dark-980x640.png)；附[8 DIP 深色窄窗620×500](today-marker/r10-calendar-after-8dip-dark-narrow-620x500.png)、[浅色1040×700](today-marker/r10-calendar-after-8dip-light-1040x700.png)、[高对比度620×500](today-marker/r10-calendar-after-8dip-high-contrast-620x500.png)、[R11 TRX](today-marker/r10-task18-calendar-marker.trx)、[测试console](today-marker/r10-task18-calendar-marker-console.txt)、[WPF布局指标](today-marker/r10-calendar-inline-layout-metrics.tsv)、[构建身份初次失败诊断](today-marker/r10-diagnostic-missing-build-identity.txt)和[机器可读汇总/哈希/清理记录](today-marker/summary-8dip-20261210.json)。画廊按钮实机图继续引用[Task15九项合成数据截图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，不重复复制。
 
 **本批清理。** 只删除本轮隔离构建目录 `.tmp/comfort-calendar-marker-r10-20261210`：411个文件、逻辑量32,956,706 B。删除前确认解析绝对路径位于仓库 `.tmp`，路径链和内容均无重解析点、无跟踪文件、非工作树、无对应 Playnite/dotnet/testhost/MSBuild 进程；`Remove-Item -LiteralPath -Recurse -Force` 后路径消失。D盘可用空间从9,108,774,912增至9,142,796,288 B（+34,021,376 B）；C盘保持4,896,346,112 B（变化0）。逻辑删除量与卷空间变化分开记录。保留最新ZIP/PEXT、当前隔离profile及正式构建诊断。
+
+## 2026-12-10 今天标记继续内缩：8→12 DIP
+
+**清单场景、已有覆盖与缺口。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：用户本次仍觉得今天圆点贴近选框边缘。附图与本目录既有[用户截图](today-marker/user-reported-before.png) SHA-256 均为 `212BBC518DB919EBDC723DE5E7084D72D98C727E76C426F4A380D64234C8DBE2`，说明反馈针对同一旧版画面。第15项画廊按钮继续复用同一唯一证据；真实库没有回顾数据，本轮不播种真实 profile。
+
+**可见变化与失败修正。** 初次把 `Margin` 从8增至12 DIP 时，WPF 将圆点的 Margin 计入日期格期望尺寸，今天标记出现后日期格高度从38增至39.33 DIP；原有“标记不改变格高”断言因此有5/41失败，原始 [TRX](today-marker/r11-12dip-first-layout-failure.trx) 保留。修正为保留8 DIP布局边距，并通过共享 `GscCalendarTodayMarkerOffsetTransform` 只在呈现时左移4、下移4 DIP，最终有效上/右间距各为12 DIP。选框、圆点颜色/尺寸、日期命令、游戏选择框、滚动和焦点路径保持不变；日期格高度回到标记显隐前值。
+
+**自动化与离屏对照。** SDK 8.0.423 Release 的 `R11HistoryTimeNavigationBehaviorTests` 最终41/41通过、0失败、0跳过；用 `TranslatePoint` 与 `CompositionTarget.TransformToDevice` 断言同一日期格下8→12 DIP的实际位移，并验证标记出现不改变格高。原始 [最终TRX](today-marker/r11-12dip-final-41of41.trx) 和console保存在同一目录。深色980×640同树前后图及Light、Dark窄窗、高对比度代表图如下；它们来自离屏WPF渲染，不当作Playnite实机：
+
+| 8 DIP前态 | 12 DIP后态 | 浅色 | 深色窄窗 | 高对比度窄窗 |
+| --- | --- | --- | --- | --- |
+| ![8 DIP 深色前态](today-marker/calendar-r11-before-8dip-dark-980x640.png) | ![12 DIP 深色后态](today-marker/calendar-r11-after-12dip-dark-980x640.png) | [浅色1040×700](today-marker/calendar-r11-after-12dip-light-1040x700.png) | [深色620×500](today-marker/calendar-r11-after-12dip-dark-narrow-620x500.png) | [高对比度620×500](today-marker/calendar-r11-after-12dip-high-contrast-620x500.png) |
+
+图片 SHA-256：8 DIP 深色 `EC8066EFCBB7E0C719F6F8E795E5F31813AD48FBAA82B65BD2652961CB364DA1`；12 DIP 深色 `89BF8D73823B1AD9FFC3D270C17ABCF5368D8A3C1CD69445B3247C317DDD9C99`；浅色 `7ECF279FDAC826E42A9E819FAF42FAF345FE78ECDA2E3A70B27B85F22ADF5D8D`；深色窄窗 `60B5EFF77BC50EFE223E3753420B9CAC891A6E2BB04C4F3B21F05C19641D76E6`；高对比度 `9A92096482E8F3384AB28BE66473FF5AE2E847D465E6751E90309CF00B809951`。
+
+**画廊按钮展示。** 用户说明自己的库没有进度数据。清单第15项已有隔离9项合成数据的真实Playnite截图[after 8→7](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，可看到圆角 `↑`、`↓`、`×` 按钮。与当前源码对照，画廊按钮XAML、命令绑定和共享32 DIP图标模板没有变化，因此“按钮样式展示”登记为“已有证据满足”；没有往真实库添加数据，也没有复制第二份画廊证据。
+
+**交付边界。** 圆点视觉与日期格尺寸自动化/离屏子场景为“已实施并验证”。最终合并SHA的根目录一键入口、安装身份、带数据可见Playnite及同SHA双SDK CI仍需完成；这些门禁全部通过前，Task18整体保持“待验及原因”。Task13冻结验收仍最后执行。

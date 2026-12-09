@@ -364,6 +364,7 @@
                                                                                Visibility="{Binding IsSelected, Converter={StaticResource SaveCalendarVisibility}}"/>
                                                                     <Ellipse Width="5" Height="5" Fill="{DynamicResource GscAccentBrush}"
                                                                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="{DynamicResource GscCalendarTodayMarkerMargin}"
+                                                                             RenderTransform="{DynamicResource GscCalendarTodayMarkerOffsetTransform}"
                                                                              IsHitTestVisible="False"
                                                                              Visibility="{Binding IsToday, Converter={StaticResource SaveCalendarVisibility}}"/>
                                                                 </Grid>

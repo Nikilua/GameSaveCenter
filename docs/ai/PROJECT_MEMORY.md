@@ -1,6 +1,10 @@
-## 2026-12-10 当前继续状态：Task18 8 DIP 标记
+## 2026-12-10 当前继续状态：设置头部与日历标记候选、Task1–3宿主缺口
 
-对照舒适度清单18：用户指出4 DIP仍贴边，本轮将 `GscCalendarTodayMarkerMargin` 调至8 DIP。SDK8.0.423 Release R11 41/41通过，0失败/0未执行；深色980×640同树前后相差48个渲染像素，另有浅色、窄窗和高对比度离屏图，动效关闭。标记视觉子场景“已实施并验证”。产品SHA `1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb` 根入口exit0、调用`GameSaveCenter-Run.cmd`，TRX 2,181（2,111通过/0失败/70跳过），ZIP/PEXT及六程序集安装身份匹配；Windows #1867基线/SDK10均成功。CEF `platform_channel.cc:108` Access denied (0x5)令同SHA可见GSC带数据页和私有Worker管道未验，Task18总项及Task1–3当前带数据宿主继续“待验及原因”。真实库无回顾数据，不播种；Task15的9项合成Playnite证据显示↑/↓/×、排序、移除和重预览，源未变，该按钮外观子场景“已有证据满足”。所有唯一截图/测试/宿主边界见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-1b71cdf3)。继续其余玩家收益批次；Task13冻结验收最后。
+图三设置页的折叠“恢复默认”被并入搜索工具行，默认态释放一整行空间。760/920×560 DIP短窗的头部从282降到213.33 DIP，正文视口从197.33升到266 DIP；最终候选设置布局类59/59，浅/深/跟随主题、键盘Space、UIA Invoke及展开安全操作均覆盖。当前候选日历则以8 DIP布局边距和 `TranslateTransform(-4,4)` 达到有效12 DIP内缩，格高保持稳定；R11 41/41，多主题/窄窗/高对比度离屏图均归档。没有性能改动。两处子场景的自动化/离屏状态“已实施并验证”，最终SHA根入口/安装身份/可见合成宿主/双SDK CI仍待，因此设置密度子场景和Task18整体仍“待验及原因”。唯一证据分别见[设置头部密度](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md)与[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+用户自己的库没有进度回顾数据；沿用Task15同 SHA 870ee 的9项合成Playnite截图展示按钮和顺序编辑，当前相关模板/命令/XAML未变，外观状态“已有证据满足”，未向真实库播种。当前系统桌面截图全黑，不将离屏截图或旧SHA宿主冒充当前候选实机。
+
+候选源以 `dd402feffd030e53ab1567ef4b511ecae28961cf` 为基线。当前SHA的根入口、实际安装六程序集身份、隔离可见Playnite/正确Worker私有pipe及Windows workflow基线/SDK10两job均待执行。Task1–3当前SHA带数据宿主和后台新档提示仍待；Task13冻结验收最后。
 
 ## 2026-12-09 Task18 最终产品门禁与宿主边界
 

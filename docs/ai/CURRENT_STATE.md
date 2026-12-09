@@ -1,8 +1,10 @@
-## 当前继续批次：Task1–3 当前 SHA 宿主复核待验；Task18 标记改进已过产品门禁
+## 当前继续批次：设置头部与今天标记视觉候选；Task1–3、Task18 宿主仍待验
 
-用户指出日历“今天”圆点仍贴近选框上/右边框。本轮将共享令牌从4 DIP再调为8 DIP；同一WPF视觉树在深色980×640离屏前后对照有48个渲染像素变化，R11 41/41通过，浅色、窄窗、高对比度图和关闭动效也已记录。该视觉子场景“已实施并验证”，但离屏结果不等于可见宿主验收。
+用户图三设置页的折叠“恢复默认”原先占一整行。本批把入口并入搜索工具行，默认折叠时释放纵向空间；760/920×560 DIP 同条件测量由头部282/正文197.33变为213.33/266 DIP。最终候选 `ReportedWorkspaceLayoutBehaviorTests` 59/59通过，覆盖浅/深/跟随主题、键盘Space、UI Automation和展开后的恢复操作。该子场景最终SHA根入口、隔离宿主和双SDK CI待验，当前登记“待验及原因”。唯一设置证据见[头部密度记录](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md)。
 
-产品SHA `1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb` 的根目录一键入口 exit 0并确认调用 `GameSaveCenter-Run.cmd`；Release构建无警告/错误，TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装及六程序集身份均匹配。Windows workflow [#1867](https://github.com/Nikilua/GameSaveCenter/actions/runs/48356217152) 基线与SDK10 job均`completed/success`。Task18同SHA可见宿主仍在CEF `platform_channel.cc:108` Access denied (0x5) 后未显示GSC页/Worker/私有管道数据，因此总项“待验及原因”。Task15按钮外观由既有9项合成进度实际Playnite截图覆盖，按钮XAML、命令和共享样式与当前SHA一致，“已有证据满足”；完整场景/证据见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-1b71cdf3)。
+清单18今天标记继续响应用户“仍贴边”的反馈：保留8 DIP测量边距，通过共享 `TranslateTransform(-4,4)` 只作视觉偏移，有效上/右内缩12 DIP，并验证日期格高度不随标记可见性变化。最终候选R11 41/41通过；离屏有深浅、620×500窄窗和高对比度图，不能代替当前SHA Playnite。用户当前库无回顾数据，清单15的9项合成真实Playnite截图可见↑/↓/×及排序操作，相关XAML、命令和共享样式未变，按钮外观“已有证据满足”。Task18整体仍“待验及原因”。
+
+本批没有性能优化。候选产品源以 `dd402feffd030e53ab1567ef4b511ecae28961cf` 为基线；最终产品提交、根目录入口及 `GameSaveCenter-Run.cmd` 完整退出、构建/测试/发布/ZIP/PEXT/安装六程序集身份、当前SHA隔离可见宿主/Worker私有pipe、双SDK CI仍待。当前系统桌面截图全黑，不能声称本SHA宿主覆盖。Task1–3当前SHA带数据宿主和后台新档提示操作仍待，Task13冻结验收最后执行。
 
 Task1–3历史隔离宿主仍有完整操作记录，但当前SHA `1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb` 没有成功呈现带合成数据的GSC宿主页或私有Worker管道；1–3当前SHA带数据场景仍“待验及原因”。详细源差异、原有A/B/PNG与GameStopped结果及R11/Task28自动化边界见[Task1–3复核](WORKLOG.md#task-1-3-current-source-recheck)。继续独立批次；Task13冻结验收仍最后。
 

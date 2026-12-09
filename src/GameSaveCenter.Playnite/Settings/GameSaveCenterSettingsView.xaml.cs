@@ -119,6 +119,7 @@ namespace GameSaveCenter.Playnite.Settings
         public GameSaveCenterSettingsView()
         {
             InitializeComponent();
+            UpdateSettingsResetDefaultsHeader();
             notificationScheduleStatusTimer = new DispatcherTimer(DispatcherPriority.Background)
             {
                 Interval = TimeSpan.FromMinutes(1)
@@ -813,6 +814,28 @@ namespace GameSaveCenter.Playnite.Settings
 
             SettingsResetCatalog.ResetField(settings, option.Key);
             RefreshSettingsAfterDraftReset();
+        }
+
+        private void OnToggleSettingsResetDefaultsClick(object sender, RoutedEventArgs e)
+            => SettingsResetDefaultsExpander.IsExpanded = !SettingsResetDefaultsExpander.IsExpanded;
+
+        private void OnSettingsResetDefaultsExpanded(object sender, RoutedEventArgs e)
+            => UpdateSettingsResetDefaultsHeader();
+
+        private void OnSettingsResetDefaultsCollapsed(object sender, RoutedEventArgs e)
+            => UpdateSettingsResetDefaultsHeader();
+
+        private void UpdateSettingsResetDefaultsHeader()
+        {
+            var expanded = SettingsResetDefaultsExpander.IsExpanded;
+            SettingsResetDefaultsCard.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
+            SettingsResetDefaultsToggleButton.Content = expanded ? "收起" : "恢复默认";
+            AutomationProperties.SetName(SettingsResetDefaultsToggleButton,
+                expanded ? "收起恢复默认设置" : "展开恢复默认设置");
+            AutomationProperties.SetHelpText(SettingsResetDefaultsToggleButton,
+                expanded
+                    ? "收起恢复默认选项。已展开的操作仍只修改当前草稿。"
+                    : "展开后可恢复单个字段或全部安全设置默认值。路径、云端目标和设备身份始终保留；操作只修改当前草稿，可用 Playnite 的取消按钮放弃。");
         }
 
         private void OnResetGeneralDefaultsClick(object sender, RoutedEventArgs e)
@@ -1638,7 +1661,8 @@ namespace GameSaveCenter.Playnite.Settings
                 || SettingsWorkspace == null || SettingsCategoryRail == null || SettingsScroller == null
                 || SettingsCompactContentRow == null || SettingsIntroDescription == null
                 || SettingsHeaderIcon == null || SettingsHeader == null || SettingsHeaderEyebrow == null
-                || SettingsResetDefaultsExpander == null) return;
+                || SettingsResetDefaultsExpander == null || SettingsResetDefaultsCard == null
+                || SettingsResetDefaultsToggleButton == null) return;
 
             // SettingsShell is the real layout surface.  The Playnite settings host can be
             // wider than this shell because the shell is capped at 1360 DIP and inset by the
@@ -1685,15 +1709,6 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsHeaderIcon.Height = headerIconSize;
             SettingsHeaderIcon.VerticalAlignment = VerticalAlignment.Top;
             SettingsHeaderIcon.Margin = new Thickness(0, SettingsHeaderEyebrow.Visibility == Visibility.Visible ? 8 : 0, compact ? 10 : 12, 0);
-            // The search field shares the header grid's two trailing columns. A stretched
-            // TextBox with a 520-DIP MaxWidth is centered by WPF when the span is wider,
-            // which separates its left edge from the title. Keep it explicitly left sized
-            // to the available span as the settings host is resized.
-            var availableSearchWidth = Math.Max(140, layoutWidth - SettingsHeader.Padding.Left - SettingsHeader.Padding.Right
-                - headerIconSize - SettingsHeaderIcon.Margin.Right - 4);
-            SettingsSearchTextBox.Width = Math.Min(520, availableSearchWidth);
-            SettingsSearchTextBox.MinWidth = Math.Min(260, SettingsSearchTextBox.Width);
-
             // The outer SettingsDemoShell owns the product-level 18-DIP breathing room.
             // Keep the inner content stretch-only so the demo shell does not regress into
             // a narrow, left-aligned island when the Playnite settings host is wide.
@@ -1722,6 +1737,23 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsSaveHint.Margin = stackHeaderHint
                 ? new Thickness(0, 12, 0, 0)
                 : new Thickness(14, 0, 0, 0);
+            // Keep the search and reset affordance in a single toolbar row. The
+            // status pill (when it occupies the right column) and the reset button
+            // both participate in that column's measured width, so reserve whichever
+            // is wider before sizing the TextBox. This keeps it inside its star column
+            // at compact widths instead of painting underneath the adjacent action.
+            var resetButtonWidth = Math.Max(SettingsResetDefaultsToggleButton.MinWidth,
+                SettingsResetDefaultsToggleButton.DesiredSize.Width);
+            var saveHintWidth = compact
+                ? 0
+                : SettingsSaveHint.DesiredSize.Width > 0
+                    ? SettingsSaveHint.DesiredSize.Width + SettingsSaveHint.Margin.Left
+                    : SettingsSaveHint.MaxWidth + SettingsSaveHint.Margin.Left;
+            var rightColumnWidth = Math.Max(resetButtonWidth + SettingsResetDefaultsToggleButton.Margin.Left, saveHintWidth);
+            var availableSearchWidth = Math.Max(140, layoutWidth - SettingsHeader.Padding.Left - SettingsHeader.Padding.Right
+                - headerIconSize - SettingsHeaderIcon.Margin.Right - rightColumnWidth - 4);
+            SettingsSearchTextBox.Width = Math.Min(520, availableSearchWidth);
+            SettingsSearchTextBox.MinWidth = Math.Min(260, SettingsSearchTextBox.Width);
             if (compact)
             {
                 Grid.SetRow(SettingsCategoryRail, 0);
