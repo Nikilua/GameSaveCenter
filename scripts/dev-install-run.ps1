@@ -632,7 +632,7 @@ if ($isolatedProfile -and ($extensionRoots.Count -ne 1 -or
 
     if (-not $SkipClean) {
         Write-Host "`n==> 使用新的隔离构建目录：无需清理正在使用的标准 bin/obj" -ForegroundColor DarkCyan
-        Remove-Item (Join-Path $root 'artifacts\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec') -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath (Join-Path $root 'artifacts\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec') -Recurse -Force -ErrorAction SilentlyContinue
     }
 
     $buildArguments = @{ Configuration = $Configuration; OutputRoot = $buildOutputRoot }
