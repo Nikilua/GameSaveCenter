@@ -1,8 +1,10 @@
-## 当前继续批次：Task18 最终 SHA 门禁完成，宿主边界保留
+## 当前继续批次：Task1–3 当前 SHA 宿主复核待验；Task18 门禁已完成
 
 日历“今天”圆点上/右边距已由1 DIP调整为4 DIP，按 WPF 当前 DPI 的像素舍入精确验证；子场景“已实施并验证”。最终产品 SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 根目录一键入口 exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装及六程序集身份匹配；Windows run #1863 基线与SDK10 jobs均成功。
 
 该 SHA 的 Playnite 隔离 profile 启动后 CEF 报 Access denied (0x5)，安全模式主窗口禁用了第三方扩展；Windows-MCP整屏捕获全黑且UIA为 `EmptyWindowAutomationPeer`，没有当前 SHA 页面或私有Worker管道证据，因此 Task18 总项仍“待验及原因”。Task15按钮外观由既有9项合成进度实际Playnite截图覆盖，按钮XAML、命令和共享样式与当前SHA一致，“已有证据满足”；唯一截图和完整宿主边界见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)。继续处理下一独立可验批次；Task13冻结验收仍最后。
+
+Task1–3 历史隔离宿主仍有完整操作记录，但当前 SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` profile 可见的是空库 Playnite 基础窗口，没有 GSC/Worker/私有管道；当前 SHA 的带数据宿主流程均登记“待验及原因”。详细源差异、原有 A/B/PNG 与 GameStopped 结果及 R11/Task28 自动化边界见[Task1–3复核](WORKLOG.md#task-1-3-current-source-recheck)。保留隔离 profile 和启动诊断，不强制关闭进程；按目标继续其他可执行批次，Task13最后。
 
 ### 首轮 `0e4e5224` 候选失败诊断（历史）
 

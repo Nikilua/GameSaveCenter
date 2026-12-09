@@ -24,9 +24,9 @@ Task18日期格“今天”圆点只维护一份实现：`GscCalendarTodayMarker
 
 代码候选为4a9的全宽行内日历；当前提交 `7afd340cbb3220843fd74794a2394ee22ceca882` 相对4a9的 `src/tests` 无差异。本SHA根目录一键入口exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装和六程序集身份匹配。Windows workflow [#1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 基线 job [147823903649](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823903649) 与 SDK10 job [147823902971](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823902971) 均成功。当前隔离宿主含64款合成游戏，Worker正常；浅色旧轮次和深色本轮均在约980×700 DIP显示全宽日历。深色实机已切月至2026年11月并选择11月15日，页面显示0/0；四张截图及SHA只在[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-20261209-visible-host-replay)维护。无归档历史，不能证明有档日期/标记；本次深色“清空范围”点击转出EasyConnect退出对话框且未操作其按钮，故不计成功；日期格Right没有可辨认的焦点移动。浅色前轮次Right/Enter只验证清除按钮焦点路径，不等于日期格导航。UIA子树为空，未读私有pipe dashboard。隔离PID 50168、Worker 48328仍无窗口运行，未强制结束，profile保留。全宽、切月、空日期子场景“已实施并验证”，Task18总体“待验及原因”。
 
-## 2026-12-09 任务1–3当前源码身份复核
+## 2026-12-10 任务1–3当前源码身份复核
 
-清单1–3现有数据宿主、A/B与PNG操作、后台GameStopped新档提示及同名游戏隔离证据继续分别登记“已有证据满足”。实机操作仍引用各自原始合成 profile；对比产品源至 `7afd340cbb3220843fd74794a2394ee22ceca882`，Task3 的 `GameSaveCenterPlugin.cs`、Worker `GameSessionCoordinator.cs`、`BackupOrchestrator.cs` 均无差异；当前 `src/tests` 与产品代码 `4a9df01d816c199aabc16512746a4dd4fab77a75` 也无差异。故旧宿主的 1→2 待处理提示、135→138 计数与跨同名游戏保护仍适用；不将本次空白隔离 profile 的启动冒充为新档宿主重放。详见[任务1–3当前源复核](WORKLOG.md#task-1-3-current-source-recheck)及[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。
+旧隔离宿主历史覆盖仍有价值：同名游戏/目录/媒体、A/B 差异、PNG 哈希及 GameStopped 到达提示均曾实际操作；历史 SHA 为 `3744f1189d5405ca59799063cabb9efd582d164c`。但 `8110b6e4` 当前 profile 只显示空库 Playnite，没有 GSC 页面/Worker/私有管道；Task2 渲染器后续变化，Task3 传输加入心跳，故当前 SHA 可见场景1–3统一登记“待验及原因”。R11 `41/41` 覆盖新版本到达提示 UI，Task28 当前事件组 `44/44` 在相同生产事件源码上通过；根入口 TRX 内一项空闲事件心跳用例为 NotExecuted，不记通过。当前 profile 与PID保留，不强制结束；唯一细节见[任务1–3复核](WORKLOG.md#task-1-3-current-source-recheck)；Task13最后。
 
 ## 2026-12-09 Task5 当前产品源适用性
 

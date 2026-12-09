@@ -15917,13 +15917,13 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 
 **性能结论和状态。** 4a9 当前 2,000 游戏 `SearchText→FilteredCount` 微基准 30 次 P50/P95/max 45/47/60 ms，d525 为45/46/46 ms，中位/P95无稳定收益；该终点也不是 WPF首绘，故性能候选“实测收益不足”，未改代码。当前宿主加载数据/图片的慢路径、重叠请求和峰值仍缺，Task8总项“待验及原因”。4a9根入口沿用 Task18/24 唯一记录：隔离PID `40980` 预检exit1，未调用 `GameSaveCenter-Run.cmd`；Windows #1836 基线/SDK10均success。本批只读源比较和文档更新，无产品变更；数据、截图哈希与性能边界集中于[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。Task13最后。
 <a id="task-1-3-current-source-recheck"></a>
-## 2026-12-09 舒适度任务1–3当前源码身份复核
+## 2026-12-10 舒适度任务1–3当前源码身份与宿主复核
 
-**场景与既有覆盖。** 对照清单1–3：任务1的两个同名游戏、独立存档目录、三张截图和离线媒体由原隔离宿主夹具覆盖，并有 64 款合成游戏的当前首页基线；任务2的差异目录 A/B 往返、当前游戏通知范围和 PNG 导出沿用 3744/a3c 的实际宿主结果；任务3由真实 Playnite/Worker 会话入口触发多次 GameStopped 备份，记录了待处理提示 1→2、计数 135→138、旧锁定选择保持及切换到同名游戏后不串页。各原始 profile 和截图仍引用各自旧宿主 SHA，本批没有把空白新 profile 写成带数据实测。
+**场景与既有覆盖。** 对照[清单第1–3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：旧隔离 Playnite 实测覆盖了两个同名游戏、独立存档目录、三张截图和离线媒体；A/B 目录往返交换结果为 0 新增/2 修改/0 删除/+28 B，当前游戏通知 47→46，同名游戏与全局通知保持未读，PNG 为 956×295、21,327 B、SHA-256 `612F8CF736D5BB892830B13490C6240A35759E54593A07E6D2AE57AD2D604F6E`；后台 GameStopped 事件实测记录提示 1→2、页面/Worker 计数135→138、旧选中版本保持及切换同名游戏后不串页。以上都仍是旧宿主 SHA `3744f1189d5405ca59799063cabb9efd582d164c` / `a3c3f4cf` 的历史操作证据，不伪称在 `8110b6e4` 上重放。
 
-**当前源码关联与状态。** 对比产品代码从宿主 SHA `3744f1189d5405ca59799063cabb9efd582d164c` 到当前 SHA `7afd340cbb3220843fd74794a2394ee22ceca882`，Task3 的 `GameSaveCenterPlugin.cs`、Worker `GameSessionCoordinator.cs` 与 `BackupOrchestrator.cs` 无差异；4a9 到 7afd 的 `src/tests` 也无差异。当前事件广播/页面批处理/通知去重回归已有 44/44 通过证据，见[Task28摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)。故1、2、3仍登记“已有证据满足”；实际事件与数据仍引用旧宿主记录，不声称在 7afd profile 上重新触发。
+**当前源码与自动化。** 相对历史宿主，`GameSaveCenterPlugin.cs`、Worker `GameSessionCoordinator.cs`、`BackupOrchestrator.cs`、`DashboardViewModel.BackupArrivals.cs` 与 `DashboardViewModel.HistoryComparison.cs` 未变；任务2的 `ProgressRecapRenderer.cs` 和画廊视图经历过后续改动，因此旧 PNG 哈希不能作为当前渲染输出。事件传输的 `WorkerIpcClient.ListenForTaskEventsAsync` 与 Worker `TaskEventPipeServerService` 增加空闲心跳/重连退避，负载和到达列表去重实现未变；当前 `SaveCenterView.xaml` 只把到达按钮从 Grid.Row 1 移到 2，以适配行内日历。最终产品 SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 的 R11 类 TRX 41/41 通过，含 `ArrivalAtTheTopInsertsOnceWithoutResettingExistingRows`、`CompletedBackupVersionEventRequestsHistoryReloadForItsGame` 和 Light/Dark 两例 `NewVersionsWaitOutsideTheViewportAndRevealTogetherOnlyOnRequest`。Task28 独立当前源组44/44通过，且上述生产事件文件与该组验证的 `99c2107292120fe625e90d872dc92cf661b2a3a4` 相同；但 `8110` 全量 TRX 中 `EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask` 标为 NotExecuted，不把它记成当前根入口通过。记录仅证明源码/自动化覆盖，不冒充当前 SHA 实机事件。
 
-本轮根入口与 7afd 的双 SDK 门禁见下方 Task18 单一记录；Playnite启动日志未形成可操作的合成数据首页，不能替代任务1–3具体操作。Task13冻结验收仍最后执行。
+**当前隔离宿主观察与缺口。** `8110b6e4` 根入口 profile `.tmp/comfort-task18-root-8110b6e4-profile` 的已安装扩展包存在，但本次可见 Playnite 只显示空库基础窗口；没有 GSC 页面、Worker 子进程或插件 `ExtensionsData`，所以没有读取私有管道/首页，也没有真实数据供 1–3 操作。按用户授权自行处理了启动窗口：同 profile 二次启动被 Playnite 转发至已有进程；打开设置后未改配置，附加组件窗口曾出现黑屏捕获，按 Esc 回到主窗口。进程 PID 51172 的主窗口句柄为 0；未强制结束，profile/诊断保留。当前 SHA 带数据首页、A/B 与 PNG、GameStopped 后后台提示三项均登记“待验及原因”；旧宿主操作仍作为已有历史覆盖引用。根入口/安装/CI身份与双 SDK结果只在[Task18最终 SHA 唯一记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)维护，本批仅做文档/身份复核，不重跑产品入口或CI。Task13冻结验收仍最后。
 
 <a id="task18-20261209-final-sha-host-status"></a>
 ## 2026-12-09 舒适度任务18：全宽行内日历最终 SHA 根入口与宿主状态
