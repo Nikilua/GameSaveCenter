@@ -1,4 +1,10 @@
-## 当前继续批次：Task18 当日圆点 DPI 断言修正与隔离门禁
+## 当前继续批次：Task18 最终 SHA 门禁完成，宿主边界保留
+
+日历“今天”圆点上/右边距已由1 DIP调整为4 DIP，按 WPF 当前 DPI 的像素舍入精确验证；子场景“已实施并验证”。最终产品 SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 根目录一键入口 exit 0，确认调用 `GameSaveCenter-Run.cmd`；TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、0.6.73安装及六程序集身份匹配；Windows run #1863 基线与SDK10 jobs均成功。
+
+该 SHA 的 Playnite 隔离 profile 启动后 CEF 报 Access denied (0x5)，安全模式主窗口禁用了第三方扩展；Windows-MCP整屏捕获全黑且UIA为 `EmptyWindowAutomationPeer`，没有当前 SHA 页面或私有Worker管道证据，因此 Task18 总项仍“待验及原因”。Task15按钮外观由既有9项合成进度实际Playnite截图覆盖，按钮XAML、命令和共享样式与当前SHA一致，“已有证据满足”；唯一截图和完整宿主边界见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)。继续处理下一独立可验批次；Task13冻结验收仍最后。
+
+### 首轮 `0e4e5224` 候选失败诊断（历史）
 
 共享令牌已将“今天”圆点的上/右边距从1 DIP调到4 DIP。推送SHA `0e4e5224968aab6208431993fce4fd75ca74ca4a` 的Windows #1862基线/SDK10均因固定DIP断言误报失败；150%下WPF按像素舍入后实测位移2.667 DIP。断言已改为按当前设备缩放分别核对舍入边距的物理像素差，SDK8 Release构建0警告/错误、隐藏WinSta0 R11 41/41通过，Default输入桌面前后不变；尚未在修正后的提交SHA重跑入口/安装、可见宿主和双SDK CI，因此Task18总项仍“待验及原因”。原CI artifact、错误的未隔离根入口安装目标及下一步要求见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-候选-0e4e5224-门禁诊断)。Task15画廊按钮仍用合成数据实机截图，真实profile未播种；Task13仍最后。
 

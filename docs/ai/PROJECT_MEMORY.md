@@ -1,4 +1,12 @@
-## 2026-12-09 Task18 当日圆点内缩与 Task15 画廊按钮样本
+## 2026-12-09 Task18 最终产品门禁与宿主边界
+
+最终产品SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 的根目录一键入口 exit0并调用 `GameSaveCenter-Run.cmd`；TRX 2,181项（2,111通过、0失败、70跳过），SDK8 Release构建0警告/错误，ZIP/PEXT、0.6.73安装和六程序集身份匹配。Windows workflow [#1863](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431) 的基线/SDK10 job 均 completed/success。
+
+清单18今天圆点上/右边距1→4 DIP，按WPF设备像素舍入核对，自动化/离屏子场景“已实施并验证”。同profile隔离Playnite在当前机器CEF Access denied (0x5)后只可安全模式进入主窗口；该模式禁用第三方扩展，整屏捕获全黑，UIA `EmptyWindowAutomationPeer`，没有当前SHA GSC页面或私有pipe Worker dashboard证据。根入口安装报告不代表扩展已运行。PID 51172正常关闭请求已接受但15秒后仍存活；不强杀，保留profile/运行环境，避免清理。
+
+用户真实库没有进度回顾数据。Task15已有9项合成进度实际Playnite截图与8→7/移除/重预览操作；从宿主SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 到当前产品SHA，回顾按钮XAML、命令绑定和共享图标模板均无变化，因此按钮外观子场景“已有证据满足”。完整且唯一SHA/截图/门禁记录见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)。Task18总项“待验及原因”；Task13冻结验收仍最后。
+
+## 2026-12-09 Task18 当日圆点内缩与 Task15 画廊按钮样本（首轮历史）
 
 Task18日期格“今天”圆点只维护一份实现：`GscCalendarTodayMarkerMargin` 从上/右1 DIP改为4 DIP。R11在相同选中日视觉树用旧、新边距成对渲染；断言按当前 `TransformToDevice` 分别舍入两组Margin，再比较物理像素位移。SHA `0e4e5224968aab6208431993fce4fd75ca74ca4a` 的#1862基线/SDK10都指出固定3 DIP断言在150% DPI下与WPF实际2.667 DIP不符；原始TRX和包hash、根入口未使用隔离变量导致扩展安装 Access denied的诊断在[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-候选-0e4e5224-门禁诊断)。修正后的SDK8 Release隔离构建0警告/错误，私有WinSta0 R11 41/41通过，Default输入桌面未变；新候选的隔离根入口、最终可见宿主与双SDK CI仍未跑，Task18总体“待验及原因”。深浅/窄窗/高对比离屏图和唯一宿主/测试证据目录仍沿用Task18 README，不另起实现。
 

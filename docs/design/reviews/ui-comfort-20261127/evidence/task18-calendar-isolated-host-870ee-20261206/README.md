@@ -9,7 +9,7 @@
 - 前次 Task18 整体：已实施并验证；前次产品 SHA 的带数据日期筛选、空日和清除见本 README 后文，真实本地日期边界由 R11 自动化覆盖。2026-12-08 全宽行内候选的整体状态另见本文最后一节。
 - 前次图二紧凑化：共享宽度从 320 收至 280 DIP，日期格最小高度从 34 收至 30 DIP；最终产品 SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 的根入口、双 SDK CI、定向回归、离屏和可见深色 Playnite 均已验证。用户后续提出全宽布局反馈后，当前验收对象改为本文最后一节所述候选。
 
-清单场景、已有覆盖与缺口见 [UI 舒适度清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。前次产品 SHA 870ee 的实现是 320 DIP 锚定 Popup 和共享日期控件；其后 Popup 紧凑化已在 5c7161 验证，当前全宽行内改版候选及验收状态见本文最后一节。
+清单场景、已有覆盖与缺口见 [UI 舒适度清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。前次产品 SHA 870ee 的实现是 320 DIP 锚定 Popup 和共享日期控件；其后 Popup 紧凑化已在 5c7161 验证，当前全宽行内改版候选及验收状态见本文最后一节。
 
 ## 自动化与离屏证据
 
@@ -95,7 +95,7 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 
 ## 2026-12-08 用户图二后续：全宽行内日历候选
 
-**清单场景、已有覆盖与缺口。** 对照[清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)：切月、筛选有存档日和空日期、清除、键盘焦点与今天/筛选/有档标记。上一版把 Popup 从 320 缩到 280 DIP，实际宿主仍显示卡片只占列表宽度一部分；本次将日历放入历史表格内部独立行，卡片横向铺满表格并把 DataGrid 推到下一行，关闭后表格回位。日期筛选与月份命令、选框和既有滚动组件均保持原样；Escape 关闭、方向键和焦点还原继续可用。既有 10,139 条历史宿主操作仍证明有/无档日期及清除，但属于旧 Popup SHA，不能替代本候选当前 SHA 的带数据操作。
+**清单场景、已有覆盖与缺口。** 对照[清单第 18 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：切月、筛选有存档日和空日期、清除、键盘焦点与今天/筛选/有档标记。上一版把 Popup 从 320 缩到 280 DIP，实际宿主仍显示卡片只占列表宽度一部分；本次将日历放入历史表格内部独立行，卡片横向铺满表格并把 DataGrid 推到下一行，关闭后表格回位。日期筛选与月份命令、选框和既有滚动组件均保持原样；Escape 关闭、方向键和焦点还原继续可用。既有 10,139 条历史宿主操作仍证明有/无档日期及清除，但属于旧 Popup SHA，不能替代本候选当前 SHA 的带数据操作。
 
 **候选自动化与离屏。** 当前工作树候选在 SDK 9.0.302 / VSTest 17.14.1 / Release/net472 下，R11 全类 40/40 通过、0 失败、0 跳过；新增日历布局/焦点主题矩阵 10/10 通过，0 失败、0 跳过。Light 1040×700、Dark 与高对比度 620×500 的全页候选离屏图、几何 TSV、两份 TRX及源码/WPF检查输出均在 `followup-inline-20261208/`。候选日历宽度占 TableFrame 的 99.3%–99.8%（Light 1040×700：660.7/663.3 DIP；窄窗 Dark 620×500：380.7/383.3 DIP），高度 322.7 DIP；窄窗继续使用原页面滚动器。离屏图片只作为布局证据，不代表 Playnite 渲染。脚本级 Render QA `render-qa OK`、0 PROBLEM；源码校验通过；WPF 扫描 77 个 XAML、0 errors、26 warnings、173 info，warning 为仓库现有模板/滚动容器提示，颜色 info 不来自本次控件。`git diff --check` 通过。
 
@@ -185,7 +185,7 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 
 截图由Windows-MCP在实际可见Playnite窗口回放期间捕获，不是RenderHarness或离屏合成。Playnite主UIA仍返回`EmptyWindowAutomationPeer`；本次没有读取Worker私有pipe dashboard响应。此前官方 `--shutdown` 留下的无窗口隔离PID `50168` 与Worker `48328` 仍在；本轮没有再次发起结束请求、没有强杀，也没有删除仍在用的profile。新增回放把“全宽布局、切月、空日期筛选”子场景登记为“已实施并验证”；当前候选的清除/日期格键盘、有档日期和午夜仍“待验及原因”，Task18总项不升格。
 
-## 2026-12-09 用户反馈：今天点内缩微调
+## 2026-12-09 用户反馈：今天点内缩微调（修正候选阶段）
 
 **清单场景、覆盖与缺口。** 对照清单第18项“今天/筛选/有档标记”。用户指出当日圆点贴近当前日期选框的上、右边缘。此前生产 XAML 为 `Margin="0,1,1,0"`；共享令牌改为 `GscCalendarTodayMarkerMargin = 0,4,4,0`，日期按钮模板以 `DynamicResource` 读取。日期命令、选框和圆点尺寸/颜色、游戏选框、滚动器与焦点路径均未改。左图为用户提供的实际宿主截图；成对 WPF 图在同一个深色选中今天场景下先后渲染旧/新边距：
 
@@ -206,3 +206,18 @@ SDK 8.0.423 / Release 下，以 `summary.json` 所列测试源码 SHA 运行修�
 **画廊按钮展示。** 用户说明其真实库没有进度数据。本轮不向真实库播种；清单第15项已有隔离的 9 项合成进度实际 Playnite 操作，按钮及窄窗排序编辑器见[Task15实机图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。对照该宿主 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 与当前产品代码 SHA `7afd340cbb3220843fd74794a2394ee22ceca882`，共享 `GscIconOnlyInlineButton` 样式只新增了日历日期格最小高度资源绑定；回顾顺序的三按钮 XAML、命令和 32 DIP 图标按钮模板未变，因此这张实机图可用于展示当前画廊按钮外观。Task15该功能状态为“已有证据满足”。
 
 **验收边界。** 新边距的 WPF 自动化和离屏前后证据已通过；现有实际 Playnite 图仍是旧产品 SHA 的修改前记录。需在修正断言后的最终候选 SHA 上重跑隔离根目录一键入口、可见宿主和基线/SDK10 两个 job；通过前不把离屏截图当作宿主或交付验收。Task18 总项保持“待验及原因”；“今天圆点内缩”在当前自动化/离屏证据范围内为“已实施并验证”，Task15 三按钮实机展示“已有证据满足”。
+
+<a id="task18-final-sha-8110b6e4"></a>
+## 2026-12-09 最终产品 SHA：根入口、双 SDK 与隔离宿主复核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨本地午夜、切月、空/有档日期筛选、清除、日期格键盘焦点及今天/筛选/有档标记。对照[清单第15项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：760×640 找到第8项、移到第7项、移除后重新预览。圆点已内缩且有 DPI 像素舍入回归和深浅/高对比度离屏前后图；Task15 的9项合成画廊已有实际 Playnite 8→7/移除/重预览证据。本轮没有往真实库播种。
+
+产品 SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 完整退出码为0，并确认调用 `GameSaveCenter-Run.cmd`。SDK 8.0.423 Release 构建0警告、0错误；根入口 TRX 2,181 项（2,111通过、0失败、70跳过，159个 WPF 隔离类完成），没有将跳过计作通过。Worker 发布、ZIP `GameSaveCenter-0.6.73-playnite.zip`、PEXT `GameSaveCenter-0.6.73.pext` 均生成。安装运行 ID `20261209T101016067Z-72fa8180`，profile 为 `.tmp/comfort-task18-root-8110b6e4-profile`，安装版本0.6.73；插件、Core、Contracts、Worker、Worker Core、Worker Contracts 六个程序集版本均为 `0.6.73+8110b6e43c4b45efe4df36673b69b9576f8b1ab7`。安装报告 `artifacts/comfort-task18-root-8110b6e4-install-report.json` SHA-256 `C41B29595EC11F9C33CF33A605632D52B9508E7848ECBCCE1AB55F8F556083A4`。报告记录的首次启动 PID 49992 使用上述隔离 profile；其安装/程序集身份只证明落盘版本，不证明插件已在可见宿主加载。
+
+GitHub Actions [run #1863](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431) 绑定该 SHA，基线 job [148212125493](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431/job/148212125493) 和 SDK 10.0.401 job [148212125759](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431/job/148212125759) 均为 `completed/success`；基线的编译/测试、离屏 Render QA、WPF 静态审查、扩展包与诊断上传步骤均成功。
+
+**隔离宿主实测边界。** 本轮由我在隔离profile内完成首次配置向导后；随后 Playnite 报启动错误并记录 CEF `platform_channel.cc:108` Access denied (0x5)。以同一隔离 profile 的安全模式进入 Playnite 主窗口（PID 51172，第三方扩展禁用），窗口报告可见/响应且非置顶，但 Windows-MCP 的整屏捕获仍全黑，UIA 只列出 `EmptyWindowAutomationPeer`。因此没有看到 GSC 页面，没有证实该 SHA 扩展加载，也没有通过私有管道读取与首页一致的 Worker dashboard；不计作 Task18 实机验收。对 PID 51172 的正常关闭请求已接受，但15秒后仍存活，本轮不强杀，profile 与现场保留。原始启动日志留在该隔离 profile 的 `playnite.log` / `cef.log`，根入口测试分组控制台诊断在 `artifacts/build-diagnostics/20261209T101018266Z-3dd4450b/`。
+
+**画廊按钮当前外观。** Task15实机图仍为[9项合成进度回顾顺序面板](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，展示第3至第8项的圆角 `↑`、`↓`、`×` 图标按钮及8→7操作。源码对照该图宿主 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 与当前产品 SHA：进度回顾按钮 XAML、命令绑定及共享图标模板没有变化；本轮仅改日历日期格边距与该控件的最小高度资源。因此这张图可直接回答“画廊按钮是什么样子”，状态为“已有证据满足”，不复制第二份截图或实现。
+
+本轮产品 SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 已在 `origin/main`。清理前 D/C 余量分别为 `9,343,881,216` / `5,151,772,672` 字节。经解析路径、重解析点、Git跟踪、worktree和进程引用检查后，只删除 `.tmp/comfort-task18-root-8110b6e4-build`（1,001文件，逻辑 `277,846,674` 字节）；目标位于仓库 `.tmp`，没有重解析点、跟踪项、worktree或进程引用。删除后路径消失；D盘余量增加 `280,412,160` 字节，C盘余量减少 `622,592` 字节，后者记为卷上其它写入波动，不归因于删除。保留最新 ZIP/PEXT、安装 profile、根入口/CI诊断；profile 的 Playnite PID 51172仍在运行，故不删除当前运行环境。Task18 总项仍“待验及原因”；今天圆点子场景“已实施并验证”，Task15按钮“已有证据满足”，当前SHA带数据可见页面与Worker私有管道读取仍待。Task13冻结验收仍最后。

@@ -1,4 +1,14 @@
-## 2026-12-09 舒适度任务18：修正日历今天点的 DPI 断言与隔离重跑
+## 2026-12-09 舒适度任务18：最终 SHA 根入口、双 SDK 与宿主边界
+
+**清单场景、已有覆盖与缺口。** 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨本地午夜、切月、筛选空/有档日期、清除、日期格键盘焦点及今天/筛选/有档标记。1→4 DIP今天圆点内缩已有WPF像素舍入断言和深浅/窄窗/高对比度离屏前后图，子场景“已实施并验证”。Task15第8→7、移除并重预览已由9项合成画廊的可见宿主证据覆盖；当前源码中回顾按钮XAML/命令/共享图标模板与图示SHA相同，按钮子场景“已有证据满足”，未向真实profile播种。
+
+**最终产品门禁。** 产品SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 的根目录 `GameSaveCenter-一键构建安装运行.cmd` 已实际运行并exit0，确认调用 `GameSaveCenter-Run.cmd`。SDK 8.0.423 Release构建0警告/错误；TRX 2,181（2,111通过、0失败、70跳过），159个WPF隔离类已完成；Worker发布、ZIP/PEXT及隔离安装成功。安装运行ID `20261209T101016067Z-72fa8180`，版本0.6.73，插件/Core/Contracts/Worker/Worker Core/Worker Contracts六程序集身份均为该SHA，报告hash `C41B29595EC11F9C33CF33A605632D52B9508E7848ECBCCE1AB55F8F556083A4`。根入口安装报告仅证明落盘身份，不代表进程内加载。GitHub [run #1863](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431) 精确绑定该SHA；基线job [148212125493](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431/job/148212125493) 与SDK10 job [148212125759](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431/job/148212125759) 均completed/success。
+
+**当前 SHA 宿主。** 安装profile `.tmp/comfort-task18-root-8110b6e4-profile` 完全独立于真实库。首次配置向导由我在隔离profile内完成；首次普通启动后Playnite记录CEF `platform_channel.cc:108` Access denied (0x5)。在同一profile自动选择安全模式后进入主窗口，但安全模式禁用第三方扩展；窗口UIA为 `EmptyWindowAutomationPeer`，Windows-MCP整屏捕获全黑。没有看见GSC页面，没有证实本SHA扩展加载，也没有读取Worker私有pipe `dashboard.get`，这些步骤均不计实机验收。PID 51172正常关闭已接受，但15秒后仍存活；保留当前profile，未强制结束。原始日志留在该profile的`playnite.log`/`cef.log`，根入口分组诊断在`artifacts/build-diagnostics/20261209T101018266Z-3dd4450b/`。完整数据唯一见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)。
+
+**清理与空间。** 清理前D/C余量 `9,343,881,216` / `5,151,772,672` B。核对目标`.tmp/comfort-task18-root-8110b6e4-build`解析绝对路径、来源、1001文件/`277,846,674` B、父链/内容均无重解析点、Git跟踪、worktree和运行进程引用后，使用PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 删除；目标已消失。逻辑回收量277,846,674 B，D卷余量增加280,412,160 B；C卷余量减少622,592 B，为背景卷写入波动，未记为本次清理收益。保留最新ZIP/PEXT、安装profile、根入口和CI正式诊断；profile进程仍在，未删。Task18总体“待验及原因”，Task13最后执行。
+
+## 2026-12-09 舒适度任务18：首轮 DPI 断言与隔离安装失败诊断（历史）
 
 **清单场景、已有覆盖与缺口。** 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨月、空/有档日期筛选、清除、键盘焦点及今天/筛选/有档标记。本批只处理用户指出的今天圆点贴近选框上/右边缘；`GscCalendarTodayMarkerMargin` 共享资源由1 DIP调至4 DIP，日期选择命令、按钮选框、游戏选框、滚动和恢复保护不变。画廊排序按钮展示由Task15既有9项合成数据可见Playnite证据覆盖，未向真实profile播种。
 
@@ -15789,7 +15799,7 @@ Task7 文档提交 SHA `b2988e1f42d894ec35d1f151265e74b26cea3a80` 的 Windows wo
 
 ## 2026-12-08 舒适度任务18：用户图二后续全宽行内日历候选
 
-对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#18-编号)。旧版 280 DIP 浮动 Popup 虽已通过 5c716 实机复核，用户再次指出只占列表一部分宽度、剩余整行浪费。本批将日历放在历史表格内部的全宽行，打开时 DataGrid 下移、关闭后回位；真实日期/月命令、当前游戏选框、原 DataGrid/页面滚动和键盘焦点行为保留。
+对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)。旧版 280 DIP 浮动 Popup 虽已通过 5c716 实机复核，用户再次指出只占列表一部分宽度、剩余整行浪费。本批将日历放在历史表格内部的全宽行，打开时 DataGrid 下移、关闭后回位；真实日期/月命令、当前游戏选框、原 DataGrid/页面滚动和键盘焦点行为保留。
 
 首个候选 SHA `7035f346792f50d09a40de667220748e4f3e67fa` 已推送 `origin/main`。原候选 SDK9 / Release 自动化 R11 40/40、日历矩阵10/10及离屏几何已通过，但 Windows workflow #1835 的基线 job 147418838734、SDK10.0.401 job 147418838107 均失败：`CompactWorkspaceTableViewportBehaviorTests` 有 5 项相同失败（窗口高度扩展 1、详情滚动 2、批量选择焦点 2）。原始诊断保存在 [run #1835](https://github.com/Nikilua/GameSaveCenter/actions/runs/48049387303) artifact：基线 16163210876 / digest `56d6d2d8b840fbc396eca78b8a17906af33c4530179aac5ed76cf424fecc753f`，SDK10 16163127459 / digest `35827468a6ee3bca654ef04ca780675f246490c4371c36cb3a49d61f75fa44bc`。
 
