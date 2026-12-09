@@ -1,3 +1,7 @@
+## 2026-12-10 当前继续状态：Task18 8 DIP 标记
+
+对照舒适度清单18：用户指出4 DIP仍贴边，本轮将 `GscCalendarTodayMarkerMargin` 调至8 DIP。SDK8.0.423 Release R11 41/41通过，0失败/0未执行；深色980×640同树前后相差48个渲染像素，另有浅色、窄窗和高对比度离屏图，动效关闭。标记视觉子场景“已实施并验证”。产品SHA `1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb` 根入口exit0、调用`GameSaveCenter-Run.cmd`，TRX 2,181（2,111通过/0失败/70跳过），ZIP/PEXT及六程序集安装身份匹配；Windows #1867基线/SDK10均成功。CEF `platform_channel.cc:108` Access denied (0x5)令同SHA可见GSC带数据页和私有Worker管道未验，Task18总项及Task1–3当前带数据宿主继续“待验及原因”。真实库无回顾数据，不播种；Task15的9项合成Playnite证据显示↑/↓/×、排序、移除和重预览，源未变，该按钮外观子场景“已有证据满足”。所有唯一截图/测试/宿主边界见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-1b71cdf3)。继续其余玩家收益批次；Task13冻结验收最后。
+
 ## 2026-12-09 Task18 最终产品门禁与宿主边界
 
 最终产品SHA `8110b6e43c4b45efe4df36673b69b9576f8b1ab7` 的根目录一键入口 exit0并调用 `GameSaveCenter-Run.cmd`；TRX 2,181项（2,111通过、0失败、70跳过），SDK8 Release构建0警告/错误，ZIP/PEXT、0.6.73安装和六程序集身份匹配。Windows workflow [#1863](https://github.com/Nikilua/GameSaveCenter/actions/runs/48277828431) 的基线/SDK10 job 均 completed/success。

@@ -15981,3 +15981,15 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **交付状态。** 以上标记子场景目前“已实施并验证”（自动化与离屏视觉）；用户图为实际宿主修改前证据。候选SHA的根目录一键安装运行、可见Playnite修改后操作和双SDK workflow尚需对代码提交复核，因此Task18总项继续“待验及原因”，不将本地R11结果称作完整产品交付。Task13仍最后。
 
 **本批中间产物清理。** 开工 C/D 可用空间 `4,963,131,392 / 15,591,796,736` B；删除前为 `5,362,376,704 / 15,442,108,416` B，清理后为 `5,362,356,224 / 15,605,346,304` B。经仓库路径边界、重解析点、Git跟踪、工作树标记和 Markdown/JSON链接检查后，以 PowerShell `Remove-Item -LiteralPath` 删除本批6个 `.tmp/comfort-calendar-marker-*` 隔离构建/测试目录，共1,813个文件、逻辑158,668,178 B；删除后六个路径均消失。D盘余量增加163,237,888 B；C盘减少20,480 B，均不把卷读数变化归因于删除。Windows CIM全进程检查返回Access denied；随后按精确进程名核实本批dotnet/testhost/vstest/MSBuild/compiler均已退出，删除操作本身无文件锁。最终41/41 TRX、原始坐标断言失败TRX与控制台、SDK选择诊断及截图哈希已保存在Task18唯一证据目录；未改动50168/48328宿主和其他任务输出。
+
+## 2026-12-10 Task18 今天标记 4→8 DIP 与最终 SHA 门禁
+
+**场景、既有覆盖及缺口。** 清单18的今天标记边距与有档/空日、清除、键盘、跨月操作继续分开判定。用户认为前一轮4 DIP仍贴近选框，本轮只把共享资源 `GscCalendarTodayMarkerMargin` 改到8 DIP；游戏选框、日期命令、滚动和焦点保护未动。深色980×640相同WPF树前后图可见48个渲染像素变化，浅色1040×700、深色窄窗620×500、高对比度620×500另有离屏截图，动效关闭。标记视觉子场景“已实施并验证”；不将离屏证明写成Playnite实机。
+
+用户真实库无进度数据。清单15已有9项合成进度的实际Playnite截图，显示第8→7排序、移除、重预览及↑/↓/×按钮；对照截图SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 与当前产品 `1b71cdf3`，共享按钮样式、画廊XAML/命令无变化，按钮外观“已有证据满足”。未对真实库播种。
+
+**回归与交付门禁。** R11 `41/41`通过、0失败、0未执行，SDK8.0.423 Release exit0。产品SHA `1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb` 根目录一键入口调用`GameSaveCenter-Run.cmd`并exit0；完整TRX 2,181项（2,111通过、0失败、70跳过），发布ZIP/PEXT、安装0.6.73及六程序集身份匹配。GitHub workflow [#1867](https://github.com/Nikilua/GameSaveCenter/actions/runs/48356217152) 基线/SDK10 job均completed/success。原始证据、哈希、机器可读汇总在Task18唯一README引用的`today-marker/`，没有第二份实现或图像集。
+
+**实际宿主与状态。** 根入口使用隔离profile；Playnite在CEF `platform_channel.cc:108` Access denied (0x5) 后未呈现当前SHA的GSC页面，故没有Worker dashboard/私有pipe或带数据日历操作证据。Task18总项、Task1–3当前SHA带数据宿主均“待验及原因”；今天标记视觉子场景“已实施并验证”，Task15按钮外观“已有证据满足”。当前根入口安装/六程序集身份与离屏图不冒充可见宿主。Task13冻结验收仍最后。
+
+**本轮临时产物清理。** 删除前核对 `.tmp/comfort-calendar-marker-r10-20261210` 解析绝对路径位于仓库 `.tmp`，路径链/目录内容0个重解析点、0个Git跟踪文件、0个worktree引用、0个对应运行进程；PowerShell `Remove-Item -LiteralPath -Recurse -Force` 后路径消失。逻辑删除411文件、32,956,706 B。D盘余量 `9,108,774,912→9,142,796,288` B；C盘 `4,896,346,112→4,896,346,112` B。单独记录卷余量，未将差值等同逻辑删除量。保留Task18当前安装profile、最新ZIP/PEXT及正式build diagnostics；本轮哈希和清理计量只在[唯一Task18摘要](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/today-marker/summary-8dip-20261210.json)。

@@ -1,0 +1,123 @@
+{
+  "task": "18",
+  "date": "2026-12-10",
+  "productSha": "1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb",
+  "change": "GscCalendarTodayMarkerMargin 4 DIP -> 8 DIP on top/right",
+  "evidenceKind": "automated WPF offscreen rendering, not visible Playnite",
+  "comparison": {
+    "before": "4 DIP",
+    "after": "8 DIP",
+    "conditions": "same WPF visual tree / dark 980x640",
+    "changedRenderedPixels": 48,
+    "test": "R11 calendar marker geometry"
+  },
+  "targetedTest": {
+    "sdk": "8.0.423",
+    "configuration": "Release",
+    "passed": 41,
+    "failed": 0,
+    "notExecuted": 0,
+    "exitCode": 0
+  },
+  "matrix": {
+    "dark980x640": "8 DIP",
+    "dark620x500": "8 DIP",
+    "light1040x700": "8 DIP",
+    "highContrast620x500": "8 DIP",
+    "reducedMotion": "disabled"
+  },
+  "releaseGate": {
+    "rootEntry": "GameSaveCenter-一键构建安装运行.cmd",
+    "calledRunCmd": true,
+    "exitCode": 0,
+    "trxTotal": 2181,
+    "trxPassed": 2111,
+    "trxFailed": 0,
+    "trxSkipped": 70,
+    "zip": "artifacts/GameSaveCenter-0.6.73-playnite.zip",
+    "pext": "artifacts/GameSaveCenter-0.6.73.pext",
+    "installedVersion": "0.6.73",
+    "assemblyIdentity": "0.6.73+1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb"
+  },
+  "workflow": {
+    "run": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48356217152",
+    "baseline": "completed/success",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48356217152/job/148490050627",
+    "sdk10": "completed/success",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48356217152/job/148490042356"
+  },
+  "host": {
+    "profile": ".tmp/comfort-task18-root-1b71cdf3-profile",
+    "result": "Playnite CEF Access denied (0x5); no visible GSC page, synthetic library content, Worker dashboard, or private pipe evidence",
+    "status": "待验及原因"
+  },
+  "evidence": [
+    {
+      "name": "r10-calendar-before-4dip-dark-980x640.png",
+      "bytes": 58809,
+      "sha256": "854c0ebd9dc671d2dfb16edd2dd76e0cf614aa9e88cc269f43bf4e6856ab2c56"
+    },
+    {
+      "name": "r10-calendar-after-8dip-dark-980x640.png",
+      "bytes": 58785,
+      "sha256": "ec8066efcbb7e0c719f6f8e795e5f31813ad48fbaa82b65bd2652961cb364da1"
+    },
+    {
+      "name": "r10-calendar-after-8dip-dark-narrow-620x500.png",
+      "bytes": 33834,
+      "sha256": "99c9d353d6f008a6982db23db95aae6895a4518bc0f2e940faaa0ec89dd6b4c4"
+    },
+    {
+      "name": "r10-calendar-after-8dip-light-1040x700.png",
+      "bytes": 60686,
+      "sha256": "ed927bac132cfbdd654ad2b7b57213ee44d0a82fa23f2272cf675ac614cc2ff5"
+    },
+    {
+      "name": "r10-calendar-after-8dip-high-contrast-620x500.png",
+      "bytes": 27875,
+      "sha256": "3c9df812f396148c419bbc447fd9798682a56d23888536959a2efbd06618b27d"
+    },
+    {
+      "name": "r10-calendar-inline-layout-metrics.tsv",
+      "bytes": 1355,
+      "sha256": "bd57645dba71d8d0a68d6aab2f956a8c8be9953e3d13651ff3a4986aa5285241"
+    },
+    {
+      "name": "r10-task18-calendar-marker.trx",
+      "bytes": 70283,
+      "sha256": "b3095a4e378f497320b64165e135e517539542caccb7aef8dc5585d81a3786b0"
+    },
+    {
+      "name": "r10-task18-calendar-marker-console.txt",
+      "bytes": 2420,
+      "sha256": "3f17607cf0e5a2d2a08a31d824491adacc72bd88e8a9b47129c49fb547a23e35"
+    },
+    {
+      "name": "r10-diagnostic-missing-build-identity.txt",
+      "bytes": 761,
+      "sha256": "5be150e0c20f2e33b51c036524e9a65baca5acde9bc27ac5d803924f13b788cb"
+    }
+  ],
+  "cleanup": {
+    "target": ".tmp/comfort-calendar-marker-r10-20261210",
+    "filesRemoved": 411,
+    "logicalBytesRemoved": 32956706,
+    "reparsePoints": 0,
+    "trackedFiles": 0,
+    "worktreeReferences": 0,
+    "matchingProcesses": 0,
+    "pathGone": true,
+    "cFreeBefore": 4896346112,
+    "cFreeAfter": 4896346112,
+    "cFreeDelta": 0,
+    "dFreeBefore": 9108774912,
+    "dFreeAfter": 9142796288,
+    "dFreeDelta": 34021376,
+    "retained": [
+      "artifacts/GameSaveCenter-0.6.73-playnite.zip",
+      "artifacts/GameSaveCenter-0.6.73.pext",
+      ".tmp/comfort-task18-root-1b71cdf3-profile",
+      "artifacts/build-diagnostics"
+    ]
+  }
+}

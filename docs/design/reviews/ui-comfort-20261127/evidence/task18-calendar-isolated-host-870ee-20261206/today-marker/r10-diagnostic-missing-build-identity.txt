@@ -1,0 +1,7 @@
+Attempt 1: focused R11HistoryTimeNavigationBehaviorTests
+SDK: 8.0.423 from C:\Users\lopmatu\AppData\Local\GameSaveCenter\dotnet-sdk-8.0.423
+TRX: .tmp/comfort-calendar-marker-r10-20261210/trx/task18-calendar-marker-r10.trx
+Result: 40 passed, 1 failed, 0 skipped, total 41; duration 54 seconds.
+Failure: SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding
+System.InvalidOperationException: Playnite source tests require GscBuildCommit; run scripts/build.ps1 or set GSC_BUILD_COMMIT at build time.
+Diagnosis: direct dotnet test invocation omitted build identity environment; not a product assertion failure. Preserved the original TRX and rerunning unchanged tests with repository build identity and isolated build output.
