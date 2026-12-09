@@ -1,10 +1,18 @@
 {
   "date": "2026-12-09",
-  "productBaseSha": "7afd340cbb3220843fd74794a2394ee22ceca882",
-  "testCheckoutHead": "55bb36a4fff0a5f5e515b78463f90f417119be58",
+  "productBaseSha": "0e4e5224968aab6208431993fce4fd75ca74ca4a",
+  "testCheckoutHead": "0e4e5224968aab6208431993fce4fd75ca74ca4a",
+  "testSourceSha256": "87D676932262AC17C85BE690122ED9B26CCDD072BD20A046680B50F8BB5FA2B5",
+  "testSourceState": "R11 ran against the exact test source SHA256 below, layered over productBaseSha. This test repair is included in the pending candidate; final root gate is still required.",
   "sdk": "8.0.423",
   "configuration": "Release",
   "target": "R11HistoryTimeNavigationBehaviorTests",
+  "build": {
+    "scope": "Solution Release build with tests skipped",
+    "warnings": 0,
+    "errors": 0,
+    "outputRoot": ".tmp/comfort-calendar-marker-r9-20261209/build"
+  },
   "trx": {
     "total": 41,
     "passed": 41,
@@ -14,18 +22,21 @@
   },
   "hiddenDesktop": {
     "windowStation": "WinSta0",
-    "desktop": "GscWpfTest_97f95899a4f54061b106b7f02309de2d",
+    "desktop": "GscWpfTest_4f9b482ea38b48ac9f566eb76916ceb5",
     "inputDesktopBefore": "Default",
     "inputDesktopAfter": "Default",
     "testProcessExited": true,
+    "testProcessId": 53584,
+    "startedUtc": "2026-12-09T09:40:30.0169646Z",
+    "completedUtc": "2026-12-09T09:40:52.3514348Z",
     "exitCode": 0
   },
   "todayMarker": {
     "beforeMarginDip": "0,1,1,0",
     "afterMarginDip": "0,4,4,0",
-    "renderedTranslationDip": 3.0,
-    "viewScale": "0.889",
-    "renderedPixelTranslation": 2.667
+    "renderedTranslationDip": 2.667,
+    "deviceScale": "1.5",
+    "expectedAndObservedPixelTranslation": "4 horizontal, 4 vertical"
   },
   "images": [
     {
@@ -60,18 +71,18 @@
     },
     {
       "Name": "task18-marker-r11.trx",
-      "Bytes": 69568,
-      "Sha256": "337385CECB17CAE30A73B9209FE95FFE9CB6E5373513FD1770E80A08711886AE"
+      "Bytes": 69299,
+      "Sha256": "0A9ABA7395FDADA202781E64891E55C715D9E06CEE59B89222D28C99105AE31C"
     },
     {
       "Name": "task18-marker-r11-console.txt",
-      "Bytes": 9619,
-      "Sha256": "7764852F1BAF54DB2F74C521E079CFD34975457CCA360381A52D42DF4A2B39A2"
+      "Bytes": 7911,
+      "Sha256": "266DB16997216974D5287EAB076C56DD23495A2BDF6A42C201245443CC001B78"
     },
     {
       "Name": "task18-marker-r11-desktop-result.json",
       "Bytes": 584,
-      "Sha256": "9DC067DB1671E6A2AE5541994D9275C37532EBB64F069514F9C4DD4967A48477"
+      "Sha256": "743BD1CFF1602215F3DD4D994F8B827693627667CEFE33515F998B56E1B126FC"
     },
     {
       "Name": "diagnostic-sdk-selection-r0.txt",
@@ -92,7 +103,8 @@
   "notes": [
     "Before/after dark screenshots use the same synthetic date-selection view; the before image renders the exact prior margin in the test visual tree.",
     "Light, narrow, and high-contrast images are offscreen WPF RenderTargetBitmap output, not Playnite-host captures.",
-    "The SDK selection diagnostic contains no test execution; r4 preserves the first overly strict 3.0-pixel assertion failure and raw TRX/console."
+    "The SDK selection diagnostic contains no test execution; r4 preserves the original fixed-3-DIP CI assertion failure and raw TRX/console.",
+    "The replacement R11 TRX is a local 0e4e5224 worktree repair run; it is not the final committed candidate result."
   ],
   "galleryEvidence": "Existing Task15 9-item isolated Playnite screenshot is source-applicable; history/calendar changes only, shared gallery icon-button style unchanged."
 }

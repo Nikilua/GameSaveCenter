@@ -1,3 +1,11 @@
+## 2026-12-09 舒适度任务18：修正日历今天点的 DPI 断言与隔离重跑
+
+**清单场景、已有覆盖与缺口。** 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨月、空/有档日期筛选、清除、键盘焦点及今天/筛选/有档标记。本批只处理用户指出的今天圆点贴近选框上/右边缘；`GscCalendarTodayMarkerMargin` 共享资源由1 DIP调至4 DIP，日期选择命令、按钮选框、游戏选框、滚动和恢复保护不变。画廊排序按钮展示由Task15既有9项合成数据可见Playnite证据覆盖，未向真实profile播种。
+
+**首次候选失败及修复。** 产品SHA `0e4e5224968aab6208431993fce4fd75ca74ca4a` 的Windows [run #1862](https://github.com/Nikilua/GameSaveCenter/actions/runs/48255008301) 基线job [148134441343](https://github.com/Nikilua/GameSaveCenter/actions/runs/48255008301/job/148134441343) 和SDK10 job [148134441533](https://github.com/Nikilua/GameSaveCenter/actions/runs/48255008301/job/148134441533) 都失败于R11五个视觉DPI样例：固定3 DIP预期在WPF布局/设备像素舍入下实际为2.667 DIP。TRX每侧1,679（1,655通过、5失败、19跳过）；artifact ZIP ID `16260879505` / `16261073530` 及hash见[Task18唯一README诊断](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-候选-0e4e5224-门禁诊断)。修复后的断言不加宽容差，而是按实际设备比例单独舍入旧/新Margin，并精确比较物理像素差。SDK8 Release隔离构建0警告/错误，私有WinSta0 R11 41/41通过、0失败/未执行，输入桌面Default前后未变。
+
+**门禁与状态。** 同一`0e4e5224`根目录一键入口确实调用`GameSaveCenter-Run.cmd`，但exit 1：构建、TRX 2,181（2,111通过/0失败/70跳过）、Worker发布、ZIP/PEXT及六程序集身份通过；因为漏传隔离profile变量，后续扩展安装写向默认Playnite扩展目录并Access denied，宿主未启动。原始诊断 `artifacts/build-diagnostics/20261209T074848566Z-15bd0ddc` 已保留。下一候选必须在新提交SHA上设置独立profile、Playnite可执行文件、Worker数据/pipe、TEMP、构建输出、日志和安装报告，完整重跑根入口、可见宿主及双SDK workflow；当前Task18整体“待验及原因”。自动化/离屏的当日点子场景“已实施并验证”，Task15画廊按钮子场景“已有证据满足”。同一实现、截图、TRX、CI原件与详细缺口仅记于[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13仍最后执行。
+
 ## 2026-12-08 舒适度任务23：当前产品带数据宿主捕获诊断
 
 对照清单第23项，当前 SDK9 通知行为组 11/11 通过，a56 深色宽窗已实测 Escape→Space 重开；5c7161 当前 SHA 的浅色/窄窗/减少动效与第二物理 DPI仍待。为补当前带数据宿主，使用 Task23 自有两款同名合成游戏和53条通知夹具的独立副本，扩展 DLL/EXE 逐文件 SHA 与5c7161产品安装副本一致；ProfileId `9ebe56d0-d81b-4ff1-a080-933afd3bb3c1`，Worker 数据和请求/事件 pipe均在新 Task23目录。PID 29180 启动后 Playnite 记录 App started，CEF `platform_channel.cc:108` 随即 Access denied (0x5)，扩展未加载，没有 Worker/pipe响应和页面输入；回退 FFB Task23 profile 的 PID 1880也复现。当前 profile、旧profile、日志、hash、既有根入口和CI证据集中在[Task23唯一README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-08-当前产品带数据宿主启动与捕获诊断)。自动化子场景“已实施并验证”，实机缺口“待验及原因”；Task13最后。

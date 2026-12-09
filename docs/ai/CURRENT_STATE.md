@@ -1,6 +1,6 @@
-## 当前继续批次：Task18 今天圆点与 Task15 按钮展示
+## 当前继续批次：Task18 当日圆点 DPI 断言修正与隔离门禁
 
-今天标记已用共享令牌从上/右1 DIP调到4 DIP；SDK8.0.423 Release `R11HistoryTimeNavigationBehaviorTests` 41/41通过，0失败/0未执行，深浅主题、620 DIP窄窗和高对比度离屏前后图已归档。用户真实库没有画廊数据，沿用Task15隔离9项合成进度的实际Playnite按钮截图，不向真实profile播种。Task18总项仍待候选SHA根入口/安装、可见宿主修改后操作和双SDK CI；完整覆盖与TRX见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-用户反馈今天点内缩微调)。Task13仍最后。
+共享令牌已将“今天”圆点的上/右边距从1 DIP调到4 DIP。推送SHA `0e4e5224968aab6208431993fce4fd75ca74ca4a` 的Windows #1862基线/SDK10均因固定DIP断言误报失败；150%下WPF按像素舍入后实测位移2.667 DIP。断言已改为按当前设备缩放分别核对舍入边距的物理像素差，SDK8 Release构建0警告/错误、隐藏WinSta0 R11 41/41通过，Default输入桌面前后不变；尚未在修正后的提交SHA重跑入口/安装、可见宿主和双SDK CI，因此Task18总项仍“待验及原因”。原CI artifact、错误的未隔离根入口安装目标及下一步要求见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-候选-0e4e5224-门禁诊断)。Task15画廊按钮仍用合成数据实机截图，真实profile未播种；Task13仍最后。
 
 ## 2026-12-09 Task19 当前根入口 IME 自动化
 

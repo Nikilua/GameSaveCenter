@@ -290,9 +290,14 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 todayMarker.Margin = todayMarkerMargin;
                 PumpLayout(window);
                 var afterInsetOrigin = todayMarker.TranslatePoint(new Point(0, 0), currentButton);
-                // The test view's 0.889 scale maps the 3 DIP inset delta to 2.667 rendered pixels.
-                Assert.InRange(beforeInsetOrigin.X - afterInsetOrigin.X, 2.5, 2.8);
-                Assert.InRange(afterInsetOrigin.Y - beforeInsetOrigin.Y, 2.5, 2.8);
+                var deviceTransform = PresentationSource.FromVisual(window)!.CompositionTarget.TransformToDevice;
+                var expectedHorizontalInsetPixels = Math.Round(todayMarkerMargin.Right * deviceTransform.M11)
+                    - Math.Round(1 * deviceTransform.M11);
+                var expectedVerticalInsetPixels = Math.Round(todayMarkerMargin.Top * deviceTransform.M22)
+                    - Math.Round(1 * deviceTransform.M22);
+                // Use physical pixels because WPF layout rounding snaps each margin at the active monitor DPI.
+                Assert.Equal(expectedHorizontalInsetPixels, (beforeInsetOrigin.X - afterInsetOrigin.X) * deviceTransform.M11, 3);
+                Assert.Equal(expectedVerticalInsetPixels, (afterInsetOrigin.Y - beforeInsetOrigin.Y) * deviceTransform.M22, 3);
                 CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-after-inset");
                 SetField(model, "backupHistoryCalendarDay", null);
                 Invoke(model, "UpdateBackupCalendarDayStates");
