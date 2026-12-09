@@ -1,3 +1,7 @@
+## 当前继续批次：Task18 今天圆点与 Task15 按钮展示
+
+今天标记已用共享令牌从上/右1 DIP调到4 DIP；SDK8.0.423 Release `R11HistoryTimeNavigationBehaviorTests` 41/41通过，0失败/0未执行，深浅主题、620 DIP窄窗和高对比度离屏前后图已归档。用户真实库没有画廊数据，沿用Task15隔离9项合成进度的实际Playnite按钮截图，不向真实profile播种。Task18总项仍待候选SHA根入口/安装、可见宿主修改后操作和双SDK CI；完整覆盖与TRX见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-用户反馈今天点内缩微调)。Task13仍最后。
+
 ## 2026-12-09 Task19 当前根入口 IME 自动化
 
 当前根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的三项 IME 组合态/键路由自动化3/3通过、0失败/跳过；微软拼音实际候选窗交互仍未发生，所以 Task19 总项保持“待验及原因”。测试身份、名称与 TRX 哈希只在[Task19唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)维护。无产品变更，Task13最后。

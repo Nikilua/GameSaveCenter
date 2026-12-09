@@ -15951,3 +15951,15 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **产品身份与验证。** 当前产品源与原最终候选相同；根目录 `GameSaveCenter-一键构建安装运行.cmd` 在SHA `7afd340cbb3220843fd74794a2394ee22ceca882` exit 0，确认调用 `GameSaveCenter-Run.cmd`，TRX 2,181（2,111通过、0失败、70跳过），ZIP/PEXT、安装版本和六程序集身份匹配。Windows run [#1852](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729) 基线 job [147823903649](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823903649) 与 SDK10 job [147823902971](https://github.com/Nikilua/GameSaveCenter/actions/runs/48164025729/job/147823902971) 均成功。此次只补实机截图与文档，没有源码/测试/脚本/资源变更，不重跑产品入口或回归。
 
 **清理与空间。** 本批开工 C/D 盘余量 `4,953,870,336 / 15,417,450,496` B，收尾 `5,017,473,024 / 15,485,194,240` B；本批没有删除文件（逻辑删除0 B）。分别增加63,602,688 / 67,743,744 B，不归因于清理。未触碰并行任务中未跟踪TRX、artifacts、TestResults、Playnite profile或当前运行环境。4张已归档宿主截图共923,935 B；profile和启动诊断仍被当前复核引用而保留。Task13冻结验收仍最后执行。
+
+## 2026-12-09 Task18 当日圆点内缩与画廊按钮展示
+
+**场景、已有覆盖与缺口。** 清单第18项包含今天、筛选和有档标记；用户指出今天圆点贴近当前日期选框的上/右边框。原 XAML `Margin="0,1,1,0"` 改为共享令牌 `GscCalendarTodayMarkerMargin=0,4,4,0`，按钮通过 `DynamicResource` 读取。日期命令、选择框、滚动系统和焦点逻辑保持不变。针对真实同树对照，R11 测试在当前日已选状态下先渲染原边距，再渲染新边距；窗口布局在两次捕获之间强制完成，视觉树断言上/右坐标均内移约3 DIP。0.889的测试视图缩放下实际呈现2.667像素。用户原截图、同树深色前后图、浅色1040 DIP、窄窗620 DIP和高对比度620 DIP结果只归档在[Task18唯一README及summary](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-用户反馈今天点内缩微调)。
+
+**自动化结果与重试。** SDK 8.0.423 / Release 的 `R11HistoryTimeNavigationBehaviorTests` 41/41通过、0失败、0未执行，WinSta0私有桌面返回后输入桌面仍为Default；source validator通过，WPF扫描161个XAML为0 error / 31 warning / 207 info。第一轮隐藏子进程未继承baseline SDK路径，没启动测试；中间坐标断言按1:1比较DIP与屏幕像素而失败5项，保留原始TRX/console后根据测量到的0.889变换修正，最终回归未跳过且通过。只有一份标记实现和Task18证据索引。
+
+**第15项按钮展示。** 用户真实库没有回顾数据，未写入或播种用户profile。已有Task15隔离9项合成数据Playnite宿主实测显示↑、↓和×三个按钮，确切8→7排序、移除和重预览见[Task15实机图](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。`870ee`宿主到当前产品源`7afd340c`之间生产共享图标按钮样式、回顾顺序标记/命令未变；产品XAML差异属于历史日历布局。按钮展示子场景“已有证据满足”，不复制第二份实现或截图。
+
+**交付状态。** 以上标记子场景目前“已实施并验证”（自动化与离屏视觉）；用户图为实际宿主修改前证据。候选SHA的根目录一键安装运行、可见Playnite修改后操作和双SDK workflow尚需对代码提交复核，因此Task18总项继续“待验及原因”，不将本地R11结果称作完整产品交付。Task13仍最后。
+
+**本批中间产物清理。** 开工 C/D 可用空间 `4,963,131,392 / 15,591,796,736` B；删除前为 `5,362,376,704 / 15,442,108,416` B，清理后为 `5,362,356,224 / 15,605,346,304` B。经仓库路径边界、重解析点、Git跟踪、工作树标记和 Markdown/JSON链接检查后，以 PowerShell `Remove-Item -LiteralPath` 删除本批6个 `.tmp/comfort-calendar-marker-*` 隔离构建/测试目录，共1,813个文件、逻辑158,668,178 B；删除后六个路径均消失。D盘余量增加163,237,888 B；C盘减少20,480 B，均不把卷读数变化归因于删除。Windows CIM全进程检查返回Access denied；随后按精确进程名核实本批dotnet/testhost/vstest/MSBuild/compiler均已退出，删除操作本身无文件锁。最终41/41 TRX、原始坐标断言失败TRX与控制台、SDK选择诊断及截图哈希已保存在Task18唯一证据目录；未改动50168/48328宿主和其他任务输出。

@@ -184,3 +184,19 @@ SDK 8.0.423 Release 定向测试在浅色 980 DIP、深色 620 DIP、高对比�
 | [11月15日筛选摘要0/0](visible-7afd-full-width-dark-nov15-summary-20261209.png) | 241,015 B | `942636B0A16D44851F203DF1A9C236EFCC7E68271F6FEDB3B85CDA7798F427A0` |
 
 截图由Windows-MCP在实际可见Playnite窗口回放期间捕获，不是RenderHarness或离屏合成。Playnite主UIA仍返回`EmptyWindowAutomationPeer`；本次没有读取Worker私有pipe dashboard响应。此前官方 `--shutdown` 留下的无窗口隔离PID `50168` 与Worker `48328` 仍在；本轮没有再次发起结束请求、没有强杀，也没有删除仍在用的profile。新增回放把“全宽布局、切月、空日期筛选”子场景登记为“已实施并验证”；当前候选的清除/日期格键盘、有档日期和午夜仍“待验及原因”，Task18总项不升格。
+
+## 2026-12-09 用户反馈：今天点内缩微调
+
+**清单场景、覆盖与缺口。** 对照清单第18项“今天/筛选/有档标记”。用户指出当日圆点贴近当前日期选框的上、右边缘。此前生产 XAML 为 `Margin="0,1,1,0"`；共享令牌改为 `GscCalendarTodayMarkerMargin = 0,4,4,0`，日期按钮模板以 `DynamicResource` 读取。日期命令、选框和圆点尺寸/颜色、游戏选框、滚动器与焦点路径均未改。左图为用户提供的实际宿主截图；成对 WPF 图在同一个深色选中今天场景下先后渲染旧/新边距：
+
+| 修改前（用户截图） | 修改前（同一 WPF 树） | 修改后（同一 WPF 树） |
+| --- | --- | --- |
+| ![用户提供的日历边距反馈](today-marker/user-reported-before.png) | ![原 1 DIP 圆点边距](today-marker/calendar-before-dark-980x640.png) | ![新 4 DIP 圆点边距](today-marker/calendar-after-dark-980x640.png) |
+
+同一渲染测试先将圆点设置回原来的 1 DIP 边距，再恢复共享 4 DIP 令牌；每次都等待 WPF 布局完成并断言视觉树坐标。此测试视图有 0.889 缩放，3 DIP 的上/右内移实际呈现约 2.667 像素。Light 1040×700、Dark 620×500 和高对比度 620×500 的修正后结果分别见[浅色](today-marker/calendar-after-light-1040x700.png)、[窄窗](today-marker/calendar-after-dark-narrow-620x500.png)与[高对比度](today-marker/calendar-after-high-contrast-620x500.png)。这些图片来自离屏 WPF `RenderTargetBitmap`，不冒充候选 SHA 的 Playnite 实机截图。
+
+SDK 8.0.423 / Release 下 `R11HistoryTimeNavigationBehaviorTests` 41/41 通过、0失败、0未执行，私有 WinSta0 测试桌面退出且输入桌面保持 `Default`。TRX、控制台、隔离桌面结果和图片 SHA-256 由本目录的 [`summary.json`](today-marker/summary.json) 唯一维护。首次探测因隔离进程没有继承仓库 SDK 引导而未启动测试；一次中间回归把 DIP 与像素按 1:1 断言、记录到 2.667 像素位移后已修正。两次原始诊断保存在本目录，最终回归保持完整断言，没有跳过或放宽产品要求。
+
+**画廊按钮展示。** 用户说明其真实库没有进度数据。本轮不向真实库播种；清单第15项已有隔离的 9 项合成进度实际 Playnite 操作，按钮及窄窗排序编辑器见[Task15实机图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。对照该宿主 SHA `870ee4766823b61d1d059f4aae14995c10a5695f` 与当前产品代码 SHA `7afd340cbb3220843fd74794a2394ee22ceca882`，共享 `GscIconOnlyInlineButton` 样式只新增了日历日期格最小高度资源绑定；回顾顺序的三按钮 XAML、命令和 32 DIP 图标按钮模板未变，因此这张实机图可用于展示当前画廊按钮外观。Task15该功能状态为“已有证据满足”。
+
+**验收边界。** 新边距的 WPF 自动化和离屏前后证据已通过；现有实际 Playnite 图仍是旧产品 SHA 的修改前记录。候选 SHA 的可见宿主、根目录一键安装运行入口和该 SHA 两个 Windows SDK job 尚待执行，不把离屏截图当宿主验收。Task18总项保持“待验及原因”；本子项“今天圆点内缩”在自动化/离屏证据范围内为“已实施并验证”。

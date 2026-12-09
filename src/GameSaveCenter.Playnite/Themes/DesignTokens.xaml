@@ -162,6 +162,8 @@
     <sys:Double x:Key="GscCompactButtonHeight">30</sys:Double>
     <!-- Calendar day targets stay compact vertically inside the in-flow date filter panel. -->
     <sys:Double x:Key="GscCalendarDayCellMinHeight">30</sys:Double>
+    <!-- Keep the today dot comfortably inside the selected date-cell outline. -->
+    <Thickness x:Key="GscCalendarTodayMarkerMargin">0,4,4,0</Thickness>
     <!-- Vertical rhythm between section cards inside a page scroll channel. -->
     <sys:Double x:Key="GscSectionSpacing">14</sys:Double>
     <!-- Shared severity column width: 92 DIP is the verified content-fit baseline for

@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-09",
+  "productBaseSha": "7afd340cbb3220843fd74794a2394ee22ceca882",
+  "testCheckoutHead": "55bb36a4fff0a5f5e515b78463f90f417119be58",
+  "sdk": "8.0.423",
+  "configuration": "Release",
+  "target": "R11HistoryTimeNavigationBehaviorTests",
+  "trx": {
+    "total": 41,
+    "passed": 41,
+    "failed": 0,
+    "notExecuted": 0,
+    "aborted": 0
+  },
+  "hiddenDesktop": {
+    "windowStation": "WinSta0",
+    "desktop": "GscWpfTest_97f95899a4f54061b106b7f02309de2d",
+    "inputDesktopBefore": "Default",
+    "inputDesktopAfter": "Default",
+    "testProcessExited": true,
+    "exitCode": 0
+  },
+  "todayMarker": {
+    "beforeMarginDip": "0,1,1,0",
+    "afterMarginDip": "0,4,4,0",
+    "renderedTranslationDip": 3.0,
+    "viewScale": "0.889",
+    "renderedPixelTranslation": 2.667
+  },
+  "images": [
+    {
+      "Name": "user-reported-before.png",
+      "Bytes": 30918,
+      "Sha256": "212BBC518DB919EBDC723DE5E7084D72D98C727E76C426F4A380D64234C8DBE2"
+    },
+    {
+      "Name": "calendar-before-dark-980x640.png",
+      "Bytes": 58741,
+      "Sha256": "B625CCD82D48F9B4E9F8F821AB5F0E47B414F1EFA8B1FDAAEA6C98607D5A0136"
+    },
+    {
+      "Name": "calendar-after-dark-980x640.png",
+      "Bytes": 58820,
+      "Sha256": "2BBCA8016548F42F1314EDF3B0EBF5A10C83E441C0A9FEE17DFC6E22960C98B1"
+    },
+    {
+      "Name": "calendar-after-light-1040x700.png",
+      "Bytes": 60671,
+      "Sha256": "E366C0994B3CC29E255D1F6CDA225CF472C69BBD1CAD45AD4C568CD40964B0ED"
+    },
+    {
+      "Name": "calendar-after-dark-narrow-620x500.png",
+      "Bytes": 33846,
+      "Sha256": "D2A8391F9A8E3614A9C4E1E07213B96CC574156CBB229B71761D38C9852292A0"
+    },
+    {
+      "Name": "calendar-after-high-contrast-620x500.png",
+      "Bytes": 27881,
+      "Sha256": "5709D66874170DA68106698DA7659722074CB279D11D761655A9137A802A7083"
+    },
+    {
+      "Name": "task18-marker-r11.trx",
+      "Bytes": 69568,
+      "Sha256": "337385CECB17CAE30A73B9209FE95FFE9CB6E5373513FD1770E80A08711886AE"
+    },
+    {
+      "Name": "task18-marker-r11-console.txt",
+      "Bytes": 9619,
+      "Sha256": "7764852F1BAF54DB2F74C521E079CFD34975457CCA360381A52D42DF4A2B39A2"
+    },
+    {
+      "Name": "task18-marker-r11-desktop-result.json",
+      "Bytes": 584,
+      "Sha256": "9DC067DB1671E6A2AE5541994D9275C37532EBB64F069514F9C4DD4967A48477"
+    },
+    {
+      "Name": "diagnostic-sdk-selection-r0.txt",
+      "Bytes": 530,
+      "Sha256": "6A88D3BE2BF1E165F6CD0DE093EF88367998546674098834AD2FAE5957D63F65"
+    },
+    {
+      "Name": "diagnostic-scale-assertion-r4.trx",
+      "Bytes": 89587,
+      "Sha256": "9022A662213188EA1EDB634EF42F0229BD0054EF306A057E72DB735D5AEB5478"
+    },
+    {
+      "Name": "diagnostic-scale-assertion-r4-console.txt",
+      "Bytes": 26824,
+      "Sha256": "F9BBBB36C879FBE36C2309DB8E96D22620ED658AFB126FDF35184230AF98A1DD"
+    }
+  ],
+  "notes": [
+    "Before/after dark screenshots use the same synthetic date-selection view; the before image renders the exact prior margin in the test visual tree.",
+    "Light, narrow, and high-contrast images are offscreen WPF RenderTargetBitmap output, not Playnite-host captures.",
+    "The SDK selection diagnostic contains no test execution; r4 preserves the first overly strict 3.0-pixel assertion failure and raw TRX/console."
+  ],
+  "galleryEvidence": "Existing Task15 9-item isolated Playnite screenshot is source-applicable; history/calendar changes only, shared gallery icon-button style unchanged."
+}

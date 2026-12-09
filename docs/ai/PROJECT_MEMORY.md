@@ -1,3 +1,9 @@
+## 2026-12-09 Task18 当日圆点内缩与 Task15 画廊按钮样本
+
+Task18日期格“今天”圆点的可见间距修正只有一份：`GscCalendarTodayMarkerMargin` 共享令牌将上、右Margin从1 DIP调为4 DIP；R11在相同选中日视觉树用原边距和新边距成对渲染，等布局完成后断言坐标上/右各向内3 DIP。当前 SDK8 Release下R11 41/41通过，0失败/0未执行，输入桌面未变。深浅、高对比与窄窗离屏图、测试TRX及诊断集中于[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-用户反馈今天点内缩微调)。这不是候选最终SHA的可见Playnite结果，最终入口、安装身份和两侧CI未完成前Task18仍“待验及原因”。
+
+用户没有回顾数据；不往真实profile播种。复用Task15既有实际Playnite截图展示9项合成进度与↑/↓/×按钮，产品源至7afd日历改版没有修改共享图标按钮样式、顺序XAML或命令。该子场景“已有证据满足”，唯一截图在Task15 README/实机证据，不另造副本。
+
 ## 2026-12-09 Task19 当前根入口输入路由复核
 
 最终已运行根入口 SHA `7afd340cbb3220843fd74794a2394ee22ceca882` 的 TRX 含 Task19 三个相关测试：存档搜索的两个 IME 组合态/Enter测试与游戏选框 `ImeProcessed` 路由，3/3通过、0失败/跳过。自动化子场景“已实施并验证”；真实微软拼音候选排序、粘贴/英文操作仍“待验及原因”。不得把合成文本组合事件冒充实际输入法候选。唯一摘要含原始TRX哈希及 Windows 根入口 run #1852 关联：[Task19摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。Task13最后。

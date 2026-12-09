@@ -137,6 +137,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var historyGrid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
                 var historyScrollViewer = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryPageScrollViewer"));
                 var dayCellMinHeight = Assert.IsType<double>(view.TryFindResource("GscCalendarDayCellMinHeight"));
+                var todayMarkerMargin = Assert.IsType<Thickness>(view.TryFindResource("GscCalendarTodayMarkerMargin"));
                 Assert.Equal(1, Grid.GetRow(calendarCard));
                 Assert.Equal(2, Grid.GetRow(historyGrid));
                 Assert.Equal(ScrollBarVisibility.Auto, historyScrollViewer.VerticalScrollBarVisibility);
@@ -144,6 +145,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.InRange(calendarCard.ActualWidth, historyTableFrame.ActualWidth * 0.98, historyTableFrame.ActualWidth);
                 Assert.True(calendarCard.ActualHeight > 150);
                 Assert.Equal(30, dayCellMinHeight);
+                Assert.Equal(new Thickness(0, 4, 4, 0), todayMarkerMargin);
                 Assert.True(calendarCard.ActualWidth > 320);
                 if (windowHeight <= 500) Assert.True(historyScrollViewer.VerticalOffset > 0);
                 var expandedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
@@ -190,6 +192,9 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Same(beforeCurrentButton, currentButton);
                 Assert.Same(beforeEmptyButton, emptyButton);
                 Assert.Contains(FindVisualChildren<Ellipse>(currentButton), marker => marker.IsVisible);
+                var todayMarker = FindVisualChildren<Ellipse>(currentButton)
+                    .Single(marker => marker.IsVisible && marker.Width == 5 && marker.Height == 5);
+                Assert.Equal(todayMarkerMargin, todayMarker.Margin);
                 Assert.Contains(FindVisualChildren<TextBlock>(currentButton), text => text.IsVisible && text.Text == "999+");
                 Assert.Equal(dayCellMinHeight, currentButton.MinHeight);
                 Assert.Equal(unchangedDayHeight, currentButton.ActualHeight);
@@ -267,6 +272,31 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.DoesNotContain("本地日期", model.BackupHistoryRangeSummary);
                 Assert.Equal(unselectedBorderThickness, emptyButton.BorderThickness.Left);
                 Assert.DoesNotContain(FindVisualChildren<Rectangle>(emptyButton), marker => marker.IsVisible);
+
+                SetField(model, "backupHistoryCalendarDay", today);
+                Invoke(model, "UpdateBackupCalendarDayStates");
+                PumpLayout(window);
+                Assert.Contains("今天", currentDay.AccessibleLabel);
+                Assert.Contains("正在筛选", currentDay.AccessibleLabel);
+                var todaySelectionOutline = Assert.Single(
+                    FindVisualChildren<Rectangle>(currentButton), marker => marker.IsVisible);
+                Assert.True(todaySelectionOutline.ActualWidth >= currentButton.ActualWidth - 8);
+                Assert.Equal(todayMarkerMargin, todayMarker.Margin);
+                // Render both spacing values on the exact same day-cell layout for a direct visual comparison.
+                todayMarker.Margin = new Thickness(0, 1, 1, 0);
+                PumpLayout(window);
+                var beforeInsetOrigin = todayMarker.TranslatePoint(new Point(0, 0), currentButton);
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-before-inset");
+                todayMarker.Margin = todayMarkerMargin;
+                PumpLayout(window);
+                var afterInsetOrigin = todayMarker.TranslatePoint(new Point(0, 0), currentButton);
+                // The test view's 0.889 scale maps the 3 DIP inset delta to 2.667 rendered pixels.
+                Assert.InRange(beforeInsetOrigin.X - afterInsetOrigin.X, 2.5, 2.8);
+                Assert.InRange(afterInsetOrigin.Y - beforeInsetOrigin.Y, 2.5, 2.8);
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-after-inset");
+                SetField(model, "backupHistoryCalendarDay", null);
+                Invoke(model, "UpdateBackupCalendarDayStates");
+                PumpLayout(window);
 
                 Assert.True(currentButton.Focus());
                 RaisePreviewKeyDown(currentButton, Key.Escape);
