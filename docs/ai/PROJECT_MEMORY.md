@@ -4,6 +4,10 @@
 
 Task18今天圆点右侧有效内缩24 DIP、顶部16 DIP，R11 41/41并有深浅/窄窗/高对比度离屏图；圆点子场景“已实施并验证”。Task15画廊按钮外观复用9项合成Playnite实机图，当前实现未改，“已有证据满足”。Task18整体仍“待验及原因”：隔离Playnite在显示页面前CEF `platform_channel.cc:108` Access denied (0x5)，无Worker私有pipe `dashboard.get`。Task1–3总项也仍待验：新SHA安装成功不提供同名差异数据、媒体/通知、键盘范围操作或后台GameStopped新档宿主事件。唯一详细结果见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁)和[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-10-最终产品-sha-d9765725-当前宿主复核)。不触碰用户库；Task13冻结验收最后执行。
 
+## 2026-12-10 Task12 当前源恢复回归
+
+产品SHA d976的相关自动化在当前文档HEAD `b37d5c310bac64df8a789161c8320ee30e9005c5` 上重建；核对两SHA `src/`、`tests/` 无差异。SDK9.0.302 / VSTest17.14.1隔离定向回归：Worker账本/会话协调/硬重启8/8，Playnite IPC/通知17/17，总计25/25通过、0失败/跳过。使用独立测试TEMP、Worker数据目录和私有pipe。旧二进制身份拒绝与沙箱跳过的原始TRX保留但不计入通过；结果及SHA-256见[Task12唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-b37-20261210/summary.json)。d976根入口/六程序集与Windows #1884两SDK门禁通过；CEF仍阻止当前SHA可见主页，因此Task12真实重复写提交/UIA仍“待验及原因”，自动化子场景“已实施并验证”。Task13最后执行。
+
 ## 2026-12-10 Task18 用户回访：今天圆点右侧 16→24 DIP 候选
 
 用户最新截图仍觉得今天圆点贴右边框。唯一共享 `GscCalendarTodayMarkerOffsetTransform` 将X从-8改为-16、Y仍为8；右侧有效内缩24 DIP、顶部16 DIP，避免圆点进入计数行，不改变格高/命令/键盘/滚动。R11 41/41、0失败/0跳过，隔离 WinSta0 非输入桌面；最终SHA根入口、宿主和双SDK结果待新候选门禁。Task15按钮可直接看9项合成进度真实Playnite截图，不需改用户库。详见 Task18 唯一 README；Task13冻结验收最后执行。

@@ -1,0 +1,177 @@
+{
+  "task": 12,
+  "scenario": "Worker IPC recovery, durable task reconciliation after hard restart, stale response isolation, duplicate request protection",
+  "product_sha": "d976572588be93bda962a74082a775b1915e7c7f",
+  "checkout_sha": "b37d5c310bac64df8a789161c8320ee30e9005c5",
+  "source_and_tests_match_product_sha": true,
+  "source_comparison": "git diff --quiet d976572588be93bda962a74082a775b1915e7c7f b37d5c310bac64df8a789161c8320ee30e9005c5 -- src tests",
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "build_output_root": ".tmp/comfort-task12-b37d5c31-current-src-sdk9-20261210/build",
+  "build_metadata": {
+    "GscSourceRoot": "D:\\workplace\\github\\GameSaveCenter",
+    "GscBuildCommit": "b37d5c310bac64df8a789161c8320ee30e9005c5"
+  },
+  "worker": {
+    "classes": {
+      "IpcRequestLedgerTests": 6,
+      "GameSessionCoordinatorSourceTests": 1,
+      "WorkerProcessRestartTests": 1
+    },
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "trx": "tests/worker-current-source.trx",
+    "trx_sha256": "246252EA2EBDF6C8E47461F099C100B8F5901884E21A11F660CC5ACDEA755A44",
+    "console": "logs/worker-current-source.txt",
+    "console_sha256": "E8388036443050DCDF5A8B25242B8652DB1DF28A402BE39F76C5CF7AABA2B008"
+  },
+  "playnite": {
+    "classes": {
+      "WorkerIpcClientBehaviorTests": 13,
+      "SessionNotificationAccumulatorTests": 4
+    },
+    "total": 17,
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "trx": "tests/playnite-current-source.trx",
+    "trx_sha256": "04E9C8A63EE51E5B9D2A3965D50F7E016E8E8BDAF18C7417B1F55A414182449C",
+    "console": "logs/playnite-current-source.txt",
+    "console_sha256": "07C650FBFF94B21F0E8CCED00AA86D6C2573BB6990A78365C95452DA0AD7FBD7"
+  },
+  "total": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0
+  },
+  "first_attempts": [
+    {
+      "result": "SDK resolver stopped before test execution because global.json pins 8.0.423 while this invocation resolved from the repository directory and only 9.0.302 is installed",
+      "worker_log": "diagnostics/sdk-resolution-worker-before-test.txt",
+      "worker_log_sha256": "C4C9615ED1B6859291FF8B34B6A529284326E17E93F65BA1294D4B8F77232543",
+      "playnite_log": "diagnostics/sdk-resolution-playnite-before-test.txt",
+      "playnite_log_sha256": "637FFEC35C20FC5B3128427A172514587B7D306D75EEDD8CCB02130D6B124AE0"
+    },
+    {
+      "result": "Running d976 product test binaries against the later b37 documentation checkout correctly triggered source identity protection; one Worker source test failed and IPC cases were skipped in the sandbox. These results are diagnostic only.",
+      "worker_trx": "tests/worker-old-binary-identity-guard.trx",
+      "worker_trx_sha256": "CA972DBB30A5BD15148A24D8B36EBA4CD8C78744B1B8F6D92A81712A91735CFF",
+      "worker_console_archive": "diagnostics/worker-old-binary-identity-guard.zip",
+      "worker_console_archive_sha256": "0288235F69D1B6A4A0B5FFA277F4129B9FE3B9EBEDCE16EFC02CC20C191BAB52",
+      "worker_console_archive_member": "worker-old-binary-identity-guard.txt",
+      "worker_console_original_sha256": "E0B722EEEC9FAB445BD54821BC61B5098D6B3598321C910F524250FBBBA7601E",
+      "playnite_trx": "tests/playnite-old-binary-sandbox-skips.trx",
+      "playnite_trx_sha256": "C446438AF55482EEC54FA2F17C7990861D394898EA3025F7DCE393E4E1D5F053",
+      "playnite_console": "diagnostics/playnite-old-binary-sandbox-skips.txt",
+      "playnite_console_sha256": "C3D006ECD09CA1E104A78DCC2FCFB52F05A282BC070D6ADFA01DC14B541571AC"
+    }
+  ],
+  "isolation": {
+    "test_results": "unique repository .tmp path; archived to this evidence directory",
+    "TEMP_and_TMP": "unique repository .tmp path",
+    "worker_data": "per-test GUID under the unique TEMP path",
+    "worker_pipe": "unique per-test pipe name",
+    "real_library_touched": false,
+    "playnite_profile_started": false
+  },
+  "product_gate_reuse": {
+    "product_sha": "d976572588be93bda962a74082a775b1915e7c7f",
+    "root_entry": "GameSaveCenter-一键构建安装运行.cmd called GameSaveCenter-Run.cmd; exit 0",
+    "root_trx": {
+      "total": 2184,
+      "passed": 2114,
+      "failed": 0,
+      "skipped_or_not_executed": 70
+    },
+    "windows_workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539",
+    "baseline_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120491496",
+    "sdk10_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120492160",
+    "both_jobs": "completed/success"
+  },
+  "host_boundary": "Task12 current-source automation passes; current d976 visible Playnite duplicate write/recovery UI and UIA remain unverified because the isolated Playnite CEF startup failed before the GSC page. Overall Task12 remains pending host evidence.",
+  "cleanup": {
+    "logical_deleted_bytes": 24312053,
+    "deleted_targets": [
+      {
+        "path": ".tmp/comfort-task12-d9765725-current-src-20261210",
+        "files": 2,
+        "logical_bytes": 1176,
+        "target_absent": true,
+        "C_free_delta": null,
+        "D_free_delta": null
+      },
+      {
+        "path": ".tmp/comfort-task12-d9765725-current-src-retry-sdk9",
+        "files": 22,
+        "logical_bytes": 8906595,
+        "target_absent": true,
+        "C_free_delta": null,
+        "D_free_delta": null
+      },
+      {
+        "path": ".tmp/comfort-task12-b37d5c31-current-src-sdk9-20261210/build/obj",
+        "files": 188,
+        "logical_bytes": 14168434,
+        "target_absent": true,
+        "C_free_delta": null,
+        "D_free_delta": null
+      },
+      {
+        "path": ".tmp/comfort-task12-b37d5c31-current-src-sdk9-20261210/tests",
+        "files": 2,
+        "logical_bytes": 43011,
+        "target_absent": true,
+        "C_free_delta": null,
+        "D_free_delta": null
+      },
+      {
+        "path": ".tmp/comfort-task12-b37d5c31-current-src-sdk9-20261210/logs",
+        "files": 2,
+        "logical_bytes": 4259,
+        "target_absent": true,
+        "C_free_delta": null,
+        "D_free_delta": null
+      },
+      {
+        "path": ".tmp/comfort-task12-b37d5c31-current-src-sdk9-20261210/temp",
+        "files": 7,
+        "logical_bytes": 1188578,
+        "target_absent": true,
+        "C_free_delta": null,
+        "D_free_delta": null
+      }
+    ],
+    "cleanup_stages": [
+      {
+        "stage": "failed_attempts",
+        "files": 24,
+        "logical_deleted_bytes": 8907771,
+        "C_free_delta": 0,
+        "D_free_delta": 8941568
+      },
+      {
+        "stage": "successful_build_intermediates",
+        "files": 199,
+        "logical_deleted_bytes": 15404282,
+        "C_free_delta": 0,
+        "D_free_delta": 15773696
+      }
+    ],
+    "retained": [
+      {
+        "path": ".tmp/comfort-task12-b37d5c31-current-src-sdk9-20261210/build/bin",
+        "reason": "Both archived passing TRX files reference the test assemblies in this output tree as CodeBase.",
+        "files": 409,
+        "logical_bytes": 144453745
+      }
+    ],
+    "C_free_before_task_tests": 6090612736,
+    "D_free_before_task_tests": 24273883136,
+    "C_free_after_cleanup": 6086221824,
+    "D_free_after_cleanup": 24135987200
+  }
+}

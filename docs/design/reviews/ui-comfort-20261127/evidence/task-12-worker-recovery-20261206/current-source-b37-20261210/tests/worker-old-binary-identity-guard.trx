@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="58277a87-0ad0-46f2-98ff-52a11cc79365" name="lopmatu@SULT 2026-12-10 21:27:29" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-10T21:27:29.7910562+08:00" queuing="2026-12-10T21:27:29.7910568+08:00" start="2026-12-10T21:27:27.7518410+08:00" finish="2026-12-10T21:27:30.7431144+08:00" />
+  <TestSettings name="default" id="774fa4d9-2dfb-45d0-b6a6-f315911bcbe9">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-10_21_27_29" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="26129c1c-55c4-4535-96ce-ae064e399159" testId="7f34ef3a-9202-b454-4af8-7eb0ec1b4d3f" testName="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.LedgerMaintenanceExpiresCompletedRowsBeforeInterruptedEvidence" computerName="SULT" duration="00:00:00.3129146" startTime="2026-12-10T21:27:29.9642970+08:00" endTime="2026-12-10T21:27:30.2770924+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="26129c1c-55c4-4535-96ce-ae064e399159" />
+    <UnitTestResult executionId="cbee6d9f-d06b-4f0f-b181-cae9c36d3241" testId="537d03c8-698c-bcbb-d34f-8b3e047465ba" testName="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.SameRequestIdIsClaimedOnceAndCompletedResponseCanBeReplayed" computerName="SULT" duration="00:00:00.4555705" startTime="2026-12-10T21:27:28.4838077+08:00" endTime="2026-12-10T21:27:28.9447692+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cbee6d9f-d06b-4f0f-b181-cae9c36d3241" />
+    <UnitTestResult executionId="2f171b2f-306f-4bde-ad57-c2704a719f73" testId="19446a07-5e6d-f8b8-b88d-0486eb37f338" testName="GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.DetachedSessionOperationsFollowWorkerShutdown" computerName="SULT" duration="00:00:00.0913686" startTime="2026-12-10T21:27:30.5903284+08:00" endTime="2026-12-10T21:27:30.6871199+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2f171b2f-306f-4bde-ad57-c2704a719f73">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : Worker 源码测试检测到 checkout/程序集身份不一致：程序集 commit=d976572588be93bda962a74082a775b1915e7c7f，源码根 HEAD=b37d5c310bac64df8a789161c8320ee30e9005c5，源码根=D:\workplace\github\GameSaveCenter，程序集=D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll。 </Message>
+          <StackTrace>   at GameSaveCenter.Worker.Tests.TestRepositoryContext.GetValidatedIdentity() in D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\TestRepositoryContext.cs:line 28&#xD;
+   at GameSaveCenter.Worker.Tests.TestRepositoryContext.get_Root() in D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\TestRepositoryContext.cs:line 12&#xD;
+   at GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.FindRepositoryRoot() in D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\GameSessionCoordinatorSourceTests.cs:line 25&#xD;
+   at GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.DetachedSessionOperationsFollowWorkerShutdown() in D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\GameSessionCoordinatorSourceTests.cs:line 11&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="324c119e-4b01-4168-9ed2-473b6d961843" testId="9a6508e9-f3dc-1b66-99bb-729aaddfe9b6" testName="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.TaskQueryCanFindTheTaskSubmittedByAnIpcRequest" computerName="SULT" duration="00:00:00.4044096" startTime="2026-12-10T21:27:29.2535630+08:00" endTime="2026-12-10T21:27:29.6575626+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="324c119e-4b01-4168-9ed2-473b6d961843" />
+    <UnitTestResult executionId="0f1cfe6a-c337-4995-a7c4-a9a8dddbfa41" testId="8a6088d5-1184-3f60-055c-c001baf38cae" testName="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.LegacyLedgerEntryWithoutPayloadFingerprintCannotBeReplayed" computerName="SULT" duration="00:00:00.3096032" startTime="2026-12-10T21:27:30.2772653+08:00" endTime="2026-12-10T21:27:30.5869250+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0f1cfe6a-c337-4995-a7c4-a9a8dddbfa41" />
+    <UnitTestResult executionId="2cf0a9d4-bd45-40e1-91a7-3983c527d260" testId="1b79bfba-65c4-9d58-0fa0-365cffec1e9d" testName="GameSaveCenter.Worker.Tests.WorkerProcessRestartTests.HardRestartReconcilesDurableIncompleteTask" computerName="SULT" duration="00:00:00.0010000" startTime="2026-12-10T21:27:30.5886922+08:00" endTime="2026-12-10T21:27:30.5888691+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="NotExecuted" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2cf0a9d4-bd45-40e1-91a7-3983c527d260">
+      <Output>
+        <ErrorInfo>
+          <Message>当前执行环境禁止创建本地 Named Pipe；在完整 Windows 环境执行独立 Worker 进程验收。</Message>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="44237f17-0fa1-4938-b25b-0e38dea681ac" testId="81797fb1-2d3c-7355-d5cd-1024de30745d" testName="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.SameRequestIdWithDifferentTypePayloadOrProtocolIsRejectedAsConflict" computerName="SULT" duration="00:00:00.3063017" startTime="2026-12-10T21:27:29.6578511+08:00" endTime="2026-12-10T21:27:29.9639905+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="44237f17-0fa1-4938-b25b-0e38dea681ac" />
+    <UnitTestResult executionId="190589f0-8dc8-498c-9eec-40770ff0da73" testId="983e91a8-401e-3147-148d-74aa8b9dedde" testName="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.WorkerRestartMarksInFlightWriteAsInterruptedInsteadOfReplayingIt" computerName="SULT" duration="00:00:00.3078353" startTime="2026-12-10T21:27:28.9510686+08:00" endTime="2026-12-10T21:27:29.2529589+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="190589f0-8dc8-498c-9eec-40770ff0da73" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.LedgerMaintenanceExpiresCompletedRowsBeforeInterruptedEvidence" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="7f34ef3a-9202-b454-4af8-7eb0ec1b4d3f">
+      <Execution id="26129c1c-55c4-4535-96ce-ae064e399159" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests" name="LedgerMaintenanceExpiresCompletedRowsBeforeInterruptedEvidence" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.WorkerProcessRestartTests.HardRestartReconcilesDurableIncompleteTask" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="1b79bfba-65c4-9d58-0fa0-365cffec1e9d">
+      <Execution id="2cf0a9d4-bd45-40e1-91a7-3983c527d260" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.WorkerProcessRestartTests" name="HardRestartReconcilesDurableIncompleteTask" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.SameRequestIdIsClaimedOnceAndCompletedResponseCanBeReplayed" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="537d03c8-698c-bcbb-d34f-8b3e047465ba">
+      <Execution id="cbee6d9f-d06b-4f0f-b181-cae9c36d3241" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests" name="SameRequestIdIsClaimedOnceAndCompletedResponseCanBeReplayed" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.DetachedSessionOperationsFollowWorkerShutdown" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="19446a07-5e6d-f8b8-b88d-0486eb37f338">
+      <Execution id="2f171b2f-306f-4bde-ad57-c2704a719f73" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests" name="DetachedSessionOperationsFollowWorkerShutdown" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.SameRequestIdWithDifferentTypePayloadOrProtocolIsRejectedAsConflict" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="81797fb1-2d3c-7355-d5cd-1024de30745d">
+      <Execution id="44237f17-0fa1-4938-b25b-0e38dea681ac" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests" name="SameRequestIdWithDifferentTypePayloadOrProtocolIsRejectedAsConflict" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.LegacyLedgerEntryWithoutPayloadFingerprintCannotBeReplayed" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="8a6088d5-1184-3f60-055c-c001baf38cae">
+      <Execution id="0f1cfe6a-c337-4995-a7c4-a9a8dddbfa41" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests" name="LegacyLedgerEntryWithoutPayloadFingerprintCannotBeReplayed" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.WorkerRestartMarksInFlightWriteAsInterruptedInsteadOfReplayingIt" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="983e91a8-401e-3147-148d-74aa8b9dedde">
+      <Execution id="190589f0-8dc8-498c-9eec-40770ff0da73" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests" name="WorkerRestartMarksInFlightWriteAsInterruptedInsteadOfReplayingIt" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests.TaskQueryCanFindTheTaskSubmittedByAnIpcRequest" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\gamesavecenter.worker.tests\release\net8.0-windows10.0.19041.0\gamesavecenter.worker.tests.dll" id="9a6508e9-f3dc-1b66-99bb-729aaddfe9b6">
+      <Execution id="324c119e-4b01-4168-9ed2-473b6d961843" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcRequestLedgerTests" name="TaskQueryCanFindTheTaskSubmittedByAnIpcRequest" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="7f34ef3a-9202-b454-4af8-7eb0ec1b4d3f" executionId="26129c1c-55c4-4535-96ce-ae064e399159" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="537d03c8-698c-bcbb-d34f-8b3e047465ba" executionId="cbee6d9f-d06b-4f0f-b181-cae9c36d3241" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="19446a07-5e6d-f8b8-b88d-0486eb37f338" executionId="2f171b2f-306f-4bde-ad57-c2704a719f73" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9a6508e9-f3dc-1b66-99bb-729aaddfe9b6" executionId="324c119e-4b01-4168-9ed2-473b6d961843" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8a6088d5-1184-3f60-055c-c001baf38cae" executionId="0f1cfe6a-c337-4995-a7c4-a9a8dddbfa41" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1b79bfba-65c4-9d58-0fa0-365cffec1e9d" executionId="2cf0a9d4-bd45-40e1-91a7-3983c527d260" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="81797fb1-2d3c-7355-d5cd-1024de30745d" executionId="44237f17-0fa1-4938-b25b-0e38dea681ac" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="983e91a8-401e-3147-148d-74aa8b9dedde" executionId="190589f0-8dc8-498c-9eec-40770ff0da73" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="8" executed="7" passed="6" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.18)&#xD;
+[xUnit.net 00:00:00.08]   Discovering: GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.16]   Discovered:  GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.18]   Starting:    GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:02.30]       当前执行环境禁止创建本地 Named Pipe；在完整 Windows 环境执行独立 Worker 进程验收。&#xD;
+[xUnit.net 00:00:02.40]       System.InvalidOperationException : Worker 源码测试检测到 checkout/程序集身份不一致：程序集 commit=d976572588be93bda962a74082a775b1915e7c7f，源码根 HEAD=b37d5c310bac64df8a789161c8320ee30e9005c5，源码根=D:\workplace\github\GameSaveCenter，程序集=D:\workplace\github\GameSaveCenter\.tmp\comfort-task18-root-d9765725-build-retry2\bin\GameSaveCenter.Worker.Tests\Release\net8.0-windows10.0.19041.0\GameSaveCenter.Worker.Tests.dll。 &#xD;
+[xUnit.net 00:00:02.40]       Stack Trace:&#xD;
+[xUnit.net 00:00:02.40]         D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\TestRepositoryContext.cs(28,0): at GameSaveCenter.Worker.Tests.TestRepositoryContext.GetValidatedIdentity()&#xD;
+[xUnit.net 00:00:02.40]         D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\TestRepositoryContext.cs(12,0): at GameSaveCenter.Worker.Tests.TestRepositoryContext.get_Root()&#xD;
+[xUnit.net 00:00:02.40]         D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\GameSessionCoordinatorSourceTests.cs(25,0): at GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.FindRepositoryRoot()&#xD;
+[xUnit.net 00:00:02.40]         D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Worker.Tests\GameSessionCoordinatorSourceTests.cs(11,0): at GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.DetachedSessionOperationsFollowWorkerShutdown()&#xD;
+[xUnit.net 00:00:02.40]            at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+[xUnit.net 00:00:02.40]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:02.41]   Finished:    GameSaveCenter.Worker.Tests&#xD;
+在测试运行中跳过测试“GameSaveCenter.Worker.Tests.WorkerProcessRestartTests.HardRestartReconcilesDurableIncompleteTask”。&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="SULT" outcome="Warning" timestamp="2026-12-10T21:27:30.5898125+08:00">
+        <Text>[xUnit.net 00:00:02.30]     GameSaveCenter.Worker.Tests.WorkerProcessRestartTests.HardRestartReconcilesDurableIncompleteTask [SKIP]</Text>
+      </RunInfo>
+      <RunInfo computerName="SULT" outcome="Error" timestamp="2026-12-10T21:27:30.6891771+08:00">
+        <Text>[xUnit.net 00:00:02.40]     GameSaveCenter.Worker.Tests.GameSessionCoordinatorSourceTests.DetachedSessionOperationsFollowWorkerShutdown [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
