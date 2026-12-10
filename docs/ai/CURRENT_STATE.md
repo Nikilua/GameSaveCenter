@@ -1,3 +1,7 @@
+## 2026-12-10 Task28 d976 当前源稳定性回归
+
+对照清单第28项：d976 根 TRX 中任务广播/索引/通知去重/页面切换等 Task28 关联用例43/43通过；根运行因执行环境 NamedPipe 能力检查而未执行空闲退避用例。随后使用 Windows-MCP 本机 PowerShell、ProductVersion 为 `0.6.73+d976572588be93bda962a74082a775b1915e7c7f` 的测试程序集补跑该用例，1/1通过、0失败/跳过，TRX与控制台哈希只在[Task28唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)记录。自动化子场景44/44“已实施并验证”；可见非空任务离页/返入、睡眠恢复与浅色/窄窗/键盘/UIA仍“待验及原因”，Task28总项不升格。根入口及Windows #1884两侧门禁沿用[Task18 d976记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13最后。
+
 ## 2026-12-10 Task19 d976 隔离宿主续查
 
 对照清单第19项：545 同 SHA 的组合态/键路由 4/4 通过，Sogou Playnite 候选操作仍作为已有控制组。d976 隔离 profile 的新启动出现恢复提示，确认后转为黑色“首次配置”窗口，未显示 GSC/Worker、未发送 IME 输入。Win+Space 一次 UIA 快照识别出 Microsoft Pinyin，但只切换当前会话；持久默认仍为 Sogou，恢复后的活动项未被 UIA 确认。Task19 自动化“已实施并验证”，Sogou 实机子场景“已有证据满足”，Microsoft Pinyin/粘贴/清空/英文实机仍“待验及原因”。唯一明细见[Task19摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)；宿主启动边界复用[Task18记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。本轮无源码变化，复用 d976 #1884 同 SHA 两侧门禁。Task13最后。

@@ -1,3 +1,7 @@
+## 当前舒适度目标接续（2026-12-10 Task28）
+
+d976 当前产品 SHA 的 Task28 自动化子场景已汇合成一份唯一摘要：根入口相关 TRX 43/43，加本机 Windows-MCP NamedPipe 空闲退避 1/1；测试程序集 ProductVersion、TRX 和控制台哈希均在 Task28 摘要。该批只记录证据，没有产品改动；总项仍因当前 SHA 可见非空任务离页/重入及睡眠恢复/UIA缺口保持待验。受限执行器首次 NotExecuted 与 SDK9 无输出预检保留作诊断，不算通过。继续目标1–30，Task13最后；不要重复构造Task28证据副本。
+
 ## 当前舒适度目标接续（2026-12-10）
 
 Task19 最新 d976 宿主续查记录在 `docs/design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json`：Win+Space 曾在当前会话显示 Microsoft Pinyin，但持久默认仍为 Sogou；隔离 Playnite 停在恢复/黑色首次配置界面，无 GSC、无输入操作。自动化 4/4 和旧 Sogou 控制组证据保留，Microsoft Pinyin、粘贴/清空/英文宿主场景仍待验。不要重复建第二份诊断或启动记录。继续执行用户 1–30 目标，Task13 冻结验收最后；每批保留桌面快速操作、独立证据和双 SDK 精确 SHA 门禁规则。

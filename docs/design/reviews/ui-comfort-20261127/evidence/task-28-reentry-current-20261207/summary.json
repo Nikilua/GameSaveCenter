@@ -41,7 +41,7 @@
     "EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask"
   ],
   "overallStatus": "待验及原因",
-  "statusReason": "当前自动化证明断连/重连、订阅释放、同 TaskId 更新旧行、批处理与通知去重；既有实际宿主队列为空，非空任务跨离页重入仍缺。",
+  "statusReason": "自动化确认断连/重连、订阅释放、同 TaskId 更新旧行、事件批处理/通知去重与空闲退避；d976 当前 SHA 的 Task28 定向用例 44/44 通过。可见非空任务离页/返入、睡眠恢复及浅色/窄窗/键盘/UIA 仍待宿主复核。",
   "preflightInvocation": {
     "result": "NETSDK1005 before test discovery; no tests executed",
     "requiredFramework": "net8.0-windows10.0.19041.0",
@@ -325,6 +325,178 @@
       "files": 750,
       "bytes": 172234111,
       "reason": "TRX codeBase points to the current test assemblies and dependencies for replay."
+    }
+  },
+  "currentProductD976RootRecheck": {
+    "date": "2026-12-10",
+    "productSha": "d976572588be93bda962a74082a775b1915e7c7f",
+    "sourceIdentity": "Root-entry test assemblies have ProductVersion 0.6.73+d976572588be93bda962a74082a775b1915e7c7f.",
+    "rootRunId": "20261210T122135976Z-340c25f2",
+    "diagnosticsRoot": "artifacts/build-diagnostics/20261210T122138020Z-eeae9355",
+    "rootGate": {
+      "oneClickExitCode": 0,
+      "calls": "GameSaveCenter-Run.cmd",
+      "trx": "2184 total / 2114 passed / 0 failed / 70 skipped-or-NotExecuted",
+      "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539",
+      "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120491496",
+      "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120492160",
+      "bothJobs": "completed/success",
+      "fullGateDetails": "../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁"
+    },
+    "rootTrxTask28Subset": {
+      "total": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "notExecuted": 0,
+      "classes": [
+        {
+          "name": "TaskEventBroadcasterTests",
+          "total": 6,
+          "passed": 6
+        },
+        {
+          "name": "NotificationInboxViewBehaviorTests",
+          "total": 13,
+          "passed": 13
+        },
+        {
+          "name": "R08PageSwitchBehaviorTests",
+          "total": 5,
+          "passed": 5
+        },
+        {
+          "name": "R22LongTaskLeavePageBehaviorTests",
+          "total": 2,
+          "passed": 2
+        },
+        {
+          "name": "RepositoryIdentityTests",
+          "total": 2,
+          "passed": 2
+        },
+        {
+          "name": "TaskEventUiBatcherTests",
+          "total": 3,
+          "passed": 3
+        },
+        {
+          "name": "TaskIndexedCollectionTests",
+          "total": 4,
+          "passed": 4
+        },
+        {
+          "name": "TaskNotificationDeduperTests",
+          "total": 6,
+          "passed": 6
+        },
+        {
+          "name": "BoundedTaskIdSetTests",
+          "total": 2,
+          "passed": 2
+        }
+      ],
+      "trxFiles": [
+        {
+          "path": "artifacts/build-diagnostics/20261210T122138020Z-eeae9355/tests/worker/worker.trx",
+          "bytes": 692349,
+          "sha256": "55ffbc50d91c09eac03107a95900ea192f293486d4a1b92ac2205ac42a1c1902"
+        },
+        {
+          "path": "artifacts/build-diagnostics/20261210T122138020Z-eeae9355/tests/playnite-source/playnite-source.trx",
+          "bytes": 916571,
+          "sha256": "e07db4ed7f7a200d469a715c8c769d58e1aaa72230ada52fe7ddeb0e5a3441df"
+        },
+        {
+          "path": "artifacts/build-diagnostics/20261210T122138020Z-eeae9355/tests/wpf.NotificationInboxViewBehaviorTests/wpf.NotificationInboxViewBehaviorTests.trx",
+          "bytes": 21915,
+          "sha256": "bd78e43cceba4098ca1247c15875bd4eff8e051d6a34f777459f9a2a3b7ce2ca"
+        },
+        {
+          "path": "artifacts/build-diagnostics/20261210T122138020Z-eeae9355/tests/wpf.R08PageSwitchBehaviorTests/wpf.R08PageSwitchBehaviorTests.trx",
+          "bytes": 10336,
+          "sha256": "af253403739988680de210bfeb2f46ad13995fa5595f70ae16eaf1b7ad4afed1"
+        },
+        {
+          "path": "artifacts/build-diagnostics/20261210T122138020Z-eeae9355/tests/wpf.R22LongTaskLeavePageBehaviorTests/wpf.R22LongTaskLeavePageBehaviorTests.trx",
+          "bytes": 4986,
+          "sha256": "c93f1cca3bda270f6a0c88ec4fa3181ff26b2baa89f92eff172b71d77b9deca2"
+        }
+      ],
+      "otherWorkerIpcCases": "The d976 root TRX also contains 11 unrelated WorkerIpcClientBehaviorTests marked NotExecuted by the sandbox NamedPipe capability probe. The sole Task28 idle-backoff test was separately run on this product assembly in Windows-MCP PowerShell; no skipped case was counted as passed."
+    },
+    "namedPipeSupplement": {
+      "test": "GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask",
+      "executor": "Windows-MCP PowerShell / VSTest 17.14.1 x64",
+      "sourceAssembly": ".tmp/comfort-task18-root-d9765725-build-retry2/bin/GameSaveCenter.Playnite.Tests/Release/net472/GameSaveCenter.Playnite.Tests.dll",
+      "assemblyProductVersion": "0.6.73+d976572588be93bda962a74082a775b1915e7c7f",
+      "assemblyBytes": 2650624,
+      "assemblySha256": "781370431c0ab89443ce6565a4dd5a3cb43075ba7c98f091033c04091ae37111",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "trx": {
+        "path": "tests/current-source-d976-20261210/task28-idle-backoff-d976-host.trx",
+        "bytes": 3231,
+        "sha256": "60faeecf08af6d5850e3210c2cf116675f0995ecdebe62c0413d97735eab2f17"
+      },
+      "console": {
+        "path": "tests/current-source-d976-20261210/task28-idle-backoff-d976-host-console.txt",
+        "bytes": 419,
+        "sha256": "0064593429030933d6a60e3266604b7d67a8ecef3b1a2ceea3645871e85cffa8"
+      }
+    },
+    "sandboxSkipDiagnostic": {
+      "path": "tests/current-source-d976-20261210/task28-idle-backoff-d976-sandbox-skip.trx",
+      "consolePath": "tests/current-source-d976-20261210/task28-idle-backoff-d976-sandbox-skip-console.txt",
+      "outcome": "NotExecuted",
+      "reason": "当前执行环境禁止创建本地 Named Pipe 客户端；在完整 Windows/Playnite 环境执行该行为套件。",
+      "interpretation": "This restricted-executor attempt is retained but not counted; the same exact test passed in Windows-MCP PowerShell.",
+      "bytes": 4125,
+      "sha256": "e708dc25658289ac39b5c84c6027bd31504c8c4b02a3621b3dc5dde6edb18fb6",
+      "consoleBytes": 704,
+      "consoleSha256": "ca49f8809ef778317e412abce9b152e8d6b34342e17aeeb0ddc41b17e7cbdd0d"
+    },
+    "sdk9Preflight": {
+      "path": "tests/current-source-d976-20261210/sdk9-restore-preflight-no-output.txt",
+      "state": "Interrupted before test discovery after about 90 seconds with no output and an empty results directory; exit 1 from Ctrl+C. It produced no raw console/TRX and is not a test result.",
+      "counted": false,
+      "bytes": 727,
+      "sha256": "85cac4ba5838b503ceb500752b24a63324967e7d0f5258467e366ff06d04309c"
+    },
+    "automatedSubscenarioStatus": "已实施并验证",
+    "overallStatus": "待验及原因",
+    "visibleHostStatus": "Current d976 non-empty-task leave/re-entry, sleep/wake, light/narrow, keyboard/UIA evidence remains missing. The official root host was blocked before GSC by the CEF access-denied startup issue documented in the Task18 README.",
+    "cleanup": {
+      "removedPath": ".tmp/comfort-task28-current-d976-920a9a29",
+      "resolvedInsideRepositoryTmp": true,
+      "reparseAncestors": 0,
+      "reparseChildren": 0,
+      "gitTrackedFiles": 0,
+      "registeredWorktrees": false,
+      "nestedGitDirectories": 0,
+      "liveTestProcesses": 0,
+      "deletedFiles": 4,
+      "deletedDirectories": 4,
+      "logicalDeletedBytes": 8479,
+      "targetAbsentAfterDeletion": true,
+      "retainedEvidenceFiles": "The 1-pass and 1-NotExecuted TRX/console plus the no-output preflight note are archived under tests/current-source-d976-20261210.",
+      "volumeFreeBytesBefore": {
+        "C": 6073708544,
+        "D": 24122376192
+      },
+      "volumeFreeBytesAfter": {
+        "C": 6075834368,
+        "D": 24122425344
+      },
+      "volumeFreeBytesDelta": {
+        "C": 2125824,
+        "D": 49152
+      },
+      "interpretation": "Volume free-space deltas exceed the 8,479 logical deleted bytes and are not attributed to this cleanup.",
+      "removedRootDirectory": true
     }
   }
 }
