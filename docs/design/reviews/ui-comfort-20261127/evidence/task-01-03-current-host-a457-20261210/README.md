@@ -37,3 +37,9 @@
 **当前源码自动化补充。** 与产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 相同的源码/测试（核对 `545180e..7c00f385` 的 `src`、`tests` diff 为空）另有定向回归：Playnite `SessionNotificationAccumulatorTests` 4/4，Worker `GameSessionCoordinatorSourceTests` 与 `ProtectionPromptPersistenceTests` 合计3/3，共7/7通过、0失败、0未执行。TRX唯一副本分别为[Playnite 4/4](tests/current-source-545-20261210/playnite-current-head-7c00.trx)和[Worker 3/3](tests/current-source-545-20261210/worker-current-head-7c00.trx)。同目录的 `worker-stale-17141-identity-failure.trx` 保留一项旧程序集身份不匹配诊断（2通过、1失败、0未执行），不计入当前源通过数。自动化仅覆盖订阅/会话聚合/持久化源码路径，不产生真实后台 GameStopped 新档，也不证明宿主提示、旧选择保持、计数更新或同名隔离。
 
 因此第1、2项所需同名双游戏/差异/媒体/通知与键盘数据操作仍缺；第3项没有后台GameStopped产生新档时的提示、旧选择保护、计数更新和同名隔离结果。三项继续“待验及原因”。当前SHA完整根入口、六程序集安装身份和run #1882双SDK门禁的唯一报告见[Task18最终SHA记录](../task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收仍最后执行。
+
+## 2026-12-10 最终产品 SHA d9765725 当前宿主复核
+
+对照[清单第1–3项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：最终产品SHA `d976572588be93bda962a74082a775b1915e7c7f` 的隔离根入口已完成构建、TRX、发布、ZIP/PEXT、安装和六程序集身份核验；但Playnite启动阶段CEF `platform_channel.cc:108` 报 Access denied (0x5)，没有当前SHA的可见GSC主页、Worker dashboard或私有pipe响应。完整唯一根入口/CI/日志身份见[Task18最终SHA记录](../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁)。
+
+因此第1项仍缺同名匹配合成游戏、差异版本、媒体与主页真实操作；第2项仍缺当前SHA键盘A/B、已读范围与PNG导出；第3项仍缺当前SHA后台 `GameStopped` 新档提示、旧选择保持、计数更新及同名隔离。当前SHA通知订阅/累积/去重自动化15/15、Worker协调1/1，以及R11/Task28事件相关覆盖都不产生宿主写入事件；空闲心跳 `NotExecuted` 不计通过。三项总状态均为“待验及原因”。a457首页与Worker健康仅是此前基线，数据集及备份目标缺口不因新包安装而消失；不对真实库写入。Task13冻结验收仍最后执行。

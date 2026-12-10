@@ -16142,3 +16142,13 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 SDK 8.0.423 / Release，隔离 WinSta0 非输入桌面聚焦 `R11HistoryTimeNavigationBehaviorTests`：修正记录器变量名后根入口 `dotnet test` 外层helper exit 0、41/41通过、0失败、0未执行；测试子进程exit 0，Input Desktop `Default` 前后不变。第一次外层记录器在测试完成后赋值给PowerShell只读 `$Host` 导致命令返回1；测试本身仍41/41，原始说明留在 `.tmp/comfort-task18-marker-24dip-3603a57/first-wrapper-error.txt`，随后用 `$desktopRunResult` 修正记录器并复跑同一41项，未改断言。深色980×640同树16→24对照，浅色1040×700、深色620×500、高对比度620×500离屏矩阵已产出；详情唯一保存在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
 Task15真实Playnite9项合成进度截图已显示圆角↑/↓/×、重排/移除和重预览，代码路径与当前产品源未改；用户真实库没有进度数据，不往真实库注入，按钮外观“已有证据满足”。Task18圆点的自动化/离屏子场景“已实施并验证”，总项根入口/隔离宿主/双SDK仍须在新产品SHA完成，保持“待验及原因”。当前checkout缺Demo设计源文件，未声称做了Demo对照。清单Task13冻结验收最后执行。
+
+## 2026-12-10 Task18 最终 SHA d9765725 根入口与 CI 复核
+
+对照清单第18项：产品SHA `d976572588be93bda962a74082a775b1915e7c7f` 的今天圆点有效右侧内缩24 DIP、顶部16 DIP。R11 41/41、0失败、0未执行；深浅主题、窄窗、高对比度及同树16→24 DIP离屏前后图集中于Task18唯一README。第15项画廊按钮复用9项合成数据Playnite图，↑/↓/×、排序/移除/预览可见，当前命令/XAML/共享模板未变，“已有证据满足”。
+
+根目录 `GameSaveCenter-一键构建安装运行.cmd` 在该SHA实际调用 `GameSaveCenter-Run.cmd` 并exit 0。首轮未传隔离profile时安装在复制前Access Denied；事务记录确认临时目标和默认扩展均未创建/改写。随即改为全程隔离的用户数据/构建/测试目录重跑成功。Run `20261210T122135976Z-340c25f2`，SDK8.0.423 Release 0警告/错误；TRX 2,184项（2,114通过、0失败、70跳过/NotExecuted）。Worker win-x64、ZIP/PEXT、0.6.73安装及六程序集 `0.6.73+d976572588be93bda962a74082a775b1915e7c7f` 身份一致。完整报告见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁)。
+
+Windows workflow [run #1884](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539) `completed/success`；基线SDK [job 149120491496](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120491496) 与SDK10.0.401 [job 149120492160](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120492160) 均成功。隔离Playnite PID 16516在CEF `platform_channel.cc:108` Access denied (0x5)/Crashpad错误处未进入可见主页，Worker/私有pipe没有响应；不宣称实际宿主通过。Task18整体与Task1–3带数据宿主/后台新档提示均“待验及原因”；圆点子场景“已实施并验证”、画廊按钮外观“已有证据满足”。Task1–3精确SHA缺口补记见[唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-10-最终产品-sha-d9765725-当前宿主复核)。
+
+本批C/D可用空间：正确重试前 `6,131,486,720 / 24,694,755,328` B，根入口结束时 `6,114,500,608 / 24,283,774,976` B。未删除文件（逻辑0 B），卷变化不归因清理。保留包、TRX/原始诊断及profile；避开其它审计批次的未跟踪输出。Task13冻结验收仍最后。

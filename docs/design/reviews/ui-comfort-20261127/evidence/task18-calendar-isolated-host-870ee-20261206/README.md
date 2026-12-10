@@ -306,3 +306,15 @@ GitHub Actions [run #1882](https://github.com/Nikilua/GameSaveCenter/actions/run
 | 深色980×640，同一选中日 | ![16 DIP基线](today-marker/calendar-r11-after-16dip-dark-980x640.png) | ![24 DIP候选](today-marker/calendar-r11-after-24dip-dark-980x640.png) |
 
 其他离屏图：[浅色1040×700](today-marker/calendar-r11-after-24dip-light-1040x700.png)、[深色窄窗620×500](today-marker/calendar-r11-after-24dip-dark-narrow-620x500.png)、[高对比度620×500](today-marker/calendar-r11-after-24dip-high-contrast-620x500.png)。此候选自动化/离屏子场景“已实施并验证”；完整Task18保持“待验及原因”，直到新SHA的根入口、隔离宿主与基线/SDK10 CI完成。Task15↑/↓/×按钮已有9项合成进度的真实Playnite操作图，真实库无需注入进度数据；引用唯一截图[8→7/移除/重预览](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，按钮子场景“已有证据满足”。Task13冻结验收仍最后执行。
+
+## 2026-12-10 最终产品 SHA d9765725：24 DIP 与完整门禁
+
+**清单场景、前后证据与已有覆盖。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：日历标记、跨月、日期筛选/清除、键盘焦点与跨午夜；当前唯一绘制偏移使今天圆点有效右侧内缩24 DIP、顶部16 DIP。R11 `R11HistoryTimeNavigationBehaviorTests` 41/41通过、0失败、0未执行；深色980×640同树16→24 DIP前后图以及浅色1040×700、深色窄窗620×500、高对比度620×500离屏证据见上一节的 `today-marker/`。圆点子场景“已实施并验证”，这些图不冒充Playnite实机。第15项进度画廊按钮外观复用[9项合成数据的实际Playnite操作图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)：↑/↓/×、排序、移除和重预览均可见；当前按钮XAML/命令/共享图标模板未变，状态“已有证据满足”，未向真实库播种。
+
+**最终 SHA 本地门禁与安装身份。** 产品 SHA `d976572588be93bda962a74082a775b1915e7c7f` 已在 `origin/main`。首轮入口误用了默认 Playnite profile，安装步骤在复制前因访问拒绝退出；唯一事务记录 `artifacts/install-attempts/17bd7fe5119647c192ab4293e970752f.json` 显示临时目标和已有扩展均未被创建/改写。随后将Playnite用户数据、构建输出、测试临时目录、运行日志和报告分别设为仓库 `.tmp`/`artifacts` 隔离路径，实际重跑根目录 `GameSaveCenter-一键构建安装运行.cmd`；确认它调用 `GameSaveCenter-Run.cmd`，入口自身exit 0。Run ID `20261210T122135976Z-340c25f2`，诊断 `artifacts/build-diagnostics/20261210T122138020Z-eeae9355/`，安装报告 `artifacts/comfort-task18-root-d9765725-retry2-install-report.txt`。SDK 8.0.423 Release构建0警告/0错误；TRX共2,184项（2,114 Passed、0 Failed、70 Skipped/NotExecuted，159个WPF隔离类已完成）。Worker win-x64发布、ZIP和PEXT均为45,849,099字节；隔离安装版本0.6.73，DLL文件版本0.6.73.0。插件、Core、Contracts、Worker、Worker.Core、Worker.Contracts六程序集身份均为 `0.6.73+d976572588be93bda962a74082a775b1915e7c7f`。隔离profile为 `.tmp/comfort-task18-root-d9765725-profile-retry2`，专属Worker数据目录和私有管道写入安装报告。
+
+**精确 SHA CI。** GitHub Actions [run #1884](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539) 已 `completed/success`；[基线SDK job 149120491496](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120491496) 与 [SDK 10.0.401 job 149120492160](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120492160) 均成功，链接绑定本节产品SHA。
+
+**可见宿主缺口。** 隔离Playnite使用上述独立profile，PID 16516；`playnite.log`确认启动目录 `D:\software\Playnite`。CEF日志在主窗口出现前报告 `mojo::public::cpp::platform_channel.cc:108` Access denied (0x5) 和Crashpad错误。没有可见GSC主页、Worker响应或私有管道 `dashboard.get`，所以安装成功不等于扩展已运行。Windows-MCP随后截图显示用户Brave浏览器，未据此进行宿主输入；根入口启动的Playnite/Worker此后均不存活。保留隔离profile和原始日志。Task18整体仍“待验及原因”；Task1–3当前SHA带数据与后台GameStopped提示场景同样仍待。Task13冻结验收仍最后执行。
+
+**空间与清理。** 正确重试前C/D可用 `6,131,486,720 / 24,694,755,328` B；根入口结束后 `6,114,500,608 / 24,283,774,976` B。此批没有删除文件，逻辑删除0 B；卷变化分别为 −16,986,112 / −410,980,352 B，不计作清理回收。保留ZIP/PEXT、隔离profile、CEF日志、根入口/TRX诊断与失败安装事务；其它未跟踪审计输出未触碰。
