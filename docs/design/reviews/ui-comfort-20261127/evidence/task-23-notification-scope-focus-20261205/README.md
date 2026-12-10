@@ -141,3 +141,11 @@ checkout `0ef719a62749bc138091dca8168c6b302e2fd277` 的 `src/tests` 与产品 SH
 **已有证据与状态。** a56 深色宽窗实际宿主完成 Escape→Space，弹层列表显示“全部游戏/当前游戏”及焦点项；该 profile 通知数据为空，只作弹层键盘控制组，不证明批量/列表行为。Task30 checkout `bf791d62` 的 `src/tests` 与 4a9 一致，当前 `NotificationInboxViewBehaviorTests` 13/13 通过、0失败、0跳过；测试和当前源摘要在[Task30唯一记录](../task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)。旧宿主顺序与当前键盘路由同源，因此 Escape→Space 子场景“已有证据满足”；当前浅色/窄窗带数据、减少动效可见操作和第二物理 DPI 仍“待验及原因”，Task23 总项不升格。
 
 **边界。** 4a9 当前带数据宿主 CEF 在 `platform_channel.cc:108` 拒绝访问，插件未加载；现存 a56 截图不是 4a9 安装包。4a9 根入口历史在隔离 PID `40980` 预检 exit 1，未调用 `GameSaveCenter-Run.cmd`；Windows #1836 基线/SDK10 两 job 已 success。本轮未启动或操作 Playnite，也没有改产品/测试文件；仅更新现有源适用范围，Task13 冻结验收仍最后执行。
+
+## 2026-12-11 d976 当前产品源键盘复核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第 23 项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#23-编号)：通知范围筛选下拉关闭后焦点返回，并由 Space 重开；窄窗、窗口边缘、深浅主题、减少动效及另一物理 DPI 仍需实测。产品 SHA d976572588be93bda962a74082a775b1915e7c7f 的正式根入口测试分组 NotificationInboxViewBehaviorTests 为 13/13 通过、0 失败、0 未执行，其中 GameScopeRestoresKeyboardFocusAndSpaceReopensAfterEscape 在 Light 和 Dark 各通过一次。当前 NotificationInboxView.xaml 与该行为测试文件相对产品 SHA 4a9df01d816c199aabc16512746a4dd4fab77a75 未变化；这是精确当前产品 SHA 自动化证据，不是实体输入证据。
+
+既有实际 Playnite 操作仍只覆盖 SHA a56db8a11e6f2a831a5ce600aac9b9daabb04f59 的深色 982×702 窗口：Escape 关闭通知范围下拉后 Space 再次打开，弹层 UIA 子树显示“全部游戏/当前游戏”，但通知记录为空。该历史宿主子场景“已有证据满足”；当前 SHA 带数据操作、浅色窄窗/减少动效实测和第二物理 DPI 屏“待验及原因”。本轮一次 Playnite 启动因没有继承隔离 Worker 环境变量而被排除在验收之外；没有执行通知、备份、恢复、媒体或导出写命令，具体进程与安全处置只在本轮 Worklog 记录，不另存第二份宿主证据。
+
+**门禁与状态。** d976 的根目录 GameSaveCenter-一键构建安装运行.cmd 已确认调用 GameSaveCenter-Run.cmd 并 exit 0，根 TRX 2,184 项（2,114 通过、0 失败、70 跳过/NotExecuted）；Windows workflow [#1884](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539) 的基线 job [149120491496](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120491496) 与 SDK 10 job [149120492160](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539/job/149120492160) 均 completed/success。完整包、安装版本、六程序集身份和隔离宿主诊断只引用[Task18 d976 唯一根门禁记录](../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁)。本批无产品文件变化，不重复运行入口、测试或 CI；Task23 总体保持“待验及原因”。

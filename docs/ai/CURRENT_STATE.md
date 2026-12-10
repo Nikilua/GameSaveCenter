@@ -1409,3 +1409,9 @@ a56 可见深色宿主的 Escape→Space 重开及弹层焦点项，与当前 4a
 ## 2026-12-09 Task18 可见宿主重试边界
 
 对照清单第18项全宽行内日历。Windows-MCP 隔离启动在 CEF `platform_channel` 拒绝访问 `0x5`，包括复用仓库隔离 Playnite 配置后的重试；第二轮已经完成隔离 Release 构建/安装，但 Playnite 主窗口未出现，未生成64款合成库 manifest、Worker 或 pipe 握手，也没有可见 UI 操作。测试明确跳过，不计产品门禁；当前布局的自动化、离屏、4a9/7afd根入口和双 SDK证据仍分别有效，Task18总体保持“待验及原因”。详见[唯一 Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-host-retry)。不继续重试同一启动路线，转做其他清单工作；Task13最后执行。
+
+## 2026-12-11 Task23 当前源及桌面进程边界
+
+d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→Space），自动化子场景“已实施并验证”；a56 深色空通知宿主的对应输入为“已有证据满足”。当前产品带数据通知页、浅色/窄窗/减少动效和第二物理 DPI 仍“待验及原因”，完整拆分见[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-11-d976-当前产品源键盘复核)。d976 正式根入口与 #1884 双 SDK 结果复用 Task18 唯一报告。
+
+桌面手动启动没有传入 Worker 的隔离目录/pipe 环境，PID 18344 的 Playnite profile 在 .tmp，但 PID 34288 Worker 回退默认 %LOCALAPPDATA%/GameSaveCenter；未执行数据写操作且不计宿主验收。官方 shutdown helper PID 29004 未返回；自动审查拒绝托盘退出，因为误识别成防病毒菜单。未强杀，桌面控制已释放。运行现场保留，其他独立批次继续；Task13冻结验收最后。
