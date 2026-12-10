@@ -2,7 +2,7 @@
 
 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 已在 `origin/main`。一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0；SDK8.0.423 Release构建0警告/错误，TRX 2,184项（2,114通过、0失败、70 NotExecuted），ZIP/PEXT与安装版本及六程序集身份匹配。Windows #1869 的基线 job 148623560460、SDK10 job 148623559737 均成功；最终Render QA离屏430图、0 PROBLEM。
 
-图三设置布局自动化59/59，日历R11 41/41；今天标记有效12 DIP内缩、格高稳定。Task15 9项合成Playnite现有证据可见圆角↑/↓/×及排序/移除/重预览，相关实现未变，外观“已有证据满足”。Task1–3最新产品SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的隔离宿主仍无可见GSC主页、Worker或私有pipe dashboard；PID52964（Playnite.DesktopApp）仍存在、响应但无主窗口，CIM拒绝命令行核验，profile保留。Windows-MCP截图到用户桌面中的IntelliJ与其它应用，未切换或输入，故Task1–3宿主仍“待验及原因”；Task18与设置实际宿主同样待验，Task13最后。详见[唯一门禁和宿主记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)及[当前宿主控制状态复核](WORKLOG.md#task1-3-current-host-control-recheck)。
+图三设置布局自动化59/59，日历R11 41/41；今天标记有效12 DIP内缩、格高稳定。Task15 9项合成Playnite现有证据可见圆角↑/↓/×及排序/移除/重预览，相关实现未变，外观“已有证据满足”。Task1–3 最新隔离 Playnite 已显示 GameSaveCenter 首页，私有管道返回 Worker 健康及当前构建身份；但两个合成游戏未同名、Playnite/Worker ID 不匹配，Worker DB 无备份、媒体、通知、任务。A/B 操作和后台 GameStopped 新档提示还没有当前源实际宿主证据，Task1–3 总项保持“待验及原因”。本次唯一证据与范围见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。旧 PID52964 属于另一历史隔离 profile，不与当前 profile 混记；Task13 仍最后。
 
 ## 2026-12-09 Task18 最终产品门禁与宿主边界
 

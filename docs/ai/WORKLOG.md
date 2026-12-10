@@ -1,11 +1,27 @@
 <a id="task1-3-current-host-control-recheck"></a>
-## 2026-12-10 Task1–3 当前宿主控制状态复核
+## 2026-12-10 Task1–3 首次隔离启动前盘点（随后状态见本日志新宿主复核）
 
 **场景、已有覆盖与缺口。** 对照清单第1–3项：两款同名合成游戏和媒体夹具、A/B差异交换/PNG导出/通知已读范围、以及历史页打开时后台 GameStopped 新版本提示与同名隔离，旧宿主 SHA `3744f1189d5405ca59799063cabb9efd582d164c` 的操作证据仍集中在首批宿主记录；当前源码与渲染器/事件传输变更适用范围见[前次复核](#task-1-3-current-source-recheck)。这些历史宿主结果不等于当前产品SHA重放。
 
 本次快速准备的当前产品 SHA 为 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`。更完整的进程名盘点发现 PID `52964`（`D:\software\Playnite\Playnite.DesktopApp.exe`，Session 1，Responding，主窗口标题空且句柄为0）；此前根入口记录将其关联到隔离 profile `.tmp/comfort-ui-feedback-root-545180e8/profile`。Win32_Process 命令行查询返回拒绝访问，因此本次不把命令行当成新核验结果。profile和进程均保留，没有关闭或强制结束，也未启动第二个 Playnite。Windows-MCP被动截图只显示用户桌面中的 IntelliJ 与其它应用；未切换窗口或输入。因而当前 SHA 的带数据主页、Worker私有管道响应及第2/3项实际操作未发生，三项整体继续“待验及原因”。没有重试先前的 CEF `Access denied (0x5)` 启动路线，也没有把空profile算作宿主证据。
 
 当前根入口、安装身份和双SDK CI证据按 SHA 只在[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)维护；本次无源码/测试/脚本/资源变化，不重跑入口或CI。隔离profile作为后续重试材料保留；未清理临时产物。现阶段转做下一项可独立执行任务，Task13冻结验收仍最后。
+
+## 2026-12-10 Task1–3 当前 SHA 可见首页与私有 Worker 管道复核
+
+**场景、已有覆盖与缺口。** 对照[清单第1–3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，既有 `a3c3f4cf` / `3744f118` 带数据宿主证据仍保留历史价值：两款同名游戏、双目录差异、截图与媒体；A/B 差异操作、按游戏限定已读和 PNG 输出；后台 GameStopped 到达后版本提示与旧选择保护。它们不能替代当前源页面渲染与事件传输重放。
+
+当前产品代码 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7`（本批开始前的文档 HEAD `a45723b718400e371a629509a7b1421d6f8b2538`，`src/tests` 未变）的隔离 profile `.tmp/comfort-task1-3-current-a45723b7-20261210/profile` 在真实 Playnite 中显示 GameSaveCenter 首页。由我关闭首次安装后自动打开的设置窗口并导航至首页；不需要用户点击向导。首页显示“先完成环境准备”、最近任务 0 项，底栏 Worker 正常。审计器的 EmbeddedPlaynite 首页图 1970×1347、DPI 1.5 已保存，见[Task1–3 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)；图像 SHA-256 `20857FC3831A93915EE7C44BFA61617BAF864D1068BAACE7D1B0550C1239A68B`。该图是实际宿主页截图，与 Windows-MCP 屏幕捕获分开说明。
+
+在该 profile 的唯一私有 pipe `GameSaveCenter.Worker.Isolated.Task1to3.a457.d20b2a1c5446411ea7c8c2b84520210a` 只读请求 `dashboard.get` 成功；返回 `workerHealthy=true`、Worker `0.6.73.0` / identity `0.6.73+a45723b718400e371a629509a7b1421d6f8b2538`、2 个 managed games。Worker DB 只读 `integrity_check=ok`：游戏 2、备份版本 0、媒体 0、通知 0、任务 0。当前 profile Playnite 种子 ID 是 `gsc-ui-audit-r23-04-0001/0002`、游戏名不同；Worker 行 ID 为另一组 GUID，`matchedGames=0`。`scripts/seed-comfort-a2c-host.py` 只接受另一套固定游戏/备份/媒体前置行；本次未运行，不绕过数据契约直接改库。
+
+| 场景 | 已有覆盖与本次差异 | 状态 |
+| --- | --- | --- |
+| 1：两款同名合成游戏、双目录差异、3 张截图、1 个离线媒体 | 历史 `a3c3f4cf` 夹具有这些数据；当前宿主页和 Worker 健康/管理数量已实测，但当前 profile 不同名、ID不匹配且没有备份/媒体。 | 当前主页与私有 Worker 基线 **已实施并验证**；清单1整体 **待验及原因** |
+| 2：键盘 A/B 往返、已读只变更当前游戏47→46、截图换序与PNG导出 | 历史结果为0新增/2修改/0删除/+28 B，PNG 956×295、21,327 B、SHA-256 `612F8CF736D5BB892830B13490C6240A35759E54593A07E6D2AE57AD2D604F6E`。当前库无版本、媒体、通知，本次未进行这些操作。 | **待验及原因** |
+| 3：历史页前台保持打开时后台 GameStopped 新档提示、旧版本选择保护和同名隔离 | R11 `41/41`、Task28 事件组`44/44`是源码自动化覆盖；根 TRX 空闲心跳 `NotExecuted` 不计通过。当前无可触发 GameStopped 的历史版本/保存路径，未实测提示。 | **待验及原因** |
+
+ad-hoc `real-host-audit.ps1` 的 retry2 使用 `-SkipInstallTests`，脚本 exit0并安装/启动了隔离 Playnite；此结果仅用于定位当前宿主和读取页面，不计完整产品交付门禁或测试通过。产品 SHA545 的根目录一键入口、TRX 2,184（2,114通过/0失败/70 NotExecuted）、ZIP/PEXT、安装版本及六程序集身份，以及 Windows [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线 job `148623560460`、SDK10 job `148623559737` 成功，已由 Task18 README 唯一维护。本批只有文档和一张必要的宿主页证据，没有产品源/测试/脚本/资源变化，按仓库规则复用既有门禁，不重跑入口或CI。profile、当前运行环境和正式诊断保留；本批未删除任何文件。首轮/重试前 C/D 余量 `4,668,182,528 / 12,864,032,768` B，当前 C/D `4,640,477,184 / 12,246,319,104` B，变化 `-27,705,344 / -617,713,664` B；期间有 ad-hoc 构建与宿主启动、没有文件删除，卷变化不记为清理收益。Task13冻结验收仍最后。
 
 ## 2026-12-10 舒适度任务5：545 当前通知页源适用性复核
 

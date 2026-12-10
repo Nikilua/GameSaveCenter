@@ -4,7 +4,7 @@
 
 图三设置正文视口在760/920×560 DIP增加68.67 DIP（+34.8%），定向行为59/59；日历点有效内缩12 DIP且日期格高稳定，R11 41/41。Task15有9项合成数据的可见Playnite截图，样式/命令与当前源未变，按钮“已有证据满足”。用户所附日历图与旧版截图SHA一致；新样式变化见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
-当前SHA隔离Playnite已由我完成首次配置，日志载入GSC 0.6.73，但无可见插件主页、Worker或私有pipe dashboard；隔离 PID 52964 无主窗口仍存活，不强制结束。Task1–3带数据宿主和后台新档提示、Task18/设置实际宿主仍“待验及原因”；Task13冻结验收最后。批次详情、清理量与保留边界见[WORKLOG](WORKLOG.md)和[Task18唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+Task1–3 当前隔离 Playnite 复核已打开 GameSaveCenter 首页；私有 `dashboard.get` 返回 Worker 健康、构建身份 `0.6.73+a45723b718400e371a629509a7b1421d6f8b2538`、2 个 managed games。当前 profile 的两款游戏不同名，Playnite/Worker ID 不匹配，数据库无备份、媒体、通知或任务，因此 1–3 的数据操作与后台 GameStopped 提示仍“待验及原因”。当前宿主及历史证据边界见[Task1–3 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。图三/日历的 545 产品门禁与 Task15 画廊复用范围仍见[Task18 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)；Task13 冻结验收最后执行。
 
 ## 2026-12-09 Task19 当前根入口 IME 自动化
 

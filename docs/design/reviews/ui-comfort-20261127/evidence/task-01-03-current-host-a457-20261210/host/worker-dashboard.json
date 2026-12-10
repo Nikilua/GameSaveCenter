@@ -1,0 +1,36 @@
+{
+  "profile": ".tmp/comfort-task1-3-current-a45723b7-20261210/profile",
+  "privatePipe": "GameSaveCenter.Worker.Isolated.Task1to3.a457.d20b2a1c5446411ea7c8c2b84520210a",
+  "request": "dashboard.get",
+  "requestSucceeded": true,
+  "workerHealthy": true,
+  "workerVersion": "0.6.73.0",
+  "workerBuildIdentity": "0.6.73+a45723b718400e371a629509a7b1421d6f8b2538",
+  "managedGames": 2,
+  "matchedGames": 0,
+  "unknownGames": 2,
+  "isolatedDatabaseReadOnly": {
+    "integrityCheck": "ok",
+    "games": 2,
+    "backupVersions": 0,
+    "media": 0,
+    "notifications": 0,
+    "tasks": 0,
+    "gamesRows": [
+      {
+        "playniteId": "38e1f912-acda-4b90-97d7-59eec5c0afbf",
+        "name": "GSC Audit Synthetic 002"
+      },
+      {
+        "playniteId": "a20bef0d-994b-41b4-bcd0-ab32c0181819",
+        "name": "GSC Audit Synthetic 001"
+      }
+    ]
+  },
+  "playniteSeedManifest": "host/synthetic-library-manifest.json",
+  "limitations": [
+    "Playnite seed IDs differ from Worker database IDs",
+    "The two games do not share a display name",
+    "No backup, media, notification, or GameStopped history was seeded"
+  ]
+}
