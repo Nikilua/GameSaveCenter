@@ -27,3 +27,13 @@
 本次 ad-hoc `real-host-audit.ps1` 以 `-SkipInstallTests` 运行，脚本 exit 0，构建并安装了隔离扩展/Worker，随后进入 Playnite；它不是根目录产品交付门禁，跳过测试不计作测试通过。它使用产品代码未变的文档提交 `a45723b718400e371a629509a7b1421d6f8b2538`。产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的完整一键入口 exit 0、TRX 2,184（2,114 通过、0 失败、70 NotExecuted）、ZIP/PEXT、版本与六程序集身份，以及 Windows run [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 两个成功 job，唯一记录仍见[Task18 README](../task18-calendar-isolated-host-870ee-20261206/README.md)。本批没有源码、测试、资源、脚本或打包变化，因此不重跑完整入口或 CI。
 
 当前 Playnite profile、运行环境和本批正式诊断仍在使用，均保留；没有删除文件。ad-hoc 输出位于 `artifacts/ui-host-audit-task123-a45723b7-20261210-retry2`，首次配置失败诊断位于 `artifacts/ui-host-audit-task123-a45723b7-20261210-retry1`。Task13 冻结验收仍留在最后。
+
+## 2026-12-10 当前产品 SHA 7a2d 自动化与可见宿主边界
+
+**对应场景与已有覆盖。** 清单第1–3项的完整数据场景与历史证据仍见本 README 前文。a45723b7 隔离profile只显示两款名称/ID不匹配的合成游戏，Worker DB为0备份版本、0媒体、0通知、0任务；且其备份目标仍是用户 Documents，因此该profile只作只读首页基线，未用于写入。当前精确产品 SHA 7a2d6343 的全量根入口TRX中，PlayniteGameStartedSubscriptionTests、SessionNotificationAccumulatorTests 与 TaskNotificationDeduperTests 合计15/15通过，Worker GameSessionCoordinatorSourceTests 1/1通过；完整入口计2,184项（2,114通过、0失败、70跳过）。这些自动化验证订阅、累积和去重，不会产生实际后台GameStopped新存档。根TRX摘要、测试分组和命令输出的唯一当前源存档由Task18 README指向。
+
+**当前宿主尝试与缺口。** 7a2d根入口启动的隔离profile位于 .tmp/comfort-task18-root-7a2d6343-20261210/profile，根报告列有专属Worker目录和私有pipe；Playnite初始启动出现CEF platform_channel 拒绝访问(0x5)。Windows-MCP的窗口/UIA枚举报告Playnite窗口，但同一轮可见屏幕仍是Brave；没有看到GameSaveCenter、没有私有pipe dashboard响应，也没有执行备份、恢复、A/B、已读范围、PNG导出或GameStopped操作。对该精确profile的官方 --shutdown helper exit 0并确认Playnite进程退出；未强制结束。宿主图像与目标窗口不一致的原因未定位，因此不把这次记作实机验证。
+
+**当前源码自动化补充。** 与产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 相同的源码/测试（核对 `545180e..7c00f385` 的 `src`、`tests` diff 为空）另有定向回归：Playnite `SessionNotificationAccumulatorTests` 4/4，Worker `GameSessionCoordinatorSourceTests` 与 `ProtectionPromptPersistenceTests` 合计3/3，共7/7通过、0失败、0未执行。TRX唯一副本分别为[Playnite 4/4](tests/current-source-545-20261210/playnite-current-head-7c00.trx)和[Worker 3/3](tests/current-source-545-20261210/worker-current-head-7c00.trx)。同目录的 `worker-stale-17141-identity-failure.trx` 保留一项旧程序集身份不匹配诊断（2通过、1失败、0未执行），不计入当前源通过数。自动化仅覆盖订阅/会话聚合/持久化源码路径，不产生真实后台 GameStopped 新档，也不证明宿主提示、旧选择保持、计数更新或同名隔离。
+
+因此第1、2项所需同名双游戏/差异/媒体/通知与键盘数据操作仍缺；第3项没有后台GameStopped产生新档时的提示、旧选择保护、计数更新和同名隔离结果。三项继续“待验及原因”。当前SHA完整根入口、六程序集安装身份和run #1882双SDK门禁的唯一报告见[Task18最终SHA记录](../task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收仍最后执行。

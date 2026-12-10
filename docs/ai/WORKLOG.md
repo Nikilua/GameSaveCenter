@@ -16123,3 +16123,15 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 定向 `R11HistoryTimeNavigationBehaviorTests` 在 SDK 9.0.302 / Release 下41/41通过、0失败/0跳过、exit0；测试源码包含未提交候选，程序集构建身份取当时 HEAD `7c00f3853c615afb3c25ea16729b02cea369358f`。同一深色980×640视觉树前后图、浅色1040×700、深色620×500、高对比度620×500离屏图及TRX均已归档。`validate-source.py`通过；WPF静态审查扫描117个XAML、0 errors、31 warnings、207 info，警告均落在既有项目/本地Playnite profile文件；`git diff --check`通过。仓库Demo设计源 `GameSaveCenter.AcrylicFork/.../DesignShellView.xaml` 当前缺失，未声称已读取，本轮只做用户指定的共享标记偏移修正。
 
 产品提交后的根目录一键入口、最终安装/六程序集身份、隔离可见Playnite日历核验及 `windows-build.yml` 两个SDK job尚待完成；因此标记自动化/离屏子场景“已实施并验证”，Task18整体“待验及原因”，本批在最终SHA门禁前不标交付完成。测试与屏幕输出保留于 `.tmp/comfort-task18-marker-16dip-7c00-20261210`；其TRX CodeBase引用build目录，清理前需等最终归档与引用/进程检查。Task13冻结验收仍最后。
+
+## 2026-12-10 Task18 12→16 DIP 最终 SHA 门禁复核
+
+对照清单第18项今天标记内缩；共享绘制偏移唯一实现由有效12调至16 DIP，R11 41/41通过，前后图和深浅/窄窗/高对比离屏矩阵见Task18唯一README。产品SHA 7a2d6343e1689a773b02e406394224d37e074e85已推送origin/main；根目录一键入口实际调用GameSaveCenter-Run.cmd并exit0，TRX 2,184（2,114通过、0失败、70跳过），ZIP/PEXT、0.6.73安装与六程序集身份全部匹配。Windows run #1882基线job149037209585与SDK10.0.401 job149037209999均completed/success。当前标记视觉子场景“已实施并验证”，Task15按钮外观“已有证据满足”。
+
+**宿主缺口。** 隔离Playnite根启动报告PID13336及私有Worker路径/pipe，但CEF Crashpad/Mojo platform_channel报Access denied (0x5)。进一步窗口/UIA枚举称Playnite前台，Windows-MCP实际截图却持续为Brave；当前SHA没有GSC主页、私有pipe dashboard或带数据日历操作证据。精确隔离profile已通过官方--shutdown helper exit0正常退出，未强制终止。根入口/CI通过不替代当前可见宿主，因此Task18整体仍“待验及原因”。原始输出在artifacts/comfort-task18-root-7a2d6343-20261210与artifacts/build-diagnostics/20261210T093427113Z-7946356b，唯一细节见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+## 2026-12-10 Task1–3 当前 SHA 自动化复核与宿主状态
+
+对照清单第1–3项：当前SHA 7a2d根TRX中Playnite通知订阅/会话累积/去重相关测试15/15通过，Worker GameSessionCoordinatorSourceTests 1/1通过；这些只证明自动化路径，不触发后台GameStopped新备份。现有a457隔离宿主有GSC首页、私有pipe Worker健康和2款合成游戏，但名称/ID不匹配、无备份/媒体/通知/任务；其备份目标仍为Documents，未进行写操作。7a2d根profile启动CEF Access denied，Windows-MCP截图与Playnite窗口/UIA枚举不一致，未执行任何Task1/2数据操作或Task3事件操作，三项继续“待验及原因”。准确范围与数据在[Task1–3唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)，根入口、TRX汇总和CI身份复用同一[Task18最终SHA README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+**空间、保留与继续。** 根入口前记录C/D余量6,189,883,392 / 25,021,628,416 B；本次文档复核前为6,160,990,208 / 25,024,692,224 B。无本批文件删除，卷差值不归因于清理。保留根profile、最新包与CEF/根入口/测试诊断；不触碰并行任务的未跟踪截图/TRX/TestResults。Task13冻结验收仍最后执行。

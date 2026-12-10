@@ -282,3 +282,15 @@ GitHub Windows workflow [run #1869](https://github.com/Nikilua/GameSaveCenter/ac
 **视觉基准限制。** 按Demo-first规则核对时，当前checkout不含 `GameSaveCenter.AcrylicFork/src/GameSaveCenter.Playnite/Design/DesignShellView.xaml` 或其他 `DesignShellView.xaml`；本次仅按用户截图微调既有共享标记令牌，并保留生产主题资源。此处没有把缺失的Demo文件说成已检查。
 
 **当前工作树回归身份。** 定向运行的测试程序集元数据为基线 HEAD `7c00f3853c615afb3c25ea16729b02cea369358f`，测试源码包含本节未提交变更；最终提交上的根入口会重新运行R11并验证正式提交身份。隔离输出位于 `.tmp/comfort-task18-marker-16dip-7c00-20261210`，TRX CodeBase仍引用其build目录，根入口和证据归档完成前保留。
+
+## 2026-12-10 12→16 DIP 标记：最终 SHA 门禁与宿主边界
+
+**清单场景与状态。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨午夜、切月、筛选空/有档日期、清除、日期格键盘焦点，以及今天/筛选/有档标记。今天圆点有效内缩12→16 DIP的唯一共享实现和41/41定向回归、深浅/窄窗/高对比度离屏前后图见本 README 前一节。圆点子场景“已实施并验证”；Task15画廊↑/↓/×继续引用唯一的9项合成宿主图，按钮外观“已有证据满足”。
+
+**最终产品 SHA 与本地门禁。** SHA 7a2d6343e1689a773b02e406394224d37e074e85 已推送到 origin/main。根目录 GameSaveCenter-一键构建安装运行.cmd 实际调用 GameSaveCenter-Run.cmd，入口自身 exit 0。SDK 8.0.423 Release 构建、测试、Worker win-x64 发布、ZIP和PEXT打包、隔离安装均完成；TRX 2,184项（2,114通过、0失败、70跳过，159个WPF隔离类完成）。安装运行ID 20261210T093424933Z-d72b51aa，Playnite profile 为 .tmp/comfort-task18-root-7a2d6343-20261210/profile，扩展安装版本0.6.73、DLL 0.6.73.0。插件、PluginCore、PluginContracts、Worker、WorkerCore、WorkerContracts六个程序集身份均为 0.6.73+7a2d6343e1689a773b02e406394224d37e074e85。安装报告位于 artifacts/comfort-task18-root-7a2d6343-20261210/install-report.txt；完整分组TRX和诊断见 artifacts/build-diagnostics/20261210T093427113Z-7946356b/。本地包为 artifacts/GameSaveCenter-0.6.73-playnite.zip 与 artifacts/GameSaveCenter-0.6.73.pext。
+
+GitHub Actions [run #1882](https://github.com/Nikilua/GameSaveCenter/actions/runs/48513417482) 精确绑定该SHA：基线job [149037209585](https://github.com/Nikilua/GameSaveCenter/actions/runs/48513417482/job/149037209585) 与 SDK 10.0.401 job [149037209999](https://github.com/Nikilua/GameSaveCenter/actions/runs/48513417482/job/149037209999) 均 completed/success。两个job的编译/测试、离屏QA、静态审查和打包步骤均成功。
+
+**当前 SHA 实际宿主。** 根入口报告记录隔离Playnite PID 13336及独立profile、扩展目录、Worker数据目录和私有管道名，但同一启动日志出现 CEF Crashpad/Mojo platform_channel Access denied (0x5)。之后以相同隔离profile检查时，窗口/PID/UIA将Playnite作为前台目标，而Windows-MCP屏幕图像仍显示Brave；再次从运行对话框启动后仍未获得可见GSC页面。没有当前SHA的带数据主页、Worker dashboard私有管道响应或日历操作证据。对精确隔离profile使用官方 --shutdown 正常退出，helper exit 0，未强制终止。窗口截图与目标句柄的矛盾尚未定位，不将进程存在或安装报告当作可见宿主通过。原始CEF诊断与入口输出保留在上述 artifacts 路径。
+
+**清理与待验。** 本轮没有删除文件；保留最新ZIP/PEXT、构建TRX/诊断和隔离profile以支持复核。Task18最终SHA的当前宿主矩阵仍“待验及原因”；Task13冻结验收仍最后执行。
