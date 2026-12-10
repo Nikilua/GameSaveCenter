@@ -78,3 +78,11 @@ UIA 主树仍为 `EmptyWindowAutomationPeer`，未声称读屏/UIA 客户端覆�
 **可复用范围。** 87da 宿主可见的正常本地首图、同名游戏键盘切换、Light/Dark、关闭界面动效及 1040×700 DIP 结果因此仍适用于 4a9 的相同媒体页面/加载实现，对应子场景登记“已有证据满足”。Task9 当前 checkout 的 Worker 与 Playnite 定向测试共20/20，4a9当前选框微基准5/5；既有慢 I/O 前后测量没有证明玩家可感知收益，封面性能候选继续“实测收益不足”。这些结果不能外推到慢 I/O 下的可见首图、重叠旧请求、峰值宿主并发或低于 1040 DIP 的窗口。
 
 **当前宿主/交付边界。** 实机截图仍来自安装 SHA 87da 的隔离 profile，不冒称为 4a9 包。4a9 的 Windows #1836 两 SDK jobs 已成功；本机 4a9 根入口此前因隔离 PID `40980` 预检 exit 1，未调用 `GameSaveCenter-Run.cmd`，没有 4a9 安装身份和当前源可见宿主结果。此次只读源比较和更新文档，未启动 Playnite、改合成数据或产品文件。Task9 总项继续“待验及原因”，缺口按上段列明；Task13 冻结验收仍最后执行。
+
+## 2026-12-10 当前产品 SHA 545 缩略图测试复核
+
+**场景、既有证据与缺口。** 对照[清单第9项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#9-编号)：慢 I/O/离线封面、首张可见、游戏切换后过期工作和峰值并发。普通本地首图、同名游戏键盘切换、Light/Dark、关闭动效与 1040×700 DIP 的可见证据来自 87da 隔离宿主；与当前产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的 Task9 Worker/Playnite 相关文件逐项比较无差异，因此这些正常路径子场景仍可复用，但不代表当前包重放。
+
+**自动化覆盖。** 545 同 SHA 根入口的隔离 Release TRX 中，Task9 相关 `BackupCoverTests` 为 4/4，缩略图/占位/缓存行为类为 21/21，合计 25/25 通过、0 失败、0 NotExecuted。覆盖包括离线/重新归类封面状态、路径变化清掉旧帧、UI 排队期间卸载丢弃迟到解码、取消、并发滚动解码/缓存界限、滚动越界后的旧失败丢弃和缓存文件释放。ProductVersion 为 `0.6.73+545180e884abe4b1957bd75fb8f1e56b7123f2a7`；TRX 原件与哈希归档于 [`tests/current-source-545180e8/summary.json`](tests/current-source-545180e8/summary.json)。同 SHA 根入口 TRX 共 2,184 项（2,114 通过、0 失败、70 NotExecuted），隔离安装六程序集身份一致；Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线与 SDK 10.0.401 两个 job 均 `completed/success`，详见[同 SHA 最终门禁记录](../../../../../ai/WORKLOG.md)。
+
+**性能和当前可见宿主边界。** 已有普通/缺失文件与不可达 UNC 对照没有收益：文件检查移出 reader、限制 4 路并发的候选在本地中位略慢，4 个慢 UNC 都仍超时，故性能方案“实测收益不足”，未改产品代码。本批没有实际宿主操作；当前隔离 Playnite 仍无可用主窗口。慢 I/O 下可见首图、真实窗口中的游戏切换旧请求竞态、宿主峰值并发及低于 1040 DIP 的窗口仍缺证据，Task9 总项继续“待验及原因”。Task13 冻结验收仍最后。

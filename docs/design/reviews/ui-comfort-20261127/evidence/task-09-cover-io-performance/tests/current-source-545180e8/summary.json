@@ -1,0 +1,74 @@
+{
+  "product_sha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+  "checkout_source_tests_match_product_sha": true,
+  "root_trx": "artifacts/build-diagnostics/20261209T201246314Z-83521466/tests",
+  "scope": "Task9 BackupCover and thumbnail tests extracted from the exact-SHA root run",
+  "totals": {
+    "matched_tests": 25.0,
+    "passed": 25.0,
+    "failed": 0.0,
+    "not_executed": 0.0
+  },
+  "trx": [
+    {
+      "trx": "worker.trx",
+      "matched_tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Worker.Tests\\Release\\net8.0-windows10.0.19041.0\\GameSaveCenter.Worker.Tests.dll",
+      "bytes": 690569,
+      "sha256": "57D7BEBE440F27BCF4B1470E5F5B225614743E47B1FACBC71DD9028719361909"
+    },
+    {
+      "trx": "wpf.AsyncThumbnailImageTests.trx",
+      "matched_tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 7901,
+      "sha256": "CF0489A767F5A867C25AA9E500292ECDC4A833C7D4B5A45257001C8AAA50CEA6"
+    },
+    {
+      "trx": "wpf.AsyncThumbnailLoaderTests.trx",
+      "matched_tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 12227,
+      "sha256": "AF27BA6F82BD6F7946E19EEF279C4BA02139A8F880EAFE7660AD4F501C217941"
+    },
+    {
+      "trx": "wpf.MediaThumbnailConverterTests.trx",
+      "matched_tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 3389,
+      "sha256": "AEA7192E4BBDD6B3E91B473A895DB286392132E968F8154DFF849AFBA6E5FA99"
+    },
+    {
+      "trx": "wpf.R09ThumbnailPlaceholderBehaviorTests.trx",
+      "matched_tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 11356,
+      "sha256": "AB7609CC5B4971732830C42964E2C29043B35EE98AC12C9705AF660F8E51557F"
+    },
+    {
+      "trx": "wpf.R18ThumbnailBudgetTests.trx",
+      "matched_tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 6922,
+      "sha256": "24C1266D38896830A7429C24C8239F05172C81248D55D7CF2D28C1A71ECC3C57"
+    }
+  ]
+}

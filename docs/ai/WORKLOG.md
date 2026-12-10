@@ -1,3 +1,15 @@
+## 2026-12-10 舒适度任务9：545 当前源缩略图回归
+
+**场景、已有覆盖与缺口。** 对照[清单第9项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#9-编号)：合成慢 I/O/离线封面下检查图库读取、首张可见、切游戏后的过期任务与峰值并发。旧 SHA 87da 的 Light/Dark、关闭动效、1040×700 DIP 正常本地首图和同名游戏切换已有真实宿主记录；Task9 相关 Worker/Playnite 源文件相对该可见宿主 SHA 逐项比较无差异，因此正常路径子场景“已有证据满足”，不声称在当前整包重放。
+
+545 产品根入口原始 TRX 中，Worker `BackupCoverTests` 4/4、Playnite 缩略图加载/图像/占位/缓存类 21/21，合计 25/25 通过、0 失败、0 NotExecuted。包括卸载后的迟到解码丢弃、路径替换不显示旧帧、取消、并发滚动缓存上限、离线/重新归类状态和文件释放。六份匹配 TRX 与逐文件哈希在[Task9 当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/tests/current-source-545180e8/summary.json)。性能前测沿用旧的 10,139 历史/36 项图库及 UNC 对照：移出文件检查并限制并发的候选本地中位略慢，4 个不可达 UNC 样本仍超过 10 秒；收益不足，未改实现。由此性能候选“实测收益不足”。
+
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的同 SHA 根入口上一批 exit 0，TRX 2,184 项（2,114 通过、0 失败、70 NotExecuted），隔离安装版和六程序集身份匹配；Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线 job [148623560460](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460) 与 SDK 10.0.401 job [148623559737](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737) 均成功。本批仅归档同 SHA TRX 和更新文档，没有产品源变化，不重跑入口或 CI。
+
+**实机边界与状态。** 本批没有实际窗口操作；Computer Use 的 node_repl 初始化两次返回 `failed to write kernel assets: 系统找不到指定的路径`，Windows-MCP 的控制状态显示 `user`，因此未抢桌面。前批 PID 52964 仍无主窗口。当前 SHA 的慢 I/O 首图、游戏切换时宿主旧请求竞态、峰值并发和低于 1040 DIP 窗口仍待；Task9 总项保持“待验及原因”，Task13 冻结验收仍最后。
+
+**磁盘与留存。** 批次开始 C/D 余量分别为 4,718,333,952 / 5,091,028,992 B，结束为 4,676,935,680 / 5,716,017,152 B（变化 -45,397,272 / +624,988,160 B；与本批小体积文档和证据复制量不符，不归因于本批）。没有新建本地测试临时目录或清理其他产物；六份 TRX 和 `summary.json` 复制到 Task9 唯一证据目录，原始根入口诊断保留。
+
 ## 2026-12-10 舒适度任务8：545 当前产品源性能测量
 
 **场景、已有覆盖与缺口。** 对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、全历史搜索、画廊首屏和九图预览。旧 ffb 合成 Playnite 已验证 100/10,139 计数、尾项搜索和九图 3×3；本批仅复测 2,000 款游戏选框 `SearchText→FilteredCount`，不把 ViewModel 计时当成真实历史/图片首绘。此前 4a9 为 45/47/60 ms、d525 为 45/46/46 ms。

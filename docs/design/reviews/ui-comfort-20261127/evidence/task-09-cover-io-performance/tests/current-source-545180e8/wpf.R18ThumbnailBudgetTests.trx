@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="4e893f40-f6e8-4848-9bff-5739b116e9bd" name="redacted-test-run" runUser="redacted-user" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-10T04:40:38.8270314+08:00" queuing="2026-12-10T04:40:38.8270318+08:00" start="2026-12-10T04:40:32.6075173+08:00" finish="2026-12-10T04:40:39.2728360+08:00" />
+  <TestSettings name="default" id="3f9f8265-30fb-46ed-a3f1-8f74b2070f71">
+    <Deployment runDeploymentRoot="redacted-deployment" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="7db8a5a3-d2e5-4058-a80b-1c25026758f5" testId="9b3992ad-6c27-5557-953f-d7ea98b6fb7c" testName="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests.ComparisonDecodeKeepsOneToOneSourcePixelsWithinDimensionAndCacheBudgets" computerName="redacted-host" duration="00:00:00.1510000" startTime="2026-12-10T04:40:38.8107532+08:00" endTime="2026-12-10T04:40:38.9263513+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7db8a5a3-d2e5-4058-a80b-1c25026758f5" />
+    <UnitTestResult executionId="e4de0ea8-fc69-4650-a2d7-28633be18cd7" testId="211bc7e0-54a5-f942-b50d-304b81cb77cc" testName="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests.RapidScrollWindowsKeepDecodeCacheAndMemoryBoundedAndRejectStaleFailure" computerName="redacted-host" duration="00:00:01.6690000" startTime="2026-12-10T04:40:37.1507768+08:00" endTime="2026-12-10T04:40:38.7745609+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e4de0ea8-fc69-4650-a2d7-28633be18cd7">
+      <Output>
+        <StdOut>R18-03 thumbnail budget: windows=10,requests=120,decode_starts=120,cache=96/96,peak_active=3,managed_delta_max_bytes=4262056,cancellations=1,stale_final=Ready&#xD;
+R18-03 raw managed_delta_bytes=34744,58200,127200,137592,88864,4262056,0,58768,34712,62112&#xD;
+R18-03 raw active_after_windows=0,0,0,0,0,0,0,0,0,0,cache_samples=12,24,36,48,60,72,84,96,96,96</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b71864c0-184d-47d9-82fb-20e3d2d63165" testId="df31639d-011a-9280-e866-6c270c6d5b79" testName="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests.SourceDimensionsRemainOriginalWhilePreviewUsesCappedThumbnail" computerName="redacted-host" duration="00:00:00.1580000" startTime="2026-12-10T04:40:38.9293513+08:00" endTime="2026-12-10T04:40:39.0849436+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b71864c0-184d-47d9-82fb-20e3d2d63165" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests.RapidScrollWindowsKeepDecodeCacheAndMemoryBoundedAndRejectStaleFailure" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="211bc7e0-54a5-f942-b50d-304b81cb77cc">
+      <Execution id="e4de0ea8-fc69-4650-a2d7-28633be18cd7" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests" name="RapidScrollWindowsKeepDecodeCacheAndMemoryBoundedAndRejectStaleFailure" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests.ComparisonDecodeKeepsOneToOneSourcePixelsWithinDimensionAndCacheBudgets" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="9b3992ad-6c27-5557-953f-d7ea98b6fb7c">
+      <Execution id="7db8a5a3-d2e5-4058-a80b-1c25026758f5" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests" name="ComparisonDecodeKeepsOneToOneSourcePixelsWithinDimensionAndCacheBudgets" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests.SourceDimensionsRemainOriginalWhilePreviewUsesCappedThumbnail" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="df31639d-011a-9280-e866-6c270c6d5b79">
+      <Execution id="b71864c0-184d-47d9-82fb-20e3d2d63165" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R18ThumbnailBudgetTests" name="SourceDimensionsRemainOriginalWhilePreviewUsesCappedThumbnail" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="9b3992ad-6c27-5557-953f-d7ea98b6fb7c" executionId="7db8a5a3-d2e5-4058-a80b-1c25026758f5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="211bc7e0-54a5-f942-b50d-304b81cb77cc" executionId="e4de0ea8-fc69-4650-a2d7-28633be18cd7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="df31639d-011a-9280-e866-6c270c6d5b79" executionId="b71864c0-184d-47d9-82fb-20e3d2d63165" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.47]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:02.86]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:02.91]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:04.94]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="redacted-host" outcome="Warning" timestamp="2026-12-10T04:40:39.2389522+08:00">
+        <Text>数据收集器“Blame”消息: 所有测试都已运行完毕，将不生成序列文件。</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

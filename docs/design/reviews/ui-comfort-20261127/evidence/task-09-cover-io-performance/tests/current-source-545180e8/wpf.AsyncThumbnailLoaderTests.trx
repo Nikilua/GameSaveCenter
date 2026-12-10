@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="56ad1a52-65f5-4953-a8e0-1f4818cc44a6" name="redacted-test-run" runUser="redacted-user" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-10T04:17:29.6178339+08:00" queuing="2026-12-10T04:17:29.6178341+08:00" start="2026-12-10T04:17:24.6281778+08:00" finish="2026-12-10T04:17:29.6266856+08:00" />
+  <TestSettings name="default" id="219cda8f-9581-470c-a9bc-3738eb2d744c">
+    <Deployment runDeploymentRoot="redacted-deployment" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a8040cd4-1747-42ec-aabc-d2a51a3979cf" testId="cfe1a877-fe23-7355-1910-af2901ce9ec3" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_CancelledRequestDoesNotReturnAnImage" computerName="redacted-host" duration="00:00:00.0060000" startTime="2026-12-10T04:17:29.3921896+08:00" endTime="2026-12-10T04:17:29.3921896+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a8040cd4-1747-42ec-aabc-d2a51a3979cf" />
+    <UnitTestResult executionId="581fead1-c37d-4dbc-a4cf-58528aa6c62b" testId="6d719846-7201-668b-ab52-79e333ba9cc3" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_ConcurrentScrollWindowStaysWithinDecodeAndCacheBounds" computerName="redacted-host" duration="00:00:00.3040000" startTime="2026-12-10T04:17:29.0976291+08:00" endTime="2026-12-10T04:17:29.3561869+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="581fead1-c37d-4dbc-a4cf-58528aa6c62b" />
+    <UnitTestResult executionId="8be3bffe-a59f-4d0b-863a-b2c86fd8e17f" testId="3db36ac4-6f7a-9e39-5156-3b3c37ef5e59" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_GifAndUnsupportedExtensionAreHandledWithinBounds" computerName="redacted-host" duration="00:00:00.0190000" startTime="2026-12-10T04:17:29.3931823+08:00" endTime="2026-12-10T04:17:29.4101836+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8be3bffe-a59f-4d0b-863a-b2c86fd8e17f" />
+    <UnitTestResult executionId="7f768d91-ce83-4895-820b-4fbdd480fe67" testId="13250a28-0620-515f-9f94-dd31d6506f9e" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_InvalidImageReturnsNullAndDoesNotKeepTheFileOpen" computerName="redacted-host" duration="00:00:00.0170000" startTime="2026-12-10T04:17:29.3871908+08:00" endTime="2026-12-10T04:17:29.3871908+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7f768d91-ce83-4895-820b-4fbdd480fe67" />
+    <UnitTestResult executionId="ac39fc38-8307-410d-9d5e-899f7e36e9be" testId="20c5096d-d6e5-a1c3-248c-83cc5a9edba7" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_MissingFile_ReturnsNull" computerName="redacted-host" duration="00:00:00.0020000" startTime="2026-12-10T04:17:29.3891822+08:00" endTime="2026-12-10T04:17:29.3891822+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ac39fc38-8307-410d-9d5e-899f7e36e9be" />
+    <UnitTestResult executionId="ebc76dbb-dd23-4da7-907b-11bde8b44e4f" testId="3d566248-d90c-a7bb-9292-59afb229bfcb" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_ServesCachedInstanceForUnchangedFile" computerName="redacted-host" duration="00:00:00.0050000" startTime="2026-12-10T04:17:29.3851838+08:00" endTime="2026-12-10T04:17:29.3851838+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ebc76dbb-dd23-4da7-907b-11bde8b44e4f" />
+    <UnitTestResult executionId="2a62ac6a-44cb-4669-a66f-aa9ed5abbe18" testId="c13d854f-8873-2f0f-1c94-defd9efd283e" testName="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_ReturnsFrozenBoundedImage" computerName="redacted-host" duration="00:00:00.0040000" startTime="2026-12-10T04:17:29.3901859+08:00" endTime="2026-12-10T04:17:29.3911838+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2a62ac6a-44cb-4669-a66f-aa9ed5abbe18" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_ServesCachedInstanceForUnchangedFile" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="3d566248-d90c-a7bb-9292-59afb229bfcb">
+      <Execution id="ebc76dbb-dd23-4da7-907b-11bde8b44e4f" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_ServesCachedInstanceForUnchangedFile" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_ConcurrentScrollWindowStaysWithinDecodeAndCacheBounds" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="6d719846-7201-668b-ab52-79e333ba9cc3">
+      <Execution id="581fead1-c37d-4dbc-a4cf-58528aa6c62b" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_ConcurrentScrollWindowStaysWithinDecodeAndCacheBounds" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_MissingFile_ReturnsNull" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="20c5096d-d6e5-a1c3-248c-83cc5a9edba7">
+      <Execution id="ac39fc38-8307-410d-9d5e-899f7e36e9be" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_MissingFile_ReturnsNull" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_GifAndUnsupportedExtensionAreHandledWithinBounds" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="3db36ac4-6f7a-9e39-5156-3b3c37ef5e59">
+      <Execution id="8be3bffe-a59f-4d0b-863a-b2c86fd8e17f" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_GifAndUnsupportedExtensionAreHandledWithinBounds" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_InvalidImageReturnsNullAndDoesNotKeepTheFileOpen" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="13250a28-0620-515f-9f94-dd31d6506f9e">
+      <Execution id="7f768d91-ce83-4895-820b-4fbdd480fe67" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_InvalidImageReturnsNullAndDoesNotKeepTheFileOpen" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_CancelledRequestDoesNotReturnAnImage" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="cfe1a877-fe23-7355-1910-af2901ce9ec3">
+      <Execution id="a8040cd4-1747-42ec-aabc-d2a51a3979cf" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_CancelledRequestDoesNotReturnAnImage" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests.LoadAsync_ReturnsFrozenBoundedImage" storage="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\gamesavecenter.playnite.tests\release\net472\gamesavecenter.playnite.tests.dll" id="c13d854f-8873-2f0f-1c94-defd9efd283e">
+      <Execution id="2a62ac6a-44cb-4669-a66f-aa9ed5abbe18" />
+      <TestMethod codeBase="[repo]\.tmp\comfort-ui-feedback-root-545180e8\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.AsyncThumbnailLoaderTests" name="LoadAsync_ReturnsFrozenBoundedImage" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="cfe1a877-fe23-7355-1910-af2901ce9ec3" executionId="a8040cd4-1747-42ec-aabc-d2a51a3979cf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6d719846-7201-668b-ab52-79e333ba9cc3" executionId="581fead1-c37d-4dbc-a4cf-58528aa6c62b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3db36ac4-6f7a-9e39-5156-3b3c37ef5e59" executionId="8be3bffe-a59f-4d0b-863a-b2c86fd8e17f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="13250a28-0620-515f-9f94-dd31d6506f9e" executionId="7f768d91-ce83-4895-820b-4fbdd480fe67" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="20c5096d-d6e5-a1c3-248c-83cc5a9edba7" executionId="ac39fc38-8307-410d-9d5e-899f7e36e9be" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3d566248-d90c-a7bb-9292-59afb229bfcb" executionId="ebc76dbb-dd23-4da7-907b-11bde8b44e4f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c13d854f-8873-2f0f-1c94-defd9efd283e" executionId="2a62ac6a-44cb-4669-a66f-aa9ed5abbe18" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="7" executed="7" passed="7" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.46]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:02.82]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:02.86]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.27]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="redacted-host" outcome="Warning" timestamp="2026-12-10T04:17:29.5769367+08:00">
+        <Text>数据收集器“Blame”消息: 所有测试都已运行完毕，将不生成序列文件。</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

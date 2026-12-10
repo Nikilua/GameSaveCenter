@@ -2991,3 +2991,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-10 Task8 545 当前源选框性能
 
 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的同 SHA 测试程序集定向运行 `LargeLibraryPerformanceTests` 5/5 通过，30 次 2,000 游戏选框搜索为 P50/P95/max 45/46/59 ms；与 4a9 45/47/60 ms基本相同，不支持有可感知收益的实现改动，性能候选“实测收益不足”。慢 I/O、重叠旧请求、峰值宿主并发和真实历史/图库首绘仍待，Task8整体“待验及原因”。本批仅归档测试证据和更新记录；产品 SHA 545 的根入口与 Windows run #1869 两 SDK job 已成功，无需为文档提交自循环重跑。详见[Task8 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-10-545-当前产品源选框性能复测)。Task13最后。
+
+## 2026-12-10 Task9 当前产品 SHA 545 缩略图回归
+
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 根入口 TRX 的 Task9 封面/缩略图相关类 25/25 通过、0 失败/跳过；与 87da 实际宿主相比，相关 Worker/Playnite 实现文件无差异，正常本地首图与同名游戏切换可继续登记“已有证据满足”。慢 I/O 下实际首图、宿主级旧请求重叠、峰值并发和低于 1040 DIP 窗口仍缺；现有移出文件检查/限流性能候选没有收益，记“实测收益不足”，Task9 整体“待验及原因”。本批只归档根入口 TRX摘要/原件和更新文档，没有代码改动；产品 SHA 545 根入口与 Windows #1869 双 SDK job 已成功。唯一记录见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-10-当前产品-sha-545-缩略图测试复核)。Task13最后。
