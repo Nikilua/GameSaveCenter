@@ -179,3 +179,7 @@
 ## 2026-12-09 任务 8 当前历史与画廊源适用范围
 
 清单第8项中正常历史计数/尾项搜索/九图预览子场景可复用 ffb 宿主证据：当前4a9与ffb的历史数据和画廊实现、MediaCenter/缩略图及对应行为测试一致，差异限行内日历与日历焦点；旧截图仍不是4a9包外观。4a9当前筛选微基准无稳定体感收益，登记“实测收益不足”。受控慢I/O、旧请求竞态、峰值并发和动作到首批/首图端到端时延仍“待验及原因”，Task8总项不升格。唯一比较见[Task8 README](reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-09-当前源与历史画廊宿主适用性复核)。
+
+## 2026-12-10 Task12 当前产品 SHA 545 复核
+
+对应本清单第12项：隔离 Worker 读中断后继续使用、丢弃过期跨游戏响应、重复点击不重复提交。历史 87da 可见 Playnite 曾验证 A→B→A 及 Worker 重启后同页重读 100/100，但不是当前 545 包证据。当前 checkout `17141cafa65d0c03cfa826dccf19decf1d603b72` 的 `src/`、`tests/` 与产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 一致；SDK9.0.302/VSTest17.14.1 定向 Worker 8/8、Playnite IPC/会话通知 17/17，最终共25/25通过、0失败、0跳过。覆盖账本去重/冲突、真实硬重启任务恢复、丢失写响应同请求ID重放、取消和通知去重。初次沙箱把硬重启标记为NotExecuted；Named Pipe探测明确受限后，提升权限整组重新执行8/8，未将跳过计入最终通过。当前 SHA 的可见重复备份/恢复提交与UIA仍待，Task12总项“待验及原因”，自动化子场景“已实施并验证”。根入口 SHA545与Windows #1869双SDK结果沿用当前文档记录，本轮只有证据/文档变化；详情见[Task12当前源摘要](reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-545-20261210/summary.json)。

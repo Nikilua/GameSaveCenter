@@ -1,0 +1,146 @@
+{
+  "task": 12,
+  "productSourceSha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+  "testCheckoutCommit": "17141cafa65d0c03cfa826dccf19decf1d603b72",
+  "sourceAndTestTreesEqualProductSource": true,
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "sdk8_0_423Installed": false,
+  "buildMetadata": {
+    "GscSourceRoot": "D:\\workplace\\github\\GameSaveCenter",
+    "GscBuildCommit": "17141cafa65d0c03cfa826dccf19decf1d603b72"
+  },
+  "testAssemblyInformationalVersion": "0.6.73+17141cafa65d0c03cfa826dccf19decf1d603b72",
+  "runs": [
+    {
+      "name": "worker-initial-sandbox",
+      "framework": "net8.0",
+      "exitCode": 0,
+      "total": 8,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "WorkerProcessFact probe rejected local Named Pipe under sandbox: current execution environment prohibits local Named Pipe; run in full Windows environment.",
+      "trx": "tests/worker-initial-sandbox.trx",
+      "sha256": "DD2C190B2BCAB2FFD30FBE798D5AEF2FC81163554ABCCB7F5F48B7CDF43596BA",
+      "console": "diagnostics/worker-initial-sandbox.log"
+    },
+    {
+      "name": "hard-restart-elevated-retry",
+      "framework": "net8.0",
+      "exitCode": 0,
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "tests/worker-hard-restart-elevated.trx",
+      "sha256": "AF0E576903162EA7C00CB270C1AFBED349DA80B612B9EA9E1DA6342BADD70075",
+      "console": "diagnostics/worker-hard-restart-elevated.log"
+    },
+    {
+      "name": "worker-final-elevated",
+      "framework": "net8.0",
+      "exitCode": 0,
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "tests/worker-final-elevated.trx",
+      "sha256": "B6C7C9A0FD5B16625D0C10DE54B9081734B4076CF4210EFCDA07DEC0292CA788",
+      "console": "diagnostics/worker-final-elevated.log",
+      "coverage": [
+        "IpcRequestLedgerTests 6",
+        "GameSessionCoordinatorSourceTests 1",
+        "WorkerProcessRestartTests 1"
+      ]
+    },
+    {
+      "name": "playnite-ipc-elevated",
+      "framework": "net472",
+      "exitCode": 0,
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "tests/playnite-ipc-elevated.trx",
+      "sha256": "E3D1EF0C768CEBE4E75E8246BDC625AE16E102D139B8C4EBF78CE88F15939F17",
+      "console": "diagnostics/playnite-ipc-elevated.log",
+      "coverage": [
+        "WorkerIpcClientBehaviorTests 13",
+        "SessionNotificationAccumulatorTests 4"
+      ]
+    }
+  ],
+  "finalUniqueTests": {
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0
+  },
+  "consoleDiagnostics": [
+    "NU1900: api.nuget.org service index unavailable during restore; no package/test failure.",
+    "Playnite test console includes nested SDK 8.0.423 resolver messages because that SDK is absent; main SDK 9.0.302 test invocation returned exit 0 and TRX reports 17/17, raw log retained."
+  ],
+  "productGate": {
+    "rerun": false,
+    "reason": "docs/evidence-only batch; same product source SHA 545 unchanged",
+    "rootEntryExitCode": 0,
+    "rootEntryCalledRunCmd": true,
+    "rootTrx": {
+      "total": 2184,
+      "passed": 2114,
+      "failed": 0,
+      "notExecuted": 70
+    },
+    "installedVersion": "0.6.73+545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+    "sixAssemblies": [
+      "GameSaveCenter.Playnite.dll",
+      "GameSaveCenter.Core.dll",
+      "GameSaveCenter.Contracts.dll",
+      "Worker/GameSaveCenter.Worker.dll",
+      "Worker/GameSaveCenter.Core.dll",
+      "Worker/GameSaveCenter.Contracts.dll"
+    ],
+    "windowsRun": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737",
+    "bothJobs": "completed/success"
+  },
+  "visibleHost": {
+    "reusedPriorEvidenceSha": "87da11d21319329520af976b41e3332dcddae21c",
+    "currentShaVisibleDuplicateWriteOrBackupSubmission": "待验及原因",
+    "overallTask12": "待验及原因",
+    "automationSubscenes": "已实施并验证",
+    "reason": "Current-source 545 live Playnite duplicate backup/restore command was not exercised in the host; existing 87da host evidence remains historical."
+  },
+  "retainedArtifacts": {
+    "path": ".tmp/comfort-task12-current-545-20261210/artifacts",
+    "files": 591,
+    "logicalBytes": 158612862.0,
+    "reason": "Successful TRX CodeBase values point to test assemblies under this root; keep the exact run binaries and dependencies for traceability."
+  },
+  "cleanup": {
+    "removedPath": ".tmp/comfort-task12-current-545-20261210/tests",
+    "files": 8,
+    "logicalDeletedBytes": 76385,
+    "pathChainReparsePoints": 0,
+    "contentReparsePoints": 0,
+    "gitTrackedFiles": 0,
+    "worktreeReferences": 0,
+    "documentReferences": 0,
+    "testProcesses": 0,
+    "targetAbsent": true,
+    "CFreeBefore": 6331879424,
+    "CFreeAfter": 6331879424,
+    "CFreeDelta": 0,
+    "DFreeBefore": 25942482944,
+    "DFreeAfter": 25942581248,
+    "DFreeDelta": 98304,
+    "retained": {
+      "path": ".tmp/comfort-task12-current-545-20261210/artifacts",
+      "files": 591,
+      "logicalBytes": 158612862,
+      "reason": "Worker and Playnite TRX CodeBase paths point to the isolated test assemblies and dependencies under this output root."
+    }
+  }
+}
