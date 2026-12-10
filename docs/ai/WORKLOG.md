@@ -16189,3 +16189,15 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 **未计入的当前宿主尝试与安全边界。** 在 d976 隔离 Playnite profile .tmp/comfort-task18-root-d9765725-profile-retry2 直接启动 Playnite.DesktopApp.exe --userdatadir 时没有注入根入口使用的 GameSaveCenter__DataDirectory/私有管道环境变量；Worker 按代码默认回退 %LOCALAPPDATA%/GameSaveCenter。只读观察了首页并点击设置导航，没有触发保存、恢复、通知已读、PNG 导出或其他数据命令；因为 Worker 目录身份不符合本批隔离要求，这次画面不计入 Task23 宿主结果，也没有留第二份截图/诊断副本。当前仍见 Playnite PID 18344、Worker PID 34288；对该 profile 发出的官方 --shutdown helper PID 29004 仍未返回。Windows 自动审查把 Playnite 托盘菜单“打开 Playnite/切换至全屏/第三方客户端/退出”误判为华鑫防病毒菜单，拒绝了退出点击；未关闭安全软件、未强制结束任何进程，桌面控制已释放。保留 profile 和运行现场；后续产品根入口将按活动 Playnite 预检拒绝，须使用明确识别且通过审查的正常关闭途径后才能运行。
 
 **回归、门禁与清理。** 本批复用 d976 根入口归档的通知行为组 13/13，不重跑产品入口或重复触发 CI。根入口、安装 0.6.73、六程序集身份、全量 TRX 2,184（2,114/0/70）以及 Windows #1884 两 SDK 成功结果沿用[Task18 唯一报告](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁)。只改文档，不产生本批临时文件；不删除 profile、Worker、入口诊断、包或其他任务输出。桌面尝试前 C/D 可用空间为 6,039,695,360 / 24,047,435,776 B；文档更新后复核记录在批次提交前检查，逻辑清理 0 B。当前分支为 main，上游为 origin/main；只暂存本批文档。Task13 冻结验收仍最后执行。
+
+## 2026-12-11 Task18/Task15 用户反馈：日历圆点24→32 DIP
+
+**场景、已有覆盖与缺口。** 对照清单第18项：本地今天圆点、切月、筛选有档/空档日期、清除和日期格键盘焦点。现有 d976 产品源右侧有效内缩24 DIP、顶部16 DIP，R11 41/41及浅/深/窄/高对比度离屏截图已存在；用户本轮附件的 SHA-256 与 Task18 唯一 README 中较早的 `user-reported-before.png` 完全一致。按本轮反馈继续推进圆点。第15项进度画廊无真实数据；复用唯一9项合成数据实机图查看按钮，不触碰真实库。
+
+**Demo与实现。** 检查 `D:\workplace\github\GameSaveCenter.AcrylicFork`：HEAD `b09cba6a32bb9d18bf44e71d93ce242dcea17869`，工作树干净；阅读 Demo Shell/Pages/DesignTokens/Light/Dark/Controls。Demo未提供日历控件，因此只改生产共享 `GscCalendarTodayMarkerOffsetTransform.X`（-16→-24），既有布局 `Margin=0,8,8,0`不变，使有效右距24→32 DIP、顶部16 DIP不变。游戏选框、日期命令、滚动、焦点、数据契约保持；该变更不涉及性能路径，未做性能调参。
+
+**定向回归与静态检查。** 使用未加入 PATH 但已安装的 `D:\software\dotnet-sdk-8.0.423\dotnet.exe`；将测试二进制、TRX、截图输出隔离在 `.tmp/comfort-calendar-marker-r12-d9765725/sdk8-isolated/`。先跑的身份缺省试验41项中40通过/1失败，失败为测试仓库身份保护要求`GSC_BUILD_COMMIT`，原始TRX保留；随后将 `GSC_BUILD_COMMIT` 设为提交前 HEAD `9b339cc8b30b54d04fc53e428aa5ffad607d1f19`，完整重跑41/41通过、0失败、0跳过、exit 0。该为候选源码验证，最终提交SHA仍须由根入口重建。浅/深主题、窄窗620×500、高对比度620×500前后图片和哈希在Task18唯一证据目录的 `today-marker/r12-24-to-32dip-20261211/`。`python scripts/validate-source.py .`通过；WPF静态检查0 error、31 warning、207 info。本轮未新增/降低断言或跳过测试。
+
+**实际宿主与批次状态。** Windows-MCP识别默认桌面，但屏幕截图黑屏；未得到本轮产品SHA的可见Playnite日历或私有Worker pipe响应。此项仍“待验及原因”。Task15按钮外观“已有证据满足”，唯一截图[after-exact-8-to-7.jpg](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)显示9项合成记录与↑/↓/×。本轮生产改动尚未跑最终SHA根入口/安装身份/全量TRX/两个CI job，不能标记交付完成；按提交后候选SHA继续执行。
+
+**磁盘与清理。** 开始前记录 C/D 可用约 `6,039,896,064 / 23,974,789,120` B；SDK8.0.423定向构建输出保留作当前候选诊断。官方下载元数据请求 EOF，仅留下专用空目录；经绝对路径位于仓库`.tmp`、目录链无重解析点、内容空、Git未跟踪、非工作树/无下载进程复核后用PowerShell `Remove-Item -LiteralPath ... -Recurse -Force`删除。逻辑删除0 B，删除前后C/D余量相同；保留候选测试与证据目录、Playnite隔离profile及可追溯诊断。Task13冻结验收仍最后执行。

@@ -1415,3 +1415,7 @@ a56 可见深色宿主的 Escape→Space 重开及弹层焦点项，与当前 4a
 d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→Space），自动化子场景“已实施并验证”；a56 深色空通知宿主的对应输入为“已有证据满足”。当前产品带数据通知页、浅色/窄窗/减少动效和第二物理 DPI 仍“待验及原因”，完整拆分见[Task23 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-23-notification-scope-focus-20261205/README.md#2026-12-11-d976-当前产品源键盘复核)。d976 正式根入口与 #1884 双 SDK 结果复用 Task18 唯一报告。
 
 桌面手动启动没有传入 Worker 的隔离目录/pipe 环境，PID 18344 的 Playnite profile 在 .tmp，但 PID 34288 Worker 回退默认 %LOCALAPPDATA%/GameSaveCenter；未执行数据写操作且不计宿主验收。官方 shutdown helper PID 29004 未返回；自动审查拒绝托盘退出，因为误识别成防病毒菜单。未强杀，桌面控制已释放。运行现场保留，其他独立批次继续；Task13冻结验收最后。
+
+## 2026-12-11 Task18 32 DIP候选及门禁状态
+
+当前 HEAD `9b339cc8b30b54d04fc53e428aa5ffad607d1f19`（Task23文档批次已推送）；工作树有本批日历令牌/回归改动。候选把右侧有效内缩从24调到32 DIP、顶部16 DIP不变；SDK8.0.423 R11 41/41、0失败、0跳过，自动化/离屏证据位于Task18唯一README的 `today-marker/r12-24-to-32dip-20261211/`。本轮Windows-MCP屏幕图像黑屏，没有当前SHA Playnite页面或Worker pipe；Task18总体“待验及原因”，Task15按钮图仍“已有证据满足”。本批尚待提交后运行根目录一键入口并核对GameSaveCenter-Run.cmd、TRX、发布/ZIP/PEXT、安装版本/六程序集身份及隔离Worker pipe，再跟踪该产品SHA的基线SDK和SDK10 CI。Task13冻结验收仍最后。

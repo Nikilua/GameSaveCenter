@@ -1,0 +1,59 @@
+{
+  "task": 18,
+  "candidateBaseSha": "9b339cc8b30b54d04fc53e428aa5ffad607d1f19",
+  "change": "effective right inset 24 DIP -> 32 DIP; top remains 16 DIP",
+  "targetedTest": {
+    "sdk": "8.0.423",
+    "filter": "R11HistoryTimeNavigationBehaviorTests",
+    "total": 41,
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "buildIdentity": "9b339cc8b30b54d04fc53e428aa5ffad607d1f19"
+  },
+  "evidenceKind": "offscreen WPF test render, not Playnite host",
+  "hostStatus": "待验及原因：current-SHA visible Playnite page not obtained",
+  "files": [
+    {
+      "name": "calendar-page-today-selected-inset-24dip-dark-620x500.png",
+      "bytes": 33861,
+      "sha256": "DAC544598250E14B8C100CD171B6141907EABF82D7B7618AB4C97AA9277766AB"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-24dip-dark-980x640.png",
+      "bytes": 58803,
+      "sha256": "2C1F0F8A74F0374531D8BFE4455AE79A64DDC1D6249AF54F4490871CA3D50B9A"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-24dip-high-contrast-620x500.png",
+      "bytes": 27900,
+      "sha256": "AA60EF4AF3ECEE4D42DB0B8F13A53CD54CE1BA4A42699AE849AEFC3ADDE4DC21"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-24dip-light-1040x700.png",
+      "bytes": 60672,
+      "sha256": "6CCE9E5C7D3F007D135153F56686DDBFF3941EA5EC87C0CB0E44076380880E09"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-32dip-dark-620x500.png",
+      "bytes": 33862,
+      "sha256": "545436E85E8CCAACA72D67900B33FF7D9177D1A775676C63DA7BAF1DDE98161E"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-32dip-dark-980x640.png",
+      "bytes": 58803,
+      "sha256": "6DE8406240EF9E538046E1331B9B17D55E3F9D46F0C243D578CA5E8529389595"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-32dip-high-contrast-620x500.png",
+      "bytes": 27901,
+      "sha256": "0C2CED8DCEC43D0DD990A5A25DDDED752FB82BDF35F667E7621361298FD805BD"
+    },
+    {
+      "name": "calendar-page-today-selected-inset-32dip-light-1040x700.png",
+      "bytes": 60677,
+      "sha256": "5B62382BB1EC60DA6092FF284C5AD104191165CE85EABDF31CF3F9BC089852D2"
+    }
+  ]
+}

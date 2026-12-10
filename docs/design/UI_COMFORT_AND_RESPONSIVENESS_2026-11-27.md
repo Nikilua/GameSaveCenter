@@ -183,3 +183,9 @@
 ## 2026-12-10 Task12 当前产品 SHA 545 复核
 
 对应本清单第12项：隔离 Worker 读中断后继续使用、丢弃过期跨游戏响应、重复点击不重复提交。历史 87da 可见 Playnite 曾验证 A→B→A 及 Worker 重启后同页重读 100/100，但不是当前 545 包证据。当前 checkout `17141cafa65d0c03cfa826dccf19decf1d603b72` 的 `src/`、`tests/` 与产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 一致；SDK9.0.302/VSTest17.14.1 定向 Worker 8/8、Playnite IPC/会话通知 17/17，最终共25/25通过、0失败、0跳过。覆盖账本去重/冲突、真实硬重启任务恢复、丢失写响应同请求ID重放、取消和通知去重。初次沙箱把硬重启标记为NotExecuted；Named Pipe探测明确受限后，提升权限整组重新执行8/8，未将跳过计入最终通过。当前 SHA 的可见重复备份/恢复提交与UIA仍待，Task12总项“待验及原因”，自动化子场景“已实施并验证”。根入口 SHA545与Windows #1869双SDK结果沿用当前文档记录，本轮只有证据/文档变化；详情见[Task12当前源摘要](reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-545-20261210/summary.json)。
+
+## 2026-12-11 Task18/Task15 用户反馈复核
+
+- **Task18 场景与已有覆盖：** 对照第18项今天标记、切月、空/有档日筛选、清除、键盘焦点。d976已有右侧24 DIP、顶部16 DIP及41/41离屏回归；本轮将同一共享绘制偏移的右侧有效内缩再调到32 DIP、顶部保持16 DIP，日期格布局度量不变。候选 SDK8.0.423 定向回归41/41、0失败、0跳过；深色、浅色、窄窗和高对比度前后图见[唯一 Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-用户回访今天圆点继续内收2432-dip)。当前 SHA 的根入口、安装和双 SDK CI尚待；Windows-MCP当前屏幕黑屏，没有可见宿主/Worker pipe，因此 Task18 总项“待验及原因”。自动化/离屏标记子场景“已实施并验证”，不等于交付验收完成。
+- **Task15 场景与已有覆盖：** 用户本机无进度数据；复用9项合成数据的实际 Playnite 图，↑/↓/×按钮外观“已有证据满足”，实现与命令未改，不向真实库写入。
+- **视觉基准：** 已检查 Demo checkout `GameSaveCenter.AcrylicFork`（`b09cba6a32bb9d18bf44e71d93ce242dcea17869`）；Demo 不含日历控件，因此保持 Demo 颜色/表面令牌体系，只调整生产共享日历绘制偏移。详情、测试身份与根门禁缺口见上述唯一 README；Task13冻结验收仍最后执行。

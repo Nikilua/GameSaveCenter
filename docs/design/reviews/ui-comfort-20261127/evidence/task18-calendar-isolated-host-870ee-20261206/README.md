@@ -318,3 +318,15 @@ GitHub Actions [run #1882](https://github.com/Nikilua/GameSaveCenter/actions/run
 **可见宿主缺口。** 隔离Playnite使用上述独立profile，PID 16516；`playnite.log`确认启动目录 `D:\software\Playnite`。CEF日志在主窗口出现前报告 `mojo::public::cpp::platform_channel.cc:108` Access denied (0x5) 和Crashpad错误。没有可见GSC主页、Worker响应或私有管道 `dashboard.get`，所以安装成功不等于扩展已运行。Windows-MCP随后截图显示用户Brave浏览器，未据此进行宿主输入；根入口启动的Playnite/Worker此后均不存活。保留隔离profile和原始日志。Task18整体仍“待验及原因”；Task1–3当前SHA带数据与后台GameStopped提示场景同样仍待。Task13冻结验收仍最后执行。
 
 **空间与清理。** 正确重试前C/D可用 `6,131,486,720 / 24,694,755,328` B；根入口结束后 `6,114,500,608 / 24,283,774,976` B。此批没有删除文件，逻辑删除0 B；卷变化分别为 −16,986,112 / −410,980,352 B，不计作清理回收。保留ZIP/PEXT、隔离profile、CEF日志、根入口/TRX诊断与失败安装事务；其它未跟踪审计输出未触碰。
+
+## 2026-12-11 用户回访：今天圆点继续内收（24→32 DIP）
+
+**清单场景、已有覆盖与缺口。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：今天标记、切月、筛选空/有档日期、清除与日期格键盘焦点。用户本轮图片 SHA-256 `212BBC518DB919EBDC723DE5E7084D72D98C727E76C426F4A380D64234C8DBE2` 与本目录 `today-marker/user-reported-before.png` 完全相同；该图是此前边距较小的截图，不能证明当前已安装版本。d976 源已将右侧有效内缩调至24 DIP，本候选再按本轮反馈加到32 DIP。视觉基准复核了独立 Demo checkout `D:\workplace\github\GameSaveCenter.AcrylicFork`（HEAD `b09cba6a32bb9d18bf44e71d93ce242dcea17869`，工作树干净）的 DesignShell、页面、共享令牌和浅/深色资源；Demo 没有日历控件，故继续修正生产日历唯一共享令牌。
+
+**实现与前后证据。** `GscCalendarTodayMarkerOffsetTransform.X` 从 -16 改为 -24；原 `Margin=0,8,8,0` 保持不变，右侧有效内缩24→32 DIP、顶部16 DIP不变，不增加日期格测量高度，不改游戏选框、日期命令、焦点或滚动。`today-marker/r12-24-to-32dip-20261211/` 保存同一 WPF 视觉树的24/32 DIP深色980×640、浅色1040×700、深色窄窗620×500及高对比度620×500对照图和哈希摘要。以上属于自动化/离屏证据，不是 Playnite 实机截图。
+
+SDK 8.0.423 Release 定向组 `R11HistoryTimeNavigationBehaviorTests` 共41项，41通过、0失败、0跳过，exit 0；候选构建身份为提交前 HEAD `9b339cc8b30b54d04fc53e428aa5ffad607d1f19`，最终产品 SHA 仍待根入口复核。首次运行忘记注入 `GSC_BUILD_COMMIT`，40通过/1失败；失败为测试仓库身份保护，不是日历断言。原始 TRX 保留在 `.tmp/comfort-calendar-marker-r12-d9765725/sdk8-isolated/results/R12CalendarMarker-sdk8.trx`，补足身份后的成功 TRX 保留在同目录 `results-identity-fixed/`。`python scripts/validate-source.py .` 通过；WPF 静态检查0 error、31 warning、207 info，未报告本次令牌的 error。
+
+**实机、画廊与验收状态。** Windows-MCP 当前能识别默认桌面和 Playnite 任务栏项，但屏幕图像为黑屏，没拿到当前 SHA 的可见 GSC 日历或 Worker 私有管道证据；Task18 整体仍“待验及原因”。Task15 的按钮外观“已有证据满足”，继续复用[9项合成记录的实际 Playnite 图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，图中可见↑/↓/×；真实库没有进度数据，本轮没有播种或写入。最终候选根目录一键入口、安装身份/六程序集和该 SHA 的两个 CI job 尚待执行，因此不标记产品交付完成；Task13冻结验收仍最后。
+
+**本轮空间与清理。** SDK8定向测试输出和失败/成功TRX继续保留在上述隔离 `.tmp`，供最终根入口复用核对。官方SDK元数据下载因传输EOF未产生文件；专用空目录经路径、重解析点、Git跟踪、工作树审计后删除，逻辑删除0 B，删除前后 C/D 卷余量不变。保留当前 Playnite 隔离运行现场及其诊断，不清理其他任务输出。
