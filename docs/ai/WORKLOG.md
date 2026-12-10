@@ -1,3 +1,15 @@
+## 2026-12-10 舒适度任务8：545 当前产品源性能测量
+
+**场景、已有覆盖与缺口。** 对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、全历史搜索、画廊首屏和九图预览。旧 ffb 合成 Playnite 已验证 100/10,139 计数、尾项搜索和九图 3×3；本批仅复测 2,000 款游戏选框 `SearchText→FilteredCount`，不把 ViewModel 计时当成真实历史/图片首绘。此前 4a9 为 45/47/60 ms、d525 为 45/46/46 ms。
+
+**同 SHA 自动化和门禁。** 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的 Release/net472 测试程序集 ProductVersion 与该 SHA 一致；本地 checkout 的 `src/tests` 与该产品提交无差异。SDK 8.0.423 未安装，仓库内启动被 `global.json` 在测试前拒绝；保留原始解析诊断，随后从仓库外工作目录使用 SDK 9.0.302 / VSTest 17.14.1 对同一程序集只运行 `LargeLibraryPerformanceTests`，5/5 通过、0 失败、0 跳过、exit 0。5 次预热后 30 次样本 P50/P95/max 为 45/46/59 ms，30/30 个结果集变化。TRX、性能原文和首次 SDK 失败诊断归档在[Task8 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-10-545-当前产品源选框性能复测)。
+
+根目录一键入口在同一产品 SHA 的上一批实际调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,184 项（2,114 通过、0 失败、70 NotExecuted），隔离安装版本与六程序集身份匹配。Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线 SDK job [148623560460](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460) 和 SDK 10.0.401 job [148623559737](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737) 均 `completed/success`。本批仅改文档，没有产品改动，因此复用该 SHA 门禁且不触发纯文档 CI 自循环。
+
+**结论与状态。** 当前测量与 4a9 几乎相同，与 d525 也没有稳定的可感知玩家收益；性能候选“实测收益不足”，未改实现。受控慢 I/O、旧请求重叠、宿主峰值并发、实际窗口的历史首批和首张图片端到端首绘仍缺，因此 Task8 总项“待验及原因”。本批没有实际 Playnite 操作；当前隔离 PID 52964 仍无主窗口，按前批记录保留，旧可见宿主不能替代当前 SHA 首绘证据。Task13 冻结验收仍最后。
+
+**校验与临时产物清理。** `python scripts/validate-source.py .` 通过，`git diff --check` exit 0（仅 CRLF 归一化提示）。清理 `.tmp/comfort-task08-performance-545180e8` 前核实解析路径在仓库 `.tmp` 内，路径链和内容无重解析点，23 文件/29 目录均未跟踪、非工作树、无嵌套 Git、无文档依赖或运行中的测试进程；保留的 Playnite PID 52964 来自另一 profile。用 PowerShell `Remove-Item -LiteralPath -Recurse -Force` 删除并确认路径消失，逻辑删除 8,309,846 B。C 盘余量 4,701,642,752→4,701,507,584 B（-135,168）；D 盘 5,084,983,296→5,093,330,944 B（+8,347,648），卷变化不全归因于删除。三份必要的 TRX、性能原文和 SDK 原始诊断保留在唯一 Task8 证据目录。
+
 ## 2026-12-10 图三设置头部与日历今天标记：最终 SHA 门禁与宿主复核
 
 **场景、已有证据与缺口。** 对照[舒适度清单图三/第3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#用户三图反馈映射-2026-12-05)，设置页闭合态“恢复默认”卡片原先占满一行；搜索、主题/Owner、路径字段和安全恢复已有覆盖。本批把入口并入搜索工具行，760/920×560 DIP 下正文视口增加68.67 DIP（+34.8%），展开后仍保留安全说明及全部恢复操作。对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)，用户截图哈希与存档旧图一致；当前实现保留8 DIP测量边距并用共享 `TranslateTransform(-4,4)` 达到有效12 DIP视觉内缩，日期格高度不变。R11 41/41与设置布局类59/59通过。清单第15项真实库无回顾样本；复用9项合成 Playnite 证据展示排序按钮及8→7、移除、重预览，见[Task15截图](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，按钮相关XAML/命令未变，外观子场景“已有证据满足”。未向真实库播种，本批没有性能改动。

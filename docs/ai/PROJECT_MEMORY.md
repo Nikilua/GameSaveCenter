@@ -2987,3 +2987,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-09 Task18 Playnite CEF 启动阻塞
 
 全宽行内日历当前候选的真实可见宿主仍缺。Windows-MCP 两次隔离启动均在 CEF `platform_channel` 以 `拒绝访问 (0x5)`、主窗口出现前退出；第二次从同仓库隔离 profile 复制配置后仍复现。仅第二次完成 SDK8 Release 构建、Worker发布、隔离安装；其测试由宿主观察用途显式跳过，不是根入口验收。保留启动/CEF/安装诊断，Task18为“待验及原因”，不再重试同一路线并继续其他项。唯一证据见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-windows-mcp-host-retry)。Task13最后。
+
+## 2026-12-10 Task8 545 当前源选框性能
+
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的同 SHA 测试程序集定向运行 `LargeLibraryPerformanceTests` 5/5 通过，30 次 2,000 游戏选框搜索为 P50/P95/max 45/46/59 ms；与 4a9 45/47/60 ms基本相同，不支持有可感知收益的实现改动，性能候选“实测收益不足”。慢 I/O、重叠旧请求、峰值宿主并发和真实历史/图库首绘仍待，Task8整体“待验及原因”。本批仅归档测试证据和更新记录；产品 SHA 545 的根入口与 Windows run #1869 两 SDK job 已成功，无需为文档提交自循环重跑。详见[Task8 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-10-545-当前产品源选框性能复测)。Task13最后。
