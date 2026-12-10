@@ -86,3 +86,13 @@ UIA 主树仍为 `EmptyWindowAutomationPeer`，未声称读屏/UIA 客户端覆�
 **自动化覆盖。** 545 同 SHA 根入口的隔离 Release TRX 中，Task9 相关 `BackupCoverTests` 为 4/4，缩略图/占位/缓存行为类为 21/21，合计 25/25 通过、0 失败、0 NotExecuted。覆盖包括离线/重新归类封面状态、路径变化清掉旧帧、UI 排队期间卸载丢弃迟到解码、取消、并发滚动解码/缓存界限、滚动越界后的旧失败丢弃和缓存文件释放。ProductVersion 为 `0.6.73+545180e884abe4b1957bd75fb8f1e56b7123f2a7`；TRX 原件与哈希归档于 [`tests/current-source-545180e8/summary.json`](tests/current-source-545180e8/summary.json)。同 SHA 根入口 TRX 共 2,184 项（2,114 通过、0 失败、70 NotExecuted），隔离安装六程序集身份一致；Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线与 SDK 10.0.401 两个 job 均 `completed/success`，详见[同 SHA 最终门禁记录](../../../../../ai/WORKLOG.md)。
 
 **性能和当前可见宿主边界。** 已有普通/缺失文件与不可达 UNC 对照没有收益：文件检查移出 reader、限制 4 路并发的候选在本地中位略慢，4 个慢 UNC 都仍超时，故性能方案“实测收益不足”，未改产品代码。本批没有实际宿主操作；当前隔离 Playnite 仍无可用主窗口。慢 I/O 下可见首图、真实窗口中的游戏切换旧请求竞态、宿主峰值并发及低于 1040 DIP 的窗口仍缺证据，Task9 总项继续“待验及原因”。Task13 冻结验收仍最后。
+
+### 2026-12-10 当前源聚焦复跑补充
+
+对照[清单第9项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#9-编号)。产品代码及测试仍为 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7`；本轮检出 `0781d66072eabc095f2ae0d6a06d1d03a816153f` 的 `src/` 与 `tests/` 相对该产品 SHA 无差异。机器仅有 SDK 9.0.302，故从仓库父目录启动 dotnet，显式传入仓库源根和 checkout SHA 构建元数据；这不是 SDK 8.0.423 的替代门禁。
+
+定向复跑 `BackupCoverTests` 为 4/4、`AsyncThumbnailLoaderTests` 为 7/7，合计 11/11 通过、0 失败、0 NotExecuted，测试命令 exit 0。TRX 原件在同一证据目录的 [Worker](tests/current-source-545180e8/worker.BackupCoverTests-focused-20261210.trx)（SHA-256 `1A6A46EA206FCD0BF7ABA50C5521408A5E4D719A9790BCEE2747F766C25F4FA6`）及 [Playnite](tests/current-source-545180e8/playnite.AsyncThumbnailLoaderTests-focused-20261210.trx)（SHA-256 `D8CAB820D89B7A38728964968F28B80DECAD86DC26CD8769BE94510D124412B7`）。Playnite 测试构建输出有 NU1900，原因是无法读取 NuGet 漏洞数据源；用例仍全部通过。一次未限制 MSBuild 节点的 shell 尝试 exit 1，但没有 dotnet 输出或 TRX，不能算测试失败；原观察记录保存在 [诊断](diagnostics/current-20261210-worker-attempt1-shell-result.txt)，随后同一测试以 `-m:1` 完整通过。11 项是对既有同 SHA 根入口 25 项子集的复核，不重复加到根入口计数。
+
+本复跑不增加可见宿主或慢 I/O 的数据。既有同数据测量显示文件检查移出 reader/限流候选在本地样本更慢、不可达 UNC 仍超时，未证明玩家收益，故不改性能实现，候选“实测收益不足”。普通本地首图、同名游戏键盘切换、双主题、关闭动效和 1040×700 DIP 继续“已有证据满足”；慢 I/O 可见首图、宿主重叠旧请求/峰值并发和低于 1040 DIP 仍“待验及原因”，Task9 总项保持“待验及原因”。本次仅复核与记录，未操作桌面或改产品代码；产品 SHA 545 的入口/安装身份及 Windows #1869 双 SDK 成功结果沿用唯一同 SHA 记录，文档提交不重跑产品入口或 CI。
+
+**临时输出清理。** `.tmp/comfort-task9-current-545-20261210` 解析位置严格在仓库 `.tmp`；目标及路径链/内容均无重解析点、Git 跟踪文件或工作树引用，也没有 dotnet/testhost/vstest/MSBuild 进程。PowerShell `Remove-Item -LiteralPath -Recurse -Force` 后目标消失。删除7个临时文件，逻辑量470,354 B。C盘余量 `6,304,862,208→6,304,862,208` B（变化0）；D盘余量 `26,103,095,296→26,103,582,720` B（增加487,424 B）。删除量与卷余量分开记录；两个TRX和首次无输出尝试记录已保留在此唯一 Task9 证据目录。

@@ -70,5 +70,62 @@
       "bytes": 6922,
       "sha256": "24C1266D38896830A7429C24C8239F05172C81248D55D7CF2D28C1A71ECC3C57"
     }
-  ]
+  ],
+  "focused_replay_2026_12_10": {
+    "checkout_commit": "0781d66072eabc095f2ae0d6a06d1d03a816153f",
+    "product_source_sha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+    "src_and_tests_match_product_source": true,
+    "sdk": "9.0.302",
+    "build_metadata": "GscSourceRoot=repository; GscBuildCommit=0781d66072eabc095f2ae0d6a06d1d03a816153f",
+    "worker": {
+      "class": "BackupCoverTests",
+      "passed": 4,
+      "failed": 0,
+      "not_executed": 0,
+      "trx": "worker.BackupCoverTests-focused-20261210.trx",
+      "sha256": "1A6A46EA206FCD0BF7ABA50C5521408A5E4D719A9790BCEE2747F766C25F4FA6"
+    },
+    "playnite": {
+      "class": "AsyncThumbnailLoaderTests",
+      "passed": 7,
+      "failed": 0,
+      "not_executed": 0,
+      "trx": "playnite.AsyncThumbnailLoaderTests-focused-20261210.trx",
+      "sha256": "D8CAB820D89B7A38728964968F28B80DECAD86DC26CD8769BE94510D124412B7"
+    },
+    "focused_total": {
+      "passed": 11,
+      "failed": 0,
+      "not_executed": 0
+    },
+    "first_attempt": {
+      "shell_exit_code": 1,
+      "dotnet_output_observed": false,
+      "trx_created": false,
+      "record": "../../diagnostics/current-20261210-worker-attempt1-shell-result.txt",
+      "interpretation": "not a test result; cause undetermined; re-run with -m:1 passed"
+    }
+  },
+  "cleanup_2026_12_10": {
+    "target": ".tmp/comfort-task9-current-545-20261210",
+    "files": 7,
+    "logical_deleted_bytes": 470354,
+    "path_chain_reparse_points": 0,
+    "content_reparse_points": 0,
+    "git_tracked_files": 0,
+    "worktree_references": 0,
+    "relevant_processes": 0,
+    "target_absent_after_cleanup": true,
+    "C_free_before": 6304862208,
+    "C_free_after": 6304862208,
+    "C_free_delta": 0,
+    "D_free_before": 26103095296,
+    "D_free_after": 26103582720,
+    "D_free_delta": 487424,
+    "retained": [
+      "Task9 Worker focused TRX",
+      "Task9 Playnite focused TRX",
+      "first-attempt shell observation diagnostic"
+    ]
+  }
 }

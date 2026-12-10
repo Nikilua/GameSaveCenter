@@ -3003,3 +3003,9 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-10 Task19 当前产品 SHA 545 IME 路由
 
 同 SHA 根入口 TRX 的命令目录/游戏选框/历史搜索组合态和键路由四项测试 4/4 通过；搜狗候选实机控制组已有证据，Microsoft Pinyin 实际候选、Playnite 粘贴/清空/英文输入仍待，Task19总项“待验及原因”。当前测试只验证 WPF 事件路由，不能替代实体输入法候选窗；本批未改默认输入法或产品代码。Computer Use 初始化资产路径错误、Windows-MCP 控制状态为 `user`，故未操作桌面。详情和去重后的 TRX 原件路径见[Task19唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。Task13最后。
+
+## 2026-12-10 Task9 当前源码聚焦复跑补充
+
+产品源 SHA 545 的 Worker 封面和缩略图加载器聚焦复跑共11/11通过、0失败/跳过；checkout 0781 的 `src/`/`tests/` 与545相同。TRX和哈希归档在[Task9唯一README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-10-当前源聚焦复跑补充)。性能候选仍“实测收益不足”，正常本地宿主路径“已有证据满足”；慢I/O可见首图、宿主级迟到响应/并发和更窄窗口缺口仍在，Task9总项“待验及原因”。本轮没有产品改动；545根入口与#1869双SDK结果复用，不重跑文档提交门禁。Task13最后。
+
+Task9 临时目录已按 LiteralPath 审计后清理：7文件/470,354 B逻辑量，路径已消失；C盘余量变化0 B，D盘增加487,424 B。TRX与首轮诊断转存Task9唯一README。没有触碰安装包、隔离 profile 或并行任务证据。

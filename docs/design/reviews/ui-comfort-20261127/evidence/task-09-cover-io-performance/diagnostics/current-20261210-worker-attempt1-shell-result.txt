@@ -1,0 +1,4 @@
+Task9 Worker focused test attempt 1 (2026-12-10)
+Command: dotnet test GameSaveCenter.Worker.Tests.csproj -c Release --no-restore --filter FullyQualifiedName~BackupCoverTests, with explicit GscSourceRoot/GscBuildCommit, running under SDK 9.0.302 from the parent directory to avoid repository global.json selecting missing SDK 8.0.423.
+Observed tool session: 39510 ended with exit code 1 and stdout only `WORKER_EXIT=1`.
+No console.txt or TRX was created. No dotnet test output was returned by the command pipeline; root cause is undetermined. Preserve this observation; do not count it as a test result.

@@ -16098,3 +16098,9 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 **实际宿主与状态。** 根入口使用隔离profile；Playnite在CEF `platform_channel.cc:108` Access denied (0x5) 后未呈现当前SHA的GSC页面，故没有Worker dashboard/私有pipe或带数据日历操作证据。Task18总项、Task1–3当前SHA带数据宿主均“待验及原因”；今天标记视觉子场景“已实施并验证”，Task15按钮外观“已有证据满足”。当前根入口安装/六程序集身份与离屏图不冒充可见宿主。Task13冻结验收仍最后。
 
 **本轮临时产物清理。** 删除前核对 `.tmp/comfort-calendar-marker-r10-20261210` 解析绝对路径位于仓库 `.tmp`，路径链/目录内容0个重解析点、0个Git跟踪文件、0个worktree引用、0个对应运行进程；PowerShell `Remove-Item -LiteralPath -Recurse -Force` 后路径消失。逻辑删除411文件、32,956,706 B。D盘余量 `9,108,774,912→9,142,796,288` B；C盘 `4,896,346,112→4,896,346,112` B。单独记录卷余量，未将差值等同逻辑删除量。保留Task18当前安装profile、最新ZIP/PEXT及正式build diagnostics；本轮哈希和清理计量只在[唯一Task18摘要](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/today-marker/summary-8dip-20261210.json)。
+
+## 2026-12-10 Task9 当前源聚焦回归
+
+对照清单第9项：先前 10,139 条历史/36 图库慢 I/O 对照仍未证明优化收益，正常本地 87da 可见首图/同名游戏切换证据对应的 Worker、MediaCenter 和缩略图文件与产品 SHA 545 无差异。当前 checkout 0781 的 `src/`、`tests/` 与产品 SHA 545 相同，SDK 9.0.302 下聚焦回归 `BackupCoverTests` 4/4、`AsyncThumbnailLoaderTests` 7/7，合计 11/11 通过、0失败/0跳过；原件和哈希收在 Task9 唯一 README 引用的 `tests/current-source-545180e8/`。第一轮 shell exit 1 没有 dotnet 输出/TRX，不计测试结果；改用单 MSBuild 节点重跑 exit 0，原始观察保留。只将已有正常本地宿主子场景记“已有证据满足”，性能候选“实测收益不足”；慢 I/O 首图、宿主过期响应/峰值并发及 <1040 DIP 仍缺，Task9 总项“待验及原因”。无产品文件变化，545 根入口 exit 0/同 SHA 安装身份和 Windows #1869 双 SDK 成功结果复用，不为文档提交重跑。Task13最后。
+
+**临时输出清理。** 审计 `.tmp/comfort-task9-current-545-20261210`：路径及内容0重解析点、0 Git 跟踪文件、0工作树引用，0个相关进程；PowerShell按 LiteralPath 递归删除后路径消失。7个文件逻辑删除470,354 B。C盘余量 `6,304,862,208→6,304,862,208` B，D盘 `26,103,095,296→26,103,582,720` B；分别记卷变化，保留两个TRX和首轮无输出诊断于Task9唯一README证据目录。
