@@ -3,7 +3,7 @@
 
 **场景、已有覆盖与缺口。** 对照清单第1–3项：两款同名合成游戏和媒体夹具、A/B差异交换/PNG导出/通知已读范围、以及历史页打开时后台 GameStopped 新版本提示与同名隔离，旧宿主 SHA `3744f1189d5405ca59799063cabb9efd582d164c` 的操作证据仍集中在首批宿主记录；当前源码与渲染器/事件传输变更适用范围见[前次复核](#task-1-3-current-source-recheck)。这些历史宿主结果不等于当前产品SHA重放。
 
-本次快速准备的当前产品 SHA 为 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`。PowerShell进程盘点未发现 Playnite、Playnite.DesktopApp 或 GameSaveCenter.Worker；既有隔离目录 `.tmp/comfort-ui-feedback-root-545180e8` 保留，未写入或播种库数据。Windows-MCP被动截图只显示用户的浏览器桌面；未切换窗口、输入或启动进程。因而当前 SHA 的带数据主页、Worker私有管道响应及第2/3项实际操作未发生，三项整体继续“待验及原因”。没有重试先前的 CEF `Access denied (0x5)` 启动路线，也没有把空profile算作宿主证据。
+本次快速准备的当前产品 SHA 为 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`。更完整的进程名盘点发现 PID `52964`（`D:\software\Playnite\Playnite.DesktopApp.exe`，Session 1，Responding，主窗口标题空且句柄为0）；此前根入口记录将其关联到隔离 profile `.tmp/comfort-ui-feedback-root-545180e8/profile`。Win32_Process 命令行查询返回拒绝访问，因此本次不把命令行当成新核验结果。profile和进程均保留，没有关闭或强制结束，也未启动第二个 Playnite。Windows-MCP被动截图只显示用户桌面中的 IntelliJ 与其它应用；未切换窗口或输入。因而当前 SHA 的带数据主页、Worker私有管道响应及第2/3项实际操作未发生，三项整体继续“待验及原因”。没有重试先前的 CEF `Access denied (0x5)` 启动路线，也没有把空profile算作宿主证据。
 
 当前根入口、安装身份和双SDK CI证据按 SHA 只在[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)维护；本次无源码/测试/脚本/资源变化，不重跑入口或CI。隔离profile作为后续重试材料保留；未清理临时产物。现阶段转做下一项可独立执行任务，Task13冻结验收仍最后。
 
