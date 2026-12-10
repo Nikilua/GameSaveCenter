@@ -1,3 +1,7 @@
+## 2026-12-10 Task19 d976 隔离宿主续查
+
+对照清单第19项：545 同 SHA 的组合态/键路由 4/4 通过，Sogou Playnite 候选操作仍作为已有控制组。d976 隔离 profile 的新启动出现恢复提示，确认后转为黑色“首次配置”窗口，未显示 GSC/Worker、未发送 IME 输入。Win+Space 一次 UIA 快照识别出 Microsoft Pinyin，但只切换当前会话；持久默认仍为 Sogou，恢复后的活动项未被 UIA 确认。Task19 自动化“已实施并验证”，Sogou 实机子场景“已有证据满足”，Microsoft Pinyin/粘贴/清空/英文实机仍“待验及原因”。唯一明细见[Task19摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)；宿主启动边界复用[Task18记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。本轮无源码变化，复用 d976 #1884 同 SHA 两侧门禁。Task13最后。
+
 ## 当前交接：Task1–3 宿主优先；图三/日历 SHA 545180e 门禁完成、可见宿主待验
 
 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 位于 `origin/main`。根目录一键入口确认调用 `GameSaveCenter-Run.cmd` 并 exit 0；SDK8.0.423 Release构建0警告/错误，TRX 2,184项（2,114通过、0失败、70 NotExecuted），ZIP/PEXT、隔离安装版本和六程序集身份匹配；Windows run [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线/SDK10 jobs均成功。最终离屏Render QA 430图、0 PROBLEM，不当作Playnite宿主证据。

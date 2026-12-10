@@ -16162,3 +16162,13 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 **重试原始诊断。** 首次在仓库目录运行 `dotnet vstest` 时，SDK解析因缺8.0.423在测试启动前退出；从仓库父目录用9.0.302调用产品SHA旧二进制后，测试身份保护正确拒绝b37 HEAD：Worker 1个源码测试失败、1项硬重启跳过，Playnite IPC 11项因沙箱命名管道能力未执行。这两轮未计通过，并归档在同一摘要 `diagnostics/`、`tests/`。修正为当前树重建、设置b37构建身份并在本机管道可用的执行上下文重跑后，最终25项均通过，未削弱断言或筛除测试。
 
 **状态、实机缺口及清理。** 当前源自动化/隔离进程子场景“已实施并验证”；Task12总项仍“待验及原因”：当前d976可见Playnite重复备份/恢复提交和UIA证据未取得，根宿主CEF启动错误挡在GSC页面之前。自动化通过不代替这些用户操作。清理前逐项解析路径、重解析点、Git跟踪、worktree与进程：删除两个失败尝试 `.tmp/comfort-task12-d9765725-current-src-20261210`（2文件/1,176 B）与 `.tmp/comfort-task12-d9765725-current-src-retry-sdk9`（22文件/8,906,595 B）；再删除当前成功输出 `build/obj`、`tests`、`logs`、`temp`（199文件/15,404,282 B）。均使用PowerShell `Remove-Item -LiteralPath -Recurse -Force` 并核对路径消失。两阶段C盘余量分别变化0 B；D盘分别 +8,941,568 B 和 +15,773,696 B；按阶段计量，不把卷差当作逻辑删除。保留当前`build/bin` 409文件/144,453,745 B，因为两份最终TRX的CodeBase直接指向其测试程序集和依赖。批次开始至清理后C/D从 `6,090,612,736 / 24,273,883,136` B变为 `6,086,221,824 / 24,135,987,200` B；总差值包括保留输出与其他卷活动，不归因于清理。Task13冻结验收仍最后。
+
+## 2026-12-10 Task19 d976 隔离宿主输入法续查
+
+**场景、已有覆盖与缺口。** 对照[清单第19项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#19-编号)：存档搜索、命令目录和游戏选框的 Enter/Esc 组合态，以及真实中文候选、粘贴、清空、英文输入。产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 同 SHA 自动化 4/4、0 失败/跳过；旧 SHA Playnite 的 Sogou 候选/历史搜索为已有实机控制组。此次确认 Win+Space 可让当前会话显示 Microsoft Pinyin，但 `Get-WinDefaultInputMethodOverride` 仍是 Sogou，不代表持久默认切换或候选测试。
+
+**宿主复核与状态。** 对 d976 SHA 的隔离 profile `.tmp/comfort-task18-root-d9765725-profile-retry2` 启动 Playnite PID 23604，先出现恢复错误提示；按 Enter 后窗口变黑并标记“首次配置”，没有 GSC 页面、目标输入框、Worker pipe 或 IME 操作。用官方同 profile `--shutdown` 正常关闭，PID 随后退出，未强制结束。该观察未保存截图；CEF/启动详细诊断仍只引用[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task19 自动化子场景“已实施并验证”，Sogou 实机“已有证据满足”；Microsoft Pinyin 候选、Playnite 粘贴/清空/英文输入“待验及原因”，总项保持“待验及原因”。不把恢复/首次配置窗口记作 GSC 宿主通过。
+
+**提交与门禁。** 本批仅更新 Task19 唯一 JSON 摘要、清单行和 CURRENT_STATE/PROJECT_MEMORY/WORKLOG；无产品、测试、脚本或资源变化。复用 d976 产品精确门禁：根入口 exit 0 并调用 `GameSaveCenter-Run.cmd`，TRX 2,184（2,114通过、0失败、70跳过），ZIP/PEXT、安装和六程序集身份匹配；Windows #1884 基线与 SDK10 job completed/success。文档按仓库规则执行 JSON、源码链接及 diff 校验，不为纯文档重跑入口/CI。
+
+**空间与保留。** 桌面操作前 C/D 可用空间 `6,045,089,792 / 24,123,981,824` B；未生成截图、TRX或临时目录，未删除产物（逻辑删除 0 B）。隔离 profile 保留以供下次恢复；没有触碰用户库或其他任务输出。Task13冻结验收仍最后。

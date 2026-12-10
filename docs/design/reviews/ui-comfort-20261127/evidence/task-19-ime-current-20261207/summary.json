@@ -26,7 +26,7 @@
   ],
   "automatedSubscenarioStatus": "已实施并验证",
   "overallStatus": "待验及原因",
-  "statusReason": "Microsoft Pinyin 输入法候选顺序尚未验证。此次更新到5c7161包的隔离宿主在CEF platform_channel访问被拒绝后退出，未能开始新的输入操作；此前搜狗候选证据仅作为控制组。",
+  "statusReason": "Microsoft Pinyin 候选顺序仍未在真实 Playnite 中验证。12月10日对 d976 隔离 profile 的新尝试停在恢复提示/黑色首次配置窗口，未进入 GSC、未发送输入；Win+Space 曾短暂切到 Microsoft Pinyin，但系统持久默认仍是搜狗。此前搜狗记录继续作为控制组。",
   "integratedProductSha": "ffb461dcfe92b969c5c2d11021599bced6ac6b6b",
   "task19FilesMatchIntegratedProductSha": true,
   "existingHostEvidence": {
@@ -128,7 +128,8 @@
   "attemptedMicrosoftPinyinActivation": {
     "installedTip": "0804:{81D4E9C9-1D3B-41BC-9E6C-4B40BF79E35E}{FA550B04-5AD7-411F-A5AC-CA038EC515D7}",
     "defaultOverrideCommand": "Set-WinDefaultInputMethodOverride returned the unchanged Sogou override; no persistent setting change was made.",
-    "computerUse": "A user-input notification interrupted the visible Playnite interaction; subsequent fresh window enumeration returned no Playnite window. No Microsoft Pinyin interaction is claimed."
+    "computerUse": "A user-input notification interrupted the visible Playnite interaction; subsequent fresh window enumeration returned no Playnite window. No Microsoft Pinyin interaction is claimed.",
+    "sessionSwitchObservation": "Win+Space 的一次任务栏 UIA 快照显示 Microsoft Pinyin；随后再次按键尝试恢复原会话输入法，但 UIA 未能确认恢复后的活动项。Get-WinDefaultInputMethodOverride 前后仍为搜狗，未修改持久默认设置。"
   },
   "currentSourceRecheck": {
     "date": "2026-12-08",
@@ -330,5 +331,29 @@
       "bothJobs": "completed/success"
     },
     "interpretation": "The four tests use WPF TextComposition/key-event routing. They do not verify a physical Microsoft Pinyin candidate window, paste/clear/English input in Playnite, or a new host run on product SHA 545. The prior real-host result is the Sogou control case."
+  },
+  "currentProductD976InteractiveAttempt": {
+    "date": "2026-12-10",
+    "productSha": "d976572588be93bda962a74082a775b1915e7c7f",
+    "playniteExecutable": "D:\\software\\Playnite\\Playnite.DesktopApp.exe",
+    "processId": 23604,
+    "processIdentity": "verified-isolated-process",
+    "userDataDirectory": ".tmp/comfort-task18-root-d9765725-profile-retry2",
+    "launchArguments": "--userdatadir <isolated profile>",
+    "observedWindowSequence": [
+      "Playnite startup recovery error dialog appeared.",
+      "After Enter, the visible window was black and labeled 首次配置 / EmptyWindowAutomationPeer."
+    ],
+    "gscPageVisible": false,
+    "workerPipeObserved": false,
+    "imeInputSent": false,
+    "microsoftPinyinCandidateTested": false,
+    "defaultInputMethodBeforeAndAfter": "中文(简体，中国) - 搜狗拼音输入法",
+    "sessionSwitch": "A Win+Space taskbar UIA snapshot briefly identified Microsoft Pinyin; the second shortcut attempted to restore the prior method, but the resulting active indicator was not independently exposed.",
+    "shutdown": "Official Playnite --shutdown with the same isolated userDataDirectory returned successfully; PID 23604 exited. No force termination.",
+    "status": "待验及原因",
+    "limitation": "No GSC search field or command/game picker was available, so this attempt provides no Microsoft Pinyin, paste, clear, or English-input product evidence.",
+    "relatedEvidence": "../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁",
+    "savedScreenshot": false
   }
 }

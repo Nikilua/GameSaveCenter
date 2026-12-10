@@ -1,3 +1,7 @@
+## 当前舒适度目标接续（2026-12-10）
+
+Task19 最新 d976 宿主续查记录在 `docs/design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json`：Win+Space 曾在当前会话显示 Microsoft Pinyin，但持久默认仍为 Sogou；隔离 Playnite 停在恢复/黑色首次配置界面，无 GSC、无输入操作。自动化 4/4 和旧 Sogou 控制组证据保留，Microsoft Pinyin、粘贴/清空/英文宿主场景仍待验。不要重复建第二份诊断或启动记录。继续执行用户 1–30 目标，Task13 冻结验收最后；每批保留桌面快速操作、独立证据和双 SDK 精确 SHA 门禁规则。
+
 ## 2026-12-10 Task18 最终 SHA d9765725 与续办边界
 
 最终产品SHA `d976572588be93bda962a74082a775b1915e7c7f` 已推送至 `origin/main`。根目录一键入口实际调用 `GameSaveCenter-Run.cmd`、exit 0；TRX 2,184（2,114 Passed、0 Failed、70 Skipped/NotExecuted），版本0.6.73、ZIP/PEXT及六程序集身份匹配。Windows workflow [#1884](https://github.com/Nikilua/GameSaveCenter/actions/runs/48537465539) 基线SDK和SDK10 job均completed/success。
