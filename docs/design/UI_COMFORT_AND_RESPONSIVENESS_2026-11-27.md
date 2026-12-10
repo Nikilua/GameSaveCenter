@@ -11,6 +11,10 @@
 ### 2026-12-11 当前 SHA 第二次可见宿主尝试
 
 Windows-MCP 直启确认隔离profile日志能加载 GameSaveCenter 与审计扩展，但显示仍为黑帧/UIA `EmptyWindowAutomationPeer`；播种清单和 Worker DB 均未生成。正常 shutdown helper exit 0，目标进程仍无窗口句柄，未强制结束。第1–3项带数据操作与后台新档提示继续“待验及原因”；唯一来源见[Task1–3 README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。接着处理当前源可执行的稳定性回归，Task13最后。
+
+### 2026-12-11 Task12 当前源 Worker 恢复回归
+
+对照第12项“中断后继续、过期响应隔离、硬重启对账、重复提交保护”：checkout `49f2dc68` 的 `src/tests` 与产品 SHA `17324e4f` 无差异。Windows-MCP 本机 PowerShell / SDK9.0.302 / Release 定向回归 Worker 8/8、Playnite IPC/通知17/17，合计25通过、0失败、0跳过；受限执行器另有12个Named Pipe跳过，只保留为诊断。自动化子场景“已实施并验证”，当前SHA可见重复备份/恢复/UIA未补齐，Task12总体“待验及原因”。根入口、安装与 Windows workflow #1890 两SDK沿用产品 SHA 17324 同SHA成功记录。唯一TRX、跳过诊断、清理量见[Task12当前源摘要](reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)。继续后续独立项，Task13冻结验收最后。
 ### 2026-12-09 状态补充
 
 清单1–3的旧带数据宿主仍可引用为历史覆盖；当前 `8110b6e4` profile 只显示空库 Playnite，扩展包未加载为可见 GSC 页面，Worker/私有 pipe 未启动，故当前 SHA 下1–3实机操作均“待验及原因”。详细身份和测试边界见[任务1–3复核](../ai/WORKLOG.md#task-1-3-current-source-recheck)。Task18最终产品SHA根入口exit0并确认调用`GameSaveCenter-Run.cmd`，TRX 2,181（2,111通过/0失败/70跳过），ZIP/PEXT及安装版本/六程序集身份匹配；Windows run #1863 基线与SDK10 jobs成功。Windows-MCP可见 Playnite 基础库窗口但不是 GSC；未读Worker私有pipe，故不算当前 SHA 实机验收。旧SHA可见全宽日历只覆盖切月/空日期子场景，有档日期、日期格键盘、午夜仍待。完整结果与安装报告唯一见[Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)。Task13最后执行。

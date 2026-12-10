@@ -1,0 +1,22 @@
+{
+  "buildOutput": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211-retry2\\build",
+  "sdk": "9.0.302",
+  "checkoutSha": "49f2dc688d6c6a9851ae88830e32a938bac79388",
+  "workingDirectory": "C:\\Users\\lopmatu\\AppData\\Local\\Temp",
+  "testRuns": [
+    {
+      "name": "worker",
+      "log": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211-retry2\\logs\\worker.txt",
+      "results": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211-retry2\\results\\worker",
+      "exit": 0
+    },
+    {
+      "name": "playnite",
+      "log": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211-retry2\\logs\\playnite.txt",
+      "results": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211-retry2\\results\\playnite",
+      "exit": 0
+    }
+  ],
+  "productSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "temp": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211-retry2\\temp"
+}

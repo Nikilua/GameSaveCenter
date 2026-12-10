@@ -1,3 +1,7 @@
+## 2026-12-11 Task12 当前源稳定性补验
+
+唯一[Task12摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)：checkout `49f2dc68` 的Task12相关 `src/tests` 与产品SHA `17324e4f`无差异。Windows-MCP本机 PowerShell SDK9.0.302 / VSTest17.14.1 回归 25/25通过、0失败/0跳过（Worker8，Playnite IPC/通知17）。受限 `exec_command` 自动跳过Named Pipe用例的原始TRX与日志单独保留，不计最终通过；本机复跑没有修改测试。自动化子场景“已实施并验证”，可见当前SHA重复备份/恢复与UIA仍缺，Task12总体“待验及原因”。复用产品SHA17324根入口与Windows #1890双SDK成功记录。本批中间物逻辑删除167,594,509 B，卷读数变化及三份摘要归档影响见唯一摘要。继续其它清单项，Task13最后。
+
 ## 2026-12-11 Task1–3 隔离宿主直启复核
 
 沿用唯一[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)：当前 SHA 的隔离 Playnite 手动启动日志确认 GSC 与审计 Seeder 已加载，但宿主仍黑帧、UIA 为 `EmptyWindowAutomationPeer`。Seeder manifest 与 Worker DB 不存在，未执行数据写入或后台 `GameStopped`；旧宿主和自动化证据保持各自范围，任务1–3继续“待验及原因”。官方 shutdown helper exit 0 后 PID 3204 仍无窗口句柄，不强杀、不删除 profile。继续Task12源码稳定性回归，Task13冻结验收最后。

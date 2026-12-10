@@ -1,0 +1,51 @@
+  正在确定要还原的项目…
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Contracts\GameSaveCenter.Contracts.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。 [D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Core\GameSaveCenter.Core.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。 [D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。 [D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。 [D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+  已还原 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj (用时 18.16 秒)。
+  已还原 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj (用时 18.16 秒)。
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj (用时 18.16 秒)。
+  2 个项目(共 5 个)是最新的，无法还原。
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Contracts\GameSaveCenter.Contracts.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\build\bin\GameSaveCenter.Contracts\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Core\GameSaveCenter.Core.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\build\bin\GameSaveCenter.Core\Release\netstandard2.0\GameSaveCenter.Core.dll
+D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite_4nhcev5h_wpftmp.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+  GameSaveCenter.Playnite -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\build\bin\GameSaveCenter.Playnite\Release\net462\GameSaveCenter.Playnite.dll
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj : warning NU1900: 获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。
+  GameSaveCenter.Playnite.HostAuditSeeder -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\build\bin\GameSaveCenter.Playnite.HostAuditSeeder\Release\net462\GameSaveCenter.Playnite.HostAuditSeeder.dll
+  GameSaveCenter.Playnite.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:03.42]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationBeforeConnectDoesNotOpenARequest [SKIP]
+[xUnit.net 00:00:03.44]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.HostShutdownDuringReadIsDistinctFromCallerCancellation [SKIP]
+[xUnit.net 00:00:03.44]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReadClosesThePipeAndReturnsPromptly [SKIP]
+[xUnit.net 00:00:03.44]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAnUnconnectedServerAfterScenarioFailure [SKIP]
+[xUnit.net 00:00:03.46]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.ReplayDisconnectBeforeCallerCancellationRemainsAnAmbiguousTransportFailure [SKIP]
+[xUnit.net 00:00:03.46]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.LostWriteResponseIsRecoveredWithTheSameRequestId [SKIP]
+[xUnit.net 00:00:03.47]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReplayWaitStopsWithAmbiguousOutcome [SKIP]
+[xUnit.net 00:00:03.47]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest [SKIP]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationBeforeConnectDoesNotOpenARequest [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.HostShutdownDuringReadIsDistinctFromCallerCancellation [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReadClosesThePipeAndReturnsPromptly [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAnUnconnectedServerAfterScenarioFailure [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.ReplayDisconnectBeforeCallerCancellationRemainsAnAmbiguousTransportFailure [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.LostWriteResponseIsRecoveredWithTheSameRequestId [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationDuringReplayWaitStopsWithAmbiguousOutcome [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest [1 ms]
+[xUnit.net 00:00:03.48]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CancellationDuringLargeWriteIsReportedAsAmbiguousAndIsNotRetried [SKIP]
+[xUnit.net 00:00:03.48]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask [SKIP]
+[xUnit.net 00:00:03.49]     GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAConnectedServerAfterScenarioFailure [SKIP]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.CancellationDuringLargeWriteIsReportedAsAmbiguousAndIsNotRetried [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.EmptyEventConnectionsBackOffAndHeartbeatDoesNotPublishATask [1 ms]
+  已跳过 GameSaveCenter.Playnite.Tests.WorkerIpcClientBehaviorTests.FixtureCleanupReleasesAConnectedServerAfterScenarioFailure [1 ms]
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task12-current-49f2dc68-20261211-retry2\results\playnite\playnite-current-source.trx
+
+已通过! - 失败:     0，通过:     6，已跳过:    11，总计:    17，持续时间: 86 ms - GameSaveCenter.Playnite.Tests.dll (net472)

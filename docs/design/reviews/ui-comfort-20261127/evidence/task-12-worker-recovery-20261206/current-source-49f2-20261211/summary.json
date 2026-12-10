@@ -1,0 +1,210 @@
+{
+  "task": 12,
+  "scenario": "隔离 Worker 中断后继续使用、过期响应不跨游戏、硬重启任务协调与重复提交保护",
+  "product_sha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "checkout_sha": "49f2dc688d6c6a9851ae88830e32a938bac79388",
+  "source_and_tests_match_product_sha": true,
+  "source_comparison": "git diff --quiet 17324e4fbfda66d7ea4254f8d3b3291ea659cd72 49f2dc688d6c6a9851ae88830e32a938bac79388 -- src tests",
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release",
+  "build_output": "隔离 .tmp 中间构建目录，TRX/日志归档后删除",
+  "assembly_product_version": "0.6.73+49f2dc688d6c6a9851ae88830e32a938bac79388",
+  "native_windows_powershell": {
+    "worker": {
+      "target": "net8.0-windows10.0.19041.0",
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "tests/worker-current-source.trx",
+      "sha256": "C8D5E6E212A22D736271D8901D562A140C9A091B960B816C47AE02672A6AEB8A",
+      "log": "logs/worker.txt"
+    },
+    "playnite": {
+      "target": "net472",
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "tests/playnite-current-source.trx",
+      "sha256": "562EAA24C57E948AC743585D9F65394EF22F755E3BF52BAF69EAA7E9C74A0586",
+      "log": "logs/playnite.txt"
+    },
+    "total": {
+      "total": 25,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0
+    },
+    "execution": "Windows-MCP 本机 PowerShell，TEMP/TMP 指向隔离仓库 .tmp，管道与测试数据为用例私有"
+  },
+  "restricted_executor_diagnostic": {
+    "worker": {
+      "total": 8,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 1,
+      "trx": "diagnostics/worker-restricted-executor.trx"
+    },
+    "playnite": {
+      "total": 17,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 11,
+      "trx": "diagnostics/playnite-restricted-executor.trx"
+    },
+    "total": {
+      "total": 25,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 12
+    },
+    "skip_reason": "当前执行环境禁止创建本地 Named Pipe；全部原始TRX/日志保留，不计验收"
+  },
+  "pretest_sdk_resolution": {
+    "tests_executed": 0,
+    "result": "从仓库子目录运行时 global.json 要求机器未安装的8.0.423；修正为从 LOCALAPPDATA Temp 启动 dotnet"
+  },
+  "product_gate_reuse": {
+    "root_entry": "GameSaveCenter-一键构建安装运行.cmd 实际调用 GameSaveCenter-Run.cmd，exit 0",
+    "product_trx": {
+      "total": 2184,
+      "passed": 2114,
+      "failed": 0,
+      "skipped_or_not_executed": 70
+    },
+    "installation": "0.6.73、ZIP/PEXT及六程序集身份与产品SHA一致，见Task18唯一README",
+    "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+    "baseline_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+    "sdk10_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+    "jobs": "completed/success",
+    "rerun": "本批无产品源/测试/脚本/资源变化，沿用产品SHA17324同SHA门禁"
+  },
+  "host_boundary": "自动化25/25当前源完整通过；当前SHA可见Playnite重复备份/恢复操作和UIA仍待，Task1–3直启黑帧未产生Worker数据；总项继续待验及原因。",
+  "artifacts": [
+    {
+      "path": "summary.json",
+      "bytes": 5168,
+      "sha256": "97D79BDB723FD503CEB638F15DFB2309A2E822FB94596F6EC291AB13F07C682C"
+    },
+    {
+      "path": "diagnostics/initial-sdk-resolution-run-summary.json",
+      "bytes": 1054,
+      "sha256": "B0442C68CD7D8E8EF52D520ACA58014BC87C5DE8D4BC694A06AA0FDAD5C1C5DE"
+    },
+    {
+      "path": "diagnostics/playnite-restricted-executor.trx",
+      "bytes": 38040,
+      "sha256": "DAF4C6F0610F2699D73BD498DA6710D34BA39C133ECE611E289AA3FF9C41DBB7"
+    },
+    {
+      "path": "diagnostics/playnite-restricted-executor.txt",
+      "bytes": 8371,
+      "sha256": "ECD7E57F4773B3BA51B53EDF2B2024B6B385F95D9AC69D4200E480A80560BAF3"
+    },
+    {
+      "path": "diagnostics/playnite-sdk-resolution.txt",
+      "bytes": 586,
+      "sha256": "FBFB94299BE2F978718212704E97E703CFA3780FAD83D599A522467B1FB118D0"
+    },
+    {
+      "path": "diagnostics/restricted-executor-run-summary.json",
+      "bytes": 1110,
+      "sha256": "D5912B29DDC4F29F8C886C0BF0D3551A097E4399E0CECE187C8733B02CBF7CA5"
+    },
+    {
+      "path": "diagnostics/worker-restricted-executor.trx",
+      "bytes": 15207,
+      "sha256": "A582412A80856E10E7A6715D3E949FDC6AD7E24C35A6E859BDA1698E2A24198E"
+    },
+    {
+      "path": "diagnostics/worker-restricted-executor.txt",
+      "bytes": 4331,
+      "sha256": "EA843EFD206DA69D855CE04FE5F1620D541DE6F31E95A9A2AE99FA5811E2BC87"
+    },
+    {
+      "path": "diagnostics/worker-sdk-resolution.txt",
+      "bytes": 586,
+      "sha256": "FBFB94299BE2F978718212704E97E703CFA3780FAD83D599A522467B1FB118D0"
+    },
+    {
+      "path": "logs/native-run-summary.json",
+      "bytes": 1049,
+      "sha256": "A1D4E25AAE94BFBF2AEEA7E9ADDFF4FBA6A478CEC90471E8A70F6A5D11AA08C8"
+    },
+    {
+      "path": "logs/playnite.txt",
+      "bytes": 650,
+      "sha256": "5EBD600589346AAC91E9869F808ECE19611DBE94F6DCCBE19DF7DD60F09ECA0E"
+    },
+    {
+      "path": "logs/worker.txt",
+      "bytes": 656,
+      "sha256": "111399C8B64771A9EBB9BAAD112DBDA12848F140CADE64FEC711F32AE1CD02D0"
+    },
+    {
+      "path": "tests/playnite-current-source.trx",
+      "bytes": 28538,
+      "sha256": "562EAA24C57E948AC743585D9F65394EF22F755E3BF52BAF69EAA7E9C74A0586"
+    },
+    {
+      "path": "tests/worker-current-source.trx",
+      "bytes": 14373,
+      "sha256": "C8D5E6E212A22D736271D8901D562A140C9A091B960B816C47AE02672A6AEB8A"
+    }
+  ],
+  "cleanup": {
+    "execution": "PowerShell Remove-Item -LiteralPath ... -Recurse -Force; 删除后四个路径均已确认消失",
+    "targets": [
+      {
+        "path": ".tmp/comfort-task12-current-49f2dc68-20261211",
+        "files": 3,
+        "directories": 5,
+        "logicalBytes": 2226
+      },
+      {
+        "path": ".tmp/comfort-task12-current-49f2dc68-20261211-retry1",
+        "files": 0,
+        "directories": 5,
+        "logicalBytes": 0
+      },
+      {
+        "path": ".tmp/comfort-task12-current-49f2dc68-20261211-retry2",
+        "files": 624,
+        "directories": 215,
+        "logicalBytes": 167547017
+      },
+      {
+        "path": ".tmp/comfort-task12-current-49f2dc68-native-20261211",
+        "files": 5,
+        "directories": 5,
+        "logicalBytes": 45266
+      }
+    ],
+    "logical_deleted_bytes": 167594509,
+    "C_free_observed_before_archive_and_cleanup": 5479481344,
+    "C_free_observed_after_cleanup": 5477113856,
+    "C_net_delta_bytes": -2367488,
+    "D_free_observed_before_archive_and_cleanup": 22358384640,
+    "D_free_observed_after_cleanup": 22527266816,
+    "D_net_delta_bytes": 168882176,
+    "volume_delta_scope": "删除前最近读数早于复制3个小型run-summary.json证据；因此净卷变化单独报告，不等同逻辑删除量，C盘波动不归因于清理。",
+    "archived_summary_json_files": [
+      {
+        "path": "diagnostics/initial-sdk-resolution-run-summary.json",
+        "bytes": 1054
+      },
+      {
+        "path": "diagnostics/restricted-executor-run-summary.json",
+        "bytes": 1110
+      },
+      {
+        "path": "logs/native-run-summary.json",
+        "bytes": 1049
+      }
+    ],
+    "verified_paths_gone": true,
+    "retained": "Task1–3隔离Playnite profile及可能仍存活的PID3204、正式Runner诊断、最新安装包、其他任务输出"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "sdk": "9.0.302 [C:\\Program Files\\dotnet\\sdk]",
+  "testRuns": [
+    {
+      "exit": -2147450735,
+      "results": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211\\results\\worker",
+      "name": "worker",
+      "log": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211\\logs\\worker.txt"
+    },
+    {
+      "exit": -2147450735,
+      "results": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211\\results\\playnite",
+      "name": "playnite",
+      "log": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211\\logs\\playnite.txt"
+    }
+  ],
+  "productSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "buildOutput": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211\\build",
+  "temp": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task12-current-49f2dc68-20261211\\temp",
+  "checkoutSha": "49f2dc688d6c6a9851ae88830e32a938bac79388"
+}

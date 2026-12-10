@@ -1,3 +1,13 @@
+## 2026-12-11 舒适度任务12：17324 当前源 Worker 恢复回归
+
+**场景、已有覆盖与缺口。** 对照[清单第12项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：隔离 Worker 读中断后继续、过期响应不跨游戏、硬重启后任务对账和重复点击不重复提交。旧 `87da` 有同名游戏 A→B→A 与中断恢复的带数据实机证据，但不是当前产品SHA；当前SHA可见重复备份/恢复提交与UIA仍缺，Task12总项继续“待验及原因”。
+
+**当前源自动化。** `49f2dc688d6c6a9851ae88830e32a938bac79388` checkout 的 `src/tests` 与产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 无差异。SDK9.0.302 / Release / VSTest17.14.1，Windows-MCP本机 PowerShell、隔离 TEMP/TMP/Worker数据与私有pipe：`IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`WorkerProcessRestartTests` 1/1；Playnite `WorkerIpcClientBehaviorTests` 13/13、`SessionNotificationAccumulatorTests` 4/4；合计25/25通过、0失败、0跳过。最终TRX与SHA、程序集身份和控制台日志见[Task12唯一当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)。
+
+**未采纳的执行器轮次。** 受限 `exec_command` 环境把1个Worker和11个Playnite本地Named Pipe测试自动标为跳过（13/25通过，0失败、12跳过；提示明确说需完整Windows环境）。该轮TRX/日志已归档但不计验收；改用Windows-MCP本机PowerShell在同一程序集身份完整运行25项，没有屏蔽用例、改筛选或降低断言。初次仓库工作目录触发 `global.json` 对缺失SDK8.0.423的要求，0测试执行；SDK9从 `%LOCALAPPDATA%\Temp`启动后完成。
+
+**根门禁与清理。** 本批未更改产品源码、测试、脚本、资源或集成SHA；复用产品SHA17324在Task18唯一README里的根入口实际调用 `GameSaveCenter-Run.cmd` / exit0、TRX2184（2114通过/0失败/70跳过）、ZIP/PEXT、0.6.73安装与六程序集身份，以及Windows workflow [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 两SDK jobs成功。四个本批 `.tmp` 根（初次SDK诊断、空重试、受限构建与跳过、Windows本机TRX）均按路径/重解析点/Git/工作树/进程核验后用 `Remove-Item -LiteralPath -Recurse -Force` 删除，632文件/230目录、逻辑167,594,509 B；路径已消失。删除前最近盘余量与删除后读数：C 5,479,481,344→5,477,675,008 B（−1,806,336），D 22,358,384,640→22,527,397,888 B（+169,013,248）。后一个窗口含删除前额外归档的3份小型JSON及系统写入，故卷净变化不等同逻辑删除量；C波动不归因于清理。保留Task1–3仍可能被PID3204引用的Playnite隔离profile、安装包与正式诊断。自动化子场景“已实施并验证”，Task12总体仍“待验及原因”。Task13冻结验收最后。
+
 ## 2026-12-11 舒适度任务1–3：当前 SHA 隔离宿主再次直启
 
 **场景、已有覆盖与缺口。** 对照[清单1–3](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史 `a3c3f4cf` 有带数据操作；Task18 同 SHA 可见 64 款合成主页和 Worker 健康，但当前无备份版本。第1项缺同名匹配 ID、双目录差异、截图/媒体；第2项缺当前 SHA 的键盘 A/B、通知范围与 PNG 导出操作；第3项缺后台 `GameStopped` 新档提示、旧选择保护、计数更新与同名隔离。唯一宿主记录见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。

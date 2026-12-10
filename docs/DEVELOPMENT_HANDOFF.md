@@ -1,3 +1,7 @@
+## 当前继续点（2026-12-11 Task12 当前源恢复回归）
+
+Task12自动化当前产品源复核25/25通过、0失败/0跳过；受限执行器最初因命名管道限制跳过12项，原始TRX/日志保留，Windows-MCP本机PowerShell完整重跑。`49f2dc68` 的 `src/tests` 与产品SHA `17324e4f`一致。自动化子场景“已实施并验证”，当前SHA实际重复备份/恢复/UIA仍待，故Task12整体“待验及原因”。完整测试、同SHA根入口和#1890门禁复用、清理空间核算见[唯一Task12摘要](design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)。Task1–3新profile仍黑帧/无Worker数据，唯一复核仍在Task1–3 README；PID3204可能引用的profile保留。继续后续视觉、输入与稳定性任务；Task13最后。
+
 ## 当前继续点（2026-12-11 Task1–3 第二次隔离宿主直启）
 
 清单1–3当前 SHA 17324 的隔离 Playnite 直启日志确认 GameSaveCenter 与 Seeder 已加载，但屏幕黑帧，UIA 仅 `EmptyWindowAutomationPeer`；Seeder manifest未生成、Worker数据目录为0文件，未执行数据操作或后台 `GameStopped`。PID34552 Startup Error 已正常关闭；官方 `--shutdown` helper exit0 后目标 PID3204仍无窗口句柄，未强杀，profile与诊断保留。详细场景、旧证据范围和清理边界见[唯一Task1–3 README](design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。

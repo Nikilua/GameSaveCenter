@@ -1,3 +1,7 @@
+## 2026-12-11 Task12 当前产品源稳定性回归
+
+对应清单第12项：SDK9.0.302 / VSTest17.14.1 的 Windows-MCP 本机 PowerShell 定向回归，Worker 8/8、Playnite IPC/通知17/17，合计25/25通过、0失败/0跳过；checkout `49f2dc68` 的 `src/tests` 与产品SHA `17324e4f`完全一致。受限执行器先前自动跳过12个本地Named Pipe用例，原因原文/TRX保留后改用本机环境完整复跑，没有删测或改断言。自动化子场景“已实施并验证”；当前SHA可见重复备份/恢复操作和UIA仍缺，Task12总项“待验及原因”。根入口/安装/六程序集/Windows #1890沿用17324同SHA成功证据。唯一摘要见[Task12当前源复核](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)。本批4个测试输出目录已删除，逻辑167,594,509 B；卷空间读数及归因边界见摘要。继续其它可执行批次，Task13最后。
+
 ## 2026-12-11 Task1–3 第二次可见宿主尝试
 
 隔离profile `.tmp/comfort-task1-3-host-17324e4f-20261211/profile` 的手动 Playnite 启动日志确认加载了当前 GameSaveCenter 与审计Seeder，但可见画面黑帧，UIA 为 `EmptyWindowAutomationPeer`；播种 manifest 未出现、Worker数据目录为空，没有数据操作或 `GameStopped` 新档提示。启动错误子进程已正常关闭；官方 shutdown helper exit 0，但主 PID 3204 仍在且无窗口句柄，没有强杀。完整唯一记录见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。继续Task12当前源稳定性回归；Task13最后。
