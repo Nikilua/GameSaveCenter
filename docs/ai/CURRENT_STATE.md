@@ -1,3 +1,7 @@
+## 2026-12-11 Task7 当前产品 SHA 17324e4f 定向回归
+
+清单第7项四组当前源导航/回顾回归80/80通过、0失败/跳过，checkout `2b8062ff` 的 `src/tests` 与产品 SHA `17324e4f` 无差异。首跑身份参数不一致触发保护（79通过/1保护失败/0跳过），已保留原始诊断并按精确 checkout SHA 重构完整复跑。Task7 自动化“已实施并验证”；历史搜索/详情与Task15回顾换位等旧实机子场景“已有证据满足”，17324行内日历合并布局及UIA/读屏“待验及原因”，总项保持待验。根入口与Windows #1890双SDK沿用Task18同 SHA 证据。本轮仅文档；清理276,883 B测试中间物，原始TRX已归档。详见[Task7唯一README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-11-当前产品-sha-17324e4f-定向回归)。Task13最后。
+
 ## 2026-12-11 用户图三设置页当前 SHA 宿主重试
 
 当前产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 设置页复核使用专用合成 profile，但 Playnite 因上次意外关闭提示进入安全模式，并在日志确认 `builtInOnly` 跳过 GameSaveCenter；Worker/私有管道和可见设置页均未出现。已按隔离 profile 身份通过 `--shutdown --userdatadir` 正常退出（exit 0）。主题/Owner 尺寸的旧版实机证据仍有效但不代表当前设置头部；当前 SHA 的主题、尺寸和头部宿主效果“待验及原因”。唯一诊断见[设置头部 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-可见宿主重试)。产品 SHA 17324e4f 根入口与 Windows #1890 双 SDK 结果沿用 Task18；本批仅文档。继续 Task7，Task13最后。

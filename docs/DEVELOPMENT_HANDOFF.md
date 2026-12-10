@@ -1,3 +1,7 @@
+## 当前继续点（2026-12-11 Task7 当前源回归）
+
+清单第7项当前源码四组导航/回顾回归80/80通过、0失败/跳过；测试 checkout `2b8062ff` 的 `src/tests` 与产品SHA `17324e4f`一致。身份参数首跑不匹配被测试保护拒绝1项，原始诊断已归档，精确 checkout SHA重建后全组通过。旧历史页/详情与Task15画廊证据只适用于原记录SHA；17324行内日历下的页面联合布局、当前宿主搜索/详情和UIA读屏顺序仍“待验及原因”。完整摘要/门禁沿用关系/清理量见[Task7唯一README](design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-11-当前产品-sha-17324e4f-定向回归)。下一批继续未完成视觉/输入/稳定性项；Task13最后。设置页当前SHA实机边界见上一节；Task1–3带匹配ID数据与后台GameStopped提示仍待补，真实库不触碰。
+
 ## 当前继续点（2026-12-11 用户图三设置页宿主边界）
 
 当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的隔离Playnite启动提示异常关闭后，我自行选安全模式继续，但该模式禁用GameSaveCenter；没有Worker/私有pipe/设置页，也没有可登记的页面截图。按隔离profile身份正常关闭，shutdown exit 0。主题跟随、Owner尺寸的旧版实机证据和当前头部自动化/离屏仍分别有效，当前SHA可见设置页仍“待验及原因”。唯一诊断见[设置头部README](design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-可见宿主重试)。这批仅文档，17324根入口和Windows #1890两侧门禁沿用Task18。继续Task7当前源回归和其他可执行项；Task13冻结验收最后。

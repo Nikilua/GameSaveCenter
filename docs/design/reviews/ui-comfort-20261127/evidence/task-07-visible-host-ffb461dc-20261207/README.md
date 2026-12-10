@@ -67,3 +67,17 @@ Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712
 **自动化和产品门禁。** 545 同 SHA 根入口 TRX 中，`CompactWorkspaceTableViewportBehaviorTests` 18/18、`ProgressRecapOrderBehaviorTests` 20/20、`R07ResizeStressBehaviorTests` 1/1、`R11HistoryTimeNavigationBehaviorTests` 41/41，合计 80/80 通过、0 失败、0 NotExecuted。较 12 月 7 日的 72/72 汇总，增加的 8 个用例来自与 Task18 共用的 R11 当前日历覆盖，不表示回顾排序逻辑发生改变。四份原始 TRX 和哈希见[当前 SHA 摘要](tests/current-source-545180e8/summary.json)。产品 SHA 根入口上一批 exit 0、TRX 2,184 项（2,114/0/70）、隔离安装六程序集身份匹配；Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线与 SDK 10.0.401 job 均成功，详见[门禁记录](../../../../../ai/WORKLOG.md)。本批仅整理同 SHA 证据，不改代码或重跑入口。
 
 **状态与缺口。** 历史搜索/详情旧宿主子场景与 Task15 回顾换序子场景为“已有证据满足”，当前四组定向自动化为“已实施并验证”；实际 UIA/屏幕阅读器顺序仍“待验及原因”，Task7 总项保持“待验及原因”。本轮 Computer Use runtime 初始化失败且桌面控制状态仍为 `user`，没有抢占或操作桌面；因此没有新的当前 SHA 可见宿主证据。Task13 冻结验收仍最后执行。
+
+## 2026-12-11 当前产品 SHA 17324e4f 定向回归
+
+**清单场景、已有覆盖与缺口。** 对照[清单第7项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、回顾图跨行换位、搜索或筛选后定位，并检查窄窗、焦点与恢复保护。当前 checkout 的 `src/`、`tests/` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 完全一致；checkout HEAD 是其后的纯文档 SHA `2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4`。
+
+**自动化证据。** SDK 9.0.302 / VSTest 17.14.1 / Release / net472 的四组定向回归为 `CompactWorkspaceTableViewportBehaviorTests` 18/18、`ProgressRecapOrderBehaviorTests` 20/20、`R07ResizeStressBehaviorTests` 1/1、`R11HistoryTimeNavigationBehaviorTests` 41/41，合计 80/80 通过、0 失败、0 跳过，dotnet test exit 0。测试程序集身份绑定 checkout SHA `2b8062ff`，ProductVersion `0.6.73+2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4`，程序集 SHA-256 `D85BFE3212E49C6842BFE85C0B708EFB4D5C45908C7CEF8C4BE415EF85A95311`。唯一 TRX 与原始控制台见[当前源摘要](tests/current-source-17324e4f/summary.json)。
+
+首次尝试把测试程序集身份设为产品 SHA `17324e4f`，但源码 checkout HEAD 已是纯文档 SHA `2b8062ff`。80 项中79通过，另1项被 `TestRepositoryContext` 的身份保护阻止读取源码，0跳过；原始 TRX/控制台保存在 `diagnostics/identity-mismatch-first-attempt-20261211/`。我按提示以精确 checkout SHA 重建后完整复跑80项，未改断言、筛选或产品源码。
+
+**证据边界与状态。** ffb 的窄窗历史搜索/详情安全恢复提示、Task15 的9项合成画廊跨行换位/移除/重预览及键盘焦点证据仍只代表其记录过的可见旧包；回顾排序 ViewModel 和命令测试与17324相同。17324 把日历由浮层移入历史页流内，旧截图不证明当前联合布局、首屏滚动和窄窗选择效果。本轮设置宿主尝试进入禁用 GameSaveCenter 的 Playnite 安全模式，没有在当前 SHA 可见页操作历史或读取 UIA/读屏顺序。因此自动化子场景“已实施并验证”，旧宿主不变操作“已有证据满足”，当前可见历史页与 UIA/读屏顺序“待验及原因”，Task7 总项保持“待验及原因”。图库按钮形态可见于[Task15唯一实机图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，真实库没有9项进度时用这份合成宿主图查看，不需改变真实库。
+
+**根入口与 CI。** 产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的根目录一键入口已调用 `GameSaveCenter-Run.cmd` 并 exit 0；Release、测试、Worker 发布、ZIP/PEXT、隔离安装、0.6.73 版本和六程序集身份均与该 SHA 一致。完整TRX 2,184项（2,114通过、0失败、70跳过/NotExecuted）。Windows [run #1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 的基线 job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 与 SDK 10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均 completed/success；由[Task18唯一门禁记录](../task18-calendar-isolated-host-870ee-20261206/README.md)复用。本批无产品源码、测试、脚本或资源变化，不重跑产品门禁。
+
+**临时文件清理。** 已将成功 TRX 和身份保护首跑 TRX/控制台归档到本 Task7 唯一证据目录。清理前核验两个指定 `.tmp` 输出目录的来源、路径链与内容无重解析点、无跟踪文件/嵌套工作树/文档引用/进程占用；仅用精确 `Remove-Item -LiteralPath ... -Recurse -Force` 删除，四个文件、四个目录、逻辑 276,883 B，删除后路径均消失。C盘余量 5,503,811,584→5,503,778,816 B（−32,768，非清理收益），D盘 22,670,643,200→22,670,860,288 B（+217,088）。设置审计 profile 仍保留供后续宿主重试。

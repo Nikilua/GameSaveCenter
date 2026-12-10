@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-11",
+  "task": 7,
+  "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "checkoutSha": "2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4",
+  "sourceAndTestsMatchProductSha": true,
+  "identityCommit": "2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4",
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release",
+  "targetFramework": "net472",
+  "filter": [
+    "CompactWorkspaceTableViewportBehaviorTests",
+    "ProgressRecapOrderBehaviorTests",
+    "R07ResizeStressBehaviorTests",
+    "R11HistoryTimeNavigationBehaviorTests"
+  ],
+  "exitCode": 0,
+  "trx": {
+    "file": "task7-navigation-current-2b8062ff.trx",
+    "bytes": 134974,
+    "sha256": "654ED0BFFF01BFCBC071AB137ED0262C998BBD31681FF978D59D4B48F25DBC1F",
+    "total": 80,
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0
+  },
+  "testAssembly": {
+    "productVersion": "0.6.73+2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4",
+    "sha256": "D85BFE3212E49C6842BFE85C0B708EFB4D5C45908C7CEF8C4BE415EF85A95311"
+  },
+  "firstAttempt": {
+    "exitCode": 1,
+    "total": 80,
+    "passed": 79,
+    "failed": 1,
+    "skipped": 0,
+    "failedCase": "R11HistoryTimeNavigationBehaviorTests.SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding",
+    "reason": "The first build tagged the test assembly with product SHA 17324e4f while the checkout HEAD was documentation-only SHA 2b8062ff. TestRepositoryContext correctly blocked source access due to identity mismatch; no assertion was weakened. Rebuilt with the exact checkout SHA and reran all four classes.",
+    "rawTrx": "../../diagnostics/identity-mismatch-first-attempt-20261211/identity-mismatch-first-attempt.trx",
+    "rawConsole": "../../diagnostics/identity-mismatch-first-attempt-20261211/identity-mismatch-first-attempt-console.log",
+    "rawTrxSha256": "F2B458BA7B38E5B6EFD60E0D93E13035CAC5F28546886B94DF64EB48FB1327A7",
+    "rawConsoleSha256": "01E2C92C79FA61682FDEF7E908AC173B6957FB4ED7C0F142E89F9FF023C2CAC0"
+  },
+  "coverage": {
+    "automationStatus": "已实施并验证",
+    "historicalSearchAndDetailsHost": "已有证据满足 for the recorded older product SHA; not a current-17324 screen claim",
+    "galleryOrderButtons": "已有证据满足 via the Task15 nine-item synthetic Playnite host",
+    "currentProductVisibleHistoryActions": "待验及原因",
+    "uiaAndScreenReaderOrder": "待验及原因",
+    "overallStatus": "待验及原因",
+    "statusReason": "Current source tests pass, but current-SHA history/search/detail and UI Automation/screen-reader order were not exercised in a visible GameSaveCenter page. The 17324 calendar moved from a popup to an in-flow panel, so older page screenshots do not prove the current combined viewport."
+  },
+  "productGateReused": {
+    "productSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+    "rootOneClickExitCode": 0,
+    "calls": "GameSaveCenter-Run.cmd",
+    "runId": "20261210T174333838Z-07364787",
+    "trx": "2184 total / 2114 passed / 0 failed / 70 skipped-or-not-executed",
+    "releasePublishZipPextInstall": "success",
+    "installedVersion": "0.6.73",
+    "assemblyIdentities": "six assemblies match 0.6.73+17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+    "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+    "bothJobs": "completed/success",
+    "source": "Task18 unique README; this batch changes documentation/evidence only and reuses the exact product SHA gates."
+  },
+  "cleanup": {
+    "removedPaths": [
+      ".tmp/comfort-task7-current-17324e4f-20261211",
+      ".tmp/comfort-task7-current-2b8062ff-20261211"
+    ],
+    "files": 4,
+    "directoriesIncludingRoots": 4,
+    "logicalDeletedBytes": 276883,
+    "cFreeBefore": 5503811584,
+    "cFreeAfter": 5503778816,
+    "cFreeDelta": -32768,
+    "dFreeBefore": 22670643200,
+    "dFreeAfter": 22670860288,
+    "dFreeDelta": 217088,
+    "pathsAbsentAfterRemoval": true,
+    "preserved": "Copied passing TRX and first-attempt raw TRX/console under this Task7 evidence directory; current settings audit profile retained for possible host retry."
+  }
+}

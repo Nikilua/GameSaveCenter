@@ -1,3 +1,7 @@
+## 2026-12-11 Task7 17324 当前源复核
+
+四组导航/回顾行为测试在 checkout `2b8062ff` 按该 checkout 真实身份构建后80/80通过，0失败/跳过；`src/tests` 与产品 SHA `17324e4f`一致。首次把程序集错误绑定到17324时，测试身份保护拒绝1项源码访问，原始TRX/日志留存后才重跑，不降断言。旧 SHA 历史/详情操作与Task15九项画廊按钮的可见证据仍按各自来源记录；17324日历浮层改为页内流，当前布局和UIA/读屏实机仍待，Task7总项“待验及原因”。根入口和 #1890两 SDK沿用17324 Task18证据。唯一摘要和清理记录见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-11-当前产品-sha-17324e4f-定向回归)。继续其他可执行任务，Task13最后。
+
 ## 2026-12-11 用户图三设置页当前 SHA 宿主边界
 
 主题随 Playnite 页面同步、Owner 尺寸联动已有 a56 可见宿主证据；当前产品 `17324e4f` 设置头部紧凑化自动化/离屏已存在，但最新隔离启动弹出 Playnite 崩溃恢复提示后进入 `builtInOnly` 安全模式，GameSaveCenter 未加载，故当前头部/主题/尺寸宿主复核仍“待验及原因”。用户不用点向导；我已自行选安全模式并正常关闭隔离 profile。启动文本及退出身份只记录在[设置头部唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-可见宿主重试)，不要复制截图或诊断到别处。可先继续其他清单批次，Task13最后。

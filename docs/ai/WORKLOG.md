@@ -1,3 +1,11 @@
+## 2026-12-11 舒适度任务7：17324 当前源导航/回顾回归
+
+**场景、已有证据与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、回顾图跨行换位、搜索或筛选后定位，并检查窄窗、焦点和恢复保护。旧 ffb SHA 有带数据 Playnite 历史搜索/详情宿主操作；Task15 的 870ee SHA 有9项合成画廊换位、移除和重预览实机图。当前 17324 将日历从浮层改为历史页内流，旧屏幕图不证明当前窄窗下页面组合或首屏定位。当前可见历史数据操作、UIA/读屏顺序仍“待验及原因”。
+
+**当前源定向回归。** checkout `2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 无差异。SDK9.0.302、VSTest17.14.1、Release/net472 四组（CompactWorkspaceTableViewport 18、ProgressRecapOrder 20、R07ResizeStress 1、R11HistoryTimeNavigation 41）共80/80通过、0失败、0跳过，TRX SHA-256 `654ED0BFFF01BFCBC071AB137ED0262C998BBD31681FF978D59D4B48F25DBC1F`。首跑错误把程序集身份设为17324而源码根HEAD为2b806，触发 TestRepositoryContext 安全保护；79项通过、1项保护失败、0跳过。原始TRX/控制台归档后按精确 checkout 身份重构全组复跑80/80，未降低断言。唯一计数/哈希见[Task7摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/tests/current-source-17324e4f/summary.json)。
+
+**状态与门禁。** 当前源自动化“已实施并验证”；历史/详情与旧版画廊可见操作仅对其不变业务路径“已有证据满足”；17324行内日历后的可见首屏、UIA/读屏仍待，Task7总项“待验及原因”。产品 SHA 17324 根入口 exit 0、TRX 2,184（2,114/0/70）、Run.cmd/发布/包/安装/六程序集及 Windows #1890 双 SDK成功沿用 Task18 唯一记录。本批只测试与文档，无产品源码变化。两个本批 `.tmp` 输出目录经重解析/跟踪/工作树/引用/进程核验后删4文件、4目录、逻辑276,883 B；C余量−32,768 B、D +217,088 B，具体路径见Task7 README。Task13冻结验收最后执行。
+
 ## 2026-12-11 用户图三设置页当前 SHA 17324e4f 宿主复核
 
 **场景、已有覆盖与缺口。** 用户图三要求设置页主题/背景与 Playnite 插件主题一致、窗口大小跟随 Owner，并改善页面控件协调与首屏空间。主题切换及 Owner 从 982×702 缩至 682×522 DIP 的真实旧版合成宿主证据见设置页父 README；头部折叠条紧凑化已有 59/59 行为回归和 Light/Dark 离屏图，自动化与离屏不能证明当前 SHA 的可见页面。

@@ -1,0 +1,20 @@
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Contracts\bin\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Core\bin\Release\netstandard2.0\GameSaveCenter.Core.dll
+  GameSaveCenter.Playnite -> D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\bin\Release\net462\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.HostAuditSeeder -> D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.HostAuditSeeder\bin\Release\net462\GameSaveCenter.Playnite.HostAuditSeeder.dll
+  GameSaveCenter.Playnite.Tests -> D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\bin\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:33.49]     GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding [FAIL]
+  失败 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding [133 ms]
+  错误消息:
+   System.InvalidOperationException : Playnite 源码测试检测到 checkout/程序集身份不一致，已阻止继续读取源码：程序集 commit=17324e4fbfda66d7ea4254f8d3b3291ea659cd72，源码根 HEAD=2b8062ffabef3af6a56bc5c4ff1cf36b95352fc4，源码根=D:\workplace\github\GameSaveCenter，程序集=D:\software\Windows-MCP\tmp\4de18650-09a3-4408-bdc6-a7e1b415fe91\4de18650-09a3-4408-bdc6-a7e1b415fe91\assembly\dl3\a3c6c904\b6bff05d_f488dd01\GameSaveCenter.Playnite.Tests.dll。请清理隔离输出并从同一 checkout 重新构建。
+  堆栈跟踪:
+     在 GameSaveCenter.Playnite.Tests.TestRepositoryContext.GetValidatedIdentity() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\TestRepositoryContext.cs:行号 43
+   在 GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryExposesLocalRangeAndNavigationCommandsWithoutReplacingTheBackupCollectionBinding() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\R11HistoryTimeNavigationBehaviorTests.cs:行号 1025
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task7-current-17324e4f-20261211\trx\task7-navigation-current-17324e4f.trx
+
+失败!  - 失败:     1，通过:    79，已跳过:     0，总计:    80，持续时间: 42 s - GameSaveCenter.Playnite.Tests.dll (net472)
