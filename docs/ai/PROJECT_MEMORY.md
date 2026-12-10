@@ -1,3 +1,7 @@
+## 2026-12-11 用户图三设置页当前 SHA 宿主边界
+
+主题随 Playnite 页面同步、Owner 尺寸联动已有 a56 可见宿主证据；当前产品 `17324e4f` 设置头部紧凑化自动化/离屏已存在，但最新隔离启动弹出 Playnite 崩溃恢复提示后进入 `builtInOnly` 安全模式，GameSaveCenter 未加载，故当前头部/主题/尺寸宿主复核仍“待验及原因”。用户不用点向导；我已自行选安全模式并正常关闭隔离 profile。启动文本及退出身份只记录在[设置头部唯一 README](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-可见宿主重试)，不要复制截图或诊断到别处。可先继续其他清单批次，Task13最后。
+
 ## 2026-12-11 Task5 通知页当前源
 
 当前产品源17324通知页/读操作自动化20/20通过；`NotificationInboxView.xaml` 相对5c宿主SHA已缩紧六列最低宽度总计69 DIP、摘要省略，但旧图不证明当前列布局。当前SHA 980/1040可见宿主和真实UIA缺，Task5保持“待验及原因”，唯一记录见Task5 README本节。复用17324 Task18根入口与双SDK门禁；当前无产品改动。接着处理Task7，Task13最后。

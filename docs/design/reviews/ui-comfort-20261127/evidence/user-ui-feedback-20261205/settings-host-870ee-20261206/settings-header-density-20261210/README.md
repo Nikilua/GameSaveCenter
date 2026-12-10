@@ -35,6 +35,14 @@
 
 最终产品SHA与宿主状态见下方补充。本轮用户资料和真实 Playnite profile 未被读取或修改。
 
+## 2026-12-11 当前产品 SHA 17324e4f 可见宿主重试
+
+为了复核当前源的设置头部紧凑度、主题同步和窗口尺寸，我从已验明的 Task18 合成 Playnite profile 独立复制出 `.tmp/comfort-settings-ui-17324-20261211/profile`，并为 Worker 配置了专用数据路径及唯一命名管道；进程、媒体同步、云端和健康巡检均关闭。当前 profile 的 Playnite 设置、Worker 设置、存档和媒体目录都指向该副本，没有读取或写入真实库。
+
+启动后 Playnite 显示“启动时意外关闭，是否以禁用全部第三方扩展的安全模式启动”。我自行选择安全模式继续，Playnite 日志确认 `builtInOnly` 并跳过加载 GameSaveCenter；没有 Worker 或私有管道握手，也没有打开 GSC 设置页。Windows-MCP 保存的屏幕帧为黑色，UIA 主窗口为 `EmptyWindowAutomationPeer`，不作为可见页面证据。随后按 profile 命令行身份核验，使用 `--shutdown --userdatadir` 正常关闭，shutdown 客户端 exit 0、目标 PID 37716 已退出。结构化启动记录见 [host-startup-17324e4f.json](host-startup-17324e4f.json)。
+
+因此本次不改变旧的主题/Owner 尺寸宿主结论，也不把自动化、离屏图或安全模式截图当作当前设置页实机。当前 SHA 的设置头部、主题、尺寸跟随及控件级外观仍“待验及原因”；Task13冻结验收最后执行。产品 SHA 17324e4f 的根入口/安装身份和 Windows #1890 两个 SDK job 已在[Task18唯一门禁记录](../../../task18-calendar-isolated-host-870ee-20261206/README.md)验证，本批仅补文档证据。
+
 ## 2026-12-10 最终 SHA 门禁与当前宿主状态
 
 本批图三设置首屏调整包含在产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7`。该SHA根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit 0；SDK 8.0.423 Release构建0警告/错误，TRX 2,184项（2,114 Passed、0 Failed、70 NotExecuted）；ZIP/PEXT、隔离安装版本与六程序集身份匹配。Windows #1869 基线 job [148623560460](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460) 和 SDK 10.0.401 job [148623559737](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737) 均成功。

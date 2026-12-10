@@ -7,6 +7,8 @@
 - 深浅主题：已实施并验证。a56 同一 profile 中把设置从深色切到浅色并保存，主页随之变浅；再保存深色，设置与主页均恢复深色。减少动效保持关闭。
 - 图三的控件级视觉打磨：待验及原因。本批复核主题和窗口尺度，没有新增 ControlTemplate 或控件布局改版；与 Demo 的逐控件对照仍留给后续视觉批次。
 
+- 2026-12-11 当前产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的设置页宿主重试进入 Playnite 安全模式，GameSaveCenter 被 `builtInOnly` 禁用；当前设置页与紧凑头部没有实机观察，保持“待验及原因”。详见[当前源设置头部唯一记录](settings-header-density-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-可见宿主重试)。
+
 ## 自动化、离屏与宿主证据
 
 产品 SHA 870ee4766823b61d1d059f4aae14995c10a5695f 的 SettingsHostWindowSizingBehaviorTests 1/1 通过；430 张离屏 Render QA 无 PROBLEM。产品同 SHA 根入口 exit 0，调用 GameSaveCenter-Run.cmd，TRX 2,170（2,112 通过、0 失败、58 跳过），安装版本和六程序集身份一致；Windows workflow [#1754](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953) 基线 [job 145690619101](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619101) 与 SDK 10 [job 145690619312](https://github.com/Nikilua/GameSaveCenter/actions/runs/47525358953/job/145690619312) 均 completed/success。本批只有文档和截图，复用同 SHA 门禁。

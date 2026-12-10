@@ -1,3 +1,7 @@
+## 当前继续点（2026-12-11 用户图三设置页宿主边界）
+
+当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的隔离Playnite启动提示异常关闭后，我自行选安全模式继续，但该模式禁用GameSaveCenter；没有Worker/私有pipe/设置页，也没有可登记的页面截图。按隔离profile身份正常关闭，shutdown exit 0。主题跟随、Owner尺寸的旧版实机证据和当前头部自动化/离屏仍分别有效，当前SHA可见设置页仍“待验及原因”。唯一诊断见[设置头部README](design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-可见宿主重试)。这批仅文档，17324根入口和Windows #1890两侧门禁沿用Task18。继续Task7当前源回归和其他可执行项；Task13冻结验收最后。
+
 ## 当前继续点（2026-12-11 Task5 当前产品源通知页回归）
 
 Task5当前源通知布局/读取行为定向回归20/20通过、0失败/跳过；相对旧5c宿主版本列最小宽度合计减少69 DIP，摘要省略。旧图不当作当前列布局实机，17324当前源980×640/1040×700带数据窗口与真实UIA仍“待验及原因”。唯一证据见Task5 README的当前源节。复用相同产品SHA的Task18根入口与Windows #1890双SDK结果；本批无产品文件变化。继续Task7导航与排序场景，随后继续其它可执行输入/稳定性任务；Task13冻结验收最后。Task1–3 CEF失败仍单独待验。
