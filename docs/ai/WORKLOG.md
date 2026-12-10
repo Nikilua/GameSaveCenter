@@ -1,3 +1,10 @@
+## 2026-12-11 舒适度任务8：b08 当前源码选框性能复测
+
+**场景、已有覆盖与缺口。** 对照清单第8项：百/万条历史首批、全历史搜索、画廊首屏与九图预览。ffb 实际Playnite已有深浅、763×644窄窗、100/10,139、尾项1/1、画廊9/9和3×3完整预览；不将该旧产品SHA截图记作b08实机重放。慢I/O、过期请求重叠、宿主峰值并发和动作到第一历史行/第一张图的端到端时间仍缺。
+
+**当前源码自动化。** 文档 checkout `b08d71831ad9a8c43c60a3386442554b5e0d151d` 与产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的src/tests完全一致。SDK9.0.302、Release/net472隔离重建，LargeLibraryPerformanceTests 5/5通过、0失败/0跳过、exit0。程序集 ProductVersion `0.6.73+b08d71831ad9a8c43c60a3386442554b5e0d151d`，SHA-256 `95ED799ED34CB70FB95E6E8FB23C79CD983A27A7AEBA4C36056570D802FE25E1`；TRX SHA-256 `CF0F73FC8EE5FD47317A5057F64EFBD37D342785589DD9983D214CF5FD6355AE`。2,000游戏，预热5次、正式30次，全部30次结果集变化；P50/P95/max 46/49/62 ms。对比545的45/46/59 ms、4a9的45/47/60 ms、d525的45/46/46 ms未显示稳定收益；P95仍低于100ms回归上限。只到ViewModel FilteredCount，不代表WPF首绘。微基准“实测收益不足”，未改实现；Task8总项“待验及原因”。唯一 TRX、原始样本、身份、失败诊断及已复用的产品 SHA 门禁在[Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#task8-current-source-b08-20261211)。
+
+SDK8.0.423不在机器上，仓库内调用被global.json拒绝；SDK9并行离线还原的MSBuild图展开exit1且0编译错误，诊断留档。外部目录单节点还原后运行成功。一次中间运行的测试虽5/5，但因未传 `GscBuildOutputRoot`，构建输出落入仓库默认bin/obj，不计为证据；后续严格隔离的重跑以最终TRX为准。本批无产品文件改动，产品门禁不重跑，沿用SHA17324根入口exit0、2,184 TRX（2,114/0/70）、安装/六程序集与Windows #1890双SDK成功。 `.tmp/comfort-task8-current-source-b08-20261211` 通过路径、重解析点、Git/工作树和进程审计后删除394文件、124目录、逻辑49,056,591 B；C余量变化0 B，D余量+49,954,816 B，保留的TRX/样本/诊断已归档Task8唯一README。
 <a id="task1-3-current-host-control-recheck"></a>
 ## 2026-12-10 Task1–3 首次隔离启动前盘点（随后状态见本日志新宿主复核）
 

@@ -1,3 +1,6 @@
+## 2026-12-11 Task8 当前源码性能复测
+
+对照清单第8项：既有实际Playnite证据覆盖100/10,139、全历史精确搜索1/1、画廊9/9和3×3预览；动作到首批/首图、慢I/O、旧请求重叠与峰值并发仍缺。当前文档HEAD `b08d71831ad9a8c43c60a3386442554b5e0d151d` 的 `LargeLibraryPerformanceTests` 隔离重建运行5/5、0失败/跳过；2,000款、预热5次、30次 `SearchText→FilteredCount` P50/P95/max为46/49/62 ms，未证明相对545/d525有稳定收益，记“实测收益不足”，没有改产品代码。Task8总体“待验及原因”。唯一自动化/离屏/宿主边界、诊断、TRX与根入口/CI SHA沿用关系见[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#task8-current-source-b08-20261211)；产品SHA17324的根入口和Windows #1890仍成功。下一项继续Task9当前源慢I/O/缩略图响应核对；Task13最后。
 ## 2026-12-11 Task1–3 隔离宿主启动复核
 
 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的64款合成Playnite曾由根入口成功呈现日历与Worker；本轮新profile和复用profile重启均遇CEF Mojo Access denied，未取得当前主页、Worker pipe或数据操作。Task1同名双目录/截图/媒体、Task2键盘范围与PNG导出、Task3后台GameStopped提示/选择保护均“待验及原因”。自动化已有覆盖不等于宿主结果。Runner exit1、错误对话框、进程及清理记录见[Task1–3唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-隔离宿主启动复核)。下一批核对设置窗口与插件宿主的主题/尺寸同步；Task13冻结验收仍最后。

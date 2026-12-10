@@ -1,0 +1,100 @@
+{
+  "task": 8,
+  "evidenceDate": "2026-12-11",
+  "checklistScenarios": [
+    "100/10,139-history first batch",
+    "all-history search",
+    "gallery first screen",
+    "3x3 progress preview"
+  ],
+  "checkoutSha": "b08d71831ad9a8c43c60a3386442554b5e0d151d",
+  "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "sourceTestsMatchProductSha": true,
+  "sdk": "9.0.302",
+  "configuration": "Release / net472",
+  "filter": "FullyQualifiedName~LargeLibraryPerformanceTests",
+  "isolatedOutputRoot": ".tmp/comfort-task8-current-source-b08-20261211/build-verified-isolated",
+  "nugetCache": "Pre-existing user package cache used as dependency input; test/build/TRX/temp outputs isolated under this batch .tmp.",
+  "testAssembly": {
+    "productVersion": "0.6.73+b08d71831ad9a8c43c60a3386442554b5e0d151d",
+    "sha256": "95ED799ED34CB70FB95E6E8FB23C79CD983A27A7AEBA4C36056570D802FE25E1",
+    "bytes": 2651648
+  },
+  "testSourceSha256": "1BA710F71F7CB4629690374591D32AA1AB2FEDE30C9DE38594B28DC0D7EE54F2",
+  "pickerSourceSha256": "FFB9DDB390490C67E6DFE210F8C496FF55F02947D63BA5DF3C5A1111DEA4548B",
+  "result": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "trx": "tests/current-source-b08d7183/task8-current-source-b08d7183.trx",
+    "trxSha256": "CF0F73FC8EE5FD47317A5057F64EFBD37D342785589DD9983D214CF5FD6355AE",
+    "trxBytes": 9719
+  },
+  "benchmark": {
+    "gameCount": 2000,
+    "warmupSamples": 5,
+    "measuredSamples": 30,
+    "changedResultSets": 30,
+    "measurement": "SearchText to FilteredCount; not WPF first paint",
+    "p50Ms": 46,
+    "p95Ms": 49,
+    "maxMs": 62,
+    "p95RegressionBudgetMs": 100,
+    "sampleFile": "tests/current-source-b08d7183/large-library-b08d7183.txt",
+    "sampleSha256": "8B53970D35DB273E5DC9C4BB336E9522642A297E1403BB259EAA33F2DB8E51A9"
+  },
+  "comparison": [
+    {
+      "productSource": "545180e8",
+      "p50Ms": 45,
+      "p95Ms": 46,
+      "maxMs": 59
+    },
+    {
+      "productSource": "4a9df01d",
+      "p50Ms": 45,
+      "p95Ms": 47,
+      "maxMs": 60
+    },
+    {
+      "productSource": "d525b7e6",
+      "p50Ms": 45,
+      "p95Ms": 46,
+      "maxMs": 46
+    }
+  ],
+  "status": {
+    "microbenchmark": "实测收益不足",
+    "task": "待验及原因",
+    "missing": [
+      "controlled slow I/O",
+      "overlapping stale requests",
+      "host peak concurrency",
+      "end-to-end action-to-first-history-item/image timing"
+    ]
+  },
+  "reusedProductGates": {
+    "productSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+    "rootEntry": "GameSaveCenter-一键构建安装运行.cmd called GameSaveCenter-Run.cmd; exit 0; 2184 tests (2114 passed/0 failed/70 skipped); package, install and six assemblies match",
+    "windowsWorkflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+    "both": "completed/success",
+    "reason": "No product files changed; existing same-product-SHA gate is recorded in Task18 README."
+  },
+  "diagnostics": {
+    "archive": "diagnostics/current-source-b08d7183/task8-current-source-b08d7183-diagnostics.zip",
+    "archiveSha256": "C12303D95786CEDD981B00791F78B1CF7C7BA079E064A41A1F06D61D612F29FB",
+    "archiveBytes": 166035,
+    "entries": {
+      "task8-invalid-nonisolated-output-attempt.txt": "6983909DD954DAE127DCC094309A6762C86195EA12F83A3B6BBDF9004D77BF5E",
+      "task8-sdk9-isolated-run.txt": "54569AE1CA74C41A0A42D690EF14F182FEDED41D397DFB98C5AB7FE5FD89AFCD",
+      "task8-parallel-offline-restore-failure.txt": "32A0A617CD9D8A6460478ECCF4B6D6495C345C10580A7D6ECF44237836487652",
+      "task8-sdk-resolution-failure.txt": "B488F69516D3B88BAA0F23765D2C5EB1FD87BA5A1639BE0C606D13BAD87320E2"
+    }
+  },
+  "visibleHostEvidence": "host/save-history-light-narrow-763x644-100of10139.jpg and host/progress-preview-light-narrow-763x644-9of9.jpg (older product SHA ffb; unchanged Task8 presentation path; not a b08 host rerun)",
+  "evidenceRoot": "docs/design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207"
+}

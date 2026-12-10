@@ -108,3 +108,16 @@ src 与 tests 相对产品 SHA d525b7e606156567e562f91df950a57a4d25ab1d 无差�
 **测量和结论。** 5 次预热后，30 次输入样本 P50/P95/max 为 45/46/59 ms，30 个结果集均变化；与 4a9 记录的 45/47/60 ms 基本相同，与 d525 的 45/46/46 ms 相比也没有稳定、可感知的玩家收益。该微基准候选标为“实测收益不足”，没有改产品实现。受控慢 I/O、重叠旧请求、宿主峰值并发，以及历史首批和第一张图片从操作到实际绘出的端到端时间仍缺；因此 Task8 整体保持“待验及原因”。本批未改源、测试、脚本、资源或打包，复用上述 545 同 SHA 根入口和双 SDK CI 结果，不重跑产品入口。
 
 Task13 冻结验收仍最后执行；自动化、离屏/IPC 和实际宿主证据继续集中于本 README。
+
+<a id="task8-current-source-b08-20261211"></a>
+## 2026-12-11 b08 当前源码选框性能复测
+
+**场景、已有覆盖与缺口。** 对照[清单第8项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、全历史搜索、画廊首屏和3×3预览。既有 ffb 实际 Playnite 已覆盖深浅主题、763×644 窄窗下的100/10,139条历史、全历史尾项1/1、画廊9/9及实际绘出的3×3预览；该截图不是 b08 当前 SHA 的重放。慢I/O、过期请求重叠、峰值并发和动作到首个历史行/首图的端到端时延仍缺。
+
+**当前源码与自动化。** 文档 checkout `b08d71831ad9a8c43c60a3386442554b5e0d151d` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的 `src/tests` 完全一致。SDK 9.0.302、Release/net472、VSTest 17.14.1，从当前源码重新隔离构建并运行 `LargeLibraryPerformanceTests`，5/5通过、0失败、0跳过，exit 0。程序集 ProductVersion `0.6.73+b08d71831ad9a8c43c60a3386442554b5e0d151d`，SHA-256 `95ED799ED34CB70FB95E6E8FB23C79CD983A27A7AEBA4C36056570D802FE25E1`。TRX 9,719 B，SHA-256 `CF0F73FC8EE5FD47317A5057F64EFBD37D342785589DD9983D214CF5FD6355AE`；测试逐项计数、原始样本及程序集身份见[Task8 b08 摘要](tests/current-source-b08d7183/summary.json)、[TRX](tests/current-source-b08d7183/task8-current-source-b08d7183.trx)和[30次性能样本](tests/current-source-b08d7183/large-library-b08d7183.txt)。
+
+**测量与判断。** 2,000款游戏先预热5次，再测30次 `SearchText→FilteredCount`；30/30次结果集均变化。P50/P95/max为46/49/62 ms，对比产品 SHA 545的45/46/59 ms、4a9的45/47/60 ms和d525的45/46/46 ms，没有稳定或可感知的改进；P95仍低于现有100 ms回归上限。测量终点只是 ViewModel 过滤结果，不是WPF首绘或首图出现时间，故微基准“实测收益不足”，未改产品实现；Task8总项继续“待验及原因”。
+
+**隔离、失败尝试和交付边界。** SDK8.0.423未安装；在仓库目录启动被 `global.json` 拒绝。SDK9并行离线还原第一次以exit1结束且无编译错误行，原始1.5 MB诊断已留档；改为外部工作目录、单节点并使用预存NuGet包后还原成功。一次中间测试虽5/5通过，但输出写进仓库默认 `bin/obj`，未计为证据；最终有效构建、临时文件、TRX和测试数据都在本批 `.tmp`。最终原始记录及失败诊断见[诊断原文ZIP](diagnostics/current-source-b08d7183/task8-current-source-b08d7183-diagnostics.zip)。没有启动Playnite或改 profile，没有离屏新渲染。本批只补测量和文档，产品代码/测试/脚本/资源/打包均未变化，因此不重跑产品入口或触发文档CI；复用产品 SHA `17324e4f` 的根入口exit 0、TRX 2,184（2,114/0/70）、ZIP/PEXT、安装和六程序集身份，以及Windows [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 基线job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 与 SDK10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) completed/success。Task13冻结验收仍最后。
+
+**临时目录清理。** `.tmp/comfort-task8-current-source-b08-20261211` 位于仓库 `.tmp` 内，核对394文件/124目录、49,056,591 B；路径链和内容无重解析点、Git跟踪文件、嵌套仓库/工作树或运行进程。成功TRX、30次样本、失败诊断已归档到本 README 的 `tests/current-source-b08d7183/` 与 `diagnostics/current-source-b08d7183/` 后，以 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 删除并确认目标消失。逻辑删除49,056,591 B；C盘空余5,725,392,896→5,725,392,896 B（变化0），D盘22,898,884,608→22,948,839,424 B（+49,954,816 B）；卷余量变化不全归因于逻辑删除。保留文档证据、Task18当前可用安装与宿主资料；未触碰其他临时目录或并行证据。

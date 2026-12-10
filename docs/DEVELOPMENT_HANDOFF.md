@@ -1,3 +1,6 @@
+## 当前继续点（2026-12-11 Task8 后转 Task9）
+
+Task8当前源选框微基准5/5通过，46/49/62 ms对比旧源无稳定收益；按“实测收益不足”记录，不改实现。历史/画廊旧SHA宿主图仅证明其自身来源；慢I/O、重叠旧请求、峰值并发和首批/首图端到端时间仍待。唯一记录见Task8 README b08段。Task1–3新profile重启遭CEF Access denied，带数据操作及后台GameStopped提示未完成，保持“待验及原因”，不把失败或旧图升格。下一批继续Task9当前源缩略图/慢I/O，之后再处理其他可执行UI/输入/稳定性项，Task13最后。
 ## 当前继续点（2026-12-11）
 
 Task1–3的17324e4f新profile和复用profile重启均由CEF Mojo Access denied阻断；未见GSC/Worker，未执行备份、恢复、A/B、已读、PNG或GameStopped操作。各项“待验及原因”，详细唯一记录见[Task1–3宿主复核](design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-隔离宿主启动复核)。之前同SHA根入口和两侧CI #1890仍由Task18 README引用。接下来继续用户第三点设置窗口主题/尺寸同步的UI批次；不停止整体目标，Task13最后。

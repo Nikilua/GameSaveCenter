@@ -1,3 +1,6 @@
+## 2026-12-11 Task8 当前源性能续办
+
+当前文档HEAD `b08d7183` 与产品SHA `17324e4f` 的src/tests一致；隔离Release定向LargeLibraryPerformanceTests为5/5。2,000游戏30次SearchText→FilteredCount为46/49/62 ms，没有稳定可感知收益；不改性能实现。Task8总体仍缺慢I/O、过期重叠、峰值并发和真实首行/首图端到端时间，详见Task8唯一README的b08段。下一批继续Task9，Task13冻结验收最后。
 ## 2026-12-11 Task1–3 宿主启动边界与续办顺序
 
 隔离profile `comfort-task1-3-host-17324e4f-20261211` 的Playnite CEF Mojo通道Access denied会导致Startup Error、安全模式黑帧或启动后退出；复用此前可见的64款合成profile直接重启也遇到相同CEF错误。不要把UIA窗口存在或历史截图记为当前成功宿主。精确诊断、Runner exit1与当前场景缺口唯一记录在Task1–3 README和startup-dialog UIA JSON；现有同SHA根入口/CI身份仍引用Task18 README，不复制门禁证据。当前空测试TEMP已按仓库规则删除，profile/包/诊断保留。后续继续独立视觉/性能批次，Task13冻结验收放最后。
