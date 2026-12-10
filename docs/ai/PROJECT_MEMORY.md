@@ -1,3 +1,7 @@
+## 2026-12-11 Task5 通知页当前源
+
+当前产品源17324通知页/读操作自动化20/20通过；`NotificationInboxView.xaml` 相对5c宿主SHA已缩紧六列最低宽度总计69 DIP、摘要省略，但旧图不证明当前列布局。当前SHA 980/1040可见宿主和真实UIA缺，Task5保持“待验及原因”，唯一记录见Task5 README本节。复用17324 Task18根入口与双SDK门禁；当前无产品改动。接着处理Task7，Task13最后。
+
 ## 2026-12-11 Task19 当前源输入法路由
 
 产品SHA17324相关源码/测试未变；SDK9隔离定向4/4通过，自动化子场景“已实施并验证”。复用已有搜狗实机作为控制组，微软拼音候选与当前SHA粘贴/清空/英文宿主仍缺，Task19总体“待验及原因”。首次还原失败诊断和成功单节点日志、TRX仅维护在[Task19唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。根入口/双SDK复用Task18对同一SHA的成功门禁；继续Task5视觉复核，Task13最后。

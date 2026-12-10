@@ -1,3 +1,7 @@
+## 2026-12-11 Task5 当前源通知页复核
+
+清单第5项当前产品源17324定向回归 `NotificationInboxViewBehaviorTests` + `NotificationInboxReadActionsTests` 共20/20通过、0失败/跳过；旧5c7161实机截图之前，当前通知页XAML已缩小六列MinWidth合计69 DIP并给摘要加省略，旧图不代表当前列布局。980×640/1040×700当前SHA可见宿主和真实UIA仍缺，Task5总项“待验及原因”。TRX、日志与当前源差分见[Task5唯一README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-11-task5-当前源-17324-定向复核)。产品SHA17324根入口和Windows #1890双SDK复用Task18同SHA记录。本批无产品改动；下一批转Task7历史页导航/回顾排序复核，Task13最后。
+
 ## 2026-12-11 Task19 当前产品源输入法路由复核
 
 对照清单第19项：SDK9.0.302 Release/net472 当前源码路由回归4/4通过、0失败、0跳过；checkout `6767c9f815f3d8d6b3c25b2be36513f76186d69a` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 一致。首次并行还原exit 1的完整诊断已保留，单节点/关闭复用后还原成功（仅NU1900漏洞源不可达警告），TRX和原始日志归档于[Task19唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。已有搜狗实际宿主证据仍为控制组；微软拼音候选、当前SHA粘贴/清空/英文实际宿主未验证，Task19整体“待验及原因”。根入口exit 0、Run.cmd调用、安装/包/六程序集与Windows #1890双SDK均沿用相同产品SHA的Task18证据。本批仅测试与文档，无产品源码变更。接下来继续Task5通知页可读性复核，Task13冻结验收最后。

@@ -218,3 +218,18 @@ Task 5 总项仍为“待验及原因”：当前 980×640 长标题已补齐两
 **已有证据与适用范围。** d525 当前源的 `NotificationInboxViewBehaviorTests` 13/13 通过及 Light/Dark 800/684 DIP 状态列可见性、水平滚动、离屏 Render QA 均已在本 README 和[Task30 当前源记录](../task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)归档；由于对应通知文件在 545 中完全相同，这些自动化/离屏子场景可登记“已有证据满足”，不复制 TRX 或截图。5c7161 可见 Playnite 的 980/1040 宿主操作只证明当时的筛选和业务命令；d525 随后修改了通知列宽、摘要省略和紧凑视口排版，因此旧截图不作 545 当前列布局的实机证据。
 
 **当前宿主与门禁。** 产品 SHA 545 的根入口、安装身份、TRX 2,184 项（2,114通过、0失败、70跳过）及 Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 双 SDK 成功已在[Task18 唯一最终 SHA 记录](../task18-calendar-isolated-host-870ee-20261206/README.md)维护；本次没有源改动，不重跑入口或 CI。当前隔离 PID `52964` 仍为 `Playnite.DesktopApp`、响应但主窗口句柄为0，命令行 CIM 查询被拒；没有重复启动或操作真实库。因此 545 当前列布局的带数据可见宿主与真实 UIA/读屏仍“待验及原因”，Task5 总项继续“待验及原因”。Task13 冻结验收仍最后执行。此批未删除文件；隔离运行环境及诊断保留。
+
+## 2026-12-11 Task5 当前源 17324 定向复核
+
+**清单场景、已有覆盖与缺口。** 对照[清单第5项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#5-编号)：在980×640和1040×700读取通知范围、级别、时间、搜索及批量范围，兼顾长名称、未选中游戏与至少三行记录。此前的浅/深宿主操作与980×640长标题图均已在上文按各自产品SHA记录；它们不是17324的列布局宿主证据。比较历史宿主SHA `5c7161ece05a4bff0b9cebd32e1d1cc64608df4d` 到当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72`，通知页XAML和行为测试有改动：级别/通知/摘要/尝试/问题/时间六列的 `MinWidth` 合计由719降至650 DIP（减少69 DIP），摘要列改为字符省略。此前5c宿主图不能证明当前列布局；本轮未重开宿主，也未把离屏/测试结果冒充实际Playnite。
+
+**当前源自动化与状态。** 当前checkout `fdb311d9a214b75a3479ecaf9a68507e099e13de` 的 `src/tests` 与产品SHA17324一致。SDK9.0.302 Release/net472/VSTest17.14.1隔离运行 `NotificationInboxViewBehaviorTests` 与 `NotificationInboxReadActionsTests` 共20/20通过、0失败、0跳过；包含紧凑/宽布局、双主题游戏范围焦点、横向自动滚动及绑定读取命令/安全范围。定向TRX `tests/current-source-17324-20261211/notification-inbox-sdk9.trx` SHA-256 `23458F5C2D7BB043F5771CB04E556772E5171840C0E9B2666A67A94948BA1271`；测试程序集 ProductVersion `0.6.73+fdb311d9a214b75a3479ecaf9a68507e099e13de`，SHA-256 `5D88534341E61E3D272DDF7C87CA2B332089D6D443C59A487D056A6D12A1E96C`。还原exit0，只有NuGet漏洞源不可达的NU1900提示；TRX、原始还原/测试日志ZIP SHA-256 `4A2B8B0D5F80B3BF00BE70BBE4658B4DBD3C3DBAD84C0918839B179E3D5734A7`。
+
+| 子场景 | 状态 | 证据边界 |
+| --- | --- | --- |
+| 当前源列最小宽度与摘要省略、绑定读取命令和横滚保留 | 已实施并验证 | 当前源行为回归20/20；自动化不能代替可见窗口。 |
+| 17324下980×640/1040×700的长标题、多行实机与真实UIA/读屏次序 | 待验及原因 | 已有宿主图来自旧SHA；当前UIA曾只返回 `EmptyWindowAutomationPeer`，本轮未声称复测。 |
+
+产品SHA17324的根一键入口exit 0并确认调用 `GameSaveCenter-Run.cmd`；TRX 2,184项（2,114通过、0失败、70跳过），安装0.6.73、ZIP/PEXT及六程序集身份匹配。Windows run [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 的基线job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 和SDK10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均completed/success；这是未变产品SHA的既有门禁，本批只跑当前源定向测试/更新证据，没有重跑入口或CI，也没有产品文件变化。Task5总项仍“待验及原因”。
+
+**本批临时产物清理。** `.tmp/comfort-task5-current-17324-20261211` 是本批隔离构建输出：328文件、54目录、30,926,274逻辑字节；无重解析点、Git跟踪文件或工作树匹配。`Get-Process` 检查329个进程中可读模块清单均完成，0个模块路径命中该输出目录；测试命令已exit 0。仅删除此精确 `.tmp` 目标，确认已消失；C盘余量5,509,177,344→5,509,177,344（0），D盘22,911,102,976→22,942,318,592（+31,215,616）。保留当前源TRX/日志ZIP作为唯一证据。
