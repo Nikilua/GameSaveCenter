@@ -1,0 +1,151 @@
+{
+  "task": 24,
+  "scenario": "历史查询与画廊预览取消、等待期间可导航、迟到响应不得覆盖当前状态",
+  "product_sha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "checkout_sha": "7a6ed6f4c90e627f7bbf3b39a76735d9834a64cf",
+  "source_and_tests_match_product_sha": true,
+  "source_comparison": "git diff --quiet 17324e4fbfda66d7ea4254f8d3b3291ea659cd72 HEAD -- src tests -> exit 0",
+  "configuration": "Release",
+  "groups": [
+    {
+      "total": 39,
+      "exit_code": 0,
+      "sdk": "9.0.302",
+      "assembly_version": "0.6.73.0",
+      "skipped": 0,
+      "failed": 0,
+      "target": "net472",
+      "vstest": "17.14.1",
+      "assembly_metadata": [
+        {
+          "key": "GscBuildCommit",
+          "value": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72"
+        },
+        {
+          "key": "GscSourceRoot",
+          "value": "D:\\workplace\\github\\GameSaveCenter"
+        }
+      ],
+      "passed": 39,
+      "filter": "LatestRequestCoordinatorTests | WorkerIpcClientBehaviorTests | ProgressRecapOrderBehaviorTests | ReadCancellationWaitsForSlowWorkAndReportsTheResultInTheSaveView"
+    },
+    {
+      "total": 3,
+      "exit_code": 0,
+      "sdk": "9.0.302",
+      "assembly_version": "0.6.73.0",
+      "skipped": 0,
+      "failed": 0,
+      "target": "net8.0-windows10.0.19041.0",
+      "vstest": "17.14.1",
+      "assembly_metadata": [
+        {
+          "key": "GscSourceRoot",
+          "value": "D:\\workplace\\github\\GameSaveCenter"
+        },
+        {
+          "key": "GscBuildCommit",
+          "value": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72"
+        }
+      ],
+      "passed": 3,
+      "filter": "IpcReadCancellationRegistryTests"
+    }
+  ],
+  "total": 42,
+  "passed": 42,
+  "failed": 0,
+  "skipped": 0,
+  "classes": [
+    {
+      "class": "LatestRequestCoordinatorTests",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "class": "ProgressRecapOrderBehaviorTests",
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "class": "R11HistoryTimeNavigationBehaviorTests",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "class": "WorkerIpcClientBehaviorTests",
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "class": "IpcReadCancellationRegistryTests",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "visible_host": "当前桌面捕获为全黑帧，本轮不计实际宿主交互；Task24总项仍待验及原因。",
+  "reused_product_gate": "产品源/测试未改，沿用产品SHA17324根入口exit0、TRX 2184/2114/0/70、安装及六程序集和Windows #1890两SDK completed/success。",
+  "artifacts": [
+    {
+      "path": "tests/task24-current-source-console.txt",
+      "bytes": 2293,
+      "sha256": "F62B74C579F123A4A0B8F1BB9ECF891A96FE0FE56DB485038182B56AE38B0ED3"
+    },
+    {
+      "path": "tests/task24-current-source.trx",
+      "bytes": 63417,
+      "sha256": "D94BA163494680C65DC798A52B88F268A82C2FAABB9BF629D1421E694FF77FF2"
+    },
+    {
+      "path": "tests/task24-worker-registry-console.txt",
+      "bytes": 1924,
+      "sha256": "728171A19071587B292C1CBFB2EA14B54E4A918B1EDD76F80CCFA7201C925942"
+    },
+    {
+      "path": "tests/task24-worker-registry.trx",
+      "bytes": 6324,
+      "sha256": "BD0E1C8B35895F3CA632AFC44AD5A2E0EE82DBE420DB24FDD137413A1A85A9FB"
+    }
+  ],
+  "cleanup": {
+    "targets": [
+      {
+        "path": ".tmp/comfort-task24-current-17324e4f-20261211",
+        "files": 7,
+        "directories_including_root": 9,
+        "logical_bytes": 1189409
+      },
+      {
+        "path": ".tmp/comfort-task24-current-17324e4f-worker-20261211",
+        "files": 323,
+        "directories_including_root": 134,
+        "logical_bytes": 129628395
+      }
+    ],
+    "remaining_logical_bytes_deleted": 130817804,
+    "volume_before_successful_delete": {
+      "C_free": 5510983680,
+      "D_free": 22392664064
+    },
+    "volume_after": {
+      "C_free": 5510983680,
+      "D_free": 22523772928
+    },
+    "volume_delta": {
+      "C_free": 0,
+      "D_free": 131108864
+    },
+    "targets_absent_after_delete": true,
+    "first_delete_attempt": "Roslyn VBCSCompiler 持有本批临时目录内 xunit.analyzers.dll；第一次 Remove-Item 中止，未输出聚合计数。按进程模块确认锁属于本批后 dotnet build-server shutdown 成功，再核验剩余路径并删除。剩余量是可精确测得的逻辑删除量，不把卷余量变化全部归因于删除。"
+  }
+}

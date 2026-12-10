@@ -1,4 +1,8 @@
-## 当前继续点（2026-12-11 Task12 当前源恢复回归）
+## 当前继续点（2026-12-11 Task24 当前源响应回归）
+
+Task24当前产品源码定向回归42/42通过、0失败、0跳过（Playnite39、Worker3）；checkout `7a6ed6f4` 的 `src/tests` 与产品 SHA `17324e4f`一致。自动化子场景“已实施并验证”，但本轮桌面截图黑帧，没有当前SHA带历史/预览数据的真实等待、取消、导航和返入重试操作，Task24整体“待验及原因”。唯一TRX、日志、程序集身份和安全清理记录见[Task24摘要](design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)。根入口/安装/六程序集及Windows #1890双SDK沿用17324同SHA证据。Task12回归已在 `7a6ed6f4` 推送；Task1–3当前宿主缺口仍按唯一README记录。继续其它可执行任务，不等待桌面恢复；Task13冻结验收最后。
+
+## 上一批继续点（2026-12-11 Task12 当前源恢复回归）
 
 Task12自动化当前产品源复核25/25通过、0失败/0跳过；受限执行器最初因命名管道限制跳过12项，原始TRX/日志保留，Windows-MCP本机PowerShell完整重跑。`49f2dc68` 的 `src/tests` 与产品SHA `17324e4f`一致。自动化子场景“已实施并验证”，当前SHA实际重复备份/恢复/UIA仍待，故Task12整体“待验及原因”。完整测试、同SHA根入口和#1890门禁复用、清理空间核算见[唯一Task12摘要](design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)。Task1–3新profile仍黑帧/无Worker数据，唯一复核仍在Task1–3 README；PID3204可能引用的profile保留。继续后续视觉、输入与稳定性任务；Task13最后。
 

@@ -1,3 +1,7 @@
+## 2026-12-11 Task24 当前源自动化复核
+
+[Task24唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)：`src/tests` 与产品SHA17324一致；SDK9/VSTest17.14.1 Release 定向 42/42通过、0失败/0跳过，Playnite39、Worker3，程序集身份匹配。等待/取消/最新请求与预览顺序自动化子场景“已实施并验证”；当前桌面黑帧、带数据实际宿主操作未完成，Task24总项仍“待验及原因”。沿用产品SHA17324根入口及Windows #1890同SHA双SDK通过结果，不冒称本批产品交付。清理仅删除两处本批 `.tmp` 剩余130,817,804 B；卷读数见摘要。Task13仍最后执行。
+
 ## 2026-12-11 Task12 当前源稳定性补验
 
 唯一[Task12摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)：checkout `49f2dc68` 的Task12相关 `src/tests` 与产品SHA `17324e4f`无差异。Windows-MCP本机 PowerShell SDK9.0.302 / VSTest17.14.1 回归 25/25通过、0失败/0跳过（Worker8，Playnite IPC/通知17）。受限 `exec_command` 自动跳过Named Pipe用例的原始TRX与日志单独保留，不计最终通过；本机复跑没有修改测试。自动化子场景“已实施并验证”，可见当前SHA重复备份/恢复与UIA仍缺，Task12总体“待验及原因”。复用产品SHA17324根入口与Windows #1890双SDK成功记录。本批中间物逻辑删除167,594,509 B，卷读数变化及三份摘要归档影响见唯一摘要。继续其它清单项，Task13最后。

@@ -1,3 +1,13 @@
+## 2026-12-11 舒适度任务24：17324 当前源取消与过期响应回归
+
+**清单场景与已有覆盖。** 对照第24项“历史查询和缩略图预览快/慢反馈，等待时可导航，取消后可重试，离页后不残留旧状态”。既有 a56、4a9 等 SHA 有定向自动化与空/带数据宿主边界记录；为避免复用旧测试结果冒充当前源，本轮重建当前产品源码测试程序集。checkout `7a6ed6f4c90e627f7bbf3b39a76735d9834a64cf` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 完全一致，`GscBuildCommit` 元数据亦为该产品SHA。
+
+**定向回归。** SDK 9.0.302、VSTest 17.14.1、Release：Playnite `net472` 的 `LatestRequestCoordinatorTests` 4/4、`WorkerIpcClientBehaviorTests` 13/13、`ProgressRecapOrderBehaviorTests` 20/20、`R11HistoryTimeNavigationBehaviorTests` 2/2；Worker `net8.0-windows10.0.19041.0` 的 `IpcReadCancellationRegistryTests` 3/3。合计42通过、0失败、0跳过，两组命令均exit 0。完整TRX、原始console日志、程序集身份、筛选器及SHA-256集中在[Task24当前源唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)。自动化子场景“已实施并验证”。
+
+**宿主、门禁与边界。** Windows-MCP快速截图为全黑帧，本轮不操作桌面，也没有当前SHA下带历史和预览数据的等待、取消、导航、返入重试及主题/窄窗/键盘/减少动效宿主证据；Task24整项继续“待验及原因”。没有源码、测试、脚本、资源或产品包变化，故复用产品SHA17324的根入口 `GameSaveCenter-一键构建安装运行.cmd` → `GameSaveCenter-Run.cmd` exit 0、TRX 2,184（2,114通过、0失败、70跳过）、0.6.73安装与六程序集身份及Windows workflow [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 基线/SDK10成功，不把本批自动化写成新产品交付。
+
+**本批清理。** 输出原位于 `.tmp/comfort-task24-current-17324e4f-20261211` 与 `...-worker-20261211`，初次 `Remove-Item` 被本批Roslyn编译服务器锁住的 `xunit.analyzers.dll` 阻止；按进程模块路径确认归属后正常 `dotnet build-server shutdown`，重核路径链/内容无重解析点、Git跟踪文件、嵌套工作树或引用进程，再以PowerShell `Remove-Item -LiteralPath -Recurse -Force` 删除并验证路径消失。成功删除的剩余逻辑量130,817,804 B（Playnite 7文件/9目录，Worker323文件/134目录）；C盘可用空间前后5,510,983,680 B不变，D盘从22,392,664,064增至22,523,772,928 B（+131,108,864）；第一次中止时已删部分没有成功输出计数，因此只报告这次准确核验的剩余删除量，卷差不完全归因于删除。Task13冻结验收继续最后。
+
 ## 2026-12-11 舒适度任务12：17324 当前源 Worker 恢复回归
 
 **场景、已有覆盖与缺口。** 对照[清单第12项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：隔离 Worker 读中断后继续、过期响应不跨游戏、硬重启后任务对账和重复点击不重复提交。旧 `87da` 有同名游戏 A→B→A 与中断恢复的带数据实机证据，但不是当前产品SHA；当前SHA可见重复备份/恢复提交与UIA仍缺，Task12总项继续“待验及原因”。

@@ -1,3 +1,7 @@
+## 2026-12-11 Task24 当前源取消与过期响应回归
+
+对照清单第24项“查询/预览等待时可导航、取消后可重试、离页不残留旧状态”：checkout `7a6ed6f4` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 无差异。本机 SDK 9.0.302 / VSTest 17.14.1 Release 定向回归 Playnite 39/39、Worker 3/3，合计42/42通过、0失败、0跳过；两套测试程序集的 GscBuildCommit 元数据均绑定17324。自动化子场景“已实施并验证”，Task24整体“待验及原因”：当前桌面捕获黑帧，本轮没有实际历史/画廊宿主等待、取消与重试操作。唯一TRX、console日志及清理计数见[Task24当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)。根入口、安装身份和Windows #1890双SDK成功沿用同产品SHA。继续其他任务，Task13最后。
+
 ## 2026-12-11 Task12 当前产品源稳定性回归
 
 对应清单第12项：SDK9.0.302 / VSTest17.14.1 的 Windows-MCP 本机 PowerShell 定向回归，Worker 8/8、Playnite IPC/通知17/17，合计25/25通过、0失败/0跳过；checkout `49f2dc68` 的 `src/tests` 与产品SHA `17324e4f`完全一致。受限执行器先前自动跳过12个本地Named Pipe用例，原因原文/TRX保留后改用本机环境完整复跑，没有删测或改断言。自动化子场景“已实施并验证”；当前SHA可见重复备份/恢复操作和UIA仍缺，Task12总项“待验及原因”。根入口/安装/六程序集/Windows #1890沿用17324同SHA成功证据。唯一摘要见[Task12当前源复核](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-49f2-20261211/summary.json)。本批4个测试输出目录已删除，逻辑167,594,509 B；卷空间读数及归因边界见摘要。继续其它可执行批次，Task13最后。

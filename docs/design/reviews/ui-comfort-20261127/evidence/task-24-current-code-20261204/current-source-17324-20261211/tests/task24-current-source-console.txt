@@ -1,0 +1,19 @@
+  正在确定要还原的项目…
+  已还原 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj (用时 3.08 秒)。
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj (用时 3.08 秒)。
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Core\GameSaveCenter.Core.csproj (用时 3.08 秒)。
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Contracts\GameSaveCenter.Contracts.csproj (用时 3.08 秒)。
+  已还原 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj (用时 3.09 秒)。
+  GameSaveCenter.Playnite.HostAuditSeeder -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\build\bin\GameSaveCenter.Playnite.HostAuditSeeder\release\GameSaveCenter.Playnite.HostAuditSeeder.dll
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\build\bin\GameSaveCenter.Contracts\release\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\build\bin\GameSaveCenter.Core\release\GameSaveCenter.Core.dll
+  GameSaveCenter.Playnite -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\build\bin\GameSaveCenter.Playnite\release\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-20261211\results\task24-current-source.trx
+
+已通过! - 失败:     0，通过:    39，已跳过:     0，总计:    39，持续时间: 15 s - GameSaveCenter.Playnite.Tests.dll (net472)

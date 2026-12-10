@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0c1ef730-63d4-4efa-830a-dda7dfa9b2de" name="lopmatu@SULT 2026-12-11 07:42:37" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-11T07:42:37.4130465+08:00" queuing="2026-12-11T07:42:37.4130470+08:00" start="2026-12-11T07:42:36.4680211+08:00" finish="2026-12-11T07:42:37.4185670+08:00" />
+  <TestSettings name="default" id="3c83cac1-5301-4e5f-ab68-5379be216203">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-11_07_42_37" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="247b4f39-a9ce-42fd-9a79-b2e6a7764392" testId="ed63dc3b-5c61-3544-d43a-0f7af7623c9f" testName="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests.OnlyFilteredHistoryReadsMayBeCancelledByTheirCaller" computerName="SULT" duration="00:00:00.0006756" startTime="2026-12-11T07:42:37.3228529+08:00" endTime="2026-12-11T07:42:37.3229152+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="247b4f39-a9ce-42fd-9a79-b2e6a7764392" />
+    <UnitTestResult executionId="91415ae0-a080-4ba9-9b8e-780fe58d347a" testId="7c560adf-f745-0462-e6c9-c45472820db7" testName="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests.CancellationArrivingBeforeRegistrationCancelsOnlyTheMatchingRead" computerName="SULT" duration="00:00:00.0087176" startTime="2026-12-11T07:42:37.2975341+08:00" endTime="2026-12-11T07:42:37.3145492+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="91415ae0-a080-4ba9-9b8e-780fe58d347a" />
+    <UnitTestResult executionId="a76738b0-2682-4764-9a20-2fcb907436e7" testId="0fd4d3cb-0843-b93b-8ad5-4ded7fa3bbd4" testName="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests.ActiveCancellationIsRemovedWhenItsReadCompletes" computerName="SULT" duration="00:00:00.0001399" startTime="2026-12-11T07:42:37.3233158+08:00" endTime="2026-12-11T07:42:37.3233531+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a76738b0-2682-4764-9a20-2fcb907436e7" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests.CancellationArrivingBeforeRegistrationCancelsOnlyTheMatchingRead" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task24-current-17324e4f-worker-20261211\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="7c560adf-f745-0462-e6c9-c45472820db7">
+      <Execution id="91415ae0-a080-4ba9-9b8e-780fe58d347a" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-worker-20261211\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests" name="CancellationArrivingBeforeRegistrationCancelsOnlyTheMatchingRead" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests.ActiveCancellationIsRemovedWhenItsReadCompletes" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task24-current-17324e4f-worker-20261211\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="0fd4d3cb-0843-b93b-8ad5-4ded7fa3bbd4">
+      <Execution id="a76738b0-2682-4764-9a20-2fcb907436e7" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-worker-20261211\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests" name="ActiveCancellationIsRemovedWhenItsReadCompletes" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests.OnlyFilteredHistoryReadsMayBeCancelledByTheirCaller" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-task24-current-17324e4f-worker-20261211\build\bin\gamesavecenter.worker.tests\release\gamesavecenter.worker.tests.dll" id="ed63dc3b-5c61-3544-d43a-0f7af7623c9f">
+      <Execution id="247b4f39-a9ce-42fd-9a79-b2e6a7764392" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-task24-current-17324e4f-worker-20261211\build\bin\GameSaveCenter.Worker.Tests\release\GameSaveCenter.Worker.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="GameSaveCenter.Worker.Tests.IpcReadCancellationRegistryTests" name="OnlyFilteredHistoryReadsMayBeCancelledByTheirCaller" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ed63dc3b-5c61-3544-d43a-0f7af7623c9f" executionId="247b4f39-a9ce-42fd-9a79-b2e6a7764392" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7c560adf-f745-0462-e6c9-c45472820db7" executionId="91415ae0-a080-4ba9-9b8e-780fe58d347a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0fd4d3cb-0843-b93b-8ad5-4ded7fa3bbd4" executionId="a76738b0-2682-4764-9a20-2fcb907436e7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 8.0.18)&#xD;
+[xUnit.net 00:00:00.10]   Discovering: GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.19]   Discovered:  GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.21]   Starting:    GameSaveCenter.Worker.Tests&#xD;
+[xUnit.net 00:00:00.26]   Finished:    GameSaveCenter.Worker.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>
