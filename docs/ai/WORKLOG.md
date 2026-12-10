@@ -1,3 +1,12 @@
+<a id="task1-3-current-host-control-recheck"></a>
+## 2026-12-10 Task1–3 当前宿主控制状态复核
+
+**场景、已有覆盖与缺口。** 对照清单第1–3项：两款同名合成游戏和媒体夹具、A/B差异交换/PNG导出/通知已读范围、以及历史页打开时后台 GameStopped 新版本提示与同名隔离，旧宿主 SHA `3744f1189d5405ca59799063cabb9efd582d164c` 的操作证据仍集中在首批宿主记录；当前源码与渲染器/事件传输变更适用范围见[前次复核](#task-1-3-current-source-recheck)。这些历史宿主结果不等于当前产品SHA重放。
+
+本次快速准备的当前产品 SHA 为 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`。PowerShell进程盘点未发现 Playnite、Playnite.DesktopApp 或 GameSaveCenter.Worker；既有隔离目录 `.tmp/comfort-ui-feedback-root-545180e8` 保留，未写入或播种库数据。Windows-MCP被动截图只显示用户的浏览器桌面；未切换窗口、输入或启动进程。因而当前 SHA 的带数据主页、Worker私有管道响应及第2/3项实际操作未发生，三项整体继续“待验及原因”。没有重试先前的 CEF `Access denied (0x5)` 启动路线，也没有把空profile算作宿主证据。
+
+当前根入口、安装身份和双SDK CI证据按 SHA 只在[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)维护；本次无源码/测试/脚本/资源变化，不重跑入口或CI。隔离profile作为后续重试材料保留；未清理临时产物。现阶段转做下一项可独立执行任务，Task13冻结验收仍最后。
+
 ## 2026-12-10 舒适度任务19：545 当前源 IME 路由复核
 
 **场景、已有覆盖与缺口。** 对照[清单第19项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#19-编号)：存档搜索、命令目录和游戏选框中的 IME Enter/Esc 次序、实际候选、粘贴、清空、英文输入和显式搜索。搜狗候选窗的实际宿主证据已有：Enter 不抢候选、Esc 关闭未提交组合态、Space 提交“你好”后显式搜索；该子场景“已有证据满足”，但默认输入法核实为搜狗，不能冒充 Microsoft Pinyin。

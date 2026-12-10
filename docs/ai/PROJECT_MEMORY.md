@@ -2,7 +2,7 @@
 
 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 已在 `origin/main`。一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0；SDK8.0.423 Release构建0警告/错误，TRX 2,184项（2,114通过、0失败、70 NotExecuted），ZIP/PEXT与安装版本及六程序集身份匹配。Windows #1869 的基线 job 148623560460、SDK10 job 148623559737 均成功；最终Render QA离屏430图、0 PROBLEM。
 
-图三设置布局自动化59/59，日历R11 41/41；今天标记有效12 DIP内缩、格高稳定。Task15 9项合成Playnite现有证据可见圆角↑/↓/×及排序/移除/重预览，相关实现未变，外观“已有证据满足”。我完成了隔离Playnite首次配置且日志载入0.6.73插件，但当前profile没有可见GSC主页/Worker/私有pipe dashboard，PID52964无窗口仍运行并保留。因此Task1–3宿主、Task18宿主与设置实际宿主均“待验及原因”，Task13最后。详见[唯一门禁和宿主记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)及[工作日志](WORKLOG.md)。
+图三设置布局自动化59/59，日历R11 41/41；今天标记有效12 DIP内缩、格高稳定。Task15 9项合成Playnite现有证据可见圆角↑/↓/×及排序/移除/重预览，相关实现未变，外观“已有证据满足”。Task1–3最新产品SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的隔离宿主仍无可见GSC主页、Worker或私有pipe dashboard；PID52964现已不存在，profile保留。Windows-MCP当前仅截图到用户浏览器桌面，未切换或输入，故Task1–3宿主仍“待验及原因”；Task18与设置实际宿主同样待验，Task13最后。详见[唯一门禁和宿主记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)及[当前宿主控制状态复核](WORKLOG.md#task1-3-current-host-control-recheck)。
 
 ## 2026-12-09 Task18 最终产品门禁与宿主边界
 
@@ -32,7 +32,7 @@ Task18日期格“今天”圆点只维护一份实现：`GscCalendarTodayMarker
 
 ## 2026-12-10 任务1–3当前源码身份复核
 
-旧隔离宿主历史覆盖仍有价值：同名游戏/目录/媒体、A/B 差异、PNG 哈希及 GameStopped 到达提示均曾实际操作；历史 SHA 为 `3744f1189d5405ca59799063cabb9efd582d164c`。但 `8110b6e4` 当前 profile 只显示空库 Playnite，没有 GSC 页面/Worker/私有管道；Task2 渲染器后续变化，Task3 传输加入心跳，故当前 SHA 可见场景1–3统一登记“待验及原因”。R11 `41/41` 覆盖新版本到达提示 UI，Task28 当前事件组 `44/44` 在相同生产事件源码上通过；根入口 TRX 内一项空闲事件心跳用例为 NotExecuted，不记通过。当前 profile 与PID保留，不强制结束；唯一细节见[任务1–3复核](WORKLOG.md#task-1-3-current-source-recheck)；Task13最后。
+旧隔离宿主历史覆盖仍有价值：同名游戏/目录/媒体、A/B 差异、PNG 哈希及 GameStopped 到达提示均曾实际操作；历史 SHA 为 `3744f1189d5405ca59799063cabb9efd582d164c`。当前产品SHA已推进至 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`；此前 `8110b6e4` 空库profile结果仅为历史诊断，不能代表当前SHA。最新隔离profile `.tmp/comfort-ui-feedback-root-545180e8` 仍保留，但PID52964现已不存在；Windows-MCP只见用户浏览器桌面，未进行当前宿主输入。Task2渲染器后续变化、Task3传输加入心跳，故当前可见场景1–3统一登记“待验及原因”。R11 `41/41` 覆盖新版本到达提示UI，Task28当前事件组 `44/44` 在相同生产事件源码上通过；根入口TRX内一项空闲事件心跳用例为NotExecuted，不记通过。唯一细节见[任务1–3复核](WORKLOG.md#task-1-3-current-source-recheck)和[最新宿主盘点](WORKLOG.md#task1-3-current-host-control-recheck)；Task13最后。
 
 ## 2026-12-09 Task5 当前产品源适用性
 
