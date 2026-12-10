@@ -1,3 +1,6 @@
+## 当前继续点（2026-12-11）
+
+Task1–3的17324e4f新profile和复用profile重启均由CEF Mojo Access denied阻断；未见GSC/Worker，未执行备份、恢复、A/B、已读、PNG或GameStopped操作。各项“待验及原因”，详细唯一记录见[Task1–3宿主复核](design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-隔离宿主启动复核)。之前同SHA根入口和两侧CI #1890仍由Task18 README引用。接下来继续用户第三点设置窗口主题/尺寸同步的UI批次；不停止整体目标，Task13最后。
 ## 最新接续（2026-12-11 Task18圆点门禁完成，继续Task1–3）
 
 当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 已在 `origin/main`。共享日历今天标记右侧有效内缩24→32 DIP，顶部16 DIP；R11 41/41，保留日期格尺寸、游戏选框、命令和滚动。根目录一键入口确认调用 `GameSaveCenter-Run.cmd` 并exit 0；TRX 2,184项（2,114通过、0失败、70跳过），0.6.73安装、ZIP/PEXT和六程序集身份一致。Windows workflow [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 基线job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 与SDK10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均completed/success。

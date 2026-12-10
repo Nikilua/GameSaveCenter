@@ -1,3 +1,6 @@
+## 2026-12-11 Task1–3 宿主启动边界与续办顺序
+
+隔离profile `comfort-task1-3-host-17324e4f-20261211` 的Playnite CEF Mojo通道Access denied会导致Startup Error、安全模式黑帧或启动后退出；复用此前可见的64款合成profile直接重启也遇到相同CEF错误。不要把UIA窗口存在或历史截图记为当前成功宿主。精确诊断、Runner exit1与当前场景缺口唯一记录在Task1–3 README和startup-dialog UIA JSON；现有同SHA根入口/CI身份仍引用Task18 README，不复制门禁证据。当前空测试TEMP已按仓库规则删除，profile/包/诊断保留。后续继续独立视觉/性能批次，Task13冻结验收放最后。
 ## 2026-12-11 Task18 日历圆点接续
 
 产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的日历今天标记有效右侧内缩24→32 DIP，顶边16 DIP不变；R11定向41/41通过。根入口exit 0，TRX 2,184（2,114/0/70），ZIP/PEXT和六程序集一致；Windows #1890 基线job 149353278424、SDK10 job 149353279478均成功。隔离Playnite带64款合成游戏可见该圆点、Worker显示正常，当前游戏0个存档版本；Dashboard直接pipe响应、日期筛选/清除/键盘/窄窗/减少动效仍未齐，故Task18总体“待验及原因”，圆点子场景“已实施并验证”。Task15画廊按钮“已有证据满足”，复用原9项实机图。唯一新宿主图、根日志、前后差分和状态见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。下一批继续Task1–3合成数据宿主与后台GameStopped提示，不写入真实profile；Task13最后。

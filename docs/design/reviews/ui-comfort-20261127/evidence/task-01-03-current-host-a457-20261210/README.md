@@ -43,3 +43,20 @@
 对照[清单第1–3项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：最终产品SHA `d976572588be93bda962a74082a775b1915e7c7f` 的隔离根入口已完成构建、TRX、发布、ZIP/PEXT、安装和六程序集身份核验；但Playnite启动阶段CEF `platform_channel.cc:108` 报 Access denied (0x5)，没有当前SHA的可见GSC主页、Worker dashboard或私有pipe响应。完整唯一根入口/CI/日志身份见[Task18最终SHA记录](../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁)。
 
 因此第1项仍缺同名匹配合成游戏、差异版本、媒体与主页真实操作；第2项仍缺当前SHA键盘A/B、已读范围与PNG导出；第3项仍缺当前SHA后台 `GameStopped` 新档提示、旧选择保持、计数更新及同名隔离。当前SHA通知订阅/累积/去重自动化15/15、Worker协调1/1，以及R11/Task28事件相关覆盖都不产生宿主写入事件；空闲心跳 `NotExecuted` 不计通过。三项总状态均为“待验及原因”。a457首页与Worker健康仅是此前基线，数据集及备份目标缺口不因新包安装而消失；不对真实库写入。Task13冻结验收仍最后执行。
+
+
+## 2026-12-11 当前产品 SHA 17324e4f 隔离宿主启动复核
+
+对照[清单第1–3项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：本轮新profile为`.tmp/comfort-task1-3-host-17324e4f-20261211/profile`，不触碰真实Playnite库。第一次启动出现CEF `mojo platform_channel.cc:108 Access denied (0x5)`和Playnite Startup Error恢复提示；按隔离profile恢复流程自行选择安全模式后，仅出现2040×1350黑帧窗口，没有GSC、Worker或私有管道dashboard。用同一 profile 复用Task18已安装的64款合成库重启，PID 30120在8秒内退出；`cef.log`再次记录CEF Mojo Access denied，`playnite.log`另有GPU供应商WMI拒绝访问。没有将该次重启记作宿主验证。
+
+新profile的`real-host-audit.ps1`重试使用SDK 8.0.423 Release、`-SkipInstallTests`：构建0警告/错误，安装扩展0.6.73；Runner等待真实`DashboardView.Loaded` 90秒后exit 1。安装程序集带文档HEAD身份`155b470bb94dfae8b44da34c93d8014336cd1c52`，但`src/`和`tests/`逐文件匹配产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72`。`-SkipInstallTests`没有测试结果、不能算测试通过或产品门禁。UI Automation启动对话框及选择记录见[结构化诊断](host/startup-dialog-uia-17324e4f-20261211.json)；Runner、CEF和窗口诊断原件位于本地`artifacts/task-01-03-host-17324e4f-20261211*`。
+
+| 清单项 | 场景、已有覆盖与当前缺口 | 状态 |
+| --- | --- | --- |
+| 1 | 两款同名游戏、双目录差异、3张截图和离线媒体。历史`a3c3f4cf`有过真实宿主路径/媒体证据；SHA `17324e4f`的Task18宿主确实可见64款合成游戏和Worker健康，但当前游戏无存档版本。新profile未显示GSC，仍缺匹配ID、差异备份、媒体与真实主页操作。 | **待验及原因** |
+| 2 | 键盘交换A/B、仅当前游戏通知已读、第三张截图上移并导出。历史比较结果0新增/2修改/0删除/+28 B，PNG 956×295、21,327 B；当前宿主没有版本、媒体/通知数据，也未执行这些操作。 | **待验及原因** |
+| 3 | 历史页打开时后台GameStopped产生新档提示，旧选择保持、计数更新且同名游戏不串页。当前源自动化覆盖已见于既有R11 41/41、Task28事件组44/44与订阅/累积/去重15/15、Worker协调1/1；这次没有Worker运行或游戏停止事件，不能证明UI提示和选择保护。 | **待验及原因** |
+
+精确产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的根入口、六程序集安装与Windows run #1890两SDK job已在[Task18唯一README](../task18-calendar-isolated-host-870ee-20261206/README.md)记录；本批只有文档/宿主尝试，不重跑产品门禁。隔离profile、当前可用安装和CEF/Runner诊断保留，以便继续复查启动边界。
+
+本轮清理仅删除空测试TEMP目录`.tmp/comfort-task1-3-host-17324e4f-20261211/test-temp-retry2`：删除前绝对路径在仓库`.tmp`内、0文件/0逻辑字节、0重解析点、无Git跟踪项、非工作树、无文档引用且无相关进程。使用PowerShell `Remove-Item -LiteralPath -Recurse -Force`后确认路径消失；逻辑删除0 B，C盘余量变化0 B，D盘增加8,192 B。profile、正式诊断、可用包和其他任务未清理。

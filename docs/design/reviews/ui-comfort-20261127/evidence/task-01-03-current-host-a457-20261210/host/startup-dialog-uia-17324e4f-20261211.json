@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-11",
+  "scenario": "isolated-real-playnite-startup",
+  "evidenceSource": "Windows-MCP UI Automation",
+  "profile": ".tmp/comfort-task1-3-host-17324e4f-20261211/profile",
+  "profileId": "6f796e75-8bd2-4ab5-ba72-43bc79975f5a",
+  "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "auditBuildHead": "155b470bb94dfae8b44da34c93d8014336cd1c52",
+  "sourceAndTestsMatchProductSha": true,
+  "setupRunner": {
+    "configuration": "Release",
+    "sdk": "8.0.423",
+    "skipInstallTests": true,
+    "buildWarnings": 0,
+    "buildErrors": 0,
+    "installedExtensionVersion": "0.6.73",
+    "installedAssemblyVersion": "0.6.73.0",
+    "installedAssemblyIdentity": "0.6.73+155b470bb94dfae8b44da34c93d8014336cd1c52",
+    "runnerExitCode": 1,
+    "failure": "Timed out after 90 seconds waiting for the real DashboardView.Loaded summary; controlled-host output is partial."
+  },
+  "firstLaunch": {
+    "playniteProcessId": 11988,
+    "executable": "D:/software/Playnite/Playnite.DesktopApp.exe",
+    "cefDiagnostic": "mojo platform_channel.cc:108 Access denied (0x5)",
+    "startupDialogTitle": "Startup Error",
+    "startupDialogText": "Playnite closed unexpectedly while starting. This is usually caused by 3rd party theme or extension. Do you want to start in safe mode with all 3rd party add-ons disabled?",
+    "buttons": ["是(Y)", "否(N)"],
+    "selectedButton": "是(Y)"
+  },
+  "followUp": {
+    "playniteWindowName": "EmptyWindowAutomationPeer",
+    "playniteWindowSize": "2040x1350",
+    "screenshotResult": "black frame; no visual host pass",
+    "gameSaveCenterPageObserved": false,
+    "workerProcessObserved": false,
+    "privatePipeDashboardCaptured": false,
+    "backupOrRestorePerformed": false,
+    "realProfileTouched": false
+  },
+  "retainedDiagnostics": [
+    "artifacts/task-01-03-host-17324e4f-20261211/host-startup-blocker.json",
+    "artifacts/task-01-03-host-17324e4f-20261211-retry2/host-window-exposure.json",
+    "artifacts/task-01-03-host-17324e4f-20261211-retry2/runner-metadata.json",
+    "artifacts/task-01-03-host-17324e4f-20261211-retry2/dev-install-report.txt",
+    "artifacts/build-diagnostics/20261210T192350649Z-0d463ae9"
+  ],
+  "status": "待验及原因"
+}

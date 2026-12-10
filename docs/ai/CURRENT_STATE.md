@@ -1,3 +1,6 @@
+## 2026-12-11 Task1–3 隔离宿主启动复核
+
+SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的64款合成Playnite曾由根入口成功呈现日历与Worker；本轮新profile和复用profile重启均遇CEF Mojo Access denied，未取得当前主页、Worker pipe或数据操作。Task1同名双目录/截图/媒体、Task2键盘范围与PNG导出、Task3后台GameStopped提示/选择保护均“待验及原因”。自动化已有覆盖不等于宿主结果。Runner exit1、错误对话框、进程及清理记录见[Task1–3唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-隔离宿主启动复核)。下一批核对设置窗口与插件宿主的主题/尺寸同步；Task13冻结验收仍最后。
 ## 2026-12-11 Task18 日历圆点 24→32 DIP 与 Task1–3 接续
 
 对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：共享今天标记有效右侧内缩24→32 DIP、顶部16 DIP，日期格高度、游戏选框、日期命令、焦点和滚动未变。SDK8.0.423定向R11 41/41、0失败/跳过；深浅/窄窗/高对比度离屏前后图只作自动化证据。产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 已推送 `origin/main`；根入口exit 0，TRX 2,184（2,114通过、0失败、70跳过），版本0.6.73、ZIP/PEXT和六程序集身份匹配。Windows run [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 基线job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 与SDK10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均completed/success。
