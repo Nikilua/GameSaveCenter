@@ -283,5 +283,52 @@
     "automatedSubscenarioStatus": "已实施并验证",
     "microsoftPinyinActualHostStatus": "待验及原因",
     "interpretation": "These are current-root automated composition and key-routing tests, not a Microsoft Pinyin candidate-window interaction. The brief Playnite capture attempt used an empty isolated profile and is documented in the Task18 README; no IME input was sent."
+  },
+  "currentProduct545Recheck": {
+    "date": "2026-12-10",
+    "rootEntrySha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+    "productSourceSha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+    "sourceAndTestsMatchRootSha": true,
+    "sourceDiffSince4a9": [
+      "tests/GameSaveCenter.Playnite.Tests/R11HistoryTimeNavigationBehaviorTests.cs (calendar test additions; Task19 test cases remain unchanged)"
+    ],
+    "tested": [
+      "GameSaveCenter.Playnite.Tests.CommandDirectoryKeyboardBehaviorTests.ImeCompositionKeepsEnterAndEscapeOutOfCommandRoutingUntilCommit",
+      "GameSaveCenter.Playnite.Tests.GamePickerKeyboardBehaviorTests.ImeProcessedAndArrowKeysRemainInThePickerInputRoute",
+      "GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionStaysActiveWhenResultAndCompositionOverlap",
+      "GameSaveCenter.Playnite.Tests.R11HistoryTimeNavigationBehaviorTests.SaveHistoryImeCompositionKeepsEnterForImeAndRequiresExplicitSearch"
+    ],
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "automatedSubscenarioStatus": "已实施并验证",
+    "actualSogouHostStatus": "已有证据满足",
+    "microsoftPinyinActualHostStatus": "待验及原因",
+    "pasteAndEnglishActualHostStatus": "待验及原因",
+    "trxs": [
+      {
+        "path": "tests/current-source-545180e8/wpf.CommandDirectoryKeyboardBehaviorTests.trx",
+        "sha256": "47AD4AA8FA24763FC8891880B417C3117801BED7C6F1C30DECE22B776C08C51F"
+      },
+      {
+        "path": "tests/current-source-545180e8/wpf.GamePickerKeyboardBehaviorTests.trx",
+        "sha256": "C4A55DFD71FEF026088E5B36F7E4A0603B9AF426AE7332AC1EF44B3BAE9B3CBE"
+      },
+      {
+        "path": "../task-07-visible-host-ffb461dc-20261207/tests/current-source-545180e8/wpf.R11HistoryTimeNavigationBehaviorTests.trx",
+        "sha256": "FCE7F9C900A40C0131C50AA9A25C50761E4A99B748E5E412D7FF56BC3F3B774E"
+      }
+    ],
+    "rootGate": {
+      "oneClickExitCode": 0,
+      "calls": "GameSaveCenter-Run.cmd",
+      "trx": "2184 total / 2114 passed / 0 failed / 70 NotExecuted",
+      "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544",
+      "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460",
+      "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737",
+      "bothJobs": "completed/success"
+    },
+    "interpretation": "The four tests use WPF TextComposition/key-event routing. They do not verify a physical Microsoft Pinyin candidate window, paste/clear/English input in Playnite, or a new host run on product SHA 545. The prior real-host result is the Sogou control case."
   }
 }

@@ -1,3 +1,15 @@
+## 2026-12-10 舒适度任务19：545 当前源 IME 路由复核
+
+**场景、已有覆盖与缺口。** 对照[清单第19项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#19-编号)：存档搜索、命令目录和游戏选框中的 IME Enter/Esc 次序、实际候选、粘贴、清空、英文输入和显式搜索。搜狗候选窗的实际宿主证据已有：Enter 不抢候选、Esc 关闭未提交组合态、Space 提交“你好”后显式搜索；该子场景“已有证据满足”，但默认输入法核实为搜狗，不能冒充 Microsoft Pinyin。
+
+545 同 SHA 根入口隔离 TRX 中，命令目录组合态 1/1、选框 `ImeProcessed` 路由 1/1、历史搜索组合态 2/2，通过四个相关测试；0 失败、0 NotExecuted。测试确认 WPF TextComposition/Key 事件路由以及结果变化期间组合态继续，不验证实体 Microsoft Pinyin 候选窗。原始 TRX 中命令目录与选框两份归档在 Task19 唯一摘要目录；历史搜索 TRX 复用 Task7 当前源同 SHA 原件，避免重复副本。[Task19 摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)记录产品/测试身份、原始哈希和复用路径。
+
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的根入口上一批 exit 0，TRX 2,184 项（2,114/0/70），隔离安装六程序集身份匹配；Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线与 SDK 10.0.401 jobs 均成功。本批仅归档现有同 SHA 回归并更新文档，无代码、测试或脚本变化，不重复执行根入口/CI。性能没有可归因的产品改动目标。
+
+**实机边界和状态。** Microsoft Pinyin 候选次序、Playnite 实际粘贴/清空/英文输入仍“待验及原因”，Task19 总项继续“待验及原因”。本批没有操作桌面或改 Windows 默认输入法：Computer Use runtime 初始化两次因内核资产路径不存在失败，随后 Windows-MCP 控制状态为 `user`，尊重当前桌面控制。Task13 冻结验收仍最后。
+
+**磁盘与临时产物。** 批次开始 C/D 余量为 4,676,354,048 / 5,712,449,536 B，结束为 4,669,304,832 / 5,712,273,408 B（变化 -7,049,216 / -176,128 B；本批未清理临时数据，余量变化不归因于 TRX 归档）。未新建或删除临时目录；仅将两份当前 root TRX 复制至 Task19 唯一证据目录，并复用 Task7 已归档的 R11 原件。
+
 ## 2026-12-10 舒适度任务7：545 当前源导航回归归并
 
 **场景、已有覆盖与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、搜索筛选后定位、回顾图跨行换位/移除后重预览。ffb 带数据宿主的历史搜索/详情与 Task15 870ee 宿主的 8→7、移除、重预览来自旧 SHA，但相关回顾业务文件与当前产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 一致；这些未变路径子场景“已有证据满足”。
