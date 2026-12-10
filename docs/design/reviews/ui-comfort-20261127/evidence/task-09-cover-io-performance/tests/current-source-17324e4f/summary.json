@@ -1,0 +1,110 @@
+{
+  "evidenceRoot": "docs/design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance",
+  "task": 9,
+  "checkoutSha": "19079143d54e65623db1a253dac6fcad3b0b430f",
+  "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "comparedPreviousProductSha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+  "task9SourceAndTestPathsUnchanged": true,
+  "sourceTestDiffBetweenProductShas": [
+    "M\tsrc/GameSaveCenter.Playnite/Themes/DesignTokens.xaml",
+    "M\ttests/GameSaveCenter.Playnite.Tests/R11HistoryTimeNavigationBehaviorTests.cs"
+  ],
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release; Worker net8.0-windows10.0.19041.0; Playnite net472",
+  "isolatedOutputRoot": ".tmp/comfort-task9-current-source-19079143-20261211/build-isolated",
+  "dependencyCache": "Pre-existing user NuGet cache used as dependency input; build/test/TRX/temp isolated in this batch .tmp.",
+  "assemblies": [
+    {
+      "name": "GameSaveCenter.Worker.Tests.dll",
+      "productVersion": "0.6.73+19079143d54e65623db1a253dac6fcad3b0b430f",
+      "bytes": 938496,
+      "sha256": "2B4E262D300AC3FEBDF515A869286E3D0F8489BE134B4AB9A3ACBF44D8D132E5"
+    },
+    {
+      "name": "GameSaveCenter.Playnite.Tests.dll",
+      "productVersion": "0.6.73+19079143d54e65623db1a253dac6fcad3b0b430f",
+      "bytes": 2651648,
+      "sha256": "0AE96A0D12409569B76C7EB3A5052CE545B3ADABB849DF7703DC07851DDEECC7"
+    }
+  ],
+  "tests": {
+    "groups": [
+      {
+        "file": "worker.BackupCoverTests.trx",
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "bytes": 8098,
+        "sha256": "3E3E86AAB8027AE67716F54BA9958AF65EF13C824EDF0BC694A796946F26BE45"
+      },
+      {
+        "file": "playnite.AsyncThumbnailLoader-Placeholder-Budget.trx",
+        "total": 16,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "bytes": 27864,
+        "sha256": "32783308728C4EA3DEE11566503B470D4654345FB0041DD9FA8CD495B9594BC8"
+      },
+      {
+        "file": "playnite.AsyncThumbnailImage-MediaThumbnailConverter.trx",
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "bytes": 9583,
+        "sha256": "2C0A8FD93E987225092AE07DA5EBA1B3484F04E296E912884B38AB3030EE75A2"
+      }
+    ],
+    "total": 25,
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "exitCodes": {
+      "playniteThumbnailGroups": 0,
+      "worker": 0,
+      "thumbnailControlGroups": 0
+    }
+  },
+  "previousPerformanceEvidence": {
+    "baselineLocalMedianP95Ms": "5.1893/5.6877",
+    "baselineMixedMedianP95Ms": "5.0060/5.2723",
+    "candidateLocalMedianP95Ms": "5.3702/5.7148",
+    "candidateMixedMedianP95Ms": "5.3314/5.7123",
+    "candidateConclusion": "实测收益不足",
+    "candidateReverted": true,
+    "unreachableUnc": "single >7s; four unique UNC paths >10s, no improvement"
+  },
+  "visibleHostEvidence": "See README.md sections for 87da ordinary local first cover, game switching, theme and 1040x700 host; the Task9 source/test paths are unchanged, but this is not a 17324 package replay.",
+  "currentProductGate": {
+    "rootEntry": "GameSaveCenter-一键构建安装运行.cmd called GameSaveCenter-Run.cmd; exit 0; TRX 2184 (2114 passed/0 failed/70 skipped); ZIP/PEXT/install/six assembly identities match",
+    "windowsRun": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+    "jobs": "completed/success",
+    "reason": "No product files changed; reuse exact product SHA gate from Task18 README."
+  },
+  "statuses": {
+    "automation": "已实施并验证",
+    "ordinaryLocalFirstImageAndSwitch": "已有证据满足",
+    "performanceCandidate": "实测收益不足",
+    "task": "待验及原因"
+  },
+  "missing": [
+    "visible Playnite first image under controlled slow I/O",
+    "overlapping stale thumbnail response after switching games",
+    "host peak concurrency",
+    "narrower than 1040 DIP host"
+  ],
+  "consoleArchive": {
+    "path": "diagnostics/current-source-19079143/task9-current-source-sdk9-transcripts.zip",
+    "sha256": "CF6B6706726E682057ACA48B64BEFEB676E51A872C818FF58DF704C7F242409E",
+    "bytes": 3342,
+    "entries": {
+      "task9-current-source-focused-sdk9.txt": "A3A9C3349055DBBE91B730DC0CF1F5BFCE65F2BBBEA17F0DEEE5CD69834CF3B5",
+      "task9-current-source-thumbnail-controls-sdk9.txt": "72A12F1B2EDCE66150DBF44ED6E6290E47C9C9F837B8D35B22FE6E0EB561E0F2"
+    }
+  }
+}

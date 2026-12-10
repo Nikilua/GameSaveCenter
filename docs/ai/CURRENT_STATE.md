@@ -1,3 +1,6 @@
+## 2026-12-11 Task9 当前产品源码缩略图回归
+
+清单第9项当前源定向回归：Worker封面4/4、Playnite缩略图/占位/预算16/16、图像/转换器5/5，合计25/25通过、0失败/跳过。Task9十个相关源/测试文件与产品SHA17324一致；545→17324差异只有日历token与日历键盘测试。性能候选本地慢3.5%/6.5%，UNC不改善，记“实测收益不足”且不改实现；Task9整体仍因慢I/O可见首图、旧请求重叠/峰值并发及窄窗实机缺口而“待验及原因”。实际普通本地首图/游戏切换沿用87da宿主证据，不冒称当前包。唯一TRX、摘要、原始控制台、门禁与宿主边界见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#task9-current-product-17324e4f)。Task1–3 CEF宿主边界不变，继续其他可执行项，Task13最后。
 ## 2026-12-11 Task8 当前源码性能复测
 
 对照清单第8项：既有实际Playnite证据覆盖100/10,139、全历史精确搜索1/1、画廊9/9和3×3预览；动作到首批/首图、慢I/O、旧请求重叠与峰值并发仍缺。当前文档HEAD `b08d71831ad9a8c43c60a3386442554b5e0d151d` 的 `LargeLibraryPerformanceTests` 隔离重建运行5/5、0失败/跳过；2,000款、预热5次、30次 `SearchText→FilteredCount` P50/P95/max为46/49/62 ms，未证明相对545/d525有稳定收益，记“实测收益不足”，没有改产品代码。Task8总体“待验及原因”。唯一自动化/离屏/宿主边界、诊断、TRX与根入口/CI SHA沿用关系见[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#task8-current-source-b08-20261211)；产品SHA17324的根入口和Windows #1890仍成功。下一项继续Task9当前源慢I/O/缩略图响应核对；Task13最后。
