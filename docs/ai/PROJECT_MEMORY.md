@@ -2995,3 +2995,7 @@ Task5 窄列宽子场景已自动化/离屏验证，最终产品 SHA `d525b7e606
 ## 2026-12-10 Task9 当前产品 SHA 545 缩略图回归
 
 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 根入口 TRX 的 Task9 封面/缩略图相关类 25/25 通过、0 失败/跳过；与 87da 实际宿主相比，相关 Worker/Playnite 实现文件无差异，正常本地首图与同名游戏切换可继续登记“已有证据满足”。慢 I/O 下实际首图、宿主级旧请求重叠、峰值并发和低于 1040 DIP 窗口仍缺；现有移出文件检查/限流性能候选没有收益，记“实测收益不足”，Task9 整体“待验及原因”。本批只归档根入口 TRX摘要/原件和更新文档，没有代码改动；产品 SHA 545 根入口与 Windows #1869 双 SDK job 已成功。唯一记录见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#2026-12-10-当前产品-sha-545-缩略图测试复核)。Task13最后。
+
+## 2026-12-10 Task7 当前产品 SHA 545 导航覆盖
+
+545 产品根入口 TRX 中导航/回顾四组行为测试 80/80 通过（18+20+1+41）；增加用例来自 Task18 共用的 R11 日历测试。历史搜索/详情与 Task15 回顾换序的旧可见宿主路径同源且业务代码未变，子场景“已有证据满足”；主机当前 UIA/读屏顺序仍待，Task7总项“待验及原因”。本轮 Computer Use 初始化资产路径失败且控制状态显示 `user`，没有操作桌面；Task1–3 当前源带数据宿主也待，继续推进其他独立项。详情见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-10-当前产品-sha-545-根入口行为复核)。Task13最后。

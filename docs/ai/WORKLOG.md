@@ -1,3 +1,13 @@
+## 2026-12-10 舒适度任务7：545 当前源导航回归归并
+
+**场景、已有覆盖与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、搜索筛选后定位、回顾图跨行换位/移除后重预览。ffb 带数据宿主的历史搜索/详情与 Task15 870ee 宿主的 8→7、移除、重预览来自旧 SHA，但相关回顾业务文件与当前产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 一致；这些未变路径子场景“已有证据满足”。
+
+同 SHA 根入口已有四组导航/回顾测试：`CompactWorkspaceTableViewportBehaviorTests` 18/18、`ProgressRecapOrderBehaviorTests` 20/20、`R07ResizeStressBehaviorTests` 1/1、`R11HistoryTimeNavigationBehaviorTests` 41/41，合计 80/80 通过、0 失败、0 NotExecuted。较 12 月 7 日旧摘要 72/72 多 8 项来自 Task18 共用的当前日历用例；Task7 排序业务实现未变。原始 TRX 和哈希在[Task7 当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/tests/current-source-545180e8/summary.json)。545 产品上一批根入口 exit 0、TRX 2,184（2,114/0/70）、安装六程序集匹配；Windows run [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线与 SDK 10.0.401 job 均成功。本批无代码变化，沿用同 SHA 门禁。
+
+**可见宿主边界和状态。** UIA/屏幕阅读器顺序仍无实证，Task7 总项“待验及原因”。本轮 Computer Use node_repl 初始化两次因内核资产路径不存在失败；随后 Windows-MCP 控制状态为 `user`，未抢桌面、没有新的可见宿主操作。Task1–3 带数据/后台通知当前 SHA 宿主也仍待；继续可独立推进项，Task13最后。
+
+**磁盘与临时产物。** 批次开始 C/D 余量为 4,676,423,680 / 5,714,382,848 B，结束为 4,672,581,632 / 5,713,965,056 B（变化 -3,842,048 / -417,792 B；本批没有临时清理，余量变化不归因于测试证据归档）。没有新建或删除临时运行目录；四份同 SHA TRX 和摘要 JSON 归档于 Task7 唯一证据目录。
+
 ## 2026-12-10 舒适度任务9：545 当前源缩略图回归
 
 **场景、已有覆盖与缺口。** 对照[清单第9项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#9-编号)：合成慢 I/O/离线封面下检查图库读取、首张可见、切游戏后的过期任务与峰值并发。旧 SHA 87da 的 Light/Dark、关闭动效、1040×700 DIP 正常本地首图和同名游戏切换已有真实宿主记录；Task9 相关 Worker/Playnite 源文件相对该可见宿主 SHA 逐项比较无差异，因此正常路径子场景“已有证据满足”，不声称在当前整包重放。

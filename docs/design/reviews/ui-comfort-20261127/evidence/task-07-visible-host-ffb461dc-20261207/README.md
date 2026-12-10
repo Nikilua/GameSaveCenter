@@ -59,3 +59,11 @@ Windows [run #1807](https://github.com/Nikilua/GameSaveCenter/actions/runs/47712
 **可复用证据与限制。** ffb 历史搜索 1/1、版本详情安全恢复提示、深色图库 9/9/选择与 870ee 的 8→7/移除/重预览/键盘焦点操作，适用于这些未变业务路径，对应子场景登记“已有证据满足”。截图仍分别来自旧产品包；不证明 4a9 的行内日历布局或安装包实机。Task7 当前源完整入口沿用隔离 PID `40980` 的预检失败记录，入口未调用 `GameSaveCenter-Run.cmd`，也没有 4a9 安装身份。
 
 **待验状态。** 实机主窗口 UIA 仍为 `EmptyWindowAutomationPeer`，没有实际可读屏顺序或播报证据。当前源 UIA/读屏子场景和 Task7 总项均“待验及原因”；4a9 Windows #1836 两 SDK jobs 已 success。本批仅做文件级适用性核对，没有启动 Playnite或改合成 profile；Task13 冻结验收仍最后执行。
+
+## 2026-12-10 当前产品 SHA 545 根入口行为复核
+
+**场景与可复用证据。** 对照[清单第7项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、搜索或筛选后定位、回顾图跨行换序/移除并重预览。ffb 的窄窗历史搜索、版本详情安全提示、深色图库选择与 Task15 的 8→7、移除、重预览宿主操作仍只表示旧包中的实际操作；Task7 相关历史与回顾业务实现经逐文件比较与当前产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 一致，因此未变路径可复用，不能声称在 545 安装包重放。
+
+**自动化和产品门禁。** 545 同 SHA 根入口 TRX 中，`CompactWorkspaceTableViewportBehaviorTests` 18/18、`ProgressRecapOrderBehaviorTests` 20/20、`R07ResizeStressBehaviorTests` 1/1、`R11HistoryTimeNavigationBehaviorTests` 41/41，合计 80/80 通过、0 失败、0 NotExecuted。较 12 月 7 日的 72/72 汇总，增加的 8 个用例来自与 Task18 共用的 R11 当前日历覆盖，不表示回顾排序逻辑发生改变。四份原始 TRX 和哈希见[当前 SHA 摘要](tests/current-source-545180e8/summary.json)。产品 SHA 根入口上一批 exit 0、TRX 2,184 项（2,114/0/70）、隔离安装六程序集身份匹配；Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线与 SDK 10.0.401 job 均成功，详见[门禁记录](../../../../../ai/WORKLOG.md)。本批仅整理同 SHA 证据，不改代码或重跑入口。
+
+**状态与缺口。** 历史搜索/详情旧宿主子场景与 Task15 回顾换序子场景为“已有证据满足”，当前四组定向自动化为“已实施并验证”；实际 UIA/屏幕阅读器顺序仍“待验及原因”，Task7 总项保持“待验及原因”。本轮 Computer Use runtime 初始化失败且桌面控制状态仍为 `user`，没有抢占或操作桌面；因此没有新的当前 SHA 可见宿主证据。Task13 冻结验收仍最后执行。

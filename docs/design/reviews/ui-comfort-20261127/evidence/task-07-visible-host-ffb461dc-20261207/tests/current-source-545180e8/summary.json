@@ -1,0 +1,75 @@
+{
+  "task": 7,
+  "product_sha": "545180e884abe4b1957bd75fb8f1e56b7123f2a7",
+  "reference_host_product_sha": "ffb461dcfe92b969c5c2d11021599bced6ac6b6",
+  "current_source_match": true,
+  "root_gate": {
+    "one_click_exit_code": 0,
+    "trx_total": 2184,
+    "passed": 2114,
+    "failed": 0,
+    "not_executed": 70,
+    "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544",
+    "baseline_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460",
+    "sdk10_job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737",
+    "both": "completed/success"
+  },
+  "selected_test_groups": [
+    "CompactWorkspaceTableViewportBehaviorTests",
+    "ProgressRecapOrderBehaviorTests",
+    "R07ResizeStressBehaviorTests",
+    "R11HistoryTimeNavigationBehaviorTests"
+  ],
+  "totals": {
+    "total": 80.0,
+    "passed": 80.0,
+    "failed": 0.0,
+    "not_executed": 0.0
+  },
+  "trx": [
+    {
+      "trx": "wpf.CompactWorkspaceTableViewportBehaviorTests.trx",
+      "total": 18,
+      "passed": 18,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 30374,
+      "sha256": "46E66CA6E3BE57E6F0A9DF844B38B925451C1810DBE5511872E87DA66EDAD938"
+    },
+    {
+      "trx": "wpf.ProgressRecapOrderBehaviorTests.trx",
+      "total": 20,
+      "passed": 20,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 32714,
+      "sha256": "8EC19CA7802F84A5EDAB96EC1726DFE65C6AA407E338177B817598E90615873C"
+    },
+    {
+      "trx": "wpf.R07ResizeStressBehaviorTests.trx",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 4976,
+      "sha256": "9BD4A20B4DEA3F89362ACDE676AF66CC5DC93F3F29CA0EFEF47BD64C1F2ED227"
+    },
+    {
+      "trx": "wpf.R11HistoryTimeNavigationBehaviorTests.trx",
+      "total": 41,
+      "passed": 41,
+      "failed": 0,
+      "not_executed": 0,
+      "test_assembly_codebase": "[repo]\\.tmp\\comfort-ui-feedback-root-545180e8\\build\\bin\\GameSaveCenter.Playnite.Tests\\Release\\net472\\GameSaveCenter.Playnite.Tests.dll",
+      "bytes": 67456,
+      "sha256": "FCE7F9C900A40C0131C50AA9A25C50761E4A99B748E5E412D7FF56BC3F3B774E"
+    }
+  ],
+  "source_diff_from_host_sha": [
+    "tests/GameSaveCenter.Playnite.Tests/R11HistoryTimeNavigationBehaviorTests.cs (changed; shared with Task18 calendar coverage)"
+  ],
+  "task7_product_logic_diff_from_host_sha": []
+}
