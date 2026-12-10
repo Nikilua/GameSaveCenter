@@ -13,7 +13,32 @@
     "buildIdentity": "9b339cc8b30b54d04fc53e428aa5ffad607d1f19"
   },
   "evidenceKind": "offscreen WPF test render, not Playnite host",
-  "hostStatus": "待验及原因：current-SHA visible Playnite page not obtained",
+  "productSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "markerStatus": "已实施并验证",
+  "hostStatus": "同SHA隔离Playnite显示深色日历和32 DIP标记；主页显示Worker正常；当前合成游戏无存档版本；私有pipe存在但dashboard.get响应未单独存证。Task18整体仍待验。",
+  "finalGate": {
+    "rootEntry": "GameSaveCenter-一键构建安装运行.cmd -> GameSaveCenter-Run.cmd",
+    "runId": "20261210T174333838Z-07364787",
+    "exitCode": 0,
+    "trx": { "total": 2184, "passed": 2114, "failed": 0, "skipped": 70 },
+    "zipBytes": 45849137,
+    "pextBytes": 45849137,
+    "installedVersion": "0.6.73",
+    "assemblies": "6/6 ProductVersion 0.6.73+17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+    "workflowRun": 48602715234,
+    "baselineJob": { "id": 149353278424, "conclusion": "success" },
+    "sdk10Job": { "id": 149353279478, "conclusion": "success" }
+  },
+  "visibleHost": {
+    "profile": ".tmp/comfort-task18-root-17324e4f-20261211-01/profile",
+    "playnitePid": 36432,
+    "workerPid": 18744,
+    "syntheticGames": 64,
+    "selectedGame": "GSC Audit Synthetic 001",
+    "archiveVersions": 0,
+    "darkScreenshot": "visible-playnite-dark-calendar-32dip-17324e4f.png",
+    "galleryEvidence": "../../../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg"
+  },
   "files": [
     {
       "name": "calendar-page-today-selected-inset-24dip-dark-620x500.png",

@@ -1,3 +1,7 @@
+## 2026-12-11 Task18 日历圆点接续
+
+产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的日历今天标记有效右侧内缩24→32 DIP，顶边16 DIP不变；R11定向41/41通过。根入口exit 0，TRX 2,184（2,114/0/70），ZIP/PEXT和六程序集一致；Windows #1890 基线job 149353278424、SDK10 job 149353279478均成功。隔离Playnite带64款合成游戏可见该圆点、Worker显示正常，当前游戏0个存档版本；Dashboard直接pipe响应、日期筛选/清除/键盘/窄窗/减少动效仍未齐，故Task18总体“待验及原因”，圆点子场景“已实施并验证”。Task15画廊按钮“已有证据满足”，复用原9项实机图。唯一新宿主图、根日志、前后差分和状态见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。下一批继续Task1–3合成数据宿主与后台GameStopped提示，不写入真实profile；Task13最后。
+
 ## 当前舒适度目标接续（2026-12-10 Task28）
 
 d976 当前产品 SHA 的 Task28 自动化子场景已汇合成一份唯一摘要：根入口相关 TRX 43/43，加本机 Windows-MCP NamedPipe 空闲退避 1/1；测试程序集 ProductVersion、TRX 和控制台哈希均在 Task28 摘要。该批只记录证据，没有产品改动；总项仍因当前 SHA 可见非空任务离页/重入及睡眠恢复/UIA缺口保持待验。受限执行器首次 NotExecuted 与 SDK9 无输出预检保留作诊断，不算通过。继续目标1–30，Task13最后；不要重复构造Task28证据副本。
@@ -3056,3 +3060,4 @@ d976 的正式根入口通知行为组 13/13 覆盖 Escape 归焦与 Space 重�
 ## 2026-12-11 Task18 日历标记24→32 DIP候选
 
 用户再次指出今天圆点贴边。d976是24 DIP右距，本候选把生产共享偏移X从-16调到-24，右距32 DIP、顶部16 DIP，布局间距/日期命令/游戏选框/滚动不变。Demo checkout `GameSaveCenter.AcrylicFork`（`b09cba6a32bb9d18bf44e71d93ce242dcea17869`）已检查但没有日历组件。SDK8.0.423定向R11 41/41通过，离屏前后图在Task18唯一README同一 `today-marker/r12-24-to-32dip-20261211/` 目录；测试使用提交前HEAD作为`GSC_BUILD_COMMIT`，不是最终产品SHA。屏幕图像黑屏，无新宿主证据；根入口/安装身份/全量TRX/最终SHA双SDK CI待执行，Task18总项“待验及原因”。Task15画廊按钮仍复用9项合成Playnite图，状态“已有证据满足”。先完成本候选根门禁，再继续其它清单任务；Task13最后。
+## 当前舒适度目标接续（2026-12-10 Task28）

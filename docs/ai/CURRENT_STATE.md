@@ -1,3 +1,11 @@
+## 2026-12-11 Task18 日历圆点 24→32 DIP 与 Task1–3 接续
+
+对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：共享今天标记有效右侧内缩24→32 DIP、顶部16 DIP，日期格高度、游戏选框、日期命令、焦点和滚动未变。SDK8.0.423定向R11 41/41、0失败/跳过；深浅/窄窗/高对比度离屏前后图只作自动化证据。产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 已推送 `origin/main`；根入口exit 0，TRX 2,184（2,114通过、0失败、70跳过），版本0.6.73、ZIP/PEXT和六程序集身份匹配。Windows run [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 基线job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 与SDK10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均completed/success。
+
+同SHA隔离Playnite已呈现带64款合成游戏的日历；当前游戏没有存档版本，Worker状态显示正常。深色实机截图见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。UI树快照曾显示浅色页面，但后续屏幕保存黑帧，不将其登记为可复核图片；主页dashboard.get响应尚未单独存证，窄窗/键盘/减少动效宿主场景仍待。第15项画廊↑/↓/×按钮“已有证据满足”，复用9项合成数据[唯一实机图](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。因此日历圆点子场景“已实施并验证”，Task18总项仍“待验及原因”。
+
+接下来继续清单第1–3项：新建专用隔离宿主数据，核对同名差异/备份与后台新档提示；沿用产品SHA `17324e4f` 已完成的根入口及双SDK门禁，不复用或改写真实库。各任务唯一覆盖和缺口见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。Task13冻结验收最后执行。
+
 ## 2026-12-10 Task28 d976 当前源稳定性回归
 
 对照清单第28项：d976 根 TRX 中任务广播/索引/通知去重/页面切换等 Task28 关联用例43/43通过；根运行因执行环境 NamedPipe 能力检查而未执行空闲退避用例。随后使用 Windows-MCP 本机 PowerShell、ProductVersion 为 `0.6.73+d976572588be93bda962a74082a775b1915e7c7f` 的测试程序集补跑该用例，1/1通过、0失败/跳过，TRX与控制台哈希只在[Task28唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-28-reentry-current-20261207/summary.json)记录。自动化子场景44/44“已实施并验证”；可见非空任务离页/返入、睡眠恢复与浅色/窄窗/键盘/UIA仍“待验及原因”，Task28总项不升格。根入口及Windows #1884两侧门禁沿用[Task18 d976记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13最后。
@@ -1419,3 +1427,4 @@ d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→S
 ## 2026-12-11 Task18 32 DIP候选及门禁状态
 
 当前 HEAD `9b339cc8b30b54d04fc53e428aa5ffad607d1f19`（Task23文档批次已推送）；工作树有本批日历令牌/回归改动。候选把右侧有效内缩从24调到32 DIP、顶部16 DIP不变；SDK8.0.423 R11 41/41、0失败、0跳过，自动化/离屏证据位于Task18唯一README的 `today-marker/r12-24-to-32dip-20261211/`。本轮Windows-MCP屏幕图像黑屏，没有当前SHA Playnite页面或Worker pipe；Task18总体“待验及原因”，Task15按钮图仍“已有证据满足”。本批尚待提交后运行根目录一键入口并核对GameSaveCenter-Run.cmd、TRX、发布/ZIP/PEXT、安装版本/六程序集身份及隔离Worker pipe，再跟踪该产品SHA的基线SDK和SDK10 CI。Task13冻结验收仍最后。
+## 2026-12-10 Task28 d976 当前源稳定性回归

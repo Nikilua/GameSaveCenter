@@ -1,8 +1,8 @@
 # 下一阶段：界面舒适度、交互延迟与稳定性
 
-## 执行状态（截至 2026-12-10）
+## 执行状态（截至 2026-12-11）
 
-清单1–3：a457隔离宿主曾显示GSC首页和Worker健康，但没有同名匹配游戏、备份、媒体或通知；最终SHA `d976572588be93bda962a74082a775b1915e7c7f` 的根入口/安装、TRX与双SDK CI均通过，但Playnite在CEF主页启动前Access denied (0x5)，没有当前SHA可见页面或Worker pipe，三项仍“待验及原因”。Task18：最终SHA d976的右侧圆点有效内缩24 DIP、顶部16 DIP；R11 41/41与深浅/窄窗/高对比离屏矩阵通过，根入口exit0、安装身份匹配，Windows #1884两个SDK job completed/success。可见宿主/Worker与日期代表操作仍待验；标记视觉子场景“已实施并验证”，Task15按钮复用9项合成Playnite图“已有证据满足”。唯一记录见[Task1–3 README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)及[Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。设置页主题/Owner尺寸/路径表单已有实机证据。4、6、10–11、14–17、21已实施并验证；5、7–9、12、19、22–26、28–30按各项缺口待验，27“实测收益不足”。Task13冻结验收仍最后执行。
+清单1–3：a457旧隔离宿主能显示GSC首页和Worker健康，但游戏ID不匹配且无备份/媒体/通知；数据操作与后台GameStopped新档提示仍“待验及原因”，本轮继续用独立合成profile补齐。Task18产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 将圆点有效右侧内缩24→32 DIP；同SHA深色可见Playnite日历显示标记，Worker状态正常。R11 41/41，根入口exit 0，TRX 2,184（2,114/0/70），安装及六程序集匹配；Windows #1890基线/SDK10 jobs成功。圆点子场景“已实施并验证”，但有档日、清除、日期格键盘、窄窗及减少动效当前宿主操作仍缺，Task18总项“待验及原因”。Task15按钮“已有证据满足”，引用9项合成Playnite画廊唯一截图。设置页主题/Owner尺寸/路径表单已有实机证据。4、6、10–11、14–17、21已实施并验证；5、7–9、12、19、22–26、28–30按各项缺口待验，27“实测收益不足”。唯一详情见[Task1–3 README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)、[Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收仍最后执行。
 
 ### 2026-12-09 状态补充
 
@@ -186,6 +186,6 @@
 
 ## 2026-12-11 Task18/Task15 用户反馈复核
 
-- **Task18 场景与已有覆盖：** 对照第18项今天标记、切月、空/有档日筛选、清除、键盘焦点。d976已有右侧24 DIP、顶部16 DIP及41/41离屏回归；本轮将同一共享绘制偏移的右侧有效内缩再调到32 DIP、顶部保持16 DIP，日期格布局度量不变。候选 SDK8.0.423 定向回归41/41、0失败、0跳过；深色、浅色、窄窗和高对比度前后图见[唯一 Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-用户回访今天圆点继续内收2432-dip)。当前 SHA 的根入口、安装和双 SDK CI尚待；Windows-MCP当前屏幕黑屏，没有可见宿主/Worker pipe，因此 Task18 总项“待验及原因”。自动化/离屏标记子场景“已实施并验证”，不等于交付验收完成。
-- **Task15 场景与已有覆盖：** 用户本机无进度数据；复用9项合成数据的实际 Playnite 图，↑/↓/×按钮外观“已有证据满足”，实现与命令未改，不向真实库写入。
-- **视觉基准：** 已检查 Demo checkout `GameSaveCenter.AcrylicFork`（`b09cba6a32bb9d18bf44e71d93ce242dcea17869`）；Demo 不含日历控件，因此保持 Demo 颜色/表面令牌体系，只调整生产共享日历绘制偏移。详情、测试身份与根门禁缺口见上述唯一 README；Task13冻结验收仍最后执行。
+- **Task18场景、已有覆盖与缺口：** 对照第18项今天标记、切月、空/有档日筛选、清除、键盘焦点。d976右侧有效内缩24 DIP、顶部16 DIP；本轮同一共享绘制偏移进一步内收至32 DIP、顶部不变、日期格度量不变。候选R11 41/41，深/浅、窄窗和高对比度离屏前后图见[Task18唯一README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。最终SHA `17324e4f` 的隔离可见Playnite显示深色日历和内收圆点，Worker状态正常；游戏为64款合成项，但当前无存档版本。圆点子场景“已实施并验证”；有档日/清除/日期格键盘/窄窗/减少动效宿主场景和单独dashboard.get响应未证，Task18总体“待验及原因”。根入口exit 0、TRX 2,184（2,114通过/0失败/70跳过）、安装与六程序集身份匹配，Windows #1890两个SDK job completed/success。
+- **Task15场景与已有覆盖：** 用户真实库没有进度记录。复用唯一9项合成数据Playnite实机图，能看到回顾排序/移除的↑/↓/×按钮并实际完成8→7、移除和重预览；按钮外观“已有证据满足”，没有改实现或写入真实库。
+- **视觉基准与下一批：** 按Demo-first核对 `GameSaveCenter.AcrylicFork`（`b09cba6a32bb9d18bf44e71d93ce242dcea17869`）；Demo不含日历控件，继续使用生产共享令牌。现在继续第1–3项的同名合成游戏、备份与后台GameStopped新档提示专用宿主复核，不触碰真实数据。Task13冻结验收仍最后执行。

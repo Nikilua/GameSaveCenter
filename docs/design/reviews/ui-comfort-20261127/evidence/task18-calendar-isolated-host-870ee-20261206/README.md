@@ -330,3 +330,21 @@ SDK 8.0.423 Release 定向组 `R11HistoryTimeNavigationBehaviorTests` 共41项�
 **实机、画廊与验收状态。** Windows-MCP 当前能识别默认桌面和 Playnite 任务栏项，但屏幕图像为黑屏，没拿到当前 SHA 的可见 GSC 日历或 Worker 私有管道证据；Task18 整体仍“待验及原因”。Task15 的按钮外观“已有证据满足”，继续复用[9项合成记录的实际 Playnite 图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，图中可见↑/↓/×；真实库没有进度数据，本轮没有播种或写入。最终候选根目录一键入口、安装身份/六程序集和该 SHA 的两个 CI job 尚待执行，因此不标记产品交付完成；Task13冻结验收仍最后。
 
 **本轮空间与清理。** SDK8定向测试输出和失败/成功TRX继续保留在上述隔离 `.tmp`，供最终根入口复用核对。官方SDK元数据下载因传输EOF未产生文件；专用空目录经路径、重解析点、Git跟踪、工作树审计后删除，逻辑删除0 B，删除前后 C/D 卷余量不变。保留当前 Playnite 隔离运行现场及其诊断，不清理其他任务输出。
+
+## 2026-12-11 SHA 17324e4f：32 DIP最终门禁与当前宿主
+
+**场景、前态与本批状态。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#看图与阅读)，覆盖本地今天圆点、切月、有档/空档日期筛选、清除和日期格键盘焦点。用户反馈前态圆点仍贴近格边；共享 `GscCalendarTodayMarkerOffsetTransform.X` 从 -16 改为 -24，令有效右侧内缩24→32 DIP，顶部16 DIP不变。圆点尺寸/色彩、日期格测量高度、游戏选框、真实命令、焦点和滚动系统未改。相同视觉树的24/32 DIP深色980×640前后图，以及浅色1040×700、窄窗620×500、高对比度620×500矩阵在 `today-marker/r12-24-to-32dip-20261211/`；R11定向测试41/41通过、0失败/跳过。圆点子场景“已实施并验证”。
+
+用户附图与既有 `today-marker/user-reported-before.png` SHA-256 相同；该图只作用户前态，不冒充新SHA宿主。当前候选的可见深色Playnite后态为[visible-playnite-dark-calendar-32dip-17324e4f.png](today-marker/r12-24-to-32dip-20261211/visible-playnite-dark-calendar-32dip-17324e4f.png)，SHA-256 `D236748C99547E1E14A4A191DD6FC18CC39C43562F8E8BDC1EC65998DFB13C8B`。这张图显示所选当天圆点在日期单元格内、离右缘更远；它是实际可见宿主证据，不是RenderHarness图。浅色模式切换时，UI树快照显示相同日历与内缩圆点，但后续保存图像为黑帧，故没有登记第二张浅色截图；浅色/窄窗/高对比度离屏图仍不能替代浅色宿主证据。
+
+**Task15按钮已有证据。** 对照[清单第15项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#看图与阅读)：用户真实库没有画廊数据，所以当前页面不能自然触发排序/移除控件。复用唯一的[9项合成进度Playnite实机图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，图中可直接看到 `↑`、`↓`、`×`、排序和移除后的重新预览。当前按钮XAML、命令和共享图标模板与该宿主版本相同，外观子场景“已有证据满足”；没有给真实库播种，也没有复制第二份证据。
+
+**最终产品门禁。** 产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 位于 `origin/main`。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd`，入口自身退出0；Release构建0警告/错误。完整TRX为2,184项（2,114通过、0失败、70跳过/NotExecuted；159个WPF隔离类完成）。Core 157/157通过；Worker 445项（444通过、0失败、1跳过）。Worker win-x64发布、ZIP/PEXT（各45,849,137 bytes）和隔离安装完成，清单/DLL版本0.6.73/0.6.73.0。插件、PluginCore、PluginContracts、Worker、WorkerCore、WorkerContracts六个程序集ProductVersion均为 `0.6.73+17324e4fbfda66d7ea4254f8d3b3291ea659cd72`；逐项哈希及安装路径见 `artifacts/comfort-task18-root-17324e4f-20261211-01/install-report.txt`。运行ID `20261210T174333838Z-07364787`；构建/TRX诊断目录 `artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/`。首次根入口拉起Playnite的CEF日志留有Crashpad/Mojo Access denied；我在同一隔离profile自行完成安全模式恢复/首次配置（所有库集成保持未选），随后手动启动该安装版本，未导入真实库。
+
+**当前宿主覆盖与限制。** 该profile `.tmp/comfort-task18-root-17324e4f-20261211-01/profile` 内由合成seeder添加64/64款游戏；可见Playnite主窗口PID 36432，Worker PID 18744从同profile的扩展目录运行，主页状态“Worker · 正常”，当前选择 `GSC Audit Synthetic 001`。本月0个存档版本，因此本轮没有有档日期标记/备份数据；隔离Worker私有pipe存在，但没有保存单独的 `dashboard.get` 响应。窄窗、日期格键盘和减少动效的实际宿主覆盖尚缺；Task18总项仍“待验及原因”，不能由同SHA门禁和一张日历图替代完整场景。自动化/离屏/实际宿主三类证据分开保留。
+
+GitHub Actions Windows workflow [run #1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 对应精确SHA：基线SDK job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 和SDK 10.0.401 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均 `completed/success`，构建、测试、离屏QA、WPF静态审查、扩展包步骤成功。
+
+Task18总项保持“待验及原因”：当前SHA宿主没有归档版本可验证有档日期；清除、日期格键盘、窄窗和减少动效的实际宿主操作尚未完成。后续继续清单第1–3项的隔离带数据宿主与后台GameStopped新档提示，Task13冻结验收最后执行。
+
+**本批清理。** 只删除本根入口创建、已被新包取代且不被profile/进程/文档引用的 `.tmp/comfort-task18-root-17324e4f-20261211-01/previous-package/`：路径在仓库`.tmp`内、链与内容0重解析点、0跟踪文件、非工作树、0进程/文档引用。删除241个文件、逻辑203,786,054 bytes；目标消失，C盘余量变化0 B，D盘增加204,374,016 B。保留最新ZIP/PEXT、当前profile、安装版本及原始启动/构建/TRX诊断。清理前/后C/D余量分别为5,776,265,216 / 23,163,510,784 B和5,776,265,216 / 23,367,884,800 B。

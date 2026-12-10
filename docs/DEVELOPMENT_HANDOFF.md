@@ -1,3 +1,11 @@
+## 最新接续（2026-12-11 Task18圆点门禁完成，继续Task1–3）
+
+当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 已在 `origin/main`。共享日历今天标记右侧有效内缩24→32 DIP，顶部16 DIP；R11 41/41，保留日期格尺寸、游戏选框、命令和滚动。根目录一键入口确认调用 `GameSaveCenter-Run.cmd` 并exit 0；TRX 2,184项（2,114通过、0失败、70跳过），0.6.73安装、ZIP/PEXT和六程序集身份一致。Windows workflow [#1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 基线job [149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424) 与SDK10 job [149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478) 均completed/success。
+
+Windows-MCP在Task18隔离profile内看到了当前SHA日历和Worker正常状态；64款全为合成游戏，当前游戏没有备份版本。有效深色宿主图及本轮启动、测试、清理记录见[Task18唯一README](design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。浅色屏幕曾显示，但专用截图输出黑帧，不作为图片证据；dashboard.get原始响应和完整键盘/窄窗矩阵仍待验。Task18总项不升格，Task13继续最后。
+
+下一步执行Task1–3：创建独立的合成profile/Worker数据/pipe，补足同名游戏差异、备份数据操作和后台GameStopped新档提示。先核对旧[Task1–3唯一README](design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)，只复用未变化产品源的门禁证据，不沿用ID不匹配或无数据的旧宿主结论。用户真实库/账号/存档不触碰。
+
 # 最新接续：Round 6 C05进度列裁切修复（2026-11-16）
 
 此前产品候选 `9880c81be09365d02b9335a633be95506095c8d9`、最终门禁Harness SHA `15f82b650fde8cbe370a48f8fbd6ba8978bf4dc3` 的结果仍是Round6旧候选记录。新增C05确认任务表进度数字被右侧单元格边界裁切，已修复生产列宽并增加定向WPF回归与同数据证据。修复提交 `1b462d7302d90d5bdbd3195fbf64d7a2e2d22c06` 已通过本地两种完整入口及精确SHA GitHub双SDK jobs；门禁身份见[C05证据](design/ui-redesign-round6-20261113/evidence/C05-task-progress-20261116/README.md)。
@@ -1718,3 +1726,4 @@ CI 两 job 均通过，但连接器先前读取 `main` required checks/branch pr
 独立`scripts/build.cmd`同一SHA编译成功但exit 1：WPF隔离41/157类后，输入桌面探针拒绝检查桌面；1,351项中1,333通过、18未执行、0测试失败。不要跳过探针或计未运行类为通过。精确原始证据和包/CI身份见`docs/design/reviews/project-assessment-2026-11-06/evidence/P1-host-c2fcc804-20261113/README.md`。GitHub run #1551基线和SDK10 jobs均通过；required-checks/ruleset名单仍HTTP403未验证。
 
 本轮没有读取真实配置/数据库/存档，也没有恢复、删除或云端写入。临时profile保留；本轮构建/测试输出的递归`Remove-Item`清理请求被执行策略拒绝且未执行，详情见同目录`cleanup.json`。下一步只在输入桌面可读取时复验`scripts/build.cmd`；如需运行插件，再完成空白profile首次配置但不接入游戏库/账号。不要重启真实profile。
+# 历史交接：Round 6 C05进度列裁切修复（2026-11-16）
