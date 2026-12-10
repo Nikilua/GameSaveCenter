@@ -1,3 +1,7 @@
+## 2026-12-11 Task19 当前产品源输入法路由复核
+
+对照清单第19项：SDK9.0.302 Release/net472 当前源码路由回归4/4通过、0失败、0跳过；checkout `6767c9f815f3d8d6b3c25b2be36513f76186d69a` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 一致。首次并行还原exit 1的完整诊断已保留，单节点/关闭复用后还原成功（仅NU1900漏洞源不可达警告），TRX和原始日志归档于[Task19唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。已有搜狗实际宿主证据仍为控制组；微软拼音候选、当前SHA粘贴/清空/英文实际宿主未验证，Task19整体“待验及原因”。根入口exit 0、Run.cmd调用、安装/包/六程序集与Windows #1890双SDK均沿用相同产品SHA的Task18证据。本批仅测试与文档，无产品源码变更。接下来继续Task5通知页可读性复核，Task13冻结验收最后。
+
 ## 2026-12-11 Task9 当前产品源码缩略图回归
 
 清单第9项当前源定向回归：Worker封面4/4、Playnite缩略图/占位/预算16/16、图像/转换器5/5，合计25/25通过、0失败/跳过。Task9十个相关源/测试文件与产品SHA17324一致；545→17324差异只有日历token与日历键盘测试。性能候选本地慢3.5%/6.5%，UNC不改善，记“实测收益不足”且不改实现；Task9整体仍因慢I/O可见首图、旧请求重叠/峰值并发及窄窗实机缺口而“待验及原因”。实际普通本地首图/游戏切换沿用87da宿主证据，不冒称当前包。唯一TRX、摘要、原始控制台、门禁与宿主边界见[Task9 README](../design/reviews/ui-comfort-20261127/evidence/task-09-cover-io-performance/README.md#task9-current-product-17324e4f)。Task1–3 CEF宿主边界不变，继续其他可执行项，Task13最后。

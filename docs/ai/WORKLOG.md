@@ -1,3 +1,13 @@
+## 2026-12-11 舒适度任务19：17324 当前产品源输入法路由复核
+
+**场景、已有覆盖和缺口。** 对照清单第19项：存档搜索、命令目录和游戏选框中的中文 IME Enter/Esc 次序，并覆盖粘贴、清空、英文输入和显式搜索。已有真实宿主是较早产品SHA下的搜狗拼音候选 Enter/Esc 控制组；它不证明 Microsoft Pinyin 候选行为，也不冒充本轮产品SHA重放。当前仍缺 Microsoft Pinyin 候选次序，以及当前SHA的宿主粘贴/清空/英文输入；Task19整体“待验及原因”。
+
+**当前源回归。** checkout `6767c9f815f3d8d6b3c25b2be36513f76186d69a` 与产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的 `src/tests` 无差异。SDK9.0.302 Release/net472/VSTest17.14.1隔离运行历史搜索组合态2项、选框ImeProcessed路由1项、命令目录组合态1项，4/4通过、0失败、0跳过，`dotnet test` exit 0；测试程序集 ProductVersion `0.6.73+6767c9f815f3d8d6b3c25b2be36513f76186d69a`，TRX SHA-256 `814D9A7F1423639639EE9A9613DF431247B7BF5CAA9C78F190C6FBA38F64D6C6`。定向TRX、测试程序集身份、精确筛选、宿主边界及复用门禁均见[Task19唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-19-ime-current-20261207/summary.json)。
+
+首次默认并行 `dotnet restore` exit 1，原始21,320行诊断被保留；随后单节点、关闭MSBuild节点复用还原exit 0，仅有无法访问NuGet漏洞源的NU1900提示，测试成功。诊断ZIP SHA-256 `E9EEDC1D5B44511602912B744DC2DD85ECDE51F99281A776C45D7550511E6DB0`，包含失败诊断、成功还原与测试控制台原件。产品SHA17324的根一键入口exit 0并调用`GameSaveCenter-Run.cmd`；TRX 2,184项（2,114通过、0失败、70跳过），安装0.6.73、ZIP/PEXT及六程序集身份匹配；Windows #1890 基线与SDK10 jobs均成功，沿用Task18唯一证据，本批没有产品文件变化。
+
+**隔离清理。** `.tmp/comfort-task19-current-17324-20261211` 由本批定向构建生成。逐路径核对目标位于仓库`.tmp`，329文件/54目录共32,471,595逻辑字节，无重解析点、Git跟踪文件或工作树匹配。测试命令已exit 0；`Get-CimInstance Win32_Process` 查询被系统拒绝访问，故不声称该查询证明无进程。随后仅对该精确路径运行PowerShell `Remove-Item -LiteralPath -Recurse -Force`，确认目录消失；C盘余量5,516,107,776→5,516,107,776（0），D盘22,911,815,680→22,945,099,776（+33,284,096）。TRX与诊断ZIP留在唯一Task19证据目录。
+
 ## 2026-12-11 舒适度任务9：17324 当前产品源缩略图回归
 
 **场景、已有覆盖和缺口。** 对照清单第9项：慢I/O/离线封面下测图库与首图、切游戏后旧工作、峰值并发。87da可见隔离宿主已覆盖正常本地首图、键盘切换游戏、Light/Dark、关闭动效和1040×700 DIP；对应Task9实现文件在当前源17324仍未变，但宿主图仍注明87da包。受控慢I/O可见首图、宿主重叠旧响应、峰值并发及低于1040 DIP仍缺。

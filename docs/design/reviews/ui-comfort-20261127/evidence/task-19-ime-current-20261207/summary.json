@@ -356,4 +356,100 @@
     "relatedEvidence": "../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-10-最终产品-sha-d9765725-24-dip-与完整门禁",
     "savedScreenshot": false
   }
+,
+  "currentProduct17324Recheck": {
+    "date": "2026-12-11",
+    "checkoutSha": "6767c9f815f3d8d6b3c25b2be36513f76186d69a",
+    "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+    "sourceAndTestsMatchProductSha": true,
+    "sdk": "9.0.302",
+    "configuration": "Release",
+    "targetFramework": "net472",
+    "testFilter": "FullyQualifiedName~SaveHistoryImeComposition|FullyQualifiedName~ImeProcessedAndArrowKeysRemainInThePickerInputRoute|FullyQualifiedName~ImeCompositionKeepsEnterAndEscapeOutOfCommandRoutingUntilCommit",
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "notExecuted": 0,
+    "testExitCode": 0,
+    "testAssembly": {
+      "path": ".tmp/comfort-task19-current-17324-20261211/bin/GameSaveCenter.Playnite.Tests/Release/net472/GameSaveCenter.Playnite.Tests.dll",
+      "productVersion": "0.6.73+6767c9f815f3d8d6b3c25b2be36513f76186d69a",
+      "sha256": "D7BAF62F6C6D5DA39C00411C0CD85B1B2E86745682B40DAA8310B3854074F25E"
+    },
+    "trx": {
+      "path": "tests/current-source-17324/ime-routing-sdk9.trx",
+      "bytes": 8017,
+      "sha256": "814D9A7F1423639639EE9A9613DF431247B7BF5CAA9C78F190C6FBA38F64D6C6"
+    },
+    "restore": {
+      "firstAttemptExitCode": 1,
+      "firstAttemptDiagnostic": "diagnostics/current-source-17324/task19-current-source-sdk9-diagnostics.zip",
+      "firstAttemptObservation": "Initial default restore graph failed; original diagnostic retained, including MSB4276 workload locator messages.",
+      "retry": "SDK 9.0.302 single-node, node reuse disabled, offline cache available",
+      "retryExitCode": 0,
+      "networkWarning": "NU1900 vulnerability feed unreachable; all projects restored from local cache."
+    },
+    "diagnosticArchive": {
+      "path": "diagnostics/current-source-17324/task19-current-source-sdk9-diagnostics.zip",
+      "bytes": 162679,
+      "sha256": "E9EEDC1D5B44511602912B744DC2DD85ECDE51F99281A776C45D7550511E6DB0",
+      "members": [
+        {
+          "path": "restore-diagnostic.txt",
+          "bytes": 1570217,
+          "sha256": "C32C8A714D55F0D8827D0FFBF73B5A6F36241157770442D3992431CBCEFF3760"
+        },
+        {
+          "path": "restore-single-node.txt",
+          "bytes": 2283,
+          "sha256": "1F9B47882F4981C11EB6215FD6A33F99E05E84D4B46D2FEA2EBF716405A00E4B"
+        },
+        {
+          "path": "test-output.txt",
+          "bytes": 2934,
+          "sha256": "25ACC35E7CF3EE4AF41E64312A25DF2AA2335BC60D15CDFDD6BF963A9848525D"
+        }
+      ]
+    },
+    "existingHostEvidence": {
+      "actualSogouCandidateEnterEsc": "Existing actual-host evidence remains linked from the earlier Task19 record; it used an older product SHA and does not prove Microsoft Pinyin.",
+      "current17324HostReplay": false,
+      "microsoftPinyin": "待验及原因",
+      "pasteClearEnglish": "待验及原因",
+      "overallStatus": "待验及原因"
+    },
+    "rootGateReused": {
+      "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+      "oneClickExitCode": 0,
+      "confirmedCalls": "GameSaveCenter-Run.cmd",
+      "trx": "2184 total / 2114 passed / 0 failed / 70 skipped",
+      "installedVersion": "0.6.73",
+      "packaging": "ZIP and PEXT produced; six assembly identities matched",
+      "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+      "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+      "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+      "bothJobs": "completed/success",
+      "source": "Task18 unique README; no product files changed in this Task19 evidence batch."
+    },
+    "cleanup": {
+      "target": ".tmp/comfort-task19-current-17324-20261211",
+      "files": 329,
+      "directories": 54,
+      "logicalBytesDeleted": 32471595,
+      "reparsePoints": 0,
+      "trackedFiles": 0,
+      "worktreeMatches": 0,
+      "processInspection": "Get-CimInstance Win32_Process denied access; the isolated dotnet test command had exited 0 before removal, and the exact output path was removed successfully.",
+      "targetDisappeared": true,
+      "cFreeBefore": 5516107776,
+      "cFreeAfter": 5516107776,
+      "cFreeDelta": 0,
+      "dFreeBefore": 22911815680,
+      "dFreeAfter": 22945099776,
+      "dFreeDelta": 33284096
+    },
+    "status": "Automated current-source subscenario 已实施并验证；existing Sogou actual-host subscenario remains applicable evidence; Microsoft Pinyin / paste-clear-English current-host cases and Task19 overall 待验及原因.",
+    "interpretation": "The relevant src/tests are byte-identical to product SHA 17324. The 4/4 current-source event-routing run does not simulate an OS candidate window. Root and dual-SDK gates are reused for the exact unchanged product source SHA 17324; this batch changes documents/evidence only."
+  }
 }
