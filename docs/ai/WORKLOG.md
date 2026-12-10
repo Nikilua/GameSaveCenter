@@ -16115,3 +16115,11 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 
 **产品门禁。** 本批没有源码、测试、资源、脚本或打包变更，故不重跑产品入口/CI。沿用产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的根入口结果：`GameSaveCenter-一键构建安装运行.cmd` 调用 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,184（2,114通过、0失败、70 NotExecuted），ZIP/PEXT、`0.6.73+545180e884abe4b1957bd75fb8f1e56b7123f2a7` 安装版本和六程序集身份均匹配。Windows [run #1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线 job [148623560460](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460) 与 SDK 10 job [148623559737](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737) 均 completed/success。当前自动化子场景“已实施并验证”；当前 SHA 宿主重复提交与UIA仍“待验及原因”。Task13冻结验收仍最后。
 **清理与保留。** 按 SHA-256 确认8份 TRX/控制台日志已归档后，核对并删除 `.tmp/comfort-task12-current-545-20261210/tests`：路径/内容0重解析点、0跟踪文件、0工作树引用、0文档引用、0测试进程；逻辑删除8个文件/76,385 B，目标消失。C盘余量 `6,331,879,424→6,331,879,424` B；D盘 `25,942,482,944→25,942,581,248` B，增加98,304 B。保留 `.tmp/comfort-task12-current-545-20261210/artifacts` 下591个当前构建文件、158,612,862 B，因为已归档TRX的CodeBase指向其Worker/Playnite测试程序集和依赖；未删除该当前证据输出。
+
+## 2026-12-10 Task18 今天标记继续内缩：12→16 DIP（候选）
+
+对照清单第18项的今天/筛选/有档标记、日期格选中轮廓与日期筛选操作。用户再次指出今天圆点靠近选框边缘；共享 `GscCalendarTodayMarkerMargin` 保持8 DIP避免增加日期格测量，只将共用 `GscCalendarTodayMarkerOffsetTransform` 从 `(-4,4)` 调为 `(-8,8)`，同一标记从有效12 DIP变为16 DIP内缩。日期命令、键盘焦点、滚动、选框保持不变。自动化与离屏对照在Task18唯一README维护；Task15 9项合成数据宿主图已显示↑/↓/×、排序、移除及重预览，相关XAML/命令/样式未变，按钮外观“已有证据满足”。
+
+定向 `R11HistoryTimeNavigationBehaviorTests` 在 SDK 9.0.302 / Release 下41/41通过、0失败/0跳过、exit0；测试源码包含未提交候选，程序集构建身份取当时 HEAD `7c00f3853c615afb3c25ea16729b02cea369358f`。同一深色980×640视觉树前后图、浅色1040×700、深色620×500、高对比度620×500离屏图及TRX均已归档。`validate-source.py`通过；WPF静态审查扫描117个XAML、0 errors、31 warnings、207 info，警告均落在既有项目/本地Playnite profile文件；`git diff --check`通过。仓库Demo设计源 `GameSaveCenter.AcrylicFork/.../DesignShellView.xaml` 当前缺失，未声称已读取，本轮只做用户指定的共享标记偏移修正。
+
+产品提交后的根目录一键入口、最终安装/六程序集身份、隔离可见Playnite日历核验及 `windows-build.yml` 两个SDK job尚待完成；因此标记自动化/离屏子场景“已实施并验证”，Task18整体“待验及原因”，本批在最终SHA门禁前不标交付完成。测试与屏幕输出保留于 `.tmp/comfort-task18-marker-16dip-7c00-20261210`；其TRX CodeBase引用build目录，清理前需等最终归档与引用/进程检查。Task13冻结验收仍最后。

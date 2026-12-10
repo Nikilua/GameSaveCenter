@@ -266,3 +266,19 @@ GitHub Windows workflow [run #1869](https://github.com/Nikilua/GameSaveCenter/ac
 用户本次日历附件的 SHA-256 与上文 `today-marker/user-reported-before.png` 一致；当前 12 DIP 后态的深色、浅色、窄窗和高对比度离屏图及R11 41/41原始TRX继续由本目录唯一维护。画廊按钮不再重复实现或复制证据：用户真实库没有进度数据，Task15的9项合成Playnite实际截图[移除前后的顺序与按钮](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)仍展示 `↑`、`↓`、`×` 及排序、移除和重预览；相关源码路径未变，故该按钮外观子场景“已有证据满足”。
 
 本批清理仅删除 `.tmp/comfort-ui-feedback-20261210/temp` 的125个文件、逻辑52,299,248 bytes；路径核验、0重解析点、0跟踪文件、非工作树、无文档引用及C/D卷余量变化见[工作日志](../../../../../ai/WORKLOG.md)。保留剩余截图/测试诊断、当前profile、正式构建诊断和最新包。Task13冻结验收仍最后执行。
+
+## 2026-12-10 用户回访：今天标记 12→16 DIP
+
+**对应场景、已有覆盖与缺口。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：切月、筛选空/有档日期、清除、日期格键盘焦点及今天/筛选/有档标记。用户再次指出当日圆点仍贴近日期选框。保留唯一共享令牌 `GscCalendarTodayMarkerMargin=0,8,8,0`，将共享 `GscCalendarTodayMarkerOffsetTransform` 从 `(-4,4)` 调为 `(-8,8)`；布局边距仍为8 DIP、只把绘制位置再向内移4 DIP，因此有效上/右内缩从12增至16 DIP，不增加格高。游戏选框、日期按钮命令、日期格键盘路径和滚动系统未改。Task15画廊排序按钮用[既有9项合成数据可见Playnite图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)展示；当前按钮模板、XAML和命令与该宿主 SHA 相同，真实库不需要播种。
+
+**前后证据与自动化。** `R11HistoryTimeNavigationBehaviorTests` SDK 9.0.302 / Release 定向组41/41通过、0失败、0跳过、exit 0；在同一深色980×640视觉树比较12→16 DIP，并以 `CompositionTarget.TransformToDevice` 计算物理像素位移，日期格高度、选框、焦点和命令断言仍通过。Light 1040×700、Dark窄窗620×500和高对比度620×500也由同一组测试截图。截图来自离屏 `RenderTargetBitmap`，不是实际Playnite宿主图。最终产品 SHA 的根入口、可见宿主和双 SDK CI将在源代码提交后核对，Task18整体目前仍为“待验及原因”；圆点自动化/离屏子场景为“已实施并验证”，画廊按钮外观为“已有证据满足”。
+
+| 场景 | 前态12 DIP | 后态16 DIP |
+| --- | --- | --- |
+| 深色980×640，同一选中日 | ![12 DIP前态](today-marker/calendar-r11-before-12dip-dark-980x640.png) | ![16 DIP后态](today-marker/calendar-r11-after-16dip-dark-980x640.png) |
+
+其余离屏图与唯一TRX： [浅色1040×700](today-marker/calendar-r11-after-16dip-light-1040x700.png)、[深色窄窗620×500](today-marker/calendar-r11-after-16dip-dark-narrow-620x500.png)、[高对比度620×500](today-marker/calendar-r11-after-16dip-high-contrast-620x500.png)、[R11 41/41 TRX](today-marker/r11-12-to-16dip-final-41of41.trx)。
+
+**视觉基准限制。** 按Demo-first规则核对时，当前checkout不含 `GameSaveCenter.AcrylicFork/src/GameSaveCenter.Playnite/Design/DesignShellView.xaml` 或其他 `DesignShellView.xaml`；本次仅按用户截图微调既有共享标记令牌，并保留生产主题资源。此处没有把缺失的Demo文件说成已检查。
+
+**当前工作树回归身份。** 定向运行的测试程序集元数据为基线 HEAD `7c00f3853c615afb3c25ea16729b02cea369358f`，测试源码包含本节未提交变更；最终提交上的根入口会重新运行R11并验证正式提交身份。隔离输出位于 `.tmp/comfort-task18-marker-16dip-7c00-20261210`，TRX CodeBase仍引用其build目录，根入口和证据归档完成前保留。

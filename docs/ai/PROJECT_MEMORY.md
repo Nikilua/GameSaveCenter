@@ -1,3 +1,7 @@
+## 2026-12-10 Task18 今天标记 12→16 DIP 候选
+
+用户再次反馈当日圆点贴近日期选框。唯一实现是 `DesignTokens.xaml` 的共享 `GscCalendarTodayMarkerOffsetTransform`：8 DIP布局边距维持不变，只把绘制偏移从 `(-4,4)` 改到 `(-8,8)`，有效内缩12→16 DIP且不影响格高。定向 R11 41/41、0失败/0跳过；深浅/窄窗/高对比离屏截图和TRX见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task15画廊↑/↓/×按钮复用既有9项合成Playnite实机图；源实现未变，“已有证据满足”，见同一README链接的Task15截图。仓库本次checkout不含指定 `GameSaveCenter.AcrylicFork/.../DesignShellView.xaml`，未声称已读Demo。候选最终SHA根入口、安装运行身份、当前SHA可见宿主和双SDK CI尚待，Task18整体继续“待验及原因”；Task13最后执行。
+
 ## 2026-12-10 图三设置头部与日历标记：SHA 545180e 最终门禁
 
 产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 已在 `origin/main`。一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0；SDK8.0.423 Release构建0警告/错误，TRX 2,184项（2,114通过、0失败、70 NotExecuted），ZIP/PEXT与安装版本及六程序集身份匹配。Windows #1869 的基线 job 148623560460、SDK10 job 148623559737 均成功；最终Render QA离屏430图、0 PROBLEM。
