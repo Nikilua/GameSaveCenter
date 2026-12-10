@@ -1,0 +1,16 @@
+{
+  "checkedUtc": "2026-12-10T08:10:36Z",
+  "profile": ".tmp/comfort-task1-3-current-a45723b7-20261210/profile",
+  "inspection": "read-only Worker SQLite integrity, task/media/version counts, and settings audit log",
+  "integrityCheck": "ok",
+  "workerGameCount": 2,
+  "backupVersionCount": 0,
+  "mediaCount": 0,
+  "notificationCount": 0,
+  "taskCount": 0,
+  "configuredBackupTarget": "user-default-documents-outside-profile",
+  "backupRestoreExportInvoked": false,
+  "profileEligibleForDataOperations": false,
+  "requiredBeforeRetry": "Create a new isolated profile and set a unique repository .tmp backup target before first Worker startup.",
+  "userDocumentsInspectedOrModified": false
+}

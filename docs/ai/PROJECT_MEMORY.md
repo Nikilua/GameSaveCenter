@@ -3014,3 +3014,7 @@ Task9 临时目录已按 LiteralPath 审计后清理：7文件/470,354 B逻辑�
 
 当前源 Worker/Playnite 定向回归 25/25 通过、0失败/0跳过；首轮沙箱限制 Named Pipe 的 1 项已提升权限重跑并通过。自动化子场景“已实施并验证”；老 87da 宿主重启后恢复仍是历史包证据，545 当前宿主重复备份/恢复提交及UIA未核，Task12 总项“待验及原因”。本轮无产品改动，545 根入口与 #1869 双 SDK 结果复用。当前源TRX/原始控制台和逐项范围见[Task12摘要](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/current-source-545-20261210/summary.json)。Task13最后。
 Task12 临时测试日志/结果已哈希归档后删除8文件、76,385 B；C盘余量变化0 B，D盘增加98,304 B。保留TRX CodeBase引用的隔离构建根591文件/158,612,862 B，以支持复核；未动用户 profile 或其他批次输出。
+
+## 2026-12-10 Task1–3 隔离目标复核
+
+当前 Task1–3 首页基线 profile 的 Worker 设置仍指向用户默认 Documents 备份位置，虽数据库目前为0备份/0媒体/0任务且未调用备份操作，也不能再用它触发数据写入。后续必须新建独立 profile，在 Worker 首次启动前将备份目标设为 profile 专属 `.tmp` 目录；唯一细节见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。Task1–3 保持“待验及原因”，不以此配置风险阻塞其它批次。

@@ -15,6 +15,8 @@
 
 在该 profile 的唯一私有 pipe `GameSaveCenter.Worker.Isolated.Task1to3.a457.d20b2a1c5446411ea7c8c2b84520210a` 只读请求 `dashboard.get` 成功；返回 `workerHealthy=true`、Worker `0.6.73.0` / identity `0.6.73+a45723b718400e371a629509a7b1421d6f8b2538`、2 个 managed games。Worker DB 只读 `integrity_check=ok`：游戏 2、备份版本 0、媒体 0、通知 0、任务 0。当前 profile Playnite 种子 ID 是 `gsc-ui-audit-r23-04-0001/0002`、游戏名不同；Worker 行 ID 为另一组 GUID，`matchedGames=0`。`scripts/seed-comfort-a2c-host.py` 只接受另一套固定游戏/备份/媒体前置行；本次未运行，不绕过数据契约直接改库。
 
+**只读隔离路径复核。** Worker `audit_log` 的设置记录显示当前 profile 的备份目标仍指向用户默认 Documents 位置，而非 `.tmp` 隔离目录；数据库仍为0个备份版本、0条媒体、0项任务，未调用备份/恢复/导出。为防止对用户数据的任何写入，当前 profile 只保留作首页与 Worker 健康证据，后续数据操作必须改用新建 profile，并在 Worker 启动前配置 profile 专属 `.tmp` 备份目录。未检查或改动 Documents 目录；摘要见[唯一 Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。因此 1–3 总项继续“待验及原因”。
+
 | 场景 | 已有覆盖与本次差异 | 状态 |
 | --- | --- | --- |
 | 1：两款同名合成游戏、双目录差异、3 张截图、1 个离线媒体 | 历史 `a3c3f4cf` 夹具有这些数据；当前宿主页和 Worker 健康/管理数量已实测，但当前 profile 不同名、ID不匹配且没有备份/媒体。 | 当前主页与私有 Worker 基线 **已实施并验证**；清单1整体 **待验及原因** |

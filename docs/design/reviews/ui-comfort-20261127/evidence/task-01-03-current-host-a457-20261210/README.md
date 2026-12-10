@@ -10,6 +10,8 @@
 
 隔离 Worker DB 只读检查为 `integrity_check=ok`，有 2 条游戏记录、0 个备份版本、0 条媒体、0 条通知和 0 项任务。Playnite 侧播种清单的 ID 为 `gsc-ui-audit-r23-04-0001/0002`、名称为 `GSC Audit Synthetic 001/002`；Worker DB 对应记录使用另一组 GUID，名称也不是同名。仓库 `scripts/seed-comfort-a2c-host.py` 是依赖固定 A2C 游戏 ID、既有差异备份和媒体行的后处理脚本；当前 Worker DB 不具备这些前置条件，因此没有运行该脚本，也没有手工补写数据库伪造操作结果。
 
+**只读隔离路径复核（2026-12-10）。** Worker `audit_log` 中的设置更新记录表明，此 profile 的备份目标仍为用户默认 Documents 位置，不在仓库 `.tmp` 内。检查时备份版本、媒体和任务仍均为 0；没有调用备份、恢复或导出命令。该 profile 只保留为首页/Worker 健康基线，不能用于后续数据操作。若继续清单1–3，须新建独立 profile，并在 Worker 首次启动前将备份目标设为该 profile 专属 `.tmp` 目录，再验证设置与私有 pipe；本次摘要见[备份目标隔离检查](host/backup-target-safety.json)。没有检查或改动用户 Documents 目录。
+
 ## 场景、已有覆盖与缺口
 
 | 编号 | 本文件场景与已有覆盖 | 当前缺口 | 状态 |
