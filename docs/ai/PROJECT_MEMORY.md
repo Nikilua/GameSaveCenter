@@ -1,10 +1,8 @@
-## 2026-12-10 当前继续状态：设置头部与日历标记候选、Task1–3宿主缺口
+## 2026-12-10 图三设置头部与日历标记：SHA 545180e 最终门禁
 
-图三设置页的折叠“恢复默认”被并入搜索工具行，默认态释放一整行空间。760/920×560 DIP短窗的头部从282降到213.33 DIP，正文视口从197.33升到266 DIP；最终候选设置布局类59/59，浅/深/跟随主题、键盘Space、UIA Invoke及展开安全操作均覆盖。当前候选日历则以8 DIP布局边距和 `TranslateTransform(-4,4)` 达到有效12 DIP内缩，格高保持稳定；R11 41/41，多主题/窄窗/高对比度离屏图均归档。没有性能改动。两处子场景的自动化/离屏状态“已实施并验证”，最终SHA根入口/安装身份/可见合成宿主/双SDK CI仍待，因此设置密度子场景和Task18整体仍“待验及原因”。唯一证据分别见[设置头部密度](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md)与[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 已在 `origin/main`。一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0；SDK8.0.423 Release构建0警告/错误，TRX 2,184项（2,114通过、0失败、70 NotExecuted），ZIP/PEXT与安装版本及六程序集身份匹配。Windows #1869 的基线 job 148623560460、SDK10 job 148623559737 均成功；最终Render QA离屏430图、0 PROBLEM。
 
-用户自己的库没有进度回顾数据；沿用Task15同 SHA 870ee 的9项合成Playnite截图展示按钮和顺序编辑，当前相关模板/命令/XAML未变，外观状态“已有证据满足”，未向真实库播种。当前系统桌面截图全黑，不将离屏截图或旧SHA宿主冒充当前候选实机。
-
-候选源以 `dd402feffd030e53ab1567ef4b511ecae28961cf` 为基线。当前SHA的根入口、实际安装六程序集身份、隔离可见Playnite/正确Worker私有pipe及Windows workflow基线/SDK10两job均待执行。Task1–3当前SHA带数据宿主和后台新档提示仍待；Task13冻结验收最后。
+图三设置布局自动化59/59，日历R11 41/41；今天标记有效12 DIP内缩、格高稳定。Task15 9项合成Playnite现有证据可见圆角↑/↓/×及排序/移除/重预览，相关实现未变，外观“已有证据满足”。我完成了隔离Playnite首次配置且日志载入0.6.73插件，但当前profile没有可见GSC主页/Worker/私有pipe dashboard，PID52964无窗口仍运行并保留。因此Task1–3宿主、Task18宿主与设置实际宿主均“待验及原因”，Task13最后。详见[唯一门禁和宿主记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)及[工作日志](WORKLOG.md)。
 
 ## 2026-12-09 Task18 最终产品门禁与宿主边界
 

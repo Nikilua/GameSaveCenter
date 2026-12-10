@@ -33,4 +33,12 @@
 
 [诊断 TRX](diagnostics-first-mixed-filter.trx) 保留了第一次混跑的两个启动类失败（共6项：4通过、2失败）：一个 WPF 类并行争用 `Application` Dispatcher，源码类测试程序集缺少 `GscBuildCommit`。没有改断言；使用锁定 SDK、当前 checkout SHA、隔离测试临时目录并逐类运行后最终整类59/59通过。
 
-最终产品SHA、根目录一键入口、隔离宿主与远端 CI 的状态将在此父 README 的“设置头部密度”补充段更新。本轮用户资料和真实 Playnite profile 未被读取或修改。
+最终产品SHA与宿主状态见下方补充。本轮用户资料和真实 Playnite profile 未被读取或修改。
+
+## 2026-12-10 最终 SHA 门禁与当前宿主状态
+
+本批图三设置首屏调整包含在产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7`。该SHA根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit 0；SDK 8.0.423 Release构建0警告/错误，TRX 2,184项（2,114 Passed、0 Failed、70 NotExecuted）；ZIP/PEXT、隔离安装版本与六程序集身份匹配。Windows #1869 基线 job [148623560460](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460) 和 SDK 10.0.401 job [148623559737](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737) 均成功。
+
+根入口隔离profile的向导已由我完成，Playnite日志加载了0.6.73插件，但无可见GSC主页/设置页，Worker和私有pipe dashboard也未观察到。当前真实宿主的设置窗口浅深主题、缩放跟随、键盘、减少动效及Owner尺寸操作仍“待验及原因”；59/59设置行为与首屏几何、离屏浅深图为“已实施并验证”。Task18同SHA宿主缺口与完整包身份见[Task18唯一门禁记录](../../../task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+设置候选 Render QA 报告仍只保留其提交前记录；最终SHA报告由Task18唯一README引用，430图、0 `PROBLEM`，离屏结果不冒充Playnite实机。Task13冻结验收仍最后执行。

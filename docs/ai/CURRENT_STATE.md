@@ -1,16 +1,10 @@
-## 当前继续批次：设置头部与今天标记视觉候选；Task1–3、Task18 宿主仍待验
+## 当前交接：Task1–3 宿主优先；图三/日历 SHA 545180e 门禁完成、可见宿主待验
 
-用户图三设置页的折叠“恢复默认”原先占一整行。本批把入口并入搜索工具行，默认折叠时释放纵向空间；760/920×560 DIP 同条件测量由头部282/正文197.33变为213.33/266 DIP。最终候选 `ReportedWorkspaceLayoutBehaviorTests` 59/59通过，覆盖浅/深/跟随主题、键盘Space、UI Automation和展开后的恢复操作。该子场景最终SHA根入口、隔离宿主和双SDK CI待验，当前登记“待验及原因”。唯一设置证据见[头部密度记录](../design/reviews/ui-comfort-20261127/evidence/user-ui-feedback-20261205/settings-host-870ee-20261206/settings-header-density-20261210/README.md)。
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 位于 `origin/main`。根目录一键入口确认调用 `GameSaveCenter-Run.cmd` 并 exit 0；SDK8.0.423 Release构建0警告/错误，TRX 2,184项（2,114通过、0失败、70 NotExecuted），ZIP/PEXT、隔离安装版本和六程序集身份匹配；Windows run [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线/SDK10 jobs均成功。最终离屏Render QA 430图、0 PROBLEM，不当作Playnite宿主证据。
 
-清单18今天标记继续响应用户“仍贴边”的反馈：保留8 DIP测量边距，通过共享 `TranslateTransform(-4,4)` 只作视觉偏移，有效上/右内缩12 DIP，并验证日期格高度不随标记可见性变化。最终候选R11 41/41通过；离屏有深浅、620×500窄窗和高对比度图，不能代替当前SHA Playnite。用户当前库无回顾数据，清单15的9项合成真实Playnite截图可见↑/↓/×及排序操作，相关XAML、命令和共享样式未变，按钮外观“已有证据满足”。Task18整体仍“待验及原因”。
+图三设置正文视口在760/920×560 DIP增加68.67 DIP（+34.8%），定向行为59/59；日历点有效内缩12 DIP且日期格高稳定，R11 41/41。Task15有9项合成数据的可见Playnite截图，样式/命令与当前源未变，按钮“已有证据满足”。用户所附日历图与旧版截图SHA一致；新样式变化见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
-本批没有性能优化。候选产品源以 `dd402feffd030e53ab1567ef4b511ecae28961cf` 为基线；最终产品提交、根目录入口及 `GameSaveCenter-Run.cmd` 完整退出、构建/测试/发布/ZIP/PEXT/安装六程序集身份、当前SHA隔离可见宿主/Worker私有pipe、双SDK CI仍待。当前系统桌面截图全黑，不能声称本SHA宿主覆盖。Task1–3当前SHA带数据宿主和后台新档提示操作仍待，Task13冻结验收最后执行。
-
-Task1–3历史隔离宿主仍有完整操作记录，但当前SHA `1b71cdf3ef1e6e2b09c073ca63bd82f065a3ddcb` 没有成功呈现带合成数据的GSC宿主页或私有Worker管道；1–3当前SHA带数据场景仍“待验及原因”。详细源差异、原有A/B/PNG与GameStopped结果及R11/Task28自动化边界见[Task1–3复核](WORKLOG.md#task-1-3-current-source-recheck)。继续独立批次；Task13冻结验收仍最后。
-
-### 首轮 `0e4e5224` 候选失败诊断（历史）
-
-共享令牌已将“今天”圆点的上/右边距从1 DIP调到4 DIP。推送SHA `0e4e5224968aab6208431993fce4fd75ca74ca4a` 的Windows #1862基线/SDK10均因固定DIP断言误报失败；150%下WPF按像素舍入后实测位移2.667 DIP。断言已改为按当前设备缩放分别核对舍入边距的物理像素差，SDK8 Release构建0警告/错误、隐藏WinSta0 R11 41/41通过，Default输入桌面前后不变；尚未在修正后的提交SHA重跑入口/安装、可见宿主和双SDK CI，因此Task18总项仍“待验及原因”。原CI artifact、错误的未隔离根入口安装目标及下一步要求见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-09-候选-0e4e5224-门禁诊断)。Task15画廊按钮仍用合成数据实机截图，真实profile未播种；Task13仍最后。
+当前SHA隔离Playnite已由我完成首次配置，日志载入GSC 0.6.73，但无可见插件主页、Worker或私有pipe dashboard；隔离 PID 52964 无主窗口仍存活，不强制结束。Task1–3带数据宿主和后台新档提示、Task18/设置实际宿主仍“待验及原因”；Task13冻结验收最后。批次详情、清理量与保留边界见[WORKLOG](WORKLOG.md)和[Task18唯一证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
 ## 2026-12-09 Task19 当前根入口 IME 自动化
 

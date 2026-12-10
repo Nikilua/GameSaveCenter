@@ -253,4 +253,16 @@ GitHub Actions [run #1863](https://github.com/Nikilua/GameSaveCenter/actions/run
 
 **画廊按钮展示。** 用户说明自己的库没有进度数据。清单第15项已有隔离9项合成数据的真实Playnite截图[after 8→7](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，可看到圆角 `↑`、`↓`、`×` 按钮。与当前源码对照，画廊按钮XAML、命令绑定和共享32 DIP图标模板没有变化，因此“按钮样式展示”登记为“已有证据满足”；没有往真实库添加数据，也没有复制第二份画廊证据。
 
-**交付边界。** 圆点视觉与日期格尺寸自动化/离屏子场景为“已实施并验证”。最终合并SHA的根目录一键入口、安装身份、带数据可见Playnite及同SHA双SDK CI仍需完成；这些门禁全部通过前，Task18整体保持“待验及原因”。Task13冻结验收仍最后执行。
+**交付边界。** 圆点视觉与日期格尺寸自动化/离屏子场景为“已实施并验证”。产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 的根入口、安装身份和双SDK CI已经通过；该 SHA 的可见带数据Playnite页面/Worker私有pipe仍未取得，因此Task18整体保持“待验及原因”。Task13冻结验收仍最后执行。
+
+## 2026-12-10 SHA 545180e 最终门禁与可见宿主边界
+
+产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7` 已推送至 `origin/main`。根目录 `GameSaveCenter-一键构建安装运行.cmd` 实际调用 `GameSaveCenter-Run.cmd` 并退出0。SDK 8.0.423 Release构建为0警告/错误；TRX共2,184项（2,114 Passed、0 Failed、70 NotExecuted）。ZIP与PEXT各45,849,099 bytes，隔离安装为 `0.6.73+545180e884abe4b1957bd75fb8f1e56b7123f2a7`，六个程序集身份一致。
+
+GitHub Windows workflow [run #1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 的基线 job [148623560460](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623560460) 与 SDK 10.0.401 job [148623559737](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544/job/148623559737) 均 `completed/success`。最终SHA离屏 Render QA报告保存在本机 `.tmp/comfort-ui-feedback-root-545180e8/render-final/render-qa-report.txt`，430张图、0 `PROBLEM`；这是离屏渲染证据。
+
+根入口启动日志出现 CEF `Access denied (0x5)`。我自行完成隔离profile首次配置；随后Playnite日志确认加载 GSC `0.6.73`。但隔离 PID 52964 无主窗口和窗口句柄，当前没有可见GSC主页；没有观察到Worker，也未读到预期私有管道 `GameSaveCenter.Worker.Isolated.156bbed8c3c04c1faa41a8035fccd315` 的 dashboard。官方正常关闭请求后进程仍存活，未强制结束，profile保留于 `.tmp/comfort-ui-feedback-root-545180e8/profile`。因此 Task1–3 当前SHA合成数据操作/后台新档提示与 Task18 日历实际宿主矩阵仍“待验及原因”。
+
+用户本次日历附件的 SHA-256 与上文 `today-marker/user-reported-before.png` 一致；当前 12 DIP 后态的深色、浅色、窄窗和高对比度离屏图及R11 41/41原始TRX继续由本目录唯一维护。画廊按钮不再重复实现或复制证据：用户真实库没有进度数据，Task15的9项合成Playnite实际截图[移除前后的顺序与按钮](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)仍展示 `↑`、`↓`、`×` 及排序、移除和重预览；相关源码路径未变，故该按钮外观子场景“已有证据满足”。
+
+本批清理仅删除 `.tmp/comfort-ui-feedback-20261210/temp` 的125个文件、逻辑52,299,248 bytes；路径核验、0重解析点、0跟踪文件、非工作树、无文档引用及C/D卷余量变化见[工作日志](../../../../../ai/WORKLOG.md)。保留剩余截图/测试诊断、当前profile、正式构建诊断和最新包。Task13冻结验收仍最后执行。
