@@ -16135,3 +16135,10 @@ Playnite 9组在私有 WinSta0 桌面执行，进程均退出、没有超时，�
 对照清单第1–3项：当前SHA 7a2d根TRX中Playnite通知订阅/会话累积/去重相关测试15/15通过，Worker GameSessionCoordinatorSourceTests 1/1通过；这些只证明自动化路径，不触发后台GameStopped新备份。现有a457隔离宿主有GSC首页、私有pipe Worker健康和2款合成游戏，但名称/ID不匹配、无备份/媒体/通知/任务；其备份目标仍为Documents，未进行写操作。7a2d根profile启动CEF Access denied，Windows-MCP截图与Playnite窗口/UIA枚举不一致，未执行任何Task1/2数据操作或Task3事件操作，三项继续“待验及原因”。准确范围与数据在[Task1–3唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)，根入口、TRX汇总和CI身份复用同一[Task18最终SHA README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
 **空间、保留与继续。** 根入口前记录C/D余量6,189,883,392 / 25,021,628,416 B；本次文档复核前为6,160,990,208 / 25,024,692,224 B。无本批文件删除，卷差值不归因于清理。保留根profile、最新包与CEF/根入口/测试诊断；不触碰并行任务的未跟踪截图/TRX/TestResults。Task13冻结验收仍最后执行。
+## 2026-12-10 Task18 用户回访：今天圆点右侧 16→24 DIP
+
+对照[清单第18项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：切月、日期筛选/清除、焦点和今天/筛选/有档标记。用户最新截图反馈16 DIP圆点仍贴右边框。保留共享8 DIP布局边距和顶部16 DIP内缩，只把绘制偏移X从-8改为-16，右侧有效内缩达到24 DIP；日期格测量、真实命令、游戏选框和滚动系统不变，以免圆点落入“999+”计数行。
+
+SDK 8.0.423 / Release，隔离 WinSta0 非输入桌面聚焦 `R11HistoryTimeNavigationBehaviorTests`：修正记录器变量名后根入口 `dotnet test` 外层helper exit 0、41/41通过、0失败、0未执行；测试子进程exit 0，Input Desktop `Default` 前后不变。第一次外层记录器在测试完成后赋值给PowerShell只读 `$Host` 导致命令返回1；测试本身仍41/41，原始说明留在 `.tmp/comfort-task18-marker-24dip-3603a57/first-wrapper-error.txt`，随后用 `$desktopRunResult` 修正记录器并复跑同一41项，未改断言。深色980×640同树16→24对照，浅色1040×700、深色620×500、高对比度620×500离屏矩阵已产出；详情唯一保存在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+Task15真实Playnite9项合成进度截图已显示圆角↑/↓/×、重排/移除和重预览，代码路径与当前产品源未改；用户真实库没有进度数据，不往真实库注入，按钮外观“已有证据满足”。Task18圆点的自动化/离屏子场景“已实施并验证”，总项根入口/隔离宿主/双SDK仍须在新产品SHA完成，保持“待验及原因”。当前checkout缺Demo设计源文件，未声称做了Demo对照。清单Task13冻结验收最后执行。

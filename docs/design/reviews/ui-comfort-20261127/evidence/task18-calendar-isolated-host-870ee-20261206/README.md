@@ -294,3 +294,15 @@ GitHub Actions [run #1882](https://github.com/Nikilua/GameSaveCenter/actions/run
 **当前 SHA 实际宿主。** 根入口报告记录隔离Playnite PID 13336及独立profile、扩展目录、Worker数据目录和私有管道名，但同一启动日志出现 CEF Crashpad/Mojo platform_channel Access denied (0x5)。之后以相同隔离profile检查时，窗口/PID/UIA将Playnite作为前台目标，而Windows-MCP屏幕图像仍显示Brave；再次从运行对话框启动后仍未获得可见GSC页面。没有当前SHA的带数据主页、Worker dashboard私有管道响应或日历操作证据。对精确隔离profile使用官方 --shutdown 正常退出，helper exit 0，未强制终止。窗口截图与目标句柄的矛盾尚未定位，不将进程存在或安装报告当作可见宿主通过。原始CEF诊断与入口输出保留在上述 artifacts 路径。
 
 **清理与待验。** 本轮没有删除文件；保留最新ZIP/PEXT、构建TRX/诊断和隔离profile以支持复核。Task18最终SHA的当前宿主矩阵仍“待验及原因”；Task13冻结验收仍最后执行。
+
+## 2026-12-10 用户回访：今天圆点右侧 16→24 DIP（候选）
+
+**场景、已有覆盖与缺口。** 对照清单第18项：切月、筛选空/有档日期、清除、日期格键盘焦点，以及今天/筛选/有档标记。用户反馈旧16 DIP圆点仍显得贴右边框。共享布局边距仍为 `0,8,8,0`，只将绘制偏移X从 `-8` 改为 `-16`，Y维持 `8`；所以右侧有效内缩从16增至24 DIP，顶部仍为16 DIP。圆点不下移进入版本计数行，不改变日期格测量高度、游戏选框、按钮命令、键盘焦点或滚动系统。旧16 DIP最终实现有根入口与同SHA双SDK证据；新候选的根入口、安装身份、可见Playnite/Worker和双SDK尚待。
+
+**前后证据与自动化。** 当前工作树候选在 SDK 8.0.423 / Release、隔离 `WinSta0` 非输入桌面运行 R11 `R11HistoryTimeNavigationBehaviorTests`，第二次执行完整命令 exit 0，41/41通过、0失败、0未执行；测试子进程也exit 0，`Default`输入桌面前后不变。首次执行的测试子进程本身41/41通过，但外层记录器把结果写入PowerShell保留变量 `$Host` 后返回1；原始记录留在当前 `.tmp` 中，改用独立变量后未改测试或断言并重跑，以下正式计数取第二次成功运行。相同深色980×640视觉树对照16→24 DIP，Light1040×700、Dark620×500和高对比度620×500同时验证。所有截图均来自离屏WPF视觉树，不是Playnite宿主截图。
+
+| 场景 | 16 DIP基线 | 24 DIP候选 |
+| --- | --- | --- |
+| 深色980×640，同一选中日 | ![16 DIP基线](today-marker/calendar-r11-after-16dip-dark-980x640.png) | ![24 DIP候选](today-marker/calendar-r11-after-24dip-dark-980x640.png) |
+
+其他离屏图：[浅色1040×700](today-marker/calendar-r11-after-24dip-light-1040x700.png)、[深色窄窗620×500](today-marker/calendar-r11-after-24dip-dark-narrow-620x500.png)、[高对比度620×500](today-marker/calendar-r11-after-24dip-high-contrast-620x500.png)。此候选自动化/离屏子场景“已实施并验证”；完整Task18保持“待验及原因”，直到新SHA的根入口、隔离宿主与基线/SDK10 CI完成。Task15↑/↓/×按钮已有9项合成进度的真实Playnite操作图，真实库无需注入进度数据；引用唯一截图[8→7/移除/重预览](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，按钮子场景“已有证据满足”。Task13冻结验收仍最后执行。

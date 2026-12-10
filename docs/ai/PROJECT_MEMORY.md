@@ -1,3 +1,7 @@
+## 2026-12-10 Task18 用户回访：今天圆点右侧 16→24 DIP 候选
+
+用户最新截图仍觉得今天圆点贴右边框。唯一共享 `GscCalendarTodayMarkerOffsetTransform` 将X从-8改为-16、Y仍为8；右侧有效内缩24 DIP、顶部16 DIP，避免圆点进入计数行，不改变格高/命令/键盘/滚动。R11 41/41、0失败/0跳过，隔离 WinSta0 非输入桌面；最终SHA根入口、宿主和双SDK结果待新候选门禁。Task15按钮可直接看9项合成进度真实Playnite截图，不需改用户库。详见 Task18 唯一 README；Task13冻结验收最后执行。
+
 ## 2026-12-10 Task18 12→16 DIP 最终 SHA 门禁及宿主边界
 
 产品SHA 7a2d6343e1689a773b02e406394224d37e074e85已推送origin/main。根目录一键入口调用GameSaveCenter-Run.cmd并exit0，TRX 2,184（2,114通过、0失败、70跳过），ZIP/PEXT、安装版本和六程序集身份匹配；Windows run #1882基线与SDK10 job均completed/success。今天标记自动化/离屏子场景“已实施并验证”，Task15画廊按钮图“已有证据满足”。隔离Playnite当前SHA启动有CEF拒绝；Windows-MCP截图仍是Brave且与Playnite窗口/UIA枚举不符，没有当前可见GSC主页或Worker pipe数据，因此Task18总项“待验及原因”。Task1–3当前源相关自动化15+1通过，但无差异数据与GameStopped写入提示实测，继续“待验及原因”。完整门禁/根报告见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)，Task1–3场景见[唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。Task13冻结验收仍最后执行。
