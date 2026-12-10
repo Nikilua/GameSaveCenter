@@ -1,3 +1,7 @@
+## 2026-12-11 Task1–3 隔离宿主直启复核
+
+沿用唯一[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)：当前 SHA 的隔离 Playnite 手动启动日志确认 GSC 与审计 Seeder 已加载，但宿主仍黑帧、UIA 为 `EmptyWindowAutomationPeer`。Seeder manifest 与 Worker DB 不存在，未执行数据写入或后台 `GameStopped`；旧宿主和自动化证据保持各自范围，任务1–3继续“待验及原因”。官方 shutdown helper exit 0 后 PID 3204 仍无窗口句柄，不强杀、不删除 profile。继续Task12源码稳定性回归，Task13冻结验收最后。
+
 ## 2026-12-11 Task7 17324 当前源复核
 
 四组导航/回顾行为测试在 checkout `2b8062ff` 按该 checkout 真实身份构建后80/80通过，0失败/跳过；`src/tests` 与产品 SHA `17324e4f`一致。首次把程序集错误绑定到17324时，测试身份保护拒绝1项源码访问，原始TRX/日志留存后才重跑，不降断言。旧 SHA 历史/详情操作与Task15九项画廊按钮的可见证据仍按各自来源记录；17324日历浮层改为页内流，当前布局和UIA/读屏实机仍待，Task7总项“待验及原因”。根入口和 #1890两 SDK沿用17324 Task18证据。唯一摘要和清理记录见[Task7 README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-11-当前产品-sha-17324e4f-定向回归)。继续其他可执行任务，Task13最后。

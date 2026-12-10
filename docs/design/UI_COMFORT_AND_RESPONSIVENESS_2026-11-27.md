@@ -7,6 +7,10 @@
 ### 2026-12-11 当前产品 SHA 17324e4f 宿主复核
 
 清单1–3的新profile再次在Playnite CEF Mojo通道遇到Access denied (0x5)，安全模式后是黑帧窗口；复用Task18现存合成profile重启也因同一CEF错误退出。没有GSC/Worker/dashboard或数据操作。既有R11 41/41、Task28事件组44/44、通知订阅15/15与Worker协调1/1仅是自动化证据。1–3继续“待验及原因”，详细分场景、Runner exit1、路径、程序集身份和清理见[Task1–3唯一README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前产品-sha-17324e4f-隔离宿主启动复核)。Task13仍最后。
+
+### 2026-12-11 当前 SHA 第二次可见宿主尝试
+
+Windows-MCP 直启确认隔离profile日志能加载 GameSaveCenter 与审计扩展，但显示仍为黑帧/UIA `EmptyWindowAutomationPeer`；播种清单和 Worker DB 均未生成。正常 shutdown helper exit 0，目标进程仍无窗口句柄，未强制结束。第1–3项带数据操作与后台新档提示继续“待验及原因”；唯一来源见[Task1–3 README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。接着处理当前源可执行的稳定性回归，Task13最后。
 ### 2026-12-09 状态补充
 
 清单1–3的旧带数据宿主仍可引用为历史覆盖；当前 `8110b6e4` profile 只显示空库 Playnite，扩展包未加载为可见 GSC 页面，Worker/私有 pipe 未启动，故当前 SHA 下1–3实机操作均“待验及原因”。详细身份和测试边界见[任务1–3复核](../ai/WORKLOG.md#task-1-3-current-source-recheck)。Task18最终产品SHA根入口exit0并确认调用`GameSaveCenter-Run.cmd`，TRX 2,181（2,111通过/0失败/70跳过），ZIP/PEXT及安装版本/六程序集身份匹配；Windows run #1863 基线与SDK10 jobs成功。Windows-MCP可见 Playnite 基础库窗口但不是 GSC；未读Worker私有pipe，故不算当前 SHA 实机验收。旧SHA可见全宽日历只覆盖切月/空日期子场景，有档日期、日期格键盘、午夜仍待。完整结果与安装报告唯一见[Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#task18-final-sha-8110b6e4)。Task13最后执行。

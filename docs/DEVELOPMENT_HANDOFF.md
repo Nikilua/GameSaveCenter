@@ -1,3 +1,9 @@
+## 当前继续点（2026-12-11 Task1–3 第二次隔离宿主直启）
+
+清单1–3当前 SHA 17324 的隔离 Playnite 直启日志确认 GameSaveCenter 与 Seeder 已加载，但屏幕黑帧，UIA 仅 `EmptyWindowAutomationPeer`；Seeder manifest未生成、Worker数据目录为0文件，未执行数据操作或后台 `GameStopped`。PID34552 Startup Error 已正常关闭；官方 `--shutdown` helper exit0 后目标 PID3204仍无窗口句柄，未强杀，profile与诊断保留。详细场景、旧证据范围和清理边界见[唯一Task1–3 README](design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。
+
+继续清单中的Task12当前源 Worker恢复与过期响应定向回归：先比较该任务源/测试与产品SHA `17324e4f`，再使用独立 `.tmp` 输出与真实checkout身份运行。Task13冻结验收最后。文档批提交后再按用户指令继续；不删除PID3204可能引用的隔离profile。
+
 ## 当前继续点（2026-12-11 Task7 当前源回归）
 
 清单第7项当前源码四组导航/回顾回归80/80通过、0失败/跳过；测试 checkout `2b8062ff` 的 `src/tests` 与产品SHA `17324e4f`一致。身份参数首跑不匹配被测试保护拒绝1项，原始诊断已归档，精确 checkout SHA重建后全组通过。旧历史页/详情与Task15画廊证据只适用于原记录SHA；17324行内日历下的页面联合布局、当前宿主搜索/详情和UIA读屏顺序仍“待验及原因”。完整摘要/门禁沿用关系/清理量见[Task7唯一README](design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-11-当前产品-sha-17324e4f-定向回归)。下一批继续未完成视觉/输入/稳定性项；Task13最后。设置页当前SHA实机边界见上一节；Task1–3带匹配ID数据与后台GameStopped提示仍待补，真实库不触碰。

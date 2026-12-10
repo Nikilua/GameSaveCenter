@@ -1,3 +1,7 @@
+## 2026-12-11 Task1–3 第二次可见宿主尝试
+
+隔离profile `.tmp/comfort-task1-3-host-17324e4f-20261211/profile` 的手动 Playnite 启动日志确认加载了当前 GameSaveCenter 与审计Seeder，但可见画面黑帧，UIA 为 `EmptyWindowAutomationPeer`；播种 manifest 未出现、Worker数据目录为空，没有数据操作或 `GameStopped` 新档提示。启动错误子进程已正常关闭；官方 shutdown helper exit 0，但主 PID 3204 仍在且无窗口句柄，没有强杀。完整唯一记录见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。继续Task12当前源稳定性回归；Task13最后。
+
 ## 2026-12-11 Task7 当前产品 SHA 17324e4f 定向回归
 
 清单第7项四组当前源导航/回顾回归80/80通过、0失败/跳过，checkout `2b8062ff` 的 `src/tests` 与产品 SHA `17324e4f` 无差异。首跑身份参数不一致触发保护（79通过/1保护失败/0跳过），已保留原始诊断并按精确 checkout SHA 重构完整复跑。Task7 自动化“已实施并验证”；历史搜索/详情与Task15回顾换位等旧实机子场景“已有证据满足”，17324行内日历合并布局及UIA/读屏“待验及原因”，总项保持待验。根入口与Windows #1890双SDK沿用Task18同 SHA 证据。本轮仅文档；清理276,883 B测试中间物，原始TRX已归档。详见[Task7唯一README](../design/reviews/ui-comfort-20261127/evidence/task-07-visible-host-ffb461dc-20261207/README.md#2026-12-11-当前产品-sha-17324e4f-定向回归)。Task13最后。

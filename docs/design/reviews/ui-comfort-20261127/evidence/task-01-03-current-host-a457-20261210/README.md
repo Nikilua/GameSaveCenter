@@ -60,3 +60,15 @@
 精确产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的根入口、六程序集安装与Windows run #1890两SDK job已在[Task18唯一README](../task18-calendar-isolated-host-870ee-20261206/README.md)记录；本批只有文档/宿主尝试，不重跑产品门禁。隔离profile、当前可用安装和CEF/Runner诊断保留，以便继续复查启动边界。
 
 本轮清理仅删除空测试TEMP目录`.tmp/comfort-task1-3-host-17324e4f-20261211/test-temp-retry2`：删除前绝对路径在仓库`.tmp`内、0文件/0逻辑字节、0重解析点、无Git跟踪项、非工作树、无文档引用且无相关进程。使用PowerShell `Remove-Item -LiteralPath -Recurse -Force`后确认路径消失；逻辑删除0 B，C盘余量变化0 B，D盘增加8,192 B。profile、正式诊断、可用包和其他任务未清理。
+
+## 2026-12-11 当前 SHA 第二次可见启动尝试
+
+**场景、已有覆盖与缺口。** 对照清单1–3：第1项要同名双游戏、目录差异、截图和离线媒体；第2项要键盘 A/B、按游戏范围设已读、调整截图并导出；第3项要历史页打开时后台 `GameStopped` 新档提示、保留旧选择、刷新计数并隔离同名游戏。历史 `a3c3f4cf` 的操作、10,139 条数据旧宿主仍只作历史证据；当前产品 `17324e4f` 的 Task18 64 款主页/Worker 健康也没有可操作存档版本。此次重新使用隔离 profile `.tmp/comfort-task1-3-host-17324e4f-20261211/profile`，没有碰真实库。
+
+**实际宿主观察。** Windows-MCP 通过 Playnite `--startdesktop --hidesplashscreen --userdatadir` 启动 PID 3204；`playnite.log` 记录 GameSaveCenter 0.6.73 与 UI Audit Seeder 均已加载、库数据库已打开。屏幕捕获显示 Playnite 区域为黑帧，UI Automation 只返回 `EmptyWindowAutomationPeer`（2040×1350），没有可用的页面控件；这次没有执行备份、A/B、通知已读、PNG 导出或游戏停止操作。此手动启动没有出现 CEF Mojo fatal，但先前 Runner bootstrap 的 `Access denied (0x5)` 仍由上一节保存；两种启动证据分开记录。
+
+Runner retry2 的 `runner-metadata.json` 显示播种扩展运行清单未观察到；Worker 数据目录 `profile/GameSaveCenter` 有 0 个普通文件，没有 Worker 数据库或可读私有 dashboard。`seed-comfort-a2c-host.py` 还要求固定 GUID 游戏、备份和媒体行齐全，现状不满足前置条件，因此没有运行，也没有直接写数据库伪造操作结果。
+
+**关闭与保留。** 关闭本轮隔离实例时，启动错误进程 PID 34552 的窗口经正常关闭后退出。官方 `--shutdown --userdatadir` helper 返回 exit 0，但其目标 Playnite PID 3204 仍在且 `MainWindowHandle=0`；`CloseMainWindow()` 返回 false。没有强制结束。当前 profile 与启动日志保留，不能作为可操作宿主；其余数据操作和 GameStopped 提示仍为“待验及原因”。该实例没有触发本批清理，避免删除可能仍被进程引用的 profile。桌面已恢复到用户原开发窗口。
+
+产品代码/测试与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 无变更。本批仅补记宿主观察，复用 Task18 README 中同 SHA 的根入口 exit 0、TRX 2,184（2,114通过、0失败、70跳过）、安装/六程序集与 Windows #1890 两 SDK 成功记录；没有把启动观察当作安装运行门禁。第1–3项继续“待验及原因”，接下来继续可独立验证的稳定性批次，Task13仍最后。

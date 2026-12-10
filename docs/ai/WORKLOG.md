@@ -1,3 +1,11 @@
+## 2026-12-11 舒适度任务1–3：当前 SHA 隔离宿主再次直启
+
+**场景、已有覆盖与缺口。** 对照[清单1–3](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：历史 `a3c3f4cf` 有带数据操作；Task18 同 SHA 可见 64 款合成主页和 Worker 健康，但当前无备份版本。第1项缺同名匹配 ID、双目录差异、截图/媒体；第2项缺当前 SHA 的键盘 A/B、通知范围与 PNG 导出操作；第3项缺后台 `GameStopped` 新档提示、旧选择保护、计数更新与同名隔离。唯一宿主记录见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-当前-sha-第二次可见启动尝试)。
+
+**可见宿主观察与边界。** Windows-MCP 在 `.tmp/comfort-task1-3-host-17324e4f-20261211/profile` 直启 PID 3204；日志显示 GameSaveCenter 0.6.73、Audit Seeder 已加载并打开隔离库，但屏幕是黑帧、UIA 只见 `EmptyWindowAutomationPeer`。Runner retry2 的 Seeder manifest 未观察到，Worker 数据目录0文件；没有执行任何存档、通知、A/B、PNG 或 `GameStopped` 操作。`seed-comfort-a2c-host.py` 前置 GUID/版本/媒体行不存在，没有直接补库。Startup Error 子进程 PID34552正常关闭；`--shutdown` helper exit 0 后 PID3204仍在、无窗口句柄，未强制结束。Profile与诊断保留。任务1–3总项继续“待验及原因”。
+
+**版本与后续。** `src/`、`tests/` 未变，产品SHA仍 `17324e4fbfda66d7ea4254f8d3b3291ea659cd72`。复用Task18同 SHA 的根入口 `GameSaveCenter-一键构建安装运行.cmd` / `GameSaveCenter-Run.cmd` exit 0、TRX 2,184（2,114通过、0失败、70跳过）、安装/六程序集及Windows #1890基线/SDK10成功；本次仅补文档与宿主日志观察，不重新声明产品交付。屏幕操作结束后桌面已恢复；未清理仍可能被进程使用的profile。下一批转Task12当前源恢复/隔离回归，Task13冻结验收最后。
+
 ## 2026-12-11 舒适度任务7：17324 当前源导航/回顾回归
 
 **场景、已有证据与缺口。** 对照[清单第7项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#7-编号)：历史列表/详情往返、回顾图跨行换位、搜索或筛选后定位，并检查窄窗、焦点和恢复保护。旧 ffb SHA 有带数据 Playnite 历史搜索/详情宿主操作；Task15 的 870ee SHA 有9项合成画廊换位、移除和重预览实机图。当前 17324 将日历从浮层改为历史页内流，旧屏幕图不证明当前窄窗下页面组合或首屏定位。当前可见历史数据操作、UIA/读屏顺序仍“待验及原因”。
