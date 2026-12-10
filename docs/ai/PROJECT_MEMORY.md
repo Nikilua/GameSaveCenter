@@ -34,9 +34,9 @@ Task18日期格“今天”圆点只维护一份实现：`GscCalendarTodayMarker
 
 旧隔离宿主历史覆盖仍有价值：同名游戏/目录/媒体、A/B 差异、PNG 哈希及 GameStopped 到达提示均曾实际操作；历史 SHA 为 `3744f1189d5405ca59799063cabb9efd582d164c`。当前产品SHA已推进至 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`；此前 `8110b6e4` 空库profile结果仅为历史诊断，不能代表当前SHA。最新隔离profile `.tmp/comfort-ui-feedback-root-545180e8` 仍保留；PID52964（Playnite.DesktopApp，路径`D:\software\Playnite\Playnite.DesktopApp.exe`）仍响应但无主窗口，CIM拒绝命令行核验，未关闭或强制结束。Windows-MCP只见用户桌面中的IntelliJ与其它应用，未进行当前宿主输入。Task2渲染器后续变化、Task3传输加入心跳，故当前可见场景1–3统一登记“待验及原因”。R11 `41/41` 覆盖新版本到达提示UI，Task28当前事件组 `44/44` 在相同生产事件源码上通过；根入口TRX内一项空闲事件心跳用例为NotExecuted，不记通过。唯一细节见[任务1–3复核](WORKLOG.md#task-1-3-current-source-recheck)和[最新宿主盘点](WORKLOG.md#task1-3-current-host-control-recheck)；Task13最后。
 
-## 2026-12-09 Task5 当前产品源适用性
+## 2026-12-10 Task5 当前产品源适用性
 
-当前 4a9 与 5c716 可见宿主的通知页 XAML/代码后端/视图行为测试一致，批量业务 VM/命令也未变。5c716 深浅主题 980×640 长标题与搜索的实际宿主证据可复用于相同页面实现；不能代表 4a9 根入口/安装身份，也不补足读屏客户端或完整组合。Task5 总项继续待验，唯一说明在[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#2026-12-09-当前产品源适用性复核)。
+当前 545 的通知页面/行为与已测试 SHA d525 的 Task5 相关文件逐项相同；该 SHA 的 `NotificationInboxViewBehaviorTests` 13/13、双主题紧凑列/水平滚动和离屏 Render QA 可复用于自动化/离屏子场景。5c716 的旧列宽实机图仍只支持当时的筛选命令操作，不证明545当前紧凑列样式。545 根入口/安装/六程序集及 #1869 双SDK结果已在 Task18 唯一 SHA 记录；当前无窗 PID52964 阻止带最新列布局的可见宿主重核。Task5 总项“待验及原因”，真实UIA/读屏也未核。唯一适用性边界见[Task5 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#task5-current-source-545-20261210)。
 
 ## 2026-12-09 Task22 当前产品源一致性
 

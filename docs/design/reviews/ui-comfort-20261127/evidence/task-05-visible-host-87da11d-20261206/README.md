@@ -209,3 +209,12 @@ Task 5 总项仍为“待验及原因”：当前 980×640 长标题已补齐两
 **可复用证据与边界。** 5c716 的实际 Playnite 已在 980×640 深浅主题核对当前游戏长标题；深色键盘搜索到 10/53，Worker build identity、合成 profile 和私有管道见上节。由于通知页实现与当前 4a9 相同，这些视图场景可以复用为“已有证据满足”；同一 SHA 的 Task30 checkout 又对 4a9 相同的 `src/tests` 执行 `NotificationInboxViewBehaviorTests` 13/13 通过（见[Task30当前源摘要](../task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)）。它们不替代 4a9 的根入口/安装程序集身份，也不证明本轮没有实际重放的完整筛选组合、真实读屏顺序或未在 980×640 宿主覆盖的 1040×700 组合。
 
 本次只比较文件身份和既有记录，没有启动 Playnite或改合成数据；4a9 的根入口此前在宿主隔离预检处退出，未调用 `GameSaveCenter-Run.cmd`，当前 UIA 仍只能得到 `EmptyWindowAutomationPeer`。因此 Task5 的相同页面/操作子场景“已有证据满足”，最终安装身份、组合宿主与真实 UIA/读屏仍“待验及原因”，总项不升格。Task13 冻结验收仍最后执行。
+
+<a id="task5-current-source-545-20261210"></a>
+## 2026-12-10 当前产品 SHA 545 通知页源适用性复核
+
+**清单场景与文件核对。** 对照[清单第5项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#5-编号)：980×640/1040×700 阅读通知范围、级别、时间、搜索和批量范围，覆盖当前游戏长名称、未选中游戏及多行数据。当前产品代码 SHA 为 `545180e884abe4b1957bd75fb8f1e56b7123f2a7`；相对 Task5 窄视口最终代码 SHA `d525b7e606156567e562f91df950a57a4d25ab1d`，通知页 `NotificationInboxView.xaml`、后端、通知 ViewModel、过滤/已读命令及通知行为/读操作/聚合测试均无差异。`DesignTokens.xaml` 的后续差异仅涉及行内日历资源，另两份测试差异为日历导航与设置页几何。
+
+**已有证据与适用范围。** d525 当前源的 `NotificationInboxViewBehaviorTests` 13/13 通过及 Light/Dark 800/684 DIP 状态列可见性、水平滚动、离屏 Render QA 均已在本 README 和[Task30 当前源记录](../task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)归档；由于对应通知文件在 545 中完全相同，这些自动化/离屏子场景可登记“已有证据满足”，不复制 TRX 或截图。5c7161 可见 Playnite 的 980/1040 宿主操作只证明当时的筛选和业务命令；d525 随后修改了通知列宽、摘要省略和紧凑视口排版，因此旧截图不作 545 当前列布局的实机证据。
+
+**当前宿主与门禁。** 产品 SHA 545 的根入口、安装身份、TRX 2,184 项（2,114通过、0失败、70跳过）及 Windows workflow [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 双 SDK 成功已在[Task18 唯一最终 SHA 记录](../task18-calendar-isolated-host-870ee-20261206/README.md)维护；本次没有源改动，不重跑入口或 CI。当前隔离 PID `52964` 仍为 `Playnite.DesktopApp`、响应但主窗口句柄为0，命令行 CIM 查询被拒；没有重复启动或操作真实库。因此 545 当前列布局的带数据可见宿主与真实 UIA/读屏仍“待验及原因”，Task5 总项继续“待验及原因”。Task13 冻结验收仍最后执行。此批未删除文件；隔离运行环境及诊断保留。

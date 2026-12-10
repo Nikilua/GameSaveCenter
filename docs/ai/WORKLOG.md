@@ -7,6 +7,14 @@
 
 当前根入口、安装身份和双SDK CI证据按 SHA 只在[Task18最终SHA记录](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)维护；本次无源码/测试/脚本/资源变化，不重跑入口或CI。隔离profile作为后续重试材料保留；未清理临时产物。现阶段转做下一项可独立执行任务，Task13冻结验收仍最后。
 
+## 2026-12-10 舒适度任务5：545 当前通知页源适用性复核
+
+**场景、已有覆盖与缺口。** 对照[清单第5项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#5-编号)：980×640/1040×700 阅读范围、级别、时间、搜索和批量范围，覆盖长游戏名、未选中游戏与多行数据。对比 Task5 窄视口代码 SHA `d525b7e606156567e562f91df950a57a4d25ab1d` 与当前产品 SHA `545180e884abe4b1957bd75fb8f1e56b7123f2a7`，通知页 XAML/后端、ViewModel、过滤/已读命令及通知相关测试相同；后续 `DesignTokens.xaml` 差异仅为日历资源，其他测试差异为日历和设置页。
+
+d525 当前源 `NotificationInboxViewBehaviorTests` 13/13、双主题 800/684 DIP 状态列/滚动与离屏 Render QA 已集中在[Task5 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-05-visible-host-87da11d-20261206/README.md#task5-current-source-545-20261210)及 Task30 当前源段落；因对应通知实现/测试与545逐文件相同，这些自动化/离屏子场景“已有证据满足”，不复制第二份 TRX。5c7161 的实际 Playnite 深浅 980/1040 操作只证明旧列布局中的通知筛选与命令；d525 改过列宽、摘要截断和紧凑视口，因此旧截图不代表 545 的最新列布局。
+
+545 根入口已 exit 0、调用 `GameSaveCenter-Run.cmd`，TRX 2,184（2,114通过/0失败/70跳过），ZIP/PEXT、安装身份和六程序集匹配；Windows [#1869](https://github.com/Nikilua/GameSaveCenter/actions/runs/48393524544) 基线/SDK10 jobs 成功，完整 SHA 及身份仅见 Task18 README。本批文档/源适用性核对无产品改动，不重复入口、测试或CI。当前 PID52964 是无主窗口的 Playnite.DesktopApp；CIM拒绝命令行核验，未重启或操作真实库。545 当前列布局可见宿主与真实 UIA/读屏仍“待验及原因”，Task5 总项保持待验。未清理文件：本批 C/D 可用空间开始为 `4,658,044,928 / 11,909,206,016` B，结束为 `4,668,604,416 / 11,909,136,384` B；期间卷余量变化未归因于本批，无逻辑删除，未清理用户/并行证据。
+
 ## 2026-12-10 舒适度任务19：545 当前源 IME 路由复核
 
 **场景、已有覆盖与缺口。** 对照[清单第19项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#19-编号)：存档搜索、命令目录和游戏选框中的 IME Enter/Esc 次序、实际候选、粘贴、清空、英文输入和显式搜索。搜狗候选窗的实际宿主证据已有：Enter 不抢候选、Esc 关闭未提交组合态、Space 提交“你好”后显式搜索；该子场景“已有证据满足”，但默认输入法核实为搜狗，不能冒充 Microsoft Pinyin。
