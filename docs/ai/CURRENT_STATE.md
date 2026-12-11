@@ -1,3 +1,9 @@
+## 2026-12-11 Task18 用户复报：今天圆点48×24 DIP候选
+
+用户新截图仍显示日历今天圆点贴近日期框。基线产品SHA17324为右32/上16 DIP；当前工作树将共享偏移改到右48/上24 DIP，只平移标记，不改日期格高度/命令/焦点/滚动。`git diff --check` 与 `python scripts/validate-source.py` 通过；定向R11的新结果待验：本机锁定SDK8.0.423不在PATH，SDK9.0.302隔离试跑超过5分钟无TRX/输出，根一键入口仍须在最终提交上完成全量验证。新圆点候选“待验及原因”。项目Demo源目录 `GameSaveCenter.AcrylicFork/Design` 不在当前HEAD；本次仅改现有共享位置令牌。
+
+进度画廊按钮：真实库无数据，引用唯一9项合成Playnite实机图，能看到圆角↑/↓/×并有8→7、移除、重预览；从实机SHA870ee到17324，回顾顺序命令、ViewModel、按钮样式未变，Task15按钮子场景“已有证据满足”。图片见[Task15唯一实机证据](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。未修改真实库。批次最终SHA、根入口/安装身份、CI和本轮当前源Playnite实机证据待完成；Task13仍最后。
+
 ## 2026-12-11 Task22 当前源业务证据适用性
 
 当前SHA17324根TRX中通知读命令7/7、通知视图13/13、回顾顺序20/20，合计40/40；4a9→17324相关通知布局/命令/VM/行为测试未变。87da同名合成库已完成当前游戏7条通知批量已读、同名/全局范围保持，以及删除画廊中间/末项后的键盘续接；1204×718宽窗路径不涉及后续窄窗紧凑布局。业务子场景“已有证据满足”，唯一README与当前TRX摘要见[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-11-当前产品-sha-17324-证据适用性)。17324浅色/窄窗/减少动效宿主及真实UIA/读屏仍缺，Task22总项“待验及原因”。只读复核，未启动Playnite或更改隔离数据库；继续其他任务，Task13最后。

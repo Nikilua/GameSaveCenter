@@ -164,8 +164,8 @@
     <sys:Double x:Key="GscCalendarDayCellMinHeight">30</sys:Double>
     <!-- Keep the today dot visually inset without increasing the date-cell measure. -->
     <Thickness x:Key="GscCalendarTodayMarkerMargin">0,8,8,0</Thickness>
-    <!-- Keep the marker 32 DIP from the right edge and 16 DIP from the top without moving it into the count row. -->
-    <TranslateTransform x:Key="GscCalendarTodayMarkerOffsetTransform" X="-24" Y="8"/>
+    <!-- Keep the marker clearly inside the day tile at 48 DIP right / 24 DIP top without moving it into the count row. -->
+    <TranslateTransform x:Key="GscCalendarTodayMarkerOffsetTransform" X="-40" Y="16"/>
     <!-- Vertical rhythm between section cards inside a page scroll channel. -->
     <sys:Double x:Key="GscSectionSpacing">14</sys:Double>
     <!-- Shared severity column width: 92 DIP is the verified content-fit baseline for

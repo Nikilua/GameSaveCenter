@@ -147,10 +147,10 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.True(calendarCard.ActualHeight > 150);
                 Assert.Equal(30, dayCellMinHeight);
                 Assert.Equal(new Thickness(0, 8, 8, 0), todayMarkerMargin);
-                Assert.Equal(-24, todayMarkerOffset.X);
-                Assert.Equal(8, todayMarkerOffset.Y);
-                Assert.Equal(32d, todayMarkerMargin.Right + Math.Abs(todayMarkerOffset.X));
-                Assert.Equal(16d, todayMarkerMargin.Top + todayMarkerOffset.Y);
+                Assert.Equal(-40, todayMarkerOffset.X);
+                Assert.Equal(16, todayMarkerOffset.Y);
+                Assert.Equal(48d, todayMarkerMargin.Right + Math.Abs(todayMarkerOffset.X));
+                Assert.Equal(24d, todayMarkerMargin.Top + todayMarkerOffset.Y);
                 Assert.True(calendarCard.ActualWidth > 320);
                 if (windowHeight <= 500) Assert.True(historyScrollViewer.VerticalOffset > 0);
                 var expandedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
@@ -290,12 +290,12 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                     FindVisualChildren<Rectangle>(currentButton), marker => marker.IsVisible);
                 Assert.True(todaySelectionOutline.ActualWidth >= currentButton.ActualWidth - 8);
                 Assert.Equal(todayMarkerMargin, todayMarker.Margin);
-                // Compare the previous 24 DIP inset with the requested 32 DIP inset without changing layout measure.
-                var previousTodayMarkerOffset = new TranslateTransform(-16, 8);
+                // Compare the previous 32/16 DIP inset with the requested 48/24 DIP inset without changing layout measure.
+                var previousTodayMarkerOffset = new TranslateTransform(-24, 8);
                 todayMarker.RenderTransform = previousTodayMarkerOffset;
                 PumpLayout(window);
                 var beforeInsetOrigin = todayMarker.TranslatePoint(new Point(0, 0), currentButton);
-                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-inset-24dip");
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-inset-32x16dip");
                 todayMarker.RenderTransform = todayMarkerOffset;
                 PumpLayout(window);
                 var afterInsetOrigin = todayMarker.TranslatePoint(new Point(0, 0), currentButton);
@@ -305,7 +305,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 // Use physical pixels because WPF layout rounding snaps each margin at the active monitor DPI.
                 Assert.Equal(expectedHorizontalInsetPixels, (beforeInsetOrigin.X - afterInsetOrigin.X) * deviceTransform.M11, 3);
                 Assert.Equal(expectedVerticalInsetPixels, (afterInsetOrigin.Y - beforeInsetOrigin.Y) * deviceTransform.M22, 3);
-                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-inset-32dip");
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-selected-inset-48x24dip");
                 SetField(model, "backupHistoryCalendarDay", null);
                 Invoke(model, "UpdateBackupCalendarDayStates");
                 PumpLayout(window);

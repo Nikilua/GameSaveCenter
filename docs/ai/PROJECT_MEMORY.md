@@ -1,3 +1,9 @@
+## 2026-12-11 Task18 用户复报：今天圆点48×24 DIP候选
+
+用户新图仍显示今天圆点靠近所选日期框。产品SHA17324既有有效右32/上16 DIP；工作树候选通过共享RenderTransform改成右48/上24 DIP，保持日期格30 DIP高度及选择命令/焦点/滚动。`git diff --check`、`python scripts/validate-source.py`通过，但新R11结果待验：SDK8.0.423未在本机SDK列表；隔离SDK9.0.302定向回归超过5分钟没有TRX/输出。需用最终提交运行根一键入口和当前源隔离Playnite后再定状态，当前“待验及原因”。Demo目录不在HEAD；定位改动不另造控件样式。
+
+Task15按钮外观“已有证据满足”：真实用户库没有进度项，使用唯一9项隔离合成Playnite图查看，↑/↓/×及8→7、移除和预览可见；870ee到17324对应回顾排序命令、ViewModel、图标样式未变。唯一画面[Task15实机图](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，不向真实库播种。本批详细情况和新候选SHA门禁见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
 ## 2026-12-11 Task22 当前源业务证据适用性
 
 Task22当前SHA17324根TRX的通知读命令7/7、通知视图13/13、回顾顺序20/20通过，共40/40、0失败/未执行。87da隔离合成宿主已经实际验证当前游戏7条通知已读而同名/全局未读保留、Toast一次，以及画廊删中间/末项后键盘焦点续接；87da→4a9只加窄窗通知排版，4a9→17324对应命令、VM和测试无变化，故业务实机子场景“已有证据满足”。当前源浅色/窄窗/减少动效宿主与UIA/读屏仍缺，Task22整体“待验及原因”。唯一场景/屏幕/测试记录见[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-11-当前产品-sha-17324-证据适用性)。没有再次运行或写入隔离数据。

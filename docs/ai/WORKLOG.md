@@ -1,3 +1,13 @@
+## 2026-12-11 Task18 用户复报：今天圆点继续内缩
+
+对照清单第18项，用户新截图中的今天圆点仍靠所选日期框右上角。本批在唯一日历共享资源中把有效内缩从右32/上16 DIP改为右48/上24 DIP；Ellipse仍5×5、日格最小高度30 DIP，采用RenderTransform，不更改选择命令、键盘焦点、游戏选框或滚动。
+
+WPF质量检查复核了共享日历按钮样式、主题动态资源、方向键/Tab测试、Playnite兼容和 UI 回归清单。仓库提示的Demo源 `GameSaveCenter.AcrylicFork/Design` 不在当前HEAD；本次只调整标记位置，按钮和卡片视觉不变。`git diff --check` 和 `python scripts/validate-source.py` 均通过。
+
+R11定向回归的第一次调用被锁定SDK8.0.423缺失挡在启动前；随后隔离SDK9.0.302试跑运行超过5分钟仍无TRX/截图/测试输出，未记通过。最终提交的根目录一键入口仍须运行并确认其调用 `GameSaveCenter-Run.cmd`、exit 0及完整TRX/安装身份；未完成前圆点为“待验及原因”，不标交付。
+
+用户真实库无进度画廊数据。复用Task15唯一9项合成进度的真实Playnite画面，↑/↓/×按钮、8→7、移除、重预览可见。870ee实机图至17324的回顾排序命令、ViewModel、按钮样式没有变化，按钮外观子场景“已有证据满足”；未改真实库。完整前后证据及待验项见[Task18唯一证据README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。批次末检查磁盘：C可用约5.07 GiB、D约18.84 GiB；本轮尚未清理测试隔离目录，因对应测试会话仍在运行，需待结束后核对路径/引用再处理。Task13冻结验收最后。
+
 ## 2026-12-11 舒适度任务8：17324 当前源响应基线复测
 
 **场景与已有覆盖。** 对照清单第8项：百条/万条历史首批、全历史尾项搜索、画廊首屏与九图预览。既有4a9产品源微基准5/5，5次预热后30次2,000款选框 `SearchText→FilteredCount` 为45/47/60 ms（P50/P95/max），但不代表WPF首绘；真实宿主历史与图库截图来自旧安装SHA。为避免把旧自动化冒充当前源，本轮重新构建绑定产品SHA17324的测试程序集。checkout `dc91a2aedfc79e585a0bcdcd77ae0de771258cae` 的 `src/tests` 与产品SHA17324一致，程序集GscBuildCommit相同。
