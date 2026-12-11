@@ -362,3 +362,7 @@ Windows workflow [run #1908](https://github.com/Nikilua/GameSaveCenter/actions/r
 **当前宿主与状态。** 根入口进程的CEF Mojo `Access denied (0x5)` 后没有Worker pipe/dashboard响应。另建隔离profile `.tmp/comfort-task18-visible-6d5a6717-20261211/profile`，从本SHA已验证安装复制扩展，Worker数据目录在该profile的`GameSaveCenter`，唯一pipe为 `GameSaveCenter.Worker.Isolated.UiComfort6d5a6717a59739e07652e5a071f01ecaacad2e75`。Playnite首次配置窗口关闭后，`playnite.log`记录GameSaveCenter 0.6.73加载及主窗显示；Worker PID 36328从同profile扩展目录启动，`worker-launch.log`身份与6d5 SHA一致。Windows-MCP将目标PID对应的Playnite主窗恢复到前台后，内容区为黑帧；本次没有发送私有dashboard请求，也没有播种游戏/存档/媒体或执行备份、恢复。CEF本轮另有GPU设备/驱动读取失败，细节、进程身份和正常关闭过程只在[Task1–3唯一宿主记录](../task-01-03-current-host-a457-20261210/README.md#2026-12-11-6d5a6717-首次配置后的宿主复核)维护，避免复制诊断。官方shutdown helper exit0后Playnite/Worker均退出，profile保留。此前48/24 DIP候选在窄窗裁切，最终36/16 DIP自动化/离屏结果仍不能冒充可见宿主验收。Task15按钮外观“已有证据满足”，复用唯一[9项合成Playnite实机图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。Task18总项仍因标记实机、筛选/清除、日期格键盘、跨午夜/减少动效和当前宿主证据不足记“待验及原因”。Task13冻结验收仍最后执行。
 
 **本批清理与空间。** 没有删除文件：保留最新 ZIP/PEXT、6d5a根构建/TRX/CEF原始诊断、根入口profile，以及当前启动的隔离profile/PID 38576；未触碰其他任务的未跟踪证据。逻辑删除0 B。profile启动后、文档验证前C盘可用空间 `5,402,714,112 B`、D盘 `21,984,669,696 B`；批次结束复核为C盘 `5,390,581,760 B`、D盘 `20,348,628,992 B`。这期间没有本批文件删除，卷余量变化未归因给本批操作。
+
+## 2026-12-11 同 SHA 可见日历
+
+产品 SHA 069b579133e02505f286e3bd8b8dd426aab86502 的深色隔离 Playnite 实测打开历史日历并点击今天。选择框与今天圆点同时可辨，圆点位于框内。两款合成游戏无历史版本，本次覆盖今天标记与空日选择。有档日、清除、跨午夜、键盘及其它展示条件仍待实机验证，Task18 整项“待验及原因”。同 SHA 根 TRX 的 R11 41/41 通过。 [今天选中实机图](calendar-dark-selected-069b5791.png)。

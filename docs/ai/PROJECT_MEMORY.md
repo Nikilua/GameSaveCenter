@@ -1,3 +1,7 @@
+## 2026-12-11 Task18 今天标记可见复核
+
+产品 SHA 069b579133e02505f286e3bd8b8dd426aab86502 的深色隔离 Playnite 实测打开历史日历并点击今天。选择框与今天圆点同时可辨，圆点位于框内。两款合成游戏无历史版本，本次覆盖今天标记与空日选择。有档日、清除、跨午夜、键盘及其它展示条件仍待实机验证，Task18 整项“待验及原因”。同 SHA 根 TRX 的 R11 41/41 通过。 [证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
 ## 2026-12-11 列宽修复根入口和宿主复验
 
 Task1–3 复核产品 069b5791。根入口 exit 0，TRX 2,127/0/58，安装 0.6.73、六程序集和 ZIP/PEXT 均匹配。同 SHA 独立可见深色宿主页经私有管道返回两款合成游戏、Worker 健康。SDK 10 成功，基线最近确认仍运行。双同名差异数据、GameStopped 及文件占用可见重放仍待验。 [唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/column-layout-sharing/README.md)。
