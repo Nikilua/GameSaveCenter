@@ -1,0 +1,10 @@
+{
+  "Status": "verified-isolated-process",
+  "ProcessId": 47180,
+  "ProcessName": "Playnite.DesktopApp.exe",
+  "ExecutablePath": "D:\\software\\Playnite\\Playnite.DesktopApp.exe",
+  "CommandLine": "\"D:\\software\\Playnite\\Playnite.DesktopApp.exe\" --startdesktop --hidesplashscreen --userdatadir \"D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task1-3-host-6d5a6717-replay\\profile\"",
+  "UserDataDir": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task1-3-host-6d5a6717-replay\\profile",
+  "ObservedUserDataDir": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task1-3-host-6d5a6717-replay\\profile",
+  "ObservedUtc": "2026-12-11T08:02:28.6294932Z"
+}

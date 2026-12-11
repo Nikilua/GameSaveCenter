@@ -20,6 +20,46 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class R06ColumnWidthPersistenceBehaviorTests
 {
     [Fact]
+    public void LockedSettingsFileDefersColumnWidthsAndPersistsAfterUnlock()
+    {
+        RunSta(() =>
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                var grid = CreateGrid(2);
+                var settings = new GameSaveCenterSettings();
+                var attempts = 0;
+                using var controller = new DataGridColumnLayoutController(
+                    grid, "tasks", new[] { "primary", "secondary" }, settings,
+                    () =>
+                    {
+                        attempts++;
+                        File.WriteAllText(path, settings.DataGridColumnWidths["v1/tasks/primary"].ToString(
+                            System.Globalization.CultureInfo.InvariantCulture));
+                    });
+
+                using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    grid.Columns[0].Width = new DataGridLength(248, DataGridLengthUnitType.Pixel);
+                    controller.FlushPendingPersistence();
+                    Assert.Equal(1, attempts);
+                    Assert.Equal(248d, grid.Columns[0].Width.Value);
+                }
+
+                controller.FlushPendingPersistence();
+                Assert.Equal("248", File.ReadAllText(path));
+                controller.FlushPendingPersistence();
+                Assert.Equal(2, attempts);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        });
+    }
+
+    [Fact]
     public void UserPixelWidthsRestorePerViewAfterControllerRecreation()
     {
         RunSta(() =>

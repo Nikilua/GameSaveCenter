@@ -96,3 +96,7 @@ Runner retry2 的 `runner-metadata.json` 显示播种扩展运行清单未观察
 **关闭与保留。** 关闭本轮隔离实例时，启动错误进程 PID 34552 的窗口经正常关闭后退出。官方 `--shutdown --userdatadir` helper 返回 exit 0，但其目标 Playnite PID 3204 仍在且 `MainWindowHandle=0`；`CloseMainWindow()` 返回 false。没有强制结束。当前 profile 与启动日志保留，不能作为可操作宿主；其余数据操作和 GameStopped 提示仍为“待验及原因”。该实例没有触发本批清理，避免删除可能仍被进程引用的 profile。桌面已恢复到用户原开发窗口。
 
 产品代码/测试与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 无变更。本批仅补记宿主观察，复用 Task18 README 中同 SHA 的根入口 exit 0、TRX 2,184（2,114通过、0失败、70跳过）、安装/六程序集与 Windows #1890 两 SDK 成功记录；没有把启动观察当作安装运行门禁。第1–3项继续“待验及原因”，接下来继续可独立验证的稳定性批次，Task13仍最后。
+
+## 2026-12-11 隔离宿主可见复核
+
+当前产品实际呈现首页，私有 Worker 返回两款通用合成游戏。随后列宽保存遇到共享冲突，另见[实机崩溃与修复候选](column-layout-sharing/README.md)。同名游戏和差异存档仍待验。

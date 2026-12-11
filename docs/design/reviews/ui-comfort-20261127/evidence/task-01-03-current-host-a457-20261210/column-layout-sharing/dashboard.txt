@@ -1,0 +1,7 @@
+11-12 16:03:24.786|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=1 games=2 tasks=0 findings=0
+11-12 16:03:25.088|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=2 games=2 tasks=0 findings=0
+11-12 16:06:57.003|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=1 games=2 tasks=0 findings=0
+11-12 16:06:57.271|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=2 games=2 tasks=0 findings=0
+11-12 16:08:02.051|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=3 games=2 tasks=0 findings=0
+11-12 16:09:12.145|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=4 games=2 tasks=0 findings=0
+11-12 16:10:22.066|DEBUG|GameSaveCenter.Playnite#DashboardViewModel:[IPC] GetDashboard commit generation=5 games=2 tasks=0 findings=0

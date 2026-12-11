@@ -1,0 +1,10 @@
+{
+  "Profile": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task1-3-host-6d5a6717-replay\\profile",
+  "ProfileId": "5b27744b-4d07-428c-86dc-49b710433ae5",
+  "Extension": "0.6.73+6d5a6717a59739e07652e5a071f01ecaacad2e75",
+  "Pipe": "GameSaveCenter.Worker.Isolated.Task1to3.681f58cb74914a0497cb606cad2fddc0",
+  "SeedRun": "e7c73333-32a5-48d4-a4e6-36df07f4ab5e",
+  "SeedDirectory": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task1-3-host-6d5a6717-replay\\profile\\audit-fixtures",
+  "WorkerDirectory": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task1-3-host-6d5a6717-replay\\profile\\GameSaveCenter",
+  "Playnite": "D:\\software\\Playnite\\Playnite.DesktopApp.exe"
+}

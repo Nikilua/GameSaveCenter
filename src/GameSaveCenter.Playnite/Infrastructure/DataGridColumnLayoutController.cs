@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using GameSaveCenter.Playnite.Settings;
+using Playnite.SDK;
 
 namespace GameSaveCenter.Playnite.Infrastructure
 {
@@ -19,6 +21,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
     {
         private const double MaximumPersistedWidth = 4096d;
         private const double ResponsiveGridChromeAllowance = 28d;
+        private const int MaximumSharingRetries = 2;
+        private static readonly ILogger Logger = LogManager.GetLogger();
         private readonly DataGrid grid;
         private readonly string viewKey;
         private readonly GameSaveCenterSettings settings;
@@ -32,6 +36,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
         private bool applying;
         private bool settingsPersistenceEnabled = true;
         private bool persistPending;
+        private int sharingRetries;
         private double responsiveAvailableWidth;
         private bool disposed;
 
@@ -118,6 +123,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             if (settingsPersistenceEnabled)
             {
                 persistPending = true;
+                sharingRetries = 0;
                 FlushPendingPersistence();
             }
         }
@@ -169,18 +175,37 @@ namespace GameSaveCenter.Playnite.Infrastructure
         }
 
         public void FlushPendingPersistence()
+            => FlushPendingPersistence(allowRetry: true);
+
+        private void FlushPendingPersistence(bool allowRetry)
         {
             if (disposed) return;
             persistTimer.Stop();
             if (!persistPending) return;
             persistPending = false;
-            persist();
+            try
+            {
+                persist();
+                sharingRetries = 0;
+            }
+            catch (IOException ex) when (allowRetry && sharingRetries < MaximumSharingRetries
+                && (ex.HResult == unchecked((int)0x80070020) || ex.HResult == unchecked((int)0x80070021)))
+            {
+                sharingRetries++;
+                persistPending = true;
+                persistTimer.Start();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                sharingRetries = 0;
+                Logger.Warn(ex, "GameSaveCenter could not save column widths for " + viewKey);
+            }
         }
 
         public void Dispose()
         {
             if (disposed) return;
-            FlushPendingPersistence();
+            FlushPendingPersistence(allowRetry: false);
             disposed = true;
             persistTimer.Stop();
             persistTimer.Tick -= OnPersistTimerTick;
@@ -213,6 +238,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 if (settingsPersistenceEnabled && settings.RemoveDataGridColumnWidth(viewKey, columnKeys[index]))
                 {
                     persistPending = true;
+                    sharingRetries = 0;
                     persistTimer.Stop();
                     persistTimer.Start();
                 }
@@ -225,6 +251,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
             settings.SetDataGridColumnWidth(viewKey, columnKeys[index], normalizedWidth);
             persistPending = true;
+            sharingRetries = 0;
             persistTimer.Stop();
             persistTimer.Start();
         }

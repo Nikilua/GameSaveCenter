@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="f4acdcad-bde5-4820-b8e1-d5238c36dd7e" name="lopmatu@SULT 2026-12-11 16:09:34" runUser="Sult\lopmatu" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-11T16:09:34.3281907+08:00" queuing="2026-12-11T16:09:34.3281913+08:00" start="2026-12-11T16:09:26.9712454+08:00" finish="2026-12-11T16:09:54.3211972+08:00" />
+  <TestSettings name="default" id="84af03a4-ddb3-4cd0-ba4c-c332287afd8b">
+    <Deployment runDeploymentRoot="lopmatu_SULT_2026-12-11_16_09_34" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="c4579fd0-8c09-42cd-819f-57231d04696e" testId="f381bd60-e646-0daf-e988-7a67ba53a03d" testName="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests.LayoutResetPreviewsScopeAndPreservesFiltersAndBusinessSettings" computerName="SULT" duration="00:00:00.0400000" startTime="2026-12-11T16:09:34.5480428+08:00" endTime="2026-12-11T16:09:34.5878935+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c4579fd0-8c09-42cd-819f-57231d04696e" />
+    <UnitTestResult executionId="6d5b6b63-2f3c-4cfb-9288-09a1089f6ce1" testId="cd3c09c0-a46f-eb00-0750-de779cbc05f8" testName="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests.SavedViewAppliesAndRestoresWithoutChangingDefaultColumnPreferences" computerName="SULT" duration="00:00:00.2550000" startTime="2026-12-11T16:09:34.3060230+08:00" endTime="2026-12-11T16:09:34.5233934+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6d5b6b63-2f3c-4cfb-9288-09a1089f6ce1" />
+    <UnitTestResult executionId="d96e8d06-d6a9-4b7d-8f0c-1c4d5e9c12e5" testId="be74682d-a3fc-d4cb-dda1-26a42efecdeb" testName="GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.ProductionGrippersResizeWithoutSortingClampToMinimumAndDoubleClickRestoresAutoWidth" computerName="SULT" duration="00:00:00.0580000" startTime="2026-12-11T16:09:35.2050453+08:00" endTime="2026-12-11T16:09:35.2694811+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d96e8d06-d6a9-4b7d-8f0c-1c4d5e9c12e5">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException: 调用线程无法访问此对象，因为另一个线程拥有该对象。&#xD;
+   在 System.Windows.Threading.Dispatcher.VerifyAccess()&#xD;
+   在 System.Windows.Application.set_ShutdownMode(ShutdownMode value)&#xD;
+   在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.EnsureApplication() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 296&#xD;
+   在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.&lt;&gt;c.&lt;ProductionGrippersResizeWithoutSortingClampToMinimumAndDoubleClickRestoresAutoWidth&gt;b__0_0() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 27&#xD;
+   在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.&lt;&gt;c__DisplayClass16_0.&lt;RunSta&gt;b__0() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 316</Message>
+          <StackTrace>   在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.RunSta(Action action) 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 328</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ef02616a-0133-410e-9300-823520b4e9c3" testId="35666413-2847-249b-875d-96b319f5d550" testName="GameSaveCenter.Playnite.Tests.R06ResponsiveColumnWidthBehaviorTests.WindowResizeTemporarilyCompressesAndRestoresColumnsWithoutLosingSelectionOrFocus" computerName="SULT" duration="00:00:02.5660000" startTime="2026-12-11T16:09:31.7260433+08:00" endTime="2026-12-11T16:09:34.2659844+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ef02616a-0133-410e-9300-823520b4e9c3" />
+    <UnitTestResult executionId="efae08d7-d1cb-4a11-b22b-f2d57899d654" testId="da68ce6f-38bc-de22-091a-4e9ecdbde240" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.NarrowWindowKeepsMinimumColumnReachableThroughExistingHorizontalScroll" computerName="SULT" duration="00:00:00.3470000" startTime="2026-12-11T16:09:34.7963392+08:00" endTime="2026-12-11T16:09:35.1488073+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="efae08d7-d1cb-4a11-b22b-f2d57899d654" />
+    <UnitTestResult executionId="365570a3-97ed-4e45-ad60-bc0043f27169" testId="91bf83e9-1742-24d6-37bf-b309579480b4" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.LockedSettingsFileDefersColumnWidthsAndPersistsAfterUnlock" computerName="SULT" duration="00:00:00.0060000" startTime="2026-12-11T16:09:35.1890309+08:00" endTime="2026-12-11T16:09:35.1890309+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="365570a3-97ed-4e45-ad60-bc0043f27169" />
+    <UnitTestResult executionId="c94bc9b2-5a11-4eb1-8ed5-f33f3d0278a2" testId="fbc6884a-863a-9bb3-c393-63deafaec4eb" testName="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests.SavedViewWithMissingOrRenamedColumnsFallsBackToCurrentTableDefaults" computerName="SULT" duration="00:00:00.0180000" startTime="2026-12-11T16:09:34.5233934+08:00" endTime="2026-12-11T16:09:34.5400375+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c94bc9b2-5a11-4eb1-8ed5-f33f3d0278a2" />
+    <UnitTestResult executionId="ee7e9d40-2d0a-462f-bab6-c295fa8d7565" testId="f8c5e462-a340-3f67-b092-5f3d91b1fab8" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.UserPixelWidthsRestorePerViewAfterControllerRecreation" computerName="SULT" duration="00:00:00.0070000" startTime="2026-12-11T16:09:35.2050453+08:00" endTime="2026-12-11T16:09:35.2050453+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ee7e9d40-2d0a-462f-bab6-c295fa8d7565" />
+    <UnitTestResult executionId="1918a2d4-5dfa-491b-8973-0b4100be8bcb" testId="e20c0ad9-8d3e-23fe-01ec-9a9ff47faaaa" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.ProductionTablesExposeStableScopesAndResetActions" computerName="SULT" duration="00:00:00.0300000" startTime="2026-12-11T16:09:35.1648213+08:00" endTime="2026-12-11T16:09:35.1865022+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1918a2d4-5dfa-491b-8973-0b4100be8bcb" />
+    <UnitTestResult executionId="d208a133-a73a-42ee-8ab3-5336510c3dee" testId="4743457d-7fa3-394b-4b44-8c8e1bc282a3" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.TaskColumnPersistenceKeysMatchTheProductionGridColumns" computerName="SULT" duration="00:00:00.2090000" startTime="2026-12-11T16:09:34.5958960+08:00" endTime="2026-12-11T16:09:34.7883186+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d208a133-a73a-42ee-8ab3-5336510c3dee" />
+    <UnitTestResult executionId="541d4253-9507-4f12-b009-847114ee7cdc" testId="8f2109ec-9bea-db5a-ea48-08caff08c316" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.InvalidVersionAndUnknownKeysAreIgnoredAndStoredWidthRespectsMinimum" computerName="SULT" duration="00:00:00.0050000" startTime="2026-12-11T16:09:34.7963392+08:00" endTime="2026-12-11T16:09:34.7963392+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="541d4253-9507-4f12-b009-847114ee7cdc" />
+    <UnitTestResult executionId="360f013c-1418-45d8-a1f1-f3be959e9f18" testId="a2a93db3-ed92-eaf6-85da-31e6b50cee8d" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.NarrowWindowTemporarilyCompressesPreferredWidthsAndRestoresThemWithoutLosingFocus" computerName="SULT" duration="00:00:00.0090000" startTime="2026-12-11T16:09:35.1488073+08:00" endTime="2026-12-11T16:09:35.1568066+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="360f013c-1418-45d8-a1f1-f3be959e9f18" />
+    <UnitTestResult executionId="c8b90107-0d00-40ed-9b6f-d26882596e98" testId="323af0a1-a563-5e73-ad5d-77362c163663" testName="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.ResetRestoresResponsiveDefaultsAndRemovesOnlyCurrentViewKeys" computerName="SULT" duration="00:00:00.0090000" startTime="2026-12-11T16:09:35.1970431+08:00" endTime="2026-12-11T16:09:35.1970431+08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c8b90107-0d00-40ed-9b6f-d26882596e98" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.ProductionTablesExposeStableScopesAndResetActions" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="e20c0ad9-8d3e-23fe-01ec-9a9ff47faaaa">
+      <Execution id="1918a2d4-5dfa-491b-8973-0b4100be8bcb" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="ProductionTablesExposeStableScopesAndResetActions" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests.SavedViewAppliesAndRestoresWithoutChangingDefaultColumnPreferences" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="cd3c09c0-a46f-eb00-0750-de779cbc05f8">
+      <Execution id="6d5b6b63-2f3c-4cfb-9288-09a1089f6ce1" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests" name="SavedViewAppliesAndRestoresWithoutChangingDefaultColumnPreferences" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.LockedSettingsFileDefersColumnWidthsAndPersistsAfterUnlock" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="91bf83e9-1742-24d6-37bf-b309579480b4">
+      <Execution id="365570a3-97ed-4e45-ad60-bc0043f27169" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="LockedSettingsFileDefersColumnWidthsAndPersistsAfterUnlock" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.InvalidVersionAndUnknownKeysAreIgnoredAndStoredWidthRespectsMinimum" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="8f2109ec-9bea-db5a-ea48-08caff08c316">
+      <Execution id="541d4253-9507-4f12-b009-847114ee7cdc" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="InvalidVersionAndUnknownKeysAreIgnoredAndStoredWidthRespectsMinimum" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.ProductionGrippersResizeWithoutSortingClampToMinimumAndDoubleClickRestoresAutoWidth" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="be74682d-a3fc-d4cb-dda1-26a42efecdeb">
+      <Execution id="d96e8d06-d6a9-4b7d-8f0c-1c4d5e9c12e5" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests" name="ProductionGrippersResizeWithoutSortingClampToMinimumAndDoubleClickRestoresAutoWidth" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests.LayoutResetPreviewsScopeAndPreservesFiltersAndBusinessSettings" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="f381bd60-e646-0daf-e988-7a67ba53a03d">
+      <Execution id="c4579fd0-8c09-42cd-819f-57231d04696e" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests" name="LayoutResetPreviewsScopeAndPreservesFiltersAndBusinessSettings" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.TaskColumnPersistenceKeysMatchTheProductionGridColumns" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="4743457d-7fa3-394b-4b44-8c8e1bc282a3">
+      <Execution id="d208a133-a73a-42ee-8ab3-5336510c3dee" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="TaskColumnPersistenceKeysMatchTheProductionGridColumns" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.UserPixelWidthsRestorePerViewAfterControllerRecreation" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="f8c5e462-a340-3f67-b092-5f3d91b1fab8">
+      <Execution id="ee7e9d40-2d0a-462f-bab6-c295fa8d7565" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="UserPixelWidthsRestorePerViewAfterControllerRecreation" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.NarrowWindowTemporarilyCompressesPreferredWidthsAndRestoresThemWithoutLosingFocus" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="a2a93db3-ed92-eaf6-85da-31e6b50cee8d">
+      <Execution id="360f013c-1418-45d8-a1f1-f3be959e9f18" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="NarrowWindowTemporarilyCompressesPreferredWidthsAndRestoresThemWithoutLosingFocus" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ResponsiveColumnWidthBehaviorTests.WindowResizeTemporarilyCompressesAndRestoresColumnsWithoutLosingSelectionOrFocus" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="35666413-2847-249b-875d-96b319f5d550">
+      <Execution id="ef02616a-0133-410e-9300-823520b4e9c3" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ResponsiveColumnWidthBehaviorTests" name="WindowResizeTemporarilyCompressesAndRestoresColumnsWithoutLosingSelectionOrFocus" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests.SavedViewWithMissingOrRenamedColumnsFallsBackToCurrentTableDefaults" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="fbc6884a-863a-9bb3-c393-63deafaec4eb">
+      <Execution id="c94bc9b2-5a11-4eb1-8ed5-f33f3d0278a2" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.DataGridViewConfigurationBehaviorTests" name="SavedViewWithMissingOrRenamedColumnsFallsBackToCurrentTableDefaults" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.ResetRestoresResponsiveDefaultsAndRemovesOnlyCurrentViewKeys" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="323af0a1-a563-5e73-ad5d-77362c163663">
+      <Execution id="c8b90107-0d00-40ed-9b6f-d26882596e98" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="ResetRestoresResponsiveDefaultsAndRemovesOnlyCurrentViewKeys" />
+    </UnitTest>
+    <UnitTest name="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests.NarrowWindowKeepsMinimumColumnReachableThroughExistingHorizontalScroll" storage="d:\workplace\github\gamesavecenter\.tmp\comfort-column-persistence-retry\build\bin\gamesavecenter.playnite.tests\release\gamesavecenter.playnite.tests.dll" id="da68ce6f-38bc-de22-091a-4e9ecdbde240">
+      <Execution id="efae08d7-d1cb-4a11-b22b-f2d57899d654" />
+      <TestMethod codeBase="D:\workplace\github\GameSaveCenter\.tmp\comfort-column-persistence-retry\build\bin\GameSaveCenter.Playnite.Tests\release\GameSaveCenter.Playnite.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netfx/" className="GameSaveCenter.Playnite.Tests.R06ColumnWidthPersistenceBehaviorTests" name="NarrowWindowKeepsMinimumColumnReachableThroughExistingHorizontalScroll" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="f381bd60-e646-0daf-e988-7a67ba53a03d" executionId="c4579fd0-8c09-42cd-819f-57231d04696e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cd3c09c0-a46f-eb00-0750-de779cbc05f8" executionId="6d5b6b63-2f3c-4cfb-9288-09a1089f6ce1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="be74682d-a3fc-d4cb-dda1-26a42efecdeb" executionId="d96e8d06-d6a9-4b7d-8f0c-1c4d5e9c12e5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="35666413-2847-249b-875d-96b319f5d550" executionId="ef02616a-0133-410e-9300-823520b4e9c3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="da68ce6f-38bc-de22-091a-4e9ecdbde240" executionId="efae08d7-d1cb-4a11-b22b-f2d57899d654" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="91bf83e9-1742-24d6-37bf-b309579480b4" executionId="365570a3-97ed-4e45-ad60-bc0043f27169" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fbc6884a-863a-9bb3-c393-63deafaec4eb" executionId="c94bc9b2-5a11-4eb1-8ed5-f33f3d0278a2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f8c5e462-a340-3f67-b092-5f3d91b1fab8" executionId="ee7e9d40-2d0a-462f-bab6-c295fa8d7565" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e20c0ad9-8d3e-23fe-01ec-9a9ff47faaaa" executionId="1918a2d4-5dfa-491b-8973-0b4100be8bcb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4743457d-7fa3-394b-4b44-8c8e1bc282a3" executionId="d208a133-a73a-42ee-8ab3-5336510c3dee" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8f2109ec-9bea-db5a-ea48-08caff08c316" executionId="541d4253-9507-4f12-b009-847114ee7cdc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a2a93db3-ed92-eaf6-85da-31e6b50cee8d" executionId="360f013c-1418-45d8-a1f1-f3be959e9f18" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="323af0a1-a563-5e73-ad5d-77362c163663" executionId="c8b90107-0d00-40ed-9b6f-d26882596e98" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="列表中未列出的结果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="所有已加载的结果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="13" executed="13" passed="12" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)&#xD;
+[xUnit.net 00:00:00.48]   Discovering: GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.45]   Discovered:  GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:03.53]   Starting:    GameSaveCenter.Playnite.Tests&#xD;
+[xUnit.net 00:00:07.17]       System.InvalidOperationException: 调用线程无法访问此对象，因为另一个线程拥有该对象。&#xD;
+[xUnit.net 00:00:07.17]          在 System.Windows.Threading.Dispatcher.VerifyAccess()&#xD;
+[xUnit.net 00:00:07.17]          在 System.Windows.Application.set_ShutdownMode(ShutdownMode value)&#xD;
+[xUnit.net 00:00:07.17]          在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.EnsureApplication() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 296&#xD;
+[xUnit.net 00:00:07.17]          在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.&lt;&gt;c.&lt;ProductionGrippersResizeWithoutSortingClampToMinimumAndDoubleClickRestoresAutoWidth&gt;b__0_0() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 27&#xD;
+[xUnit.net 00:00:07.17]          在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.&lt;&gt;c__DisplayClass16_0.&lt;RunSta&gt;b__0() 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 316&#xD;
+[xUnit.net 00:00:07.17]       Stack Trace:&#xD;
+[xUnit.net 00:00:07.17]            在 GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.RunSta(Action action) 位置 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\Q13ColumnResizeBehaviorTests.cs:行号 328&#xD;
+[xUnit.net 00:00:07.18]   Finished:    GameSaveCenter.Playnite.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="SULT" outcome="Error" timestamp="2026-12-11T16:09:35.2778387+08:00">
+        <Text>[xUnit.net 00:00:07.17]     GameSaveCenter.Playnite.Tests.Q13ColumnResizeBehaviorTests.ProductionGrippersResizeWithoutSortingClampToMinimumAndDoubleClickRestoresAutoWidth [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
