@@ -97,3 +97,13 @@ Playnite PID `11132`（`D:\software\Playnite\Playnite.DesktopApp.exe --userdatad
 **可复用证据与边界。** 因 87da 可见宿主实测宽度 1204×718，不会进入后来新增的紧凑通知分支；其当前游戏 7→0 未读、同名游戏 45 与全局 1 未读保持、单次 Toast，以及画廊删除第2/3项后焦点续接，仍可作为 4a9 未变业务路径的“已有证据满足”。该截图不能证明 4a9 的列宽或窄窗布局。另有与 4a9 `src/tests` 相同的 Task30 当前源码 checkout 在 `NotificationInboxViewBehaviorTests` 13/13 通过（见[Task30唯一摘要](../task-30-upgrade-host-20261206/README.md#2026-12-09-当前产品源迁移与页面回归)）；Task22 原定向 27/27 仍引用同一唯一 README 前文，不复制 TRX。当前 4a9 浅色/窄窗/减少动效宿主复核及真实 UIA/读屏事件仍未完成，所以业务子场景“已有证据满足”，Task22 总项仍“待验及原因”。
 
 本次为源文件一致性与证据适用范围核对，没有启动 Playnite、修改隔离合成库或变更产品文件；Task13 冻结验收仍最后执行。
+
+## 2026-12-11 当前产品 SHA 17324 证据适用性
+
+对照清单第22项：只把当前游戏的通知批量标为已读，不动同名游戏/全局记录；移除画廊中间项和末项后，仍能继续键盘操作。已有 SHA 87da 的真实可见隔离深色 Playnite 宿主在 1204×718 完成当前游戏未读7→0、全局未读53→46、同名游戏45与全局1保持未读、单次 Toast，以及画廊3项删除中间项后再按 Enter 删除末项并保留焦点。宿主与数据库/Worker身份及逐步截图沿用本 README 前文，不重新修改数据。
+
+范围比对显示：87da→4a9 的通知视图改动只新增 980 DIP 以下的紧凑筛选布局和行高；1204×718 的旧宿主没有进入该布局，批量已读、按稳定游戏ID限定范围、画廊删除命令与焦点逻辑均未变。4a9→17324 的通知视图、批量读命令、回顾排序VM、相关测试文件均无差异。
+
+当前产品 SHA 17324 的根目录入口原始 TRX 提取出 NotificationInboxReadActionsTests 7/7、NotificationInboxViewBehaviorTests 13/13、ProgressRecapOrderBehaviorTests 20/20，合计40/40通过、0失败、0未执行。逐文件本机路径、计数与SHA-256见[当前源摘要](tests/current-source-17324e4f/summary.json)；没有重跑或复制TRX。
+
+结论：批量已读的数据边界、Toast、画廊中间/末项操作和焦点续接子场景登记“已有证据满足”。旧窗口不能证明当前SHA的浅色、窄窗、减少动效宿主布局，也没有真实 UIA/读屏客户端事件；这些仍“待验及原因”，Task22整体验收保持“待验及原因”。同 SHA 根入口/安装与Windows #1890双SDK成功沿用[Task18门禁报告](../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-sha-17324e4f-32-dip-最终门禁与当前宿主)。本批仅文档、逻辑删除0 B。

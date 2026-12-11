@@ -16325,3 +16325,11 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-11 Task18 清单日历圆点状态同步
 
 用户附图对应旧24 DIP状态；当前17324产品源已将共享今天圆点右内缩调为32 DIP（上内缩16 DIP，格高不变），R11 41/41，深色隔离Playnite当前源后态截图可见。Task15无真实图库数据的疑问以9项合成Playnite实机图覆盖↑/↓/×和换序/移除/预览；不向真实库播种。将清单两处旧d976/24 DIP摘要更正为17324/32 DIP，Task18整体仍“待验及原因”，未覆盖有档日、清除、键盘、跨午夜及浅色可保存宿主图。完整唯一实机、前后图与同SHA根/CI证据继续见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-sha-17324e4f-32-dip-最终门禁与当前宿主)。本轮只改文档，复用Task18产品SHA 17324根入口、六程序集身份和Windows #1890两SDK成功结果；不重跑产品门禁。磁盘开工C/D可用5,438,832,640 / 22,979,239,936 B；收尾前C/D可用 5,436,948,480 / 22,979,239,936 B；本批逻辑删除0 B。
+
+## 2026-12-11 Task22 当前产品源业务证据适用性
+
+对照[清单第22项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：当前游戏通知批量已读应保留同名/全局未读；删除回顾顺序中间项和末项后键盘应可继续。现有唯一Task22 README记录87da隔离带数据Playnite真实操作：当前游戏7→0、全局未读53→46、同名游戏45与全局1保持未读、单次Toast；3项画廊删中间项并按Enter删末项，剩余第1项仍可操作。此为深色1204×718、87da宿主，不冒充当前17324窄窗宿主。
+
+精确源对照：87da→4a9仅通知视图980 DIP以下紧凑排版变动，宽窗旧实机没有进入紧凑分支；4a9→17324所核对的通知XAML/代码、批量读命令、回顾排序VM和对应测试无差异。当前17324根入口TRX提取NotificationInboxReadActionsTests 7/7、NotificationInboxViewBehaviorTests 13/13、ProgressRecapOrderBehaviorTests 20/20，合计40/40通过、0失败、0未执行。TRX路径、哈希和边界见[唯一Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-11-当前产品-sha-17324-证据适用性)。
+
+业务子场景“已有证据满足”；当前SHA浅色/窄窗/减少动效宿主与真实UIA/读屏客户端仍缺，Task22整体保持“待验及原因”。根入口exit 0、TRX 2,184（2,114通过/0失败/70跳过）、0.6.73隔离安装/六程序集身份与Windows #1890两SDK成功复用Task18同SHA唯一报告；没有新运行宿主、修改合成数据库或复跑门禁。逻辑删除0 B，暂无本批新建的临时输出。开工C/D可用5,432,815,616 / 22,977,613,824 B；收尾前C/D余量 5,456,453,632 / 20,233,994,240 B（相较开工 +23,638,016 / -2,743,619,584 B，变化无法归因于本批；未清理其他产物）。

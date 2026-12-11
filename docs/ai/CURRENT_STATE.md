@@ -1,3 +1,7 @@
+## 2026-12-11 Task22 当前源业务证据适用性
+
+当前SHA17324根TRX中通知读命令7/7、通知视图13/13、回顾顺序20/20，合计40/40；4a9→17324相关通知布局/命令/VM/行为测试未变。87da同名合成库已完成当前游戏7条通知批量已读、同名/全局范围保持，以及删除画廊中间/末项后的键盘续接；1204×718宽窗路径不涉及后续窄窗紧凑布局。业务子场景“已有证据满足”，唯一README与当前TRX摘要见[Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-11-当前产品-sha-17324-证据适用性)。17324浅色/窄窗/减少动效宿主及真实UIA/读屏仍缺，Task22总项“待验及原因”。只读复核，未启动Playnite或更改隔离数据库；继续其他任务，Task13最后。
+
 ## 2026-12-11 Task20 当前产品源证据适用性
 
 清单第20项“日期/长下拉/详情滚至内层边界后继续滚页面，覆盖短长列表、缩放及退出后页位置”登记“已有证据满足”。当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 根TRX的三个滚动类 12/12通过、0失败/0未执行。对照 fe29 到17324 的滚动相关源码差异，仅 Redesign.xaml 新增日历星期标题样式；唯一 ScrollBoundaryRoutingBehavior、模板和测试未变，因此复用原有私有桌面16/16矩阵及窄窗 Playnite 日期/Inspector 实操证据。唯一复核与原始TRX索引见[Task20 README](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md#2026-12-11-当前源适用性复核)。当前产品根入口、安装身份和 Windows #1890 两 SDK 结果沿用Task18同SHA记录；本批仅文档，未重复跑入口/CI。继续清单其它独立任务，Task13最后。
