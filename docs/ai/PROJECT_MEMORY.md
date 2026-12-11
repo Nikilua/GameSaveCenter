@@ -1,3 +1,7 @@
+## 2026-12-11 Task25 当前产品源命令目录回归
+
+[Task25摘要](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/tests/current-source-17324e4f/summary.json)绑定产品SHA17324：根构建原始TRX的7类命令目录用例68/68通过、0失败/0未执行；200项别名过滤单次0.395 ms。以前4a9/7afd测量为0.939/0.711 ms，但各为单次，且都只计同步过滤；无证据支持优化过滤实现，子项“实测收益不足”。命令目录冷/热打开、首个可执行结果与同名/禁用命令的当前源可见宿主仍缺，Task25整体“待验及原因”。当前产品根入口和Windows #1890两SDK门禁已成功；本批只补文档，Task13最后执行。
+
 ## 2026-12-11 Task8 当前源性能复测
 
 [Task8唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)：产品SHA17324下LargeLibraryPerformanceTests 5/5通过，2,000款选框5次预热/30次样本 P50/P95/max=46/47/47 ms；既有4a9基线45/47/60 ms，中位差1 ms、P95相同，无法归因玩家收益。仅是VM计数延迟，不代表真实页面首绘；候选“实测收益不足”，Task8整体仍“待验及原因”。未改产品源，沿用17324根入口与Windows #1890门禁。Task13最后执行。

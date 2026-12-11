@@ -2,6 +2,16 @@
 
 状态：局部过滤“实测收益不足”；全场景“待验及原因”。
 
+## 2026-12-11 当前产品 SHA 17324 命令目录回归
+
+**清单场景、已有覆盖与缺口。** 对照[清单第25项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#输入与状态反馈)：切换当前游戏后测命令目录冷/热打开、输入到首个可执行结果，并检查同名游戏和禁用命令。既有宿主仅有一款合成游戏，能验证命令搜索与首项导航但不覆盖同名游戏；当前产品 SHA 没有新的可见 Playnite 命令目录操作。因此自动化子场景有当前源证据，Task25整体仍“待验及原因”。
+
+**当前源定向回归。** 产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的根构建 TRX 分组统计7类 `CommandDirectory*` 测试共68/68通过、0失败、0未执行。六份原始TRX的路径、长度与SHA-256见[当前源摘要](tests/current-source-17324e4f/summary.json)；原始完整诊断保留在 `artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/`，根入口报告在 `artifacts/comfort-task18-root-17324e4f-20261211-01/install-report.txt`。其中 `CommandDirectorySearchTests.TwoHundredItemFilterCompletesWithinTheControlledLatencyBudget` 一次过滤200项别名命中200项，用时0.395 ms，测试上限100 ms。既有单次结果为4a9的0.939 ms、7afd的0.711 ms；样本均少，不构成稳定分布。
+
+**收益与验收边界。** 这些数字只计同步过滤函数，未计目录冷/热打开、键盘路由、WPF首绘或首个可执行项出现时间。过滤算法明显低于100 ms控制预算，现有数据不支持继续改过滤；子项记“实测收益不足”。没有改产品源，复用产品SHA17324根入口 exit 0、TRX 2,184（2,114通过、0失败、70跳过/NotExecuted）、0.6.73安装/ZIP/PEXT和六程序集身份，以及Windows [run #1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 的基线[job 149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424)与SDK10[job 149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478)成功结果。当前SHA可见宿主冷/热打开、首项计时、同名游戏和禁用项仍“待验及原因”，Task25总项保持待验。桌面没有可操作的Playnite窗口；为识别前台窗口短暂切换/最小化并恢复Codex窗口，没有在其它窗口输入、保存或更改内容。
+
+本批只复核现存根TRX与证据，没有创建测试输出或删除文件；不重复运行根入口/CI。Task13仍最后执行。
+
 ## 2026-12-09 当前源码命令目录回归与过滤测量
 
 **清单场景与已有覆盖。** 对照清单第25项：当前游戏变化后打开命令目录，测冷/热打开、输入到首个可执行结果，并检查同名游戏、禁用命令与绑定上下文。已有目录导航/键盘/搜索/当前游戏路由/禁用状态自动化，早期过滤微基准也没有显示过滤算法是等待来源。本轮在当前产品源码上复跑，不修改实现。

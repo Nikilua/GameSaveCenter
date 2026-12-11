@@ -4,6 +4,10 @@
 
 清单1–3：a457旧隔离宿主能显示GSC首页和Worker健康，但游戏ID不匹配且无备份/媒体/通知；数据操作与后台GameStopped新档提示仍“待验及原因”，本轮继续用独立合成profile补齐。Task18产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 将圆点有效右侧内缩24→32 DIP；同SHA深色可见Playnite日历显示标记，Worker状态正常。R11 41/41，根入口exit 0，TRX 2,184（2,114/0/70），安装及六程序集匹配；Windows #1890基线/SDK10 jobs成功。圆点子场景“已实施并验证”，但有档日、清除、日期格键盘、窄窗及减少动效当前宿主操作仍缺，Task18总项“待验及原因”。Task15按钮“已有证据满足”，引用9项合成Playnite画廊唯一截图。设置页主题/Owner尺寸/路径表单已有实机证据。4、6、10–11、14–17、21已实施并验证；5、7–9、12、19、22–26、28–30按各项缺口待验，27“实测收益不足”。唯一详情见[Task1–3 README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)、[Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收仍最后执行。
 
+### 2026-12-11 Task25 当前产品源命令目录响应
+
+对应清单第25项：同一产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 根构建中7类命令目录自动化68/68通过、0失败、0未执行。200项别名同步过滤单次0.395 ms；比较4a9的0.939 ms与7afd的0.711 ms都为单次样本，过滤操作明显低于100 ms预算，因此局部过滤“实测收益不足”、未改代码。该指标不含冷/热打开、键盘路由、首绘或首个可执行项；当前源可见宿主测量及同名/禁用命令操作仍缺，Task25整体“待验及原因”。唯一分组哈希、路径和边界见[Task25摘要](reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/tests/current-source-17324e4f/summary.json)。根入口/安装/六程序集及Windows #1890双SDK成功结果沿用同SHA Task18证据；本批只补文档。
+
 ### 2026-12-11 Task8 当前源性能复测
 
 第8项产品SHA17324下`LargeLibraryPerformanceTests` 5/5通过、0失败/0跳过。2,000款选框预热5次后测30次，`SearchText→FilteredCount` P50/P95/max=46/47/47 ms；4a9基线45/47/60 ms，P50仅差1 ms、P95不变。只测ViewModel计数，不代表真实历史/图库首绘；无可归因收益的性能候选标为“实测收益不足”，没有改代码。Task8整体“待验及原因”，当前数据宿主首批/首图、慢I/O及并发场景仍缺。摘要：[Task8当前源结果](reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)。

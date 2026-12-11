@@ -1,6 +1,8 @@
-## 当前继续点（2026-12-11 Task8 性能基线）
+## 当前继续点（2026-12-11 Task25 当前源响应）
 
-Task8当前产品SHA17324选框微基准5/5通过；P50/P95/max=46/47/47 ms，对照4a9同测试45/47/60 ms，差异不足以证明玩家可感知收益，候选“实测收益不足”，没有先行改代码。此项不是页面首绘：真实历史/图库首批、慢I/O、重叠请求和峰值并发仍待，Task8总体“待验及原因”。唯一原始TRX、30次样本、源身份及清理记录见[Task8摘要](design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)。产品SHA17324根入口和Windows #1890双SDK沿用同SHA记录。本批无产品更改，继续其它清单项；Task13最后。
+清单第25项产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的命令目录自动化68/68通过、0失败/0未执行；200项本地过滤单次0.395 ms，属于“实测收益不足”，不修改过滤实现。当前源可见宿主的冷/热打开、首个可执行结果、同名游戏和禁用项操作仍待，Task25总体“待验及原因”。TRX分组哈希、root run与实测边界见[Task25唯一摘要](design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/tests/current-source-17324e4f/summary.json)。此证据来自同SHA根入口，`GameSaveCenter-Run.cmd`实际退出0，Windows #1890基线与SDK10 job均成功；本批只更新文档。
+
+下一步继续补任务1–30中可执行的当前源回归和视觉场景；保留合成数据/私有Worker隔离，Task13冻结验收最后执行。
 
 ## 上一批继续点（2026-12-11 Task24 当前源响应回归）
 

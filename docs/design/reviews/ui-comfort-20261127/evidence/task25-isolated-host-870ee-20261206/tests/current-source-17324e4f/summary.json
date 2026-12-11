@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "task": 25,
+  "date": "2026-12-11",
+  "productSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "scenario": "当前游戏变化后打开命令目录，测冷/热打开、键入至首个可执行结果，并检查同名游戏与禁用命令。",
+  "testEvidence": {
+    "source": "同产品 SHA 根目录一键构建测试输出；本批只复核原始 TRX，未重复运行。",
+    "commandDirectoryClassCount": 7,
+    "passed": 68,
+    "failed": 0,
+    "notExecuted": 0,
+    "trxFiles": [
+      {
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/playnite-source/playnite-source.trx",
+        "sha256": "FFBAB78A4C1C2A81999ED9E5794E479BFFECB75FBCA15267DB91ACEF843FCEFC",
+        "commandDirectoryCases": 12
+      },
+      {
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.CommandDirectoryBehaviorTests/wpf.CommandDirectoryBehaviorTests.trx",
+        "sha256": "18E0A6504EE3B6E19F147CCBF32128FAD32B19851F03803C27BA69A2FAF3B84A"
+      },
+      {
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.CommandDirectoryKeyboardBehaviorTests/wpf.CommandDirectoryKeyboardBehaviorTests.trx",
+        "sha256": "ABA0A119A8A5C82F3E2029EDFE941D1E528A571B3D7BBDA685929E7E3185A84C"
+      },
+      {
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.CommandDirectoryRegisteredRouteTests/wpf.CommandDirectoryRegisteredRouteTests.trx",
+        "sha256": "39B2D1E3786EA9D9C35DBFBBAB3CEB2F882E8BC2100F5DC9C5FA63A83C97A9D0"
+      },
+      {
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.CommandDirectoryResultLayoutBehaviorTests/wpf.CommandDirectoryResultLayoutBehaviorTests.trx",
+        "sha256": "2671787483C7D68606CE5366DACC5C6732B20748DAEE6CC5A2416AC55CA8BD21"
+      },
+      {
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.CommandDirectoryReviewBehaviorTests/wpf.CommandDirectoryReviewBehaviorTests.trx",
+        "sha256": "EB02BE7B25B9C1D3D252BA407B16447E0324017D606ED2C58A2608B449B92D0D"
+      }
+    ]
+  },
+  "filterMeasurement": {
+    "test": "CommandDirectorySearchTests.TwoHundredItemFilterCompletesWithinTheControlledLatencyBudget",
+    "samples": 1,
+    "items": 200,
+    "matches": 200,
+    "elapsedMilliseconds": 0.395,
+    "testBudgetMilliseconds": 100,
+    "previousSingleSamplesMilliseconds": {
+      "4a9df01d": 0.939,
+      "7afd340c": 0.711
+    },
+    "scope": "只测同步本地过滤，不含命令目录冷/热打开、键盘输入路由、WPF首绘或首个可执行项呈现。",
+    "assessment": "实测收益不足"
+  },
+  "rootEntry": {
+    "runId": "20261210T174333838Z-07364787",
+    "diagnosticRunId": "20261210T174335820Z-5ed740e4",
+    "entry": "GameSaveCenter-一键构建安装运行.cmd",
+    "invokedRunner": "GameSaveCenter-Run.cmd",
+    "exitCode": 0,
+    "fullTrx": {
+      "total": 2184,
+      "passed": 2114,
+      "failed": 0,
+      "skippedOrNotExecuted": 70
+    },
+    "installedVersion": "0.6.73",
+    "sixAssemblyIdentitiesMatchedProductSha": true,
+    "zipAndPextVerified": true
+  },
+  "windowsBuildWorkflow": {
+    "run": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+    "baselineSdkJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+    "bothCompletedSuccessfully": true
+  },
+  "status": {
+    "automationSubscenario": "已实施并验证",
+    "localFilterOptimization": "实测收益不足",
+    "taskOverall": "待验及原因",
+    "remaining": [
+      "当前产品源可见 Playnite 冷/热打开及首个可执行结果计时",
+      "同名游戏切换与禁用命令在当前产品源宿主的可见核验"
+    ]
+  },
+  "cleanup": {
+    "temporaryOutputCreated": false,
+    "logicalBytesDeleted": 0,
+    "note": "复用已完成的根构建/TRX，没有产生新的测试输出；既有根诊断未删除。"
+  }
+}
