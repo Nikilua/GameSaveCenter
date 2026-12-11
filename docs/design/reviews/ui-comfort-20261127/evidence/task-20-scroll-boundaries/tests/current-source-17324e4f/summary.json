@@ -1,0 +1,53 @@
+{
+  "task": 20,
+  "status": "已有证据满足",
+  "productSourceSha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "rootRunId": "20261210T174333838Z-07364787",
+  "rootDiagnostics": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4",
+  "rootEntryExitCode": 0,
+  "rootTestTotals": { "total": 2184, "passed": 2114, "failed": 0, "skippedOrNotExecuted": 70 },
+  "currentSourceScrollTests": {
+    "total": 12, "passed": 12, "failed": 0, "notExecuted": 0,
+    "files": [
+      {
+        "name": "MediaInboxScrollBehaviorTests",
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.MediaInboxScrollBehaviorTests/wpf.MediaInboxScrollBehaviorTests.trx",
+        "total": 8, "passed": 8, "failed": 0, "notExecuted": 0, "bytes": 113361,
+        "sha256": "1BBF772B1ACE141BE9C8516BFB9C90EED7E4890FE54964EF3286C294DA8907EC"
+      },
+      {
+        "name": "R07FineScrollBehaviorTests",
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.R07FineScrollBehaviorTests/wpf.R07FineScrollBehaviorTests.trx",
+        "total": 2, "passed": 2, "failed": 0, "notExecuted": 0, "bytes": 5541,
+        "sha256": "4D2D547E8B3625B38129D1A785339A21558B3A6EC9FA4EC7F9F1465C58048487"
+      },
+      {
+        "name": "R07ScrollOwnershipBehaviorTests",
+        "path": "artifacts/build-diagnostics/20261210T174335820Z-5ed740e4/tests/wpf.R07ScrollOwnershipBehaviorTests/wpf.R07ScrollOwnershipBehaviorTests.trx",
+        "total": 2, "passed": 2, "failed": 0, "notExecuted": 0, "bytes": 4934,
+        "sha256": "589C33EB2424E3C4011A3A6E6DABF6C73EC4483201E34A60686A1DC842DA0EF2"
+      }
+    ]
+  },
+  "hostEvidenceSourceSha": "fe29f2764a48fd91b61f568a6401446041d661fd",
+  "hostEvidence": {
+    "privateDesktopMatrix": "16/16; light/dark; reduced motion; 620/980 DIP; 1.0x/1.5x layout transform; 3/100 items",
+    "visiblePlaynite": "narrow-window date wheel to parent; Inspector inner scroll then parent at edge; selection and parent position preserved after closing",
+    "worklog": [
+      "docs/ai/WORKLOG.md#2026-12-02-舒适度任务-20-共享下拉滚轮边界",
+      "docs/ai/WORKLOG.md#2026-12-02-舒适度任务-10-九图实机与最终门禁"
+    ]
+  },
+  "sourceApplicability": {
+    "changedRelevantFile": "src/GameSaveCenter.Playnite/Themes/Redesign.xaml",
+    "change": "Only added GscCalendarWeekdayHeaderTextStyle; scroll routing, shared popup/viewer/DataGrid styles, Inspector, and scroll tests are unchanged.",
+    "implementation": "ScrollBoundaryRoutingBehavior remains the only scroll-boundary implementation."
+  },
+  "gateReuse": {
+    "workflow": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234",
+    "baselineJob": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424",
+    "sdk10Job": "https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478",
+    "status": "Both completed/success for the exact product source SHA."
+  },
+  "cleanup": { "deletedBytes": 0, "reason": "Current root diagnostics and active profile/package evidence are retained; no Task20 intermediate output was created." }
+}

@@ -1,3 +1,7 @@
+## 2026-12-11 Task20 当前源适用性复核
+
+Task20“已有证据满足”：当前产品SHA 17324e4fbfda66d7ea4254f8d3b3291ea659cd72根TRX的MediaInboxScroll、R07FineScroll、R07ScrollOwnership共12/12通过；fe29至17324唯一相关XAML差异为星期标题样式，滚动路由、模板和测试均未变。既有私有桌面16/16和可见Playnite日期/Inspector边界实操因此仍适用于当前滚动场景。唯一详情与TRX索引见[Task20 README](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md#2026-12-11-当前源适用性复核)。根入口和Windows #1890双SDK沿用同SHA证据，本批只改文档。
+
 ## 2026-12-11 Task25 当前产品源命令目录回归
 
 [Task25摘要](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/tests/current-source-17324e4f/summary.json)绑定产品SHA17324：根构建原始TRX的7类命令目录用例68/68通过、0失败/0未执行；200项别名过滤单次0.395 ms。以前4a9/7afd测量为0.939/0.711 ms，但各为单次，且都只计同步过滤；无证据支持优化过滤实现，子项“实测收益不足”。命令目录冷/热打开、首个可执行结果与同名/禁用命令的当前源可见宿主仍缺，Task25整体“待验及原因”。当前产品根入口和Windows #1890两SDK门禁已成功；本批只补文档，Task13最后执行。

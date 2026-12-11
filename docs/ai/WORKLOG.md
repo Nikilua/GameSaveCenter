@@ -16313,3 +16313,11 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 **自动化与性能。** 复核同 SHA 根构建中7类 `CommandDirectory*` 测试的六份原始TRX，68/68通过、0失败、0未执行。200项别名过滤单次0.395 ms；对照4a9的0.939 ms和7afd的0.711 ms均为单次，三者只计同步过滤，不代表开窗、键盘输入或首项显示延迟。完整路径/哈希/测试计数见[唯一Task25当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/tests/current-source-17324e4f/summary.json)。不改产品代码。
 
 **同 SHA 根门禁、文档与空间。** 产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的 `GameSaveCenter-一键构建安装运行.cmd` 已调用 `GameSaveCenter-Run.cmd` 并exit 0；全量TRX 2,184（2,114通过、0失败、70跳过/NotExecuted），ZIP/PEXT、0.6.73安装及六程序集身份匹配。Windows [run #1890](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234) 的基线[job 149353278424](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353278424)与SDK10[job 149353279478](https://github.com/Nikilua/GameSaveCenter/actions/runs/48602715234/job/149353279478)均成功；本批只补文档，沿用已验证的同 SHA，不重复产品入口和CI。开工前C/D可用5,479,981,056 / 22,520,647,680 B，暂存前复核为5,445,808,128 / 22,519,656,448 B（净变−34,172,928 / −991,232 B；本批没有测试或中间产物，逻辑删除0 B，卷变化不能归因于本批，也没有目标可清理）。Task13仍最后执行。
+
+## 2026-12-11 Task20 当前源滚动证据适用性
+
+对照[清单第20项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：日期、长下拉、详情内容滚至内层边界后继续滚父页；覆盖短/长列表、缩放及关闭弹层后页面位置延续。产品 SHA 17324e4fbfda66d7ea4254f8d3b3291ea659cd72 根入口原始 TRX 中，MediaInboxScrollBehaviorTests 8/8、R07FineScrollBehaviorTests 2/2、R07ScrollOwnershipBehaviorTests 2/2，合计12/12通过、0失败、0未执行。TRX 路径/哈希与当前源唯一摘要见[Task20 README](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md#2026-12-11-当前源适用性复核)。
+
+过渡差异核对 fe29f2764a48fd91b61f568a6401446041d661fd→17324：任务相关产品差异仅在 Redesign.xaml 新增日历星期标题文字样式；共享 ScrollBoundaryRoutingBehavior、ComboBox/ScrollViewer/DataGrid 样式、Inspector 与三组滚动测试未改。fe29 同SHA私有桌面矩阵16/16（深浅主题、减少动效、620/980 DIP、1.0×/1.5×布局变换、3/100项）和窄窗 Playnite 日期区域滚轮传父页、Inspector 内滚到边界后传父页、选择/关闭后页位置保持的实机证据仍适用于当前产品滚动行为。此前 dd94 的“待验”是当时无可见宿主的历史判断，当前组合状态更新为“已有证据满足”；没有新增滚动实现。物理DPI独立属于任务23。
+
+根入口exit 0、TRX 2,184项（2,114通过/0失败/70跳过或未执行）、ZIP/PEXT/0.6.73隔离安装及六程序集身份，以及Windows #1890基线/SDK10 completed/success均复用产品SHA 17324的Task18唯一门禁记录；本批为文档，不重复跑安装入口或CI。没有新增自动化/离屏/宿主操作；引用既有宿主截图与矩阵。此次未生成测试或中间文件，逻辑删除0 B；因无失效Task20输出未执行删除。开工时C/D余量5,466,648,576 / 22,979,407,872 B；文档暂存前复测C/D为5,462,900,736 / 22,981,431,296 B。Task13仍最后执行。

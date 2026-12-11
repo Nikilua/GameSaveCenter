@@ -1,3 +1,7 @@
+## 2026-12-11 Task20 当前产品源证据适用性
+
+清单第20项“日期/长下拉/详情滚至内层边界后继续滚页面，覆盖短长列表、缩放及退出后页位置”登记“已有证据满足”。当前产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 根TRX的三个滚动类 12/12通过、0失败/0未执行。对照 fe29 到17324 的滚动相关源码差异，仅 Redesign.xaml 新增日历星期标题样式；唯一 ScrollBoundaryRoutingBehavior、模板和测试未变，因此复用原有私有桌面16/16矩阵及窄窗 Playnite 日期/Inspector 实操证据。唯一复核与原始TRX索引见[Task20 README](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md#2026-12-11-当前源适用性复核)。当前产品根入口、安装身份和 Windows #1890 两 SDK 结果沿用Task18同SHA记录；本批仅文档，未重复跑入口/CI。继续清单其它独立任务，Task13最后。
+
 ## 2026-12-11 Task25 当前产品源命令目录回归
 
 对照清单第25项“切换当前游戏后打开命令目录，测冷/热打开、输入到首个可执行结果，并检查同名游戏与禁用命令”。产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 根构建原始TRX中7类命令目录自动化68/68通过、0失败、0未执行；200项别名本地过滤单次0.395 ms，不能代表弹层打开或首项响应。局部过滤标记“实测收益不足”，Task25整体“待验及原因”，仍缺当前产品源可见宿主冷/热打开、首项、同名和禁用操作。唯一摘要：[Task25当前源结果](../design/reviews/ui-comfort-20261127/evidence/task25-isolated-host-870ee-20261206/tests/current-source-17324e4f/summary.json)。根入口与Windows #1890基线/SDK10双job沿用同SHA证据，Task13最后执行。
