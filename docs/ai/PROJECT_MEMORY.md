@@ -1,3 +1,7 @@
+## 2026-12-11 Task18 当前源日历圆点反馈复核
+
+用户附图中当日圆点原右内缩24 DIP；当前产品SHA 17324的共享标记偏移已将右内缩调整到32 DIP、上内缩16 DIP，日期格尺寸不变。深色隔离Playnite当前源实机截图显示圆点位于单元格内且距边框更远；浅色保存图为黑帧，未作为宿主图片。定向R11 41/41，根入口和Windows #1890双SDK成功沿用同SHA门禁。圆点视觉子场景“已实施并验证”，Task18整体因当前profile无存档版本、缺有档筛选/清除/日期键盘/跨午夜与窄窗操作仍“待验及原因”。唯一证据页见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-sha-17324e4f-32-dip-最终门禁与当前宿主)。Task15按序/移除/预览按钮已有9项隔离合成Playnite图，未向真实库造数据。
+
 ## 2026-12-11 Task20 当前源适用性复核
 
 Task20“已有证据满足”：当前产品SHA 17324e4fbfda66d7ea4254f8d3b3291ea659cd72根TRX的MediaInboxScroll、R07FineScroll、R07ScrollOwnership共12/12通过；fe29至17324唯一相关XAML差异为星期标题样式，滚动路由、模板和测试均未变。既有私有桌面16/16和可见Playnite日期/Inspector边界实操因此仍适用于当前滚动场景。唯一详情与TRX索引见[Task20 README](../design/reviews/ui-comfort-20261127/evidence/task-20-scroll-boundaries/README.md#2026-12-11-当前源适用性复核)。根入口和Windows #1890双SDK沿用同SHA证据，本批只改文档。
