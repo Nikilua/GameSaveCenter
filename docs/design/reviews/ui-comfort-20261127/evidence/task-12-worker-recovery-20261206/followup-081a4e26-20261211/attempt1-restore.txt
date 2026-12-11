@@ -1,0 +1,4 @@
+Attempt: Task12 worker focused regression on product SHA 6d5a6717a59739e07652e5a071f01ecaacad2e75.
+SDK: D:\software\dotnet-sdk-8.0.423\dotnet.exe
+Command: dotnet test tests/GameSaveCenter.Worker.Tests/GameSaveCenter.Worker.Tests.csproj --configuration Release --artifacts-path .tmp/comfort-task12-current-6d5a6717-20261211/artifacts --results-directory .tmp/comfort-task12-current-6d5a6717-20261211/TestResults --filter IpcRequestLedgerTests|GameSessionCoordinatorSourceTests|WorkerProcessRestartTests
+Observed stdout: 正在确定要还原的项目…; wrapper reported WORKER_TEST_EXIT=1. No TRX or test output observed. The restore attempt did not finish within 30 seconds; this is preserved as a failed setup diagnostic and is not counted as a test run.

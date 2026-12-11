@@ -1,3 +1,7 @@
+## 2026-12-11 Task12 本机完整回归
+
+Task12 当前 checkout `081a4e26` 与产品 SHA `6d5a6717` 的源码、测试和脚本一致。SDK 8.0.423 本机隔离回归 25 通过、0 失败、0 跳过（Worker 8，Playnite IPC/通知 17），覆盖硬重启对账、过期读响应和写请求重放。可见宿主重复备份、恢复与 UI Automation 仍待验，Task12 整项保持“待验及原因”。 [原始证据与清理记录](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/followup-081a4e26-20261211/README.md)。Task13 冻结验收最后执行。
+
 ## 2026-12-11 Task18 产品 SHA 6d5a6717：日历圆点与门禁
 
 共享今天标记从X=-24/Y=8改为X=-28/Y=8，原8 DIP Margin不变，右内缩32→36 DIP、顶部16 DIP，5×5标记与30 DIP日格不变。SDK8定向R11 5/5通过，最终根TRX中的R11为41/41；深浅主题、620×500窄窗、高对比度和宽窗离屏证据唯一位于 `today-marker/r17-36x16-20261211/`。产品SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 已推送 `origin/main`；根入口 exit 0、TRX 2,184（2,114/0/70）、安装/六程序集与Windows workflow #1908 两SDK job均成功。完整安装路径、测试、CEF诊断及job链接见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
