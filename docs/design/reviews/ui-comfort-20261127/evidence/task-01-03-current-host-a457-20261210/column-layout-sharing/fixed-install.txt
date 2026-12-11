@@ -1,0 +1,31 @@
+时间：2026-12-11 16:49:20
+安装运行 ID：20261211T081708030Z-39e54e16
+源码版本：0.6.73
+隔离构建目录：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\build
+安装目录：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec
+清单版本：0.6.73
+DLL 版本：0.6.73.0
+程序集身份（磁盘读取；不代表运行中已加载）：
+  GameSaveCenter.Playnite.dll：0.6.73+069b579133e02505f286e3bd8b8dd426aab86502
+  文件路径：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\GameSaveCenter.Playnite.dll
+  SHA-256：94D3D55D97A11DD8FE68A93E679E00394568C23D242F7A9D98D60860976F7A22
+  GameSaveCenter.Core.dll：0.6.73+069b579133e02505f286e3bd8b8dd426aab86502
+  文件路径：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\GameSaveCenter.Core.dll
+  SHA-256：BBBBB8BE90CA979F766DB3CEE7EB4EFC5C2AC55C756C90E24BF3BFFD00884849
+  GameSaveCenter.Contracts.dll：0.6.73+069b579133e02505f286e3bd8b8dd426aab86502
+  文件路径：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\GameSaveCenter.Contracts.dll
+  SHA-256：94713527E7B03878F1C868DFCDD34855F37CBC44C001B0BDFDB1B82267D303D1
+  Worker/GameSaveCenter.Worker.dll：0.6.73+069b579133e02505f286e3bd8b8dd426aab86502
+  文件路径：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.dll
+  SHA-256：5AB7F168C4CCD8BE19A0080DD5422BEA252FCE8960B978472D3ACB98C9354FF0
+  Worker/GameSaveCenter.Core.dll：0.6.73+069b579133e02505f286e3bd8b8dd426aab86502
+  文件路径：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Core.dll
+  SHA-256：6A026EC725C8917F1A821EF0CF2DDAE182B3E893E53B03B1C0629D9D883D04E0
+  Worker/GameSaveCenter.Contracts.dll：0.6.73+069b579133e02505f286e3bd8b8dd426aab86502
+  文件路径：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Contracts.dll
+  SHA-256：285522B4F19274A962A914261E2399DD2A97428B92D0AFAAB33D627CEEE95C26
+Playnite启动状态：verified-isolated-process
+Playnite进程ID：5476
+Playnite用户数据目录：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile
+Worker数据目录：D:\workplace\github\GameSaveCenter\.tmp\gsc-root-069b5791-r2\profile\GameSaveCenter
+Worker IPC：GameSaveCenter.Worker.Isolated.84ba673142f64c75894986642a2df0d0

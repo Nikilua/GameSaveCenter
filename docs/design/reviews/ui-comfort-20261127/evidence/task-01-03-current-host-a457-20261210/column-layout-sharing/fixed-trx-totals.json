@@ -1,0 +1,26 @@
+{
+  "commit": "069b579133e02505f286e3bd8b8dd426aab86502",
+  "outcome": "passed",
+  "totals": {
+    "testCaseCount": 2185,
+    "passed": 2127,
+    "failed": 0,
+    "error": 0,
+    "timeout": 0,
+    "aborted": 0,
+    "skipped": 58,
+    "notRunnable": 0,
+    "inconclusive": 0,
+    "disconnected": 0,
+    "warning": 0,
+    "otherOutcome": 0,
+    "reportedCounterTotal": 2185,
+    "reportedCounterFileCount": 162,
+    "counterMismatchCount": 0,
+    "parseErrorCount": 0,
+    "trxFileCount": 162,
+    "distinctTestClassCount": 381,
+    "wpfIsolatedClassRunCount": 159
+  },
+  "original": "artifacts/build-diagnostics/20261211T081710628Z-eb7b68c3/summary.json"
+}
