@@ -2,11 +2,11 @@
 
 共享今天标记从X=-24/Y=8改为X=-28/Y=8，原8 DIP Margin不变，右内缩32→36 DIP、顶部16 DIP，5×5标记与30 DIP日格不变。SDK8定向R11 5/5通过，最终根TRX中的R11为41/41；深浅主题、620×500窄窗、高对比度和宽窗离屏证据唯一位于 `today-marker/r17-36x16-20261211/`。产品SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 已推送 `origin/main`；根入口 exit 0、TRX 2,184（2,114/0/70）、安装/六程序集与Windows workflow #1908 两SDK job均成功。完整安装路径、测试、CEF诊断及job链接见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
-实际宿主仍未验：根入口CEF Mojo `Access denied (0x5)` 后没有Worker pipe/dashboard响应；新的当前SHA profile `comfort-task18-visible-6d5a6717-20261211` 由Windows-MCP启动到Playnite首次配置窗口，PID 38576，尚未完成窗口复核。不要将进程启动字段或离屏图记作实际宿主。Task18整体“待验及原因”，Task13最后。Task15三个画廊按钮继续复用唯一9项合成实机图，已向用户展示；没有写入真实库。
+实际宿主仍未验：根入口CEF Mojo `Access denied (0x5)` 后没有Worker pipe/dashboard响应。当前SHA profile `comfort-task18-visible-6d5a6717-20261211` 的首次配置窗口随后关闭并加载GameSaveCenter 0.6.73；Worker PID 36328从同profile扩展目录启动，身份为 `0.6.73+6d5a6717a59739e07652e5a071f01ecaacad2e75`。Windows-MCP将该PID对应的Playnite主窗恢复到前台后，内容区为黑帧；CEF日志显示GPU设备/驱动读取失败，本次没有查询私有dashboard。官方 `--shutdown --userdatadir` helper exit 0，Playnite/Worker均退出，隔离profile和诊断保留。Task18整体“待验及原因”，Task13最后。Task15按钮继续复用唯一9项合成实机图，已向用户展示；没有写入真实库。
 
 ## 2026-12-11 Task1–3 当前源自动化与宿主准备
 
-对照清单1–3：当前SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 的根TRX含R11HistoryTimeNavigationBehaviorTests 41/41、SessionNotificationAccumulatorTests 4/4、Worker GameSessionCoordinatorSourceTests 1/1、ProtectionPromptPersistenceTests 2/2通过。自动化包含新版本到达仅刷新对应游戏、插入一次且保留旧选择、待阅版本成组提示及会话任务汇总；它不产生实际后台GameStopped事件，也不证明同名游戏宿主不串页。唯一当前宿主记录与三项场景表见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。根入口启动出现CEF拒绝访问；新隔离profile `comfort-task18-visible-6d5a6717-20261211` 目前停在首次配置窗口，尚无Worker响应或合成存档数据。三项总体“待验及原因”，Task13最后。
+对照清单1–3：当前SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 的根TRX含R11HistoryTimeNavigationBehaviorTests 41/41、SessionNotificationAccumulatorTests 4/4、Worker GameSessionCoordinatorSourceTests 1/1、ProtectionPromptPersistenceTests 2/2通过。自动化包含新版本到达仅刷新对应游戏、插入一次且保留旧选择、待阅版本成组提示及会话任务汇总；它不产生实际后台GameStopped事件，也不证明同名游戏宿主不串页。当前profile首次配置窗口关闭后加载GSC/Worker（PID 36328、6d5身份），但Playnite主窗内容区黑帧且没有读取私有dashboard；官方shutdown helper exit 0，profile保留。尚无同名差异存档数据或GameStopped事件。唯一宿主记录与场景表见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。三项总体“待验及原因”，Task13最后。
 
 ## 2026-12-11 Task22 当前源业务证据适用性
 

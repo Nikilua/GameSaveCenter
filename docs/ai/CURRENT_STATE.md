@@ -1,8 +1,8 @@
-## 2026-12-11 Task18 用户复报：今天圆点48×24 DIP候选
+## 2026-12-11 当前状态：Task18 36×16 与 1–3 宿主复核
 
-用户新截图仍显示日历今天圆点贴近日期框。基线产品SHA17324为右32/上16 DIP；当前工作树将共享偏移改到右48/上24 DIP，只平移标记，不改日期格高度/命令/焦点/滚动。`git diff --check` 与 `python scripts/validate-source.py` 通过；定向R11的新结果待验：本机锁定SDK8.0.423不在PATH，SDK9.0.302隔离试跑超过5分钟无TRX/输出，根一键入口仍须在最终提交上完成全量验证。新圆点候选“待验及原因”。项目Demo源目录 `GameSaveCenter.AcrylicFork/Design` 不在当前HEAD；本次仅改现有共享位置令牌。
+Task18 圆点当前产品 SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 的右侧有效内缩为36 DIP、顶部16 DIP；48×24 DIP候选在620×500窄窗裁切，已放弃。R11定向5/5、根TRX R11 41/41、深浅/窄窗/高对比离屏对照完成，根入口与Windows #1908两SDK门禁成功。实际Playnite profile首次配置窗口关闭后加载了GameSaveCenter与Worker，但Windows-MCP截图的内容区为黑帧、未读私有dashboard；同一隔离profile已由官方shutdown正常退出。Task18总项仍“待验及原因”，详见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)及[Task1–3宿主记录](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-6d5a6717-首次配置后的宿主复核)。
 
-进度画廊按钮：真实库无数据，引用唯一9项合成Playnite实机图，能看到圆角↑/↓/×并有8→7、移除、重预览；从实机SHA870ee到17324，回顾顺序命令、ViewModel、按钮样式未变，Task15按钮子场景“已有证据满足”。图片见[Task15唯一实机证据](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)。未修改真实库。批次最终SHA、根入口/安装身份、CI和本轮当前源Playnite实机证据待完成；Task13仍最后。
+Task15画廊按钮“已有证据满足”：唯一9项合成Playnite图直接显示圆角↑/↓/×、8→7、移除与重预览，已向用户展示；未修改真实库。清单1–3自动化覆盖保留，当前profile没有播种合成存档/媒体或触发后台GameStopped，页面黑帧使操作仍“待验及原因”。Task13冻结验收最后执行。
 
 ## 2026-12-11 Task22 当前源业务证据适用性
 

@@ -61,6 +61,16 @@
 
 本轮清理仅删除空测试TEMP目录`.tmp/comfort-task1-3-host-17324e4f-20261211/test-temp-retry2`：删除前绝对路径在仓库`.tmp`内、0文件/0逻辑字节、0重解析点、无Git跟踪项、非工作树、无文档引用且无相关进程。使用PowerShell `Remove-Item -LiteralPath -Recurse -Force`后确认路径消失；逻辑删除0 B，C盘余量变化0 B，D盘增加8,192 B。profile、正式诊断、可用包和其他任务未清理。
 
+## 2026-12-11 6d5a6717 首次配置后的宿主复核
+
+**场景、已有覆盖与缺口。** 继续本 README 的第1–3项场景：同名双游戏/差异、键盘A/B与通知范围/PNG导出、后台 `GameStopped` 新档提示及旧选择保护。6d5a根TRX自动化覆盖仍为R11 41/41、会话累积4/4、Worker协调1/1、提示持久化2/2；这些用例不产生合成宿主数据或真实后台事件。Task15画廊按钮外观继续引用唯一9项合成宿主图，见[Task15实机证据](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，未触碰真实库。
+
+**当前隔离profile实测。** 对 `.tmp/comfort-task18-visible-6d5a6717-20261211/profile` 进行只读身份核对：Playnite PID 38576 的可执行路径为 `D:\software\Playnite\Playnite.DesktopApp.exe`，命令行与该profile匹配。`playnite.log` 记录首次配置窗口关闭，随后加载 GameSaveCenter 0.6.73并显示主窗；`extensions.log` 最近修改时间14:39。Worker PID 36328 来自该profile的 `Extensions\GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec\Worker\GameSaveCenter.Worker.exe`，`worker-launch.log` 显示版本0.6.73.0及build identity `0.6.73+6d5a6717a59739e07652e5a071f01ecaacad2e75`。Worker DB文件位于profile/GameSaveCenter下。没有发送 `dashboard.get`，因此不把Worker进程存在等同于私有管道/主页健康响应。
+
+Windows-MCP通过PID与profile双重匹配恢复Playnite窗口；屏幕截图的Playnite主窗内容区为黑帧，未显示可操作的GSC页面。`cef.log`本轮没有Mojo `Access denied`，但记录 `GetGpuDriverOverlayInfo: Failed to retrieve video device`、`Unable to get gpu adapter` 与网络TLS握手失败；和根入口先前Mojo拒绝访问诊断分开看待。没有运行合成Library Seeder，没有备份/恢复/导出或 `GameStopped` 操作，因此第1–3项仍无本SHA带数据可见操作证据。
+
+**关闭与保留。** 官方 `Playnite.DesktopApp.exe --shutdown --userdatadir <profile>` helper exit 0；在0.9秒内观察到Playnite PID 38576与Worker PID 36328均已退出，未强制结束。隔离profile、日志和Worker数据保留以供后续启动/播种复核；本批没有删除文件，逻辑删除0 B。接续开始时C盘可用空间为5,542,330,368 B、D盘20,349,157,376 B；文档/验证完成前最后一次读取为C盘5,536,976,896 B、D盘21,072,445,440 B，差额分别为-5,353,472 B和+723,288,064 B。期间没有本批文件删除，卷余量变化不归因于Playnite退出或文档修改。无真实profile写入。1–3继续“待验及原因”。
+
 ## 2026-12-11 当前产品 SHA 6d5a6717：Task1–3 最新宿主边界
 
 **场景、已有覆盖与缺口。** 按清单第1–3项：第1项要两款同名合成游戏、双目录差异、3张截图和1个离线媒体；第2项要键盘往返A/B、只对当前游戏设已读，以及第三张截图上移并导出；第3项要历史页打开时后台 `GameStopped` 产生新版本提示，保留旧选择、更新计数且同名游戏不串页。历史 `a3c3f4cf` 的数据操作和 `87da` 的旧SHA宿主仍仅作历史证据。当前产品SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 根TRX中 `R11HistoryTimeNavigationBehaviorTests` 41/41、`SessionNotificationAccumulatorTests` 4/4、Worker `GameSessionCoordinatorSourceTests` 1/1、`ProtectionPromptPersistenceTests` 2/2通过。自动化覆盖到达新版本仅按游戏ID触发历史重载、头部插入一次后保留旧选择、待阅版本提示和会话任务汇总；它不产生Playnite后台停止事件或数据宿主结果。测试总数、安装身份和双SDK门禁只在[Task18唯一README](../task18-calendar-isolated-host-870ee-20261206/README.md)维护。
