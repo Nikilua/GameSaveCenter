@@ -1,3 +1,7 @@
+## 2026-12-11 Task8 当前源性能复测
+
+[Task8唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)：产品SHA17324下LargeLibraryPerformanceTests 5/5通过，2,000款选框5次预热/30次样本 P50/P95/max=46/47/47 ms；既有4a9基线45/47/60 ms，中位差1 ms、P95相同，无法归因玩家收益。仅是VM计数延迟，不代表真实页面首绘；候选“实测收益不足”，Task8整体仍“待验及原因”。未改产品源，沿用17324根入口与Windows #1890门禁。Task13最后执行。
+
 ## 2026-12-11 Task24 当前源自动化复核
 
 [Task24唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)：`src/tests` 与产品SHA17324一致；SDK9/VSTest17.14.1 Release 定向 42/42通过、0失败/0跳过，Playnite39、Worker3，程序集身份匹配。等待/取消/最新请求与预览顺序自动化子场景“已实施并验证”；当前桌面黑帧、带数据实际宿主操作未完成，Task24总项仍“待验及原因”。沿用产品SHA17324根入口及Windows #1890同SHA双SDK通过结果，不冒称本批产品交付。清理仅删除两处本批 `.tmp` 剩余130,817,804 B；卷读数见摘要。Task13仍最后执行。

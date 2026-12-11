@@ -1,0 +1,139 @@
+{
+  "task": 8,
+  "scenario": "2,000款游戏的选框SearchText到FilteredCount延迟；30个已变结果样本",
+  "product_sha": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72",
+  "checkout_sha": "dc91a2aedfc79e585a0bcdcd77ae0de771258cae",
+  "source_and_tests_match_product_sha": true,
+  "target": "net472",
+  "sdk": "9.0.302",
+  "vstest": "17.14.1",
+  "configuration": "Release",
+  "exit_code": 0,
+  "trx": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "assembly_version": "0.6.73.0",
+  "assembly_metadata": [
+    {
+      "key": "GscBuildCommit",
+      "value": "17324e4fbfda66d7ea4254f8d3b3291ea659cd72"
+    },
+    {
+      "key": "GscSourceRoot",
+      "value": "D:\\workplace\\github\\GameSaveCenter"
+    }
+  ],
+  "benchmark": {
+    "games": 2000,
+    "warmup_samples": 5,
+    "measured_samples": 30,
+    "measurement": "SearchText_to_FilteredCount",
+    "p50_ms": 46,
+    "p95_ms": 47,
+    "max_ms": 47,
+    "changed_result_sets": 30,
+    "samples_ms": [
+      46,
+      44,
+      47,
+      46,
+      46,
+      46,
+      47,
+      46,
+      45,
+      46,
+      46,
+      46,
+      46,
+      45,
+      45,
+      46,
+      45,
+      46,
+      46,
+      46,
+      46,
+      46,
+      47,
+      45,
+      47,
+      46,
+      45,
+      46,
+      44,
+      47
+    ],
+    "first_set_ms": 10,
+    "unchanged_set_ms": 10,
+    "changed_set_ms": 10,
+    "search_refresh_ms": 41,
+    "search_clear_ms": 45,
+    "task_first_replace_ms": 1,
+    "task_unchanged_replace_ms": 1
+  },
+  "comparison": {
+    "previous_product_sha": "4a9df01d816c199aabc16512746a4dd4fab77a75",
+    "previous_p50_ms": 45,
+    "previous_p95_ms": 47,
+    "previous_max_ms": 60,
+    "delta_p50_ms": 1,
+    "delta_p95_ms": 0,
+    "delta_max_ms": -13,
+    "conclusion": "实测收益不足",
+    "reason": "P50仅差1 ms，P95未变；最大值差异为30次样本的单次尾部。本指标仅测ViewModel计数，不是WPF首绘/首图端到端时延，当前没有经配对对照证明的可感知收益。"
+  },
+  "host": "当前桌面截图黑帧；没有当前SHA下真实Playnite历史首批/首图端到端测量",
+  "overall_status": "待验及原因",
+  "reused_product_gate": "没有产品源/测试/脚本/资源改动，沿用产品SHA17324根入口exit0、TRX2184/2114/0/70、安装与六程序集及Windows #1890两SDKsuccess",
+  "artifacts": [
+    {
+      "path": "tests/large-library.txt",
+      "bytes": 748,
+      "sha256": "7A11E13B575C9294B4B0442A4A3D23D805AFC0A5F4A84F7F09EB78253E78D7E7"
+    },
+    {
+      "path": "tests/task8-current-source-console.txt",
+      "bytes": 2294,
+      "sha256": "CC7E3EA8842BB6B89E39E05BAD63C6668FBE31696D754C79EC9B3C095DEF4E1F"
+    },
+    {
+      "path": "tests/task8-current-source.trx",
+      "bytes": 9449,
+      "sha256": "CD7CD1F4DDF643A7B13039E57C96EB92335F1A7CF01BD95F278BE5568EC5D01E"
+    }
+  ],
+  "cleanup": {
+    "target": ".tmp/comfort-task8-current-17324e4f-20261211",
+    "files": 325,
+    "directories_including_root": 57,
+    "logical_bytes_deleted": 31391550,
+    "target_absent_after_delete": true,
+    "predelete_checks": {
+      "resolved_inside_repo_tmp": true,
+      "reparse_points": 0,
+      "tracked_files": 0,
+      "nested_git": 0,
+      "registered_worktree": false,
+      "running_process_references": 0,
+      "roslyn_compiler_owned_by_batch": true,
+      "build_server_shutdown": "dotnet build-server shutdown succeeded"
+    },
+    "volume_before": {
+      "C_free": 5505449984,
+      "D_free": 22489149440
+    },
+    "volume_after": {
+      "C_free": 5505449984,
+      "D_free": 22521352192
+    },
+    "volume_delta": {
+      "C_free": 0,
+      "D_free": 32202752
+    },
+    "note": "逻辑删除量与卷余量差分开记录；卷差包含后台活动，未全归因于删除。"
+  }
+}

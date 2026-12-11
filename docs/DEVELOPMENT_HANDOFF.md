@@ -1,4 +1,8 @@
-## 当前继续点（2026-12-11 Task24 当前源响应回归）
+## 当前继续点（2026-12-11 Task8 性能基线）
+
+Task8当前产品SHA17324选框微基准5/5通过；P50/P95/max=46/47/47 ms，对照4a9同测试45/47/60 ms，差异不足以证明玩家可感知收益，候选“实测收益不足”，没有先行改代码。此项不是页面首绘：真实历史/图库首批、慢I/O、重叠请求和峰值并发仍待，Task8总体“待验及原因”。唯一原始TRX、30次样本、源身份及清理记录见[Task8摘要](design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)。产品SHA17324根入口和Windows #1890双SDK沿用同SHA记录。本批无产品更改，继续其它清单项；Task13最后。
+
+## 上一批继续点（2026-12-11 Task24 当前源响应回归）
 
 Task24当前产品源码定向回归42/42通过、0失败、0跳过（Playnite39、Worker3）；checkout `7a6ed6f4` 的 `src/tests` 与产品 SHA `17324e4f`一致。自动化子场景“已实施并验证”，但本轮桌面截图黑帧，没有当前SHA带历史/预览数据的真实等待、取消、导航和返入重试操作，Task24整体“待验及原因”。唯一TRX、日志、程序集身份和安全清理记录见[Task24摘要](design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)。根入口/安装/六程序集及Windows #1890双SDK沿用17324同SHA证据。Task12回归已在 `7a6ed6f4` 推送；Task1–3当前宿主缺口仍按唯一README记录。继续其它可执行任务，不等待桌面恢复；Task13冻结验收最后。
 

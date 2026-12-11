@@ -1,3 +1,11 @@
+## 2026-12-11 舒适度任务8：17324 当前源响应基线复测
+
+**场景与已有覆盖。** 对照清单第8项：百条/万条历史首批、全历史尾项搜索、画廊首屏与九图预览。既有4a9产品源微基准5/5，5次预热后30次2,000款选框 `SearchText→FilteredCount` 为45/47/60 ms（P50/P95/max），但不代表WPF首绘；真实宿主历史与图库截图来自旧安装SHA。为避免把旧自动化冒充当前源，本轮重新构建绑定产品SHA17324的测试程序集。checkout `dc91a2aedfc79e585a0bcdcd77ae0de771258cae` 的 `src/tests` 与产品SHA17324一致，程序集GscBuildCommit相同。
+
+**测量与判断。** SDK9.0.302、VSTest17.14.1、Release/net472，`LargeLibraryPerformanceTests` 5/5通过、0失败、0跳过。5次预热、30次真实变化样本P50/P95/max=46/47/47 ms，30/30结果集变化。对比4a9为+1/0/−13 ms；中位/P95差异在1 ms以内，max下降来自单次尾部，未证明可感知收益；此测试只测ViewModel筛选计数。性能候选登记“实测收益不足”，未改代码；Task8总项仍“待验及原因”。当前桌面截图为黑帧，带数据宿主首批/首图、慢I/O、旧请求重叠及峰值并发还未复核。原始样本、TRX和console日志及SHA见[Task8当前源唯一摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)。
+
+**产品门禁与清理。** 没有产品源/测试/脚本/资源变化，复用产品SHA17324根入口调用`GameSaveCenter-Run.cmd` exit 0、TRX 2,184（2,114/0/70）、安装及六程序集身份和Windows #1890两SDKsuccess。隔离目录 `.tmp/comfort-task8-current-17324e4f-20261211` 共325文件/57目录、31,391,550 B；确认无重解析点、跟踪文件、嵌套Git/worktree或引用进程，Roslyn锁由本批compiler，经`dotnet build-server shutdown`正常释放后以PowerShell `Remove-Item -LiteralPath -Recurse -Force` 删除并验证消失。清理时C可用空间不变（5,505,449,984 B），D从22,489,149,440增至22,521,352,192 B（+32,202,752）；卷差不全归因于删除。Task13仍最后。
+
 ## 2026-12-11 舒适度任务24：17324 当前源取消与过期响应回归
 
 **清单场景与已有覆盖。** 对照第24项“历史查询和缩略图预览快/慢反馈，等待时可导航，取消后可重试，离页后不残留旧状态”。既有 a56、4a9 等 SHA 有定向自动化与空/带数据宿主边界记录；为避免复用旧测试结果冒充当前源，本轮重建当前产品源码测试程序集。checkout `7a6ed6f4c90e627f7bbf3b39a76735d9834a64cf` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 完全一致，`GscBuildCommit` 元数据亦为该产品SHA。

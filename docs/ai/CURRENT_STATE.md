@@ -1,3 +1,7 @@
+## 2026-12-11 Task8 当前源性能复测
+
+对照清单第8项百/万条历史、搜索、画廊首屏和九图预览的响应基线，本轮在产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 复跑现有2,000款游戏选框微基准：预热5次、正式30次，所有30次结果集均变化。`SearchText → FilteredCount` 为P50 46 ms / P95 47 ms / max 47 ms；对比4a9同程序45/47/60 ms，P50仅差1 ms、P95不变，max差异是30次样本中的单次长尾。该指标不包含真实历史行/图片首绘，未证实玩家可感知收益，微基准结论“实测收益不足”，未改性能实现。Task8整项继续“待验及原因”，还缺当前宿主真实首批/首图、慢I/O、旧请求重叠和峰值并发。定向测试5/5通过、0失败/0跳过；唯一原始数据与清理记录见[Task8摘要](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/current-source-17324-20261211/summary.json)。
+
 ## 2026-12-11 Task24 当前源取消与过期响应回归
 
 对照清单第24项“查询/预览等待时可导航、取消后可重试、离页不残留旧状态”：checkout `7a6ed6f4` 的 `src/tests` 与产品 SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 无差异。本机 SDK 9.0.302 / VSTest 17.14.1 Release 定向回归 Playnite 39/39、Worker 3/3，合计42/42通过、0失败、0跳过；两套测试程序集的 GscBuildCommit 元数据均绑定17324。自动化子场景“已实施并验证”，Task24整体“待验及原因”：当前桌面捕获黑帧，本轮没有实际历史/画廊宿主等待、取消与重试操作。唯一TRX、console日志及清理计数见[Task24当前源摘要](../design/reviews/ui-comfort-20261127/evidence/task-24-current-code-20261204/current-source-17324-20261211/summary.json)。根入口、安装身份和Windows #1890双SDK成功沿用同产品SHA。继续其他任务，Task13最后。
