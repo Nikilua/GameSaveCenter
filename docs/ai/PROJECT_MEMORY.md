@@ -1,8 +1,6 @@
-## 2026-12-11 Task18 用户复报：今天圆点48×24 DIP候选
+## 2026-12-11 Task18 当前候选：今天圆点36/16 DIP
 
-用户新图仍显示今天圆点靠近所选日期框。产品SHA17324既有有效右32/上16 DIP；工作树候选通过共享RenderTransform改成右48/上24 DIP，保持日期格30 DIP高度及选择命令/焦点/滚动。`git diff --check`、`python scripts/validate-source.py`通过，但新R11结果待验：SDK8.0.423未在本机SDK列表；隔离SDK9.0.302定向回归超过5分钟没有TRX/输出。需用最终提交运行根一键入口和当前源隔离Playnite后再定状态，当前“待验及原因”。Demo目录不在HEAD；定位改动不另造控件样式。
-
-Task15按钮外观“已有证据满足”：真实用户库没有进度项，使用唯一9项隔离合成Playnite图查看，↑/↓/×及8→7、移除和预览可见；870ee到17324对应回顾排序命令、ViewModel、图标样式未变。唯一画面[Task15实机图](../design/reviews/ui-comfort-20261127/evidence/task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，不向真实库播种。本批详细情况和新候选SHA门禁见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+当前工作树将共享标记偏移从X=-24/Y=8改为X=-28/Y=8，原8 DIP Margin不变，右内缩32→36 DIP、顶部16 DIP，5×5标记与30 DIP日格高度不变。SDK8.0.423 Release定向R11场景5/5通过、0失败/0跳过；新增圆点边界断言，矩阵含深浅主题、深色高对比度、620×500窄窗与980/1040宽窗。唯一离屏证据目录 `today-marker/r17-36x16-20261211/`，细节在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-用户复报今天圆点轻微内移36-16-dip候选)。此前48/24 DIP候选窄窗裁切，已放弃。最终产品SHA的根入口、隔离Playnite实际宿主和双SDKCI尚待；标记子场景与Task18总项暂记“待验及原因”。Task15按钮“已有证据满足”，唯一9项合成实机图已覆盖；未向用户库写入数据。Task13冻结验收最后执行。
 
 ## 2026-12-11 Task22 当前源业务证据适用性
 

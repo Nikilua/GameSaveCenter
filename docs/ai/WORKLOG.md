@@ -1,12 +1,10 @@
-## 2026-12-11 Task18 用户复报：今天圆点继续内缩
+## 2026-12-11 Task18 用户复报：今天圆点轻微内移（36/16 DIP）
 
-对照清单第18项，用户新截图中的今天圆点仍靠所选日期框右上角。本批在唯一日历共享资源中把有效内缩从右32/上16 DIP改为右48/上24 DIP；Ellipse仍5×5、日格最小高度30 DIP，采用RenderTransform，不更改选择命令、键盘焦点、游戏选框或滚动。
+对照清单第18项。共享标记变换从X=-24/Y=8调整为X=-28/Y=8，原8 DIP Margin不变，右内缩32→36 DIP、顶部16 DIP；5×5圆点和30 DIP日格高度、真实选择命令、键盘焦点、游戏选框及滚动系统保持。48/24 DIP候选在620×500离屏窄窗被裁切，已放弃。
 
-WPF质量检查复核了共享日历按钮样式、主题动态资源、方向键/Tab测试、Playnite兼容和 UI 回归清单。仓库提示的Demo源 `GameSaveCenter.AcrylicFork/Design` 不在当前HEAD；本次只调整标记位置，按钮和卡片视觉不变。`git diff --check` 和 `python scripts/validate-source.py` 均通过。
+SDK8.0.423 Release定向R11场景5/5通过、0失败/0跳过；测试加入圆点边界内且距边沿至少1 DIP的断言，覆盖深浅主题、深色高对比度、620×500窄窗及980/1040宽窗。唯一离屏截图、布局记录和TRX位于 `today-marker/r17-36x16-20261211/`；自动化/离屏证据不冒充Playnite实机。`python scripts/validate-source.py .` 与 `git diff --check`通过。
 
-R11定向回归的第一次调用被锁定SDK8.0.423缺失挡在启动前；随后隔离SDK9.0.302试跑运行超过5分钟仍无TRX/截图/测试输出，未记通过。最终提交的根目录一键入口仍须运行并确认其调用 `GameSaveCenter-Run.cmd`、exit 0及完整TRX/安装身份；未完成前圆点为“待验及原因”，不标交付。
-
-用户真实库无进度画廊数据。复用Task15唯一9项合成进度的真实Playnite画面，↑/↓/×按钮、8→7、移除、重预览可见。870ee实机图至17324的回顾排序命令、ViewModel、按钮样式没有变化，按钮外观子场景“已有证据满足”；未改真实库。完整前后证据及待验项见[Task18唯一证据README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。批次末检查磁盘：C可用约5.07 GiB、D约18.84 GiB；本轮尚未清理测试隔离目录，因对应测试会话仍在运行，需待结束后核对路径/引用再处理。Task13冻结验收最后。
+当前候选尚无最终提交；根目录一键入口、安装及六程序集身份、隔离Playnite私有Worker响应、实际宿主圆点复核和最终SHA双SDK CI仍待，因此圆点子场景与Task18整体先记“待验及原因”。Task15进度画廊按钮“已有证据满足”：复用唯一9项合成Playnite实机图，可见↑/↓/×、排序、删除与重预览；没有向真实库播种。完整场景和单一证据索引见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收最后。
 
 ## 2026-12-11 舒适度任务8：17324 当前源响应基线复测
 
