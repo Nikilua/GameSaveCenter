@@ -75,3 +75,10 @@ Windows workflow run [#1745](https://github.com/Nikilua/GameSaveCenter/actions/r
 **产品门禁。** 产品SHA 4a9 的 Windows run [#1836](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063) 基线SDK [job 147471760018](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760018) 与 SDK 10 [job 147471760653](https://github.com/Nikilua/GameSaveCenter/actions/runs/48064762063/job/147471760653) completed/success。沿用Task18/24唯一记录，本机根一键入口停在隔离PID40980预检、exit 1，未调用 `GameSaveCenter-Run.cmd`；本轮只有当前源码验证和文档/证据，没有产品文件变化，不重跑根入口。Task13冻结验收仍最后。
 
 **当前批次临时输出清理。** `.tmp/comfort-task29-current-2d3b3f64` 的 TRX 与控制台已复制归档，并逐项核对 SHA-256 相同；隔离 `gsc-recap-full` 测试目录为空。目标解析后位于仓库 `.tmp`，路径链与内容无重解析点、Git跟踪文件、嵌套Git或注册worktree；dotnet、testhost和vstest进程均已退出，文档中唯一引用是归档控制台保存的历史 `ResultPath`。使用 PowerShell `Remove-Item -LiteralPath -Recurse -Force` 删除23个文件、33个目录，逻辑删除8,378,485 B，删除后目标不存在。清理前后 C 盘余量5,287,022,592→5,287,022,592 B（0），D 盘20,388,253,696→20,396,666,880 B（+8,413,184 B）。没有删除仍由TRX `codeBase`引用的Task28隔离测试程序集与依赖；没有触碰真实Playnite库或其他任务输出。
+## 2026-12-11 当前产品 6d5a6717 复核
+
+现有测试通过生产原子写入路径写出一个字节，再注入 Windows 空间不足错误。核对旧 PNG 原字节、无残留临时文件、选图顺序与勾选状态，以及同路径重试后的尺寸和逐像素一致。SDK 8.0.423 / VSTest 17.11.1 / Release net472，退出 0，1 通过、0 失败、0 跳过。测试程序集 `0.6.73+081a4e26a7cc76641c8ca5ff01af10c9f43768e9` 的 src、tests、scripts 与产品 `6d5a6717a59739e07652e5a071f01ecaacad2e75` 一致。[TRX](current-source-6d5a6717/task29.trx)与[日志](current-source-6d5a6717/run.log)。
+
+自动化子场景“已实施并验证”。历史隔离宿主的共享锁用例覆盖同路径重试。真实隔离卷耗尽、可见 Playnite 提示及当场重试仍待验，整项保持“待验及原因”。本批无产品修改，沿用产品 SHA 根入口 exit 0、六程序集身份和 [CI #1908 双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/48717869664)。
+
+开工 C/D 余量 5,020,393,472 / 19,754,586,112 B，归档后 5,019,521,024 / 19,746,103,296 B，逻辑删除 0 B。保留原始运行路径及被 TRX 引用的程序集、最新安装包和隔离宿主诊断。

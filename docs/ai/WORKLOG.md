@@ -1,3 +1,7 @@
+## 2026-12-11 Task29 导出保护复核
+
+Task29 当前产品 `6d5a6717` 的 PNG 空间不足故障注入 1 通过、0 失败、0 跳过。旧文件字节、临时清理、选图顺序、同路径重试及像素一致的断言均通过。隔离卷真实耗尽与可见提示待验，整项保持“待验及原因”。 [唯一证据](../design/reviews/ui-comfort-20261127/evidence/task-29-png-space-retry/README.md)。
+
 ## 2026-12-11 Task12 本机完整回归
 
 Task12 当前 checkout `081a4e26` 与产品 SHA `6d5a6717` 的源码、测试和脚本一致。SDK 8.0.423 本机隔离回归 25 通过、0 失败、0 跳过（Worker 8，Playnite IPC/通知 17），覆盖硬重启对账、过期读响应和写请求重放。可见宿主重复备份、恢复与 UI Automation 仍待验，Task12 整项保持“待验及原因”。 [原始证据与清理记录](../design/reviews/ui-comfort-20261127/evidence/task-12-worker-recovery-20261206/followup-081a4e26-20261211/README.md)。Task13 冻结验收最后执行。
