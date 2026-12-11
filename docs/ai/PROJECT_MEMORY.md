@@ -1,6 +1,12 @@
-## 2026-12-11 Task18 当前候选：今天圆点36/16 DIP
+## 2026-12-11 Task18 产品 SHA 6d5a6717：日历圆点与门禁
 
-当前工作树将共享标记偏移从X=-24/Y=8改为X=-28/Y=8，原8 DIP Margin不变，右内缩32→36 DIP、顶部16 DIP，5×5标记与30 DIP日格高度不变。SDK8.0.423 Release定向R11场景5/5通过、0失败/0跳过；新增圆点边界断言，矩阵含深浅主题、深色高对比度、620×500窄窗与980/1040宽窗。唯一离屏证据目录 `today-marker/r17-36x16-20261211/`，细节在[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-11-用户复报今天圆点轻微内移36-16-dip候选)。此前48/24 DIP候选窄窗裁切，已放弃。最终产品SHA的根入口、隔离Playnite实际宿主和双SDKCI尚待；标记子场景与Task18总项暂记“待验及原因”。Task15按钮“已有证据满足”，唯一9项合成实机图已覆盖；未向用户库写入数据。Task13冻结验收最后执行。
+共享今天标记从X=-24/Y=8改为X=-28/Y=8，原8 DIP Margin不变，右内缩32→36 DIP、顶部16 DIP，5×5标记与30 DIP日格不变。SDK8定向R11 5/5通过，最终根TRX中的R11为41/41；深浅主题、620×500窄窗、高对比度和宽窗离屏证据唯一位于 `today-marker/r17-36x16-20261211/`。产品SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 已推送 `origin/main`；根入口 exit 0、TRX 2,184（2,114/0/70）、安装/六程序集与Windows workflow #1908 两SDK job均成功。完整安装路径、测试、CEF诊断及job链接见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
+
+实际宿主仍未验：根入口CEF Mojo `Access denied (0x5)` 后没有Worker pipe/dashboard响应；新的当前SHA profile `comfort-task18-visible-6d5a6717-20261211` 由Windows-MCP启动到Playnite首次配置窗口，PID 38576，尚未完成窗口复核。不要将进程启动字段或离屏图记作实际宿主。Task18整体“待验及原因”，Task13最后。Task15三个画廊按钮继续复用唯一9项合成实机图，已向用户展示；没有写入真实库。
+
+## 2026-12-11 Task1–3 当前源自动化与宿主准备
+
+对照清单1–3：当前SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 的根TRX含R11HistoryTimeNavigationBehaviorTests 41/41、SessionNotificationAccumulatorTests 4/4、Worker GameSessionCoordinatorSourceTests 1/1、ProtectionPromptPersistenceTests 2/2通过。自动化包含新版本到达仅刷新对应游戏、插入一次且保留旧选择、待阅版本成组提示及会话任务汇总；它不产生实际后台GameStopped事件，也不证明同名游戏宿主不串页。唯一当前宿主记录与三项场景表见[Task1–3 README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。根入口启动出现CEF拒绝访问；新隔离profile `comfort-task18-visible-6d5a6717-20261211` 目前停在首次配置窗口，尚无Worker响应或合成存档数据。三项总体“待验及原因”，Task13最后。
 
 ## 2026-12-11 Task22 当前源业务证据适用性
 

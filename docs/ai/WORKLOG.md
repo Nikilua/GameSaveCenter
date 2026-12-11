@@ -4,7 +4,11 @@
 
 SDK8.0.423 Release定向R11场景5/5通过、0失败/0跳过；测试加入圆点边界内且距边沿至少1 DIP的断言，覆盖深浅主题、深色高对比度、620×500窄窗及980/1040宽窗。唯一离屏截图、布局记录和TRX位于 `today-marker/r17-36x16-20261211/`；自动化/离屏证据不冒充Playnite实机。`python scripts/validate-source.py .` 与 `git diff --check`通过。
 
-当前候选尚无最终提交；根目录一键入口、安装及六程序集身份、隔离Playnite私有Worker响应、实际宿主圆点复核和最终SHA双SDK CI仍待，因此圆点子场景与Task18整体先记“待验及原因”。Task15进度画廊按钮“已有证据满足”：复用唯一9项合成Playnite实机图，可见↑/↓/×、排序、删除与重预览；没有向真实库播种。完整场景和单一证据索引见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收最后。
+产品候选已提交并推送：`6d5a6717a59739e07652e5a071f01ecaacad2e75`（`origin/main` 已包含）。根目录一键入口调用 `GameSaveCenter-Run.cmd`，入口 exit 0；Release 构建 0 警告/错误，TRX 2,184 项（2,114 通过、0 失败、70 跳过），Worker win-x64 发布、ZIP/PEXT、0.6.73 安装和六程序集身份均绑定此 SHA。完整本机证据在 Task18 唯一 README。
+
+Windows workflow [#1908](https://github.com/Nikilua/GameSaveCenter/actions/runs/48717869664) 的基线 job [149756760071](https://github.com/Nikilua/GameSaveCenter/actions/runs/48717869664/job/149756760071) 与 SDK 10 job [149756759865](https://github.com/Nikilua/GameSaveCenter/actions/runs/48717869664/job/149756759865) 均 completed/success。离屏 R11 5/5 和同 SHA 根 TRX R11 41/41通过；日期圆点视觉的当前 Playnite 实机与私有 Worker dashboard 仍待。根入口报告的进程启动字段不能代替主页/管道响应：CEF 日志有 Mojo `Access denied (0x5)`，未观察到 Worker pipe。Windows-MCP另开了当前 SHA 独立 profile `comfort-task18-visible-6d5a6717-20261211`，PID 38576 的最新日志停在 Playnite 首次配置窗口创建处；它尚无首页、Worker或日历截图，当前桌面由用户使用时不执行窗口操作。因此 Task18 总项继续“待验及原因”。
+
+Task15进度画廊按钮“已有证据满足”：复用唯一9项合成Playnite实机图，可见↑/↓/×、排序、删除与重预览；本轮已向用户呈现该图，没有向真实库播种。完整场景和单一证据索引见[Task18 README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。Task13冻结验收最后。
 
 ## 2026-12-11 舒适度任务8：17324 当前源响应基线复测
 

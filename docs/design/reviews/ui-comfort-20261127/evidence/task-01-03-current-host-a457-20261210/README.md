@@ -61,6 +61,20 @@
 
 本轮清理仅删除空测试TEMP目录`.tmp/comfort-task1-3-host-17324e4f-20261211/test-temp-retry2`：删除前绝对路径在仓库`.tmp`内、0文件/0逻辑字节、0重解析点、无Git跟踪项、非工作树、无文档引用且无相关进程。使用PowerShell `Remove-Item -LiteralPath -Recurse -Force`后确认路径消失；逻辑删除0 B，C盘余量变化0 B，D盘增加8,192 B。profile、正式诊断、可用包和其他任务未清理。
 
+## 2026-12-11 当前产品 SHA 6d5a6717：Task1–3 最新宿主边界
+
+**场景、已有覆盖与缺口。** 按清单第1–3项：第1项要两款同名合成游戏、双目录差异、3张截图和1个离线媒体；第2项要键盘往返A/B、只对当前游戏设已读，以及第三张截图上移并导出；第3项要历史页打开时后台 `GameStopped` 产生新版本提示，保留旧选择、更新计数且同名游戏不串页。历史 `a3c3f4cf` 的数据操作和 `87da` 的旧SHA宿主仍仅作历史证据。当前产品SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 根TRX中 `R11HistoryTimeNavigationBehaviorTests` 41/41、`SessionNotificationAccumulatorTests` 4/4、Worker `GameSessionCoordinatorSourceTests` 1/1、`ProtectionPromptPersistenceTests` 2/2通过。自动化覆盖到达新版本仅按游戏ID触发历史重载、头部插入一次后保留旧选择、待阅版本提示和会话任务汇总；它不产生Playnite后台停止事件或数据宿主结果。测试总数、安装身份和双SDK门禁只在[Task18唯一README](../task18-calendar-isolated-host-870ee-20261206/README.md)维护。
+
+**当前隔离宿主。** 根入口建立的 profile `.tmp/task18-root-6d5a6717-20261211/profile` 在启动时记录 CEF Mojo `platform_channel.cc:108 Access denied (0x5)`，未观察到 Worker私有管道/dashboard响应。随后新建 `.tmp/comfort-task18-visible-6d5a6717-20261211/profile`，从该SHA安装副本复制扩展，Worker目录和私有pipe均独立；Windows-MCP启动的Playnite PID `38576` 在 `playnite.log` 中停于 `FirstTimeStartupWindowFactory`。本轮没有取得GSC主页或数据操作画面，没有Worker响应，没有播种或触发后台 `GameStopped`，也未对真实profile执行任何写入。新profile/进程留待后续短时桌面复核；当前宿主仍不通过。
+
+| 清单项 | 当前 SHA 自动化、旧宿主证据与实际缺口 | 状态 |
+| --- | --- | --- |
+| 1 | 自动化和旧 `a3c3f4cf` 宿主不能代替当前同名双游戏、差异版本、截图/离线媒体及主页命令操作；当前新profile没有合成数据。 | **待验及原因** |
+| 2 | 历史PNG结果仍为0新增/2修改/0删除/+28 B；当前SHA没有键盘A/B、通知范围和PNG导出的可见数据宿主证据。 | **待验及原因** |
+| 3 | 当前R11/会话自动化子场景“已实施并验证”；当前profile没有Worker响应或GameStopped运行事件，未观察新档提示、旧选择保持、计数变化和同名隔离。 | **待验及原因** |
+
+Task13冻结验收仍留在最后执行；下一次桌面释放后先完成当前profile首次配置和主页/私有pipe核对，再按独立隔离数据路径继续任务1–3，不复用旧Worker数据库。
+
 ## 2026-12-11 当前 SHA 第二次可见启动尝试
 
 **场景、已有覆盖与缺口。** 对照清单1–3：第1项要同名双游戏、目录差异、截图和离线媒体；第2项要键盘 A/B、按游戏范围设已读、调整截图并导出；第3项要历史页打开时后台 `GameStopped` 新档提示、保留旧选择、刷新计数并隔离同名游戏。历史 `a3c3f4cf` 的操作、10,139 条数据旧宿主仍只作历史证据；当前产品 `17324e4f` 的 Task18 64 款主页/Worker 健康也没有可操作存档版本。此次重新使用隔离 profile `.tmp/comfort-task1-3-host-17324e4f-20261211/profile`，没有碰真实库。
