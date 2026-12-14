@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>OrbitPreview</AssemblyName>
+    <Nullable>disable</Nullable>
+    <OutputType Condition="'$(Configuration)'=='Standalone'">WinExe</OutputType>
+    <DefineConstants Condition="'$(Configuration)'=='Standalone'">STANDALONE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net462" PrivateAssets="all"/>
+    <PackageReference Include="PlayniteSDK" Condition="'$(Configuration)'!='Standalone'" PrivateAssets="all"/>
+    <Resource Include="Worlds.png"/>
+    <None Update="extension.yaml" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

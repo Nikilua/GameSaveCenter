@@ -3152,3 +3152,7 @@ d976 的正式根入口通知行为组 13/13 覆盖 Escape 归焦与 Space 重�
 
 用户再次指出今天圆点贴边。d976是24 DIP右距，本候选把生产共享偏移X从-16调到-24，右距32 DIP、顶部16 DIP，布局间距/日期命令/游戏选框/滚动不变。Demo checkout `GameSaveCenter.AcrylicFork`（`b09cba6a32bb9d18bf44e71d93ce242dcea17869`）已检查但没有日历组件。SDK8.0.423定向R11 41/41通过，离屏前后图在Task18唯一README同一 `today-marker/r12-24-to-32dip-20261211/` 目录；测试使用提交前HEAD作为`GSC_BUILD_COMMIT`，不是最终产品SHA。屏幕图像黑屏，无新宿主证据；根入口/安装身份/全量TRX/最终SHA双SDK CI待执行，Task18总项“待验及原因”。Task15画廊按钮仍复用9项合成Playnite图，状态“已有证据满足”。先完成本候选根门禁，再继续其它清单任务；Task13最后。
 ## 当前舒适度目标接续（2026-12-10 Task28）
+
+## 2026-12-14 独立 Orbit 界面样机
+
+见 [启动说明](../../demo/Orbit/README.md)。独立 WPF 与 Playnite 入口，8 区 52 个主标签，104 次布局、组合条件、空结果及预设检查通过。隔离宿主日志加载 UI Preview 1.0.0，未验证全页实机渲染。样机简化项不可作为删除正式功能的依据。

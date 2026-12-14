@@ -16375,3 +16375,7 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 精确源对照：87da→4a9仅通知视图980 DIP以下紧凑排版变动，宽窗旧实机没有进入紧凑分支；4a9→17324所核对的通知XAML/代码、批量读命令、回顾排序VM和对应测试无差异。当前17324根入口TRX提取NotificationInboxReadActionsTests 7/7、NotificationInboxViewBehaviorTests 13/13、ProgressRecapOrderBehaviorTests 20/20，合计40/40通过、0失败、0未执行。TRX路径、哈希和边界见[唯一Task22 README](../design/reviews/ui-comfort-20261127/evidence/task-22-accessible-batch-feedback/README.md#2026-12-11-当前产品-sha-17324-证据适用性)。
 
 业务子场景“已有证据满足”；当前SHA浅色/窄窗/减少动效宿主与真实UIA/读屏客户端仍缺，Task22整体保持“待验及原因”。根入口exit 0、TRX 2,184（2,114通过/0失败/70跳过）、0.6.73隔离安装/六程序集身份与Windows #1890两SDK成功复用Task18同SHA唯一报告；没有新运行宿主、修改合成数据库或复跑门禁。逻辑删除0 B，暂无本批新建的临时输出。开工C/D可用5,432,815,616 / 22,977,613,824 B；收尾前C/D余量 5,456,453,632 / 20,233,994,240 B（相较开工 +23,638,016 / -2,743,619,584 B，变化无法归因于本批；未清理其他产物）。
+
+## 2026-12-14 独立 Orbit 界面样机
+
+见 [启动说明](../../demo/Orbit/README.md)。独立 WPF 与 Playnite 入口，8 区 52 个主标签，104 次布局、组合条件、空结果及预设检查通过。隔离宿主日志加载 UI Preview 1.0.0，未验证全页实机渲染。样机简化项不可作为删除正式功能的依据。
