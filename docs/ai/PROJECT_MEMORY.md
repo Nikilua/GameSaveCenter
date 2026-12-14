@@ -1,6 +1,6 @@
 ## 2026-12-14 Task18 今天标记候选继续点
 
-用户反馈日期格今天圆点仍贴边。共享偏移已调至右40/上20 DIP；R11边界断言也已修正。产品与Demo合并候选 SHA `574096b1ca4632c11fc1e79adef140f19e8563e6` 的根目录入口 exit 0，TRX 2,185（2,127通过、0失败、58跳过/未执行），隔离安装版本及六程序集身份一致；Windows workflow #1921 的基线SDK和SDK10 job均成功。唯一Task18 README记录日志、原始摘要和CI链接。实际可见 Playnite 的40×20日历、私有Worker dashboard及清单1–3合成数据/GameStopped提示仍待；当前桌面截图是Demo UI Preview，不作Playnite宿主证据。Task15按钮复用已展示的9项合成Playnite实机图，已有证据满足。继续1–3隔离宿主及其它可执行批次；Task13最后执行。
+用户反馈日期格今天圆点仍贴边。共享偏移已调至右40/上20 DIP；R11边界断言已修正。产品代码候选 `574096b1` 的根入口/安装、2,185项TRX（2,127通过、0失败、58跳过/未执行）和Windows #1921双SDK此前通过。更新Demo后的HEAD `dec4576c` 根入口复核完成相同TRX，但打包保护因本轮三份未提交文档而exit 1；未发布、打包、安装或启动，不算交付。原始日志、摘要与唯一Task18记录已保留；文档提交后须在新干净SHA重跑根入口并核对CI。40×20当前可见Playnite日历、Worker dashboard和清单1–3带数据/GameStopped宿主仍待；当前桌面为Demo UI Preview，不作Playnite证据。Task15按钮复用9项合成Playnite实机图，已有证据满足。Task13最后执行。
 
 ## 2026-12-11 Task18 今天标记可见复核
 
