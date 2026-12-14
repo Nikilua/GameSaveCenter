@@ -1,0 +1,18 @@
+{
+  "productSha": "7e7d8be83d96c924b8457f1b7825f65915539d9a",
+  "assembly": "GameSaveCenter.Playnite.Tests.dll",
+  "assemblySha256": "14D8C0759E9DE571D2ABDDD1CCFE29F685D91CE29F7FD17829C21ABEBEE70B7B",
+  "assemblyInformationalVersion": "0.6.73+7e7d8be83d96c924b8457f1b7825f65915539d9a",
+  "test": "R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton",
+  "sdk": "8.0.423",
+  "vstest": "17.11.1",
+  "targetFramework": ".NET Framework 4.7.2",
+  "result": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "total": 5
+  },
+  "evidenceType": "WPF automated test; not a visible Playnite screenshot",
+  "trx": "R11CalendarTodayInset-current-7e7d8be.trx"
+}

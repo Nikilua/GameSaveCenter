@@ -1,8 +1,8 @@
-## 2026-12-14 当前状态：Task18 40×20代码已改，干净SHA门禁待重跑
+## 2026-12-14 当前状态：7e7d8be 根门禁通过，任务1–3宿主数据仍待补齐
 
-用户截图指出圆点贴近日期格右上角。当前共享偏移X=-32/Y=12，有效右/上内缩40/20 DIP，5×5圆点及30 DIP日格不变。代码候选 `574096b1` 的根入口/安装、TRX 2,185（2,127通过、0失败、58跳过/未执行）、ZIP/PEXT、六程序集身份和Windows #1921双SDK此前通过。更新Demo后的HEAD `dec4576c` 根入口Run ID `20261214T054409931Z-508fe770` 测试阶段为2,185（2,127/0/58，159类隔离运行），但打包保护因本轮三份文档未提交而exit 1；未完成发布/ZIP/PEXT/安装/启动，不算根入口通过。原始日志及TRX摘要保存在 `artifacts/build-diagnostics/20261214T054412226Z-3f5d98a6/`，文档提交后需在新SHA重跑根入口与双SDK CI。当前实际窗口为Demo UI Preview，40×20 Playnite宿主图和私有Worker读取尚无，Task18整体和实机子场景“待验及原因”。
+当前分支 `main` / `origin/main` 均为 `7e7d8be83d96c924b8457f1b7825f65915539d9a`。该SHA根目录 `GameSaveCenter-一键构建安装运行.cmd` 调用了 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,185 项（2,127通过、0失败、58跳过/未执行），发布、ZIP/PEXT、0.6.73安装、六程序集身份及隔离 Playnite/Worker 启动均通过。Windows workflow [#1923](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884) 基线 job [151444945396](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884/job/151444945396) 与 SDK 10 job [151444944909](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884/job/151444944909) 均 completed/success。前一候选 `dec4576c` 的打包保护失败及原始诊断仍保留；它已由新SHA完整重跑取代。
 
-Task15画廊按钮“已有证据满足”：唯一9项合成Playnite图直接显示圆角↑/↓/×、8→7、移除与重预览，已向用户展示；用户真实库不需要存档画廊数据，也未被修改。清单1–3自动化覆盖保留；当前独立profile仍需补齐合成存档/媒体、同名差异游戏、后台GameStopped提示和实际主页读取，因此这些宿主场景“待验及原因”。Task13冻结验收最后执行。
+当前SHA Task18 的 R11 日期今天标记测试从根构建程序集单独复跑5/5、0失败/0跳过；代码将5×5 DIP圆点相对格边缘向内40/20 DIP，格高30 DIP不变。隔离 Playnite 的B游戏由界面完成一次实际备份，历史1版本/1文件/53 B；随后A备份请求返回“无变化”，但Worker索引把同一source-b归档关联到A ID。核对发现隔离Ludusavi只有一条指向source-b的同名规则，因此A独立保存场景无效，先停用该profile备份/恢复，不泛化为产品缺陷。当前Worker DB有2条不同游戏ID通知、2条未读、媒体和媒体来源均0。可见通知页曾显示2未读与同名游戏选择项；后续Windows-MCP坐标点击因ChatGPT被判为活动窗口而被自动审查拒绝，随后的截图保存返回黑帧；Playnite与Worker仍在运行。Task1–3仍缺合格A/B数据、截图/离线媒体、通知范围操作与后台 `GameStopped` 提示，当前SHA定向自动化4/4通过但不替代宿主；Task18仍缺当前SHA日历实机图和筛选/输入矩阵；两项总状态“待验及原因”。Task15画廊排序按钮复用唯一9项合成Playnite证据，标记“已有证据满足”。Task13冻结验收最后执行。
 
 ## 2026-12-11 Task22 当前源业务证据适用性
 

@@ -1,6 +1,10 @@
-## 2026-12-14 Task18 今天标记候选继续点
+## 2026-12-14 任务1–3宿主续验与Task18当前SHA回归
 
-用户反馈日期格今天圆点仍贴边。共享偏移已调至右40/上20 DIP；R11边界断言已修正。产品代码候选 `574096b1` 的根入口/安装、2,185项TRX（2,127通过、0失败、58跳过/未执行）和Windows #1921双SDK此前通过。更新Demo后的HEAD `dec4576c` 根入口复核完成相同TRX，但打包保护因本轮三份未提交文档而exit 1；未发布、打包、安装或启动，不算交付。原始日志、摘要与唯一Task18记录已保留；文档提交后须在新干净SHA重跑根入口并核对CI。40×20当前可见Playnite日历、Worker dashboard和清单1–3带数据/GameStopped宿主仍待；当前桌面为Demo UI Preview，不作Playnite证据。Task15按钮复用9项合成Playnite实机图，已有证据满足。Task13最后执行。
+继续时先核对主记忆、交接、Git与运行profile。当前分支/远端 `main` 为 `7e7d8be83d96c924b8457f1b7825f65915539d9a`；该SHA根一键入口 exit 0，TRX 2,185（2,127通过/0失败/58跳过），安装、ZIP/PEXT、六程序集身份与Windows #1923两SDK job都已成功。不要把先前 `dec4576c` 的打包保护失败套到新SHA。
+
+当前隔离宿主 `.tmp/comfort-task1-3-host-7e7d8be-20261214/profile` 的两款同名游戏已匹配到实际Playnite库ID `b481cc6c-1fba-41a1-bf26-c7420a862bdd`（目录 `source-b`）与 `b8872671-d1a4-46dc-9ea3-13bd64593e36`（目录 `source-a`），置信度均1.00。对B可见单游戏备份成功，历史1版本/1文件/53 B，归档唯一成员在 `source-b`。随后A备份请求返回“无变化”，但Worker却把同一source-b归档索引到A ID；只读核对隔离Ludusavi配置仅有一条指向source-b的同名自定义规则，因此该profile不能作为A独立保存场景，也不能据此认定普遍产品缺陷；停止对本profile继续备份/恢复。当前Worker DB无媒体，2条通知均未读。不要调用默认Ludusavi、扫描用户保存目录或触碰真实游戏库。当前SHA定向复跑通知同名范围/已读、插入版本后保留旧选择和会话提示汇总4/4通过，证据见续验README的tests目录；A/B独立数据、媒体导入、A/B键盘往返、通知47→46和后台 `GameStopped` 仍缺实际宿主操作。Windows-MCP后续点击因活动窗口目标不符被自动审查拒绝，之后保存的屏幕为黑帧；不通过pipe/脚本绕过UI操作。宿主报告唯一入口 `docs/design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-7e7d8be-20261214/README.md`。
+
+Task18当前偏移有效右/上内缩40/20 DIP，当前SHA从隔离根构建的测试程序集复跑R11 `CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton` 5/5通过；单项测试及原始TRX见Task18唯一README的 current-7e7d8be follow-up。历史32/16 DIP宿主截图不代表当前几何；当前SHA圆点实际打开后截图未拿到。Windows自动审查认为ChatGPT为活动窗口，并拒绝针对不确定目标的点击，遵守拒绝，不从pipe/脚本绕过UI操作。可继续独立非UI验证，Task1–3和Task18均保持“待验及原因”。Task15画廊按钮复用既有9项Playnite截图“已有证据满足”；Task13仍最后。
 
 ## 2026-12-11 Task18 今天标记可见复核
 

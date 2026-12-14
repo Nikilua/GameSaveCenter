@@ -100,3 +100,7 @@ Runner retry2 的 `runner-metadata.json` 显示播种扩展运行清单未观察
 ## 2026-12-11 隔离宿主可见复核
 
 当前产品实际呈现首页，私有 Worker 返回两款通用合成游戏。随后列宽保存遇到共享冲突，另见[实机崩溃与修复候选](column-layout-sharing/README.md)。同名游戏和差异存档仍待验。
+
+## 2026-12-14 当前SHA 7e7d8be8续验
+
+当前产品SHA上真实同名库ID、独立目录和B备份已核实；随后A请求返回无变化、数据库却把相同B归档再关联至A，隔离Ludusavi规则仅配置source-b，不能视为A独立保存场景。当前数据库有两条不同游戏ID未读通知，屏幕操作与后台GameStopped提示仍缺。完整碰撞摘要、证据图、根入口/CI身份及逐项缺口见[当前SHA续验记录](current-7e7d8be-20261214/README.md)及[same-name-collision-summary.json](current-7e7d8be-20261214/same-name-collision-summary.json)。Task1–3仍“待验及原因”。

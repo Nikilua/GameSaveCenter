@@ -1,0 +1,16 @@
+{
+  "productSha": "7e7d8be83d96c924b8457f1b7825f65915539d9a",
+  "testAssembly": "GameSaveCenter.Playnite.Tests.dll",
+  "assemblySha256": "14D8C0759E9DE571D2ABDDD1CCFE29F685D91CE29F7FD17829C21ABEBEE70B7B",
+  "sdk": "8.0.423",
+  "vstest": "17.11.1",
+  "targetFramework": ".NET Framework 4.7.2",
+  "tests": [
+    "NotificationInboxFilterTests.CurrentGameScopeUsesStableIdAndExcludesSameNameGamesAndGlobalRecords",
+    "NotificationInboxReadActionsTests.MarkVisibleCurrentGameSnapshotExcludesSameNameGameAndGlobalRecords",
+    "R11HistoryTimeNavigationBehaviorTests.ArrivalAtTheTopInsertsOnceWithoutResettingExistingRows",
+    "SessionNotificationAccumulatorTests.SameSessionEmitsFinalSummaryOnlyOnce"
+  ],
+  "result": { "passed": 4, "failed": 0, "skipped": 0, "total": 4 },
+  "trx": "Task1-3-current-7e7d8be.trx"
+}

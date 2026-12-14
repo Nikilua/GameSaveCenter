@@ -1,0 +1,81 @@
+{
+  "productSha": "7e7d8be83d96c924b8457f1b7825f65915539d9a",
+  "profileId": "0768750f-0ed7-4551-90e0-933b4a3682ff",
+  "profilePath": ".tmp/comfort-task1-3-host-7e7d8be-20261214/profile",
+  "observedUtc": "2026-12-14T14:16:49.6122677Z",
+  "playniteGames": [
+    {
+      "playniteId": "b8872671-d1a4-46dc-9ea3-13bd64593e36",
+      "displayName": "GSC Audit Synthetic 001",
+      "installDirectory": "audit-fixtures/source-a",
+      "saveFixtureSha256": "e7f6fb1174276582777531b04f0faeebd0a8eedcee01a3fad38938b30322ea87"
+    },
+    {
+      "playniteId": "b481cc6c-1fba-41a1-bf26-c7420a862bdd",
+      "displayName": "GSC Audit Synthetic 001",
+      "installDirectory": "audit-fixtures/source-b",
+      "saveFixtureSha256": "9f1635cb63bca8323222f2b8fae7e37ac10fe9f5fafd19fea72de0437dd1e11e"
+    }
+  ],
+  "ludusaviFixture": {
+    "configPath": "audit-fixtures/ludusavi-config/config.yaml",
+    "configSha256": "094e8b0f62dcde5c542abe8315c01b0dc0252aac19c0058db60664e5ab0bec3a",
+    "customGameName": "GSC Audit Synthetic 001",
+    "configuredSavePath": "audit-fixtures/source-b/profile-save.dat"
+  },
+  "playniteUiAction": {
+    "gamePickerSelectedPlayniteId": "b8872671-d1a4-46dc-9ea3-13bd64593e36",
+    "action": "Clicked the visible single-game Backup button in the isolated Playnite host",
+    "taskId": "db96710fe87c487eb231821ecd4849ff",
+    "taskState": "Succeeded",
+    "taskMessage": "手动备份：存档无变化，历史未新增",
+    "createdUtc": "2026-12-14T14:16:48.8163109Z",
+    "finishedUtc": "2026-12-14T14:16:49.6122677Z"
+  },
+  "indexedVersionsAfterAction": [
+    {
+      "playniteId": "b481cc6c-1fba-41a1-bf26-c7420a862bdd",
+      "backupId": "backup-20261214T130928Z.zip",
+      "archivePath": "audit-fixtures/backups/GSC Audit Synthetic 001/backup-20261214T130928Z.zip",
+      "manifestPath": "audit-fixtures/source-b/profile-save.dat",
+      "fileCount": 1,
+      "totalBytes": 53
+    },
+    {
+      "playniteId": "b8872671-d1a4-46dc-9ea3-13bd64593e36",
+      "backupId": "backup-20261214T130928Z.zip",
+      "archivePath": "audit-fixtures/backups/GSC Audit Synthetic 001/backup-20261214T130928Z.zip",
+      "manifestPath": "audit-fixtures/source-b/profile-save.dat",
+      "fileCount": 1,
+      "totalBytes": 53
+    }
+  ],
+  "physicalArchive": {
+    "sha256": "fbab9a0b05ee6bfe7c561da715d1441246816b909a9220500311af510c304b18",
+    "memberPath": "drive-D/workplace/github/GameSaveCenter/.tmp/comfort-task1-3-host-7e7d8be-20261214/profile/audit-fixtures/source-b/profile-save.dat",
+    "memberBytes": 53
+  },
+  "workerDatabaseAfterAction": {
+    "notifications": 2,
+    "unreadNotifications": 2,
+    "mediaSources": 0,
+    "media": 0
+  },
+  "laterVisibleHostObservation": {
+    "observedByWindowsMcpScreenshot": "The GameSaveCenter notification inbox displayed 2 unread items and the picker showed both same-title Playnite entries with their IDs.",
+    "persistedVisualEvidence": false,
+    "followUpClick": "Rejected by automatic review because ChatGPT was reported as foreground and the coordinate target was not confirmed as the isolated Playnite window.",
+    "savedCaptureDiagnostic": {
+      "path": "same-name-notification-inbox-two-unread.png",
+      "bytes": 6109,
+      "sha256": "0F52608DD021E7069EF19F9D8F46F6D651AAF5CBAC5154465092DE3574CF8514",
+      "result": "Black frame; diagnostic only, not a visual UI record."
+    }
+  },
+  "evidenceScreenshot": {
+    "path": "same-name-a-target-after-backup.png",
+    "bytes": 2609805,
+    "sha256": "245E43A84FF362BDAF523A441ADF46E44BC6B6795E893C69BCDE10AF87AD1F86"
+  },
+  "assessment": "The synthetic Ludusavi config contains one custom game path pointing to source-b. The A request returned no-change and the UI/DB indexed the same B archive under A. This run does not establish independent A/B backup behavior or prove a general product defect; the profile fixture is insufficient for those scenarios. Do not treat A as independently backed up."
+}
