@@ -210,8 +210,9 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.True(todayMarkerBounds.Left >= 1 && todayMarkerBounds.Top >= 1, "The today marker must keep an inset from the leading and top edges.");
                 Assert.True(
                     currentButtonBounds.Right - todayMarkerBounds.Right >= todayMarkerMargin.Right + Math.Abs(todayMarkerOffset.X) - 1
-                    && currentButtonBounds.Bottom - todayMarkerBounds.Bottom >= todayMarkerMargin.Top + todayMarkerOffset.Y - 1,
-                    "The today marker must keep the configured inset from the trailing and bottom edges.");
+                    && todayMarkerBounds.Top - currentButtonBounds.Top >= todayMarkerMargin.Top + todayMarkerOffset.Y - 1
+                    && currentButtonBounds.Bottom - todayMarkerBounds.Bottom >= 1,
+                    "The today marker must keep the configured trailing and top inset while staying inside the tile.");
                 Assert.Contains(FindVisualChildren<TextBlock>(currentButton), text => text.IsVisible && text.Text == "999+");
                 Assert.Equal(dayCellMinHeight, currentButton.MinHeight);
                 Assert.Equal(unchangedDayHeight, currentButton.ActualHeight);

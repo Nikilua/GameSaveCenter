@@ -1,3 +1,13 @@
+## 2026-12-14 Task18 今天标记 40×20 候选与断言修复
+
+**场景和变更。** 对照清单第18项“今天、选择日期及范围清楚可辨，日期格在主题/窄窗下不遮挡，并可键盘操作”。用户附图的5×5 DIP今天圆点仍贴日期格右上。本轮沿用共享 `GscCalendarTodayMarkerOffsetTransform`，产品SHA `a8baba26cb71121a66e20887af8cf85543a6c477` 从X=-28/Y=8改为X=-32/Y=12，连同原8 DIP Margin得到右/上有效内缩40/20 DIP；不改格高30 DIP、游戏选框、命令、焦点或滚动。Task15进度画廊按钮“已有证据满足”：9项合成Playnite唯一实机图已显示↑/↓/×及换序、移除和重预览，未写入真实库。
+
+**失败诊断与修复。** 并行文档提交 `cc63aa71ddfb922522b1bb1541109f848a550a75` 在a8根入口运行期间推进HEAD，a8那次身份保护拒绝混合SHA测试程序集；该原始日志已留在 `one-click-install-a8-identity-mismatch.log`。随后cc63根入口在R11真实几何断言上运行到99/159类后exit 1：R11为36通过、5失败，提示错误地要求圆点距“底边”至少20 DIP。产品几何是向左并向下内移，20 DIP应测顶部；5个失败横跨深/浅、620/980/1040窗和高对比度。原始入口日志SHA256 `8AC4F671D2F1155B721AF8F90DBA77ED789C496F368D00AEE2C5E6DFDDA1FB16` 与R11 TRX保存在 `artifacts/build-diagnostics/20261214T015456258Z-d8a17019/`。断言现检查40 DIP右内缩、20 DIP顶部内缩且保留至少1 DIP底部余量，没有降低边界检查。SDK10 CI #1917另有一次Worker取消请求测试未在5秒内保持等待状态；诊断留在该workflow job/artifact，后续新SHA需观察是否复现。
+
+**修正后检查。** SDK 8.0.423 Release定向运行 `CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton` 5/5通过、0失败、0跳过；WPF测试在 `WinSta0\GscR18Retry3_c19e031cd104477ba6971d7aeb85127a` 隐藏桌面运行，输入桌面前后均为Default。程序集身份绑定当时HEAD `cc63aa71`，源含尚未提交的断言修正，故只算候选定向证据，不算最终SHA门禁。`python scripts/validate-source.py .` 通过；`.codex/skills/wpf-apple-desktop-ui/scripts/validate_wpf_ui.py .` 为0 error/36 warnings/241 info；`scripts/render-qa.ps1` 在隐藏桌面完成7页×5窗口矩阵，报告 `render-qa OK`、无`PROBLEM`，输入桌面未变。离屏矩阵不是实际Playnite画面。
+
+**本地门禁状态与清理。** cc63失败根入口没有到安装/发布阶段，TRX仅记录1680项（1644通过/5失败/31跳过，99/159 WPF类），不得作为交付门禁。其 `artifacts/gsc-b/0c28dd44` 已逐项确认位于仓库artifacts内、0重解析点/跟踪文件/进程/工作树/文档引用后，按PowerShell LiteralPath删除727文件、逻辑171,768,276 B；D盘可用增加173,690,880 B，C盘变化0 B，目标消失。失败原始日志与TRX保留。最终修正SHA的根目录一键入口exit、ZIP/PEXT、安装/六程序集/隔离Playnite/Worker私有pipe、完整TRX及基线SDK/SDK10 CI尚待；Task18总体“待验及原因”。继续当前批次宿主核验与1–3，不做Task13冻结验收。
+
 ## 2026-12-11 Task18 今天标记可见复核
 
 产品 SHA 069b579133e02505f286e3bd8b8dd426aab86502 的深色隔离 Playnite 实测打开历史日历并点击今天。选择框与今天圆点同时可辨，圆点位于框内。两款合成游戏无历史版本，本次覆盖今天标记与空日选择。有档日、清除、跨午夜、键盘及其它展示条件仍待实机验证，Task18 整项“待验及原因”。同 SHA 根 TRX 的 R11 41/41 通过。 [证据](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。

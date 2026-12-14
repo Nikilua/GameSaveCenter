@@ -366,3 +366,13 @@ Windows workflow [run #1908](https://github.com/Nikilua/GameSaveCenter/actions/r
 ## 2026-12-11 同 SHA 可见日历
 
 产品 SHA 069b579133e02505f286e3bd8b8dd426aab86502 的深色隔离 Playnite 实测打开历史日历并点击今天。选择框与今天圆点同时可辨，圆点位于框内。两款合成游戏无历史版本，本次覆盖今天标记与空日选择。有档日、清除、跨午夜、键盘及其它展示条件仍待实机验证，Task18 整项“待验及原因”。同 SHA 根 TRX 的 R11 41/41 通过。 [今天选中实机图](calendar-dark-selected-069b5791.png)。
+
+## 2026-12-14 今天圆点 40×20 DIP 候选与断言修正
+
+**清单场景、已有覆盖与缺口。** 对照第18项今天标记、切月、空/有档日期、清除范围、键盘选择及不同窗口下的可辨识度。用户新截图显示圆点仍紧靠日期格右上角。共享 `GscCalendarTodayMarkerOffsetTransform` 已由X=-28/Y=8改为X=-32/Y=12；结合保留的Margin `0,8,8,0`，有效右/上内缩由36/16增至40/20 DIP，圆点仍5×5 DIP、日期格最小高度仍30 DIP。真实命令、焦点、游戏选框、日历滚动与主题令牌未改。Task15按钮外观已有证据满足，仍只引用[9项合成Playnite截图](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，未向真实库加入数据。
+
+**失败原因与保留诊断。** 产品偏移先在 `a8baba26cb71121a66e20887af8cf85543a6c477` 提交。该SHA根入口运行期间文档并行提交推进HEAD到 `cc63aa71ddfb922522b1bb1541109f848a550a75`，身份守卫正确拒绝混合SHA测试。随后cc63根入口在WPF隔离类99/159时exit 1：TRX截至该处1680项、1644通过、5失败、31跳过；R11为36/41。5个失败均来自新增断言把20 DIP顶部内缩错误比较成底部内缩，不是页面布局失败。完整TRX位于 `../../../../../../artifacts/build-diagnostics/20261214T015456258Z-d8a17019/tests/wpf.R11HistoryTimeNavigationBehaviorTests/wpf.R11HistoryTimeNavigationBehaviorTests.trx`，根入口原始日志SHA256 `8AC4F671D2F1155B721AF8F90DBA77ED789C496F368D00AEE2C5E6DFDDA1FB16` 保存在同诊断目录 `root-entry-cc63.log`。GitHub #1916 两SDK job及#1917两job均因测试失败结束；#1917 SDK10另出现 `CallerCancellationOfFilteredHistoryReadSendsWorkerCancelRequest` 超时诊断，需在修复SHA复核。
+
+**修正后候选检查（尚非最终SHA交付）。** R11断言现在分别检查右侧40 DIP、顶部20 DIP，并要求圆点至少留1 DIP底部空间，保留日格内边界和30 DIP高度断言。SDK8.0.423 Release只跑 `CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton`，5/5通过、0失败、0跳过；运行于隐藏桌面 `WinSta0\GscR18Retry3_c19e031cd104477ba6971d7aeb85127a`，输入桌面前后均为Default。测试程序集元数据绑定cc63 HEAD，但本地已包含尚未提交的断言改正，故这只是定向候选证据。源码校验通过；WPF静态扫描0错误/36 warnings/241 info；7页×5窗口的render-qa在隔离桌面完成、报告`render-qa OK`且无`PROBLEM`。自动化与离屏图不能替代实际Playnite宿主截图。
+
+**状态与后续。** 40×20圆点产品改动已在a8推送，断言修复待提交；最终SHA的根目录一键入口、`GameSaveCenter-Run.cmd`调用、完整TRX、ZIP/PEXT、隔离安装版本和六程序集身份、Playnite当前SHA可见日历/Worker私有pipe及基线SDK/SDK10 CI仍待，故圆点场景和Task18总项保持“待验及原因”。旧36/16深色宿主截图不当作40/20后态；Task13冻结验收最后执行。

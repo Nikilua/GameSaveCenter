@@ -207,6 +207,6 @@ Windows-MCP 直启确认隔离profile日志能加载 GameSaveCenter 与审计扩
 
 ## 2026-12-11 Task18/Task15 用户反馈复核
 
-- **Task18场景、已有覆盖与缺口：** 对照第18项今天标记、切月、空/有档日筛选、清除、键盘焦点。d976右侧有效内缩24 DIP、顶部16 DIP；本轮同一共享绘制偏移进一步内收至32 DIP、顶部不变、日期格度量不变。候选R11 41/41，深/浅、窄窗和高对比度离屏前后图见[Task18唯一README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。最终SHA `17324e4f` 的隔离可见Playnite显示深色日历和内收圆点，Worker状态正常；游戏为64款合成项，但当前无存档版本。圆点子场景“已实施并验证”；有档日/清除/日期格键盘/窄窗/减少动效宿主场景和单独dashboard.get响应未证，Task18总体“待验及原因”。根入口exit 0、TRX 2,184（2,114通过/0失败/70跳过）、安装与六程序集身份匹配，Windows #1890两个SDK job completed/success。
+- **Task18场景、已有覆盖与缺口：** 对照第18项今天标记、切月、空/有档日筛选、清除、键盘焦点。用户本轮反馈圆点仍贴边；共享变换从X=-28/Y=8调为X=-32/Y=12，右/上有效内缩36/16→40/20 DIP，5×5标记、30 DIP日格、真实日期命令与键盘焦点不变。修正后的离屏R11目标5/5通过，7页×5窗口render-qa无PROBLEM；a8/cc63根TRX R11的5个失败是测试误查底边，诊断及修正见[Task18唯一README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。40/20候选最终SHA的完整根入口、实际Playnite可见后态及双SDK CI仍待，圆点交付与Task18总体均“待验及原因”。Task15场景：真实库没有进度记录，唯一9项合成Playnite实机图可见↑/↓/×并完成8→7、移除和重预览，按钮“已有证据满足”，未改真实库。
 - **Task15场景与已有覆盖：** 用户真实库没有进度记录。复用唯一9项合成数据Playnite实机图，能看到回顾排序/移除的↑/↓/×按钮并实际完成8→7、移除和重预览；按钮外观“已有证据满足”，没有改实现或写入真实库。
 - **视觉基准与下一批：** 按Demo-first核对 `GameSaveCenter.AcrylicFork`（`b09cba6a32bb9d18bf44e71d93ce242dcea17869`）；Demo不含日历控件，继续使用生产共享令牌。现在继续第1–3项的同名合成游戏、备份与后台GameStopped新档提示专用宿主复核，不触碰真实数据。Task13冻结验收仍最后执行。

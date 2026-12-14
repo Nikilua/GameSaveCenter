@@ -1,6 +1,6 @@
-## 2026-12-11 当前状态：Task18 36×16 与 1–3 宿主复核
+## 2026-12-14 当前状态：Task18 今天标记 40×20 候选修复
 
-Task18 圆点当前产品 SHA `6d5a6717a59739e07652e5a071f01ecaacad2e75` 的右侧有效内缩为36 DIP、顶部16 DIP；48×24 DIP候选在620×500窄窗裁切，已放弃。R11定向5/5、根TRX R11 41/41、深浅/窄窗/高对比离屏对照完成，根入口与Windows #1908两SDK门禁成功。实际Playnite profile首次配置窗口关闭后加载了GameSaveCenter与Worker，但Windows-MCP截图的内容区为黑帧、未读私有dashboard；同一隔离profile已由官方shutdown正常退出。Task18总项仍“待验及原因”，详见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)及[Task1–3宿主记录](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-11-6d5a6717-首次配置后的宿主复核)。
+用户截图指出圆点仍贴近日期格右上角。已提交产品改动 `a8baba26cb71121a66e20887af8cf85543a6c477` 将共享偏移调到 X=-32/Y=12，右/上有效内缩40/20 DIP，5×5圆点及30 DIP日期格高度不变。`cc63aa71` 同SHA根入口重跑暴露R11断言误把顶部内缩检查成底部内缩，5个主题/窗口用例失败；完整原始TRX与日志已保留，测试现改为验证右/顶部内缩及至少1 DIP底部空间。修正后定向R11为5/5、0失败、0跳过，运行在隐藏桌面且输入桌面保持Default；源码校验及render-qa通过，WPF静态扫描0错误。下一候选SHA的根入口、安装身份、实际Playnite日历截图和双SDK CI尚待，Task18圆点交付与整项状态仍“待验及原因”，详见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。
 
 Task15画廊按钮“已有证据满足”：唯一9项合成Playnite图直接显示圆角↑/↓/×、8→7、移除与重预览，已向用户展示；未修改真实库。清单1–3自动化覆盖保留，当前profile没有播种合成存档/媒体或触发后台GameStopped，页面黑帧使操作仍“待验及原因”。Task13冻结验收最后执行。
 
