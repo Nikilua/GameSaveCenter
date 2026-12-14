@@ -9,6 +9,9 @@ public partial class Studio
     sealed class Sample
     {
         public List<string> Versions=new(){"今天 20:35   ·   自动备份","昨天 18:02   ·   手动备份","周三 14:27   ·   退出备份"};
+        public Dictionary<string,string> Notes=new();
+        public Dictionary<string,int> Covers=new();
+        public HashSet<string> Stars=new();
         public int[] Paths={0,0,0,1,3};
         public List<int> Media=new(){0,1,2,3,1,0};
         public List<string> Tools=new(){"Frost Tools    1.4.2","旅途助手    2.1","探索模式    CT"};
@@ -24,11 +27,12 @@ public partial class Studio
     HashSet<string> read=new();
     void Reset()
     {
-        generation++;progress=-1;game=0;offline=failed=false;queries.Clear();hidden.Clear();settings.Clear();fields.Clear();read.Clear();dismissed.Clear();picked.Clear();batch.Clear();
-        Seed();Go(0);
+        generation++;progress=-1;toolIndex=0;game=0;offline=failed=false;queries.Clear();settings.Clear();fields.Clear();read.Clear();dismissed.Clear();picked.Clear();batch.Clear();
+        draft.Clear();preferences.Clear();snapshot=null;search="";partialFailure=listMode=false;retryIds=Array.Empty<int>();grids.Clear();day=null;onlyStars=false;muteUntil=default;contrast=light=quiet=false;speed=1;Seed();Go(0);
     }
     void Seed()
     {
+        todos.Clear();done.Clear();todos.AddRange(new[]{"检查存档路径","复核媒体归类","检查云端连接"});
         library=games.Select(_=>new Sample()).ToArray();
         library[1].Versions.Clear();library[1].Paths[3]=0;
         news=new(){"今天 20:35 · 霜境远征 · 已完成 · 自动备份 · 信息","今天 19:00 · 星际边域 · 待处理 · 发现新路径 · 警告","昨天 18:12 · 青岚古寺 · 已完成 · 媒体归档 · 信息","上周 14:10 · 极限竞速 · 已取消 · 自动备份 · 提示","上月 12:00 · 星际边域 · 已完成 · 云端上传 · 信息"};
@@ -54,7 +58,7 @@ public partial class Studio
     void Hero(bool big)
     {
         var banner=new Grid{Height=big?202:130,Margin=new Thickness(2,4,4,8)};
-        banner.Children.Add(new Border{CornerRadius=new CornerRadius(14),Background=new ImageBrush(pictures[game]){Stretch=Stretch.UniformToFill}});
+        banner.Children.Add(new Border{CornerRadius=new CornerRadius(14),Background=contrast?Brushes.Black:new ImageBrush(pictures[game]){Stretch=Stretch.UniformToFill}});
         int count=Current.Versions.Count;
         var text=Stack(T(games[game],big?29:21,Brushes.White,true),
             T(count==0?"尚无历史版本":count+" 个版本    /    最近："+Current.Versions[0],13,Brushes.White),
@@ -94,12 +98,12 @@ public partial class Studio
         int id=++generation;runningGame=game;progress=0;Go(4);
         for(int i=1;i<=20;i++){
             await Task.Delay(145);if(id!=generation)return;
-            progress=i*5;if(page==4)Draw();
+            progress=i*5;if(page==4&&taskBar!=null){taskBar.Value=progress;taskText.Text=games[runningGame]+"    /    备份中   "+progress+"%";}
         }
         progress=-1;library[runningGame].Versions.Insert(0,"今天 "+DateTime.Now.ToString("HH:mm:ss")+"   ·   手动备份");
         failed=offline;failureGame=runningGame;
         news.Insert(0,"今天 "+DateTime.Now.ToString("HH:mm:ss")+" · "+games[runningGame]+(failed?" · 已失败 · 云端上传 · 错误 · 本地完成":" · 已完成 · 手动备份 · 信息"));
-        Draw();Say(news[0]);
+        if(page!=7&&page!=2)Draw();Say(news[0]);
     }
     void Saves()
     {
@@ -107,13 +111,7 @@ public partial class Studio
         switch(active[1]){
             case 0:
                 Filters("历史版本 时间线 日历");
-                if(sub==2){Add(new Calendar{HorizontalAlignment=HorizontalAlignment.Left,Style=null});}
-                var versions=Refine("历史存档",Current.Versions.ToArray(),TimeFilter,"类型 自动备份 手动备份 退出备份").Select(id=>Current.Versions[id]).ToArray();
-                Records("备份记录",versions.Select(x=>(sub==1?"◉  ──   ":"")+x).ToArray(),i=>
-                    Box(Pic(game,120),T(versions[i],16,null,true),T("128 MB    ·    12 个文件    ·    本地可用",13,Good),
-                    Row(B("版本对比",()=>Go(1,3)),B("恢复预览",()=>Show("恢复预览",T(versions[i]),T("12 个模拟文件将被替换"),
-                        B("继续确认",()=>Show("确认模拟恢复",T("仅演示动画，无文件操作"),B("确认恢复",()=>{Close();Say("演示恢复完成");},true)),true)),true))));
-                break;
+                History();break;
             case 1:
                 Filters("待确认 已启用 已忽略 已失效");
                 Add(Row(B("重新扫描",()=>{Draw();Say("扫描完成 · 保留已做出的决定");}),B("校验路径",()=>Say("检查完成 · 1 条失效路径"))));

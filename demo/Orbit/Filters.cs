@@ -43,11 +43,11 @@ public partial class Studio
     int[] Refine(string scope,string[] rows,params string[] groups)
     {
         if(!queries.TryGetValue(scope,out var q))queries[scope]=q=new Query();
-        void Update(){index=0;Close();Draw();}
+        void Update(){foreach(var table in grids.Values)table.Page=0;index=0;Close();Draw();}
         var input=Input("搜索"+scope+" · 回车应用",q.Search);
         void Search(){q.Search=input.Text.Trim();Update();}
         input.KeyDown+=(_,e)=>{if(e.Key==Key.Enter){e.Handled=true;Search();}};
-        var bar=Row(input,B("搜索",Search));
+        var bar=Row(SearchBox(input,"搜索"+scope+"…"),B("搜索",Search));
         foreach(var spec in groups){
             var choices=spec.Split();var name=choices[0];
             bool has=q.Values.TryGetValue(name,out string selected);
@@ -80,30 +80,16 @@ public partial class Studio
             string name=input.Text.Trim();if(name==""||q.Presets.ContainsKey(name)){Say("请输入未使用的名称");return;}
             var copy=new Query();copy.Copy(q);q.Presets[name]=copy;Presets(q);},true)),items);
     }
-    readonly HashSet<string> hidden=new();
+
     void Table(string title,string[] rows,Action<string> open)
     {
-        string[] columns={"时间","游戏","状态"};
-        void Layout(){
-            var choices=Stack();
-            foreach(string name in columns){
-                string key=title+name;
-                choices.Children.Add(B((hidden.Contains(key)?"○   ":"✓   ")+name,()=>{
-                    if(!hidden.Remove(key))hidden.Add(key);Draw();Layout();}));
-            }
-            Show("显示列",choices,B("重置布局",()=>{foreach(var col in columns)hidden.Remove(title+col);Close();Draw();}));
-        }
-        Add(Row(B("显示列  ⌄",Layout),B("批量操作",()=>Show("批量操作",T("当前结果 "+rows.Length+" 项"),
+        var batchButton=B("批量操作",()=>Show("批量操作",T("当前结果 "+rows.Length+" 项"),
             page==5?B("筛选结果全部已读",()=>{foreach(string x in rows)read.Add(x);Close();Draw();}):
             B("重试可恢复任务",()=>{Close();if(offline){Say("模拟离线中");return;}
                 foreach(var x in rows.Where(x=>x.Contains("失败")))news[news.IndexOf(x)]=x.Replace("失败","完成");
-                failed=news.Any(x=>x.Contains("失败"));Draw();Say("已重试可恢复项");})))));
-        string Format(string x){
-            var bits=x.Split('·');
-            return string.Join("    ·    ",bits.Where((_,i)=>i>=3||!hidden.Contains(title+columns[i])));
-        }
-        Records(title,rows.Select(Format).ToArray(),i=>Box(T("执行详情",17,null,true),T(rows[i]),T("示例记录   /   仅本次会话",13,Hint),
+                failed=news.Any(x=>x.Contains("失败"));Draw();Say("已重试可恢复项");})));
+        GridView(title,"时间 游戏 状态 类型 级别",rows.Select(x=>x.Split('·').Select(y=>y.Trim()).ToArray()).ToArray(),i=>Box(T("执行详情",17,null,true),T(rows[i]),T("示例记录   /   仅本次会话",13,Hint),
             Row(B(page==5?"标为已读":rows[i].Contains("失败")?"重试上传":"查看活动",()=>open(rows[i]),true),
-                B("关联游戏",()=>{var n=Array.FindIndex(games,g=>rows[i].Contains(g));if(n>=0)game=n;Go(1);}))));
+                B("关联游戏",()=>{var n=Array.FindIndex(games,g=>rows[i].Contains(g));if(n>=0)game=n;Go(1);}))),batchButton);
     }
 }

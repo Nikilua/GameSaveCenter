@@ -1,5 +1,7 @@
 #if STANDALONE
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Automation;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 namespace Orbit;
@@ -36,7 +38,43 @@ public partial class Studio
             Go(pair[0],pair[1]);
             for(sub=0;sub<pair[2];sub++){Draw();UpdateLayout();}
         }
-        System.IO.File.WriteAllText(System.IO.Path.Combine(output,"result.txt"),count+" layouts");
+        IEnumerable<DependencyObject> Children(DependencyObject root){
+            yield return root;
+            foreach(var node in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+                foreach(var descendant in Children(node))yield return descendant;
+        }
+        void Click(string label){
+            var btn=Children(Shade.Visibility==Visibility.Visible?Dialog:Body).OfType<Button>()
+                .FirstOrDefault(b=>AutomationProperties.GetName(b)==label)??throw new Exception("Missing "+label);
+            btn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));UpdateLayout();
+        }
+        Go(1);Click("☆ 收藏");
+        if(!Current.Stars.Contains(Current.Versions[0]))throw new Exception("favorite");
+        Click("表格视图  ⌄");Click("保存当前布局");Click("✓ 备注");
+        if(grids["历史版本"].Width["备注"]!=-1)throw new Exception("hidden");
+        Click("表格视图  ⌄");Click("视图 1");
+        if(grids["历史版本"].Width.Values.Any(x=>x<0))throw new Exception("restore");
+        Click("日历");var calendar=Children(Body).OfType<Calendar>().First();
+        calendar.SelectedDate=DateTime.Today.AddDays(-1);
+        if(Children(Body).OfType<DataGrid>().First().Items.Count!=1)throw new Exception("day");
+        Go(3,1);partialFailure=true;
+        int before=Current.Media.Count;
+        Click("选择当前结果");Click("归类所选");Click("确认");
+        if(retryIds.Length!=1||Current.Media.Count!=before+4)throw new Exception("partial");
+        Click("仅重试失败项");Click("批次历史");Click("撤销上次批次");
+        if(Current.Media.Count!=before||inbox.Count(x=>x==0)!=5)throw new Exception("undo");
+        Go(7,1);Click("紧凑");Click("保存设置");
+        if(Pref("数据表密度")!="紧凑"||Valid("开始分钟","1500"))throw new Exception("settings");
+        Go(7,9);Click("生成快照");Click("预览导入");Click("载入草稿");
+        if(draft.Count<40)throw new Exception("migration");
+        Go(4,1);Click("标记完成");
+        if(done.Count!=1)throw new Exception("worklist");
+        ConsolePanel();Click("生成 1 万条历史版本");Click("›");
+        if(grids["历史版本"].Page!=1||Children(Body).OfType<DataGrid>().First().Items.Count!=5)throw new Exception("page");
+        ConsolePanel();Click("模拟空历史");
+        if(Current.Versions.Count!=0)throw new Exception("empty history");
+        Reset();
+        System.IO.File.WriteAllText(System.IO.Path.Combine(output,"result.txt"),count+" layouts + interaction checks");
         return 0;
     }
 }

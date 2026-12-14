@@ -13,7 +13,10 @@ static class Entry
     {
         var app = new Application();
         var view = new Studio();
-        if (args.Length > 0) return view.Check(args[0]);
+        if (args.Length > 0){
+            try{return view.Check(args[0]);}
+            catch(Exception error){System.IO.File.WriteAllText(System.IO.Path.Combine(args[0],"result.txt"),error.ToString());return 1;}
+        }
         return app.Run(new Window { Title="GameSaveCenter   /   UI Preview", Width=1280, Height=820,
             MinWidth=620, MinHeight=500, WindowStartupLocation=WindowStartupLocation.CenterScreen, Content=view });
     }

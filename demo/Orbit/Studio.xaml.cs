@@ -24,18 +24,18 @@ public partial class Studio : UserControl
     readonly BitmapSource[] pictures = new BitmapSource[4];
     readonly int[] active=new int[8];
     int page, game, index, sub, toastId;
-    bool light, quiet, narrow, compact, offline;
+    bool contrast,light, quiet, narrow, compact, offline;
     double speed=1;
     string tab => menus[page].Split()[active[page]];
     static Brush Hex(string value) => new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+value));
-    Brush Ink=>Hex(light?"192035":"EEF1FC");
-    Brush Hint=>Hex(light?"515C76":"A8B3CC");
-    Brush Card=>Hex(light?"FFFFFF":"202637");
-    Brush Tile=>Hex(light?"E7ECF8":"2B3349");
-    Brush Accent=>Hex(light?"5048C6":"AAA8FF");
-    Brush Selected=>Hex(light?"DADFFF":"3B4369");
-    Brush Good=>Hex(light?"087056":"79E6C0");
-    Brush Base=>Hex(light?"F1F4FB":"121725");
+    Brush Ink=>contrast?Hex("FFFFFF"):Hex(light?"192035":"EEF1FC");
+    Brush Hint=>contrast?Hex("F4F4F4"):Hex(light?"515C76":"A8B3CC");
+    Brush Card=>contrast?Hex("080808"):Hex(light?"FFFFFF":"202637");
+    Brush Tile=>contrast?Hex("242424"):Hex(light?"E7ECF8":"2B3349");
+    Brush Accent=>contrast?Hex("FFE866"):Hex(light?"5048C6":"AAA8FF");
+    Brush Selected=>contrast?Hex("243B6D"):Hex(light?"DADFFF":"3B4369");
+    Brush Good=>contrast?Hex("82FFCE"):Hex(light?"087056":"79E6C0");
+    Brush Base=>contrast?Hex("000000"):Hex(light?"F1F4FB":"121725");
     public Studio(int start=0)
     {
         InitializeComponent();
@@ -53,9 +53,21 @@ public partial class Studio : UserControl
     TextBlock T(string text,double size=14,Brush color=null,bool bold=false)=>new TextBlock{
         Text=text,TextWrapping=TextWrapping.Wrap,FontSize=size,Foreground=color??Ink,
         FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Margin=new Thickness(2,4,2,4)};
+    FrameworkElement SearchBox(TextBox input,string hint)
+    {
+        var holder=new Grid();
+        holder.Children.Add(input);
+        var caption=T(hint,12,Hint);
+        caption.IsHitTestVisible=false;caption.VerticalAlignment=VerticalAlignment.Center;
+        caption.Margin=new Thickness(12,0,0,0);
+        holder.Children.Add(caption);
+        void Sync()=>caption.Visibility=input.Text.Length==0&&!input.IsKeyboardFocused?Visibility.Visible:Visibility.Collapsed;
+        input.TextChanged+=(_,_)=>Sync();input.IsKeyboardFocusedChanged+=(_,_)=>Sync();Sync();
+        return holder;
+    }
     Button B(string label,Action click,bool primary=false,bool selected=false,FrameworkElement content=null)
     {
-        var b=new Button{Style=(Style)Resources["Tap"],Content=content??T(label,13,primary?(light?Brushes.White:Base):selected?Accent:Ink,primary||selected),
+        var b=new Button{Style=(Style)Resources["Tap"],Content=content??T(label,13,primary?(light&&!contrast?Brushes.White:Base):selected?Accent:Ink,primary||selected),
             Background=primary?Accent:selected?Selected:Tile,Padding=new Thickness(11,5,11,5),Margin=new Thickness(2,3,4,3),
             RenderTransformOrigin=new Point(.5,.5),RenderTransform=new ScaleTransform()};
         AutomationProperties.SetName(b,label);
@@ -105,8 +117,18 @@ public partial class Studio : UserControl
     }
     void Go(int target,int item=0)
     {
+        if(page==7&&target==7&&active[7]!=item)search="";
+        int previous=page, previousTab=active[page];
         Close();page=target;active[page]=item;index=sub=0;Viewer.ScrollToHome();Draw();Enter(Body);
+        if(previous==page&&previousTab!=item&&Motion){
+            var selected=(FrameworkElement)Tabs.Children[item];
+            var slide=new TranslateTransform();
+            selected.RenderTransform=slide;
+            slide.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(Math.Sign(previousTab-item)*12,0,
+                TimeSpan.FromMilliseconds(160/speed)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
+        }
     }
+    static UIElement Detach(Button button, UIElement content){button.Content=null;return content;}
     void Draw()
     {
         Root.Background=Base;Rail.Background=Card;Frame.ColumnDefinitions[0].Width=new GridLength(narrow?64:186);
@@ -122,12 +144,13 @@ public partial class Studio : UserControl
             if(!narrow)line.Children.Add(T("   "+sections[i],14,Ink,i==page));
             var button=B(sections[i],()=>Go(n,active[n]),false,i==page,line);
             button.Margin=new Thickness(7,2,7,2);button.ToolTip=sections[i];if(i!=page)button.Background=Brushes.Transparent;
+            else button.Content= new Border{Child=Detach(button,line),BorderThickness=new Thickness(3,0,0,0),BorderBrush=Accent,Padding=new Thickness(narrow?1:4,0,0,0)};
             nav.Children.Add(button);
         }
         Rail.Children.Add(new ScrollViewer{Style=null,Content=nav,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         Bar.Children.Add(T(sections[page]+"   ",22,null,true));
         Bar.Children.Add(B(games[game]+"   ⌄",()=>Show("切换示例游戏",games.Select((name,i)=>(UIElement)B(name,()=>{game=i;Go(page,active[page]);},false,i==game)).ToArray())));
-        Bar.Children.Add(B(light?"深色":"浅色",()=>{light=!light;Draw();}));
+        Bar.Children.Add(B(light?"深色":"浅色",()=>{contrast=false;light=!light;preferences["界面主题"]=light?"浅色":"深色";Draw();}));
         Bar.Children.Add(B("预览控制台",ConsolePanel));
         Bar.Children.Add(T(offline?"  ●  模拟离线":"  ●  DEMO",12,Good,true));
         var labels=menus[page].Split(); for(int k=0;k<labels.Length;k++){ int current=k;
@@ -141,8 +164,15 @@ public partial class Studio : UserControl
     }
     void ConsolePanel()=>Show("设计预览   /   仅内存",
         T("动画速度",14,Hint),Row(new[]{.25,.5,1,2}.Select(v=>B(v+" ×",()=>{speed=v;Close();Enter(Body);},false,speed==v)).ToArray()),
-        B(quiet?"开启动画":"减少动画",()=>{quiet=!quiet;Close();}),
+        B(quiet?"开启动画":"减少动画",()=>{quiet=!quiet;preferences["界面动画"]=quiet?"关":"开";Close();}),
+        B(contrast?"退出高对比预览":"高对比预览",()=>{contrast=!contrast;Close();Draw();}),
+        B("生成 1 万条历史版本",()=>{
+            Current.Versions=Enumerable.Range(1,10000).Select(i=>"今天  #"+i.ToString("D5")+"  ·  自动备份").ToList();
+            day=null;onlyStars=false;queries.Remove("历史存档");grids.Remove("历史版本");Go(1);
+        }),
+        B("模拟空历史",()=>{Current.Versions.Clear();Go(1);}),
         B(offline?"恢复在线":"模拟上传失败",()=>{offline=!offline;Close();Draw();}),
+        B(partialFailure?"关闭部分失败":"模拟媒体批量归类部分失败",()=>{partialFailure=!partialFailure;Close();}),
         B("重播入场动画",()=>{Close();Enter(Body);}),
         B("重置演示数据",Reset));
 }

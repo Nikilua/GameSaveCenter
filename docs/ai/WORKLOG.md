@@ -16379,3 +16379,11 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-14 独立 Orbit 界面样机
 
 见 [启动说明](../../demo/Orbit/README.md)。独立 WPF 与 Playnite 入口，8 区 52 个主标签，104 次布局、组合条件、空结果及预设检查通过。隔离宿主日志加载 UI Preview 1.0.0，未验证全页实机渲染。样机简化项不可作为删除正式功能的依据。
+
+## 2026-12-14 Task18 40×20圆点门禁复核
+
+对照清单第18项“今天标记、日期筛选/清除、跨月及键盘焦点”：共享圆点偏移为X=-32/Y=12，有效右/上内缩40/20 DIP，格高与标记尺寸不变；R11定向断言修正并通过。候选SHA `574096b1ca4632c11fc1e79adef140f19e8563e6` 的根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit 0，TRX 2,185项（2,127通过、0失败、58跳过/未执行），0.6.73隔离安装、ZIP/PEXT及六程序集身份一致；Windows #1921基线与SDK10均completed/success。完整事务、TRX、安装、workflow链接及状态见[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md)。该门禁来自并行Orbit样机任务，只复用同SHA产品门禁，不作为本任务实机证据。当前窗口为Demo UI Preview，没有当前SHA Playnite日历图/私有Worker读取；圆点宿主、Task18总体及有档日、清除、键盘、跨午夜/主题/窄窗保持“待验及原因”。Task15“已有证据满足”，复用唯一9项合成Playnite按钮截图。Task1–3继续独立profile合成库、后台GameStopped与主页宿主核验；Task13最后。文档以外产品代码未改，本批未重跑入口或CI。
+
+## 2026-12-14 Orbit 第二轮交互补全
+
+[独立样机](../../demo/Orbit/README.md) 增加多布局分页表格、日历选日、收藏备注与封面、媒体归类部分失败重试、人工待办、工具编辑、设置校验与快照。双构建零警告，104 次离屏布局和按钮流程通过，含万条样例翻页。仅预览，未替换生产逻辑。
