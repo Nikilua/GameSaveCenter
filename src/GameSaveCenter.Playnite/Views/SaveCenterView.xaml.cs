@@ -980,12 +980,15 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (e.NewValue is not true)
             {
+                BackupCalendarScrollExtent.Height = 0;
                 ScheduleBackupCalendarToggleFocusRestore();
                 return;
             }
 
             var focusScope = FocusManager.GetFocusScope(BackupCalendarToggleButton);
             FocusManager.SetFocusedElement(focusScope, BackupCalendarToggleButton);
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateBackupCalendarPanelPlacement));
 
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
             {
@@ -1007,12 +1010,116 @@ namespace GameSaveCenter.Playnite.Views
                 if (dayButton == null)
                 {
                     BackupCalendarToggleButton.Focus();
+                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
                     return;
                 }
 
                 dayButton.Focus();
-                dayButton.BringIntoView();
+                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
             }));
+        }
+
+        private void OnSaveHistoryTableLayoutLoaded(object sender, RoutedEventArgs e)
+        {
+            UpdateBackupCalendarPanelPlacement();
+        }
+
+        private void OnSaveHistoryTableLayoutSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateBackupCalendarPanelPlacement();
+            if (BackupCalendarPanel.IsVisible)
+                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+        }
+
+        private void OnBackupCalendarDismissPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (!BackupCalendarPanel.IsVisible || e.ChangedButton != MouseButton.Left)
+                return;
+
+            var source = e.OriginalSource as DependencyObject;
+            if (source != null
+                && (IsDescendantOrSelf(BackupCalendarPanel, source)
+                    || IsDescendantOrSelf(BackupCalendarToggleButton, source)))
+                return;
+
+            if (DataContext is DashboardViewModel model)
+                model.IsBackupCalendarOpen = false;
+            else
+                BackupCalendarPanel.SetCurrentValue(VisibilityProperty, Visibility.Collapsed);
+        }
+
+        private void UpdateBackupCalendarPanelPlacement()
+        {
+            if (!IsLoaded || SaveHistoryFloatingOverlay.ActualWidth <= 0)
+                return;
+
+            try
+            {
+                var toggleBounds = BackupCalendarToggleButton
+                    .TransformToAncestor(SaveHistoryTableLayout)
+                    .TransformBounds(new Rect(new Point(0, 0), BackupCalendarToggleButton.RenderSize));
+                const double trailingInset = 8;
+                var availableWidth = SaveHistoryFloatingOverlay.ActualWidth;
+                var panelWidth = Math.Min(380, availableWidth - trailingInset);
+                if (panelWidth <= 0)
+                    return;
+
+                var panelLeft = Math.Max(0, Math.Min(toggleBounds.Left, availableWidth - panelWidth));
+                BackupCalendarPanel.Width = panelWidth;
+                Canvas.SetLeft(BackupCalendarPanel, panelLeft);
+                Canvas.SetTop(BackupCalendarPanel, Math.Max(0, toggleBounds.Bottom + trailingInset));
+            }
+            catch (InvalidOperationException)
+            {
+                // The calendar is temporarily disconnected while the selected Playnite
+                // workspace is being replaced. Its next layout pass will place the overlay.
+            }
+        }
+
+        private void EnsureBackupCalendarPanelVisible()
+        {
+            var scrollViewer = SaveHistoryPageScrollViewer;
+            if (!BackupCalendarPanel.IsVisible
+                || scrollViewer.ViewportHeight <= 0
+                || BackupCalendarPanel.ActualHeight <= 0)
+                return;
+
+            try
+            {
+                var panelBounds = BackupCalendarPanel
+                    .TransformToAncestor(scrollViewer)
+                    .TransformBounds(new Rect(new Point(0, 0), BackupCalendarPanel.RenderSize));
+                var correction = panelBounds.Bottom > scrollViewer.ViewportHeight
+                    ? panelBounds.Bottom - scrollViewer.ViewportHeight
+                    : panelBounds.Top < 0
+                        ? panelBounds.Top
+                        : 0;
+                var targetOffset = Math.Max(0, scrollViewer.VerticalOffset + correction);
+                var existingSpacerHeight = BackupCalendarScrollExtent.Height;
+                var baseScrollableHeight = Math.Max(0, scrollViewer.ScrollableHeight - existingSpacerHeight);
+                var requiredSpacerHeight = Math.Max(0, targetOffset - baseScrollableHeight);
+                if (Math.Abs(requiredSpacerHeight - existingSpacerHeight) > 0.5)
+                {
+                    BackupCalendarScrollExtent.Height = requiredSpacerHeight;
+                    SaveHistoryTableLayout.UpdateLayout();
+                    scrollViewer.UpdateLayout();
+                    if (targetOffset > scrollViewer.ScrollableHeight + 0.5)
+                    {
+                        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+                        return;
+                    }
+                }
+
+                if (Math.Abs(correction) > 0.5)
+                {
+                    scrollViewer.ScrollToVerticalOffset(targetOffset);
+                    scrollViewer.UpdateLayout();
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // The selected tab can be detached while Playnite switches workspaces.
+            }
         }
 
         private void OnBackupCalendarPanelPreviewKeyDown(object sender, KeyEventArgs e)

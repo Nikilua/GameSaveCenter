@@ -69,12 +69,14 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var calendarPanel = Assert.IsType<Border>(view.FindName("BackupCalendarPanel"));
                 Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
                 Assert.Equal(0, calendarPanel.ActualHeight);
+                Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
 
                 view.DataContext = new object();
                 PumpLayout(window);
 
                 Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
                 Assert.Equal(0, calendarPanel.ActualHeight);
+                Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
             }
             finally
             {
@@ -136,14 +138,17 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var historyTableFrame = Assert.IsType<Border>(view.FindName("SaveHistoryTableFrame"));
                 var historyGrid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
                 var historyScrollViewer = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryPageScrollViewer"));
+                var floatingOverlay = Assert.IsType<Canvas>(view.FindName("SaveHistoryFloatingOverlay"));
+                var calendarToggle = Assert.IsAssignableFrom<ButtonBase>(view.FindName("BackupCalendarToggleButton"));
                 var dayCellMinHeight = Assert.IsType<double>(view.TryFindResource("GscCalendarDayCellMinHeight"));
                 var todayMarkerMargin = Assert.IsType<Thickness>(view.TryFindResource("GscCalendarTodayMarkerMargin"));
                 var todayMarkerOffset = Assert.IsType<TranslateTransform>(view.TryFindResource("GscCalendarTodayMarkerOffsetTransform"));
-                Assert.Equal(1, Grid.GetRow(calendarCard));
+                Assert.Same(floatingOverlay, calendarCard.Parent);
+                Assert.Equal(5, Grid.GetRowSpan(floatingOverlay));
                 Assert.Equal(2, Grid.GetRow(historyGrid));
                 Assert.Equal(ScrollBarVisibility.Auto, historyScrollViewer.VerticalScrollBarVisibility);
                 Assert.False(historyScrollViewer.CanContentScroll);
-                Assert.InRange(calendarCard.ActualWidth, historyTableFrame.ActualWidth * 0.98, historyTableFrame.ActualWidth);
+                Assert.InRange(calendarCard.ActualWidth, Math.Min(380, floatingOverlay.ActualWidth - 8) - 1, 380);
                 Assert.True(calendarCard.ActualHeight > 150);
                 Assert.Equal(30, dayCellMinHeight);
                 Assert.Equal(new Thickness(0, 8, 8, 0), todayMarkerMargin);
@@ -151,11 +156,36 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(12, todayMarkerOffset.Y);
                 Assert.Equal(40d, todayMarkerMargin.Right + Math.Abs(todayMarkerOffset.X));
                 Assert.Equal(20d, todayMarkerMargin.Top + todayMarkerOffset.Y);
-                Assert.True(calendarCard.ActualWidth > 320);
-                if (windowHeight <= 500) Assert.True(historyScrollViewer.VerticalOffset > 0);
+                Assert.True(calendarCard.ActualWidth <= 380);
                 var expandedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
-                Assert.True(expandedHistoryTop > calendarCard.ActualHeight);
-                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "before");
+                var openHistoryExtent = historyScrollViewer.ExtentHeight;
+                var calendarPanelOrigin = calendarCard.TranslatePoint(new Point(0, 0), historyTableFrame);
+                var calendarToggleBounds = calendarToggle
+                    .TransformToAncestor(historyTableFrame)
+                    .TransformBounds(new Rect(new Point(0, 0), calendarToggle.RenderSize));
+                Assert.InRange(calendarPanelOrigin.Y, calendarToggleBounds.Bottom + 7, calendarToggleBounds.Bottom + 10);
+                var calendarBoundsInViewport = calendarCard
+                    .TransformToAncestor(historyScrollViewer)
+                    .TransformBounds(new Rect(new Point(0, 0), calendarCard.RenderSize));
+                var calendarToggleBoundsInViewport = calendarToggle
+                    .TransformToAncestor(historyScrollViewer)
+                    .TransformBounds(new Rect(new Point(0, 0), calendarToggle.RenderSize));
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "overlay-open");
+                Assert.True(calendarBoundsInViewport.Top >= -1
+                    && calendarBoundsInViewport.Bottom <= historyScrollViewer.ViewportHeight + 1,
+                    $"The complete calendar should be visible after opening. panel={calendarBoundsInViewport}; viewport={historyScrollViewer.ViewportHeight:F1}; offset={historyScrollViewer.VerticalOffset:F1}; scrollable={historyScrollViewer.ScrollableHeight:F1}; spacer={((FrameworkElement)view.FindName("BackupCalendarScrollExtent")).Height:F1}.");
+                Assert.True(calendarToggleBoundsInViewport.Top >= -1
+                    && calendarToggleBoundsInViewport.Bottom <= historyScrollViewer.ViewportHeight + 1,
+                    $"The calendar trigger should remain visible while the picker is open. trigger={calendarToggleBoundsInViewport}; viewport={historyScrollViewer.ViewportHeight:F1}.");
+
+                model.IsBackupCalendarOpen = false;
+                PumpLayout(window);
+                var closedHistoryTopBeforeInteractions = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                Assert.Equal(expandedHistoryTop, closedHistoryTopBeforeInteractions, 1);
+                Assert.True(historyScrollViewer.ExtentHeight <= openHistoryExtent + 1);
+                Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
+                model.IsBackupCalendarOpen = true;
+                PumpLayout(window);
 
                 var weekdayHeader = FindVisualChildren<UniformGrid>(calendarCard)
                     .Single(panel => AutomationProperties.GetName(panel) == "星期标题");
@@ -206,7 +236,9 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var todayMarkerOrigin = todayMarker.TranslatePoint(new Point(0, 0), currentButton);
                 var todayMarkerBounds = new Rect(todayMarkerOrigin, new Size(todayMarker.ActualWidth, todayMarker.ActualHeight));
                 var currentButtonBounds = new Rect(new Point(0, 0), new Size(currentButton.ActualWidth, currentButton.ActualHeight));
-                Assert.True(currentButtonBounds.Contains(todayMarkerBounds), "The today marker must remain inside its day tile after translation.");
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "today-visible");
+                Assert.True(currentButtonBounds.Contains(todayMarkerBounds),
+                    $"The today marker must remain inside its day tile after translation. marker={todayMarkerBounds}; tile={currentButtonBounds}; actual={todayMarker.ActualWidth:F1}x{todayMarker.ActualHeight:F1}; panel={calendarCard.ActualWidth:F1}x{calendarCard.ActualHeight:F1}.");
                 Assert.True(todayMarkerBounds.Left >= 1 && todayMarkerBounds.Top >= 1, "The today marker must keep an inset from the leading and top edges.");
                 Assert.True(
                     currentButtonBounds.Right - todayMarkerBounds.Right >= todayMarkerMargin.Right + Math.Abs(todayMarkerOffset.X) - 1
@@ -271,7 +303,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(unchangedDayHeight, emptyButton.ActualHeight);
                 Assert.StartsWith($"本地日期 {emptyDay.Date:yyyy-MM-dd}", model.BackupHistoryRangeSummary);
                 Assert.DoesNotContain("正在筛选", currentDay.AccessibleLabel);
-                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "after");
+                CaptureCalendarEvidence(view, calendarCard, theme, highContrast, windowWidth, windowHeight, "date-selected");
 
                 var moveBackToToday = moveToEmptyDay == FocusNavigationDirection.Next
                     ? FocusNavigationDirection.Previous
@@ -328,8 +360,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.False(model.IsBackupCalendarOpen);
                 Assert.Equal(Visibility.Collapsed, calendarCard.Visibility);
                 var collapsedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
-                Assert.True(collapsedHistoryTop < expandedHistoryTop);
-                var calendarToggle = Assert.IsAssignableFrom<ButtonBase>(view.FindName("BackupCalendarToggleButton"));
+                Assert.Equal(expandedHistoryTop, collapsedHistoryTop, 1);
                 Assert.True(calendarToggle.Focusable);
             }
             finally { window.Close(); }
@@ -388,10 +419,13 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 var calendarPanel = Assert.IsType<Border>(view.FindName("BackupCalendarPanel"));
                 var historyTableFrame = Assert.IsType<Border>(view.FindName("SaveHistoryTableFrame"));
                 var historyGrid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
+                var historyScrollViewer = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryPageScrollViewer"));
+                var saveCenterTabs = Assert.IsType<TabControl>(FindVisualChildren<TabControl>(view).Single());
+                var floatingOverlay = Assert.IsType<Canvas>(view.FindName("SaveHistoryFloatingOverlay"));
                 var calendarToggle = Assert.IsAssignableFrom<ButtonBase>(view.FindName("BackupCalendarToggleButton"));
                 Assert.True(calendarToggle.IsEnabled);
                 Assert.True(calendarToggle.Command?.CanExecute(null));
-                Assert.Equal(1, Grid.GetRow(calendarPanel));
+                Assert.Same(floatingOverlay, calendarPanel.Parent);
                 Assert.Equal(2, Grid.GetRow(historyGrid));
 
                 var todayDay = days.Single(day => day.Date?.Date == today.Date);
@@ -401,6 +435,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Same(todayButton, Keyboard.FocusedElement);
 
                 var expandedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                var openHistoryExtent = historyScrollViewer.ExtentHeight;
                 RaisePreviewKeyDown(todayButton, Key.Escape);
                 PumpLayout(window);
                 Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
@@ -409,8 +444,37 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.False(model.IsBackupCalendarOpen);
                 Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
                 var collapsedHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
-                Assert.True(collapsedHistoryTop < expandedHistoryTop);
+                Assert.Equal(expandedHistoryTop, collapsedHistoryTop, 1);
+                Assert.True(historyScrollViewer.ExtentHeight <= openHistoryExtent + 1);
+                Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
                 Assert.Same(calendarToggle, Keyboard.FocusedElement);
+
+                model.IsBackupCalendarOpen = true;
+                PumpLayout(window);
+                var outsideClick = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                {
+                    RoutedEvent = UIElement.PreviewMouseDownEvent
+                };
+                historyGrid.RaiseEvent(outsideClick);
+                PumpLayout(window);
+                Assert.False(model.IsBackupCalendarOpen);
+                Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
+                var afterOutsideClickHistoryTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+                Assert.Equal(expandedHistoryTop, afterOutsideClickHistoryTop, 1);
+                Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
+
+                model.IsBackupCalendarOpen = true;
+                PumpLayout(window);
+                var outsidePageClick = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                {
+                    RoutedEvent = UIElement.PreviewMouseDownEvent
+                };
+                saveCenterTabs.RaiseEvent(outsidePageClick);
+                PumpLayout(window);
+                Assert.False(model.IsBackupCalendarOpen);
+                Assert.Equal(Visibility.Collapsed, calendarPanel.Visibility);
+                Assert.Equal(expandedHistoryTop, historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y, 1);
+                Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
             }
             finally { window.Close(); }
         });
@@ -1654,22 +1718,37 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         Directory.CreateDirectory(evidenceRoot);
         var themeName = highContrast ? "high-contrast" : theme.ToString().ToLowerInvariant();
         SaveElementEvidence(view, Path.Combine(evidenceRoot, $"calendar-page-{state}-{themeName}-{windowWidth:0}x{windowHeight:0}.png"));
-        SaveElementEvidence(calendarCard, Path.Combine(evidenceRoot, $"calendar-inline-panel-{state}-{themeName}-{windowWidth:0}x{windowHeight:0}.png"));
 
         var historyTableFrame = (FrameworkElement)view.FindName("SaveHistoryTableFrame");
         var historyGrid = (FrameworkElement)view.FindName("SaveHistoryGrid");
         var historyScrollViewer = (ScrollViewer)view.FindName("SaveHistoryPageScrollViewer");
+        var calendarToggle = (FrameworkElement)view.FindName("BackupCalendarToggleButton");
+        var calendarSpacer = (FrameworkElement)view.FindName("BackupCalendarScrollExtent");
         var historyGridTop = historyGrid.TransformToAncestor(historyTableFrame).Transform(new Point(0, 0)).Y;
+        var calendarPanelOrigin = calendarCard.TranslatePoint(new Point(0, 0), historyTableFrame);
+        var calendarBoundsInViewport = calendarCard
+            .TransformToAncestor(historyScrollViewer)
+            .TransformBounds(new Rect(new Point(0, 0), calendarCard.RenderSize));
+        var calendarToggleTop = calendarToggle.TranslatePoint(new Point(0, 0), historyScrollViewer).Y;
         var metrics = string.Join("\t", state, themeName,
             $"{windowWidth.ToString("0", CultureInfo.InvariantCulture)}x{windowHeight.ToString("0", CultureInfo.InvariantCulture)}",
             historyTableFrame.ActualWidth.ToString("F1", CultureInfo.InvariantCulture),
             calendarCard.ActualWidth.ToString("F1", CultureInfo.InvariantCulture),
             calendarCard.ActualHeight.ToString("F1", CultureInfo.InvariantCulture),
             historyGridTop.ToString("F1", CultureInfo.InvariantCulture),
+            calendarPanelOrigin.X.ToString("F1", CultureInfo.InvariantCulture),
+            calendarPanelOrigin.Y.ToString("F1", CultureInfo.InvariantCulture),
+            historyScrollViewer.ViewportHeight.ToString("F1", CultureInfo.InvariantCulture),
+            calendarBoundsInViewport.Top.ToString("F1", CultureInfo.InvariantCulture),
+            calendarBoundsInViewport.Bottom.ToString("F1", CultureInfo.InvariantCulture),
+            calendarToggleTop.ToString("F1", CultureInfo.InvariantCulture),
+            calendarSpacer.Height.ToString("F1", CultureInfo.InvariantCulture),
+            historyScrollViewer.ExtentHeight.ToString("F1", CultureInfo.InvariantCulture),
+            historyScrollViewer.ScrollableHeight.ToString("F1", CultureInfo.InvariantCulture),
             historyScrollViewer.VerticalOffset.ToString("F1", CultureInfo.InvariantCulture));
-        var metricsPath = Path.Combine(evidenceRoot, "calendar-inline-layout-metrics.tsv");
+        var metricsPath = Path.Combine(evidenceRoot, "calendar-overlay-layout-metrics.tsv");
         if (!File.Exists(metricsPath))
-            File.WriteAllText(metricsPath, "state\ttheme\twindowDip\ttableWidthDip\tcalendarWidthDip\tcalendarHeightDip\thistoryGridTopDip\tpageScrollOffsetDip" + Environment.NewLine);
+            File.WriteAllText(metricsPath, "state\ttheme\twindowDip\ttableWidthDip\tcalendarWidthDip\tcalendarHeightDip\thistoryGridTopDip\tcalendarLeftDip\tcalendarTopDip\tviewportHeightDip\tcalendarViewportTopDip\tcalendarViewportBottomDip\ttoggleViewportTopDip\tcalendarSpacerDip\textentHeightDip\tscrollableHeightDip\tpageScrollOffsetDip" + Environment.NewLine);
         File.AppendAllText(metricsPath, metrics + Environment.NewLine);
     }
 

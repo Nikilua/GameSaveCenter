@@ -160,7 +160,7 @@
          have their own token so dense toolbars do not need page-level overrides. -->
     <sys:Double x:Key="GscButtonHeight">36</sys:Double>
     <sys:Double x:Key="GscCompactButtonHeight">30</sys:Double>
-    <!-- Calendar day targets stay compact vertically inside the in-flow date filter panel. -->
+    <!-- Calendar day targets stay compact vertically inside the floating date filter panel. -->
     <sys:Double x:Key="GscCalendarDayCellMinHeight">30</sys:Double>
     <!-- Keep the today dot visually inset without increasing the date-cell measure. -->
     <Thickness x:Key="GscCalendarTodayMarkerMargin">0,8,8,0</Thickness>

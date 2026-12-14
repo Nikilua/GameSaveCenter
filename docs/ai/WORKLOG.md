@@ -1,3 +1,11 @@
+## 2026-12-15 Task18 日历浮层与当前圆点复核（候选）
+
+**场景与已有覆盖：** 对照舒适度清单第18项切月、有/空日期、清除、键盘与今天圆点；用户指出圆点贴边、整行日历占据多余空间。40/20 DIP共享圆点内缩沿用前候选，Task15排序/删除按钮沿用9项合成Playnite图（“已有证据满足”）。
+
+**候选实现及前后证据：** 日历改为锚定触发按钮的测量中性浮层，复用Demo主题样式；关闭后恢复临时滚动空间，点击页面其它区域也关闭。WPF离屏980×640从620.7缩为380 DIP，历史表格起始位置提前330.7 DIP。SDK8.0.423 / VSTest17.11.1定向回归11/11通过、0失败、0跳过，含高对比度、窄窗、日期键盘、Escape与点页内外关闭。候选Render QA完成356张离屏PNG，报告无`PROBLEM`。另实际保存了SHA7e7d8be8旧内嵌日历的深色Playnite前态图；它不是浮层候选后态。离屏图、指标、TRX与报告只在[Task18唯一README](../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-15-用户日历反馈锚定浮层候选)维护。
+
+**状态与下一步：** 候选尚未提交。已恢复并实际操作隔离Playnite：SHA7e7d8be8深色页中确认全宽内嵌日历会把历史列表下推，且见到今天点、有归档日、Worker正常。前态截图唯一保存在Task18 README所列证据目录；profile的同名Ludusavi映射瑕疵仅限制A/B数据结论，不影响布局对照。最终候选浮层尚未在可见宿主展示。提交后须对最终SHA跑根目录一键构建安装运行入口、检查安装版本/六程序集和隔离宿主，并跟踪Windows workflow基线SDK与SDK10两job；通过后才能决定第18项状态。之后回到清单1–3带数据宿主及GameStopped实测，再按玩家收益批次推进，Task13最后。起始C盘6,494,027,776 B、D盘17,001,271,296 B；截至本条没有清理操作、逻辑删除0 B，所有临时结果留在本轮候选路径，空间变化不归因清理。
+
 ## 2026-12-14 Task1–3带数据宿主续验与Task18当前SHA回归
 
 **场景、覆盖与状态。** 按[舒适度清单第1–3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：第1项需同名双游戏、不同存档目录、3张截图和离线媒体，并从首页执行操作；第2项需键盘展开与A/B往返、当前游戏47→46已读且同名/全局计数不变、第三张截图上移并导出；第3项需历史页停留期间真实 `GameStopped` 产生新档提示，同时保留旧选择、更新版本数并隔离同名游戏。当前SHA自动化和历史SHA带数据宿主各自保留原证据，不互相冒充。通知范围既有覆盖为`NotificationInboxFilterTests.CurrentGameScopeUsesStableIdAndExcludesSameNameGamesAndGlobalRecords`及`NotificationInboxReadActionsTests.MarkVisibleCurrentGameSnapshotExcludesSameNameGameAndGlobalRecords`；新版本到达时保持旧选择由`R11HistoryTimeNavigationBehaviorTests.ArrivalAtTheTopInsertsOnceWithoutResettingExistingRows`覆盖，同会话提示汇总由`SessionNotificationAccumulatorTests.SameSessionEmitsFinalSummaryOnlyOnce`覆盖。它们不替代可见GameStopped事件和用户提示。本SHA从根构建测试程序集定向复跑4项（通知当前游戏范围过滤、范围已读、版本到达时保留旧选择、同会话汇总）：4通过/0失败/0跳过，摘要和TRX见[Task1–3定向回归](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-7e7d8be-20261214/tests/summary.json)。

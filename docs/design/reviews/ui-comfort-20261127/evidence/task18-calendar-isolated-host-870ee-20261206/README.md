@@ -386,3 +386,21 @@ Windows workflow [run #1908](https://github.com/Nikilua/GameSaveCenter/actions/r
 同SHA根入口 exit 0，TRX 2,185（2,127通过/0失败/58跳过），安装、发布、ZIP/PEXT与六程序集身份成功。Windows workflow [#1923](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884) 基线job [151444945396](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884/job/151444945396) 与SDK10 job [151444944909](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884/job/151444944909) 均completed/success。
 
 可见隔离Playnite当前SHA历史页屏幕只展示历史版本，未打开日历；Windows自动审查将ChatGPT判为前台并拒绝后续点击。因此本轮没有当前SHA 40/20 DIP圆点可见图，有档日、清除、键盘、切月、窄窗/浅色/减少动效的宿主核对仍缺。历史32/16 DIP图不作当前几何后态。圆点子场景自动化“已实施并验证”，Task18整体“待验及原因”，Task13仍最后。
+
+## 2026-12-15 用户日历反馈：锚定浮层候选
+
+**场景、已有覆盖与缺口。** 对照清单第18项的日期过滤和今天标记；用户最新反馈指出“今天”圆点需再离开边框、日历占据整行造成空白，并希望选择器悬浮显示。共享圆点40/20 DIP有效内缩是前一候选已有实现，本批保留5×5 DIP点、30 DIP日期格、真实日期命令、键盘焦点与页面滚动系统。新增候选把日历卡片挂在表格内的测量中性Canvas层、锚定“日历”按钮，并复用 `GscRedesignFloatingPickerCard` 主题样式；仅当浮层超出视口时，临时增加页底可滚动范围，关闭后立即复原。点击日历外的页面区域关闭浮层，含切换上方标签页。
+
+**可前后对比的结果。** 唯一对照图和测量位于本目录 `floating-20261215/`。在浅色980×640 DIP离屏对比中，旧整行日历宽620.7 DIP，新卡片380 DIP（缩窄约39%）；历史表格在表格框内起始位置从702.7变为372 DIP，日历开启不会把表格整体向下推。620×500窄窗下卡片宽372.7 DIP，受七列日期布局所需宽度限制；浮层完整落在410 DIP页视口内，触发按钮也仍可见。候选修改后深色、浅色、高对比度和1040×700宽窗均有离屏整页PNG，测试模型含当前日期、有档日和空日，不是实际Playnite库。另保存产品SHA `7e7d8be8` 的真实隔离Playnite深色前态：日期日历全宽嵌入内容流，历史表格被推到视口下方；今天点和12月14日的归档数可见，窗口底栏显示Worker正常。该profile含同名游戏映射瑕疵（见Task1–3唯一README），故截图仅作为日历布局外观证据，不用于A/B归档正确性判断。
+
+**候选回归。** SDK 8.0.423 / VSTest 17.11.1 对 `CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton`、`CalendarEscapeRestoresFocusToTheEnabledToggle`、`CalendarPanelStaysCollapsedWhenOpenStateIsUnavailable` 运行11项：11通过、0失败、0跳过。覆盖深浅/高对比度、620×500 / 980×640 / 1040×700、今天圆点落在日期格内、日期方向键、筛选日期、Escape回焦、页内与其他标签区域点击关闭、浮层完整可见，以及关闭后历史表格位置与临时滚动空间复原。`scripts/render-qa.ps1` 候选渲染报告无`PROBLEM`（356张离屏PNG，`OffscreenRenderHarness`，输入桌面仍为Default）；报告注明测试时工作树有改动且基于 `1e601303a611af877e4d98f31b0ff1ebcb5d2b6a`，不算最终SHA门禁。原始TRX、完整TSV、render QA报告见该目录。当前根窗口已从黑帧恢复，实际保存了 `7e7d8be8` 旧布局前态，但候选浮层仍未在最终安装版本的可见Playnite中复核。当前是基于 `1e601303a611af877e4d98f31b0ff1ebcb5d2b6a` 的未提交候选；最终SHA的根入口、安装/六程序集、实际Playnite/Worker和Windows基线SDK+SDK10工作流尚未运行，因此不得将本候选标成产品交付完成。Task18总体“待验及原因”，Task15排序/删除按钮继续“已有证据满足”，复用本README前述9项合成Playnite截图；Task13仍最后。
+
+![浮层修改前：浅色980×640离屏](floating-20261215/before-light-980x640-offscreen.png)
+
+![旧布局：SHA 7e7d8be8 深色隔离Playnite实际宿主](floating-20261215/actual-host-inflow-calendar-7e7d8be-dark-20261215.png)
+
+![浮层修改后：浅色980×640离屏](floating-20261215/after-light-980x640-offscreen.png)
+
+![浮层修改后：深色窄窗620×500离屏](floating-20261215/after-dark-620x500-offscreen.png)
+
+![高对比度窄窗620×500离屏](floating-20261215/after-high-contrast-620x500-offscreen.png)

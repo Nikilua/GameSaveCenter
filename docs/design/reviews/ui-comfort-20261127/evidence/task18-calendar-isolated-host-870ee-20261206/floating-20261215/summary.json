@@ -1,0 +1,64 @@
+{
+  "task": 18,
+  "date": "2026-12-15",
+  "kind": "offscreen-wpf-candidate",
+  "baseCommit": "1e601303a611af877e4d98f31b0ff1ebcb5d2b6a",
+  "dotnetSdk": "8.0.423",
+  "vstest": "17.11.1",
+  "focusedTests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "calendar-floating-sdk8423-focused.trx"
+  },
+  "renderQa": {
+    "passed": true,
+    "problems": 0,
+    "renderedPngCount": 356,
+    "report": "render-qa-report-candidate.txt",
+    "evidenceSource": "OffscreenRenderHarness",
+    "reportedCommit": "1e601303a611af877e4d98f31b0ff1ebcb5d2b6a",
+    "workingTreeClean": false
+  },
+  "actualHostBefore": {
+    "productCommitPrefix": "7e7d8be8",
+    "profile": ".tmp/comfort-task1-3-host-7e7d8be-20261214/profile",
+    "theme": "dark",
+    "screenshot": "actual-host-inflow-calendar-7e7d8be-dark-20261215.png",
+    "observed": "The legacy full-width in-flow calendar is visible with the current-day marker and an archive-bearing day. This is a layout baseline only; this profile has a known same-name Ludusavi mapping issue documented in the Task1-3 README."
+  },
+  "comparisons": {
+    "light980x640": {
+      "beforeCalendarWidthDip": 620.7,
+      "afterCalendarWidthDip": 380.0,
+      "beforeHistoryGridTopDip": 702.7,
+      "afterHistoryGridTopDip": 372.0
+    },
+    "dark620x500": {
+      "beforeCalendarWidthDip": 380.7,
+      "afterCalendarWidthDip": 372.7,
+      "afterViewportHeightDip": 410.0,
+      "afterCalendarViewportTopDip": 95.3,
+      "afterCalendarViewportBottomDip": 410.0,
+      "afterTriggerViewportTopDip": 57.3
+    }
+  },
+  "covered": [
+    "light/dark/high-contrast offscreen rendering",
+    "620x500, 980x640 and 1040x700 window sizes",
+    "calendar floating overlay and trigger anchored below calendar button",
+    "today marker 40x20 DIP inset, day selection, empty day and keyboard arrows",
+    "Escape focus restore and outside click dismissal including page tab area",
+    "floating card visibility and scroll/layout restoration after close",
+    "reduced motion resource configuration"
+  ],
+  "notCovered": [
+    "final committed SHA root entry, package installation and six assembly identities",
+    "visible Playnite host rendering and private Worker response",
+    "archive-bearing calendar day and end-to-end date filter in Playnite",
+    "midnight rollover in actual host",
+    "Windows workflow baseline SDK and SDK 10 jobs"
+  ],
+  "status": "待验及原因",
+  "limitations": "Candidate after screenshots and measurements are offscreen WPF rendering with synthetic view-model data. The older 7e7d8be8 screenshot is an actual Playnite layout baseline, not the floating implementation. Final candidate SHA root entry, installed package, visible host after screenshot and two-SDK workflow remain unverified."
+}

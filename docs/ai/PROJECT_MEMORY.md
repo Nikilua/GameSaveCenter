@@ -1,3 +1,9 @@
+## 2026-12-15 Task18 日历浮层候选续接
+
+用户反馈：今天标记点需要远离日期格边框；日历整行占空间不自然；进度画廊按钮无真实数据可查看。Task15按钮已有9项合成Playnite图，登记“已有证据满足”，不要重复制造第二份按钮证据。Task18当前工作树候选沿用40/20 DIP圆点内缩，把日期日历卡改为锚定“日历”按钮的浮层，并沿用 `GscRedesignFloatingPickerCard`。对照图、布局TSV和候选TRX唯一记录在 `../design/reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-15-用户日历反馈锚定浮层候选`。SDK8.0.423/VSTest17.11.1候选回归11通过、0失败、0跳过，覆盖浅/深/高对比度、620×500/980×640/1040×700、圆点边距、日期选择/键盘、Esc及页面内/标签区点外关闭、浮层完整可见和关闭后布局恢复。离屏，不是Playnite宿主证据。
+
+目前Playnite进程38408使用隔离profile `.tmp/comfort-task1-3-host-7e7d8be-20261214/profile`，Worker PID25636来自同profile扩展目录。恢复窗口后已实际打开存档中心→日历；深色实际宿主显示产品SHA前态7e7d8be8的全宽内嵌日历、今天标记及有归档日期，Worker正常、Ludusavi可用。真实截图唯一保存在Task18证据 `floating-20261215/actual-host-inflow-calendar-7e7d8be-dark-20261215.png`。该profile存在同名Ludusavi只映射source-b的瑕疵，日历图只作为旧布局外观基线，不作A/B归档正确性证据。Task18浮层候选尚未在最终安装版本的可见Playnite展示；候选未提交，最终SHA根入口、安装/六程序集及Windows双SDK CI待。Task1–3场景仍要重建正确A/B映射的带数据宿主并可见触发后台 `GameStopped` 提示；当前 `7e7d8be8` A备份因隔离Ludusavi仅映射source-b而中止，不能用作A独立保存结论。批次独立、只暂存本批文件；检查C/D盘，清理仅能针对确认属于本批且在仓库 `.tmp/`/`artifacts/` 内的绝对路径。Task13冻结验收最后。
+
 ## 2026-12-14 任务1–3宿主续验与Task18当前SHA回归
 
 继续时先核对主记忆、交接、Git与运行profile。当前分支/远端 `main` 为 `7e7d8be83d96c924b8457f1b7825f65915539d9a`；该SHA根一键入口 exit 0，TRX 2,185（2,127通过/0失败/58跳过），安装、ZIP/PEXT、六程序集身份与Windows #1923两SDK job都已成功。不要把先前 `dec4576c` 的打包保护失败套到新SHA。
