@@ -404,3 +404,19 @@ Windows workflow [run #1908](https://github.com/Nikilua/GameSaveCenter/actions/r
 ![浮层修改后：深色窄窗620×500离屏](floating-20261215/after-dark-620x500-offscreen.png)
 
 ![高对比度窄窗620×500离屏](floating-20261215/after-high-contrast-620x500-offscreen.png)
+
+## 2026-12-15 最终 SHA 652dcc03：可见 Playnite 浮层复核
+
+**场景与已有覆盖。** 对照[清单第18项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：今天/筛选标记、日期筛选浮层、窄窗布局与键盘关闭。最终产品 SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 的实际隔离 Playnite 中，存档中心选中 `GSC Audit Synthetic 001` 后打开日历；深色宿主图显示日历锚定“日历”按钮、浮在工具栏右侧，历史表格没有随日历展开而被整行推下。当前游戏为0个存档版本，卡片如实显示“本月没有存档版本”；因此此图只证明空数据浮层和今天点，不证明有存档日期的筛选结果。
+
+| 实际 Playnite 操作 | 宿主窗口物理尺寸 | 观察结果 |
+| --- | ---: | --- |
+| 打开日历 | 2040×1350 px | 浮层完整显示；12月15日今天点与选中框分离，日期格高度未变。截图为屏幕捕获缩小50%后的宿主裁图：[宽窗实机图](floating-20261215/actual-host-floating-calendar-652dcc03-dark-wide.png)。 |
+| 把窗口缩至窄宽后打开日历 | 1051×1350 px | 工具栏换行并启用页内滚动；浮层、月份及日期网格仍完整落在视口内。截图缩小50%：[窄窗实机图](floating-20261215/actual-host-floating-calendar-652dcc03-dark-narrow.png)。随后已恢复2040×1350 px。 |
+| 按 Escape 关闭 | 2040×1350 px | 浮层关闭，焦点框留在“日历”按钮：[键盘实机图](floating-20261215/actual-host-calendar-escape-focus-652dcc03.png)。 |
+
+这些图片来自屏幕捕获中的可见 Playnite 页面，不是 `PrintWindow` 离屏图或 `RenderTargetBitmap`；Playnite窗口尺寸由Windows-MCP UIA快照读取。Worker私有管道 `GameSaveCenter.Worker.Isolated.df0ce86dc05c4cf6909b4eace91be1fe` 的只读 `system.handshake` 和 `dashboard.get` 均成功；handshake返回 `0.6.73+652dcc0340caef524f919756a5a1fd875ba9922b`，dashboard显示2款合成游戏，Worker健康。profile为 `.tmp/comfort-task18-root-652dcc03-20261215/profile`，没有触碰真实游戏库。
+
+**自动化与未覆盖范围。** 最终源 SHA 的 SDK 8.0.423 R11 浮层定向回归11/11通过、0失败、0跳过；覆盖Light/Dark/高对比度、620×500/980×640/1040×700、日期键盘和关闭行为。这里是WPF自动化/离屏矩阵，减少动效也只在自动化条件中验证；本轮实际Playnite只检查深色。当前合成库没有任何存档版本，故“点有存档日期筛选”“清除范围”“跨午夜有效日期”继续“待验及原因”，Task18总体“待验及原因”。浮层布局与40×20 DIP今天标记子场景为“已实施并验证”。Task15画廊排序按钮继续“已有证据满足”，唯一9项合成Playnite图仍见[Task15记录](../task15-visible-host-870ee-20261206/after-exact-8-to-7.jpg)，不另造第二份按钮证据。
+
+**最终产品门禁。** 根目录 `GameSaveCenter-一键构建安装运行.cmd` 在该产品 SHA 实际调用 `GameSaveCenter-Run.cmd` 并退出0；SDK 8.0.423构建/发布/ZIP/PEXT/隔离安装与六个程序集身份均对应 `0.6.73+652dcc0340caef524f919756a5a1fd875ba9922b`。完整入口报告为 `artifacts/comfort-task18-root-652dcc03-20261215-report.txt`，TRX 2,185项（2,115通过、0失败、70跳过/未执行）。Windows workflow [#1925](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241) 的基线SDK job [151851370474](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241/job/151851370474) 与SDK 10 job [151851371111](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241/job/151851371111) 均 `completed/success`。提交已推送 `origin/main`；本节仅归档后续实机证据和文档，不改产品代码，不重复完整入口或CI。

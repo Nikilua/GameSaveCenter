@@ -1,3 +1,6 @@
+## 2026-12-15 当前状态：Task18可见浮层通过，任务1–3基线仍待补
+
+当前 `main` 与 `origin/main` 的产品SHA为 `652dcc0340caef524f919756a5a1fd875ba9922b`。该SHA根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit0，TRX 2,185（2,115/0/70），安装/ZIP/PEXT/六程序集身份及Windows workflow #1925基线SDK、SDK10均成功。真实隔离Playnite现能显示当前SHA的GameSaveCenter；Worker私有pipe握手身份精确匹配，dashboard读到2款合成游戏。Task18实际深色宽/窄窗日历浮层及Escape回焦已核验；无存档版本，所以有档筛选/清除、跨午夜、浅色/减少动效宿主仍待，整项“待验及原因”。Task1–3目前只有普通合成双游戏，非同名A/B、无差异备份/媒体/通知；后台GameStopped新档提示待实测。Task15画廊按钮已有9项合成Playnite唯一实机图。Task13冻结验收最后。详细SHA、截图、CI与TRX只引用Task18和Task1–3唯一README，历史候选记录仍保留。
 ## 2026-12-14 当前状态：7e7d8be 根门禁通过，任务1–3宿主数据仍待补齐
 
 当前分支 `main` / `origin/main` 均为 `7e7d8be83d96c924b8457f1b7825f65915539d9a`。该SHA根目录 `GameSaveCenter-一键构建安装运行.cmd` 调用了 `GameSaveCenter-Run.cmd` 并 exit 0；TRX 2,185 项（2,127通过、0失败、58跳过/未执行），发布、ZIP/PEXT、0.6.73安装、六程序集身份及隔离 Playnite/Worker 启动均通过。Windows workflow [#1923](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884) 基线 job [151444945396](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884/job/151444945396) 与 SDK 10 job [151444944909](https://github.com/Nikilua/GameSaveCenter/actions/runs/49228008884/job/151444944909) 均 completed/success。前一候选 `dec4576c` 的打包保护失败及原始诊断仍保留；它已由新SHA完整重跑取代。
