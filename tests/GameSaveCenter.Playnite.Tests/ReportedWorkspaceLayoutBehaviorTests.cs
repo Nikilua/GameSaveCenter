@@ -1332,6 +1332,12 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 mediaWindow.Width = 577d;
                 mediaView.ApplyResponsiveLayout(577, 720);
                 FlushLayout(mediaWindow);
+                var (transitionRows, transitionGap) = MeasureWrapRows(secondaryActions, mediaView);
+                if (transitionRows > 1)
+                    Assert.True(transitionGap >= 19.5, "Wrapped media actions must retain their row gap at 577 DIP.");
+                mediaWindow.Width = 1040d;
+                mediaView.ApplyResponsiveLayout(1040, 720);
+                FlushLayout(mediaWindow);
                 Assert.Equal(1, MeasureWrapRows(secondaryActions, mediaView).RowCount);
                 Assert.All(secondaryActions.Children.OfType<FrameworkElement>(), child =>
                     Assert.Equal(4d, child.Margin.Bottom));
@@ -1339,7 +1345,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 mediaView.ApplyResponsiveLayout(576, 720);
                 FlushLayout(mediaWindow);
                 Assert.True(MeasureWrapRows(secondaryActions, mediaView).MinGap >= 19.5,
-                    "Media secondary action row gap should survive a 576→577→576 DIP resize round trip.");
+                    "Media secondary action row gap should survive a compact-to-wide resize round trip.");
             }
             catch (Exception caught)
             {

@@ -1109,9 +1109,9 @@ namespace GameSaveCenter.Playnite.Views
                 // The filter preset controls wrap below the measured 720 DIP page width.
                 // Add room between wrapped rows and restore authored margins once they fit.
                 mediaFilterPresetRowGap.SetRowGap(width < 720d ? ResponsiveLayoutCoordinator.CompactActionRowGap : 0d);
-                // The secondary inbox actions wrap through 576 DIP. Keep the same
-                // 20-DIP spacing as the other compact action rows in that range.
-                mediaInboxSecondaryActionRowGap.SetRowGap(width < 577d ? ResponsiveLayoutCoordinator.CompactActionRowGap : 0d);
+                // The available panel width and visible actions determine wrapping.
+                // Restore authored margins automatically when the actions fit on one row.
+                mediaInboxSecondaryActionRowGap.SetRowGap(ResponsiveLayoutCoordinator.CompactActionRowGap);
                 UpdateMediaInboxBatchIntroduction();
                 // Keep the Demo's four metrics in one continuous strip. The page viewer
                 // carries excess height while each table and inspector keeps a finite
