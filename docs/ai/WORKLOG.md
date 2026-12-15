@@ -16420,3 +16420,11 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 对照[清单第1–3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：隔离Playnite实际显示同名游戏的两个不同ID，B历史有4个版本、画廊加载3/3张合成图；离线媒体预览可见。Task2当前宿主完成A/B交换、单条B通知已读并保留A与全局未读、进度画廊场景2→3→1排序、预览与PNG导出。导出956×272、12,809 B，SHA-256 `C29575F93084578A6274F023A211FAEA82CA998AFE709B7305E95FD017CEAD68`。Task3宿主截图分别显示计数1→2的新行状态，以及4版本时旧行被选中；两者尚未串成同一对照事件，独立新档提示弹窗/通知和重复提示仍未确认。Task1的A独立备份仍受先前Ludusavi仅配置source-b规则影响；键盘展开操作来源也未留证。三项总体都保持“待验及原因”。各场景、既有测试、每张有效截图与不引用的小黑帧文件统一留在[Task1–3唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-15-当前产品-sha-652dcc03-带数据宿主续验)。
 
 复用产品SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 的根入口安装运行ID `20261214T171942134Z-5111e2c3`：调用`GameSaveCenter-Run.cmd`、exit 0，TRX 2,185项（2,115通过/0失败/70跳过）、ZIP/PEXT、隔离安装0.6.73、六程序集身份与隔离Worker主页读取均通过；Windows [run #1925](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241) 两个SDK jobs均completed/success。仅增文档与宿主证据，无产品文件变化，不重复跑入口/CI。没有清理正在运行的隔离profile或其他任务输出；逻辑删除0 B。
+
+## 2026-12-15 Task8 当前产品 SHA 652dcc03 选框微基准
+
+对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：产品SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 的 `src/tests` 相对当前checkout无差异。SDK9.0.302 / net472 / VSTest17.14.1隔离运行 `GamePicker2000_Benchmark_WritesMeasuredTimings`，1/1通过、0失败、0跳过；2000款游戏5次预热、30次 `SearchText→FilteredCount` P50/P95/max=45/48/76 ms。对比同SDK9的17324测量46/47/47 ms，仅1 ms分位变化且单次max更高，没有稳定玩家收益，性能候选“实测收益不足”，未改代码。筛选计数不等于历史首批/首图绘制；慢I/O、迟到请求及峰值并发仍缺，Task8整体“待验及原因”。TRX、样本、程序集身份和首次还原停滞诊断归于[Task8唯一README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#task8-652dcc03-20261215)。
+
+本地仓库锁定SDK8.0.423但未安装；上述SDK9结果仅为额外测量，不代替根门禁。当前产品SHA的根一键入口安装运行ID `20261214T171942134Z-5111e2c3`、exit 0、全量TRX 2,185（2,115/0/70）、ZIP/PEXT/0.6.73/六程序集身份与私有Worker dashboard及Windows #1925双SDK通过，均复用Task18同SHA记录；本批没有产品文件变化，不重跑安装入口或CI。Task13仍最后执行。
+
+清理本批两个隔离临时目录：确认父链/内容无重解析点、无Git跟踪文件/工作树及占用进程，并核对归档哈希后删除；回查目录均消失，逻辑删除322个文件、30,910,414 B。最后删除前余量快照C/D为6,452,305,920/10,617,856,000 B，复查为6,415,228,928/9,010,655,232 B；差额受同期其他活动影响，不能归因于本次清理。正式证据与当前运行profile保留，其他任务输出未动。

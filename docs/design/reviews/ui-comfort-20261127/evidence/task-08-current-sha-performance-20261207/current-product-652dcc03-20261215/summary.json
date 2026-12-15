@@ -1,0 +1,58 @@
+{
+  "testMethod": "GamePicker2000_Benchmark_WritesMeasuredTimings",
+  "sdk": "9.0.302",
+  "diagnostic": {
+    "file": "restore-attempt-diagnostic.txt",
+    "sha256": "75585E5B28B0595A92917138CB74E34127933689FD13FA2EC1EA32A6823FFCE9"
+  },
+  "trx": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "sha256": "262570412BDC836E19FE13EA0298B4D3F8B12F4D4056D7CBDFE0EA7D6BC30B54",
+    "file": "task8-large-library-652dcc03.trx",
+    "skippedOrNotExecuted": 0
+  },
+  "task": 8,
+  "testAssemblySha256": "54D24C8B91C5893A921BE7BB2DBD621FCED4EC73969A3042D96B4AE7D2466823",
+  "testProductVersion": "0.6.73+652dcc0340caef524f919756a5a1fd875ba9922b",
+  "runtime": ".NETFramework v4.7.2",
+  "sdkRole": "额外本地性能采样，不作为根入口基线SDK或CI门禁",
+  "vstest": "17.14.1",
+  "productSha": "652dcc0340caef524f919756a5a1fd875ba9922b",
+  "sourceAndTestsUnchangedSinceProductSha": true,
+  "rootGate": {
+    "installationRunId": "20261214T171942134Z-5111e2c3",
+    "baselineJob": 151851370474,
+    "trxTotal": 2185,
+    "trxSkippedOrNotExecuted": 70,
+    "trxPassed": 2115,
+    "sdk10Job": 151851371111,
+    "workflowRun": 1925,
+    "rootExitCode": 0,
+    "trxFailed": 0
+  },
+  "benchmark": {
+    "measuredSamples": 30,
+    "maxMs": 76,
+    "file": "large-library-652dcc03.txt",
+    "baseline17324Ms": {
+      "max": 47,
+      "p50": 46,
+      "p95": 47
+    },
+    "p95Ms": 48,
+    "warmupSamples": 5,
+    "endpoint": "SearchText→FilteredCount",
+    "games": 2000,
+    "baselineB08Ms": {
+      "max": 62,
+      "p50": 46,
+      "p95": 49
+    },
+    "sha256": "B9520D4957E83C729A78FE3BD8C1C8432AADABF53ED6FBCE60EE5B318A36C063",
+    "p50Ms": 45,
+    "samples": "46,45,45,45,45,46,45,45,45,76,45,46,47,45,46,47,45,45,45,45,47,46,46,48,43,46,46,45,47,46"
+  },
+  "conclusion": "P50/P95仅有1 ms变化，max受单个尾样本影响；没有稳定的玩家可感知收益，未改代码。此ViewModel微基准不代表历史首屏、首图、慢I/O或并发。"
+}

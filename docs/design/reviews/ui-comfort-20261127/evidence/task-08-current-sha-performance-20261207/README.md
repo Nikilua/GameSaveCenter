@@ -126,3 +126,17 @@ Task13 冻结验收仍最后执行；自动化、离屏/IPC 和实际宿主证�
 对照[清单第8项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：产品SHA `17324e4fbfda66d7ea4254f8d3b3291ea659cd72` 的测试程序集在checkout `dc91a2aedfc79e585a0bcdcd77ae0de771258cae` 构建，`src/tests` 相对产品SHA一致，程序集 `GscBuildCommit` 为17324。SDK9.0.302 / VSTest17.14.1 / Release 下 `LargeLibraryPerformanceTests` 5/5通过、0失败/0跳过。2,000款选框5次预热/30次真实变化测量 `SearchText→FilteredCount` P50/P95/max=46/47/47 ms，30/30结果集变化；既有4a9值45/47/60 ms，差异为+1/0/−13 ms。P50/P95没有实际变化，max差异仅来自单次尾部。该端点不是WPF历史首绘/首图时间，性能候选“实测收益不足”，未改代码。
 
 当前桌面捕获黑帧；当前SHA宿主首批/首图、慢I/O、重叠旧请求和峰值并发仍缺，Task8总体“待验及原因”。本批无产品文件变化，复用SHA17324根入口/安装/六程序集及Windows workflow #1890同SHA双SDK成功门禁。TRX、原始30样本和清理明细见[唯一摘要](current-source-17324-20261211/summary.json)。
+
+<a id="task8-652dcc03-20261215"></a>
+## 2026-12-15 当前产品 SHA 652dcc03 选框微基准复测
+
+**场景、既有覆盖与缺口。** 对照[清单第8项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百/万条历史首批、全历史搜索、画廊首屏和九图预览。既有Playnite宿主和当前源性能记录仍按各自SHA留在本README；本轮只重测可疑的2,000款游戏选框搜索候选，不把ViewModel计数当作历史页首行/图库首图的实际绘制时间。慢I/O、过期请求重叠、峰值并发、动作到首行/首图端到端时延仍待。
+
+**当前源码与定向回归。** 产品SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 之后至本轮的 `src/` 与 `tests/` 无差异（只增加文档）；测试程序集 ProductVersion `0.6.73+652dcc0340caef524f919756a5a1fd875ba9922b`，SHA-256 `54D24C8B91C5893A921BE7BB2DBD621FCED4EC73969A3042D96B4AE7D2466823`。仓库 `global.json` 固定SDK 8.0.423，但该 SDK 未安装；为避免改仓库SDK锁，本次从仓库外调用已安装的SDK 9.0.302，只运行 `GamePicker2000_Benchmark_WritesMeasuredTimings` 这一项，TRX 1/1通过、0失败、0跳过，net472 / VSTest 17.14.1。构建、TRX与测试测量文本均输出到独立 `.tmp/comfort-task8-current-652dcc03-retry2-20261215/`，没有写入共享 `bin/obj`。完整单项、程序集、TRX和日志哈希见[summary.json](current-product-652dcc03-20261215/summary.json)、[TRX](current-product-652dcc03-20261215/task8-large-library-652dcc03.trx)、[30次样本](current-product-652dcc03-20261215/large-library-652dcc03.txt)；首次依赖还原停滞诊断见[记录](current-product-652dcc03-20261215/restore-attempt-diagnostic.txt)。
+
+**测量和结论。** 2,000款游戏先预热5次、再测30次 `SearchText→FilteredCount`；30/30次都更换了结果集，P50/P95/max为45/48/76 ms。对比同SDK9当前源SHA `17324e4f` 的46/47/47 ms，P50少1 ms、P95多1 ms，max被单次76 ms尾样本拉高；对比b08的46/49/62 ms也看不出稳定可感知收益。回归断言仍保留100 ms的P95上限，实测满足；性能候选记为“实测收益不足”，没有改代码。Task8整体仍“待验及原因”，因为当前产品真实历史首批/画廊首图、慢I/O、迟到请求与峰值并发尚无同SHA宿主实测。
+
+**产品门禁与工具链边界。** 产品SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 的根目录一键入口安装运行ID `20261214T171942134Z-5111e2c3` 已调用 `GameSaveCenter-Run.cmd` 并exit 0；TRX 2,185（2,115/0/70）、ZIP/PEXT、隔离安装0.6.73、六程序集身份及Worker私有dashboard读取成功。Windows [run #1925](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241) 的基线SDK [job 151851370474](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241/job/151851370474) 与SDK 10 [job 151851371111](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241/job/151851371111) 均completed/success，完整同SHA信息见[Task18门禁记录](../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-15-最终-sha-652dcc03可见-playnite-浮层复核)。SDK9此处是额外的微基准采样，不代替正式根门禁或CI。本轮无产品文件改动，不重跑根入口或CI；Task13冻结验收继续最后执行。
+
+
+**清理与磁盘核对。** 两处临时测量目录已逐项核实并删除，回查均不存在；逻辑删除合计322个文件、30,910,414 B。最后一次删除前盘符余量快照为C: 6,452,305,920 B、D: 10,617,856,000 B；清理后复查为C: 6,415,228,928 B、D: 9,010,655,232 B，观测差额为C −37,076,992 B、D −1,607,200,768 B。该差额远超此次逻辑删除量且期间有其他系统/用户活动，不能归因于清理本身。保留正式证据归档和仍在运行的隔离Playnite profile；未清理其他任务输出。

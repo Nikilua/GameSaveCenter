@@ -1,0 +1,6 @@
+Task8 local benchmark restore attempt 1
+Product source identity requested: 652dcc0340caef524f919756a5a1fd875ba9922b
+SDK selected outside repository: 9.0.302; repository-pinned SDK 8.0.423 is absent.
+Command reached: determining projects to restore. No project.assets.json, TRX, benchmark text, or test assertion result was produced.
+The dotnet test parent exited after more than 90 seconds; ten MSBuild /nodemode worker PIDs 41652,39420,40108,50428,46020,13456,48612,24200,28384,47020 shared parent 47840, whose process no longer existed. Those exact orphan nodes were stopped; they all exited.
+This is a stalled dependency-restore attempt, not a product test failure. A retry will disable NuGet audit and restore parallelism and use a separate output directory.
