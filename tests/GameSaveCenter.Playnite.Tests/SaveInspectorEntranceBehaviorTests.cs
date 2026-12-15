@@ -14,7 +14,7 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class SaveInspectorEntranceBehaviorTests
 {
     [Fact]
-    public void FreshDrawerWaitsForLayoutAndDiscardsStaleOrDisabledEntrance()
+    public void FreshDrawerStartsItsClockOnlyAfterTheStagedLayout()
     {
         Exception? error = null;
         var thread = new Thread(() =>
@@ -38,40 +38,35 @@ public sealed class SaveInspectorEntranceBehaviorTests
                 };
                 window.Show();
                 view.ApplyResponsiveLayout(744, 460);
-                DrainLayout();
+                view.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
                 var translate = GscMotion.GetMutableTranslateTransform(frame);
 
-                void Toggle() => toggle.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-                void DrainLayout() => view.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
-                void CheckPose(double opacity, double offset)
-                {
-                    Assert.True(frame.IsVisible);
-                    Assert.Same(selected, grid.SelectedItem);
-                    Assert.Equal(opacity, frame.Opacity, 3);
-                    Assert.Equal(offset, translate.Y, 3);
-                    Assert.False(DependencyPropertyHelper.GetValueSource(frame, UIElement.OpacityProperty).IsAnimated);
-                    Assert.False(DependencyPropertyHelper.GetValueSource(translate, TranslateTransform.YProperty).IsAnimated);
-                }
-
-                // No sleeps or FPS assumptions: invalidate the entrance before Loaded can run.
-                Toggle();
-                CheckPose(0, 8);
-                view.ApplyResponsiveLayout(1116, 640);
-                DrainLayout();
-                CheckPose(1, 0);
-
-                // Wide-to-compact preserves the open inspector. Close without motion,
-                // reopen and change the system preference while the entrance is queued.
-                view.ApplyResponsiveLayout(744, 460);
-                motion = false;
-                Toggle();
+                var stagedDuringLayout = false;
                 Assert.Equal(Visibility.Collapsed, frame.Visibility);
-                motion = true;
-                Toggle();
-                CheckPose(0, 8);
+                frame.LayoutUpdated += (_, _) =>
+                {
+                    if (frame.IsVisible && frame.IsArrangeValid && frame.ActualHeight > 0
+                        && !DependencyPropertyHelper.GetValueSource(frame, UIElement.OpacityProperty).IsAnimated)
+                    {
+                        stagedDuringLayout |= frame.Opacity == 0 && translate.Y == 8;
+                    }
+                };
+
+                toggle.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Assert.True(stagedDuringLayout, "the inspector entrance started before the first arranged layout");
+                Assert.True(frame.IsVisible);
+                Assert.True(frame.IsArrangeValid);
+                Assert.True(DependencyPropertyHelper.GetValueSource(frame, UIElement.OpacityProperty).IsAnimated);
+                Assert.True(DependencyPropertyHelper.GetValueSource(translate, TranslateTransform.YProperty).IsAnimated);
+                Assert.Same(selected, grid.SelectedItem);
+
                 motion = false;
-                DrainLayout();
-                CheckPose(1, 0);
+                view.NormalizeInspectorMotionIfDisabled();
+                Assert.True(frame.IsVisible);
+                Assert.Equal(1, frame.Opacity, 3);
+                Assert.Equal(0, translate.Y, 3);
+                Assert.False(DependencyPropertyHelper.GetValueSource(frame, UIElement.OpacityProperty).IsAnimated);
+                Assert.False(DependencyPropertyHelper.GetValueSource(translate, TranslateTransform.YProperty).IsAnimated);
             }
             catch (Exception caught) { error = caught; }
             finally

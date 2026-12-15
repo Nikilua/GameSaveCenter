@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using System.Threading;
@@ -10,6 +11,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.Views;
@@ -320,12 +322,16 @@ public sealed class R08MotionReverseBehaviorTests
         var closeSettled = false;
         var selectionPreserved = false;
         RuntimeMotionEvidence? motionEvidence = null;
+        var initial = "not reached";
+        var afterClick = "not reached";
+        var samples = new List<string>();
+        var renderSamples = 0;
         var thread = new Thread(() =>
         {
             Window? window = null;
             try
             {
-                var selected = new object();
+                var selected = new BackupVersionDto { BackupId = "motion-fixture-backup" };
                 var selectionContext = new SaveHistoryInspectorSelectionFixture(selected);
                 var view = new SaveCenterView
                 {
@@ -334,6 +340,7 @@ public sealed class R08MotionReverseBehaviorTests
                 };
                 AdaptiveThemePaletteFactory.SetMotionEnabledActive(view, true);
                 view.Resources["GscMotionSelection"] = new Duration(TimeSpan.FromSeconds(1));
+                var tabs = Assert.IsType<TabControl>(view.FindName("SaveWorkspaceTabs"));
                 var grid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
                 var frame = Assert.IsType<Border>(view.FindName("SaveHistoryInspectorFrame"));
                 var detailsButton = Assert.IsAssignableFrom<ButtonBase>(view.FindName("SaveHistoryCompactDetailsButton"));
@@ -353,12 +360,27 @@ public sealed class R08MotionReverseBehaviorTests
                 frame.Resources["GscMotionSelection"] = new Duration(TimeSpan.FromSeconds(1));
 
                 var translate = GscMotion.GetMutableTranslateTransform(frame);
+                string Describe() =>
+                    $"tab={tabs.SelectedIndex}; selected={ReferenceEquals(selected, grid.SelectedItem)}; frame={frame.Visibility}/{frame.IsVisible}/{frame.IsEnabled}; button={detailsButton.Visibility}/{detailsButton.IsVisible}; currentTransform={ReferenceEquals(translate, frame.RenderTransform)}; opacity={frame.Opacity:0.###}; y={translate.Y:0.###}; actualY={frame.RenderTransform.Transform(new Point(0, 0)).Y:0.###}; animated={DependencyPropertyHelper.GetValueSource(frame, UIElement.OpacityProperty).IsAnimated}/{DependencyPropertyHelper.GetValueSource(translate, TranslateTransform.YProperty).IsAnimated}";
+                initial = Describe();
+                Assert.Equal(0, tabs.SelectedIndex);
+                Assert.Same(selected, grid.SelectedItem);
+                Assert.True(detailsButton.IsVisible, "the compact Details button is not visible");
+                Assert.Equal(Visibility.Collapsed, frame.Visibility);
                 motionEvidence = new RuntimeMotionEvidence("save-details");
                 motionEvidence.Track("details-open", frame);
                 openingSampled = ObserveRenderFrameUntil(
-                    () => detailsButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)),
-                    () => frame.Opacity > 0.05 && frame.Opacity < 0.95 && translate.Y > 0.1,
-                    TimeSpan.FromSeconds(2));
+                    () =>
+                    {
+                        detailsButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                        afterClick = Describe();
+                    },
+                    () => frame.IsVisible && frame.Opacity > 0.05 && frame.Opacity < 0.95 && translate.Y > 0.1,
+                    TimeSpan.FromSeconds(2),
+                    () =>
+                    {
+                        if (++renderSamples <= 8) samples.Add(Describe());
+                    });
                 Assert.True(openingSampled, "the compact save inspector entrance did not expose an intermediate opacity/offset");
                 selectionPreserved = ReferenceEquals(selected, grid.SelectedItem);
 
@@ -437,22 +459,25 @@ public sealed class R08MotionReverseBehaviorTests
         thread.Join();
 
         output.WriteLine($"save inspector opening={openingSampled}; close=({closeOpacity:0.###},{closeOffset:0.###}); reopened=({reopenOpacity:0.###},{reopenOffset:0.###}); reverse={reopened}; selectionPreserved={selectionPreserved}; closeSettled={closeSettled}");
+        output.WriteLine($"save inspector entrance before click: {initial}; after click: {afterClick}; frames={renderSamples}");
+        foreach (var sample in samples) output.WriteLine($"save inspector entrance frame: {sample}");
         Assert.Null(exception);
         Assert.True(reopened);
         Assert.True(closeSettled);
         Assert.True(selectionPreserved, "opening or closing the inspector must keep the selected history record anchored");
     }
 
-    private sealed class SaveHistoryInspectorSelectionFixture
+    public sealed class SaveHistoryInspectorSelectionFixture
     {
-        public SaveHistoryInspectorSelectionFixture(object selectedBackup)
+        public SaveHistoryInspectorSelectionFixture(BackupVersionDto selectedBackup)
         {
             Backups = new[] { selectedBackup };
             SelectedBackup = selectedBackup;
         }
 
-        public object[] Backups { get; }
-        public object? SelectedBackup { get; set; }
+        public int SaveTabIndex { get; set; }
+        public IReadOnlyList<BackupVersionDto> Backups { get; }
+        public BackupVersionDto? SelectedBackup { get; set; }
     }
 
     [Fact]

@@ -1377,9 +1377,9 @@ namespace GameSaveCenter.Playnite.Views
         private void ShowInspector(Border frame, ScrollViewer target, Func<bool> isCurrent)
         {
             const double offset = 8;
-            // Measuring a collapsed drawer for the first time can consume its entire
-            // entrance. Stage the initial pose before revealing it, then start the
-            // clocks after layout. A reversal must instead use the live exit values.
+            // Do the expensive first layout before starting the clocks. Keeping
+            // this in the current operation avoids a delayed entrance behind
+            // other render work; an active reversal must not re-layout or reset.
             var fresh = detailBreakpoint.IsCompact && frame.Visibility == Visibility.Collapsed
                 && IsLoaded && IsVisible && IsInspectorMotionEnabled;
             if (fresh)
@@ -1392,25 +1392,26 @@ namespace GameSaveCenter.Playnite.Views
             ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth,
                 lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight > 0 ? responsiveHeight : ActualHeight);
 
-            void StartEntrance()
+            if (fresh && isCurrent())
             {
-                // A close, selection change, resize or unload owns the next state.
-                if (!isCurrent()) return;
-                if (!IsLoaded || !frame.IsVisible || !frame.IsEnabled || !IsInspectorMotionEnabled)
-                {
-                    GscMotion.Normalize(frame);
-                    return;
-                }
+                FocusElement(target);
+                frame.UpdateLayout();
+            }
 
+            // Focus or layout can invalidate the opening. The newer operation
+            // then owns the visual state and must not be reset by this one.
+            if (!isCurrent()) return;
+            if (!IsLoaded || !frame.IsVisible || !frame.IsEnabled || !IsInspectorMotionEnabled)
+            {
+                GscMotion.Normalize(frame);
+            }
+            else
+            {
                 var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
                 GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
             }
 
-            if (fresh)
-                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(StartEntrance));
-            else
-                StartEntrance();
-            if (isCurrent()) FocusElement(target);
+            if (!fresh && isCurrent()) FocusElement(target);
         }
 
         private void BeginHistoryInspectorClose()

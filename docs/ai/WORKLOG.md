@@ -16485,6 +16485,10 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 
 合并版 e7abb14d 的隔离 Playnite 使用同名双游戏及独立 Ludusavi 规则，A/B 各自备份成功。B 真实退出生成差异备份和退出摘要，私有 Worker 返回正确身份及主页数据。关闭主页时，三选一提示原先直接返回“以后再说”，玩家看不到提示。本批改用 Playnite SDK 自定义选项，主页打开时继续使用原有内嵌对话层。默认及取消均为“以后再说”，未知结果不写入策略。SDK 8.0.423 定向测试 2/2 通过，0 失败/0 跳过。新实现的实际宿主显示与点击、根入口和双 SDK CI 待本批提交后核验。任务 1–3 总项仍待验，任务 13 最后执行。
 
+## 2026-12-15 任务 1–3 后台提示交付门禁
+
+产品 `3bee0598607be9dbab771a2be5c211fec110738d` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。隔离 Playnite 私有管道握手及主页读取两款合成游戏、3 个版本；真实退出触发的原生三选项窗口已通过进程身份核对和窗口捕获确认。桌面点击被自动审查拒绝，空 UIA 树无法确认控件，因此选择持久化与键盘操作仍待。Windows [#1951](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425937) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425998) 均 completed/success。任务 1–3 总项继续待验，后台提示显示子场景已验证。证据与清理边界见任务 1–3 唯一 README。
+
 ## 2026-12-15 存档详情首次展开回归
 
-一键入口日志显示编译成功，R08MotionReverseBehaviorTests 的 SaveInspectorRapidCloseOpenContinuesFromTheCurrentVisualValue 未采到首次展开中间帧（第 363 行），测试阶段中止。日志不能独立证明调度延迟是唯一原因。基于 3bee0598 将首次展开时钟移到布局后，保留反转和减少动效路径。新增 SaveInspectorEntranceBehaviorTests 覆盖排版前初态、宽窄切换及等待时关闭动效，不改原断言。云端 Linux SDK 8.0.423 Release 交叉编译 Playnite 测试工程通过，0 错误、2 条既有 xUnit2031 警告。Windows 两个 SDK 的结果以交付 SHA 的 Actions 为准；未连接用户电脑或执行其一键安装入口。
+一键构建日志显示编译成功，R08MotionReverseBehaviorTests 首次展开未采到中间帧。第一版异步排队在 [PR #3 两套 Windows SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49567300427) 都重现同一个失败，不能从原输出确定是首次布局、焦点、动画时钟还是采样。第二版首开先同步完成布局再挂时钟，保留快速反转和减少动效。原测试显式设置历史页和有效选择，输出真实帧与时钟诊断，不放宽原时长、位移或透明度断言；另有独立测试验证布局先于时钟。Windows 验收绑定实际 Actions 提交；未操作用户电脑。
