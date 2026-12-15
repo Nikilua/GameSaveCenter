@@ -27,6 +27,8 @@ jobs:
             ref: 692048de12a3f152248fb0ad31aba2df8b453526
           - stage: after
             ref: ${{ github.sha }}
+          - stage: after-light-reduced
+            ref: ${{ github.sha }}
           - stage: root-entry
             ref: ${{ github.sha }}
     steps:
@@ -63,6 +65,8 @@ jobs:
       - name: 独立 Playnite 配置与合成库的页面截图
         if: matrix.stage != 'root-entry'
         shell: pwsh
+        env:
+          GSC_BLUEPRINT_STAGE: ${{ matrix.stage }}
         run: |
           $ErrorActionPreference = 'Stop'
           $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
@@ -84,6 +88,18 @@ jobs:
             DatabasePath = Join-Path $marker.Path 'library'
             AutoBackupEnabled = $false
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
+          if ($env:GSC_BLUEPRINT_STAGE -in 'after', 'after-light-reduced') {
+            # Seed appearance preferences only in this synthetic plugin data folder.
+            # 1 = Light, 2 = Dark. The audit replaces the empty Worker path with the isolated copy.
+            $pluginConfig = Join-Path $marker.Path 'ExtensionsData/66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+            New-Item -ItemType Directory -Path $pluginConfig | Out-Null
+            $light = $env:GSC_BLUEPRINT_STAGE -eq 'after-light-reduced'
+            @{
+              ThemeMode = if ($light) { 1 } else { 2 }
+              EnableUiAnimations = -not $light
+              WorkerExecutable = ''
+            } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $pluginConfig 'config.json') -Encoding utf8NoBOM
+          }
           # The repository helper refuses existing Playnite processes, resolves all paths
           # under .tmp, verifies the isolated command line, and creates unique Worker pipes.
           & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `

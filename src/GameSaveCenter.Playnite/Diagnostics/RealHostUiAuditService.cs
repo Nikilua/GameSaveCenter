@@ -348,6 +348,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             var isEmbedded = IsGenuinelyEmbeddedDashboard(dashboard);
             if (kind == AuditHostKind.EmbeddedPlaynite && !isEmbedded)
                 Logger.Warn("Audit origin hint is EmbeddedPlaynite but the dashboard is not hosted by Playnite; classified as controlled.");
+            var fixtureGameSelected = isEmbedded && await SelectSyntheticGameForCaptureAsync(dashboard);
             var mode = isEmbedded ? CaptureModeKind.EmbeddedCurrent : CaptureModeKind.ControlledHostWindow;
             var metadata = new UiHostMetadata
             {
@@ -373,7 +374,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 GlassEnabled = dashboard.PluginForAudit.Settings.EnableGlassEffects,
                 GlassStrength = dashboard.PluginForAudit.Settings.GlassEffectStrength,
                 AnimationsEnabled = dashboard.PluginForAudit.Settings.EnableUiAnimations,
-                HighContrast = SystemParameters.HighContrast
+                HighContrast = SystemParameters.HighContrast,
+                SyntheticGameSelected = fixtureGameSelected
             };
 
             UiDiagnosticsExporters.WriteJson(metadata, Path.Combine(outputRoot, "metadata.json"));
@@ -415,6 +417,38 @@ namespace GameSaveCenter.Playnite.Diagnostics
             RequestSettingsCapture(dashboard);
             CloseAuditWindow(auditDashboardWindow);
             TryDeleteSentinel();
+        }
+
+        private static async System.Threading.Tasks.Task<bool> SelectSyntheticGameForCaptureAsync(DashboardView dashboard)
+        {
+            // Only the repository's isolated host runner sets an active seeder run ID.
+            // Never change a real profile's selection merely because it requested audit output.
+            if (!Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out _))
+                return false;
+
+            const string syntheticSourceId = "gsc-ui-audit-r23-04-0001";
+            var deadline = DateTime.UtcNow.AddSeconds(12);
+            var viewModel = dashboard.ViewModelForAudit;
+            do
+            {
+                if (!dashboard.IsLoaded || dashboard.Dispatcher.HasShutdownStarted)
+                    return false;
+                var seeded = dashboard.PluginForAudit.PlayniteApi.Database.Games
+                    .FirstOrDefault(candidate => string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
+                if (seeded != null)
+                {
+                    var game = viewModel.Games.FirstOrDefault(candidate =>
+                        Guid.TryParse(candidate.PlayniteId, out var identity) && identity == seeded.Id);
+                    if (game != null)
+                    {
+                        viewModel.SelectedGame = game;
+                        await WaitForRenderAsync(dashboard.Dispatcher);
+                        return true;
+                    }
+                }
+                await System.Threading.Tasks.Task.Delay(160);
+            } while (DateTime.UtcNow < deadline);
+            return false;
         }
 
         private static async System.Threading.Tasks.Task CaptureEmbeddedCurrentAsync(
@@ -2145,6 +2179,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             public int GlassStrength { get; set; }
             public bool AnimationsEnabled { get; set; }
             public bool HighContrast { get; set; }
+            public bool SyntheticGameSelected { get; set; }
         }
 
         internal enum CaptureModeKind

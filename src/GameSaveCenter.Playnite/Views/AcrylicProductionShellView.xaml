@@ -263,9 +263,9 @@
                                 <ContentControl Grid.Column="0" Style="{DynamicResource GscSelectedGameIconControl}"
                                                 Width="32" Height="32" Content="{Binding SelectedGameIcon}"/>
                                 <StackPanel Grid.Column="1" Margin="8,0,8,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedGame.Name, TargetNullValue=请选择游戏}"
+                                    <TextBlock Text="{Binding SelectedGame.Name, TargetNullValue=请选择游戏, FallbackValue=请选择游戏}"
                                                FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SelectedGame.PlatformDisplay, TargetNullValue=未选择游戏}"
+                                    <TextBlock Text="{Binding SelectedGame.PlatformDisplay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}"
                                                FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}"
                                                Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>

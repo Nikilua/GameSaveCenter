@@ -550,8 +550,8 @@ namespace GameSaveCenter.Playnite.Views
                     : new GridLength(1, GridUnitType.Star);
                 var pageWidth = TaskPageScrollViewer.ViewportWidth > 0
                     ? Math.Min(width, TaskPageScrollViewer.ViewportWidth) : width;
-                if (inspectorWidth.IsAbsolute && pageWidth >= 1280)
-                    inspectorWidth = new GridLength(Math.Min(580, Math.Max(inspectorWidth.Value, (pageWidth - 14) * 0.32)));
+                // Give extra width to the queue. A stable inspector preserves the
+                // table's readable columns at wide desktop sizes and during resize.
                 TaskWorkspaceLayout.ColumnDefinitions[1].Width = showInspector && !stack ? new GridLength(14) : new GridLength(0);
                 TaskWorkspaceLayout.ColumnDefinitions[2].Width = showInspector && !stack ? inspectorWidth : new GridLength(0);
                 TaskWorkspaceLayout.RowDefinitions[4].Height = showInspector && stack

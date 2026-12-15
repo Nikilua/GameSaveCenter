@@ -20,6 +20,7 @@ namespace GameSaveCenter.Playnite.Views
         }
 
         private GameStatusDto[] recent = Array.Empty<GameStatusDto>();
+        private int visibleRecentGames = 1;
 
         public OverviewLibraryPanel()
         {
@@ -27,9 +28,11 @@ namespace GameSaveCenter.Playnite.Views
             UpdateSnapshot();
             SizeChanged += (_, __) =>
             {
-                var columns = ActualWidth >= 960 ? 4 : ActualWidth >= 680 ? 2 : 1;
-                if (columns == Totals.Columns) return;
-                Totals.Columns = columns;
+                var metricColumns = ActualWidth >= 960 ? 4 : ActualWidth >= 480 ? 2 : 1;
+                Totals.Columns = metricColumns;
+                var recentLimit = ActualWidth >= 960 ? 4 : ActualWidth >= 680 ? 2 : 1;
+                if (recentLimit == visibleRecentGames) return;
+                visibleRecentGames = recentLimit;
                 ShowRecentGames();
             };
         }
@@ -58,7 +61,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ShowRecentGames()
         {
-            RecentGames.ItemsSource = recent.Take(Totals.Columns).ToArray();
+            RecentGames.ItemsSource = recent.Take(visibleRecentGames).ToArray();
             NoRecentGames.Visibility = recent.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             NoRecentGames.Text = Snapshot?.WorkerHealthy == true ? "暂无游玩记录" : "暂不可用";
         }

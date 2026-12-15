@@ -1188,12 +1188,6 @@ namespace GameSaveCenter.Playnite.Views
                 const double inboxTableMinimumWidth = 800;
                 const double inboxInspectorMinimumWidth = 420;
                 var inboxStack = inboxAvailableWidth < inboxTableMinimumWidth + inboxInspectorMinimumWidth + 14;
-                if (!inboxStack)
-                {
-                    var usableWidth = inboxAvailableWidth - 14;
-                    inboxInspectorWidth = new GridLength(Math.Min(usableWidth - inboxTableMinimumWidth,
-                        Math.Max(inboxInspectorMinimumWidth, usableWidth * 0.38)));
-                }
                 var hasInboxSelection = MediaInboxGrid.SelectedItem != null;
                 var showInboxInspector = inboxStack
                     ? mediaInboxHistoryOpen || (mediaInboxInspectorOpen && hasInboxSelection)
@@ -1368,8 +1362,10 @@ namespace GameSaveCenter.Playnite.Views
                 var drawerWidth = MediaCurrentLayout.TryFindResource("GscMediaCurrentInspectorWidth") is GridLength gl && gl.IsAbsolute
                     ? gl.Value : 400;
                 MediaCurrentLayout.ColumnDefinitions[1].Width = new GridLength(showInspector && !stack ? 16 : 0);
+                // Keep the 400-DIP preview rail stable and give any extra space to
+                // thumbnails, while the compact overlay uses the same width token.
                 MediaCurrentLayout.ColumnDefinitions[2].Width = showInspector && !stack
-                    ? new GridLength(32d / 68d, GridUnitType.Star) : new GridLength(0);
+                    ? new GridLength(drawerWidth) : new GridLength(0);
                 MediaCurrentLayout.RowDefinitions[1].Height = drawer ? GridLength.Auto : new GridLength(0);
                 Grid.SetColumn(MediaInspectorFrame, stack ? 0 : 2);
                 Grid.SetColumnSpan(MediaInspectorFrame, stack ? 3 : 1);
