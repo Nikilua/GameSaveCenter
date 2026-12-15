@@ -16493,6 +16493,14 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 
 Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用主窗口，仅在 Owner 缺失时作为尺寸上限参考；主窗口尺寸不变，卸载时恢复原设置窗上限。现有共享主题继续使用。SDK 8.0.423 窗口行为定向 1/1 通过，覆盖有 Owner、无 Owner 和捕获主窗口三种情况。首次定向运行因两个测试分别创建 WPF Application 导致线程冲突，原始诊断保留，合并到同一 STA 场景后通过。实际 Playnite 设置窗尺寸及主题切换待最终提交门禁和宿主核验。
 
+## 2026-12-16 设置窗口尺寸交付门禁
+
+产品 `9957b0eb0b941ad29f57563a0b788332f9463b70` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装及六程序集身份匹配。新 profile 首次配置未进入设置；同产品程序集在独立合成配置中验证 Worker 私有握手和主页，健康、2 款游戏、3 个版本。窗口尺寸与主题的真实设置页交互仍待。Windows [#1955](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523/job/152668521465) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523/job/152668520643) 均 completed/success。清理本批临时编译输出逻辑 281,601,044 B，D 盘余量增加 283,672,576 B。保留诊断、安装包、合成配置及证据。
+
+## 2026-12-16 主页与设置页跟随 Playnite 主题资源变化
+
+两页原先只在加载、设置或系统参数变化时重算主题。增加共享资源监听，使用 WPF 动态资源引用观察宿主主题和强调色，合并同轮变更，卸载时解绑。仅 FollowPlaynite 自动刷新，明确浅色/深色设置保持原意。SDK 8.0.423 定向 1/1 通过，窗口资源变更合并和释放已验证。真实 Playnite 热切主题及同 SHA 门禁待验。
+
 ## 2026-12-16 存档详情首次展开回归
 
 一键构建日志显示编译成功，原 R08 未采到窄窗存档详情首次展开中间帧。异步 Loaded 版在 [PR #3](https://github.com/Nikilua/GameSaveCenter/pull/3) 两套 SDK 重现同一失败。改成先同步完成布局、再启动动画后，[两套 Windows SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49578168522) 都通过原 R08；只剩本 PR 新加的一项测试对 LayoutUpdated 通知时点作出不可靠假设。撤回该附加用例，保留原 R08 全部行为断言和新增的真实选中项/帧时钟诊断。最终提交重新跑双 SDK 和打包；不操作用户电脑。
