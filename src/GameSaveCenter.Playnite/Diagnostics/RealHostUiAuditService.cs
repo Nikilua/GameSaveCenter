@@ -427,14 +427,24 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 return false;
 
             const string syntheticSourceId = "gsc-ui-audit-r23-04-0001";
+            const string syntheticUniqueTitle = "GSC Audit Synthetic 001";
+            // Bring the real shared game index into scope before taking the home shot.
+            // A fresh worker can finish its initial fetch after the first Loaded event.
+            dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Saves);
             var deadline = DateTime.UtcNow.AddSeconds(12);
             var viewModel = dashboard.ViewModelForAudit;
             do
             {
-                if (!dashboard.IsLoaded || dashboard.Dispatcher.HasShutdownStarted)
+                if (dashboard.Dispatcher.HasShutdownStarted)
                     return false;
-                var seeded = dashboard.PluginForAudit.PlayniteApi.Database.Games
-                    .FirstOrDefault(candidate => string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
+                var candidates = dashboard.PluginForAudit.PlayniteApi.Database.Games
+                    .Where(candidate => string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal)
+                        || string.Equals(candidate.Name, syntheticUniqueTitle, StringComparison.Ordinal))
+                    .Take(3).ToArray();
+                var seeded = candidates.FirstOrDefault(candidate =>
+                    string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
+                if (seeded == null && candidates.Length == 1)
+                    seeded = candidates[0];
                 if (seeded != null)
                 {
                     // The Worker summary contains managed games only. The real picker
@@ -471,6 +481,10 @@ namespace GameSaveCenter.Playnite.Diagnostics
             Directory.CreateDirectory(scrollDir);
             Directory.CreateDirectory(layoutDir);
 
+            var picker = dashboard.SharedGamePickerForAudit;
+            var verifySyntheticPicker = Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out _);
+            var expectedGameId = dashboard.ViewModelForAudit.SelectedGame?.PlayniteId;
+            var pickerChecks = new List<object>();
             dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Overview);
             await WaitForRenderAsync(dashboard.Dispatcher);
             foreach (var workspace in WorkspaceKinds)
@@ -478,6 +492,19 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 dashboard.ApplyWorkspaceForAudit(workspace);
                 await WaitForRenderAsync(dashboard.Dispatcher);
                 var safe = workspace.ToString().ToLowerInvariant();
+                if (verifySyntheticPicker)
+                {
+                    var gameId = dashboard.ViewModelForAudit.SelectedGame?.PlayniteId;
+                    pickerChecks.Add(new
+                    {
+                        Workspace = workspace.ToString(),
+                        PickerVisible = picker.IsVisible,
+                        PickerFocusable = picker.Focusable && picker.IsEnabled,
+                        SameInstance = ReferenceEquals(picker, dashboard.SharedGamePickerForAudit),
+                        SelectedGamePreserved = !string.IsNullOrEmpty(expectedGameId)
+                            && string.Equals(expectedGameId, gameId, StringComparison.OrdinalIgnoreCase)
+                    });
+                }
                 SaveViewport(
                     dashboard,
                     Path.Combine(viewportDir, $"{safe}.png"),
@@ -498,6 +525,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     },
                     Path.Combine(layoutDir, $"workspace-{safe}.json"));
             }
+
+            if (verifySyntheticPicker)
+                UiDiagnosticsExporters.WriteJson(pickerChecks, Path.Combine(outputRoot, "shared-picker-embedded-checks.json"));
 
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
         }

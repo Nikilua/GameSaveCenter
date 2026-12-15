@@ -108,6 +108,7 @@ namespace GameSaveCenter.Playnite.Views
             => GetWorkspaceView(workspace) as T;
 
         public FrameworkElement PageHostForAudit => PageHost;
+        internal FrameworkElement GameContextButtonForAudit => GameContextButton;
         internal bool IsGamePickerOpen => PickerOverlay.Visibility == Visibility.Visible;
         public ICommand FocusWorkspaceSearchCommand { get; }
         public ICommand NavigateWorkspaceCommand { get; }
@@ -646,10 +647,8 @@ namespace GameSaveCenter.Playnite.Views
                 PageHost.Content = page;
             }
             UpdatePageHeader(workspace);
-            var gameScoped = workspace != WorkspaceKind.Tasks
-                && workspace != WorkspaceKind.Maintenance
-                && workspace != WorkspaceKind.Notifications;
-            GameContextButton.Visibility = gameScoped ? Visibility.Visible : Visibility.Collapsed;
+            // The context belongs to the entire plugin, not the current workspace.
+            // Global list filters are independent and are not changed by navigation.
             HeaderMediaButton.Visibility = workspace == WorkspaceKind.Media ? Visibility.Visible : Visibility.Collapsed;
             HeaderBackupSelectedButton.Visibility = workspace == WorkspaceKind.Saves ? Visibility.Visible : Visibility.Collapsed;
             HeaderBackupButton.Visibility = workspace == WorkspaceKind.Notifications ? Visibility.Collapsed : Visibility.Visible;

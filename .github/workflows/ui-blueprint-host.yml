@@ -106,6 +106,15 @@ jobs:
             -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
             -SyntheticLibraryCount 64 -SkipInstallTests
           if ($LASTEXITCODE -ne 0) { throw "Playnite 宿主截图未通过，见 evidence：$LASTEXITCODE" }
+          if ($env:GSC_BLUEPRINT_STAGE -in 'after', 'after-light-reduced') {
+            $checksFile = Join-Path $evidence 'shared-picker-embedded-checks.json'
+            $captures = @(Get-Content -LiteralPath $checksFile -Raw | ConvertFrom-Json)
+            if ($captures.Count -ne 7 -or @($captures | Where-Object {
+                -not $_.PickerVisible -or -not $_.PickerFocusable -or -not $_.SameInstance
+            }).Count -gt 0) {
+              throw '同一个顶部游戏选择器须在全部七个主工作区可见、可用。'
+            }
+          }
       - name: 在全新配置运行仓库根目录一键构建安装入口
         if: matrix.stage == 'root-entry'
         shell: pwsh
