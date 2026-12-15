@@ -16515,3 +16515,8 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 ## 2026-12-16 任务 19 输入法取消后恢复键盘
 
 命令目录和游戏选框的组合标记原先只在文字提交时清除。空组合更新或失焦后可能一直挡住 Enter/Escape。现在根据组合文本与范围更新状态，关闭弹层及失焦时清理，历史搜索也在失焦时清理。复用原有显式全历史搜索和游戏选框。SDK 8.0.423 的 WPF 定向回归 18/18 通过，0 失败/跳过。首次编译缺少 System.Windows.Documents 引用，修正后通过。真实中文输入法候选与取消仍待可见宿主核对。
+## 2026-12-16 任务 13 冻结评估与输入法交付
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 已推送 `origin/main`。根目录一键入口调用 Run.cmd，退出 0，TRX 2,277 通过、0 失败、72 未执行。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。合成配置的私有 Worker 握手及主页读取本 SHA，2 款游戏、3 个版本。入口新配置停在首次配置，另一次合成配置验证了主页。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 的[基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888704812)与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888705353)均 completed/success。
+
+Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向回归 18/18 通过，真实中文候选仍待。任务 13 最后评估，保留候选及已验证的改进，整轮待验。逐项状态、性能样本与实机缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。清理本批 build 281,627,433 B，D 盘样本增加 281,415,680 B，保留安装配置、包和诊断。

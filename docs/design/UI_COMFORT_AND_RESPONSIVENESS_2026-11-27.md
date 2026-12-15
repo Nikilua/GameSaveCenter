@@ -1,5 +1,11 @@
 # 下一阶段：界面舒适度、交互延迟与稳定性
 
+## 2026-12-16 冻结评估
+
+产品候选 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的本地入口与 Windows 双 SDK 门禁均通过。任务 13 已完成冻结评估，保留候选。完整场景尚未全部通过，任务 13 登记「待验及原因」。逐项状态、实机与自动化边界、性能结论和后续缺口见[冻结评估](reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。
+
+本轮修复后台三选提示、历史忙碌时新档补刷、主题同步循环和输入法取消后键盘失效。主题与窗口尺寸已有自动化，真实热切主题与中文候选仍待宿主复核。清单原有逐项记录保留各自的证据身份。
+
 ## 执行状态（截至 2026-12-15）
 
 当前 `main` / `origin/main` 为产品 SHA `652dcc0340caef524f919756a5a1fd875ba9922b`。该 SHA 的根一键入口调用 `GameSaveCenter-Run.cmd` 并 exit 0，TRX 2,185（2,115通过、0失败、70跳过/未执行），发布、ZIP/PEXT、0.6.73隔离安装及六程序集身份通过；Windows #1925 基线 SDK 与 SDK10 jobs 均成功。Task18浮层/今天点已在该 SHA 的可见深色Playnite中复核：2040×1350与1051×1350实机窗口下浮层完整且不撑高整行，Escape关闭后焦点留在日历按钮；私有Worker handshake与dashboard均读到正确隔离profile。Task18浮层/40×20 DIP标记子场景“已实施并验证”，整项仍“待验及原因”：合成游戏没有存档版本，实际有档日筛选/清除、跨午夜、浅色与减少动效宿主场景未覆盖。Task15排序按钮“已有证据满足”，复用9项合成Playnite唯一图。Task1–3已在同 SHA 可见隔离Playnite中复核同名游戏ID、B游戏历史、三张进度图、单条通知已读、A/B比较与换序导出；Task3分别看到新行计数变化和旧版选中状态截图，但两者尚未由同一对照序列关联。A/B独立备份夹具、目录键盘操作来源及独立新档提示仍缺，三项整体仍“待验及原因”。细节见[Task18 README](reviews/ui-comfort-20261127/evidence/task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-15-最终-sha-652dcc03可见-playnite-浮层复核)与[Task1–3 README](reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-15-当前产品-sha-652dcc03-带数据宿主续验)。其它1–30状态见下方逐项表；Task13冻结验收最后执行。

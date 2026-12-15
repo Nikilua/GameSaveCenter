@@ -1498,3 +1498,6 @@ d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→S
 ## 2026-12-15 当前合并状态
 
 `main` 的产品合并提交 `e7abb14d4585648d33850e153c7131110711a2c3` 包含 dot 的 UI 蓝图和功能审计分支，已推送。根入口 exit 0，Windows [#1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 两个 SDK 均成功。主页私有 Worker 读取仍待实机核验。详情见 [工作日志](WORKLOG.md)。
+## 2026-12-16 冻结候选与剩余验收
+
+`main` 产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的根入口 exit 0，TRX 2,277 通过、0 失败、72 未执行，安装及私有 Worker 身份匹配。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 基线和 SDK 10 均成功。任务 13 已评估，整体仍待验。逐项场景与缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。
