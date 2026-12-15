@@ -16496,3 +16496,7 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 ## 2026-12-16 设置窗口尺寸交付门禁
 
 产品 `9957b0eb0b941ad29f57563a0b788332f9463b70` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装及六程序集身份匹配。新 profile 首次配置未进入设置；同产品程序集在独立合成配置中验证 Worker 私有握手和主页，健康、2 款游戏、3 个版本。窗口尺寸与主题的真实设置页交互仍待。Windows [#1955](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523/job/152668521465) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523/job/152668520643) 均 completed/success。清理本批临时编译输出逻辑 281,601,044 B，D 盘余量增加 283,672,576 B。保留诊断、安装包、合成配置及证据。
+
+## 2026-12-16 主页与设置页跟随 Playnite 主题资源变化
+
+两页原先只在加载、设置或系统参数变化时重算主题。增加共享资源监听，使用 WPF 动态资源引用观察宿主主题和强调色，合并同轮变更，卸载时解绑。仅 FollowPlaynite 自动刷新，明确浅色/深色设置保持原意。SDK 8.0.423 定向 1/1 通过，窗口资源变更合并和释放已验证。真实 Playnite 热切主题及同 SHA 门禁待验。

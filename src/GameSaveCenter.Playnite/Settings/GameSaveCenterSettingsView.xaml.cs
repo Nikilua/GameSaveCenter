@@ -46,6 +46,7 @@ namespace GameSaveCenter.Playnite.Settings
         private bool validationPending;
         private bool pathValidationPending;
         private bool systemParametersSubscribed;
+        private PlayniteThemeResourceWatcher? hostThemeWatcher;
         private bool scrollSelectionPending;
         private bool settingsBaselineInitialized;
         private bool settingsClosePromptOpen;
@@ -306,6 +307,11 @@ namespace GameSaveCenter.Playnite.Settings
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
+            hostThemeWatcher ??= new PlayniteThemeResourceWatcher(this, () =>
+            {
+                if (CurrentSettings?.ThemeMode == GameSaveCenterThemeMode.FollowPlaynite)
+                    QueueAdaptiveThemeUpdate();
+            });
             observedSettings?.RefreshNotificationScheduleStatus();
             notificationScheduleStatusTimer.Start();
             if (!systemParametersSubscribed)
@@ -1300,6 +1306,8 @@ namespace GameSaveCenter.Playnite.Settings
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            hostThemeWatcher?.Dispose();
+            hostThemeWatcher = null;
             // A detached Playnite settings page must not keep an entrance animation clock alive.
             // Import/export can still finish in the background; only its visual feedback is gated.
             RememberDraftFocus();

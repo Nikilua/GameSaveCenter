@@ -47,6 +47,7 @@ namespace GameSaveCenter.Playnite.Views
         private bool compactGameBrowserOpen;
         private Size pendingResponsiveSize;
         private AdaptiveThemePalette? activePalette;
+        private PlayniteThemeResourceWatcher? hostThemeWatcher;
         private bool activeGlassEnabled;
 
         public DashboardView(GameSaveCenterPlugin plugin)
@@ -191,6 +192,11 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
+            hostThemeWatcher ??= new PlayniteThemeResourceWatcher(this, () =>
+            {
+                if (IsLoaded && plugin.Settings.ThemeMode == GameSaveCenterThemeMode.FollowPlaynite)
+                    ApplyAdaptiveTheme();
+            });
             SubscribeViewModel();
             if (!visualSettingsSubscribed)
             {
@@ -235,6 +241,8 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            hostThemeWatcher?.Dispose();
+            hostThemeWatcher = null;
             refreshTimer.Stop();
             viewModel.StopPlayniteGameStartedSubscription();
             viewModel.CancelDeferredUiWork();
