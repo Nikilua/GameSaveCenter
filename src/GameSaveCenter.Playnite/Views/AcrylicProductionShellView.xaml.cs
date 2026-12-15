@@ -675,6 +675,11 @@ namespace GameSaveCenter.Playnite.Views
                 ApplyResponsiveLayout(ActualWidth, ActualHeight);
             if (contentChanged)
             {
+                // Both pages can have the same DesiredSize inside the fixed viewport.
+                // Re-layout the shell after a real swap so the new page gets the
+                // current measure and arrange constraints even when its size agrees.
+                InvalidateMeasure();
+                InvalidateArrange();
                 if (IsSidebarMotionEnabled)
                     GscMotion.AnimateEntrance(PageHost, 4, 0, GscMotion.Transition, GscMotion.Transition);
                 else
