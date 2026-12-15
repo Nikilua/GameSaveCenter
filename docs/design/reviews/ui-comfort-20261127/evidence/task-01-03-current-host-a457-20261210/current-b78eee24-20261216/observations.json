@@ -1,0 +1,94 @@
+{
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "capture": "WPF RenderTargetBitmap of loaded Playnite MainWindow embedded DashboardView; not a desktop screenshot",
+  "automation": "isolated Playnite SDK seeder, actual bound commands and real Playnite StartGame; UI operations invoked programmatically",
+  "sha256": {
+    "snapshot-before.png": "4ca2d2fe74f27eeffb6a6a5837760ebe33d4cf80fef349ee77da1590d33f46c5",
+    "snapshot-before.txt": "dcb3e12fd5e9dda62b305f4d819d9f0cc7e6440dd9b5f6ed657a042c563933f0",
+    "prompt-first.png": "6251b4e1bd00099385637950c34543eda203715904f1fe4e5f89084d90b47438",
+    "prompt-first.txt": "03b7c98fffb9ab5ac9927808305542974d2b459dd149b10a2bf62884f43aeaef",
+    "prompt-third.png": "8b9d8462e5a5db1a56d8db1d9e5b86adc799160e628e6ebdf9637668d10d8794",
+    "prompt-third.txt": "d72192fabcae26a5fd0702867541c158e6998a26b57c842463bc67394f289652",
+    "reveal.png": "d8b3ea72dc6d2024584a6f110781dd2e5f146db2da4acad9c7fb67e34936d7c0",
+    "reveal.txt": "67e51b4a85b6421d85a4178dbe0799cb866b90666e0de818157980d5fe4701ab",
+    "history-a.png": "738b35febb55ecb6a0269c394f15de370043c3201e6b936b67e30ee29f0e9fb3",
+    "history-a.txt": "35e5d91fe673b6bb555902e81bb674cef92a88ae7b6a374afbc6a31a110e1679",
+    "calendar-open.png": "ef055eb95f87488856dd6afd0dbf333f2f7b69a1f5d0ff7dc90b1be9b460887c",
+    "calendar-open.txt": "4acdfd4472e994128d88c1b32e872e27dbcf894a826280e27da5ba9fb8e16a59",
+    "calendar-select.png": "6c190017a8ffca9f8b7a00d24ea218a45d08ceb8446b2f0db00464405d4e8e85",
+    "calendar-select.txt": "fd3a61023b9f4fe1a36877dd7638ea883d8f8e9fc30791fa9d7b4af9e33d05e6",
+    "calendar-clear.png": "6b2916902601b04e9bd518809be18fd7f156e558c60a60a8382ede197f910bb7",
+    "calendar-clear.txt": "4177461cc6f6f51552f34c34d4e3633ddfb0536543d7bff6f208d23073990e4f"
+  },
+  "snapshots": [
+    {
+      "name": "dashboard-before",
+      "generatedUtc": "2026-12-15T22:15:10.8965745Z",
+      "workerBuildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+      "workerHealthy": true,
+      "games": [
+        {
+          "playniteId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+          "name": "GSC Audit Synthetic 001",
+          "backupVersionCount": 2
+        },
+        {
+          "playniteId": "c089e86b-326e-41d7-82c0-90170a9cbd09",
+          "name": "GSC Audit Synthetic 001",
+          "backupVersionCount": 1
+        }
+      ],
+      "latestTask": {
+        "taskId": "f3d6e810b0074c9e818e88cef137c54b",
+        "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+        "state": 2
+      }
+    },
+    {
+      "name": "dashboard-after",
+      "generatedUtc": "2026-12-15T22:24:07.9889622Z",
+      "workerBuildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+      "workerHealthy": true,
+      "games": [
+        {
+          "playniteId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+          "name": "GSC Audit Synthetic 001",
+          "backupVersionCount": 3
+        },
+        {
+          "playniteId": "c089e86b-326e-41d7-82c0-90170a9cbd09",
+          "name": "GSC Audit Synthetic 001",
+          "backupVersionCount": 1
+        }
+      ],
+      "latestTask": {
+        "taskId": "01f0a327ae224549bf1ecb52bd5f6744",
+        "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+        "state": 2
+      }
+    },
+    {
+      "name": "dashboard-third",
+      "generatedUtc": "2026-12-15T22:42:44.5109855Z",
+      "workerBuildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+      "workerHealthy": true,
+      "games": [
+        {
+          "playniteId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+          "name": "GSC Audit Synthetic 001",
+          "backupVersionCount": 4
+        },
+        {
+          "playniteId": "c089e86b-326e-41d7-82c0-90170a9cbd09",
+          "name": "GSC Audit Synthetic 001",
+          "backupVersionCount": 1
+        }
+      ],
+      "latestTask": {
+        "taskId": "6ede9f31507e450a96159696a9d452bc",
+        "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+        "state": 2
+      }
+    }
+  ]
+}

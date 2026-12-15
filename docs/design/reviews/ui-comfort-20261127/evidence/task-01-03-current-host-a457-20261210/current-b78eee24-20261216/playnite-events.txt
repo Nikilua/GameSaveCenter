@@ -1,0 +1,6 @@
+16-12 06:15:42.859|INFO |GamesEditor:Starting GSC Audit Synthetic 001, e4e564aa-7824-4da3-b1e0-a1c197a3d3bf, 987654302, 00000000-0000-0000-0000-000000000000
+16-12 06:16:46.597|INFO |GamesEditor:Game GSC Audit Synthetic 001 stopped after 63 seconds.
+16-12 06:20:47.942|INFO |GamesEditor:Starting GSC Audit Synthetic 001, e4e564aa-7824-4da3-b1e0-a1c197a3d3bf, 987654302, 00000000-0000-0000-0000-000000000000
+16-12 06:21:49.105|INFO |GamesEditor:Game GSC Audit Synthetic 001 stopped after 61 seconds.
+16-12 06:41:38.567|INFO |GamesEditor:Starting GSC Audit Synthetic 001, e4e564aa-7824-4da3-b1e0-a1c197a3d3bf, 987654302, 00000000-0000-0000-0000-000000000000
+16-12 06:42:40.229|INFO |GamesEditor:Game GSC Audit Synthetic 001 stopped after 61 seconds.

@@ -1,3 +1,7 @@
+## 2026-12-16 带数据宿主续验
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的隔离 Playnite 中，B 的后台停止两次生成新档，旧档保持选中，提示定位到最新版本。A 的历史独立为 1 项。有档日历筛选和清除已核对。测试扩展调用真实控件和命令，画面为宿主 WPF 视觉树渲染。任务 1–3 和 18 整体仍待验，完整同一数据序列、未处理时连续到达、物理键盘及跨午夜和主题组合尚缺。任务 13 已复核并保留候选。产品门禁沿用同 SHA 的根入口与 Windows 双 SDK 成功结果，本批只改文档和证据。[观测记录](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/README.md)。
+
 ## 2026-12-15 当前状态：Task18可见浮层通过，任务1–3基线仍待补
 
 当前 `main` 与 `origin/main` 的产品SHA为 `652dcc0340caef524f919756a5a1fd875ba9922b`。该SHA根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit0，TRX 2,185（2,115/0/70），安装/ZIP/PEXT/六程序集身份及Windows workflow #1925基线SDK、SDK10均成功。真实隔离Playnite现能显示当前SHA的GameSaveCenter；Worker私有pipe握手身份精确匹配，dashboard读到2款合成游戏。Task18实际深色宽/窄窗日历浮层及Escape回焦已核验；无存档版本，所以有档筛选/清除、跨午夜、浅色/减少动效宿主仍待，整项“待验及原因”。Task1–3目前只有普通合成双游戏，非同名A/B、无差异备份/媒体/通知；后台GameStopped新档提示待实测。Task15画廊按钮已有9项合成Playnite唯一实机图。Task13冻结验收最后。详细SHA、截图、CI与TRX只引用Task18和Task1–3唯一README，历史候选记录仍保留。
