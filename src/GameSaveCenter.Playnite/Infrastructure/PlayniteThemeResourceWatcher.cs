@@ -29,7 +29,9 @@ namespace GameSaveCenter.Playnite.Infrastructure
             var keys = new[] { "ThemeDarkStyle", "TextBrush", "TextBrushDark", "WindowBackgroundBrush",
                 "MainWindowBackgroundBrush", "WindowBackgourndBrush", "ControlBackgroundBrush", "BackgroundBrush",
                 "DarkWindowBackgroundBrush", "DarkMainWindowBackgroundBrush", "DarkControlBackgroundBrush",
-                "DarkBackgroundBrush", "HighlightGlyphBrush", "AccentBrush", "HoverBrush" };
+                // AccentBrush is written by the local palette. Watching it here would
+                // requeue the palette on every refresh.
+                "DarkBackgroundBrush", "HighlightGlyphBrush", "HoverBrush" };
             var result = new (string, DependencyProperty)[keys.Length];
             for (var i = 0; i < keys.Length; i++)
                 result[i] = (keys[i], DependencyProperty.RegisterAttached("HostTheme" + keys[i], typeof(object),

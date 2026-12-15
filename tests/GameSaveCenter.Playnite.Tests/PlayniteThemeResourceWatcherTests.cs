@@ -34,6 +34,9 @@ public sealed class PlayniteThemeResourceWatcherTests
                     window.Resources["AccentBrush"] = System.Windows.Media.Brushes.CornflowerBlue;
                     Drain();
                     Assert.Equal(initial + 1, calls);
+                    page.Resources["AccentBrush"] = System.Windows.Media.Brushes.Coral;
+                    Drain();
+                    Assert.Equal(initial + 1, calls);
                     watcher.Dispose();
                     window.Resources["ThemeDarkStyle"] = true;
                     Drain();

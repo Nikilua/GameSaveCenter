@@ -16500,3 +16500,7 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 ## 2026-12-16 主页与设置页跟随 Playnite 主题资源变化
 
 两页原先只在加载、设置或系统参数变化时重算主题。增加共享资源监听，使用 WPF 动态资源引用观察宿主主题和强调色，合并同轮变更，卸载时解绑。仅 FollowPlaynite 自动刷新，明确浅色/深色设置保持原意。SDK 8.0.423 定向 1/1 通过，窗口资源变更合并和释放已验证。真实 Playnite 热切主题及同 SHA 门禁待验。
+
+## 2026-12-16 主题同步循环修复候选
+
+`92847d01` 本地根入口 exit 1，Windows #1958 基线与 SDK10 均失败。两侧 Q23 设置确认测试因 2 分钟无活动被中止，原始诊断位于本机 `artifacts/build-diagnostics/20261215T170952562Z-db32f6f2/`，CI 原始日志与诊断产物保留在 [run #1958](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919) 的 [基线 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919/job/152734822470) 和 [SDK10 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919/job/152734822014)。共享监听把本页写回的 AccentBrush 当宿主变更，形成重复刷新。移除该键监听，保留其余宿主资源，增加自写资源不触发测试。原失败 Q23 及主题监听各 1/1 通过。新 SHA 需完整双侧门禁，真实热切主题仍待。
