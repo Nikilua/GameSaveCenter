@@ -16488,3 +16488,7 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-15 任务 1–3 后台提示交付门禁
 
 产品 `3bee0598607be9dbab771a2be5c211fec110738d` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。隔离 Playnite 私有管道握手及主页读取两款合成游戏、3 个版本；真实退出触发的原生三选项窗口已通过进程身份核对和窗口捕获确认。桌面点击被自动审查拒绝，空 UIA 树无法确认控件，因此选择持久化与键盘操作仍待。Windows [#1951](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425937) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425998) 均 completed/success。任务 1–3 总项继续待验，后台提示显示子场景已验证。证据与清理边界见任务 1–3 唯一 README。
+
+## 2026-12-15 设置窗口跟随主窗口
+
+Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用主窗口，仅在 Owner 缺失时作为尺寸上限参考；主窗口尺寸不变，卸载时恢复原设置窗上限。现有共享主题继续使用。SDK 8.0.423 窗口行为定向 1/1 通过，覆盖有 Owner、无 Owner 和捕获主窗口三种情况。首次定向运行因两个测试分别创建 WPF Application 导致线程冲突，原始诊断保留，合并到同一 STA 场景后通过。实际 Playnite 设置窗尺寸及主题切换待最终提交门禁和宿主核验。

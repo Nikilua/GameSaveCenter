@@ -22,7 +22,41 @@ public sealed class SettingsHostWindowSizingBehaviorTests
             EnsureApplicationResources();
             VerifyOwnedWindowTracksOwner();
             VerifyUnownedWindowIsUnchanged();
+            VerifyCapturedHostTracksWithoutOwner();
         });
+    }
+
+    private static void VerifyCapturedHostTracksWithoutOwner()
+    {
+        var main = CreateWindow(1040, 720);
+        var settingsHost = CreateWindow(1480, 1080);
+        var view = new GameSaveCenterSettingsView(main);
+        main.Show();
+        settingsHost.Content = view;
+        try
+        {
+            settingsHost.Show();
+            DrainDispatcher();
+            Assert.Null(settingsHost.Owner);
+            AssertWindowFitsOwner(settingsHost, main);
+            Assert.Equal(1040, main.Width);
+            Assert.Equal(720, main.Height);
+            main.Width = 920;
+            main.Height = 620;
+            main.UpdateLayout();
+            DrainDispatcher();
+            AssertWindowFitsOwner(settingsHost, main);
+            settingsHost.Content = null;
+            DrainDispatcher();
+            Assert.Equal(double.PositiveInfinity, settingsHost.MaxWidth);
+            Assert.Equal(double.PositiveInfinity, settingsHost.MaxHeight);
+        }
+        finally
+        {
+            settingsHost.Content = null;
+            settingsHost.Close();
+            main.Close();
+        }
     }
 
     private static void VerifyOwnedWindowTracksOwner()
