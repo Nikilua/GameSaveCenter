@@ -86,10 +86,12 @@ namespace GameSaveCenter.Playnite.Views
             TextCompositionManager.AddPreviewTextInputUpdateHandler(GameSearchTextBox, OnGameSearchCompositionUpdated);
             TextCompositionManager.AddPreviewTextInputHandler(GameSearchTextBox, OnGameSearchTextInput);
             TextCompositionManager.AddTextInputHandler(GameSearchTextBox, OnGameSearchTextInput);
+            GameSearchTextBox.LostKeyboardFocus += (_, __) => gameSearchCompositionActive = false;
             TextCompositionManager.AddPreviewTextInputStartHandler(CommandDirectorySearchTextBox, OnCommandSearchCompositionStarted);
             TextCompositionManager.AddPreviewTextInputUpdateHandler(CommandDirectorySearchTextBox, OnCommandSearchCompositionUpdated);
             TextCompositionManager.AddPreviewTextInputHandler(CommandDirectorySearchTextBox, OnCommandSearchTextInput);
             TextCompositionManager.AddTextInputHandler(CommandDirectorySearchTextBox, OnCommandSearchTextInput);
+            CommandDirectorySearchTextBox.LostKeyboardFocus += (_, __) => commandSearchCompositionActive = false;
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
         }
@@ -522,13 +524,14 @@ namespace GameSaveCenter.Playnite.Views
             => commandSearchCompositionActive = true;
 
         private void OnCommandSearchCompositionUpdated(object sender, TextCompositionEventArgs e)
-            => commandSearchCompositionActive = true;
+            => commandSearchCompositionActive = TextCompositionState.IsUpdating(e.TextComposition);
 
         private void OnCommandSearchTextInput(object sender, TextCompositionEventArgs e)
-            => commandSearchCompositionActive = false;
+            => commandSearchCompositionActive = TextCompositionState.IsActive(e.TextComposition);
 
         private void CloseCommandDirectory(bool restoreFocus)
         {
+            commandSearchCompositionActive = false;
             CommandDirectoryOverlay.Visibility = Visibility.Collapsed;
             GscMotion.Normalize(CommandDirectoryPanel);
             commandDirectoryContextSnapshot = null;
@@ -1278,12 +1281,12 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnGameSearchCompositionUpdated(object sender, TextCompositionEventArgs e)
         {
-            gameSearchCompositionActive = true;
+            gameSearchCompositionActive = TextCompositionState.IsUpdating(e.TextComposition);
         }
 
         private void OnGameSearchTextInput(object sender, TextCompositionEventArgs e)
         {
-            gameSearchCompositionActive = false;
+            gameSearchCompositionActive = TextCompositionState.IsActive(e.TextComposition);
         }
 
         private void OnPickerPreviewKeyDown(object sender, KeyEventArgs e)
@@ -1341,6 +1344,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ClosePickerAndRestoreFocus()
         {
+            gameSearchCompositionActive = false;
             PickerOverlay.Visibility = Visibility.Collapsed;
             FocusGameContextButton();
         }

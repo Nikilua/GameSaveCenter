@@ -70,6 +70,7 @@ namespace GameSaveCenter.Playnite.Views
             TextCompositionManager.AddPreviewTextInputUpdateHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionUpdated);
             TextCompositionManager.AddPreviewTextInputHandler(SaveHistorySearchTextBox, OnHistorySearchTextInput);
             TextCompositionManager.AddTextInputHandler(SaveHistorySearchTextBox, OnHistorySearchTextInput);
+            SaveHistorySearchTextBox.LostKeyboardFocus += (_, __) => historySearchCompositionActive = false;
             SaveHistoryDeviceColumn.DisplayIndex = 1;
             SaveHistoryNoteColumn.DisplayIndex = 2;
             SaveHistoryStateColumn.DisplayIndex = 3;
