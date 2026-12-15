@@ -16414,3 +16414,9 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-14 Orbit 第二轮交互补全
 
 [独立样机](../../demo/Orbit/README.md) 增加多布局分页表格、日历选日、收藏备注与封面、媒体归类部分失败重试、人工待办、工具编辑、设置校验与快照。双构建零警告，104 次离屏布局和按钮流程通过，含万条样例翻页。仅预览，未替换生产逻辑。
+
+## 2026-12-15 Task1–3 当前产品 SHA 652dcc03 带数据宿主续验
+
+对照[清单第1–3项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：隔离Playnite实际显示同名游戏的两个不同ID，B历史有4个版本、画廊加载3/3张合成图；离线媒体预览可见。Task2当前宿主完成A/B交换、单条B通知已读并保留A与全局未读、进度画廊场景2→3→1排序、预览与PNG导出。导出956×272、12,809 B，SHA-256 `C29575F93084578A6274F023A211FAEA82CA998AFE709B7305E95FD017CEAD68`。Task3宿主截图分别显示计数1→2的新行状态，以及4版本时旧行被选中；两者尚未串成同一对照事件，独立新档提示弹窗/通知和重复提示仍未确认。Task1的A独立备份仍受先前Ludusavi仅配置source-b规则影响；键盘展开操作来源也未留证。三项总体都保持“待验及原因”。各场景、既有测试、每张有效截图与不引用的小黑帧文件统一留在[Task1–3唯一README](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md#2026-12-15-当前产品-sha-652dcc03-带数据宿主续验)。
+
+复用产品SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 的根入口：调用`GameSaveCenter-Run.cmd`、exit 0，TRX 2,185项（2,115通过/0失败/70跳过）、ZIP/PEXT、隔离安装0.6.73、六程序集身份与隔离Worker主页读取均通过；Windows [run #1925](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241) 两个SDK jobs均completed/success。仅增文档与宿主证据，无产品文件变化，不重复跑入口/CI。没有清理正在运行的隔离profile或其他任务输出；逻辑删除0 B。
