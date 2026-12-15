@@ -64,6 +64,8 @@ namespace GameSaveCenter.Playnite.Views
         public SaveCenterView()
         {
             InitializeComponent();
+            SizeChanged += (_, e) => SaveScopeBanner.SetViewportHeight(e.NewSize.Height);
+            IsVisibleChanged += (_, __) => { if (!IsVisible) StopSelectionFades(); };
             TextCompositionManager.AddPreviewTextInputStartHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionStarted);
             TextCompositionManager.AddPreviewTextInputUpdateHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionUpdated);
             TextCompositionManager.AddPreviewTextInputHandler(SaveHistorySearchTextBox, OnHistorySearchTextInput);
@@ -174,6 +176,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            StopSelectionFades();
             CancelHistoryInspectorTransition();
             CancelCandidateInspectorTransition();
             DetachColumnLayouts();
@@ -684,7 +687,7 @@ namespace GameSaveCenter.Playnite.Views
                 if (!candidateViewControlsCompact.HasValue || candidateViewControlsCompact.Value != compact)
                 {
                     candidateViewControlsCompact = compact;
-                    SaveCandidateViewConfigurationExpander.IsExpanded = !compact;
+                    if (compact) SaveCandidateViewConfigurationExpander.IsExpanded = false;
                 }
                 SaveHistoryRestoreAvailabilityHint.Visibility = compact
                     ? Visibility.Collapsed
@@ -832,7 +835,8 @@ namespace GameSaveCenter.Playnite.Views
             Grid.SetColumnSpan(SaveCandidateInspectorFrame, compact ? 3 : 1);
             Grid.SetRow(SaveCandidateInspectorFrame, compact ? 1 : 0);
             SaveCandidateInspectorFrame.Margin = showCandidateInspector && compact ? new Thickness(0, 10, 0, 0) : new Thickness(0);
-            var candidateInspectorHeight = Math.Min(360, Math.Max(0, pageViewportHeight * 0.30));
+            // Even on short hosts leave scrolling room between the fixed path header and decisions.
+            var candidateInspectorHeight = Math.Min(360, Math.Max(232, pageViewportHeight * 0.30));
             var candidateTopChromeHeight = SaveCandidatePageSurface.RowDefinitions[0].ActualHeight
                 + SaveCandidatePageSurface.RowDefinitions[1].ActualHeight
                 + SaveCandidatePageSurface.RowDefinitions[2].ActualHeight;
@@ -928,6 +932,7 @@ namespace GameSaveCenter.Playnite.Views
             CancelHistoryInspectorTransition();
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
                 ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
+            FadeSelection(HistorySelectionContent, e);
         }
 
         private void OnLineageGraphNodeChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -1268,6 +1273,7 @@ namespace GameSaveCenter.Playnite.Views
             CancelCandidateInspectorTransition();
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
                 ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
+            FadeSelection(CandidateSelectionContent, e);
         }
 
         private void OnSaveHistoryCompactDetailsClick(object sender, RoutedEventArgs e)
@@ -1314,6 +1320,30 @@ namespace GameSaveCenter.Playnite.Views
             FocusElement(SaveCandidateInspectorScrollViewer);
         }
 
+        private void StopSelectionFades()
+        {
+            HistorySelectionContent?.BeginAnimation(OpacityProperty, null);
+            CandidateSelectionContent?.BeginAnimation(OpacityProperty, null);
+        }
+
+        private void FadeSelection(FrameworkElement? content, SelectionChangedEventArgs change)
+        {
+            if (content == null) return;
+            var previous = content.Opacity;
+            content.BeginAnimation(OpacityProperty, null);
+            if (!IsLoaded || !content.IsVisible || change.AddedItems.Count == 0 || !IsInspectorMotionEnabled
+                || Window.GetWindow(this)?.WindowState == WindowState.Minimized) return;
+            content.BeginAnimation(OpacityProperty, new DoubleAnimation(Math.Min(0.82, previous), 1,
+                GscMotion.GetDuration(content, GscMotion.MotionDurationKind.Selection))
+            {
+                FillBehavior = FillBehavior.Stop,
+                EasingFunction = GscMotion.CreateEaseOut()
+            }, HandoffBehavior.SnapshotAndReplace);
+        }
+
+        private void OnCandidateFooterPreviewKeyDown(object sender, KeyEventArgs e)
+            => OnSaveInspectorPreviewKeyDown(SaveCandidateInspectorScrollViewer, e);
+
         private void OnSaveInspectorPreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Escape)
@@ -1340,6 +1370,7 @@ namespace GameSaveCenter.Playnite.Views
             if (IsInspectorMotionEnabled)
                 return;
 
+            StopSelectionFades();
             var layoutChanged = historyInspectorClosing || candidateInspectorClosing;
             CancelHistoryInspectorTransition();
             CancelCandidateInspectorTransition();

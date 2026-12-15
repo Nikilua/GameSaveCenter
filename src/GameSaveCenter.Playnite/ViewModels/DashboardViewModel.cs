@@ -389,10 +389,12 @@ namespace GameSaveCenter.Playnite.ViewModels
             RejectCandidateCommand = new RelayCommand(_ => Run(RejectCandidateAsync), _ => CanDecideCandidate);
             RestoreIgnoredCandidateCommand = new RelayCommand(_ => Run(RestoreIgnoredCandidateAsync),
                 _ => CanChangeCandidate && SelectedCandidate.Status == "Rejected");
-            ToggleIgnoredCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(0, !candidatePage.IgnoredOnly)), _ => CanPageCandidates);
-            PreviousCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(candidatePage.Offset - CandidatePageSize, candidatePage.IgnoredOnly)),
+            TogglePendingCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(0, false, !candidatePage.PendingOnly)),
+                _ => SupportsPendingCandidates && CanPageCandidates);
+            ToggleIgnoredCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(0, !candidatePage.IgnoredOnly, false)), _ => CanPageCandidates);
+            PreviousCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(candidatePage.Offset - CandidatePageSize, candidatePage.IgnoredOnly, candidatePage.PendingOnly)),
                 _ => CanPageCandidates && candidatePage.Offset > 0);
-            NextCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(candidatePage.Offset + CandidatePageSize, candidatePage.IgnoredOnly)),
+            NextCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(candidatePage.Offset + CandidatePageSize, candidatePage.IgnoredOnly, candidatePage.PendingOnly)),
                 _ => CanPageCandidates && candidatePage.Offset + candidatePage.Items.Count < candidatePage.Total);
             ReassignMediaCommand = new RelayCommand(_ => Run(ReassignMediaAsync), _ => !IsBusy && SelectedMedia != null && MediaTargetGame != null);
             LoadMoreMediaCommand = new RelayCommand(_ => Run(LoadMoreMediaPageAsync), _ => !IsBusy && CurrentWorkspace == WorkspaceKind.Media && SelectedGame != null && MediaPageHasMore);
@@ -846,6 +848,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 var nextSnapshot = value ?? new DashboardSnapshotDto();
                 dashboardSnapshotLoaded = value != null;
                 SetValue(ref snapshot, nextSnapshot);
+                UpdateLibraryRefreshState(failed: false);
                 NotifyOverviewSnapshotDisplaysChanged();
                 NotifyOverviewPriorityChanged();
                 OnWorkspaceStateInputsChanged();
@@ -938,7 +941,9 @@ namespace GameSaveCenter.Playnite.ViewModels
         public string OnboardingDescription => IsOnboardingPending
             ? "先确认 Worker、目录、SQLite 与备份工具可用。所有检查都是非破坏性的；你可以跳过，之后随时在维护中心重新运行。"
             : "重新运行非破坏性环境检查，确认备份链路仍然可用。";
-        private OverviewPriorityState OverviewPriority => !IsDashboardSnapshotLoaded
+        private OverviewPriorityState OverviewPriority => libraryRefreshFailed
+            ? new OverviewPriorityState("Worker", "Refresh", "本次刷新未完成", LibrarySnapshotTime, "重新读取")
+            : !IsDashboardSnapshotLoaded
             ? new OverviewPriorityState("Loading", "Refresh", "正在读取概览数据", "全库快照尚未成功返回；数字显示为 —，不把未加载当成 0。", "重新读取")
             : OverviewPriorityResolver.Resolve(Snapshot, IsOnboardingPending);
         public string OverviewPriorityKind => OverviewPriority.Kind;
@@ -2814,6 +2819,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             var started = false;
             var selectedGameId = string.Empty;
             var historyWorkspaceActive = false;
+            var feedReceived = false;
+            var priorSnapshot = Snapshot;
             try
             {
                 ApplyOnUi(() =>
@@ -2828,11 +2835,12 @@ namespace GameSaveCenter.Playnite.ViewModels
                 await plugin.EnsureWorkerAsync();
                 var taskChanges=await plugin.RequestAsync<TaskChangeFeedDto>(MessageTypes.GetTaskChanges,
                     new TaskChangeRequestDto{AfterSequence=lastTaskEventSequence,Limit=100});
+                feedReceived = true;
                 lastTaskEventSequence=taskChanges.LatestSequence;
                 // The terminal event may arrive before the snapshot, making its state diff look unchanged.
                 var selectedGameBackupArrival = historyWorkspaceActive
                     && (taskChanges.ResetRequired || HasCompletedBackupVersionArrival(taskChanges, selectedGameId));
-                var refreshDashboard=taskChanges.ResetRequired||taskChanges.Changes.Count>0||
+                var refreshDashboard=IsLibrarySnapshotStale||taskChanges.ResetRequired||taskChanges.Changes.Count>0||
                     DateTime.UtcNow-lastFullDashboardRefreshUtc>=TimeSpan.FromMinutes(1);
                 if(!refreshDashboard)return;
                 var refreshDetails = await RefreshDashboardAsync(false, true);
@@ -2852,7 +2860,12 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
             catch (Exception ex)
             {
-                ApplyOnUi(() => StatusMessage = "自动刷新暂不可用：" + ex.Message);
+                ApplyOnUi(() =>
+                {
+                    if (started && !feedReceived && ReferenceEquals(Snapshot, priorSnapshot))
+                        UpdateLibraryRefreshState(failed: true);
+                    StatusMessage = "自动刷新暂不可用：" + ex.Message;
+                });
             }
             finally
             {
@@ -2990,7 +3003,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (!dashboardRefreshRequests.IsCurrent(refreshRequest)) return false;
             if (synchronize)
             {
-                await plugin.SynchronizeAsync();
+                try { await plugin.SynchronizeAsync(); }
+                catch (Exception) when (!refreshRequest.Token.IsCancellationRequested)
+                {
+                    ApplyOnUi(() =>
+                    {
+                        if (dashboardRefreshRequests.IsCurrent(refreshRequest)) UpdateLibraryRefreshState(failed: true);
+                    });
+                    throw;
+                }
                 if (!dashboardRefreshRequests.IsCurrent(refreshRequest)) return false;
             }
             Logger.Debug($"[IPC] GetDashboard start generation={refreshRequest.Generation} synchronize={synchronize} notify={notifyTaskChanges}");
@@ -3008,13 +3029,23 @@ namespace GameSaveCenter.Playnite.ViewModels
             catch (OperationCanceledException)
             {
                 if (!dashboardRefreshRequests.IsCurrent(refreshRequest)) return false;
-                ApplyOnUi(CancelTaskPageLoad);
+                ApplyOnUi(() =>
+                {
+                    if (!dashboardRefreshRequests.IsCurrent(refreshRequest)) return;
+                    if (!refreshRequest.Token.IsCancellationRequested) UpdateLibraryRefreshState(failed: true);
+                    CancelTaskPageLoad();
+                });
                 throw;
             }
             catch (Exception ex)
             {
                 if (!dashboardRefreshRequests.IsCurrent(refreshRequest)) return false;
-                ApplyOnUi(() => FailTaskPageLoad(ex));
+                ApplyOnUi(() =>
+                {
+                    if (!dashboardRefreshRequests.IsCurrent(refreshRequest)) return;
+                    UpdateLibraryRefreshState(failed: true);
+                    FailTaskPageLoad(ex);
+                });
                 throw;
             }
             fetchTimer.Stop();
@@ -4276,7 +4307,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                         var backupsTask = LoadBackupHistoryPagesAsync(id, forceBackupHistory, lineageTargetBackupId, cancellationToken);
                         var retainCandidatePage = string.Equals(candidatePageGameId, id, StringComparison.OrdinalIgnoreCase);
                         var candidatesTask = RequestCandidatePageAsync(id, retainCandidatePage ? candidatePage.Offset : 0,
-                            retainCandidatePage && candidatePage.IgnoredOnly, cancellationToken);
+                            retainCandidatePage && candidatePage.IgnoredOnly, !retainCandidatePage || candidatePage.PendingOnly, cancellationToken);
                         await Task.WhenAll(backupsTask, candidatesTask);
                         if (!IsCurrentDetailsLoad(id, cancellationToken, requestGeneration, requestWorkspace)) return;
                         ApplyOnUi(() =>
@@ -5224,8 +5255,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             var id = SelectedGame.PlayniteId;
             var scan = await plugin.RequestAsync<SaveCandidateScanDto>(MessageTypes.ScanSaveCandidates, new DetectionRequestDto { PlayniteId = id }, TimeSpan.FromMinutes(20));
             if (!IsSelectedGame(id)) return;
-            ConfirmSuccess($"扫描命中 {scan.HitCount} 个路径，本次新增 {scan.NewCount} 个，当前待确认 {scan.PendingCount} 个");
-            await LoadDetailsAsync(expectedGameId: id);
+            await ReloadAfterCandidateChangeAsync(id,
+                $"扫描命中 {scan.HitCount} 个路径，本次新增 {scan.NewCount} 个，当前待确认 {scan.PendingCount} 个");
         }
 
         private async Task ValidateAsync()
@@ -6912,7 +6943,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 LoadMoreBackupHistoryCommand,
                 AddManagedRuleCommand, RefreshManagedRulesCommand, EnableManagedRuleCommand, DisableManagedRuleCommand, RemoveManagedRuleCommand,
                 AddMediaSourceCommand, PreviewMediaSourceCommand, AcceptCandidateCommand, RejectCandidateCommand,
-                RestoreIgnoredCandidateCommand, ToggleIgnoredCandidatesCommand, PreviousCandidatesCommand, NextCandidatesCommand, ReassignMediaCommand,
+                RestoreIgnoredCandidateCommand, ToggleIgnoredCandidatesCommand, TogglePendingCandidatesCommand, PreviousCandidatesCommand, NextCandidatesCommand, ReassignMediaCommand,
                 UpdateMediaMetadataCommand, FavoriteSelectedMediaCommand, UnfavoriteSelectedMediaCommand, CommentSelectedMediaCommand,
                 OpenSelectedMediaCommand,RevealSelectedMediaCommand,PreviousMediaCommand,NextMediaCommand,
                 LoadMoreMediaCommand, ReloadMediaWindowCommand, ReloadMediaDuplicateGroupsCommand, AddSelectedMediaToComparisonCommand, ClearMediaComparisonCommand, ToggleMediaComparisonWorkspaceCommand, PreviousMediaComparisonCandidateCommand, NextMediaComparisonCandidateCommand, MarkMediaComparisonToKeepCommand, MarkMediaComparisonToReviewCommand, ClearMediaComparisonOpinionCommand, CreateMediaComparisonClassificationPreviewCommand, ApplyMediaFilterPresetCommand, SaveMediaFilterPresetCommand, RenameMediaFilterPresetCommand, DeleteMediaFilterPresetCommand, OpenCloudQueueCommand, OpenMediaWorkspaceCommand, OpenActivityCommand, OpenRecentAccessCommand, OpenSelectedFindingNavigationCommand, RefreshCloudTransfersCommand, LoadMoreCloudTransfersCommand, ClearCloudTransferFiltersCommand, VerifyCloudTransferCommand, RetryCloudUploadCommand,

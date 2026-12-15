@@ -1,7 +1,9 @@
 using System;
+using System.Threading;
 using System.Windows;
 using System.Windows.Media;
 using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.Views;
 using Xunit;
 
 namespace GameSaveCenter.Playnite.Tests;
@@ -36,6 +38,36 @@ public sealed class BlueprintPaletteBehaviorTests
         AdaptiveThemePaletteFactory.ApplyDemoCoreResources(resources, dark, highContrast: false);
         Assert.Equal(text, ColorOf(resources, "GscBlueprintSecondaryTextBrush"));
         Assert.Equal(stroke, ColorOf(resources, "GscBlueprintControlOutlineBrush"));
+    }
+
+    [Fact]
+    public void VeryNarrowViewportBorrowsWidthWithoutPersistingSidebarPreference()
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            error = Record.Exception(() =>
+            {
+                var shell = new AcrylicProductionShellView();
+                var preferenceWrites = 0;
+                shell.SidebarCollapsedChanged = _ => preferenceWrites++;
+                shell.ApplyResponsiveLayout(1040, 700);
+                Assert.Equal(270d, shell.SidebarWidthForAudit);
+
+                shell.ApplyResponsiveLayout(620, 500);
+                Assert.Equal(72d, shell.SidebarWidthForAudit);
+                shell.ApplyResponsiveLayout(710, 600);
+                Assert.Equal(72d, shell.SidebarWidthForAudit);
+
+                shell.ApplyResponsiveLayout(740, 640);
+                Assert.Equal(270d, shell.SidebarWidthForAudit);
+                Assert.Equal(0, preferenceWrites);
+            });
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(15)));
+        Assert.Null(error);
     }
 
     private static Color ColorOf(ResourceDictionary resources, string key) =>

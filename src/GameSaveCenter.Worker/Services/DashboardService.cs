@@ -57,7 +57,7 @@ public sealed class DashboardService
         var ludusaviVersion = _cachedLudusaviVersion;
         QueueLudusaviVersionRefresh();
         var gameNames=games.ToDictionary(x=>x.Descriptor.PlayniteId,x=>x.Descriptor.Name,StringComparer.OrdinalIgnoreCase);
-        var activities = audit.Select(x => ActivityTimelineMapper.Map(x, gameNames)).ToList();
+        var activities = audit.Select(x => MapLibraryActivity(x, gameNames)).ToList();
         foreach(var finding in findings)
         {
             if(!string.IsNullOrWhiteSpace(finding.PlayniteId) && gameNames.TryGetValue(finding.PlayniteId,out var gameName))
@@ -74,6 +74,15 @@ public sealed class DashboardService
             RunningGames=active.Count,PendingCloudTasks=taskSummary.PendingCloudCount,TaskSummary=taskSummary,TodaySucceededTaskCount=todaySucceededTaskCount,
             UnassignedMediaCount=counts.Unassigned,HealthInspection=healthInspection,CloudTransfers=cloudTransfers,RecentTasks=tasks,Findings=findings,RecentAudit=audit,RecentActivities=activities
         };
+        try
+        {
+            snapshot.LibraryBackupTotals = await _store.GetLibraryBackupTotalsAsync(token).ConfigureAwait(false);
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException ex) when (!token.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "Library index totals unavailable; displaying the remaining dashboard data.");
+        }
+
         foreach(var record in games)
         {
             var game=record.Descriptor;
@@ -120,6 +129,19 @@ public sealed class DashboardService
         _logger.LogDebug("[PERF] DashboardSnapshot fetch={FetchMs}ms games={Games} tasks={Tasks} findings={Findings} audit={Audit}",
             stopwatch.ElapsedMilliseconds,snapshot.Games.Count,snapshot.RecentTasks.Count,snapshot.Findings.Count,snapshot.RecentAudit.Count);
         return snapshot;
+    }
+
+    internal static ActivityEntryDto MapLibraryActivity(AuditLogEntryDto audit, IReadOnlyDictionary<string, string> gameNames)
+    {
+        var entry = ActivityTimelineMapper.Map(audit, gameNames);
+        entry.IsSavePathEvent = audit.Category is "Detection" or "SavePathDetection";
+        if (entry.IsSavePathEvent && audit.Message == "Rejected save path candidate")
+        {
+            // A persisted decision, not an operation rejected by the Worker.
+            entry.Result = "Info";
+            entry.Summary = "已忽略一条存档路径候选";
+        }
+        return entry;
     }
 
     private static (DateTime StartUtc,DateTime EndUtc) GetCurrentLocalDayUtc()

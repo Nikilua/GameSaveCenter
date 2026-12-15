@@ -1,0 +1,152 @@
+using System;
+using System.ComponentModel;
+using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Converters;
+using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.ViewModels;
+
+namespace GameSaveCenter.Playnite.Views
+{
+    // Rectangles with image brushes do not add the bitmap's natural size to layout.
+    public sealed class BlueprintGameArtwork : Grid
+    {
+        public static readonly DependencyProperty GameProperty = DependencyProperty.Register(
+            nameof(Game), typeof(GameStatusDto), typeof(BlueprintGameArtwork), new PropertyMetadata(null, OnSourceChanged));
+        public static readonly DependencyProperty OwnerProperty = DependencyProperty.Register(
+            nameof(Owner), typeof(DashboardViewModel), typeof(BlueprintGameArtwork), new PropertyMetadata(null, OnSourceChanged));
+
+        public GameStatusDto? Game { get => (GameStatusDto?)GetValue(GameProperty); set => SetValue(GameProperty, value); }
+        public DashboardViewModel? Owner { get => (DashboardViewModel?)GetValue(OwnerProperty); set => SetValue(OwnerProperty, value); }
+
+        private readonly Rectangle previous = new Rectangle();
+        private readonly Rectangle current = new Rectangle();
+        private CancellationTokenSource? loading;
+        private Window? host;
+        private string? gameId;
+        private int decodeWidth;
+        private int generation;
+
+        public BlueprintGameArtwork()
+        {
+            IsHitTestVisible = false;
+            Children.Add(previous);
+            Children.Add(current);
+            Loaded += (_, __) =>
+            {
+                host = Window.GetWindow(this);
+                if (host != null) host.StateChanged += OnHostStateChanged;
+                SystemParameters.StaticPropertyChanged += OnSystemChanged;
+                UpdateSource(true);
+            };
+            Unloaded += (_, __) =>
+            {
+                if (host != null) host.StateChanged -= OnHostStateChanged;
+                SystemParameters.StaticPropertyChanged -= OnSystemChanged;
+                host = null;
+                ClearArtwork();
+            };
+            SizeChanged += (_, __) => UpdateSource(false);
+            IsVisibleChanged += (_, __) => UpdateSource(false);
+        }
+
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            UpdateSource(false);
+        }
+
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (!IsLoaded) return;
+            if (e.Property == AdaptiveThemePaletteFactory.HighContrastActiveProperty) UpdateSource(true);
+            if (e.Property == AdaptiveThemePaletteFactory.MotionEnabledActiveProperty && !CanAnimate) StopFade();
+        }
+
+        private bool CanAnimate => AdaptiveThemePaletteFactory.GetMotionEnabledActive(this) && GscMotion.IsEnabled(true);
+        private void OnHostStateChanged(object? sender, EventArgs e) => UpdateSource(false);
+        private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SystemParameters.HighContrast)) UpdateSource(true);
+            if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation) && !CanAnimate) StopFade();
+        }
+
+        private static void OnSourceChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
+            => ((BlueprintGameArtwork)target).UpdateSource(true);
+
+        private void StopFade()
+        {
+            current.BeginAnimation(OpacityProperty, null);
+            previous.Fill = null;
+        }
+
+        private void ClearArtwork()
+        {
+            generation++;
+            loading?.Cancel();
+            loading = null;
+            StopFade();
+            current.Fill = null;
+            gameId = null;
+        }
+
+        private async void UpdateSource(bool refresh)
+        {
+            var owner = Owner;
+            var id = Game?.PlayniteId;
+            if (owner == null || string.IsNullOrWhiteSpace(id) || !IsLoaded || !IsVisible || ActualWidth <= 0 ||
+                host?.WindowState == WindowState.Minimized || SystemParameters.HighContrast ||
+                AdaptiveThemePaletteFactory.GetHighContrastActive(this))
+            {
+                ClearArtwork();
+                return;
+            }
+
+            var pixels = (int)Math.Min(2048, Math.Ceiling(ActualWidth * VisualTreeHelper.GetDpi(this).DpiScaleX / 128) * 128);
+            if (!refresh && gameId == id && decodeWidth == pixels) return;
+            if (gameId != id) ClearArtwork();
+            gameId = id;
+            decodeWidth = pixels;
+            var request = ++generation;
+            loading?.Cancel();
+            StopFade();
+            using var source = new CancellationTokenSource();
+            loading = source;
+            try
+            {
+                for (var index = 0; index < 2; index++)
+                {
+                    var path = owner.GetLibraryArtwork(id!, cover: index == 1);
+                    if (path == null) continue;
+                    var image = await AsyncThumbnailLoader.LoadAsync(path, pixels, source.Token, preserveSourceSize: true);
+                    if (request != generation || source.IsCancellationRequested || gameId != id) return;
+                    if (image == null) continue;
+                    if ((current.Fill as ImageBrush)?.ImageSource == image) return;
+                    previous.Fill = current.Fill;
+                    current.Fill = new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Right };
+                    if (!CanAnimate) { StopFade(); return; }
+                    var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Slow))
+                    {
+                        EasingFunction = GscMotion.CreateEaseOut(),
+                        FillBehavior = FillBehavior.Stop
+                    };
+                    fade.Completed += (_, __) => { if (request == generation) StopFade(); };
+                    current.BeginAnimation(OpacityProperty, fade, HandoffBehavior.SnapshotAndReplace);
+                    return;
+                }
+                current.Fill = null;
+            }
+            catch (OperationCanceledException) when (source.IsCancellationRequested) { }
+            finally
+            {
+                if (request == generation) loading = null;
+            }
+        }
+    }
+}

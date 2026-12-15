@@ -4,6 +4,15 @@ using System.IO;
 
 namespace GameSaveCenter.Contracts
 {
+    /// <summary>One unpaged index snapshot, scoped to games known to this Worker.</summary>
+    public sealed class LibraryBackupTotalsDto
+    {
+        public long BackedUpGames { get; set; }
+        public long Versions { get; set; }
+        public long IndexedBytes { get; set; }
+        public long CandidatesToReview { get; set; }
+    }
+
     /// <summary>Dashboard snapshot returned in a single request.</summary>
     public sealed class DashboardSnapshotDto
     {
@@ -19,6 +28,8 @@ namespace GameSaveCenter.Contracts
         public string LudusaviExecutable { get; set; } = string.Empty;
         public string LudusaviBackupDirectory { get; set; } = string.Empty;
         public BackupStorageFormat BackupFormat { get; set; } = BackupStorageFormat.Zip;
+        // Null for a legacy Worker or failed aggregate, never a synthetic zero.
+        public LibraryBackupTotalsDto? LibraryBackupTotals { get; set; }
         public int ManagedGames { get; set; }
         public int MatchedGames { get; set; }
         public int RunningGames { get; set; }
@@ -43,6 +54,8 @@ namespace GameSaveCenter.Contracts
     /// <summary>One curated business activity shown in the Overview timeline.</summary>
     public sealed class ActivityEntryDto
     {
+        // Only a known detection audit category can be routed to the path workspace.
+        public bool IsSavePathEvent { get; set; }
         /// <summary>Stable Playnite game id when the event is scoped to a game; empty for global events.</summary>
         public string PlayniteId { get; set; } = string.Empty;
         public string Kind { get; set; } = "Maintenance";

@@ -26,10 +26,19 @@ namespace GameSaveCenter.Playnite.Views
         private bool mediaInspectorOpen;
         private bool mediaInboxInspectorOpen;
         private bool mediaInboxHistoryOpen;
+        private bool inboxSuggestionOpen;
+        private int lastInboxSelectionCount;
+        private string? pendingInboxResultMode;
+        private int pendingInboxResultIndex;
         private bool mediaComparisonWorkspaceUserOverride;
         private bool mediaComparisonWipeMode;
         private bool mediaComparisonWipeDragging;
         private bool mediaSelectionTransitionQueued;
+        private readonly DataTemplate mediaTileTemplate;
+        private int mediaLayoutGeneration;
+        private int mediaColumnCount = 1;
+        private FrameworkElement? mediaSelectionRing;
+        private FrameworkElement? mediaHoverOverlay;
         private bool uiAnimationsEnabled;
         private double mediaComparisonWipePosition = 0.5d;
         private readonly MediaComparisonViewportState mediaComparisonViewportState = new MediaComparisonViewportState();
@@ -59,6 +68,12 @@ namespace GameSaveCenter.Playnite.Views
         public MediaCenterView()
         {
             InitializeComponent();
+            mediaTileTemplate = MediaGrid.ItemTemplate;
+            MediaGridMode.Checked += OnMediaDisplayModeChanged;
+            MediaListMode.Checked += OnMediaDisplayModeChanged;
+            MediaGrid.Loaded += (_, _) => ResizeMediaCards();
+            MediaGrid.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnLibraryScrollChanged));
+            MediaComparisonWorkspace.IsVisibleChanged += (_, _) => Reveal(MediaComparisonWorkspace, GscMotion.Transition);
             MediaComparisonFirstImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
             MediaComparisonSecondImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
             mediaFilterPresetRowGap = new WrapPanelRowGapController(MediaFilterPresetRow);
@@ -88,6 +103,8 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            ResetLibraryMotion();
+            mediaLayoutGeneration++;
             StopMediaComparisonPan();
             StopMediaComparisonWipeDrag();
             InvalidatePendingAnchorRestore();
@@ -152,6 +169,20 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (MediaInboxPageSurface.IsVisible && sender is DashboardViewModel inbox)
+            {
+                if (e.PropertyName == nameof(DashboardViewModel.MediaClassificationPreview)
+                    && inbox.MediaClassificationPreview != null && MediaInboxGrid.SelectedItem != null)
+                    OpenInboxSuggestions(inbox);
+                if (e.PropertyName == nameof(DashboardViewModel.HasMediaInboxBatchFailures))
+                {
+                    pendingInboxResultMode = inbox.MediaInboxMode;
+                    pendingInboxResultIndex = MediaInboxGrid.SelectedIndex;
+                }
+                if (e.PropertyName == nameof(DashboardViewModel.IsBusy) && !inbox.IsBusy && pendingInboxResultMode != null)
+                    RestoreInboxResultFocus(inbox);
+            }
+
             if (string.Equals(e.PropertyName, nameof(DashboardViewModel.MediaComparisonWorkspaceOpen), StringComparison.Ordinal)
                 && !mediaComparisonWorkspaceUserOverride
                 && responsiveHeight > 0
@@ -237,6 +268,82 @@ namespace GameSaveCenter.Playnite.Views
             ApplyResponsiveLayout(responsiveWidth, responsiveHeight);
         }
 
+        private void OnInboxPageUnloaded(object sender, RoutedEventArgs e)
+        {
+            pendingInboxResultMode = null;
+            inboxSuggestionOpen = false;
+            GscMotion.Normalize(MediaInboxSecondaryActions);
+            GscMotion.Normalize(MediaInboxSuggestionCard);
+        }
+
+        private bool InboxMotionAllowed => IsVisible && MediaInboxPageSurface.IsVisible
+            && Window.GetWindow(this)?.WindowState != WindowState.Minimized && GscMotion.IsEnabled(UiAnimationsEnabled);
+
+        private void OpenInboxSuggestions(DashboardViewModel inbox)
+        {
+            var preview = inbox.MediaClassificationPreview;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (attachedViewModel != inbox || inbox.MediaClassificationPreview != preview
+                    || !MediaInboxPageSurface.IsVisible || MediaInboxGrid.SelectedItem == null) return;
+                mediaInboxHistoryOpen = false;
+                mediaInboxInspectorOpen = true;
+                inboxSuggestionOpen = true;
+                ApplyResponsiveLayout(responsiveWidth, responsiveHeight);
+                FocusElement(MediaInboxInspectorScrollViewer);
+                MediaInboxSuggestionCard.BringIntoView();
+                if (InboxMotionAllowed)
+                    GscMotion.AnimateEntrance(MediaInboxSuggestionCard, 16, 0, GscMotion.Normal, GscMotion.Normal);
+            }));
+        }
+
+        private void RestoreInboxResultFocus(DashboardViewModel inbox)
+        {
+            var mode = pendingInboxResultMode;
+            pendingInboxResultMode = null;
+            if (mode != inbox.MediaInboxMode || !MediaInboxPageSurface.IsVisible) return;
+            var failures = new HashSet<string>(inbox.MediaInboxBatchFailures.Select(item => item.MediaId), StringComparer.OrdinalIgnoreCase);
+            var remaining = MediaInboxGrid.Items.OfType<MediaItemDto>().Where(item => failures.Contains(item.MediaId)).ToList();
+            // The refreshed list owns new DTOs. Restore by stable ID only, never
+            // by index or file name, and do not silently select a replacement.
+            if (remaining.Count > 0)
+            {
+                MediaInboxGrid.SelectedItems.Clear();
+                foreach (var item in remaining) MediaInboxGrid.SelectedItems.Add(item);
+            }
+            if (!IsKeyboardFocusWithin || MediaInboxGrid.Items.Count == 0) return;
+            var next = remaining.FirstOrDefault() ?? MediaInboxGrid.Items[Math.Max(0, Math.Min(pendingInboxResultIndex, MediaInboxGrid.Items.Count - 1))];
+            MediaInboxGrid.ScrollIntoView(next);
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (attachedViewModel == inbox && mode == inbox.MediaInboxMode && MediaInboxGrid.IsVisible && IsKeyboardFocusWithin
+                    && MediaInboxGrid.ItemContainerGenerator.ContainerFromItem(next) is DataGridRow row)
+                    FocusElement(row);
+            }));
+        }
+
+        private void OnInboxCheckPointer(object sender, MouseButtonEventArgs e)
+        {
+            // Let the DataGrid remain the only selection model. Intercept before
+            // the enclosing cell clears a previous extended selection.
+            if (e.ChangedButton != MouseButton.Left) return;
+            ToggleInboxRow((CheckBox)sender);
+            e.Handled = true;
+        }
+
+        private void OnInboxCheckClick(object sender, RoutedEventArgs e)
+        {
+            ToggleInboxRow((CheckBox)sender);
+            e.Handled = true;
+        }
+
+        private void ToggleInboxRow(CheckBox check)
+        {
+            if (!(check.DataContext is MediaItemDto item) || !MediaInboxGrid.Items.Contains(item)) return;
+            if (MediaInboxGrid.SelectedItems.Contains(item)) MediaInboxGrid.SelectedItems.Remove(item);
+            else MediaInboxGrid.SelectedItems.Add(item);
+        }
+
         private void OnMediaInboxSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (MediaInboxGrid == null || MediaInboxBatchSelectionSummary == null)
@@ -247,6 +354,7 @@ namespace GameSaveCenter.Playnite.Views
             // compact drawer implicitly after a collection refresh or a mode switch;
             // the user must explicitly request details for the newly selected item.
             mediaInboxInspectorOpen = false;
+            inboxSuggestionOpen = false;
             UpdateMediaInboxSelectionSummary();
             UpdateMediaSelectionSummary();
             CommandManager.InvalidateRequerySuggested();
@@ -292,6 +400,11 @@ namespace GameSaveCenter.Playnite.Views
                     : ignored
                         ? $"已选 {totalCount} 项 · 可恢复到待归类"
                         : $"已选 {totalCount} 项 · 可批量处理";
+            if (lastInboxSelectionCount == 0 && totalCount > 0 && InboxMotionAllowed)
+                GscMotion.AnimateEntrance(MediaInboxSecondaryActions, 6, GscMotion.Selection, GscMotion.Selection);
+            else if (totalCount == 0)
+                GscMotion.Normalize(MediaInboxSecondaryActions);
+            lastInboxSelectionCount = totalCount;
             MediaInboxClearSelectionButton.Visibility = totalCount > 0
                 ? Visibility.Visible
                 : Visibility.Collapsed;
@@ -398,8 +511,123 @@ namespace GameSaveCenter.Playnite.Views
                 if (MediaSelectedPreviewImage != null)
                     MediaSelectedPreviewImage.UiAnimationsEnabled = value;
                 if (!value && MediaInspectorFrame != null)
-                    GscMotion.Normalize(MediaInspectorFrame);
+                    ResetLibraryMotion();
             }
+        }
+
+        private void ResetLibraryMotion()
+        {
+            if (mediaSelectionRing != null) GscMotion.Normalize(mediaSelectionRing);
+            if (mediaHoverOverlay != null) GscMotion.Normalize(mediaHoverOverlay);
+            mediaSelectionRing = mediaHoverOverlay = null;
+            GscMotion.Normalize(MediaComparisonWorkspace);
+        }
+
+        private void Reveal(FrameworkElement element, TimeSpan duration)
+        {
+            GscMotion.Normalize(element);
+            if (element.IsVisible && Window.GetWindow(this)?.WindowState != WindowState.Minimized &&
+                GscMotion.IsEnabled(UiAnimationsEnabled && AdaptiveThemePaletteFactory.GetMotionEnabledActive(this)))
+                GscMotion.AnimateEntrance(element, 0, duration, duration);
+        }
+
+        private void OnMediaCardHover(object sender, MouseEventArgs e)
+        {
+            if (sender is not ListBoxItem row || !row.IsLoaded || VisualTreeHelper.GetChildrenCount(row) == 0 ||
+                row.Template?.FindName("MediaHover", row) is not FrameworkElement overlay)
+                return;
+            if (mediaHoverOverlay != null) GscMotion.Normalize(mediaHoverOverlay);
+            mediaHoverOverlay = row.IsMouseOver ? overlay : null;
+            if (mediaHoverOverlay != null) Reveal(mediaHoverOverlay, GscMotion.Hover);
+        }
+
+        private void OnFilterFavorites(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is DashboardViewModel vm)
+                vm.MediaFilter = vm.MediaFilter == "收藏" ? "全部" : "收藏";
+        }
+
+        private void OnMediaLibraryHeaderSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!e.WidthChanged) return;
+            var narrow = e.NewSize.Width < 600;
+            Grid.SetColumnSpan(MediaModeActions, narrow ? 3 : 1);
+            Grid.SetRow(MediaLibraryFilters, narrow ? 1 : 0);
+            Grid.SetColumn(MediaLibraryFilters, narrow ? 0 : 1);
+            Grid.SetColumnSpan(MediaLibraryFilters, narrow ? 2 : 1);
+            Grid.SetRow(MediaLibraryClear, narrow ? 1 : 0);
+            MediaModeActions.Margin = narrow ? new Thickness(0, 0, 0, 8) : new Thickness(0, 0, 10, 0);
+        }
+
+        private void OnMediaDisplayModeChanged(object sender, RoutedEventArgs e)
+        {
+            // No requery, collection swap or selection reset: both layouts use the same generator.
+            MediaGrid.ItemTemplate = MediaListMode.IsChecked == true
+                ? (DataTemplate)MediaGrid.FindResource("MediaLibraryListTemplate")
+                : mediaTileTemplate;
+            ResizeMediaCards();
+        }
+
+        private void OnLibraryScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (e.ViewportWidthChange != 0) ResizeMediaCards();
+        }
+
+        private void ResizeMediaCards()
+        {
+            var panel = FindDescendant<VirtualizingWrapPanel>(MediaGrid);
+            if (panel == null || !panel.IsVisible || panel.ViewportWidth < 1) return;
+            var width = Math.Floor(panel.ViewportWidth);
+            var list = MediaListMode.IsChecked == true;
+            const double gap = 12;
+            var columns = list ? 1 : Math.Max(1, (int)Math.Floor((width + gap) / (180 + gap)));
+            var cardWidth = list ? width : Math.Min(260, Math.Floor((width + gap) / columns) - gap);
+            var cardHeight = list ? 72 : Math.Round(cardWidth * 9d / 16d) + 56;
+            var rowGap = list ? 8 : gap;
+            if (panel.ItemWidth == cardWidth && panel.ItemHeight == cardHeight && panel.VerticalSpacing == rowGap) return;
+
+            // Capture the previous first row in O(1), before invalidating panel measure.
+            // A page load or game/filter change owns its own restore and always takes priority.
+            var oldStep = panel.ItemHeight + panel.VerticalSpacing;
+            var oldRow = (int)Math.Floor(panel.VerticalOffset / oldStep);
+            var firstIndex = oldRow * mediaColumnCount;
+            var firstId = firstIndex < MediaGrid.Items.Count ? GetMediaId(MediaGrid.Items[firstIndex]) : null;
+            var fraction = (panel.VerticalOffset - oldRow * oldStep) / oldStep;
+            var layout = ++mediaLayoutGeneration;
+            var context = anchorRestoreGeneration;
+            mediaColumnCount = columns;
+            panel.ItemWidth = cardWidth;
+            panel.ItemHeight = cardHeight;
+            panel.HorizontalSpacing = list ? 0 : gap;
+            panel.VerticalSpacing = rowGap;
+
+            if (string.IsNullOrEmpty(firstId) || selectionRestoreQueued || pendingMediaAnchor != null) return;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (!panel.IsVisible || layout != mediaLayoutGeneration || context != anchorRestoreGeneration ||
+                    selectionRestoreQueued || pendingMediaAnchor != null) return;
+                var index = firstIndex < MediaGrid.Items.Count && GetMediaId(MediaGrid.Items[firstIndex]) == firstId
+                    ? firstIndex : FindItemIndex(MediaGrid, firstId!);
+                if (index >= 0)
+                    panel.SetVerticalOffset((index / columns + fraction) * (cardHeight + rowGap));
+            }));
+        }
+
+        private void OnMediaThumbnailSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (sender is not MediaThumbnailPreview thumbnail || e.NewSize.Width <= 0) return;
+            // Small buckets avoid a fresh asynchronous decode for every pixel of a resize.
+            var pixels = e.NewSize.Width * VisualTreeHelper.GetDpi(thumbnail).DpiScaleX;
+            var decodeWidth = Math.Min(544, Math.Max(96, (int)Math.Ceiling(pixels / 32d) * 32));
+            if (thumbnail.PreviewWidth != decodeWidth) thumbnail.PreviewWidth = decodeWidth;
+        }
+
+        private void OnMediaPreviewSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!e.WidthChanged || e.NewSize.Width <= 0) return;
+            MediaPreviewPanel.Height = Math.Max(120, Math.Min(290, e.NewSize.Width * 9d / 16d));
+            var pixels = e.NewSize.Width * VisualTreeHelper.GetDpi(MediaPreviewPanel).DpiScaleX;
+            MediaSelectedPreviewImage.PreviewWidth = Math.Min(1280, Math.Max(320, (int)Math.Ceiling(pixels / 64d) * 64));
         }
 
         private void OnMediaComparisonWorkspaceSizeChanged(object sender, SizeChangedEventArgs e)
@@ -960,6 +1188,12 @@ namespace GameSaveCenter.Playnite.Views
                 const double inboxTableMinimumWidth = 800;
                 const double inboxInspectorMinimumWidth = 420;
                 var inboxStack = inboxAvailableWidth < inboxTableMinimumWidth + inboxInspectorMinimumWidth + 14;
+                if (!inboxStack)
+                {
+                    var usableWidth = inboxAvailableWidth - 14;
+                    inboxInspectorWidth = new GridLength(Math.Min(usableWidth - inboxTableMinimumWidth,
+                        Math.Max(inboxInspectorMinimumWidth, usableWidth * 0.38)));
+                }
                 var hasInboxSelection = MediaInboxGrid.SelectedItem != null;
                 var showInboxInspector = inboxStack
                     ? mediaInboxHistoryOpen || (mediaInboxInspectorOpen && hasInboxSelection)
@@ -1059,7 +1293,8 @@ namespace GameSaveCenter.Playnite.Views
                 // side by side until the compact breakpoint instead of hiding the
                 // inspector at ordinary 1040 DIP layouts.
                 var wasWideDetailLayout = detailBreakpoint.IsInitialized && !detailBreakpoint.IsCompact;
-                var stack = detailBreakpoint.Evaluate(width);
+                // Keep the shared hysteresis around the content-space 960 DIP breakpoint.
+                var stack = detailBreakpoint.Evaluate(width + ResponsiveLayoutCoordinator.DetailCompactThreshold - 960d);
                 // The current-game batch summary and three actions wrap in compact
                 // workspaces below 700 DIP; restore authored margins once they fit.
                 mediaCurrentBatchActionRowGap.SetRowGap(width < 700d
@@ -1067,10 +1302,9 @@ namespace GameSaveCenter.Playnite.Views
                     : 0d);
                 if (wasWideDetailLayout && stack
                     && MediaGrid.SelectedItem != null
-                    && MediaInspectorScrollViewer.Visibility == Visibility.Visible)
+                    && MediaInspectorFrame.IsKeyboardFocusWithin)
                 {
-                    // Keep the same selected inspector open when it moves below the
-                    // table. Its ScrollViewer and keyboard target are not recreated.
+                    // Preserve keyboard focus while moving the existing editor into a drawer.
                     mediaInspectorOpen = true;
                 }
                 if (stack)
@@ -1126,30 +1360,32 @@ namespace GameSaveCenter.Playnite.Views
                     if (MediaGrid.SelectedItem != null)
                         MediaInspectorScrollViewer.Visibility = Visibility.Visible;
                 }
+                if (MediaGrid.SelectedItem == null)
+                    MediaInspectorScrollViewer.Visibility = Visibility.Collapsed;
                 var showInspector = MediaInspectorScrollViewer.Visibility == Visibility.Visible;
                 MediaInspectorFrame.Visibility = showInspector ? Visibility.Visible : Visibility.Collapsed;
-                var inspectorWidth = MediaCurrentLayout.TryFindResource("GscMediaCurrentInspectorWidth") is GridLength gl
-                    ? gl
-                    : new GridLength(0.75, GridUnitType.Star);
-                MediaCurrentLayout.ColumnDefinitions[1].Width = showInspector && !stack ? new GridLength(14) : new GridLength(0);
-                MediaCurrentLayout.ColumnDefinitions[2].Width = showInspector && !stack ? inspectorWidth : new GridLength(0);
-                MediaCurrentLayout.RowDefinitions[1].Height = showInspector && stack
-                    ? new GridLength(1, GridUnitType.Auto)
-                    : new GridLength(0);
+                var drawer = showInspector && stack;
+                var drawerWidth = MediaCurrentLayout.TryFindResource("GscMediaCurrentInspectorWidth") is GridLength gl && gl.IsAbsolute
+                    ? gl.Value : 400;
+                MediaCurrentLayout.ColumnDefinitions[1].Width = new GridLength(showInspector && !stack ? 16 : 0);
+                MediaCurrentLayout.ColumnDefinitions[2].Width = showInspector && !stack
+                    ? new GridLength(32d / 68d, GridUnitType.Star) : new GridLength(0);
+                MediaCurrentLayout.RowDefinitions[1].Height = drawer ? GridLength.Auto : new GridLength(0);
                 Grid.SetColumn(MediaInspectorFrame, stack ? 0 : 2);
                 Grid.SetColumnSpan(MediaInspectorFrame, stack ? 3 : 1);
-                Grid.SetRow(MediaInspectorFrame, stack ? 1 : 0);
-                MediaInspectorFrame.Margin = showInspector && stack ? new Thickness(0, 10, 0, 0) : new Thickness(0);
-                // The inspector itself always uses the demo's details-first layout:
-                // 媒体详情 -> 文件名/路径 -> 预览 -> 收藏/备注/保存/打开.
-                // Responsive work only moves that complete inspector beside/below the media list;
-                // it never rewrites the inspector's internal visual tree during a resize.
-                // Give a real inspector its own finite scroll channel only when it is stacked;
-                // an empty selection must not retain a hidden capped surface.
-                var mediaInspectorHeight = Math.Min(220, Math.Max(0, pageViewportHeight * 0.30));
-                var mediaInspectorBudget = showInspector && stack
-                    ? mediaInspectorHeight + 30 + MediaInspectorFrame.Margin.Top + MediaInspectorFrame.Margin.Bottom
-                    : 0;
+                MediaInspectorFrame.HorizontalAlignment = drawer && width >= 680 ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+                MediaInspectorFrame.Width = drawer && width >= 680 ? drawerWidth : double.NaN;
+                MediaInspectorBack.Visibility = drawer ? Visibility.Visible : Visibility.Collapsed;
+                MediaCurrentTableFrame.IsEnabled = !drawer;
+                MediaCurrentTableFrame.Visibility = drawer && width < 680 ? Visibility.Hidden : Visibility.Visible;
+
+                // In a short viewport keep both scroll channels finite. The underlying library
+                // retains its scroll anchor; the drawer's header and actions never scroll away.
+                var shortDrawer = drawer && height <= 600;
+                var mediaInspectorHeight = shortDrawer
+                    ? Math.Min(220, Math.Max(0, pageViewportHeight * 0.30))
+                    : Math.Max(180, pageViewportHeight - 130);
+                var mediaInspectorBudget = shortDrawer ? mediaInspectorHeight + 30 : 0;
                 var mediaTableViewportHeight = WorkspaceTableViewportPolicy.CalculateTableHeight(
                     pageViewportHeight,
                     154d,
@@ -1165,7 +1401,7 @@ namespace GameSaveCenter.Playnite.Views
                 MediaCurrentScrollSurface.Height = mediaPageContentHeight;
                 MediaCurrentLayout.Height = mediaPageContentHeight;
                 MediaInspectorFrame.MaxHeight = showInspector && stack
-                    ? mediaInspectorHeight + 30
+                    ? Math.Max(280, pageViewportHeight)
                     : double.PositiveInfinity;
                 MediaInspectorScrollViewer.MaxHeight = showInspector && stack
                     ? Math.Max(0, mediaInspectorHeight)
@@ -1240,7 +1476,8 @@ namespace GameSaveCenter.Playnite.Views
             if (!restoringSelection && !selectionRestoreQueued)
                 UpdateSelectionDelta(selectedMediaIds, e);
             UpdateMediaSelectionSummary();
-            mediaInspectorOpen = false;
+            if (!MediaInspectorFrame.IsKeyboardFocusWithin || MediaGrid.SelectedItem == null)
+                mediaInspectorOpen = false;
             ResetSelectedVideoPreview();
             QueueSelectedMediaIntoView();
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
@@ -1257,22 +1494,14 @@ namespace GameSaveCenter.Playnite.Views
             Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() =>
             {
                 mediaSelectionTransitionQueued = false;
-                if (!IsLoaded || attachedViewModel?.SelectedMedia == null
-                    || MediaInspectorFrame.Visibility != Visibility.Visible)
-                    return;
-
-                if (!GscMotion.IsEnabled(UiAnimationsEnabled))
-                {
-                    GscMotion.Normalize(MediaInspectorFrame);
-                    return;
-                }
-
-                GscMotion.AnimateEntrance(
-                    MediaInspectorFrame,
-                    5,
-                    0,
-                    GscMotion.Selection,
-                    GscMotion.Selection);
+                if (mediaSelectionRing != null) GscMotion.Normalize(mediaSelectionRing);
+                mediaSelectionRing = null;
+                if (!IsLoaded || MediaGrid.SelectedIndex < 0 ||
+                    MediaGrid.ItemContainerGenerator.ContainerFromIndex(MediaGrid.SelectedIndex) is not ListBoxItem row ||
+                    !row.IsLoaded || VisualTreeHelper.GetChildrenCount(row) == 0 ||
+                    row.Template?.FindName("MediaSelection", row) is not FrameworkElement ring) return;
+                mediaSelectionRing = ring;
+                Reveal(ring, GscMotion.Selection);
             }));
         }
 
@@ -1745,6 +1974,16 @@ namespace GameSaveCenter.Playnite.Views
             if (e.Key != Key.Escape)
                 return;
 
+            if (inboxSuggestionOpen)
+            {
+                inboxSuggestionOpen = mediaInboxInspectorOpen = false;
+                GscMotion.Normalize(MediaInboxSuggestionCard);
+                ApplyResponsiveLayout(responsiveWidth, responsiveHeight);
+                FocusElement(MediaInboxPreviewSuggestionsButton);
+                e.Handled = true;
+                return;
+            }
+
             var closedHistory = false;
             if (mediaInboxHistoryOpen)
             {
@@ -1765,6 +2004,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnMediaInboxHistoryClick(object sender, RoutedEventArgs e)
         {
+            inboxSuggestionOpen = false;
             mediaInboxHistoryOpen = !mediaInboxHistoryOpen;
             ApplyResponsiveLayout(
                 responsiveWidth > 0 ? responsiveWidth : ActualWidth,

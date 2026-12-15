@@ -1,0 +1,137 @@
+<UserControl x:Class="GameSaveCenter.Playnite.Views.OverviewLibraryPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:GameSaveCenter.Playnite.Views"
+             xmlns:ui="clr-namespace:GameSaveCenter.Playnite.Controls"
+             xmlns:infra="clr-namespace:GameSaveCenter.Playnite.Infrastructure"
+             Foreground="{DynamicResource GscPrimaryTextBrush}" Focusable="False">
+    <UserControl.Resources>
+        <Style x:Key="MetricValue" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Text" Value="暂不可用"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <views:BlueprintGameBanner x:Name="GameBanner"/>
+        <DockPanel Margin="0,16,0,8">
+            <TextBlock DockPanel.Dock="Left" Style="{DynamicResource GscBlueprintSectionTitle}" Text="全库概览"/>
+            <TextBlock Style="{DynamicResource GscBlueprintSecondaryText}" Text="{Binding LibrarySnapshotTime}"
+                       ToolTip="{Binding OverviewSnapshotUpdatedDisplay}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Border Style="{DynamicResource GscBlueprintCard}" Padding="8,4">
+            <UniformGrid x:Name="Totals" Columns="4">
+                <!-- Metrics are read-only: no existing route has this exact, unfiltered scope. -->
+                <DockPanel Margin="10,8" ToolTip="有存档版本的游戏，按 Playnite ID 去重">
+                    <ui:ThemeAwareIcon Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconActionBackup}" Width="24" Height="24"
+                                       Foreground="{DynamicResource GscAccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="已备份游戏" Style="{DynamicResource GscBlueprintSecondaryText}"/>
+                        <TextBlock x:Name="BackedUpGames" Style="{StaticResource MetricValue}"/>
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Margin="10,8" ToolTip="全库已索引的存档版本，不受当前筛选和分页影响">
+                    <ui:ThemeAwareIcon Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconActionHistory}" Width="24" Height="24"
+                                       Foreground="{DynamicResource GscAccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="历史版本" Style="{DynamicResource GscBlueprintSecondaryText}"/>
+                        <TextBlock x:Name="Versions" Style="{StaticResource MetricValue}"/>
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Margin="10,8" ToolTip="各版本索引记录的文件大小之和，不是实际磁盘占用">
+                    <ui:ThemeAwareIcon Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconNavSaves}" Width="24" Height="24"
+                                       Foreground="{DynamicResource GscAccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="索引文件总量" Style="{DynamicResource GscBlueprintSecondaryText}"/>
+                        <TextBlock x:Name="IndexedBytes" Style="{StaticResource MetricValue}"/>
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Margin="10,8" ToolTip="尚未处理或需要复核的候选路径，不含已忽略和已接受的路径">
+                    <ui:ThemeAwareIcon Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconActionBrowseFolder}" Width="24" Height="24"
+                                       Foreground="{DynamicResource GscAccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="待确认路径" Style="{DynamicResource GscBlueprintSecondaryText}"/>
+                        <TextBlock x:Name="Candidates" Style="{StaticResource MetricValue}"/>
+                    </StackPanel>
+                </DockPanel>
+            </UniformGrid>
+        </Border>
+        <DockPanel Margin="0,16,0,8">
+            <ui:Button DockPanel.Dock="Right" Style="{DynamicResource GscBlueprintSecondaryButton}"
+                       Content="查看全部" AutomationProperties.Name="按最近游玩顺序查看全部游戏" Command="{Binding BrowseRecentGamesCommand}"/>
+            <TextBlock Text="最近游玩" VerticalAlignment="Center" Style="{DynamicResource GscBlueprintSectionTitle}"/>
+        </DockPanel>
+        <ItemsControl x:Name="RecentGames" HorizontalContentAlignment="Stretch">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Button Style="{DynamicResource GscBlueprintSecondaryButton}" Margin="5,0" Padding="0"
+                               HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                               Command="{Binding DataContext.SelectRecentGameCommand, RelativeSource={RelativeSource AncestorType=views:OverviewLibraryPanel}}"
+                               CommandParameter="{Binding PlayniteId}" AutomationProperties.Name="{Binding Name, StringFormat=切换到 {0}}"
+                               AutomationProperties.HelpText="{Binding IdentityDisplay}">
+                        <ui:Button.ToolTip>
+                            <StackPanel><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding IdentityDisplay}"/></StackPanel>
+                        </ui:Button.ToolTip>
+                        <Border CornerRadius="8" infra:RoundedClipBehavior.ClipToRoundedCorners="True">
+                            <StackPanel>
+                                <Grid Height="108" Background="{DynamicResource GscAccentTintBrush}">
+                                    <ui:ThemeAwareIcon Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconNavSaves}" Width="32" Height="32"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource GscSecondaryTextBrush}"/>
+                                    <views:BlueprintGameArtwork Game="{Binding}" Owner="{Binding DataContext, RelativeSource={RelativeSource AncestorType=views:OverviewLibraryPanel}}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="12,9" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+                    </ui:Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock x:Name="NoRecentGames" Style="{DynamicResource GscBlueprintSecondaryText}" Text="暂无游玩记录"/>
+        <TextBlock Text="最近活动" Style="{DynamicResource GscBlueprintSectionTitle}" Margin="0,16,0,8"/>
+        <Border Style="{DynamicResource GscBlueprintCard}" Padding="6,4">
+            <Grid>
+                <ItemsControl x:Name="RecentEvents" HorizontalContentAlignment="Stretch">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:Button Style="{DynamicResource GscBlueprintSecondaryButton}" Padding="8,10"
+                                       HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0"
+                                       Command="{Binding DataContext.OpenLibraryActivityCommand, RelativeSource={RelativeSource AncestorType=views:OverviewLibraryPanel}}"
+                                       CommandParameter="{Binding}" AutomationProperties.Name="{Binding AccessibleName}" ToolTip="{Binding Summary}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ui:ThemeAwareIcon Width="18" Height="18" Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconActionHistory}"
+                                                       Foreground="{DynamicResource GscAccentBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding GameName, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding Summary, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="2" Text="{Binding ResultDisplay}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Result}" Value="Succeeded"><Setter Property="Foreground" Value="{DynamicResource GscSuccessBrush}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Result}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Result}" Value="Warning"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="3" Text="{Binding CreatedRelativeDisplay}" ToolTip="{Binding CreatedFullDisplay}" VerticalAlignment="Center"
+                                               Style="{DynamicResource GscBlueprintSecondaryText}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding ActionLabel}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource GscAccentBrush}"/>
+                                </Grid>
+                            </ui:Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="NoRecentEvents" Margin="10,8" Style="{DynamicResource GscBlueprintSecondaryText}" Text="暂无活动"/>
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

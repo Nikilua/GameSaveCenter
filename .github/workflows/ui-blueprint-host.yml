@@ -27,6 +27,8 @@ jobs:
             ref: 692048de12a3f152248fb0ad31aba2df8b453526
           - stage: after
             ref: ${{ github.sha }}
+          - stage: root-entry
+            ref: ${{ github.sha }}
     steps:
       - name: 检出精确验收版本
         uses: actions/checkout@v4
@@ -59,6 +61,7 @@ jobs:
           if ($exe.Count -ne 1) { throw '归档必须恰有一个 Playnite.DesktopApp.exe。' }
           "GSC_BLUEPRINT_HOST_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
       - name: 独立 Playnite 配置与合成库的页面截图
+        if: matrix.stage != 'root-entry'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -69,12 +72,49 @@ jobs:
           New-Item -ItemType Directory -Path $temp | Out-Null
           $env:TEMP = $temp
           $env:TMP = $temp
+          # Preconfigure only the disposable, marked profile. Playnite 10.56's
+          # FirstTimeWizardComplete setting prevents the first-use wizard from blocking
+          # the audit in a hosted session without a person to dismiss it.
+          . ./scripts/PlayniteHostIsolation.ps1
+          Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+          $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $PWD.Path -UserDataDir $profile -CreatedBy 'blueprint-host-ci'
+          if (-not $marker.Created) { throw '验收配置必须是本次创建。' }
+          @{
+            FirstTimeWizardComplete = $true
+            DatabasePath = Join-Path $marker.Path 'library'
+            AutoBackupEnabled = $false
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
           # The repository helper refuses existing Playnite processes, resolves all paths
           # under .tmp, verifies the isolated command line, and creates unique Worker pipes.
           & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `
             -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
             -SyntheticLibraryCount 64 -SkipInstallTests
           if ($LASTEXITCODE -ne 0) { throw "Playnite 宿主截图未通过，见 evidence：$LASTEXITCODE" }
+      - name: 在全新配置运行仓库根目录一键构建安装入口
+        if: matrix.stage == 'root-entry'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $profile = Join-Path $PWD '.tmp/blueprint-root-profile'
+          $temp = Join-Path $PWD '.tmp/blueprint-root-temp'
+          $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
+          if (Test-Path -LiteralPath $profile) { throw '只允许全新配置。' }
+          New-Item -ItemType Directory -Path $temp, $evidence | Out-Null
+          $env:GSC_ISOLATED_PLAYNITE_USER_DATA_DIR = $profile
+          $env:GSC_ISOLATED_PLAYNITE_EXECUTABLE = $env:GSC_BLUEPRINT_HOST_EXE
+          $env:GSC_INSTALL_TEST_TEMP_ROOT = $temp
+          $env:GSC_INSTALL_RUN_LOG_PATH = Join-Path $evidence 'one-click-install.log'
+          $env:GSC_INSTALL_REPORT_PATH = Join-Path $evidence 'install-report.txt'
+          $entry = Get-Item -LiteralPath 'GameSaveCenter-一键构建安装运行.cmd'
+          & $entry.FullName
+          $code = $LASTEXITCODE
+          [ordered]@{
+            Commit = (& git rev-parse HEAD)
+            Entry = $entry.Name
+            IsolatedProfile = $profile
+            ExitCode = $code
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'root-entry.json') -Encoding UTF8
+          if ($code -ne 0) { throw "根入口失败，保留原始退出码与诊断：$code" }
       - name: 上传验收截图与诊断
         if: always()
         uses: actions/upload-artifact@v4
@@ -82,5 +122,7 @@ jobs:
           name: GameSaveCenter-blueprint-host-${{ matrix.stage }}
           path: |
             artifacts/ui-qa/blueprint-host/
+            artifacts/one-click-install.log
+            artifacts/last-dev-install.txt
           if-no-files-found: warn
           retention-days: 7
