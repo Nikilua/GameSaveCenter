@@ -291,7 +291,7 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                                 <Run Text="暂无待处理诊断项。"/><LineBreak/>
-                                                <Run Text="{Binding MaintenanceStateDetail, StringFormat=维护诊断 · {0}}" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}"/>
+                                                <Run Text="{Binding MaintenanceStateDetail, Mode=OneWay, StringFormat=维护诊断 · {0}}" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}"/>
                                             </TextBlock>
                                             <ui:WorkspaceStatePresenter State="{Binding MaintenancePresenterState}" Title="{Binding MaintenanceStateTitle}" Message="{Binding MaintenanceStateMessage}" Detail="{Binding MaintenanceStateDetail}" RetryCommand="{Binding RefreshDiagnosticsCommand}" RetryText="重试">
                                                 <ui:WorkspaceStatePresenter.Style>
