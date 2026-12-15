@@ -1387,7 +1387,7 @@ namespace GameSaveCenter.Playnite.Views
             // than the host. This is an explicit second row, not a hidden overflow fix.
             var layout = ResponsiveLayoutCoordinator.Calculate(width, ActualHeight);
             var compact = layout.IsCompactShellHeader;
-            HeaderRow.Height = compact ? GridLength.Auto : new GridLength(52);
+            HeaderRow.Height = compact ? GridLength.Auto : new GridLength(56);
             HeaderCommandDirectoryLabel.Visibility = width >= 1480 ? Visibility.Visible : Visibility.Collapsed;
             HeaderNotificationsButton.Visibility = width >= 1280 ? Visibility.Visible : Visibility.Collapsed;
             // Compact hosts use a single-column header: title first, then the global
