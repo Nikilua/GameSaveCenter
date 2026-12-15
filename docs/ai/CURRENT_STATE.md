@@ -1494,3 +1494,7 @@ d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→S
 ## 2026-12-15 当前交付
 
 产品 `256d71a33af173c3b6ebb5bd2208c4c6bf33d9e6` 已推送。根一键入口退出 0，TRX 2,270 通过、0 失败、72 跳过，Windows [#1947](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490) 两个 SDK 均成功。隔离 Playnite 启动已核对，主页私有 Worker 读取仍待实机验证。详见[工作日志](WORKLOG.md)。
+
+## 2026-12-15 当前合并状态
+
+`main` 的产品合并提交 `e7abb14d4585648d33850e153c7131110711a2c3` 包含 dot 的 UI 蓝图和功能审计分支，已推送。根入口 exit 0，Windows [#1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 两个 SDK 均成功。主页私有 Worker 读取仍待实机核验。详情见 [工作日志](WORKLOG.md)。

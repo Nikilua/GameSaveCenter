@@ -3220,3 +3220,7 @@ Task8临时输出已按路径/占用/引用/Git身份检查后清理，322文件
 ## 2026-12-15 合并后交付状态
 
 产品提交 `256d71a33af173c3b6ebb5bd2208c4c6bf33d9e6` 已推送 `origin/main`。一键入口 exit 0，TRX 2,270 通过、0 失败、72 跳过，0.6.73 安装及六程序集磁盘身份匹配。Windows [#1947](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490) 基线和 SDK 10 均成功。隔离 Playnite 已启动并退出，首次配置点击因自动审查无法确认目标而被拒绝，主页私有 Worker 读取仍待实机核验。详情见 [工作日志](WORKLOG.md)。
+
+## 2026-12-15 dot 分支合并
+
+产品合并 SHA `e7abb14d4585648d33850e153c7131110711a2c3` 已推送 `origin/main`，包含今日 UI 蓝图与功能审计分支。一键入口 exit 0，TRX 2,270 通过、0 失败、72 跳过。Windows [#1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 两个 SDK 均成功。隔离 Playnite 已启动并正常关闭，主页 Worker 读取仍待验。详见 [工作日志](WORKLOG.md)。

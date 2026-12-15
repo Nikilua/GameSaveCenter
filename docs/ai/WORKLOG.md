@@ -16474,3 +16474,9 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 - [Windows #1947](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490) 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490/job/152436127692) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490/job/152436128171) 均完成且成功。当前候选离屏渲染 QA 通过。上一候选宽窗标题裁切的失败诊断保留于 `.tmp/render-check-14f57821-20261215/`。
 - 一键入口启动了隔离 Playnite，进程身份已核对。首次配置窗口的自动点击因审查无法确认当前点击目标而被拒绝，尚未验证主页经私有管道读取对应 Worker。隔离进程已正常退出。此项保留待验，不能将启动或磁盘身份视为主页实机证据。舒适度任务及 Task13 冻结验收仍按原账本跟进。
 - 核实后清理三个本批废弃临时目录，逻辑删除 243,932,900 字节。清理前后 C 盘余量减少 65,536 字节，D 盘增加 247,635,968 字节，期间其他写入会影响卷余量。保留最新包、当前离屏证据和失败诊断。
+
+## 2026-12-15 合并 dot 今日分支
+
+- 合并 `origin/dot/ui-blueprint-20261215`（`3da2a0f8d4db04dcb888dfc2b586e494f75ea418`）和 `origin/dot/functional-audit-20261215`（`646cdb21e6088e070069949af737e9feb5c4151b`）到 `main`，合并 SHA `e7abb14d4585648d33850e153c7131110711a2c3`。两个分支均为该提交的祖先，远端已核对。页头冲突保留主分支经验证的 60 DIP。
+- 同 SHA 根一键入口调用 `GameSaveCenter-Run.cmd`，退出 0。TRX 2,342 项，2,270 通过、0 失败、72 跳过。ZIP/PEXT、0.6.73 安装及六程序集磁盘身份匹配。报告见本机 `artifacts/merge-e7abb14d-report.txt`，诊断见 `artifacts/build-diagnostics/20261215T120339026Z-449139a3/`。
+- [Windows #1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063/job/152507178701) 与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063/job/152507179303) 均 completed/success。基线离屏和静态审查通过。隔离 Playnite 启动后停在首次配置，主页私有 Worker 读取仍待实机核验，已正常关闭隔离实例。
