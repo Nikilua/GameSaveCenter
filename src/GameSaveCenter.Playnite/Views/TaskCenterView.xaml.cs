@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -6,7 +7,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.ViewModels;
 
@@ -35,7 +38,85 @@ namespace GameSaveCenter.Playnite.Views
         private bool restoringTaskGridScroll;
 
         /// <summary>The dashboard supplies its persisted and system motion preference.</summary>
-        public bool UiAnimationsEnabled { get; set; }
+        public bool UiAnimationsEnabled
+        {
+            get => uiAnimationsEnabled;
+            set
+            {
+                if (uiAnimationsEnabled == value) return;
+                uiAnimationsEnabled = value;
+                foreach (var bar in liveProgressBars)
+                    UpdateProgressFill(bar, null, bar.DataContext as TaskStatusDto);
+            }
+        }
+
+        private bool uiAnimationsEnabled;
+        private readonly HashSet<ProgressBar> liveProgressBars = new HashSet<ProgressBar>();
+
+        private bool CanAnimateCell(FrameworkElement cell)
+            => cell.IsLoaded && cell.IsVisible && IsInspectorMotionEnabled
+                && Window.GetWindow(cell)?.WindowState != WindowState.Minimized;
+
+        private static bool SameTask(TaskStatusDto before, TaskStatusDto after)
+            => !string.IsNullOrEmpty(after.TaskId) && before.TaskId == after.TaskId;
+
+        private void OnTaskStatusChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            var badge = (Border)sender;
+            GscMotion.Normalize(badge);
+            if (e.OldValue is TaskStatusDto before && e.NewValue is TaskStatusDto after
+                && SameTask(before, after) && before.State != after.State
+                && (after.State == TaskState.Succeeded || after.State == TaskState.Failed || after.State == TaskState.Cancelled)
+                && CanAnimateCell(badge))
+                GscMotion.AnimateEntrance(badge, 0, GscMotion.Selection, GscMotion.Selection);
+        }
+
+        private void OnTaskProgressLoaded(object sender, RoutedEventArgs e)
+        {
+            var bar = (ProgressBar)sender;
+            liveProgressBars.Add(bar);
+            UpdateProgressFill(bar, null, bar.DataContext as TaskStatusDto);
+        }
+
+        private void OnTaskProgressUnloaded(object sender, RoutedEventArgs e)
+        {
+            var bar = (ProgressBar)sender;
+            liveProgressBars.Remove(bar);
+            UpdateProgressFill(bar, null, null);
+        }
+
+        private void OnTaskProgressChanged(object sender, DependencyPropertyChangedEventArgs e)
+            => UpdateProgressFill((ProgressBar)sender, e.OldValue as TaskStatusDto, e.NewValue as TaskStatusDto);
+
+        private void UpdateProgressFill(ProgressBar bar, TaskStatusDto? before, TaskStatusDto? after)
+        {
+            // The track's inner clip owns only the fill. Keep Value, the automation
+            // peer and label synchronous; never animate the indeterminate sweep.
+            bar.IsIndeterminate = after?.State == TaskState.Running && after.ProgressDisplay == "—"
+                && bar.IsLoaded && IsInspectorMotionEnabled;
+            if (VisualTreeHelper.GetChildrenCount(bar) == 0 || !(bar.Template?.FindName("PART_Indicator", bar) is FrameworkElement indicator)
+                || !(indicator.Parent is Grid clip) || clip.Children.Count != 1) return;
+            var scale = clip.RenderTransform as ScaleTransform;
+            var previousScale = scale?.ScaleX ?? 1;
+            scale?.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            if (before == null || after == null || !SameTask(before, after)
+                || before.State != TaskState.Running || after.State != TaskState.Running
+                || before.StageKey != after.StageKey || before.ProgressDisplay == "—"
+                || after.IsCancellationPending || after.ProgressValue <= before.ProgressValue
+                || !CanAnimateCell(bar)) return;
+            if (scale == null)
+            {
+                if (!clip.RenderTransform.Value.IsIdentity) return;
+                scale = new ScaleTransform();
+                clip.RenderTransform = scale;
+            }
+            var from = previousScale * before.ProgressValue / after.ProgressValue;
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(from, 1, GscMotion.Fast)
+            {
+                FillBehavior = FillBehavior.Stop,
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            }, HandoffBehavior.SnapshotAndReplace);
+        }
 
         // Instance-scoped override keeps reduced-motion behavior deterministic in STA tests.
         internal Func<bool>? SystemMotionEnabledProviderForAudit { get; set; }
@@ -467,6 +548,10 @@ namespace GameSaveCenter.Playnite.Views
                 var inspectorWidth = TaskWorkspaceLayout.TryFindResource("GscWorkspaceInspectorWidth") is GridLength gl
                     ? gl
                     : new GridLength(1, GridUnitType.Star);
+                var pageWidth = TaskPageScrollViewer.ViewportWidth > 0
+                    ? Math.Min(width, TaskPageScrollViewer.ViewportWidth) : width;
+                // Give extra width to the queue. A stable inspector preserves the
+                // table's readable columns at wide desktop sizes and during resize.
                 TaskWorkspaceLayout.ColumnDefinitions[1].Width = showInspector && !stack ? new GridLength(14) : new GridLength(0);
                 TaskWorkspaceLayout.ColumnDefinitions[2].Width = showInspector && !stack ? inspectorWidth : new GridLength(0);
                 TaskWorkspaceLayout.RowDefinitions[4].Height = showInspector && stack
@@ -489,8 +574,6 @@ namespace GameSaveCenter.Playnite.Views
                     : double.PositiveInfinity;
                 // Measure the actual header controls at the current width. Subtracting
                 // two arranged heights feeds stale star-row space back into this budget.
-                var pageWidth = TaskPageScrollViewer.ViewportWidth > 0
-                    ? Math.Min(width, TaskPageScrollViewer.ViewportWidth) : width;
                 var inspectorAllocatedWidth = WorkspaceInspectorWidthPolicy.ResolveWidth(pageWidth, inspectorWidth, 14);
                 var queueInsets = TaskQueuePanel.Padding.Top + TaskQueuePanel.Padding.Bottom
                     + TaskQueuePanel.BorderThickness.Top + TaskQueuePanel.BorderThickness.Bottom;

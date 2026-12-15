@@ -348,6 +348,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             var isEmbedded = IsGenuinelyEmbeddedDashboard(dashboard);
             if (kind == AuditHostKind.EmbeddedPlaynite && !isEmbedded)
                 Logger.Warn("Audit origin hint is EmbeddedPlaynite but the dashboard is not hosted by Playnite; classified as controlled.");
+            var fixtureGameSelected = isEmbedded && await SelectSyntheticGameForCaptureAsync(dashboard);
             var mode = isEmbedded ? CaptureModeKind.EmbeddedCurrent : CaptureModeKind.ControlledHostWindow;
             var metadata = new UiHostMetadata
             {
@@ -373,7 +374,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 GlassEnabled = dashboard.PluginForAudit.Settings.EnableGlassEffects,
                 GlassStrength = dashboard.PluginForAudit.Settings.GlassEffectStrength,
                 AnimationsEnabled = dashboard.PluginForAudit.Settings.EnableUiAnimations,
-                HighContrast = SystemParameters.HighContrast
+                HighContrast = SystemParameters.HighContrast,
+                SyntheticGameSelected = fixtureGameSelected
             };
 
             UiDiagnosticsExporters.WriteJson(metadata, Path.Combine(outputRoot, "metadata.json"));
@@ -417,6 +419,51 @@ namespace GameSaveCenter.Playnite.Diagnostics
             TryDeleteSentinel();
         }
 
+        private static async System.Threading.Tasks.Task<bool> SelectSyntheticGameForCaptureAsync(DashboardView dashboard)
+        {
+            // Only the repository's isolated host runner sets an active seeder run ID.
+            // Never change a real profile's selection merely because it requested audit output.
+            if (!Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out _))
+                return false;
+
+            const string syntheticSourceId = "gsc-ui-audit-r23-04-0001";
+            const string syntheticUniqueTitle = "GSC Audit Synthetic 001";
+            // Bring the real shared game index into scope before taking the home shot.
+            // A fresh worker can finish its initial fetch after the first Loaded event.
+            dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Saves);
+            var deadline = DateTime.UtcNow.AddSeconds(12);
+            var viewModel = dashboard.ViewModelForAudit;
+            do
+            {
+                if (dashboard.Dispatcher.HasShutdownStarted)
+                    return false;
+                var candidates = dashboard.PluginForAudit.PlayniteApi.Database.Games
+                    .Where(candidate => string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal)
+                        || string.Equals(candidate.Name, syntheticUniqueTitle, StringComparison.Ordinal))
+                    .Take(3).ToArray();
+                var seeded = candidates.FirstOrDefault(candidate =>
+                    string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
+                if (seeded == null && candidates.Length == 1)
+                    seeded = candidates[0];
+                if (seeded != null)
+                {
+                    // The Worker summary contains managed games only. The real picker
+                    // also exposes imported Playnite games that have not been managed yet.
+                    var game = viewModel.GamePicker.Items.Select(item => item.Game).Concat(viewModel.Games)
+                        .FirstOrDefault(candidate =>
+                            Guid.TryParse(candidate.PlayniteId, out var identity) && identity == seeded.Id);
+                    if (game != null)
+                    {
+                        viewModel.SelectedGame = game;
+                        await WaitForRenderAsync(dashboard.Dispatcher);
+                        return true;
+                    }
+                }
+                await System.Threading.Tasks.Task.Delay(160);
+            } while (DateTime.UtcNow < deadline);
+            return false;
+        }
+
         private static async System.Threading.Tasks.Task CaptureEmbeddedCurrentAsync(
             DashboardView dashboard,
             string outputRoot,
@@ -434,6 +481,10 @@ namespace GameSaveCenter.Playnite.Diagnostics
             Directory.CreateDirectory(scrollDir);
             Directory.CreateDirectory(layoutDir);
 
+            var picker = dashboard.SharedGamePickerForAudit;
+            var verifySyntheticPicker = Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out _);
+            var expectedGameId = dashboard.ViewModelForAudit.SelectedGame?.PlayniteId;
+            var pickerChecks = new List<object>();
             dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Overview);
             await WaitForRenderAsync(dashboard.Dispatcher);
             foreach (var workspace in WorkspaceKinds)
@@ -441,6 +492,19 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 dashboard.ApplyWorkspaceForAudit(workspace);
                 await WaitForRenderAsync(dashboard.Dispatcher);
                 var safe = workspace.ToString().ToLowerInvariant();
+                if (verifySyntheticPicker)
+                {
+                    var gameId = dashboard.ViewModelForAudit.SelectedGame?.PlayniteId;
+                    pickerChecks.Add(new
+                    {
+                        Workspace = workspace.ToString(),
+                        PickerVisible = picker.IsVisible,
+                        PickerFocusable = picker.Focusable && picker.IsEnabled,
+                        SameInstance = ReferenceEquals(picker, dashboard.SharedGamePickerForAudit),
+                        SelectedGamePreserved = !string.IsNullOrEmpty(expectedGameId)
+                            && string.Equals(expectedGameId, gameId, StringComparison.OrdinalIgnoreCase)
+                    });
+                }
                 SaveViewport(
                     dashboard,
                     Path.Combine(viewportDir, $"{safe}.png"),
@@ -461,6 +525,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     },
                     Path.Combine(layoutDir, $"workspace-{safe}.json"));
             }
+
+            if (verifySyntheticPicker)
+                UiDiagnosticsExporters.WriteJson(pickerChecks, Path.Combine(outputRoot, "shared-picker-embedded-checks.json"));
 
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
         }
@@ -2145,6 +2212,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             public int GlassStrength { get; set; }
             public bool AnimationsEnabled { get; set; }
             public bool HighContrast { get; set; }
+            public bool SyntheticGameSelected { get; set; }
         }
 
         internal enum CaptureModeKind

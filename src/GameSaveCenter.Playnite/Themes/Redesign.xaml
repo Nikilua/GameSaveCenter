@@ -14,6 +14,53 @@
         <ResourceDictionary Source="/GameSaveCenter.Playnite;component/Themes/ButtonStyles.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
+    <!-- Blueprint tokens are scoped to new shell/workspace surfaces. The adaptive theme
+         replaces these dark fallbacks in each host before the first production render. -->
+    <SolidColorBrush x:Key="GscBlueprintCanvasBrush" Color="#15181F"/>
+    <SolidColorBrush x:Key="GscBlueprintSurfaceBrush" Color="#20242E"/>
+    <SolidColorBrush x:Key="GscBlueprintBorderBrush" Color="#465062"/>
+    <SolidColorBrush x:Key="GscBlueprintControlOutlineBrush" Color="#697489"/>
+    <SolidColorBrush x:Key="GscBlueprintSecondaryTextBrush" Color="#A5ADBC"/>
+    <CornerRadius x:Key="GscBlueprintCardCorner">10</CornerRadius>
+    <CornerRadius x:Key="GscBlueprintControlCorner">6</CornerRadius>
+    <Style x:Key="GscBlueprintCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GscBlueprintSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource GscBlueprintBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource GscHairlineThickness}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource GscBlueprintCardCorner}"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+    </Style>
+    <Style x:Key="GscBlueprintPageTitle" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyPageTitle}">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="GscBlueprintSectionTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource GscPrimaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="GscBlueprintSecondaryText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{DynamicResource GscBlueprintSecondaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="GscBlueprintSecondaryButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource GscWpfUiSecondaryButton}">
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="12,5"/>
+        <Setter Property="Background" Value="{DynamicResource GscBlueprintSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource GscBlueprintControlOutlineBrush}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource GscBlueprintControlCorner}"/>
+    </Style>
+    <Style x:Key="GscBlueprintPrimaryButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource GscWpfUiPrimaryButton}">
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="12,5"/>
+        <Setter Property="CornerRadius" Value="{StaticResource GscBlueprintControlCorner}"/>
+    </Style>
+
     <!-- Final redesign geometry.  These values intentionally form a small, reusable scale
          rather than page-specific magic numbers. -->
     <!-- Compatibility aliases. Shared production styles below consume GeometryTokens. -->

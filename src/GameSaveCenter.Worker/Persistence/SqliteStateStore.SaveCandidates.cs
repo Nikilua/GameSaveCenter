@@ -214,18 +214,28 @@ RETURNING status,candidate_id=$id;";
         await connection.OpenAsync(token).ConfigureAwait(false);
         using var transaction = connection.BeginTransaction(deferred: true);
         var counts = await ReadCandidateCountsAsync(connection, transaction, query.PlayniteId, token).ConfigureAwait(false);
-        var total = query.IgnoredOnly ? counts.Rejected : counts.Pending + counts.Review + counts.Accepted + counts.Rejected;
+        // Preserve the established ignored scope even for mixed-version/ambiguous requests.
+        var pendingOnly = query.PendingOnly && !query.IgnoredOnly;
+        var total = query.IgnoredOnly ? counts.Rejected
+            : pendingOnly ? counts.Pending + counts.Review
+            : counts.Pending + counts.Review + counts.Accepted + counts.Rejected;
         var limit = Math.Clamp(query.Limit, 1, 100);
         var offset = Math.Clamp(query.Offset, 0, Math.Max(0, total - 1) / limit * limit);
-        var page = new SaveCandidatePageDto { Counts = counts, Total = total, Offset = offset, IgnoredOnly = query.IgnoredOnly };
+        var page = new SaveCandidatePageDto
+        {
+            Counts = counts, Total = total, Offset = offset, IgnoredOnly = query.IgnoredOnly,
+            SupportsPendingOnly = true, PendingOnly = pendingOnly
+        };
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
         command.CommandText = @"SELECT path,score,reasons_json,status FROM save_candidates
             WHERE playnite_id=$game COLLATE NOCASE AND ($ignored=0 OR status='Rejected')
+            AND ($pending=0 OR status IN ('Pending','Review'))
             ORDER BY CASE status WHEN 'Pending' THEN 0 WHEN 'Review' THEN 1 WHEN 'Accepted' THEN 2 ELSE 3 END,
                      score DESC,path_key LIMIT $limit OFFSET $offset;";
         command.Parameters.AddWithValue("$game", query.PlayniteId);
         command.Parameters.AddWithValue("$ignored", query.IgnoredOnly);
+        command.Parameters.AddWithValue("$pending", pendingOnly);
         command.Parameters.AddWithValue("$limit", limit);
         command.Parameters.AddWithValue("$offset", offset);
         await using (var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false))

@@ -39,6 +39,8 @@ namespace GameSaveCenter.Playnite.Views
         private bool viewModelSubscribed;
         private bool suppressNavigation;
         private bool sidebarCollapsed;
+        private bool sidebarPreferredCollapsed;
+        private bool sidebarInNarrowViewport;
         private bool sidebarTransitionRunning;
         private int sidebarTransitionGeneration;
         private bool responsiveLayoutPending;
@@ -106,6 +108,7 @@ namespace GameSaveCenter.Playnite.Views
             => GetWorkspaceView(workspace) as T;
 
         public FrameworkElement PageHostForAudit => PageHost;
+        internal FrameworkElement GameContextButtonForAudit => GameContextButton;
         internal bool IsGamePickerOpen => PickerOverlay.Visibility == Visibility.Visible;
         public ICommand FocusWorkspaceSearchCommand { get; }
         public ICommand NavigateWorkspaceCommand { get; }
@@ -135,7 +138,7 @@ namespace GameSaveCenter.Playnite.Views
             if (viewModel == null || !GameContextButton.IsVisible)
                 return;
 
-            CommandDirectoryOverlay.Visibility = Visibility.Collapsed;
+            CloseCommandDirectory(restoreFocus: false);
             PickerOverlay.Visibility = Visibility.Visible;
             QueueGamePickerFilterDefaults();
             GameSearchTextBox.Focus();
@@ -163,6 +166,10 @@ namespace GameSaveCenter.Playnite.Views
             CommandDirectorySearchTextBox.Clear();
             UpdateCommandDirectorySearchResults();
             CommandDirectoryOverlay.Visibility = Visibility.Visible;
+            if (IsSidebarMotionEnabled)
+                GscMotion.AnimateEntrance(CommandDirectoryPanel, 16, 0, GscMotion.Normal, GscMotion.Normal);
+            else
+                GscMotion.Normalize(CommandDirectoryPanel);
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (CommandDirectoryOverlay.Visibility != Visibility.Visible) return;
@@ -523,6 +530,7 @@ namespace GameSaveCenter.Playnite.Views
         private void CloseCommandDirectory(bool restoreFocus)
         {
             CommandDirectoryOverlay.Visibility = Visibility.Collapsed;
+            GscMotion.Normalize(CommandDirectoryPanel);
             commandDirectoryContextSnapshot = null;
             NotifyCommandDirectoryCanExecuteChanged();
             if (!restoreFocus)
@@ -530,7 +538,8 @@ namespace GameSaveCenter.Playnite.Views
 
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (!IsLoaded) return;
+                if (!IsLoaded || CommandDirectoryOverlay.Visibility == Visibility.Visible
+                    || PickerOverlay.Visibility == Visibility.Visible) return;
                 HeaderCommandDirectoryButton.Focus();
                 Keyboard.Focus(HeaderCommandDirectoryButton);
             }), DispatcherPriority.Input);
@@ -638,10 +647,8 @@ namespace GameSaveCenter.Playnite.Views
                 PageHost.Content = page;
             }
             UpdatePageHeader(workspace);
-            var gameScoped = workspace != WorkspaceKind.Tasks
-                && workspace != WorkspaceKind.Maintenance
-                && workspace != WorkspaceKind.Notifications;
-            GameContextButton.Visibility = gameScoped ? Visibility.Visible : Visibility.Collapsed;
+            // The context belongs to the entire plugin, not the current workspace.
+            // Global list filters are independent and are not changed by navigation.
             HeaderMediaButton.Visibility = workspace == WorkspaceKind.Media ? Visibility.Visible : Visibility.Collapsed;
             HeaderBackupSelectedButton.Visibility = workspace == WorkspaceKind.Saves ? Visibility.Visible : Visibility.Collapsed;
             HeaderBackupButton.Visibility = workspace == WorkspaceKind.Notifications ? Visibility.Collapsed : Visibility.Visible;
@@ -668,6 +675,11 @@ namespace GameSaveCenter.Playnite.Views
                 ApplyResponsiveLayout(ActualWidth, ActualHeight);
             if (contentChanged)
             {
+                // Both pages can have the same DesiredSize inside the fixed viewport.
+                // Re-layout the shell after a real swap so the new page gets the
+                // current measure and arrange constraints even when its size agrees.
+                InvalidateMeasure();
+                InvalidateArrange();
                 if (IsSidebarMotionEnabled)
                     GscMotion.AnimateEntrance(PageHost, 4, 0, GscMotion.Transition, GscMotion.Transition);
                 else
@@ -865,6 +877,12 @@ namespace GameSaveCenter.Playnite.Views
                 NavigateWorkspaceCommand.Execute(workspace);
         }
 
+        private void OnHeaderNotificationsClick(object sender, RoutedEventArgs e)
+        {
+            if (NavigateWorkspaceCommand.CanExecute(WorkspaceKind.Notifications))
+                NavigateWorkspaceCommand.Execute(WorkspaceKind.Notifications);
+        }
+
         private void NavigateWorkspaceFromCommand(object? value)
         {
             if (viewModel == null || !(value is WorkspaceKind workspace)
@@ -880,7 +898,13 @@ namespace GameSaveCenter.Playnite.Views
         private void OnSidebarCollapseClick(object sender, RoutedEventArgs e)
         {
             sidebarCollapsed = !sidebarCollapsed;
-            SidebarCollapsedChanged?.Invoke(sidebarCollapsed);
+            // A manually opened rail is temporary at this width. Returning to a regular
+            // viewport restores the user's persistent preference, not the narrow override.
+            if (!sidebarInNarrowViewport)
+            {
+                sidebarPreferredCollapsed = sidebarCollapsed;
+                SidebarCollapsedChanged?.Invoke(sidebarCollapsed);
+            }
             if (!IsSidebarMotionEnabled)
             {
                 NormalizeMotionIfDisabled();
@@ -969,6 +993,7 @@ namespace GameSaveCenter.Playnite.Views
             sidebarTransitionRunning = false;
             ApplySidebarLayout();
             GscMotion.Normalize(PageHost);
+            GscMotion.Normalize(CommandDirectoryPanel);
         }
 
         // Instance-scoped preference input lets STA tests exercise both policy branches
@@ -1002,11 +1027,12 @@ namespace GameSaveCenter.Playnite.Views
 
         private void RestoreSidebarState()
         {
-            sidebarCollapsed = SidebarCollapsedProvider?.Invoke() ?? false;
+            sidebarPreferredCollapsed = SidebarCollapsedProvider?.Invoke() ?? false;
+            sidebarCollapsed = sidebarInNarrowViewport || sidebarPreferredCollapsed;
             ApplySidebarLayout();
         }
 
-        private void ApplySidebarLayout(bool updateColumnWidth = true)
+        private void ApplySidebarLayout(bool updateColumnWidth = true, bool recomputeResponsiveLayout = true)
         {
             var expanded = !sidebarCollapsed;
             if (!sidebarTransitionRunning)
@@ -1053,9 +1079,13 @@ namespace GameSaveCenter.Playnite.Views
                     : HorizontalAlignment.Center;
                 content.Width = expanded ? double.NaN : 26;
                 content.VerticalAlignment = VerticalAlignment.Center;
+                // The horizontal StackPanel does not center an 18-DIP child inside
+                // its fixed 26-DIP collapsed slot, so reserve the two equal insets.
+                if (content.Children.Count > 0 && content.Children[0] is FrameworkElement icon)
+                    icon.Margin = expanded ? new Thickness(0) : new Thickness(4, 0, 4, 0);
             }
 
-            var navigationPadding = expanded ? new Thickness(12, 10, 12, 10) : new Thickness(0, 10, 0, 10);
+            var navigationPadding = expanded ? new Thickness(12, 6, 12, 6) : new Thickness(0, 6, 0, 6);
             foreach (var item in new[] { NavOverview, NavSaves, NavTrainers, NavMedia, NavTasks, NavNotifications, NavMaintenance, NavSettings })
             {
                 item.Padding = navigationPadding;
@@ -1074,7 +1104,8 @@ namespace GameSaveCenter.Playnite.Views
 
             // The column is part of the shell chrome, so let the existing page-aware
             // layout pass recompute the available workspace width after the toggle.
-            ApplyResponsiveLayout(ActualWidth, ActualHeight);
+            if (recomputeResponsiveLayout)
+                ApplyResponsiveLayout(ActualWidth, ActualHeight);
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -1356,7 +1387,9 @@ namespace GameSaveCenter.Playnite.Views
             // than the host. This is an explicit second row, not a hidden overflow fix.
             var layout = ResponsiveLayoutCoordinator.Calculate(width, ActualHeight);
             var compact = layout.IsCompactShellHeader;
-            HeaderRow.Height = compact ? GridLength.Auto : new GridLength(68);
+            HeaderRow.Height = compact ? GridLength.Auto : new GridLength(52);
+            HeaderCommandDirectoryLabel.Visibility = width >= 1480 ? Visibility.Visible : Visibility.Collapsed;
+            HeaderNotificationsButton.Visibility = width >= 1280 ? Visibility.Visible : Visibility.Collapsed;
             // Compact hosts use a single-column header: title first, then the global
             // game picker and commands across the available width. A two-column header
             // leaves too little room for those controls while the action strip wraps.
@@ -1395,6 +1428,24 @@ namespace GameSaveCenter.Playnite.Views
         {
             var effectiveWidth = width > 0 ? width : ActualWidth;
             var effectiveHeight = height > 0 ? height : ActualHeight;
+            // Enter and leave the compact rail at different sizes to avoid reopening the
+            // sidebar while the host rounds its layout across a DPI or pixel boundary.
+            var narrowViewport = sidebarInNarrowViewport ? effectiveWidth < 740 : effectiveWidth < 700;
+            if (effectiveWidth > 0 && sidebarInNarrowViewport != narrowViewport)
+            {
+                sidebarInNarrowViewport = narrowViewport;
+                var collapsed = narrowViewport || sidebarPreferredCollapsed;
+                if (sidebarCollapsed != collapsed || sidebarTransitionRunning)
+                {
+                    sidebarCollapsed = collapsed;
+                    // Width follows the viewport once. Do not start a resize animation;
+                    // the pointer may still be moving and Pages must keep their selection.
+                    sidebarTransitionGeneration++;
+                    sidebarTransitionRunning = false;
+                    SidebarColumn.BeginAnimation(ColumnDefinition.WidthProperty, null);
+                    ApplySidebarLayout(recomputeResponsiveLayout: false);
+                }
+            }
             ApplyHeaderLayout(effectiveWidth);
             ApplyPageLayout(effectiveWidth, effectiveHeight);
         }

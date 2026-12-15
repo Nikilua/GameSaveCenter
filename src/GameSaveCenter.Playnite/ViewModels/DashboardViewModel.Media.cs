@@ -1034,13 +1034,17 @@ namespace GameSaveCenter.Playnite.ViewModels
             var targetName = target.Name;
             if (!await plugin.ConfirmAsync(
                     "批量归类媒体",
-                    $"{selection.SelectionSummary("归类")}\n\n目标游戏：{targetName}\n归档副本仍会保留。",
+                    $"{selection.SelectionSummary("归类")}\n\n目标游戏：{targetName}（{targetId}）\n归档副本仍会保留。",
                     "归类所选",
                     "取消"))
             {
                 StatusMessage = "已取消批量归类。";
                 return;
             }
+            // A modal confirmation can pump the dispatcher. Do not silently use a
+            // different target or reinterpret a pending selection as ignored media.
+            if (string.IsNullOrWhiteSpace(targetId) || !IsSelectedGame(targetId) || MediaInboxMode != "待归类")
+                throw new InvalidOperationException("目标游戏或收件箱视图已更改。请核对所选媒体和目标游戏后重新确认。");
             var result=await ProcessInboxBatchAsync(MessageTypes.ReassignMediaBatch,selection.MediaIds.ToList(),targetId);
             RememberMediaInboxBatchResult(MessageTypes.ReassignMediaBatch, "归类", targetId, targetName, result);
             ReportInboxBatchResult("归类",result,targetName,selection);
@@ -1223,29 +1227,40 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (failures.Count == 0 || string.IsNullOrWhiteSpace(mediaInboxBatchMessageType))
                 throw new InvalidOperationException("没有可重试的媒体失败项。");
 
+            var operation = mediaInboxBatchOperation;
+            var messageType = mediaInboxBatchMessageType;
+            var targetId = mediaInboxBatchTargetPlayniteId;
+            var targetName = mediaInboxBatchTargetName;
+            var isAssignment = messageType == MessageTypes.ReassignMediaBatch;
+            if (isAssignment && (string.IsNullOrWhiteSpace(targetId) || !IsSelectedGame(targetId)))
+                throw new InvalidOperationException($"请在顶部切回上次归类的目标游戏：{targetName}（{targetId}），再重试失败项。");
+            var target = isAssignment ? $"目标游戏：{targetName}（{targetId}）\n" : string.Empty;
             var detail = string.Join("\n", failures.Take(6).Select(x => $"{x.MediaId}：{x.ErrorMessage}"));
             if (!await plugin.ConfirmAsync(
                     "仅重试媒体失败项",
-                    $"操作：仅重试上次批量{mediaInboxBatchOperation}失败的 {failures.Count} 项。成功项不会再次执行。\n\n{detail}",
+                    $"{target}操作：仅重试上次批量{operation}失败的 {failures.Count} 项。成功项不会再次执行。\n\n{detail}",
                     "重试失败项",
                     "取消")) return;
 
+            if (messageType != mediaInboxBatchMessageType || targetId != mediaInboxBatchTargetPlayniteId
+                || (isAssignment && !IsSelectedGame(targetId)))
+                throw new InvalidOperationException("重试目标已更改，请重新核对失败项和目标游戏。");
             var result = await ProcessInboxBatchAsync(
-                mediaInboxBatchMessageType,
+                messageType,
                 failures.Select(x => x.MediaId).ToList(),
-                mediaInboxBatchTargetPlayniteId);
+                targetId);
             RememberMediaInboxBatchResult(
-                mediaInboxBatchMessageType,
-                mediaInboxBatchOperation,
-                mediaInboxBatchTargetPlayniteId,
-                mediaInboxBatchTargetName,
+                messageType,
+                operation,
+                targetId,
+                targetName,
                 result);
-            ReportInboxBatchResult("重试失败项", result, mediaInboxBatchTargetName);
+            ReportInboxBatchResult("重试失败项", result, targetName);
             await RefreshDashboardAsync(false, false);
             await LoadInboxAsync();
             if (MediaInboxMode == "已忽略") await LoadIgnoredMediaAsync();
-            if (SelectedGame != null && !string.IsNullOrWhiteSpace(mediaInboxBatchTargetPlayniteId)
-                && string.Equals(SelectedGame.PlayniteId, mediaInboxBatchTargetPlayniteId, StringComparison.OrdinalIgnoreCase))
+            if (SelectedGame != null && !string.IsNullOrWhiteSpace(targetId)
+                && string.Equals(SelectedGame.PlayniteId, targetId, StringComparison.OrdinalIgnoreCase))
                 await LoadDetailsAsync();
         }
 

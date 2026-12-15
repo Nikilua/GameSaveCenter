@@ -179,6 +179,7 @@ namespace GameSaveCenter.Playnite.Views
 
         public void ApplyResponsiveHeight(double height, bool stack)
         {
+            Library.SetViewportHeight(height);
             // The root page scroll surface owns cross-section overflow. The risk card
             // is intentionally bounded, and its long findings/protection lists own
             // only their local overflow so a large data set cannot grow the homepage

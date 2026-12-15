@@ -75,7 +75,9 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="{StaticResource GscHairlineThickness}"/>
-        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Margin" Value="0,0,0,5"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -88,7 +90,7 @@
                         <Border x:Name="NavChrome" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="12" Padding="{TemplateBinding Padding}"
+                                CornerRadius="{StaticResource GscBlueprintCardCorner}" Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True" UseLayoutRounding="True">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="Center"/>
@@ -99,7 +101,7 @@
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource GscAccentBrush}"
                                 BorderThickness="2"
-                                CornerRadius="12"
+                                CornerRadius="{StaticResource GscBlueprintCardCorner}"
                                 Visibility="Collapsed"
                                 IsHitTestVisible="False"
                                 SnapsToDevicePixels="True" UseLayoutRounding="True"/>
@@ -125,6 +127,9 @@
                             <Setter TargetName="NavChrome" Property="BorderBrush" Value="{DynamicResource GscAccentTintStrongBrush}"/>
                             <Setter Property="Foreground" Value="{DynamicResource GscSelectionTextBrush}"/>
                         </MultiTrigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="NavChrome" Property="Background" Value="{DynamicResource GscAccentTintStrongBrush}"/>
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="NavFocusChrome" Property="Visibility" Value="Visible"/>
                         </Trigger>

@@ -16,6 +16,7 @@
                 <ResourceDictionary Source="/GameSaveCenter.Playnite;component/Themes/WpfUiProduction.xaml"/>
                 <ResourceDictionary Source="/GameSaveCenter.Playnite;component/Themes/Redesign.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="DiagnosticsBooleanVisibility"/>
             <Style x:Key="MaintenanceRetentionFieldError" TargetType="TextBlock" BasedOn="{StaticResource GscFormFieldHelper}">
                 <Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/>
                 <Setter Property="Margin" Value="0,4,0,0"/>
@@ -129,7 +130,38 @@
                     <TabControl x:Name="MaintenanceDiagnosticsSubTabs" Style="{StaticResource GscInternalTabControl}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" SelectedIndex="0">
                         <TabControl.Resources><Style TargetType="TabItem" BasedOn="{StaticResource GscInternalTabItem}"/></TabControl.Resources>
                         <TabItem Header="问题列表">
-                            <Grid x:Name="MaintenanceDiagnosticsLayout" Margin="0,4,0,0">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Border x:Name="DiagnosticsHealthStrip" Style="{DynamicResource GscBlueprintCard}" Padding="14,10" Margin="0,6,0,6" Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,8">
+                                                <TextBlock Text="环境健康" Style="{DynamicResource GscSectionTitleStyle}" Margin="0,0,14,0"/>
+                                                <TextBlock x:Name="FindingsSeverityDistribution" DockPanel.Dock="Right" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="12,0,10,0" ToolTip="{Binding MaintenanceStateDetail}" TextTrimming="CharacterEllipsis" MaxWidth="290"/>
+                                                <TextBlock Text="{Binding EnvironmentCheck.CheckedRelativeDisplay, StringFormat=上次环境检查：{0}, FallbackValue=尚未检查}" ToolTip="{Binding EnvironmentCheck.CheckedFullDisplay}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                            <UniformGrid x:Name="DiagnosticsHealthIndicators" Columns="4" Rows="1">
+                                                <UniformGrid.Resources>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                                        <Setter Property="Margin" Value="0,0,10,0"/>
+                                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    </Style>
+                                                </UniformGrid.Resources>
+                                                <TextBlock x:Name="WorkerCheckLabel" Text="Worker · 尚未检查"/>
+                                                <TextBlock x:Name="LudusaviCheckLabel" Text="Ludusavi · 尚未检查"/>
+                                                <TextBlock x:Name="MediaDirectoryCheckLabel" Text="媒体目录 · 尚未检查"/>
+                                                <TextBlock x:Name="RemoteCheckLabel" Text="云端 · 尚未检查"/>
+                                            </UniformGrid>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Content="检查环境" Command="{Binding RunEnvironmentCheckCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" Margin="0,0,8,0" ToolTip="检查依赖、目录和已配置的云端"/>
+                                            <ui:Button Content="导出诊断包" Command="{Binding CreateDiagnosticsPackageCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" ToolTip="先预览类别和脱敏范围；确认后生成，不包含存档、媒体和凭据"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            <Grid x:Name="MaintenanceDiagnosticsLayout" Grid.Row="1" Margin="0,4,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="{StaticResource GscInspectorWidth}"/></Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <Border x:Name="MaintenanceDiagnosticsTable" Grid.Row="0" Grid.Column="0">
@@ -148,6 +180,7 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <Grid Grid.Row="0" Margin="12,2,12,8">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -159,11 +192,34 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <ui:Button x:Name="MaintenanceDiagnosticsCompactDetailsButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="查看详情 ›" Visibility="Collapsed" Click="OnMaintenanceDiagnosticsCompactDetailsClick" AutomationProperties.Name="查看或收起所选诊断详情" Margin="0,0,8,0"/>
+                                                <ui:Button x:Name="DiagnosticsQuickMenu" Style="{DynamicResource GscIconOnlyToolbarButton}" Click="OnDiagnosticsQuickMenuClick" ToolTip="常用维护操作" AutomationProperties.Name="常用维护操作" Margin="0,0,6,0">
+                                                    <ui:Button.ContextMenu>
+                                                        <ContextMenu Placement="Bottom" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                            <MenuItem Header="检查环境" Command="{Binding RunEnvironmentCheckCommand}"/>
+                                                            <MenuItem Header="完整性自检" Command="{Binding RunIntegrityCheckCommand}"/>
+                                                            <MenuItem Header="运行恢复巡检" Command="{Binding RunHealthInspectionCommand}" ToolTip="只在隔离目录解包并核对，不会覆盖真实存档"/>
+                                                            <MenuItem Header="复制健康报告" Command="{Binding CopyMaintenanceReportCommand}"/>
+                                                            <MenuItem Header="导出诊断包…" Command="{Binding CreateDiagnosticsPackageCommand}" ToolTip="先预览类别和脱敏范围，确认后生成"/>
+                                                        </ContextMenu>
+                                                    </ui:Button.ContextMenu>
+                                                    <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnMore}" Width="18" Height="18"/>
+                                                </ui:Button>
                                                 <!-- Icon-only: refresh diagnostics. -->
-                                                <ui:Button Style="{DynamicResource GscIconOnlyToolbarButton}" Command="{Binding RefreshDiagnosticsCommand}" ToolTip="刷新诊断" AutomationProperties.Name="刷新诊断"><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnRefresh}" Width="18" Height="18"/></ui:Button>
+                                                <ui:Button Style="{DynamicResource GscIconOnlyToolbarButton}" Command="{Binding RefreshDiagnosticsCommand}" ToolTip="刷新诊断" AutomationProperties.Name="刷新诊断" Click="OnDiagnosticsRefreshClick">
+                                                    <ui:ThemeAwareIcon x:Name="DiagnosticsRefreshIcon" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnRefresh}" Width="18" Height="18" RenderTransformOrigin="0.5,0.5">
+                                                        <ui:ThemeAwareIcon.RenderTransform><RotateTransform/></ui:ThemeAwareIcon.RenderTransform>
+                                                    </ui:ThemeAwareIcon>
+                                                </ui:Button>
                                             </StackPanel>
                                         </Grid>
-                                        <ItemsControl Grid.Row="1" ItemsSource="{Binding FindingTriageGroups}" Margin="12,0,12,8">
+                                        <StackPanel Grid.Row="1">
+                                            <Border Style="{DynamicResource GscDiagnosticHintBubble}" Padding="10">
+                                                <Border.Visibility>
+                                                    <Binding Path="MaintenanceStaleVisible" Converter="{StaticResource DiagnosticsBooleanVisibility}" FallbackValue="Collapsed"/>
+                                                </Border.Visibility>
+                                                <TextBlock Text="{Binding MaintenanceStateDetail, StringFormat=上次结果 · 本次读取失败：{0}}" Foreground="{DynamicResource GscWarningBrush}" TextWrapping="Wrap"/>
+                                            </Border>
+                                        <ItemsControl ItemsSource="{Binding FindingTriageGroups}" Margin="12,0,12,8">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
@@ -191,6 +247,7 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
+                                        </StackPanel>
                                         <Grid Grid.Row="2">
                                             <DataGrid x:Name="FindingsGrid" AutomationProperties.Name="维护诊断结果" Style="{StaticResource MaintenanceDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}" SelectionMode="Extended" SelectionChanged="OnMaintenanceDiagnosticsSelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="Finding" ToolTip="Ctrl+C 复制所选诊断行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选诊断行；Ctrl+Shift+C 复制当前单元格">
                                                 <DataGrid.Columns>
@@ -217,8 +274,42 @@
                                                     </DataGridTextColumn>
                                                 </DataGrid.Columns>
                                             </DataGrid>
-                                            <TextBlock x:Name="MaintenanceFindingsEmptyStateText" Text="暂无待处理诊断项。" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Findings.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                                            <StackPanel VerticalAlignment="Center" IsHitTestVisible="False">
+                                                <TextBlock x:Name="MaintenanceFindingsEmptyStateText" Text="暂无待处理诊断项。">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding MaintenanceState}" Value="Empty"/>
+                                                                        <Condition Binding="{Binding Findings.Count}" Value="0"/>
+                                                                        <Condition Binding="{Binding IsWorkerOffline}" Value="False"/>
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </MultiDataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding MaintenanceStateDetail, StringFormat=维护诊断 · {0}}" Style="{DynamicResource GscCaptionStyle}" HorizontalAlignment="Center" Visibility="{Binding Visibility, ElementName=MaintenanceFindingsEmptyStateText}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <ui:WorkspaceStatePresenter State="{Binding MaintenancePresenterState}" Title="{Binding MaintenanceStateTitle}" Message="{Binding MaintenanceStateMessage}" Detail="{Binding MaintenanceStateDetail}" RetryCommand="{Binding RefreshDiagnosticsCommand}" RetryText="重试">
+                                                <ui:WorkspaceStatePresenter.Style>
+                                                    <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding MaintenanceStateOverlayVisible}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:WorkspaceStatePresenter.Style>
+                                            </ui:WorkspaceStatePresenter>
                                         </Grid>
+                                        <WrapPanel x:Name="DiagnosticsQuickActions" Grid.Row="3" Margin="12,10,12,4" Visibility="Collapsed">
+                                            <ui:Button Command="{Binding RunIntegrityCheckCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" Content="完整性自检" Margin="0,0,8,0"/>
+                                            <ui:Button Command="{Binding RunHealthInspectionCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" Content="运行恢复巡检" Margin="0,0,8,0" ToolTip="只在隔离目录解包并核对，不会覆盖真实存档"/>
+                                            <ui:Button Command="{Binding CopyMaintenanceReportCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" Content="复制健康报告" ToolTip="将维护结果复制到剪贴板"/>
+                                        </WrapPanel>
                                     </Grid>
                                 </Border>
                                 <ScrollViewer x:Name="MaintenanceDiagnosticsInspector" Grid.Row="0" Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewKeyDown="OnCompactInspectorPreviewKeyDown">
@@ -251,14 +342,24 @@
                                                     </Border>
                                                 </Grid>
                                                 <TextBlock Text="{Binding SelectedFinding.GameName, TargetNullValue=选择一条诊断项查看详情}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-                                                <TextBlock Text="{Binding SelectedFinding.Title, TargetNullValue=暂无标题}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                <TextBlock Text="{Binding SelectedFinding.Title, TargetNullValue=暂无标题}" TextWrapping="Wrap" FontSize="{DynamicResource GscBodyFontSize}" FontWeight="SemiBold" Margin="0,6,0,0"/>
                                                 <TextBlock Text="{Binding SelectedFinding.EvidenceTimeRelativeDisplay, TargetNullValue=证据时间未知}" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,5,0,0" ToolTip="{Binding SelectedFinding.EvidenceTimeFullDisplay}" AutomationProperties.HelpText="{Binding SelectedFinding.EvidenceTimeFullDisplay}"/>
-                                                <Border Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,12,0,0">
+                                                <TextBlock Text="原因与影响" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                                                <Border Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,6,0,0">
                                                     <TextBlock Text="{Binding SelectedFinding.Detail, TargetNullValue=暂无详细说明}" TextWrapping="Wrap" Foreground="{DynamicResource GscSecondaryTextBrush}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                                 </Border>
-                                                <Border Style="{DynamicResource GscDiagnosticHintBubble}" Padding="10" Margin="0,12,0,0">
+                                                <TextBlock Text="建议处理" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                                                <Border Style="{DynamicResource GscDiagnosticHintBubble}" Padding="10" Margin="0,6,0,0">
                                                     <TextBlock Style="{DynamicResource GscDiagnosticHintText}" Text="{Binding SelectedFinding.SuggestedAction, TargetNullValue=暂无建议处理方式}"/>
                                                 </Border>
+                                                <TextBlock Text="此项没有可直接打开的目标。可复制诊断摘要，或加入待办后处理。" TextWrapping="Wrap" Margin="0,12,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers><DataTrigger Binding="{Binding HasSelectedFindingNavigation}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
                                                 <WrapPanel Margin="0,14,0,0">
                                                     <!-- Icon-only: copy diagnostics. -->
                                                     <ui:Button Style="{DynamicResource GscIconOnlyButtonBase}" Command="{Binding DataContext.CopyDiagnosticsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="复制完整诊断摘要，不仅限于当前所选问题" AutomationProperties.Name="复制诊断" AutomationProperties.HelpText="复制完整诊断摘要，不仅限于当前所选问题。" Margin="0,0,8,8"><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnCopy}" Width="18" Height="18"/></ui:Button>
@@ -278,6 +379,7 @@
                                             </Border.Style>
                                         </Border>
                                 </ScrollViewer>
+                            </Grid>
                             </Grid>
                         </TabItem>
                         <TabItem Header="诊断概览">
@@ -347,7 +449,7 @@
                                                 <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="Worker" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock Text="{Binding Snapshot.WorkerVersion, TargetNullValue=不可用, FallbackValue=不可用}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.WorkerBuildIdentity, TargetNullValue=不可用, FallbackValue=不可用}" Style="{StaticResource GscCaptionText}" ToolTip="{Binding Snapshot.WorkerBuildIdentity}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,3,0,0"/><TextBlock Text="{Binding EffectiveSettings.DataDirectory}" Style="{StaticResource MaintenancePathText}" ToolTip="{Binding EffectiveSettings.DataDirectory}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,4,0,0"/></StackPanel></Border>
                                                 <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="Ludusavi" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock Text="{Binding Snapshot.LudusaviVersion, TargetNullValue=不可用, FallbackValue=不可用}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="{Binding EffectiveSettings.LudusaviExecutable}" Style="{StaticResource MaintenancePathText}" ToolTip="{Binding EffectiveSettings.LudusaviExecutable}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,4,0,0"/></StackPanel></Border>
                                                 <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,0,8"><StackPanel><TextBlock Text="Rclone" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="未配置"/><Style.Triggers><DataTrigger Binding="{Binding Snapshot.RcloneAvailable}" Value="True"><Setter Property="Text" Value="可用"/></DataTrigger><DataTrigger Binding="{Binding EffectiveSettings.RcloneDestinationConfigured}" Value="True"><Setter Property="Text" Value="已配置"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><TextBlock Text="{Binding EffectiveSettings.RcloneExecutable}" Style="{StaticResource MaintenancePathText}" ToolTip="{Binding EffectiveSettings.RcloneExecutable}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,4,0,0"/></StackPanel></Border>
-                                                <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="数据与备份目录" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock Text="可访问" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="{Binding EffectiveSettings.DataDirectory}" Style="{StaticResource MaintenancePathText}" ToolTip="{Binding EffectiveSettings.DataDirectory}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,4,0,0"/></StackPanel></Border>
+                                                <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="数据与备份目录" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock x:Name="DirectoryCheckLabel" Text="尚未检查" TextWrapping="Wrap" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="{Binding EffectiveSettings.DataDirectory}" Style="{StaticResource MaintenancePathText}" ToolTip="{Binding EffectiveSettings.DataDirectory}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,4,0,0"/></StackPanel></Border>
                                                 <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="媒体目录" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock Text="{Binding Snapshot.UnassignedMediaCount, StringFormat={}{0} 项待归类}" Foreground="{DynamicResource GscWarningBrush}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="{Binding EffectiveSettings.MediaArchiveDirectory}" Style="{StaticResource MaintenancePathText}" ToolTip="{Binding EffectiveSettings.MediaArchiveDirectory}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,4,0,0"/></StackPanel></Border>
                                                 <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,0,8"><StackPanel><TextBlock Text="设备状态" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock Text="{Binding DeviceComparisons.Count, StringFormat={}{0} 项需比较}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="人工决策，不自动覆盖远端" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/></StackPanel></Border>
                                                 <Border Style="{DynamicResource GscRedesignMetricBorder}" Padding="12" Margin="0,0,8,8"><StackPanel><TextBlock Text="恢复巡检" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="12"/><TextBlock Text="{Binding Snapshot.HealthInspection.LastStatusDisplay, FallbackValue=尚未运行}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.HealthInspection.ProgressDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.HealthInspection.CurrentCandidateDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Snapshot.HealthInspection.CurrentCandidateDisplay}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.HealthInspection.LastSuccessfulRelativeDisplay, StringFormat=最近成功：{0}}" ToolTip="{Binding Snapshot.HealthInspection.LastSuccessfulFullDisplay}" AutomationProperties.HelpText="{Binding Snapshot.HealthInspection.LastSuccessfulFullDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.HealthInspection.LastCompletedRelativeDisplay, StringFormat=最近完成：{0}}" ToolTip="{Binding Snapshot.HealthInspection.LastCompletedFullDisplay}" AutomationProperties.HelpText="{Binding Snapshot.HealthInspection.LastCompletedFullDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.HealthInspection.NextPlanRelativeDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Snapshot.HealthInspection.NextPlanFullDisplay}" AutomationProperties.HelpText="{Binding Snapshot.HealthInspection.NextPlanFullDisplay}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/><TextBlock Text="{Binding Snapshot.HealthInspection.LastSummary}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Snapshot.HealthInspection.LastSummary}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,4,0,0"/></StackPanel></Border>

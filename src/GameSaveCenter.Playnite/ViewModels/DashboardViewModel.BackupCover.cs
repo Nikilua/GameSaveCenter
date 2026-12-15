@@ -42,7 +42,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand ClearBackupCoverCommand { get; private set; } = null!;
 
         private bool CanManageBackupCover => !IsBusy && CurrentWorkspace == WorkspaceKind.Saves
-            && SelectedBackup != null && SelectedGame != null;
+            && SelectedBackup != null && gamePicker?.SelectedGame != null;
 
         private void InitializeBackupCoverCommands()
         {

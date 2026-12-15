@@ -18,20 +18,26 @@ public sealed partial class DashboardViewModel
     private bool CanChangeCandidate => CanPageCandidates && SelectedCandidate != null && IsSelectedGame(SelectedCandidate.PlayniteId);
     private bool CanDecideCandidate => CanChangeCandidate && SelectedCandidate.Status is "Pending" or "Review";
 
+    public ICommand TogglePendingCandidatesCommand { get; }
     public ICommand ToggleIgnoredCandidatesCommand { get; }
     public ICommand RestoreIgnoredCandidateCommand { get; }
     public ICommand NextCandidatesCommand { get; }
     public ICommand PreviousCandidatesCommand { get; }
 
+    public bool SupportsPendingCandidates => candidatePage?.SupportsPendingOnly == true;
+    public string CandidatePendingFilterLabel => candidatePage.PendingOnly ? "查看全部"
+        : $"查看待处理 ({candidatePage.Counts.Pending + candidatePage.Counts.Review})";
     public string CandidateFilterLabel => candidatePage.IgnoredOnly ? "查看全部" : $"查看已忽略 ({candidatePage.Counts.Rejected})";
-    public string CandidatePageSummary =>
+    public string CandidatePageSummary => string.IsNullOrEmpty(candidatePageGameId) ? "尚未读取候选" :
+        (candidatePage.PendingOnly ? "待处理 · " : candidatePage.IgnoredOnly ? "已忽略 · " : "全部 · ") +
         $"待确认 {candidatePage.Counts.Pending} · 待核对 {candidatePage.Counts.Review} · " +
         (candidatePage.Total == 0 ? "共 0 条" : $"{candidatePage.Offset + 1}–{candidatePage.Offset + candidatePage.Items.Count} / {candidatePage.Total}");
 
-    private Task<SaveCandidatePageDto> RequestCandidatePageAsync(string gameId, int offset, bool ignoredOnly, CancellationToken token)
+    private Task<SaveCandidatePageDto> RequestCandidatePageAsync(string gameId, int offset, bool ignoredOnly, bool pendingOnly, CancellationToken token)
         => plugin.RequestAsync<SaveCandidatePageDto>(MessageTypes.ListSaveCandidatePage, new SaveCandidateQueryDto
         {
-            PlayniteId = gameId, IgnoredOnly = ignoredOnly, Offset = Math.Max(0, offset), Limit = CandidatePageSize
+            PlayniteId = gameId, IgnoredOnly = ignoredOnly, PendingOnly = pendingOnly,
+            Offset = Math.Max(0, offset), Limit = CandidatePageSize
         }, cancellationToken: token);
 
     private void ResetCandidatePage()
@@ -51,16 +57,18 @@ public sealed partial class DashboardViewModel
 
     private void NotifyCandidatePage()
     {
+        OnPropertyChanged(nameof(SupportsPendingCandidates));
+        OnPropertyChanged(nameof(CandidatePendingFilterLabel));
         OnPropertyChanged(nameof(CandidateFilterLabel));
         OnPropertyChanged(nameof(CandidatePageSummary));
         OnPropertyChanged(nameof(SaveCandidateEmptyText));
     }
 
-    private async Task NavigateCandidatesAsync(int offset, bool ignoredOnly)
+    private async Task NavigateCandidatesAsync(int offset, bool ignoredOnly, bool pendingOnly)
     {
         var id = candidatePageGameId;
         var generation = Interlocked.Read(ref detailsLoadGeneration);
-        var page = await RequestCandidatePageAsync(id, offset, ignoredOnly, CancellationToken.None);
+        var page = await RequestCandidatePageAsync(id, offset, ignoredOnly, pendingOnly, CancellationToken.None);
         ApplyOnUi(() =>
         {
             if (!IsCurrentDetailsLoad(id, CancellationToken.None, generation, WorkspaceKind.Saves)) return;
@@ -86,7 +94,28 @@ public sealed partial class DashboardViewModel
             PlayniteId = candidate.PlayniteId, Path = candidate.Path
         });
         if (!IsSelectedGame(candidate.PlayniteId) || CurrentWorkspace != WorkspaceKind.Saves) return;
+        await ReloadAfterCandidateChangeAsync(candidate.PlayniteId, confirmation);
+    }
+
+    private async Task ReloadAfterCandidateChangeAsync(string gameId, string confirmation)
+    {
+        // Scans/decisions can finish without a task-feed event. Update the unpaged home
+        // count even when the user has turned off dashboard polling.
         ConfirmSuccess(confirmation);
-        await LoadDetailsAsync(expectedGameId: candidate.PlayniteId);
+        if (CurrentWorkspace == WorkspaceKind.Saves && IsSelectedGame(gameId))
+            await LoadDetailsAsync(expectedGameId: gameId);
+        try
+        {
+            await RefreshDashboardAsync(false, false);
+            if (CurrentWorkspace == WorkspaceKind.Saves && IsSelectedGame(gameId))
+                StatusMessage = confirmation;
+        }
+        catch (OperationCanceledException) { /* A newer dashboard request owns the snapshot. */ }
+        catch (Exception ex)
+        {
+            Logger.Debug(ex, "Candidate decision succeeded but the library snapshot could not be refreshed.");
+            if (CurrentWorkspace == WorkspaceKind.Saves && IsSelectedGame(gameId))
+                StatusMessage = confirmation + "；全库概览尚未更新。";
+        }
     }
 }

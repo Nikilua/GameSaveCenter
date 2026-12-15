@@ -15,14 +15,20 @@ public sealed class SaveCandidateQueryDto
 {
     public string PlayniteId { get; set; } = string.Empty;
     public bool IgnoredOnly { get; set; }
+    /// <summary>Undecided Pending and legacy Review rows; never implies an enabled rule.</summary>
+    public bool PendingOnly { get; set; }
     public int Offset { get; set; }
     public int Limit { get; set; } = 100;
 }
 
 public sealed class SaveCandidatePageDto
 {
+    // Old Workers ignore the request flag and return all rows. Never label that page as filtered.
+    public bool SupportsPendingOnly { get; set; }
     public SaveCandidateCountsDto Counts { get; set; } = new SaveCandidateCountsDto();
     public bool IgnoredOnly { get; set; }
+    /// <summary>Undecided Pending and legacy Review rows; never implies an enabled rule.</summary>
+    public bool PendingOnly { get; set; }
     public int Offset { get; set; }
     public int Total { get; set; }
     public List<SavePathCandidateDto> Items { get; set; } = new List<SavePathCandidateDto>();

@@ -46,6 +46,23 @@ jobs:
           New-Item -ItemType Directory -Force $env:TEMP | Out-Null
           ./scripts/render-qa.ps1
 
+      - name: 保留蓝图离屏对照图
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-offscreen
+          path: |
+            artifacts/ui-qa/render/**/*620x500*.png
+            artifacts/ui-qa/render/**/*980x640*.png
+            artifacts/ui-qa/render/**/*1040x700*.png
+            artifacts/ui-qa/render/**/*1366x768*.png
+            artifacts/ui-qa/render/**/*1600x900*.png
+            artifacts/ui-qa/render/**/*highcontrast*.png
+            artifacts/ui-qa/render/**/*v6-2-save-candidates*.png
+            artifacts/ui-qa/render/**/*report*.txt
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: WPF UI 静态审查
         run: python .codex/skills/wpf-apple-desktop-ui/scripts/validate_wpf_ui.py .
 
@@ -90,6 +107,8 @@ jobs:
 
       - name: 隔离工作树并运行 Release 编译与测试
         shell: pwsh
+        env:
+          GSC_COLLECT_PLAYNITE_CLASS_FAILURES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && '1' || '0' }}
         run: |
           ./scripts/verify-sdk-build.ps1 `
             -SdkVersion 10.0.401 `

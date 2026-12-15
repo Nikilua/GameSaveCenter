@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.ViewModels;
 
@@ -68,6 +72,9 @@ namespace GameSaveCenter.Playnite.Views
         {
             CaptureFindingsScroll();
             DetachFindingsScrollViewer();
+            ResetRefreshIcon();
+            GscMotion.Normalize(DiagnosticsHealthIndicators);
+            GscMotion.Normalize(DiagnosticsInspectorSeverity);
             UnsubscribeNavigationViewModel();
         }
 
@@ -94,20 +101,130 @@ namespace GameSaveCenter.Playnite.Views
             if (navigationViewModel != null || !(DataContext is DashboardViewModel viewModel)) return;
             navigationViewModel = viewModel;
             navigationViewModel.PropertyChanged += OnNavigationViewModelPropertyChanged;
+            navigationViewModel.Findings.CollectionChanged += OnFindingsChanged;
+            UpdateSeverityDistribution(viewModel);
+            UpdateEnvironmentIndicators(viewModel, false);
         }
 
         private void UnsubscribeNavigationViewModel()
         {
             if (navigationViewModel == null) return;
             navigationViewModel.PropertyChanged -= OnNavigationViewModelPropertyChanged;
+            navigationViewModel.Findings.CollectionChanged -= OnFindingsChanged;
             navigationViewModel = null;
         }
 
         private void OnNavigationViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (sender is DashboardViewModel viewModel && (e.PropertyName == nameof(DashboardViewModel.EnvironmentCheck)
+                || e.PropertyName == nameof(DashboardViewModel.Snapshot) || e.PropertyName == nameof(DashboardViewModel.IsWorkerOffline)))
+                UpdateEnvironmentIndicators(viewModel, e.PropertyName == nameof(DashboardViewModel.EnvironmentCheck));
+            if (sender is DashboardViewModel model)
+            {
+                if (e.PropertyName == nameof(DashboardViewModel.MaintenanceState))
+                    UpdateSeverityDistribution(model);
+                if (e.PropertyName == nameof(DashboardViewModel.IsBusy) && !model.IsBusy)
+                    ResetRefreshIcon();
+            }
             if (e.PropertyName != nameof(DashboardViewModel.PendingMaintenanceFindingsScrollRestore)) return;
             if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished) return;
             Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(TryRestoreFindingsScroll));
+        }
+
+        private bool DiagnosticsMotionAllowed => IsLoaded && IsVisible
+            && Window.GetWindow(this)?.WindowState != WindowState.Minimized
+            && GscMotion.IsEnabled(AdaptiveThemePaletteFactory.GetMotionEnabledActive(this));
+
+        private void OnFindingsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (navigationViewModel != null) UpdateSeverityDistribution(navigationViewModel);
+        }
+
+        private void UpdateSeverityDistribution(DashboardViewModel model)
+        {
+            // An empty collection during loading, failure or disconnect is not
+            // a successful zero-count result.
+            if (model.Findings.Count == 0)
+            {
+                FindingsSeverityDistribution.Text = model.IsWorkerOffline ? "后台服务离线"
+                    : model.MaintenanceState == "Empty" ? "诊断：0 项" : model.MaintenanceStateTitle;
+                return;
+            }
+            int critical = 0, errors = 0, warnings = 0, info = 0;
+            foreach (var finding in model.Findings)
+            {
+                switch (finding.Severity)
+                {
+                    case FindingSeverity.Critical: critical++; break;
+                    case FindingSeverity.Error: errors++; break;
+                    case FindingSeverity.Warning: warnings++; break;
+                    case FindingSeverity.Info: info++; break;
+                }
+            }
+            FindingsSeverityDistribution.Text = $"严重 {critical} · 错误 {errors} · 警告 {warnings} · 提示 {info}";
+        }
+
+        private void OnDiagnosticsRefreshClick(object sender, RoutedEventArgs e)
+        {
+            if (!DiagnosticsMotionAllowed || !(DiagnosticsRefreshIcon.RenderTransform is RotateTransform rotation)) return;
+            if (rotation.IsFrozen)
+            {
+                rotation = rotation.CloneCurrentValue();
+                DiagnosticsRefreshIcon.RenderTransform = rotation;
+            }
+            // A single, bounded turn acknowledges the click. No repeating timer
+            // or animation over previous results while the IPC request runs.
+            rotation.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, GscMotion.Normal)
+            {
+                FillBehavior = FillBehavior.Stop,
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            }, HandoffBehavior.SnapshotAndReplace);
+        }
+
+        private void ResetRefreshIcon()
+        {
+            if (DiagnosticsRefreshIcon.RenderTransform is RotateTransform rotation && !rotation.IsFrozen)
+                rotation.BeginAnimation(RotateTransform.AngleProperty, null);
+        }
+
+        private void OnDiagnosticsQuickMenuClick(object sender, RoutedEventArgs e)
+        {
+            var menu = DiagnosticsQuickMenu.ContextMenu;
+            menu.PlacementTarget = DiagnosticsQuickMenu;
+            menu.IsOpen = true;
+        }
+
+        private void UpdateEnvironmentIndicators(DashboardViewModel viewModel, bool newReport)
+        {
+            var report = viewModel.EnvironmentCheck;
+            EnvironmentCheckItemDto? Read(string key) => report.CheckedUtc == default
+                ? null : report.Items?.FirstOrDefault(item => item.Key == key);
+            DisplayCheck(WorkerCheckLabel, "Worker", Read("worker"), viewModel.IsWorkerOffline);
+            DisplayCheck(LudusaviCheckLabel, "Ludusavi", Read("ludusavi"));
+            DisplayCheck(MediaDirectoryCheckLabel, "媒体目录", Read("media"));
+            DisplayCheck(RemoteCheckLabel, "云端", Read("rclone"));
+
+            // These are two independent checks. A successful data-directory
+            // probe is not evidence that the backup root is also accessible.
+            var data = Read("data");
+            var backup = Read("backup");
+            DirectoryCheckLabel.Text = $"数据：{data?.StateDisplay ?? "尚未检查"} · 存档：{backup?.StateDisplay ?? "尚未检查"}";
+            DirectoryCheckLabel.ToolTip = $"{report.CheckedFullDisplay}\n{data?.Summary}\n{backup?.Summary}";
+            if (newReport && DiagnosticsMotionAllowed && DiagnosticsHealthIndicators.IsVisible)
+                GscMotion.AnimateEntrance(DiagnosticsHealthIndicators, 0, GscMotion.Selection, GscMotion.Selection);
+        }
+
+        private static void DisplayCheck(TextBlock label, string title, EnvironmentCheckItemDto? item, bool offline = false)
+        {
+            var status = offline ? "离线" : item == null ? "尚未检查"
+                : item.Key == "rclone" && item.State == EnvironmentCheckState.Skipped ? "未配置"
+                : item.StateDisplay;
+            label.Text = $"{(offline ? "!" : item?.StateGlyph ?? "·")} {title} · {status}";
+            label.ToolTip = offline ? "后台服务当前离线，其他项目显示上次环境检查结果。" : item?.Summary ?? "运行环境检查后显示结果。";
+            label.SetResourceReference(TextBlock.ForegroundProperty,
+                offline || item?.State == EnvironmentCheckState.Failed ? "GscErrorBrush"
+                : item?.State == EnvironmentCheckState.Warning ? "GscWarningBrush"
+                : item?.State == EnvironmentCheckState.Passed ? "GscSuccessBrush" : "GscSecondaryTextBrush");
         }
 
         private void AttachFindingsScrollViewer()
@@ -201,6 +318,9 @@ namespace GameSaveCenter.Playnite.Views
         private void OnMaintenanceDiagnosticsSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             diagnosticsInspectorOpen = false;
+            GscMotion.Normalize(DiagnosticsInspectorSeverity);
+            if (FindingsGrid.SelectedItem != null && DiagnosticsMotionAllowed && DiagnosticsInspectorSeverity.IsVisible)
+                GscMotion.AnimateEntrance(DiagnosticsInspectorSeverity, 0, GscMotion.Fast, GscMotion.Fast);
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
                 ApplyResponsiveLayout(responsiveWidth, responsiveHeight);
         }
@@ -511,6 +631,10 @@ namespace GameSaveCenter.Playnite.Views
             // findings/inspector composition at normal desktop widths and stack only
             // below the documented compact breakpoint.
             var stackDiagnostics = compact;
+            var expandedDiagnostics = !stackDiagnostics && width >= 980 && height >= 700;
+            DiagnosticsHealthStrip.Visibility = expandedDiagnostics ? Visibility.Visible : Visibility.Collapsed;
+            DiagnosticsQuickActions.Visibility = expandedDiagnostics ? Visibility.Visible : Visibility.Collapsed;
+            DiagnosticsQuickMenu.Visibility = expandedDiagnostics ? Visibility.Collapsed : Visibility.Visible;
             var hasDiagnosticsSelection = FindingsGrid.SelectedItem != null;
             if (stackDiagnostics)
             {
@@ -534,7 +658,8 @@ namespace GameSaveCenter.Playnite.Views
             var diagnosticsSideBySide = showDiagnosticsInspector && !stackDiagnostics;
             ApplyFindingsColumnLayout(width);
             MaintenanceDiagnosticsLayout.ColumnDefinitions[1].Width = diagnosticsSideBySide ? new GridLength(14) : new GridLength(0);
-            MaintenanceDiagnosticsLayout.ColumnDefinitions[2].Width = diagnosticsSideBySide ? inspectorWidth : new GridLength(0);
+            var diagnosticsWidth = width >= 1080 ? new GridLength(Math.Min(720, (width - 14) * 0.42)) : inspectorWidth;
+            MaintenanceDiagnosticsLayout.ColumnDefinitions[2].Width = diagnosticsSideBySide ? diagnosticsWidth : new GridLength(0);
             // The full diagnostic summary owns row 1 as an always-visible full-width strip;
             // the detail inspector stacks into row 2 only in compact windows.
             MaintenanceDiagnosticsLayout.RowDefinitions[2].Height = showDiagnosticsInspector && stackDiagnostics ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);

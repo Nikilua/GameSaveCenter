@@ -286,6 +286,7 @@ namespace GameSaveCenter.Playnite.Views
         internal DashboardViewModel ViewModelForAudit => viewModel;
 
         internal TabControl? DetailsTabControlForAudit => DetailsTabControl;
+        internal FrameworkElement SharedGamePickerForAudit => ProductionShellView.GameContextButtonForAudit;
 
         internal void ApplyWorkspaceForAudit(WorkspaceKind workspace)
         {
