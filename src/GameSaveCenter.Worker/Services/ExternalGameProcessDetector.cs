@@ -18,6 +18,7 @@ public sealed class ExternalGameProcessDetector : BackgroundService
     private readonly Dictionary<int,DetectedProcess> _detected=new();
     private Dictionary<string,List<GameDescriptorDto>> _processMap = new(StringComparer.OrdinalIgnoreCase);
     private DateTime _processMapRefreshedUtc = DateTime.MinValue;
+    private long _mappingRevision;
     private bool _baselineCaptured;
 
     public ExternalGameProcessDetector(WorkerOptions options,GameCatalogService catalog,GameSessionCoordinator sessions,SqliteStateStore store,ILogger<ExternalGameProcessDetector> logger)
@@ -39,12 +40,11 @@ public sealed class ExternalGameProcessDetector : BackgroundService
     {
         var games=await _catalog.GetGamesAsync(token).ConfigureAwait(false);
         Dictionary<string,List<GameDescriptorDto>> map;
-        if (DateTime.UtcNow - _processMapRefreshedUtc >= TimeSpan.FromSeconds(20))
+        var revision = _store.ProcessMappingRevision;
+        if (revision != _mappingRevision || DateTime.UtcNow - _processMapRefreshedUtc >= TimeSpan.FromSeconds(20))
         {
-            map=BuildMap(games);
-            foreach(var learned in await _store.GetProcessMappingsAsync(token).ConfigureAwait(false))
-                if(learned.Enabled&&games.FirstOrDefault(x=>string.Equals(x.PlayniteId,learned.PlayniteId,StringComparison.OrdinalIgnoreCase)) is { } learnedGame)
-                    map[learned.ExecutableName]=new List<GameDescriptorDto>{learnedGame};
+            map=BuildEffectiveMap(games,await _store.GetProcessMappingsAsync(token).ConfigureAwait(false));
+            _mappingRevision = revision;
             _processMap=map;
             _processMapRefreshedUtc=DateTime.UtcNow;
         }
@@ -81,6 +81,23 @@ public sealed class ExternalGameProcessDetector : BackgroundService
             if(_detected.Values.Any(x=>string.Equals(x.PlayniteId,stopped.PlayniteId,StringComparison.OrdinalIgnoreCase))) continue;
             await _sessions.StopAsync(new GameSessionEventDto{PlayniteId=stopped.PlayniteId,GameName=stopped.GameName,Source=SessionSourceKind.ProcessDetection,ProcessId=stopped.ProcessId,ProcessName=stopped.ProcessName,StoppedUtc=DateTime.UtcNow},token).ConfigureAwait(false);
         }
+    }
+
+    internal static Dictionary<string,List<GameDescriptorDto>> BuildEffectiveMap(
+        IReadOnlyList<GameDescriptorDto> games, IEnumerable<ProcessMappingDto> mappings)
+    {
+        var map = BuildMap(games);
+        foreach (var group in mappings.Where(m => m.Enabled).GroupBy(m => m.ExecutableName, StringComparer.OrdinalIgnoreCase))
+        {
+            // An explicit binding wins even if its target has since disappeared:
+            // a known executable must not start another game's automation.
+            map.Remove(group.Key);
+            var ids = group.Select(m => m.PlayniteId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (ids.Length != 1) continue;
+            var target = games.FirstOrDefault(g => string.Equals(g.PlayniteId, ids[0], StringComparison.OrdinalIgnoreCase));
+            if (target != null) map[group.Key] = new List<GameDescriptorDto> { target };
+        }
+        return map;
     }
 
     private static Dictionary<string,List<GameDescriptorDto>> BuildMap(IEnumerable<GameDescriptorDto> games)

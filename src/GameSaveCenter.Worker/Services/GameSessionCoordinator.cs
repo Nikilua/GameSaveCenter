@@ -93,36 +93,58 @@ public sealed class GameSessionCoordinator : BackgroundService, IRestoreSessionS
 
     private async Task<ProtectionPromptDto?> BuildProtectionPromptAsync(GameSessionEventDto session,int detectedCandidates,CancellationToken token)
     {
-        var existing=await _store.GetSaveCandidatesAsync(session.PlayniteId,token).ConfigureAwait(false);
-        var matches=await _store.GetGameMatchesAsync(token).ConfigureAwait(false);
-        var recognized=detectedCandidates>0
-            ||existing.Any(x=>string.Equals(x.Status,"Accepted",StringComparison.OrdinalIgnoreCase))
-            ||(matches.TryGetValue(session.PlayniteId,out var match)&&!string.IsNullOrWhiteSpace(match.Name));
-        var state=await _store.GetProtectionPromptRecordAsync(session.PlayniteId,token).ConfigureAwait(false);
-        if(state.State==ProtectionPromptState.Enabled||state.State==ProtectionPromptState.Dismissed)
-        {
-            await _store.RecordProtectionPromptObservationAsync(session.PlayniteId,recognized,false,token).ConfigureAwait(false);
-            return null;
-        }
+        var id = session.PlayniteId;
+        var state = await _store.GetProtectionPromptRecordAsync(id, token).ConfigureAwait(false);
+        if (state.State is ProtectionPromptState.Dismissed or ProtectionPromptState.Enabled) return null;
+        // Losing a match, observing zero files or restarting the Worker must not bypass "later".
+        var lastPrompt = state.LastPromptUtc ?? state.UpdatedUtc;
+        if ((state.State == ProtectionPromptState.Deferred || state.LastPromptUtc.HasValue)
+            && DateTime.UtcNow - lastPrompt < TimeSpan.FromDays(7)) return null;
 
-        // Keep a deferred decision quiet until a later session observes a newly recognized save.
-        // Never issue a prompt for an unchanged "no save found" observation.
-        var shouldPrompt=recognized&&(
-            !state.LastSaveRecognized
-            ||state.State==ProtectionPromptState.NeverShown
-            ||(state.State==ProtectionPromptState.Deferred && (!state.LastPromptUtc.HasValue || DateTime.UtcNow-state.LastPromptUtc.Value>=TimeSpan.FromDays(7))));
-        if(!recognized)
+        var clues = await _store.GetSaveCandidateCountsAsync(id, token).ConfigureAwait(false);
+        var hasClues = clues.Pending + clues.Review + clues.Accepted > 0;
+        var policy = await _store.GetPolicyAsync(id, token).ConfigureAwait(false);
+        var automatic = policy.Enabled && (policy.BackupOnGameStop || policy.BackupDuringPlay);
+        // An automatic exit backup already inspects the actual scope. Don't launch
+        // another Ludusavi process concurrently or propose enabling an enabled policy.
+        if (automatic && !hasClues) return null;
+
+        BackupPreviewDto? preview = null;
+        if (!automatic)
         {
-            await _store.AppendAuditAsync("Protection","暂未发现存档",System.Text.Json.JsonSerializer.Serialize(new{session.PlayniteId,session.SessionId}),token).ConfigureAwait(false);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            try
+            {
+                preview = await _backup.PreviewAsync(new BackupRequestDto { PlayniteIds = new() { id } },
+                    timeout.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "Could not verify protection scope for {Game}", id);
+            }
         }
-        await _store.RecordProtectionPromptObservationAsync(session.PlayniteId,recognized,shouldPrompt,token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if (_options.SafeModeEnabled) return null;
+        if (preview?.HasData == true)
+        {
+            var current = await _store.GetPolicyAsync(id, token).ConfigureAwait(false);
+            var decision = await _store.GetProtectionPromptRecordAsync(id, token).ConfigureAwait(false);
+            if ((current.Enabled && (current.BackupOnGameStop || current.BackupDuringPlay))
+                || decision.UpdatedUtc != state.UpdatedUtc) return null;
+        }
+        var recognized = preview?.HasData == true;
+        await _store.RecordProtectionPromptObservationAsync(id, recognized, recognized, token).ConfigureAwait(false);
         return new ProtectionPromptDto
         {
-            ShouldPrompt=shouldPrompt,SaveRecognized=recognized,PlayniteId=session.PlayniteId,GameName=session.GameName,
-            State=state.State,
-            Message=recognized
-                ? $"已发现“{session.GameName}”的存档路径，是否启用自动保护？"
-                : $"本次退出暂未发现“{session.GameName}”的存档路径；如果之后出现存档，可以在存档中心再次确认。"
+            ShouldPrompt = recognized, SaveRecognized = recognized, PlayniteId = id,
+            GameName = session.GameName, State = state.State,
+            NeedsPathConfirmation = !recognized && detectedCandidates > 0 && clues.Pending > 0,
+            Message = recognized
+                ? $"“{session.GameName}”的预览发现 {preview!.PathCount} 个可备份路径。是否开启退出时自动备份？原有的定时、媒体或上传设置也会随策略生效。本次不会创建备份。"
+                : hasClues
+                    ? $"“{session.GameName}”有存档线索，请在存档中心的“路径与校验”中确认。线索不代表已有可恢复版本。"
+                    : preview?.Summary ?? "本次未确认可备份路径，请在存档中心重新预览。"
         };
     }
 

@@ -1204,6 +1204,8 @@ public sealed class FakeDashboardData
         || (fixtureState == WorkspaceFixtureState.Error && SaveCandidates.Count == 0)
         || IsFixtureOffline;
     public bool SaveDetailsStaleVisible => !IsFixtureOffline && fixtureState == WorkspaceFixtureState.Stale;
+    public string CandidateFilterLabel => "查看已忽略 (0)";
+    public string CandidatePageSummary => $"待确认 {SaveCandidates.Count} · 待核对 0 · 共 {SaveCandidates.Count} 条";
     public string SaveCandidateEmptyText => fixtureState == WorkspaceFixtureState.Empty
         ? "暂无待处理的存档路径候选\n首次读取为空；可以点击“立即扫描”重新检测候选目录。"
         : "当前没有新的待处理存档路径候选\n候选处理完成或本次扫描没有新结果；可以点击“立即扫描”重新检测。";

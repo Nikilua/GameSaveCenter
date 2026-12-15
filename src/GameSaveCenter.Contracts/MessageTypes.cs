@@ -71,8 +71,13 @@ namespace GameSaveCenter.Contracts
         public const string DeleteMediaSource = "media.source.delete";
         public const string ListMediaSources = "media.source.list";
         public const string PreviewMediaSource = "media.source.preview";
+        public const string ScanSaveCandidates = "detection.scan.summary";
+        public const string ListSaveCandidatePage = "detection.candidates.page";
+        public const string RestoreIgnoredSavePath = "detection.restoreIgnored";
         public const string DetectSavePaths = "detection.savePaths";
         public const string ListSaveCandidates = "detection.candidates.list";
+        public const string InspectSaveRules = "detection.rules.inspect";
+        public const string ChangeSaveRule = "detection.rules.change";
         public const string AcceptSavePath = "detection.accept";
         public const string RejectSavePath = "detection.reject";
         public const string GetTasks = "tasks.get";

@@ -1038,10 +1038,14 @@ def check_0621_cloud_retry_and_numeric_ui_guards() -> None:
                   "TimeSpan.FromMinutes(15)", "TimeSpan.FromHours(1)", "TimeSpan.FromHours(4)", "TimeSpan.FromHours(12)"):
         if token not in policy:
             fail(f"Cloud retry backoff guard missing: {token}")
-    for token in ("EnableCloudUpload && _rclone.IsConfigured", "Directory.Exists(_options.LudusaviBackupDirectory)",
-                  "DeferCloudRetryAsync", "CLOUD_GAME_NOT_FOUND"):
+    for token in ("EnableCloudUpload && _rclone.IsConfigured", "background: true",
+                  "BackupCloudScope.Invalid", "DeferCloudRetryAsync", "CLOUD_GAME_NOT_FOUND"):
         if token not in retry_service:
             fail(f"Cloud retry storm-prevention guard missing: {token}")
+    backup_scope = (ROOT / "src/GameSaveCenter.Worker/Services/BackupCloudScope.cs").read_text(encoding="utf-8")
+    for token in ("Directory.Exists(root)", "ResolveLocalAsync", "TransferFilesAsync"):
+        if token not in backup_scope:
+            fail(f"Scoped cloud retry guard missing: {token}")
     for token in ("ScheduleCloudRetryAsync", "RemoveCloudRetryAsync", "RetryScheduled", "MaximumAutomaticRetries"):
         if token not in backup:
             fail(f"Cloud retry orchestration guard missing: {token}")

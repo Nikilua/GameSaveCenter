@@ -11,6 +11,29 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class R19DraftRefreshBehaviorTests
 {
     [Fact]
+    public void CandidatePageReloadReflectsDecisionAndKeepsSelectionScopedToGame()
+    {
+        var model = CreateBareViewModel();
+        SetField(model, "<SaveCandidates>k__BackingField", new BatchObservableCollection<SavePathCandidateDto>());
+        var path = @"D:\Synthetic\Save";
+        var old = new SavePathCandidateDto { PlayniteId = "A", Path = path };
+        var ignored = new SavePathCandidateDto { PlayniteId = "A", Path = path.ToUpperInvariant(), Status = "Rejected" };
+        Invoke(model, "ApplyCandidatePage", "A", new SaveCandidatePageDto
+        {
+            Offset = 100, Total = 101, Counts = new SaveCandidateCountsDto { Pending = 100, Rejected = 1 },
+            Items = { ignored }
+        });
+        Assert.Same(ignored, DashboardViewModel.RestoreSaveCandidateSelection(model.SaveCandidates, old));
+        Assert.Contains("101–101 / 101", model.CandidatePageSummary);
+        Assert.Equal("查看已忽略 (1)", model.CandidateFilterLabel);
+        Invoke(model, "ApplyCandidatePage", "A", new SaveCandidatePageDto { IgnoredOnly = true });
+        Assert.Equal("查看全部", model.CandidateFilterLabel);
+        Assert.Empty(model.SaveCandidates);
+        Assert.Null(DashboardViewModel.RestoreSaveCandidateSelection(model.SaveCandidates, ignored));
+        Assert.Contains("没有已忽略", model.SaveCandidateEmptyText);
+    }
+
+    [Fact]
     public void SaveRefreshFailureAndSameVersionSuccessKeepDirtyFieldsButApplyCleanFields()
     {
         var viewModel = CreateBareViewModel();

@@ -384,8 +384,16 @@ namespace GameSaveCenter.Playnite.ViewModels
             PreviewMediaSourceCommand = new RelayCommand(_ => Run(PreviewMediaSourceAsync), _ => !IsBusy && !string.IsNullOrWhiteSpace(CustomMediaSourcePath));
             UpdateMediaSourceCommand = new RelayCommand(value => Run(() => UpdateMediaSourceAsync(value as MediaSourceRuleDto)), _ => !IsBusy);
             DeleteMediaSourceCommand = new RelayCommand(value => Run(() => DeleteMediaSourceAsync(value as MediaSourceRuleDto)), _ => !IsBusy);
-            AcceptCandidateCommand = new RelayCommand(_ => Run(AcceptCandidateAsync), _ => !IsBusy && SelectedGame != null && SelectedCandidate != null && !string.Equals(SelectedCandidate.Status, "Accepted", StringComparison.OrdinalIgnoreCase));
-            RejectCandidateCommand = new RelayCommand(_ => Run(RejectCandidateAsync), _ => !IsBusy && SelectedGame != null && SelectedCandidate != null && !string.Equals(SelectedCandidate.Status, "Accepted", StringComparison.OrdinalIgnoreCase));
+            InitializeManagedRuleCommands();
+            AcceptCandidateCommand = new RelayCommand(_ => Run(AcceptCandidateAsync), _ => CanDecideCandidate);
+            RejectCandidateCommand = new RelayCommand(_ => Run(RejectCandidateAsync), _ => CanDecideCandidate);
+            RestoreIgnoredCandidateCommand = new RelayCommand(_ => Run(RestoreIgnoredCandidateAsync),
+                _ => CanChangeCandidate && SelectedCandidate.Status == "Rejected");
+            ToggleIgnoredCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(0, !candidatePage.IgnoredOnly)), _ => CanPageCandidates);
+            PreviousCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(candidatePage.Offset - CandidatePageSize, candidatePage.IgnoredOnly)),
+                _ => CanPageCandidates && candidatePage.Offset > 0);
+            NextCandidatesCommand = new RelayCommand(_ => Run(() => NavigateCandidatesAsync(candidatePage.Offset + CandidatePageSize, candidatePage.IgnoredOnly)),
+                _ => CanPageCandidates && candidatePage.Offset + candidatePage.Items.Count < candidatePage.Total);
             ReassignMediaCommand = new RelayCommand(_ => Run(ReassignMediaAsync), _ => !IsBusy && SelectedMedia != null && MediaTargetGame != null);
             LoadMoreMediaCommand = new RelayCommand(_ => Run(LoadMoreMediaPageAsync), _ => !IsBusy && CurrentWorkspace == WorkspaceKind.Media && SelectedGame != null && MediaPageHasMore);
             ReloadMediaWindowCommand = new RelayCommand(_ => Run(ReloadMediaWindowAsync), _ => !IsBusy && CurrentWorkspace == WorkspaceKind.Media && SelectedGame != null);
@@ -1481,6 +1489,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => selectedCandidate;
             set
             {
+                if (!ReferenceEquals(value, selectedCandidate)) IncludeCandidateChildren = false;
                 SetValue(ref selectedCandidate, value);
                 RaiseCommandStates();
             }
@@ -2447,7 +2456,9 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void OpenProtectionGames()
         {
-            var first = RecentProtection.AttentionItems.FirstOrDefault();
+            var selected = ProtectionRecommendationPreview.Select(RecentProtection.Items);
+            var first = selected.FirstOrDefault(x => IsSelectedGame(x.PlayniteId))
+                ?? selected.FirstOrDefault() ?? RecentProtection.AttentionItems.FirstOrDefault();
             if (first == null)
             {
                 StatusMessage = "最近保护窗口内没有需要处理的游戏。";
@@ -2455,6 +2466,13 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
 
             OpenProtectionItem(first);
+            if (!IsSelectedGame(first.PlayniteId)) return;
+            SaveTabIndex = first.NeedsConfiguration ? 1 : 0;
+            CurrentWorkspace = WorkspaceKind.Saves;
+            RequestWorkspaceLoad();
+            StatusMessage = first.NeedsConfiguration
+                ? $"请为“{first.GameName}”核对候选路径或配置规则，确认后再预览备份。"
+                : $"请为“{first.GameName}”预览备份范围并核对历史版本。";
         }
 
         private async Task ApplyRecommendedProtectionAsync()
@@ -2478,10 +2496,32 @@ namespace GameSaveCenter.Playnite.ViewModels
                 return;
             }
 
-            await plugin.RequestAsync<object>(MessageTypes.ApplyRecommendedProtection,new ApplyRecommendedProtectionDto{PlayniteIds=selected});
-            foreach(var item in RecentProtection.Items.Where(x=>selected.Contains(x.PlayniteId,StringComparer.OrdinalIgnoreCase))) item.IsSelected=false;
-            ConfirmSuccess($"已为 {selected.Count} 个游戏启用推荐自动保护策略");
-            await RefreshAsync();
+            var result = await plugin.RequestAsync<ApplyRecommendedProtectionResultDto>(
+                MessageTypes.ApplyRecommendedProtection, new ApplyRecommendedProtectionDto { PlayniteIds = selected });
+            var complete = ProtectionRecommendationPreview.HasCompleteResult(selected, result);
+            if (complete)
+            {
+                var applied = new HashSet<string>(result.AppliedIds, StringComparer.OrdinalIgnoreCase);
+                foreach (var item in RecentProtection.Items.Where(x => applied.Contains(x.PlayniteId)))
+                    item.IsSelected = false;
+            }
+            await RefreshCoreAsync(false);
+            if (!complete)
+            {
+                StatusMessage = "未收到完整的逐项结果，请刷新并核对实际策略。";
+                plugin.ShowWarning(StatusMessage);
+                return;
+            }
+            var summary = $"策略已开 {result.Count} 个，失败 {result.FailedCount} 个，跳过 {result.SkippedCount} 个。本次未创建备份。";
+            if (result.FailedCount == 0 && result.SkippedCount == 0)
+                ConfirmSuccess(summary);
+            else
+            {
+                var failed = result.Failures.FirstOrDefault();
+                var target = selectedItems.FirstOrDefault(x => string.Equals(x.PlayniteId, failed?.PlayniteId, StringComparison.OrdinalIgnoreCase));
+                StatusMessage = summary + (failed == null ? "请核对游戏清单。" : $" {target?.GameName}：{failed.Reason}");
+                plugin.ShowWarning(StatusMessage);
+            }
         }
 
         private void OpenProtectionItem(RecentProtectionItem? item)
@@ -3052,7 +3092,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                 // Cache-first snapshots can be older than the current wall clock. The protection
                 // window is a user-facing "recent" promise, so anchor it to now rather than to
                 // the snapshot's generation time when Worker data is temporarily unavailable.
-                RecentProtection = recentProtectionAssessment.Assess(data.Games, plugin.Settings.RecentProtectionWindowDays, DateTime.UtcNow);
+                var nextProtection = recentProtectionAssessment.Assess(data.Games, plugin.Settings.RecentProtectionWindowDays, DateTime.UtcNow);
+                ProtectionRecommendationPreview.RestoreSelection(RecentProtection.Items, nextProtection.Items);
+                RecentProtection = nextProtection;
                 TaskSummary = data.TaskSummary ?? new TaskSummaryDto();
                 todaySucceededTaskCount = data.TodaySucceededTaskCount;
                 OnPropertyChanged(nameof(TaskTotalCount));
@@ -3300,6 +3342,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                 LudusaviMatched = source.LudusaviMatched,
                 LudusaviName = source.LudusaviName,
                 LastBackupUtc = source.LastBackupUtc,
+                LastVerifiedBackupUtc = source.LastVerifiedBackupUtc,
+                ProtectionRule = source.ProtectionRule,
+                ProtectionRuleReason = source.ProtectionRuleReason,
+                ProtectionSuspended = source.ProtectionSuspended,
                 BackupVersionCount = source.BackupVersionCount,
                 LastMediaSyncUtc = source.LastMediaSyncUtc,
                 MediaCount = source.MediaCount,
@@ -3487,7 +3533,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 PathRemapPreview = preview;
                 PathRemapSummary = preview.Summary;
             });
-            var message = $"预览到 {preview.AffectedRowCount} 条路径需要迁移。\n\n此操作会更新数据库与 Worker 设置，但不会移动任何文件。";
+            var message = $"预览到 {preview.AffectedRowCount} 条路径需要迁移。\n\n此操作会更新数据库、Worker 及插件目录设置，但不会移动任何文件。";
             if (preview.MissingTargetCount > 0)
                 message += $"\n\n其中 {preview.MissingTargetCount} 条目标路径当前不存在；继续将仍应用迁移，取消则按默认策略跳过本次迁移。";
             var confirmed = await plugin.ConfirmAsync(
@@ -3502,13 +3548,34 @@ namespace GameSaveCenter.Playnite.ViewModels
                 OldRoot = PathRemapOldRoot,
                 NewRoot = PathRemapNewRoot,
                 Confirmed = true,
+                PreviewFingerprint = preview.PreviewFingerprint,
                 ApplyMissingTargets = preview.MissingTargetCount > 0
             }, TimeSpan.FromMinutes(5));
             ApplyOnUi(() =>
             {
-                PathRemapSummary = $"路径迁移完成：更新 {result.AffectedRows} 条数据库路径" +
-                                   (result.UpdatedSettings.Count > 0 ? "，同步 " + string.Join("、", result.UpdatedSettings) : "");
-                StatusMessage = result.Summary;
+                if (result.SaveDirectoryChange != null)
+                    EffectiveSettings.LudusaviBackupDirectory = result.SaveDirectoryChange.NewPath;
+                if (result.MediaDirectoryChange != null)
+                    EffectiveSettings.MediaArchiveDirectory = result.MediaDirectoryChange.NewPath;
+                OnPropertyChanged(nameof(EffectiveSettings));
+                RaiseCommandStates();
+                var warning = string.Empty;
+                try
+                {
+                    var current = plugin.Settings.ToWorkerSettings();
+                    if (!PathRemapSettingsSync.Apply(result, current,
+                        path => plugin.Settings.LudusaviBackupDirectory = path,
+                        path => plugin.Settings.MediaArchiveDirectory = path,
+                        () => plugin.SavePluginSettings(plugin.Settings)))
+                        warning = " 插件目录另有变更，已保留；下次备份前请核对目录设置。";
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "GameSaveCenter could not persist remapped plugin directories.");
+                    warning = " 插件目录设置未能保存，重启前请在插件设置中核对并保存新目录。";
+                }
+                PathRemapSummary = result.Summary + warning;
+                StatusMessage = PathRemapSummary;
             });
         }
 
@@ -4207,7 +4274,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                                     ? pendingStorageBackupId
                                     : SelectedBackup?.BackupId;
                         var backupsTask = LoadBackupHistoryPagesAsync(id, forceBackupHistory, lineageTargetBackupId, cancellationToken);
-                        var candidatesTask = plugin.RequestAsync<SavePathCandidateDto[]>(MessageTypes.ListSaveCandidates, new GameQueryDto { PlayniteId = id }, cancellationToken: cancellationToken);
+                        var retainCandidatePage = string.Equals(candidatePageGameId, id, StringComparison.OrdinalIgnoreCase);
+                        var candidatesTask = RequestCandidatePageAsync(id, retainCandidatePage ? candidatePage.Offset : 0,
+                            retainCandidatePage && candidatePage.IgnoredOnly, cancellationToken);
                         await Task.WhenAll(backupsTask, candidatesTask);
                         if (!IsCurrentDetailsLoad(id, cancellationToken, requestGeneration, requestWorkspace)) return;
                         ApplyOnUi(() =>
@@ -4228,7 +4297,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                                 Replace(Backups, backupsTask.Result.Items, SnapshotComparers.Backup);
                                 SetBackupHistoryPageState(backupsTask.Result);
                             }
-                            Replace(SaveCandidates, candidatesTask.Result, SnapshotComparers.SaveCandidate);
+                            ApplyCandidatePage(id, candidatesTask.Result);
                             var requestedTaskBackupId = pendingTaskBackupId;
                             var requestedFindingBackupId = pendingFindingBackupId;
                             var requestedStorageBackupId = pendingStorageBackupId;
@@ -4497,24 +4566,30 @@ namespace GameSaveCenter.Playnite.ViewModels
             });
             var tasks = await plugin.RequestAsync<TaskStatusDto[]>(MessageTypes.BackupGame, new BackupRequestDto { PlayniteIds = { gameId }, Force = true, Reason = "Manual" }, TimeSpan.FromMinutes(15));
             NotifyTaskResults(tasks);
-            ApplyOnUi(() => BackupPreview = new BackupPreviewDto
-            {
-                PlayniteId = gameId,
-                GameName = gameName,
-                Summary = "本次执行已结束；如需确认最新范围，请重新预览备份。"
-            });
+            if (!IsSelectedGame(gameId)) return;
+            BackupPreview = new BackupPreviewDto { PlayniteId = gameId, GameName = gameName, Summary = "执行已结束，请重新预览最新范围。" };
             await RefreshCoreAsync(false);
+            if (!IsSelectedGame(gameId)) return;
             AlignBackupResultWithSelectedGame();
-            if (CurrentWorkspace == WorkspaceKind.Saves && IsSelectedGame(gameId))
+            if (CurrentWorkspace != WorkspaceKind.Saves) return;
+            await LoadDetailsAsync(expectedGameId: gameId);
+            if (!IsSelectedGame(gameId) || CurrentWorkspace != WorkspaceKind.Saves) return;
+            var task = tasks.FirstOrDefault(x => string.Equals(x.GameId, gameId, StringComparison.OrdinalIgnoreCase));
+            if (task == null || (task.State != TaskState.Succeeded && task.BackupResult?.LocalBackupSucceeded != true))
             {
-                await LoadDetailsAsync();
-                StatusMessage = Backups.Count > 0
-                    ? $"备份完成，已读取 {Backups.Count} 个历史版本"
-                    : "备份完成，但历史索引仍为空；请打开诊断页查看 Ludusavi 输出。";
+                StatusMessage = task?.DetailMessage ?? "未收到当前游戏的备份结果，请在任务中心核对。";
+                return;
             }
-            else
+            var version = task.SourceReferences.FirstOrDefault(x => x.Kind == TaskSourceReferenceKind.BackupVersion && x.PlayniteId == gameId);
+            if (version == null) { StatusMessage = task.DetailMessage; return; }
+            StatusMessage = "已创建本地版本：" + version.StableId;
+            if (BackupHistoryHasActiveFilters && !BackupHistoryView.Cast<BackupVersionDto>().Any(x => x.BackupId == version.StableId)
+                && await plugin.ConfirmAsync("新版本已保存", "当前筛选未显示本次备份。清除筛选并定位版本 " + version.StableId + "？", "定位版本", "保留筛选")
+                && IsSelectedGame(gameId) && CurrentWorkspace == WorkspaceKind.Saves)
             {
-                StatusMessage = $"“{gameName}”的备份已完成，请返回存档中心查看历史版本。";
+                var page = await ReadExactHistoryVersionAsync(gameId, version.StableId);
+                if (page.Items.Count > 0 && IsSelectedGame(gameId) && CurrentWorkspace == WorkspaceKind.Saves)
+                    FocusHistoryVersion(page, "刚刚创建的本地备份");
             }
         }
 
@@ -5146,9 +5221,11 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private async Task DetectPathsAsync()
         {
-            var candidates = await plugin.RequestAsync<SavePathCandidateDto[]>(MessageTypes.DetectSavePaths, new DetectionRequestDto { PlayniteId = SelectedGame.PlayniteId }, TimeSpan.FromMinutes(20));
-            ConfirmSuccess(candidates.Length == 0 ? "未发现新的高可信存档路径候选" : $"发现 {candidates.Length} 个高可信存档路径候选");
-            await LoadDetailsAsync();
+            var id = SelectedGame.PlayniteId;
+            var scan = await plugin.RequestAsync<SaveCandidateScanDto>(MessageTypes.ScanSaveCandidates, new DetectionRequestDto { PlayniteId = id }, TimeSpan.FromMinutes(20));
+            if (!IsSelectedGame(id)) return;
+            ConfirmSuccess($"扫描命中 {scan.HitCount} 个路径，本次新增 {scan.NewCount} 个，当前待确认 {scan.PendingCount} 个");
+            await LoadDetailsAsync(expectedGameId: id);
         }
 
         private async Task ValidateAsync()
@@ -5598,18 +5675,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             RetentionSummary = preview.Summary;
         }
 
-        private async Task AcceptCandidateAsync()
-        {
-            await plugin.RequestAsync<object>(MessageTypes.AcceptSavePath, new AcceptSavePathRequestDto { PlayniteId = SelectedGame.PlayniteId, Path = SelectedCandidate.Path, IncludeSubdirectories = true });
-            ConfirmSuccess("已生成 Ludusavi 自定义规则草案");
-            await LoadDetailsAsync();
-        }
-
         private async Task RejectCandidateAsync()
         {
-            await plugin.RequestAsync<object>(MessageTypes.RejectSavePath, new AcceptSavePathRequestDto { PlayniteId = SelectedGame.PlayniteId, Path = SelectedCandidate.Path });
-            ConfirmSuccess("已忽略该存档路径候选");
-            await LoadDetailsAsync();
+            await ChangeCandidateStatusAsync(MessageTypes.RejectSavePath, "已忽略该存档路径候选，可在已忽略列表撤销。");
         }
 
         internal static string BuildRestoreConfirmation(string gameName, BackupVersionDto backup)
@@ -6790,6 +6858,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 mediaPageAccumulator.Clear();
                 MediaSources.Clear();
                 SaveCandidates.Clear();
+                ResetCandidatePage();
+                ClearManagedRules();
                 GameTools.Clear();
                 SelectedGameTool = null!;
                 SelectedGameToolVersion = null!;
@@ -6840,7 +6910,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                 UpdateBackupMetadataCommand, CancelBackupMetadataCommand, CompareBackupCommand, SwapCompareBackupCommand, LoadMoreDiffPathsCommand, ClearDiffPathFiltersCommand, PreviewRetentionCommand,
                 ClearBackupHistoryRangeCommand, ClearBackupHistoryFiltersCommand, JumpToRecentBackupCommand, JumpToEarlierBackupCommand,
                 LoadMoreBackupHistoryCommand,
-                AddMediaSourceCommand, PreviewMediaSourceCommand, AcceptCandidateCommand, RejectCandidateCommand, ReassignMediaCommand,
+                AddManagedRuleCommand, RefreshManagedRulesCommand, EnableManagedRuleCommand, DisableManagedRuleCommand, RemoveManagedRuleCommand,
+                AddMediaSourceCommand, PreviewMediaSourceCommand, AcceptCandidateCommand, RejectCandidateCommand,
+                RestoreIgnoredCandidateCommand, ToggleIgnoredCandidatesCommand, PreviousCandidatesCommand, NextCandidatesCommand, ReassignMediaCommand,
                 UpdateMediaMetadataCommand, FavoriteSelectedMediaCommand, UnfavoriteSelectedMediaCommand, CommentSelectedMediaCommand,
                 OpenSelectedMediaCommand,RevealSelectedMediaCommand,PreviousMediaCommand,NextMediaCommand,
                 LoadMoreMediaCommand, ReloadMediaWindowCommand, ReloadMediaDuplicateGroupsCommand, AddSelectedMediaToComparisonCommand, ClearMediaComparisonCommand, ToggleMediaComparisonWorkspaceCommand, PreviousMediaComparisonCandidateCommand, NextMediaComparisonCandidateCommand, MarkMediaComparisonToKeepCommand, MarkMediaComparisonToReviewCommand, ClearMediaComparisonOpinionCommand, CreateMediaComparisonClassificationPreviewCommand, ApplyMediaFilterPresetCommand, SaveMediaFilterPresetCommand, RenameMediaFilterPresetCommand, DeleteMediaFilterPresetCommand, OpenCloudQueueCommand, OpenMediaWorkspaceCommand, OpenActivityCommand, OpenRecentAccessCommand, OpenSelectedFindingNavigationCommand, RefreshCloudTransfersCommand, LoadMoreCloudTransfersCommand, ClearCloudTransferFiltersCommand, VerifyCloudTransferCommand, RetryCloudUploadCommand,

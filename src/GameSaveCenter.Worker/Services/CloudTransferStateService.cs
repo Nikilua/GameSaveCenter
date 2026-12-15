@@ -151,10 +151,10 @@ public sealed class CloudTransferStateService
 
         var local = request.Kind == CloudTransferKind.Backup
             ? _options.LudusaviBackupDirectory
-            : Path.Combine(_options.MediaArchiveDirectory, Sanitize(gameName));
+            : _options.MediaArchiveDirectory;
         var remote = request.Kind == CloudTransferKind.Backup
             ? Path.Combine(_options.DeviceStorageKey, "Saves")
-            : Path.Combine(Environment.MachineName, "Media", Sanitize(gameName));
+            : MediaTransferScope.RemoteRoot(request.PlayniteId);
         if (!Directory.Exists(local)) throw new WorkerOperationException("CLOUD_LOCAL_SOURCE_MISSING", "本地云端复制源不存在，已阻止校验。", local);
 
         var operation = await BeginVerificationAsync(request.Kind, request.PlayniteId, token).ConfigureAwait(false);
@@ -162,7 +162,9 @@ public sealed class CloudTransferStateService
         try
         {
             var result = await _coordinator.RunUploadAsync($"{request.Kind} remote check",
-                ct => VerifyCheckHook?.Invoke(local, remote, ct) ?? _rclone.CheckAsync(local, remote, ct), token,
+                ct => request.Kind == CloudTransferKind.Backup
+                    ? BackupCloudScope.TransferAsync(_store, _options, _rclone, request.PlayniteId, true, ct, VerifyCheckHook)
+                    : VerifyMediaScopeAsync(request.PlayniteId, ct), token,
                 operation.TransferKey, CloudTransferOperationKind.Verify).ConfigureAwait(false);
             if (!result.Success)
             {
@@ -466,7 +468,7 @@ public sealed class CloudTransferStateService
             State = entry.State, AttemptCount = entry.AttemptCount, NextAttemptUtc = entry.NextAttemptUtc,
             LastAttemptUtc = entry.LastAttemptUtc, LastErrorCode = entry.LastErrorCode, LastError = entry.LastError,
             UpdatedUtc = entry.UpdatedUtc,
-            RemoteObject = CloudRemoteDisplay.Combine(_options.RcloneDestination, GetRemoteRelativePath(entry.Kind, gameName)),
+            RemoteObject = CloudRemoteDisplay.Combine(_options.RcloneDestination, GetRemoteRelativePath(entry.Kind, entry.PlayniteId)),
             SourceDevice = GetSourceDevice(entry.Kind),
             LastSuccessfulVerificationUtc = string.Equals(entry.State, "RemoteVerified", StringComparison.OrdinalIgnoreCase)
                 && entry.UpdatedUtc != default
@@ -474,18 +476,14 @@ public sealed class CloudTransferStateService
                 : null
         };
 
-    private string GetRemoteRelativePath(CloudTransferKind kind, string gameName)
+    private string GetRemoteRelativePath(CloudTransferKind kind, string playniteId)
         => kind == CloudTransferKind.Backup
             ? Path.Combine(_options.DeviceStorageKey, "Saves")
-            : Path.Combine(Environment.MachineName, "Media", Sanitize(gameName));
+            : MediaTransferScope.RemoteRoot(playniteId);
 
     private string GetSourceDevice(CloudTransferKind kind)
         => kind == CloudTransferKind.Backup ? _options.DeviceStorageKey : Environment.MachineName;
 
-    private static string Sanitize(string value)
-    {
-        var invalid = Path.GetInvalidFileNameChars();
-        var chars = value.Select(c => invalid.Contains(c) ? '_' : c).ToArray();
-        return new string(chars).Trim().TrimEnd('.');
-    }
+    private Task<ProcessResult> VerifyMediaScopeAsync(string playniteId, CancellationToken token)
+        => MediaTransferScope.TransferAsync(_options, _store, _rclone, playniteId, true, token);
 }

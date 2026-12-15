@@ -341,10 +341,20 @@ public sealed class R21AutomationValueBehaviorTests
     {
         var root = TestRepositoryContext.Root;
         var implementation = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "src", "GameSaveCenter.Playnite", "ViewModels", "DashboardViewModel.cs"));
-        var refreshStart = implementation.IndexOf("private void RaiseCommandStatesCore()", StringComparison.Ordinal);
-        Assert.True(refreshStart >= 0);
-        var refreshBlock = implementation.Substring(refreshStart, Math.Min(1800, implementation.Length - refreshStart));
-        Assert.Contains("UpdateMediaMetadataCommand, FavoriteSelectedMediaCommand, UnfavoriteSelectedMediaCommand, CommentSelectedMediaCommand", refreshBlock);
+        var refreshCommands = System.Text.RegularExpressions.Regex.Match(implementation,
+            @"private\s+void\s+RaiseCommandStatesCore\s*\(\s*\)[^{]*\{[^{}]*foreach\s*\([^{}]*new\s*\[\s*\]\s*\{(?<commands>[^{}]+)\}\s*\.OfType<RelayCommand>\(\)\s*\)\s*\{\s*command\.RaiseCanExecuteChanged\(\);");
+        Assert.True(refreshCommands.Success, "RaiseCommandStatesCore must raise CanExecuteChanged for its registered relay commands.");
+        var registeredCommands = refreshCommands.Groups["commands"].Value.Split(',');
+        foreach (var commandName in new[]
+        {
+            nameof(GameSaveCenter.Playnite.ViewModels.DashboardViewModel.UpdateMediaMetadataCommand),
+            nameof(GameSaveCenter.Playnite.ViewModels.DashboardViewModel.FavoriteSelectedMediaCommand),
+            nameof(GameSaveCenter.Playnite.ViewModels.DashboardViewModel.UnfavoriteSelectedMediaCommand),
+            nameof(GameSaveCenter.Playnite.ViewModels.DashboardViewModel.CommentSelectedMediaCommand)
+        })
+        {
+            Assert.Contains(registeredCommands, registeredCommand => registeredCommand.Trim() == commandName);
+        }
 
         RunSta(() =>
         {

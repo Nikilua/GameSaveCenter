@@ -311,7 +311,7 @@ namespace GameSaveCenter.Contracts
         public List<string> Reasons { get; set; } = new List<string>();
         public string Status { get; set; } = "Pending";
         public string ReasonsDisplay => string.Join("；", Reasons ?? new List<string>());
-        public string StatusDisplay => Status == "Accepted" ? "已接受" : Status == "Rejected" ? "已忽略" : "待确认";
+        public string StatusDisplay => Status == "Accepted" ? "已接受" : Status == "Rejected" ? "已忽略" : Status == "Review" ? "待核对" : "待确认";
     }
 
     /// <summary>Media item indexed by the Worker.</summary>

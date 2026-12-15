@@ -167,7 +167,10 @@ namespace GameSaveCenter.Contracts
         public string NotificationIssueId { get; set; } = string.Empty;
         public bool IncludeUnassignedInbox { get; set; } = true;
         public bool SharedOnly { get; set; }
+        /// <summary>Legacy hint. False inherits the owner policy; true never grants permission.</summary>
         public bool UploadAfterSync { get; set; }
+        /// <summary>Suppress uploads for this scan, including pending files. Takes precedence over the legacy hint.</summary>
+        public bool LocalOnly { get; set; }
     }
 
     /// <summary>Safe restore request. Automatic restore is deliberately absent.</summary>

@@ -132,8 +132,14 @@ public sealed class IpcRequestDispatcher
                 MessageTypes.DeleteMediaSource=>await DeleteMediaSourceAsync(Read<MediaSourceRuleDto>(request),token).ConfigureAwait(false),
                 MessageTypes.ListMediaSources=>await _store.GetMediaSourcesAsync(Read<GameQueryDto>(request).PlayniteId,token).ConfigureAwait(false),
                 MessageTypes.PreviewMediaSource=>await _media.PreviewMediaSourceRuleAsync(Read<MediaSourcePreviewRequestDto>(request),token).ConfigureAwait(false),
+                MessageTypes.ScanSaveCandidates=>await _detection.ScanAsync(Read<DetectionRequestDto>(request),token).ConfigureAwait(false),
+                MessageTypes.ListSaveCandidatePage=>await _store.GetSaveCandidatePageAsync(Read<SaveCandidateQueryDto>(request),token).ConfigureAwait(false),
+                MessageTypes.RestoreIgnoredSavePath=>await _detection.RestoreIgnoredAsync(Read<AcceptSavePathRequestDto>(request),token).ConfigureAwait(false),
                 MessageTypes.DetectSavePaths=>await _detection.DetectAsync(Read<DetectionRequestDto>(request),token).ConfigureAwait(false),
                 MessageTypes.ListSaveCandidates=>await _store.GetSaveCandidatesAsync(Read<GameQueryDto>(request).PlayniteId,token).ConfigureAwait(false),
+                MessageTypes.InspectSaveRules or MessageTypes.ChangeSaveRule =>
+                    await new ManagedSaveRuleService(_options, _store, _ludusavi, _gameLock)
+                        .ExecuteAsync(Read<ManagedSaveRuleRequestDto>(request), request.Type == MessageTypes.ChangeSaveRule, token).ConfigureAwait(false),
                 MessageTypes.AcceptSavePath=>await _detection.AcceptAsync(Read<AcceptSavePathRequestDto>(request),token).ConfigureAwait(false),
                 MessageTypes.RejectSavePath=>await _detection.RejectAsync(Read<AcceptSavePathRequestDto>(request),token).ConfigureAwait(false),
                 MessageTypes.ValidateGame=>await ValidateAsync(Read<ValidateGameRequestDto>(request),token).ConfigureAwait(false),
@@ -456,35 +462,53 @@ public sealed class IpcRequestDispatcher
             ProtectionPromptChoice.NeverRemind=>ProtectionPromptState.Dismissed,
             _=>ProtectionPromptState.Deferred
         };
-        if(request.Choice==ProtectionPromptChoice.EnableRecommended)
+        if (request.Choice == ProtectionPromptChoice.EnableRecommended)
         {
             using var lease = await AcquireGameOperationAsync(request.PlayniteId, token).ConfigureAwait(false);
-            var policy=await _store.GetPolicyAsync(request.PlayniteId,token).ConfigureAwait(false);
-            policy.Enabled=true;
-            policy.BackupOnGameStop=true;
-            await _store.SetPolicyAsync(request.PlayniteId,policy,token).ConfigureAwait(false);
-            await _store.AppendAuditAsync("Protection","已从首次保护提示启用推荐策略",JsonSerializer.Serialize(new{request.PlayniteId}),token).ConfigureAwait(false);
+            if (_options.SafeModeEnabled) throw new InvalidOperationException("安全模式下不能启用自动保护。");
+            if (!await _store.EnableProtectionAsync(request.PlayniteId, false, token).ConfigureAwait(false))
+                throw new InvalidOperationException("游戏不在当前清单中，请刷新后重试。");
         }
-        await _store.SetProtectionPromptStateAsync(request.PlayniteId,state,token).ConfigureAwait(false);
+        else await _store.SetProtectionPromptStateAsync(request.PlayniteId,state,token).ConfigureAwait(false);
         return new{updated=true,state};
     }
 
-    private async Task<object> ApplyRecommendedProtectionAsync(ApplyRecommendedProtectionDto request,CancellationToken token)
+    private async Task<ApplyRecommendedProtectionResultDto> ApplyRecommendedProtectionAsync(
+        ApplyRecommendedProtectionDto request, CancellationToken token)
     {
-        var ids=(request?.PlayniteIds??new List<string>()).Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).Take(100).ToList();
-        foreach(var id in ids)
+        var result = new ApplyRecommendedProtectionResultDto();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var id in request?.PlayniteIds ?? new List<string>())
         {
-            using var lease = await AcquireGameOperationAsync(id, token).ConfigureAwait(false);
-            var policy=await _store.GetPolicyAsync(id,token).ConfigureAwait(false);
-            policy.Enabled=true;
-            policy.BackupOnGameStop=true;
-            policy.BackupDuringPlay=true;
-            await _store.SetPolicyAsync(id,policy,token).ConfigureAwait(false);
-            await _store.SetProtectionPromptStateAsync(id,ProtectionPromptState.Enabled,token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (seen.Count >= 100 || string.IsNullOrWhiteSpace(id) || !seen.Add(id))
+            {
+                result.SkippedCount++;
+                continue;
+            }
+            try
+            {
+                using var lease = await AcquireGameOperationAsync(id, token).ConfigureAwait(false);
+                if (_options.SafeModeEnabled)
+                {
+                    result.Failures.Add(new() { PlayniteId = id, Reason = "安全模式下不能启用自动保护。" });
+                    continue;
+                }
+                if (await _store.EnableProtectionAsync(id, true, token).ConfigureAwait(false))
+                    result.AppliedIds.Add(id);
+                else result.SkippedCount++;
+            }
+            catch (Exception ex) when (ex is WorkerOperationException or Microsoft.Data.Sqlite.SqliteException or JsonException)
+            {
+                _logger.LogWarning(ex, "Could not apply automatic policy for {GameId}", id);
+                result.Failures.Add(new() { PlayniteId = id, Reason = ex is WorkerOperationException
+                    ? ex.Message : "策略未保存，请检查本地数据库后重试。" });
+            }
         }
-        if(ids.Count>0)
-            await _store.AppendAuditAsync("Protection","已批量启用推荐自动保护策略",JsonSerializer.Serialize(new{playniteIds=ids}),token).ConfigureAwait(false);
-        return new{updated=true,count=ids.Count};
+        result.FailedCount = result.Failures.Count;
+        result.Count = result.AppliedIds.Count;
+        result.Updated = result.Count > 0;
+        return result;
     }
 
     private async Task<object> SavePolicyTemplateAsync(PolicyTemplateSaveDto request, CancellationToken token)

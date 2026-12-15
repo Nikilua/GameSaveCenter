@@ -57,11 +57,19 @@ public sealed class SavePathDetectionService
         _lifetime = lifetime;
     }
 
+    // Integration tests and isolated hosts can restrict discovery to their own
+    // installation/additional directories; this is never supplied over IPC.
+    internal bool IncludeProfileRoots { get; init; } = true;
+
     public async Task<List<SavePathCandidateDto>> DetectAsync(DetectionRequestDto request, CancellationToken token)
+        => (await ScanAsync(request, token).ConfigureAwait(false)).Candidates;
+
+    public async Task<SaveCandidateScanDto> ScanAsync(DetectionRequestDto request, CancellationToken token)
     {
         var game = await _catalog.GetGameAsync(request.PlayniteId, token).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Game not found.");
-        var output = new List<SavePathCandidateDto>();
+        var hits = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var scan = new SaveCandidateScanDto();
         foreach (var root in CandidateRoots(game, request))
         {
             token.ThrowIfCancellationRequested();
@@ -82,18 +90,25 @@ public sealed class SavePathDetectionService
                     false,
                     IsXboxWgs(directory));
                 if (candidate.Score < 0.35) continue;
-                var dto = new SavePathCandidateDto
+                var normalized = SqliteStateStore.NormalizeCandidatePath(directory);
+                if (!hits.Add(normalized)) continue;
+                var result = await _store.AddSaveCandidateAsync(game.PlayniteId, normalized, candidate.Score,
+                    JsonSerializer.Serialize(candidate.Reasons), token).ConfigureAwait(false);
+                if (result.IsNew) scan.NewCount++;
+                if (result.Status != "Pending") continue;
+                scan.Candidates.Add(new SavePathCandidateDto
                 {
                     PlayniteId = game.PlayniteId,
-                    Path = directory,
+                    Path = normalized,
                     Score = candidate.Score,
                     Reasons = candidate.Reasons
-                };
-                output.Add(dto);
-                await _store.AddSaveCandidateAsync(game.PlayniteId, directory, candidate.Score, JsonSerializer.Serialize(candidate.Reasons), token).ConfigureAwait(false);
+                });
             }
         }
-        return output.OrderByDescending(x => x.Score).Take(50).ToList();
+        scan.HitCount = hits.Count;
+        scan.PendingCount = (await _store.GetSaveCandidateCountsAsync(game.PlayniteId, token).ConfigureAwait(false)).Pending;
+        scan.Candidates = scan.Candidates.OrderByDescending(x => x.Score).ThenBy(x => x.Path, StringComparer.OrdinalIgnoreCase).Take(50).ToList();
+        return scan;
     }
 
     /// <summary>Starts a non-blocking snapshot for an unmatched game session.</summary>
@@ -150,28 +165,32 @@ public sealed class SavePathDetectionService
             .Where(file => file.LastWriteUtcTicks >= before.CapturedUtc.AddMinutes(-2).Ticks)
             .ToList();
 
-        var existing = await _store.GetSaveCandidatesAsync(game.PlayniteId, token).ConfigureAwait(false);
+        var existing = await _store.GetKnownCandidatePathsAsync(game.PlayniteId, token).ConfigureAwait(false);
+        var hits = 0;
         var created = 0;
-        foreach (var group in changed.GroupBy(x => Path.GetDirectoryName(x.Path) ?? string.Empty).Where(x => x.Key.Length > 0))
+        foreach (var group in changed.GroupBy(x => Path.GetDirectoryName(x.Path) ?? string.Empty, StringComparer.OrdinalIgnoreCase).Where(x => x.Key.Length > 0))
         {
             token.ThrowIfCancellationRequested();
             var paths = group.Select(x => x.Path).Take(200).ToList();
-            var repeated = existing.Any(x => string.Equals(NormalizePath(x.Path), NormalizePath(group.Key), StringComparison.OrdinalIgnoreCase));
+            var repeated = existing.Contains(SqliteStateStore.NormalizeCandidatePath(group.Key));
             var nearEnd = group.Any(x => new DateTime(x.LastWriteUtcTicks, DateTimeKind.Utc) >= (session.StoppedUtc ?? DateTime.UtcNow).AddMinutes(-10));
             var candidate = _scorer.Score(group.Key, paths, nearEnd, repeated, IsXboxWgs(group.Key));
             if (candidate.Score < 0.35) continue;
             var newCount = group.Count(x => !before.Files.ContainsKey(x.Path));
             var modifiedCount = group.Count() - newCount;
             candidate.Reasons.Insert(0, $"会话前后快照发现新增 {newCount}、修改 {modifiedCount} 个文件");
-            await _store.AddSaveCandidateAsync(game.PlayniteId, group.Key, candidate.Score, JsonSerializer.Serialize(candidate.Reasons), token).ConfigureAwait(false);
-            created++;
+            hits++;
+            var result = await _store.AddSaveCandidateAsync(game.PlayniteId, group.Key, candidate.Score,
+                JsonSerializer.Serialize(candidate.Reasons), token).ConfigureAwait(false);
+            if (result.IsNew && result.Status == "Pending") created++;
         }
 
+        var pending = (await _store.GetSaveCandidateCountsAsync(game.PlayniteId, token).ConfigureAwait(false)).Pending;
         TryDelete(snapshotPath);
         await _store.AppendAuditAsync(
             "Detection",
-            created > 0 ? $"游戏退出后发现 {created} 个存档路径候选" : "游戏退出后未发现高可信存档路径候选",
-            JsonSerializer.Serialize(new { session.SessionId, session.PlayniteId, changedFiles = changed.Count, candidates = created }),
+            $"游戏退出后命中 {hits} 个存档路径，本次新增 {created} 个，当前待确认 {pending} 个",
+            JsonSerializer.Serialize(new { session.SessionId, session.PlayniteId, changedFiles = changed.Count, hits, candidates = created, pending }),
             token).ConfigureAwait(false);
         return created;
     }
@@ -180,7 +199,7 @@ public sealed class SavePathDetectionService
     {
         var game = await _catalog.GetGameAsync(request.PlayniteId, token).ConfigureAwait(false)
             ?? throw new InvalidOperationException("Game not found.");
-        var fullPath = Path.GetFullPath(Environment.ExpandEnvironmentVariables(request.Path));
+        var fullPath = SqliteStateStore.NormalizeCandidatePath(request.Path);
         if (!Directory.Exists(fullPath)) throw new DirectoryNotFoundException(fullPath);
         var drafts = Path.Combine(_options.DataDirectory, "CustomRuleDrafts");
         Directory.CreateDirectory(drafts);
@@ -194,8 +213,15 @@ public sealed class SavePathDetectionService
             includeSubdirectories = request.IncludeSubdirectories,
             note = "Review and import into Ludusavi custom games. GameSaveCenter does not silently alter Ludusavi configuration."
         };
-        await File.WriteAllTextAsync(draftPath, JsonSerializer.Serialize(draft, new JsonSerializerOptions { WriteIndented = true }), token).ConfigureAwait(false);
-        await _store.SetSaveCandidateStatusAsync(game.PlayniteId, fullPath, "Accepted", token).ConfigureAwait(false);
+        var staged = draftPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            await File.WriteAllTextAsync(staged, JsonSerializer.Serialize(draft, new JsonSerializerOptions { WriteIndented = true }), token).ConfigureAwait(false);
+            if (!await _store.ChangeCandidateDecisionAsync(game.PlayniteId, fullPath, "Accepted", token,
+                    () => File.Move(staged, draftPath, overwrite: true)).ConfigureAwait(false))
+                throw new InvalidOperationException("候选已变更，请刷新后再确认。");
+        }
+        finally { TryDelete(staged); }
         await _store.AppendAuditAsync("Detection", "Accepted save path", JsonSerializer.Serialize(new { game.PlayniteId, fullPath, draftPath }), token).ConfigureAwait(false);
         return new { accepted = true, draftPath };
     }
@@ -204,14 +230,26 @@ public sealed class SavePathDetectionService
     {
         if (string.IsNullOrWhiteSpace(request.PlayniteId)) throw new ArgumentException("PlayniteId is required.");
         if (string.IsNullOrWhiteSpace(request.Path)) throw new ArgumentException("Candidate path is required.");
-        var normalized = Path.GetFullPath(Environment.ExpandEnvironmentVariables(request.Path));
-        await _store.SetSaveCandidateStatusAsync(request.PlayniteId, normalized, "Rejected", token).ConfigureAwait(false);
+        var normalized = SqliteStateStore.NormalizeCandidatePath(request.Path);
+        if (!await _store.SetSaveCandidateStatusAsync(request.PlayniteId, normalized, "Rejected", token).ConfigureAwait(false))
+            throw new InvalidOperationException("候选已变更，请刷新后再忽略。");
         await _store.AppendAuditAsync(
             "Detection",
             "Rejected save path candidate",
             JsonSerializer.Serialize(new { request.PlayniteId, path = normalized }),
             token).ConfigureAwait(false);
         return new { rejected = true };
+    }
+
+    public async Task<object> RestoreIgnoredAsync(AcceptSavePathRequestDto request, CancellationToken token)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.PlayniteId);
+        var path = SqliteStateStore.NormalizeCandidatePath(request.Path);
+        if (!await _store.SetSaveCandidateStatusAsync(request.PlayniteId, path, "Pending", token).ConfigureAwait(false))
+            throw new InvalidOperationException("该候选已不在忽略列表，请刷新后重试。");
+        await _store.AppendAuditAsync("Detection", "已撤销忽略存档路径候选",
+            JsonSerializer.Serialize(new { request.PlayniteId, path }), token).ConfigureAwait(false);
+        return new { restored = true };
     }
 
     public Task CleanupExpiredSnapshotsAsync(CancellationToken token)
@@ -287,6 +325,11 @@ public sealed class SavePathDetectionService
         foreach (var root in request.AdditionalRoots.Where(x => !string.IsNullOrWhiteSpace(x)))
             yield return new RootSpec(Environment.ExpandEnvironmentVariables(root), 4, false, true);
 
+        if (!IncludeProfileRoots)
+        {
+            if (!string.IsNullOrWhiteSpace(game.InstallDirectory)) yield return new RootSpec(game.InstallDirectory, 4, true);
+            yield break;
+        }
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         yield return new RootSpec(Path.Combine(profile, "Saved Games"), 4, false);
         yield return new RootSpec(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), 3, false);
@@ -381,7 +424,6 @@ public sealed class SavePathDetectionService
 
     private string SnapshotPath(string sessionId) => Path.Combine(_options.DetectionSnapshotDirectory, sessionId + ".json");
     private static bool IsXboxWgs(string path) => path.Contains("SystemAppData", StringComparison.OrdinalIgnoreCase) && path.Contains("wgs", StringComparison.OrdinalIgnoreCase);
-    private static string NormalizePath(string path) => Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
     private static void TryDelete(string path) { try { File.Delete(path); } catch { } }
 
     private sealed record RootSpec(string Path, int Depth, bool IsInstallRoot, bool Required = false);

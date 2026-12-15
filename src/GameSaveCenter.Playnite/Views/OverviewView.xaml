@@ -810,7 +810,7 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <StackPanel>
                         <TextBlock Style="{StaticResource OverviewDemoSectionTitle}" Text="风险与提醒"/>
-                        <TextBlock Style="{StaticResource OverviewDemoCaption}" Text="最近 30 天游玩过的游戏" Margin="0,3,0,0"/>
+                        <TextBlock Style="{StaticResource OverviewDemoCaption}" Text="{Binding RecentProtection.WindowLabel, Mode=OneWay}" Margin="0,3,0,0"/>
                     </StackPanel>
                     <ScrollViewer x:Name="OverviewRiskViewport"
                                   Grid.Row="1"
@@ -903,8 +903,8 @@
                        </StackPanel>
                      </ScrollViewer>
                     <StackPanel x:Name="OverviewProtectionActions" Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding OpenProtectionGamesCommand}" Content="查看需要处理的游戏" MinHeight="{DynamicResource GscButtonHeight}" MinWidth="128" Margin="0,0,6,0" VerticalAlignment="Center" AutomationProperties.Name="查看最近游玩但未受保护的游戏"/>
-                        <ui:Button Style="{DynamicResource GscWpfUiToolbarPrimaryButton}" Command="{Binding ApplyRecommendedProtectionCommand}" Content="启用所选保护" MinHeight="{DynamicResource GscButtonHeight}" MinWidth="128" Margin="0" VerticalAlignment="Center" ToolTip="启用所选保护前会要求确认，并先创建当前快照。" AutomationProperties.Name="为所选最近游玩游戏启用推荐保护"/>
+                        <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding OpenProtectionGamesCommand}" Content="查看需要处理的游戏" ToolTip="打开所选游戏的候选路径或备份历史；未选择时打开首个待处理游戏。" MinHeight="{DynamicResource GscButtonHeight}" MinWidth="128" Margin="0,0,6,0" VerticalAlignment="Center" AutomationProperties.Name="查看最近游玩但未受保护的游戏"/>
+                        <ui:Button Style="{DynamicResource GscWpfUiToolbarPrimaryButton}" Command="{Binding ApplyRecommendedProtectionCommand}" Content="启用所选保护" MinHeight="{DynamicResource GscButtonHeight}" MinWidth="128" Margin="0" VerticalAlignment="Center" ToolTip="确认后只开启自动备份策略，不会立即创建备份。待配置的游戏仍需确认路径。" AutomationProperties.Name="为所选最近游玩游戏启用推荐保护"/>
                     </StackPanel>
                 </Grid>
             </Border>

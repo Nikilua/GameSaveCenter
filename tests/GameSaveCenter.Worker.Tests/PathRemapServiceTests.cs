@@ -123,7 +123,7 @@ public sealed class PathRemapServiceTests : IDisposable
     [Fact]
     public async Task PreviewKeepsFullPathsAndDoesNotMatchSimilarRootsAcrossDrives()
     {
-        var differentDriveRoot = @"D:\GameSaveCenter\Synthetic\NewSaves";
+        var differentDriveRoot = OperatingSystem.IsWindows() ? @"D:\GameSaveCenter\Synthetic\NewSaves" : Path.Combine(root, "other-drive", "NewSaves");
         var longSegment = new string('x', 80);
         var archive = Path.Combine(oldRoot, "game", longSegment, "backup.zip");
         var similarArchive = Path.Combine(oldRoot + "-other", "game", "backup.zip");

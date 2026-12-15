@@ -249,13 +249,15 @@ namespace GameSaveCenter.Playnite
                         foreach (var task in pending.Values) session.Add(task);
                     TryEmitSessionSummary(result.SessionId, session);
                 }
+                if (prompt?.NeedsPathConfirmation == true && !lifetimeCancellation.IsCancellationRequested)
+                    ShowWarning(prompt.Message);
                 if (prompt?.ShouldPrompt == true)
                 {
                     if (lifetimeCancellation.IsCancellationRequested) return;
                     var choice = await ChooseAsync(
-                        "发现可保护的存档",
+                        "预览发现可备份文件",
                         prompt.Message,
-                        "启用推荐策略",
+                        "开启退出备份",
                         "以后再说",
                         "不再提醒").ConfigureAwait(false);
                     if (choice.HasValue && !lifetimeCancellation.IsCancellationRequested)

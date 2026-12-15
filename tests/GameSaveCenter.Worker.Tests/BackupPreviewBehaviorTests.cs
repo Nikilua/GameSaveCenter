@@ -7,6 +7,23 @@ namespace GameSaveCenter.Worker.Tests;
 
 public sealed class BackupPreviewBehaviorTests
 {
+    [Theory]
+    [InlineData("Ignored", 0)]
+    [InlineData("Skipped", 0)]
+    [InlineData("Processed", 1)]
+    public void OnlyCurrentIncludedFilesCountAsAvailable(string decision, int expected)
+    {
+        using var document = JsonDocument.Parse($$"""
+            {"games":{"Sample":{"decision":"{{decision}}","files":{
+             "missing":{"change":"Removed"},"deselected":{"ignored":true},
+             "broken":{"failed":true},"live":{"bytes":23}
+            } } } }
+            """);
+        var snapshot = LudusaviResultParser.ParseOperationSnapshot(document.RootElement, "Sample", "preview", DateTime.UtcNow);
+        Assert.Equal(expected, snapshot.FileCount);
+        Assert.Equal(expected * 23, snapshot.TotalBytes);
+    }
+
     [Fact]
     public void PreviewJsonIsConvertedToBoundedPathSummaryWithoutCreatingBackupMetadata()
     {

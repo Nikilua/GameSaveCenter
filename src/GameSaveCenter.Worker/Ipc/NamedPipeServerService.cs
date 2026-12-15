@@ -121,7 +121,7 @@ public sealed class NamedPipeServerService : BackgroundService
         }
     }
 
-    private async Task<IpcEnvelope> DispatchClientRequestAsync(IpcEnvelope request, CancellationToken token)
+    internal async Task<IpcEnvelope> DispatchClientRequestAsync(IpcEnvelope request, CancellationToken token)
     {
         if (!TryGetCancelableHistoryQuery(request, out var query))
             return await DispatchWithReplayProtectionAsync(request, token).ConfigureAwait(false);
