@@ -16480,3 +16480,7 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 - 合并 `origin/dot/ui-blueprint-20261215`（`3da2a0f8d4db04dcb888dfc2b586e494f75ea418`）和 `origin/dot/functional-audit-20261215`（`646cdb21e6088e070069949af737e9feb5c4151b`）到 `main`，合并 SHA `e7abb14d4585648d33850e153c7131110711a2c3`。两个分支均为该提交的祖先，远端已核对。页头冲突保留主分支经验证的 60 DIP。
 - 同 SHA 根一键入口调用 `GameSaveCenter-Run.cmd`，退出 0。TRX 2,342 项，2,270 通过、0 失败、72 跳过。ZIP/PEXT、0.6.73 安装及六程序集磁盘身份匹配。报告见本机 `artifacts/merge-e7abb14d-report.txt`，诊断见 `artifacts/build-diagnostics/20261215T120339026Z-449139a3/`。
 - [Windows #1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063/job/152507178701) 与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063/job/152507179303) 均 completed/success。基线离屏和静态审查通过。隔离 Playnite 启动后停在首次配置，主页私有 Worker 读取仍待实机核验，已正常关闭隔离实例。
+
+## 2026-12-15 任务 1–3 后台新档提示修复
+
+合并版 e7abb14d 的隔离 Playnite 使用同名双游戏及独立 Ludusavi 规则，A/B 各自备份成功。B 真实退出生成差异备份和退出摘要，私有 Worker 返回正确身份及主页数据。关闭主页时，三选一提示原先直接返回“以后再说”，玩家看不到提示。本批改用 Playnite SDK 自定义选项，主页打开时继续使用原有内嵌对话层。默认及取消均为“以后再说”，未知结果不写入策略。SDK 8.0.423 定向测试 2/2 通过，0 失败/0 跳过。新实现的实际宿主显示与点击、根入口和双 SDK CI 待本批提交后核验。任务 1–3 总项仍待验，任务 13 最后执行。

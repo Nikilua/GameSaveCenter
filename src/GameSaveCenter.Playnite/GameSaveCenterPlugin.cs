@@ -970,11 +970,16 @@ namespace GameSaveCenter.Playnite
         {
             var args = new UiChoiceEventArgs(title, message, primaryText, laterText, neverText);
             if (!TryInvokeUi(() => UiChoiceRequested?.Invoke(this, args), "choice request"))
-                return ProtectionPromptChoice.Later;
+                return null;
             if (args.Handled) return await args.Completion.Task.ConfigureAwait(false);
-            // A three-way choice cannot be represented by Playnite's native Yes/No dialog.
-            // Conservatively defer when the embedded dashboard is not available.
-            return ProtectionPromptChoice.Later;
+            // The dashboard may be closed when a game stops. Playnite supports custom
+            // response options, so keep the same choices available from its host dialog.
+            var options = new ProtectionPromptOptions(args);
+            global::Playnite.SDK.MessageBoxOption? selected = null;
+            if (!TryInvokeUi(() => selected = PlayniteApi.Dialogs.ShowMessage(
+                    args.Message, args.Title, MessageBoxImage.Question, options.Items), "native choice"))
+                return null;
+            return options.Resolve(selected);
         }
 
         public void ShowTaskNotification(TaskStatusDto task)

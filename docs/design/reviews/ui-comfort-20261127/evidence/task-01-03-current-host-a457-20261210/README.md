@@ -120,3 +120,9 @@ Runner retry2 的 `runner-metadata.json` 显示播种扩展运行清单未观察
 本轮有效截图与导出文件在 `current-652dcc03-20261215/`，几张2,993 B或6,109 B的小文件为黑帧/无效捕获，不引用。PNG导出结果由隔离profile复制到证据目录后逐字节SHA-256一致。当前截图显示Worker状态正常；Task1要求的根入口私有管道/dashboard读数沿用根门禁证据，不等同于本节另一次主页命令操作。
 
 产品SHA `652dcc0340caef524f919756a5a1fd875ba9922b` 的根目录一键入口安装运行ID为 `20261214T171942134Z-5111e2c3`，调用 `GameSaveCenter-Run.cmd` 并exit 0；TRX 2,185（2,115通过、0失败、70跳过/未执行），ZIP/PEXT、隔离安装0.6.73、六程序集身份与隔离Playnite/私有Worker主页读取均通过，完整报告见[Task18同SHA门禁](../task18-calendar-isolated-host-870ee-20261206/README.md#2026-12-15-最终-sha-652dcc03可见-playnite-浮层复核)。Windows [run #1925](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241) 的基线SDK [job 151851370474](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241/job/151851370474) 和SDK 10 [job 151851371111](https://github.com/Nikilua/GameSaveCenter/actions/runs/49345303241/job/151851371111) 均completed/success。此批没有源码、测试、脚本、资源或打包改动；本节仅记录宿主和证据，沿用该产品SHA门禁，不为文档提交重跑。
+
+## 2026-12-15 合并版后台提示与独立双游戏
+
+产品 `e7abb14d4585648d33850e153c7131110711a2c3` 的隔离 Playnite 使用同名双游戏、独立源目录和独立 Ludusavi 规则。私有 Worker 握手身份为 `0.6.73+e7abb14d4585648d33850e153c7131110711a2c3`，主页返回 2 款游戏、3 个版本。A/B 各自备份成功；B 真实游戏停止后生成差异备份及退出摘要。关闭 B 自动策略后再次退出，Worker 写入识别成功和提示时间；重复会话停止返回未停止，未产生第二次提示。桌面未观察到三选一对话框，后台记录不能证明玩家看到了提示。
+
+源码复核发现，主页未打开时 `ChooseAsync` 直接返回“以后再说”。本批使用 SDK 的自定义选项显示三个真实选择，保留主页内嵌对话层。默认与取消均为“以后再说”，未知结果不更改策略。SDK 8.0.423 定向测试 2/2 通过、0 失败/0 跳过。新实现的可见宿主对话框及选择持久化仍待核验。原始测试为本批隔离构建的 `prompt.trx`。未确认键盘输入来源、浅色和减少动效的完整宿主矩阵，任务 1–3 保持待验。任务 1 的独立备份、任务 2 的旧版画廊与通知图及任务 3 的旧版列表证据分别按各自 SHA 使用。任务 13 最后执行。

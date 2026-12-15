@@ -3224,3 +3224,7 @@ Task8临时输出已按路径/占用/引用/Git身份检查后清理，322文件
 ## 2026-12-15 dot 分支合并
 
 产品合并 SHA `e7abb14d4585648d33850e153c7131110711a2c3` 已推送 `origin/main`，包含今日 UI 蓝图与功能审计分支。一键入口 exit 0，TRX 2,270 通过、0 失败、72 跳过。Windows [#1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 两个 SDK 均成功。隔离 Playnite 已启动并正常关闭，主页 Worker 读取仍待验。详见 [工作日志](WORKLOG.md)。
+
+## 2026-12-15 后台新档提示
+
+游戏退出时主页可能关闭。Playnite SDK 的 `ShowMessage` 支持自定义 `MessageBoxOption` 列表，后台提示使用此入口，主页打开时保留内嵌对话层。默认和取消均为“以后再说”，无法识别的结果不写入策略。后台原有行为曾直接返回“以后再说”，需要分别验证真实对话框及后台决策持久化。详见[任务 1–3 唯一记录](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)。
