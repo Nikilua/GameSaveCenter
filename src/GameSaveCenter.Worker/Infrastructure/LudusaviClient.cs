@@ -1,11 +1,12 @@
 using System.Text.Json;
 using GameSaveCenter.Worker.Configuration;
+using GameSaveCenter.Worker.Services;
 using Microsoft.Extensions.Logging;
 
 namespace GameSaveCenter.Worker.Infrastructure;
 
 /// <summary>Thin adapter over Ludusavi's stable command-line and JSON API output.</summary>
-public sealed class LudusaviClient : IRestoreClient
+public sealed partial class LudusaviClient : IRestoreClient
 {
     private readonly WorkerOptions _options;
     private readonly ExternalProcessRunner _runner;
@@ -18,16 +19,28 @@ public sealed class LudusaviClient : IRestoreClient
         _logger = logger;
     }
 
+    // Tests and isolated hosts can pin a private profile without changing the environment.
+    internal string? ProfileDirectory { get; init; }
+
+    private IEnumerable<string> WithProfile(IEnumerable<string> arguments) => ProfileDirectory == null
+        ? arguments : new[] { "--config", ProfileDirectory, "--no-manifest-update" }.Concat(arguments);
+
     public bool IsAvailable => !string.IsNullOrWhiteSpace(_options.LudusaviExecutable) && File.Exists(_options.LudusaviExecutable);
 
     public Task<LudusaviCommandResult> BackupAsync(IEnumerable<string> games, bool force, bool preview, CancellationToken token)
+        => BackupCoreAsync(games, force, preview, token, null);
+
+    private async Task<LudusaviCommandResult> BackupCoreAsync(IEnumerable<string> games, bool force, bool preview,
+        CancellationToken token, PreRestoreRetention? protection)
     {
+        var root = _options.LudusaviBackupDirectory;
+        if (protection != null) await protection.RecheckAsync(root, token).ConfigureAwait(false);
         var args = new List<string>
         {
-            "backup", "--api", "--path", _options.LudusaviBackupDirectory, "--no-cloud-sync",
+            "backup", "--api", "--path", root, "--no-cloud-sync",
             "--format", _options.BackupFormat == GameSaveCenter.Contracts.BackupStorageFormat.Zip ? "zip" : "simple",
-            "--full-limit", _options.FullBackupLimit.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "--differential-limit", _options.DifferentialBackupLimit.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            "--full-limit", protection == null ? _options.FullBackupLimit.ToString(System.Globalization.CultureInfo.InvariantCulture) : "255",
+            "--differential-limit", (protection?.DifferentialLimit ?? _options.DifferentialBackupLimit).ToString(System.Globalization.CultureInfo.InvariantCulture)
         };
         if (_options.BackupFormat == GameSaveCenter.Contracts.BackupStorageFormat.Zip)
         {
@@ -42,7 +55,7 @@ public sealed class LudusaviClient : IRestoreClient
         if (force) args.Add("--force");
         if (preview) args.Add("--preview");
         args.AddRange(games.Where(x => !string.IsNullOrWhiteSpace(x)));
-        return ExecuteJsonAsync(args, token, ensureBackupDirectory: !preview);
+        return await ExecuteJsonAsync(args, token, ensureBackupDirectory: !preview).ConfigureAwait(false);
     }
 
     public Task<LudusaviCommandResult> ListBackupsAsync(IEnumerable<string> games, CancellationToken token)
@@ -92,7 +105,7 @@ public sealed class LudusaviClient : IRestoreClient
                 new { editBackup = new { game, backup = backupId, comment, locked } }
             }
         });
-        var result = await _runner.RunAsync(_options.LudusaviExecutable, new[] { "api" }, input, TimeSpan.FromMinutes(2), token).ConfigureAwait(false);
+        var result = await _runner.RunAsync(_options.LudusaviExecutable, WithProfile(new[] { "api" }), input, TimeSpan.FromMinutes(2), token).ConfigureAwait(false);
         if (!result.Success) return LudusaviCommandResult.Failure("LUDUSAVI_EDIT_EXIT", result.StandardError, result.ExitCode, result.StandardOutput);
         try
         {
@@ -116,7 +129,7 @@ public sealed class LudusaviClient : IRestoreClient
     {
         if (!IsAvailable) return LudusaviCommandResult.Failure("LUDUSAVI_NOT_CONFIGURED", "Ludusavi executable is unavailable.");
         if (ensureBackupDirectory) Directory.CreateDirectory(_options.LudusaviBackupDirectory);
-        var result = await _runner.RunAsync(_options.LudusaviExecutable, arguments, null, TimeSpan.FromMinutes(15), token).ConfigureAwait(false);
+        var result = await _runner.RunAsync(_options.LudusaviExecutable, WithProfile(arguments), null, TimeSpan.FromMinutes(15), token).ConfigureAwait(false);
         if (!result.Success)
         {
             var raw = string.IsNullOrWhiteSpace(result.StandardOutput)

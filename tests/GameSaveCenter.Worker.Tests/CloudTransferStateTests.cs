@@ -21,7 +21,7 @@ public sealed class CloudTransferStateTests : IDisposable
         {
             DataDirectory = root,
             EnableCloudUpload = true,
-            RcloneExecutable = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
+            RcloneExecutable = typeof(CloudTransferStateTests).Assembly.Location,
             RcloneDestination = "remote:",
             LudusaviBackupDirectory = Path.Combine(root, "Saves"),
             MediaArchiveDirectory = Path.Combine(root, "Media")
@@ -434,7 +434,7 @@ public sealed class CloudTransferStateTests : IDisposable
             new GameDescriptorDto { PlayniteId = "game-verify", Name = "Verification Game" }
         }, CancellationToken.None);
         await store.UpdateGameCloudStateAsync("game-verify", "Uploaded", CancellationToken.None);
-        Directory.CreateDirectory(options.LudusaviBackupDirectory);
+        await IndexedCloudFixture.CreateAsync(store, options, "game-verify");
     }
 
     private async Task WaitForStateAsync(string transferKey, string expectedState)

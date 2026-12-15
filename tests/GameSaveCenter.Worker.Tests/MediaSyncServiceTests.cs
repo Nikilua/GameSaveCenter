@@ -841,7 +841,7 @@ BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END;");
         var sourceRoot = Path.Combine(root, "Captures", mediaId);
         var originalPath = Path.Combine(sourceRoot, "capture.png");
         var inboxPath = Path.Combine(options.MediaArchiveDirectory, "_Inbox", "Pending", mediaId + ".png");
-        var appliedPath = Path.Combine(options.MediaArchiveDirectory, game.Name, "Screenshots", "2026", "09",
+        var appliedPath = Path.Combine(MediaTransferScope.LocalRoot(options.MediaArchiveDirectory, game.PlayniteId), "Screenshots", "2026", "09",
             $"2026-09-05_10-20-30_Custom_{mediaId[..8]}.png");
         var content = new byte[] { 8, 5, 3, 2, 1, (byte)mediaId.Length };
         Directory.CreateDirectory(Path.GetDirectoryName(originalPath)!);
@@ -862,7 +862,7 @@ BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END;");
             IncludePattern = "*.png", SourceKind = MediaSourceKind.Custom
         }, CancellationToken.None);
         // BuildArchivePath uses the first eight characters of the content hash, not the media ID.
-        appliedPath = Path.Combine(options.MediaArchiveDirectory, game.Name, "Screenshots", "2026", "09",
+        appliedPath = Path.Combine(MediaTransferScope.LocalRoot(options.MediaArchiveDirectory, game.PlayniteId), "Screenshots", "2026", "09",
             $"2026-09-05_10-20-30_Custom_{hash[..8]}.png");
         return new PreparedClassification(media, inboxPath, appliedPath);
     }

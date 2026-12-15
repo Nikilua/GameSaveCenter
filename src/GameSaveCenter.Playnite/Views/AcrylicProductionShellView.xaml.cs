@@ -669,7 +669,7 @@ namespace GameSaveCenter.Playnite.Views
             if (contentChanged)
             {
                 if (IsSidebarMotionEnabled)
-                    GscMotion.AnimateEntrance(PageHost, 4, 0, GscMotion.Transition, GscMotion.Transition);
+                    GscMotion.AnimateEntrance(PageHost, 6, 0, GscMotion.Transition, GscMotion.Transition);
                 else
                     GscMotion.Normalize(PageHost);
             }
@@ -863,6 +863,12 @@ namespace GameSaveCenter.Playnite.Views
             if (!Enum.TryParse(button.Tag.ToString(), out WorkspaceKind workspace)) return;
             if (NavigateWorkspaceCommand.CanExecute(workspace))
                 NavigateWorkspaceCommand.Execute(workspace);
+        }
+
+        private void OnHeaderNotificationsClick(object sender, RoutedEventArgs e)
+        {
+            if (NavigateWorkspaceCommand.CanExecute(WorkspaceKind.Notifications))
+                NavigateWorkspaceCommand.Execute(WorkspaceKind.Notifications);
         }
 
         private void NavigateWorkspaceFromCommand(object? value)
@@ -1356,7 +1362,9 @@ namespace GameSaveCenter.Playnite.Views
             // than the host. This is an explicit second row, not a hidden overflow fix.
             var layout = ResponsiveLayoutCoordinator.Calculate(width, ActualHeight);
             var compact = layout.IsCompactShellHeader;
-            HeaderRow.Height = compact ? GridLength.Auto : new GridLength(68);
+            HeaderRow.Height = compact ? GridLength.Auto : new GridLength(52);
+            HeaderCommandDirectoryLabel.Visibility = width >= 1480 ? Visibility.Visible : Visibility.Collapsed;
+            HeaderNotificationsButton.Visibility = width >= 1280 ? Visibility.Visible : Visibility.Collapsed;
             // Compact hosts use a single-column header: title first, then the global
             // game picker and commands across the available width. A two-column header
             // leaves too little room for those controls while the action strip wraps.

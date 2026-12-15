@@ -2861,6 +2861,11 @@ public sealed class WpfUiResourceDictionaryTests
         Assert.Contains("ItemsSource=\"{Binding SaveCandidates}\"", pathText);
         Assert.Contains("x:Name=\"SaveCandidateInspectorScrollViewer\"", pathText);
         Assert.Contains("Command=\"{Binding AcceptCandidateCommand}\"", pathText);
+        foreach (var name in new[] { "AddManagedRule", "RefreshManagedRules", "EnableManagedRule", "DisableManagedRule", "RemoveManagedRule" })
+            Assert.Contains("Command=\"{Binding " + name + "Command}\"", pathText);
+        Assert.Contains("ItemsSource=\"{Binding ManagedRules}\"", pathText);
+        Assert.Contains("IsChecked=\"{Binding IncludeCandidateChildren}\"", pathText);
+        Assert.Contains("IsChecked=\"{Binding IncludeRuleChildren}\"", pathText);
         Assert.Contains("Command=\"{Binding RejectCandidateCommand}\"", pathText);
     }
 

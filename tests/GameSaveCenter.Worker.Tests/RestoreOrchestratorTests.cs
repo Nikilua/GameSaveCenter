@@ -328,6 +328,24 @@ public sealed class RestoreOrchestratorTests : IDisposable
         Assert.Empty(client.RestoreCalls);
     }
 
+    [Theory]
+    [InlineData("unlock")]
+    [InlineData("drop-old")]
+    [InlineData("drop-new")]
+    public async Task ProtectionLockMustBeRecheckedBeforeWritingLiveFiles(string error)
+    {
+        await SeedGameAsync();
+        client.Backups.Add("B", "B");
+        client.EditReadbackError = error;
+        var result = await CreateOrchestrator().ExecuteAsync(Request("B"), CancellationToken.None);
+        Assert.Single(client.EditedBackups);
+        Assert.Equal(TaskState.Failed, result.State);
+        Assert.Equal("RESTORE_PRERESTORE_FAILED", result.ErrorCode);
+        Assert.Empty(client.RestoreCalls);
+        Assert.Equal("A", File.ReadAllText(client.LiveSavePath));
+        Assert.DoesNotContain(await store.GetBackupVersionsAsync("game-1", CancellationToken.None), x => x.IsPreRestore);
+    }
+
     [Fact]
     public async Task PreRestoreFailure_BlocksDangerousRestore_AndRetryUsesFreshCurrentState()
     {
@@ -443,6 +461,7 @@ public sealed class RestoreOrchestratorTests : IDisposable
         public List<(string BackupId, bool? Locked)> EditedBackups { get; } = new();
         public int BackupCalls { get; private set; }
         public string? MappingPreviewJson { get; set; }
+        public string? EditReadbackError { get; set; }
         public int FailPreRestoreCount { get; set; }
         public bool FailRollback { get; set; }
         public string LiveDirectory { get; }
@@ -532,7 +551,17 @@ public sealed class RestoreOrchestratorTests : IDisposable
         private string BackupJson(params string[] additional)
         {
             var ids = Backups.Keys.Concat(additional).Distinct(StringComparer.OrdinalIgnoreCase);
-            var backups = ids.Select(id => new { name = id, when = DateTime.UtcNow.ToString("O"), locked = false, comment = "" });
+            if (EditedBackups.Count > 0)
+            {
+                if (EditReadbackError == "drop-old") ids = ids.Where(id => id != "B");
+                if (EditReadbackError == "drop-new") ids = ids.Where(id => id != EditedBackups.Last().BackupId);
+            }
+            var backups = ids.Select(id => new
+            {
+                name = id, when = DateTime.UtcNow.ToString("O"),
+                locked = EditReadbackError != "unlock" && EditedBackups.Any(x => x.BackupId == id && x.Locked == true),
+                comment = ""
+            });
             return JsonSerializer.Serialize(new { games = new Dictionary<string, object> { ["Test Game"] = new { backups } } });
         }
 

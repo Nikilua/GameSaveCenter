@@ -4,9 +4,8 @@ using Microsoft.Extensions.Logging;
 namespace GameSaveCenter.Worker.Services;
 
 /// <summary>
-/// Serializes rclone writes and lets a restore reserve the same gate. Rclone copies shared
-/// backup roots, so a global gate is safer than a per-game lock: another game's backup could
-/// otherwise upload files for the game currently being restored.
+/// Serializes scoped Rclone operations and lets a restore reserve the same gate.
+/// Upload authorization must be rechecked inside the gate, after any wait.
 /// </summary>
 public sealed class CloudTransferCoordinator
 {

@@ -7,6 +7,7 @@ namespace GameSaveCenter.Contracts
     {
         public string OldRoot { get; set; } = string.Empty;
         public string NewRoot { get; set; } = string.Empty;
+        public string PreviewFingerprint { get; set; } = string.Empty;
         public bool Confirmed { get; set; }
         public bool ApplyMissingTargets { get; set; }
     }
@@ -30,9 +31,16 @@ namespace GameSaveCenter.Contracts
     public sealed class PathRemapPreviewDto
     {
         public List<PathRemapPreviewItemDto> Items { get; set; } = new List<PathRemapPreviewItemDto>();
+        public string PreviewFingerprint { get; set; } = string.Empty;
         public int AffectedRowCount { get; set; }
         public int MissingTargetCount { get; set; }
         public string Summary { get; set; } = string.Empty;
+    }
+
+    public sealed class PathRemapDirectoryChangeDto
+    {
+        public string OldPath { get; set; } = string.Empty;
+        public string NewPath { get; set; } = string.Empty;
     }
 
     /// <summary>Result of a batch path migration.</summary>
@@ -40,6 +48,8 @@ namespace GameSaveCenter.Contracts
     {
         public string OldRoot { get; set; } = string.Empty;
         public string NewRoot { get; set; } = string.Empty;
+        public PathRemapDirectoryChangeDto? SaveDirectoryChange { get; set; }
+        public PathRemapDirectoryChangeDto? MediaDirectoryChange { get; set; }
         public int AffectedRows { get; set; }
         public List<string> UpdatedSettings { get; set; } = new List<string>();
         public string Summary { get; set; } = string.Empty;

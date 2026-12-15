@@ -23,7 +23,7 @@ public sealed class ManualCloudRetryUsesExistingBackupTests : IDisposable
             DataDirectory = root,
             LudusaviExecutable = Path.Combine(root, "missing-ludusavi.exe"),
             LudusaviBackupDirectory = Path.Combine(root, "Saves"),
-            RcloneExecutable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "where.exe"),
+            RcloneExecutable = typeof(ManualCloudRetryUsesExistingBackupTests).Assembly.Location,
             RcloneDestination = "synthetic-remote:",
             EnableCloudUpload = true
         };
@@ -35,10 +35,6 @@ public sealed class ManualCloudRetryUsesExistingBackupTests : IDisposable
     public async Task RetryUploadsExistingLocalBackupWithoutRequiringAnotherLudusaviBackup()
     {
         Assert.True(File.Exists(options.RcloneExecutable));
-        Directory.CreateDirectory(options.LudusaviBackupDirectory);
-        var retainedBackup = Path.Combine(options.LudusaviBackupDirectory, "synthetic-existing-backup.zip");
-        var originalBytes = new byte[] { 9, 2, 6, 5, 3, 5 };
-        await File.WriteAllBytesAsync(retainedBackup, originalBytes);
         await store.UpsertGamesAsync(new[]
         {
             new GameDescriptorDto
@@ -50,7 +46,17 @@ public sealed class ManualCloudRetryUsesExistingBackupTests : IDisposable
         }, CancellationToken.None);
 
         var runner = new ExternalProcessRunner(NullLogger<ExternalProcessRunner>.Instance);
-        var rclone = new RcloneClient(options, runner);
+        var retainedBackup = await IndexedCloudFixture.CreateAsync(store, options, "retry-existing-backup");
+        var originalBytes = await File.ReadAllBytesAsync(retainedBackup);
+        var rclone = new RcloneClient(options, (_, arguments, _, _, _) =>
+        {
+            var argv = arguments.ToList();
+            Assert.Equal("copy", argv[0]);
+            var manifest = File.ReadAllLines(argv[argv.IndexOf("--files-from-raw") + 1]);
+            Assert.Contains("opaque/" + Path.GetFileName(retainedBackup), manifest);
+            Assert.Contains("opaque/mapping.yaml", manifest);
+            return Task.FromResult(ProcessResult.Failed(1, "", "network timeout"));
+        });
         var cloudCoordinator = new CloudTransferCoordinator(NullLogger<CloudTransferCoordinator>.Instance);
         var cloudState = new CloudTransferStateService(
             store,

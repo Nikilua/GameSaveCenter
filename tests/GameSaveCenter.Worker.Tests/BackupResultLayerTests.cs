@@ -1,10 +1,67 @@
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Worker.Infrastructure;
+using GameSaveCenter.Worker.Services;
 using Xunit;
 
 namespace GameSaveCenter.Worker.Tests;
 
 public sealed class BackupResultLayerTests
 {
+    [Theory]
+    [InlineData("""{"games":{}}""", true)]
+    [InlineData("""{"games":{},"errors":{"someGamesFailed":true}}""", false)]
+    [InlineData("""{"games":{"B":{}}}""", false)]
+    [InlineData("{}", false)]
+    public void SuccessfulFirstInventoryRequiresExplicitEmptyGames(string raw, bool expected)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(raw);
+        var result = LudusaviCommandResult.SuccessResult(document.RootElement, "", 0);
+        Assert.Equal(expected, BackupOrchestrator.IsMissingTitle(result, "A"));
+    }
+
+    [Theory]
+    [InlineData("""{"errors":{"unknownGames":["A"]},"games":{}}""", 1, true)]
+    [InlineData("""{"errors":{"unknownGames":["A"]},"games":{}}""", 2, false)]
+    [InlineData("""{"errors":{"unknownGames":["B"]},"games":{}}""", 1, false)]
+    [InlineData("""{"errors":{"unknownGames":["A","B"]},"games":{}}""", 1, false)]
+    [InlineData("""{"errors":{"unknownGames":["A"],"someGamesFailed":true},"games":{}}""", 1, false)]
+    [InlineData("""{"errors":{"unknownGames":["A"]},"games":{"B":{}}}""", 1, false)]
+    [InlineData("invalid", 1, false)]
+    public void FailedInventoryIsNotAnEmptyHistoryUnlessOnlyTheRequestedGameIsUnknown(string raw, int exit, bool expected)
+    {
+        var result = LudusaviCommandResult.Failure("LUDUSAVI_EXIT", "test", exit, raw);
+        Assert.Equal(expected, BackupOrchestrator.IsMissingTitle(result, "A"));
+    }
+
+    [Theory]
+    [InlineData("New", "new", true)]
+    [InlineData("Different", "new,old", true)]
+    [InlineData("Different", "new", true)] // the provider pruned an older backup
+    [InlineData("Different", "old", false)]
+    [InlineData("New", "old", false)]
+    [InlineData("Different", "old,new", false)]
+    [InlineData("Different", "new,another,old", false)]
+    [InlineData("Same", "old", false)]
+    [InlineData("Unknown", "new", false)]
+    public void ScanCanDescribeOnlyOneNewLatestArchive(string change, string ids, bool expected)
+    {
+        var rows = ids.Split(',').Select(id => new BackupVersionDto { BackupId = id }).ToArray();
+        Assert.Equal(expected, BackupOrchestrator.IsConfirmedSnapshotTarget(change, BackupStorageFormat.Zip,
+            new HashSet<string> { "old" }, rows));
+    }
+
+    [Theory]
+    [InlineData(BackupStorageFormat.Simple, ".", false, true)]
+    [InlineData(BackupStorageFormat.Simple, ".", true, false)]
+    [InlineData(BackupStorageFormat.Simple, "old", false, false)]
+    [InlineData(BackupStorageFormat.Zip, ".", false, false)]
+    public void OnlyTheUnlockedSimpleCurrentCopyMayReuseAnId(BackupStorageFormat format, string id, bool locked, bool expected)
+    {
+        var row = new BackupVersionDto { BackupId = id, IsLocked = locked };
+        Assert.Equal(expected, BackupOrchestrator.IsConfirmedSnapshotTarget("Different", format,
+            new HashSet<string> { id }, new[] { row }));
+    }
+
     [Theory]
     [InlineData("RetryScheduled", true, true, false, "云端上传排队")]
     [InlineData("Failed", true, true, false, "云端镜像失败")]

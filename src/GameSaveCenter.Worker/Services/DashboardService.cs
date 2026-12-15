@@ -93,10 +93,14 @@ public sealed class DashboardService
                 CloudState = record.CloudState,
                 CloudEnabled = _options.EnableCloudUpload && record.Policy.UploadAfterBackup && _rclone.IsConfigured
             }, DateTime.UtcNow);
+            var rule = _store.GetProtectionEvidence(record, snapshot.LudusaviAvailable);
             snapshot.Games.Add(new GameStatusDto
             {
                 PlayniteId=game.PlayniteId,Name=game.Name,Platform=game.Platform,IsInstalled=game.IsInstalled,LastPlayedUtc=game.LastPlayedUtc,IsRunning=active.Contains(game.PlayniteId),LudusaviMatched=matched,
                 IconPath=game.IconPath,
+                ProtectionRule = rule.State, ProtectionRuleReason = rule.Reason,
+                ProtectionSuspended = snapshot.SafeModeEnabled,
+                LastVerifiedBackupUtc = record.LastVerifiedBackupUtc,
                 PlayniteIsInstalled=game.PlayniteIsInstalled,InstallStateSource=game.InstallStateSource,DescriptorSyncedUtc=record.DescriptorSyncedUtc,
                 LudusaviName=record.LudusaviName,LastBackupUtc=record.LastBackupUtc,BackupVersionCount=record.BackupVersionCount,
                 LastMediaSyncUtc=record.LastMediaUtc,MediaCount=record.MediaCount,CloudState=record.CloudState,

@@ -703,6 +703,18 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         internal static void ApplyDemoCoreResources(ResourceDictionary resources, bool isDark, bool highContrast)
         {
+            // Blueprint surfaces remain opaque; high contrast uses the Windows color pair
+            // instead of dimming text or compositing nominally compliant colors over artwork.
+            resources["GscBlueprintCanvasBrush"] = Brush(highContrast ? SystemColors.WindowColor
+                : isDark ? Color.FromRgb(0x15, 0x18, 0x1F) : Color.FromRgb(0xF5, 0xF6, 0xFA));
+            resources["GscBlueprintSurfaceBrush"] = Brush(highContrast ? SystemColors.WindowColor
+                : isDark ? Color.FromRgb(0x20, 0x24, 0x2E) : Colors.White);
+            resources["GscBlueprintBorderBrush"] = Brush(highContrast ? SystemColors.WindowTextColor
+                : isDark ? Color.FromRgb(0x46, 0x50, 0x62) : Color.FromRgb(0xCD, 0xD4, 0xE2));
+            resources["GscBlueprintControlOutlineBrush"] = Brush(highContrast ? SystemColors.WindowTextColor
+                : isDark ? Color.FromRgb(0x69, 0x74, 0x89) : Color.FromRgb(0x78, 0x83, 0x99));
+            resources["GscBlueprintSecondaryTextBrush"] = Brush(highContrast ? SystemColors.WindowTextColor
+                : isDark ? Color.FromRgb(0xA5, 0xAD, 0xBC) : Color.FromRgb(0x54, 0x5E, 0x70));
             if (highContrast)
                 return;
 

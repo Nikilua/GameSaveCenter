@@ -194,12 +194,12 @@ public sealed class RepositoryRebuildService
     private async Task<Dictionary<string, string>> TryGetExistingMatchesAsync(CancellationToken token)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var cache = await _store.GetGameMatchCacheAsync(token).ConfigureAwait(false);
+        var cache = await _store.GetGameMatchesAsync(token).ConfigureAwait(false);
         foreach (var pair in cache)
         {
-            if (string.IsNullOrWhiteSpace(pair.Value.LudusaviName)) continue;
-            if (!result.ContainsKey(pair.Value.LudusaviName))
-                result[pair.Value.LudusaviName] = pair.Key;
+            if (string.IsNullOrWhiteSpace(pair.Value.Name)) continue;
+            if (!result.ContainsKey(pair.Value.Name))
+                result[pair.Value.Name] = pair.Key;
         }
         return result;
     }

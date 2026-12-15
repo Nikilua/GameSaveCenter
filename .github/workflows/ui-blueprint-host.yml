@@ -1,0 +1,86 @@
+name: UI 蓝图隔离 Playnite 验收
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-blueprint-host-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  real-host:
+    # Never install or launch code supplied by a fork or a general PR. These jobs are
+    # limited to the owner's authorized blueprint staging branch and hosted runners.
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215'
+    name: Playnite 10.56（${{ matrix.stage }}）
+    runs-on: windows-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stage: before
+            ref: 692048de12a3f152248fb0ad31aba2df8b453526
+          - stage: after
+            ref: ${{ github.sha }}
+    steps:
+      - name: 检出精确验收版本
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: 安装构建 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: 下载并验证官方 Playnite 10.56 便携包
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            throw '仅允许 GitHub 托管、一次性 Windows runner。'
+          }
+          $location = Join-Path $env:RUNNER_TEMP 'gsc-playnite-10.56'
+          New-Item -ItemType Directory -Path $location | Out-Null
+          $archive = Join-Path $location '10.56.7z'
+          Invoke-WebRequest -Uri 'https://github.com/JosefNemec/Playnite/releases/download/10.56/10.56.7z' -OutFile $archive
+          $assertedHash = '402dc4a4b818b1ebbee4f571f81585bb6bbf8e17f817c1012cded0b3d1cc565f'
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $assertedHash) {
+            throw 'Playnite 10.56 归档 SHA-256 不吻合，停止安装、启动。'
+          }
+          $portable = Join-Path $location 'portable'
+          & (Get-Command 7z.exe -CommandType Application).Source x "$archive" "-o$portable" -y
+          if ($LASTEXITCODE -ne 0) { throw "Portable Playnite extraction failed: $LASTEXITCODE" }
+          $exe = @(Get-ChildItem -LiteralPath $portable -Recurse -File -Filter 'Playnite.DesktopApp.exe')
+          if ($exe.Count -ne 1) { throw '归档必须恰有一个 Playnite.DesktopApp.exe。' }
+          "GSC_BLUEPRINT_HOST_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+      - name: 独立 Playnite 配置与合成库的页面截图
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
+          $profile = Join-Path $PWD '.tmp/blueprint-host-profile'
+          $temp = Join-Path $PWD '.tmp/blueprint-host-temp'
+          if (Test-Path -LiteralPath $profile) { throw '只允许全新配置。' }
+          New-Item -ItemType Directory -Path $temp | Out-Null
+          $env:TEMP = $temp
+          $env:TMP = $temp
+          # The repository helper refuses existing Playnite processes, resolves all paths
+          # under .tmp, verifies the isolated command line, and creates unique Worker pipes.
+          & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `
+            -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
+            -SyntheticLibraryCount 64 -SkipInstallTests
+          if ($LASTEXITCODE -ne 0) { throw "Playnite 宿主截图未通过，见 evidence：$LASTEXITCODE" }
+      - name: 上传验收截图与诊断
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-host-${{ matrix.stage }}
+          path: |
+            artifacts/ui-qa/blueprint-host/
+          if-no-files-found: warn
+          retention-days: 7

@@ -68,17 +68,28 @@ public sealed class RecentProtectionAssessmentService
 
     private static RecentProtectionItem? Classify(GameStatusDto game)
     {
-        if (!game.LudusaviMatched)
+        var policy = game.Policy ?? new BackupPolicyDto();
+        var automatic = policy.Enabled && (policy.BackupOnGameStop || policy.BackupDuringPlay);
+        var policyLabel = automatic ? "策略已开" : "策略未开";
+        if (game.ProtectionSuspended)
+            return Create(game, RecentProtectionIssueKind.Suspended, 5,
+                "自动保护暂停", $"安全模式已暂停自动备份（{policyLabel}）。");
+        if (game.ProtectionRule != ProtectionRuleState.Ready)
         {
-            return Create(game, RecentProtectionIssueKind.UnrecognizedSave, 10,
-                "未识别存档", "最近游玩过，但尚未识别到可用的存档规则。保护动作不会因查看此项而自动执行。");
+            var detail = !string.IsNullOrWhiteSpace(game.ProtectionRuleReason)
+                ? game.ProtectionRuleReason
+                : game.LudusaviMatched ? "匹配名称不代表文件可用，请预览备份范围。" : "尚未识别可用规则，请确认候选路径。";
+            var issue = game.ProtectionRule == ProtectionRuleState.Unverified && game.LudusaviMatched
+                ? RecentProtectionIssueKind.PreviewRequired : RecentProtectionIssueKind.UnrecognizedSave;
+            return Create(game, issue, 10, issue == RecentProtectionIssueKind.PreviewRequired
+                ? "规则待预览" : "未识别存档", $"{policyLabel} · {detail}");
         }
 
-        var hasBackup = game.BackupVersionCount > 0 || game.LastBackupUtc.HasValue;
+        var hasBackup = game.BackupVersionCount > 0 && game.LastBackupUtc.HasValue;
         if (!hasBackup)
         {
             return Create(game, RecentProtectionIssueKind.NeverBackedUp, 20,
-                "有存档但从未备份", "已识别到存档规则，但目前没有本地备份版本。请在存档中心确认后手动备份。");
+                "规则可用，尚无备份", $"{policyLabel} · 规则可用，尚无本地版本。请在存档中心确认并创建首次备份。");
         }
 
         if (game.LatestRestoreReadinessStatus.HasValue
@@ -90,8 +101,7 @@ public sealed class RecentProtectionAssessmentService
                 "最新版本不可恢复", BuildReadinessDetail(game.LatestRestoreReadinessStatus.Value));
         }
 
-        var policy = game.Policy ?? new BackupPolicyDto();
-        if (!policy.Enabled || (!policy.BackupOnGameStop && !policy.BackupDuringPlay))
+        if (!automatic)
         {
             return Create(game, RecentProtectionIssueKind.AutomaticProtectionDisabled, 40,
                 "自动保护未开启", "已有备份，但当前游戏策略未启用游戏结束或游玩中自动保护。");
@@ -109,9 +119,7 @@ public sealed class RecentProtectionAssessmentService
                 "最近备份过旧", "最近一次游玩发生在最新备份之后，当前游玩内容可能尚未得到保护。");
         }
 
-        if (!game.LatestRestoreReadinessStatus.HasValue
-            || game.LatestRestoreReadinessStatus.Value == RestoreReadinessStatus.Warning
-            || game.LatestRestoreReadinessStatus.Value == RestoreReadinessStatus.Checking)
+        if (game.LatestRestoreReadinessStatus != RestoreReadinessStatus.Ready)
         {
             var detail = game.LatestRestoreReadinessStatus == RestoreReadinessStatus.Warning
                 ? "最新备份检查存在警告，请在存档中心查看具体原因。"
@@ -144,7 +152,9 @@ public sealed class RecentProtectionAssessmentService
             IssueKind = kind,
             Priority = priority,
             Title = title,
-            Detail = detail
+            Detail = game.LastVerifiedBackupUtc.HasValue
+                ? $"{detail} 最近验证可恢复的版本：{game.LastVerifiedBackupUtc.Value.ToLocalTime():yyyy-MM-dd HH:mm}。"
+                : detail
         };
 
     private static RecentProtectionItem CreateProtected(GameStatusDto game)
@@ -176,7 +186,9 @@ public enum RecentProtectionIssueKind
     AutomaticProtectionDisabled,
     CloudFailure,
     BackupOutdated,
-    BackupHealthRisk
+    BackupHealthRisk,
+    Suspended,
+    PreviewRequired
 }
 
 public sealed class RecentProtectionItem
@@ -190,11 +202,14 @@ public sealed class RecentProtectionItem
     public string Detail { get; set; } = string.Empty;
     public bool IsSelected { get; set; }
     public bool IsProtected => IssueKind == RecentProtectionIssueKind.Protected;
-    public bool IsSelectable => !IsProtected;
+    public bool IsSelectable => !IsProtected && IssueKind != RecentProtectionIssueKind.Suspended;
+    public bool NeedsConfiguration => IssueKind == RecentProtectionIssueKind.UnrecognizedSave;
     public string StatusDisplay => IssueKind switch
     {
         RecentProtectionIssueKind.Protected => "已保护",
-        RecentProtectionIssueKind.UnrecognizedSave => "未匹配",
+        RecentProtectionIssueKind.UnrecognizedSave => "待配置",
+        RecentProtectionIssueKind.PreviewRequired => "待预览",
+        RecentProtectionIssueKind.Suspended => "已暂停",
         RecentProtectionIssueKind.NeverBackedUp => "存档未保护",
         _ => "风险"
     };
@@ -203,6 +218,8 @@ public sealed class RecentProtectionItem
     {
         RecentProtectionIssueKind.Protected => "已保护",
         RecentProtectionIssueKind.UnrecognizedSave => "未识别存档",
+        RecentProtectionIssueKind.PreviewRequired => "规则待预览",
+        RecentProtectionIssueKind.Suspended => "安全模式已暂停",
         RecentProtectionIssueKind.NeverBackedUp => "从未备份",
         RecentProtectionIssueKind.RestorePointUnavailable => "恢复点不可用",
         RecentProtectionIssueKind.AutomaticProtectionDisabled => "自动保护关闭",

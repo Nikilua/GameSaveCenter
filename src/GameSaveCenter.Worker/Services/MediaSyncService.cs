@@ -1239,32 +1239,21 @@ public sealed class MediaSyncService
                 if(index%20==0)await progress.ReportWorkAsync(index,candidates.Count,"文件",$"已检查 {index}/{candidates.Count}",Math.Min(85,5+(int)(80d*index/Math.Max(1,candidates.Count)))).ConfigureAwait(false);
             }
 
-            var policy=await _store.GetPolicyAsync(game.PlayniteId,ct).ConfigureAwait(false);
-            var pendingCloudGames = await _store.GetMediaGamesNeedingCloudUploadAsync(ct).ConfigureAwait(false);
-            var shouldUpload = copied > 0 || pendingCloudGames.Contains(game.PlayniteId, StringComparer.OrdinalIgnoreCase);
-            if(!_options.SafeModeEnabled&&_options.EnableCloudUpload&&(request.UploadAfterSync||policy.UploadAfterBackup)&&shouldUpload&&_rclone.IsConfigured)
+            // UploadAfterSync is a legacy intent hint, never a permission. In particular,
+            // timed scans (false) inherit the owner's policy. Only a fresh pending row
+            // should bypass the retry service; a rescan must not undo its scheduled backoff.
+            var note = string.Empty;
+            if (!request.LocalOnly && _options.EnableCloudUpload && !_options.SafeModeEnabled && _rclone.IsConfigured)
             {
-                if(copied>0) await _cloudState.StartNewAsync(CloudTransferKind.Media,game.PlayniteId,ct).ConfigureAwait(false);
-                await _store.UpdateMediaCloudStateAsync(game.PlayniteId,"Pending",ct).ConfigureAwait(false);
-                await _cloudState.MarkTransferringAsync(CloudTransferKind.Media,game.PlayniteId,ct).ConfigureAwait(false);
-                await progress.ReportAsync(90,"正在复制媒体到云端").ConfigureAwait(false);
-                var gameDirectory=Path.Combine(_options.MediaArchiveDirectory,Sanitize(game.Name));
-                var remote=Path.Combine(Environment.MachineName,"Media",Sanitize(game.Name));
-                var cloud=await _cloudTransfers.RunUploadAsync("media",transferToken=>_rclone.CopyAsync(gameDirectory,remote,transferToken),ct,
-                    CloudTransferStateService.GetTransferKey(CloudTransferKind.Media,game.PlayniteId)).ConfigureAwait(false);
-                if(!cloud.Success)
+                var pending = await _store.GetMediaGamesNeedingCloudUploadAsync(ct, pendingOnly: true).ConfigureAwait(false);
+                if (copied > 0 || pending.Contains(game.PlayniteId, StringComparer.OrdinalIgnoreCase))
                 {
-                    var failure=RcloneFailureClassifier.Classify(cloud.StandardError);
-                    var errorCode=RcloneFailureClassifier.GetErrorCode(failure);
-                    await _cloudState.ScheduleAutomaticRetryAsync(CloudTransferKind.Media,game.PlayniteId,errorCode,cloud.StandardError,ct).ConfigureAwait(false);
-                    await _store.UpdateMediaCloudStateAsync(game.PlayniteId,
-                        errorCode == "RCLONE_AUTH_FAILED" ? "AuthenticationRequired" : RcloneFailureClassifier.IsRetryable(errorCode) ? "RetryScheduled" : "Failed",ct).ConfigureAwait(false);
-                    throw new InvalidOperationException("媒体已在本地归档，但云端复制失败："+cloud.StandardError);
+                    await progress.ReportAsync(90, "正在核对媒体上传范围").ConfigureAwait(false);
+                    if (!await UploadMediaAsync(game.PlayniteId, copied > 0, false, ct).ConfigureAwait(false))
+                        note = "，云端上传已暂停";
                 }
-                await _store.UpdateMediaCloudStateAsync(game.PlayniteId,"Synced",ct).ConfigureAwait(false);
-                await _cloudState.MarkUploadedAsync(CloudTransferKind.Media,game.PlayniteId,ct).ConfigureAwait(false);
             }
-            await progress.ReportAsync(100,$"媒体同步完成，新增 {copied} 个文件").ConfigureAwait(false);
+            await progress.ReportAsync(100,$"媒体同步完成，新增 {copied} 个文件{note}").ConfigureAwait(false);
         },token,request.NotificationSessionId,notificationIssueId:request.NotificationIssueId);
 
     private Task<TaskStatusDto> SyncSharedSourcesAsync(IReadOnlyList<GameDescriptorDto> games,MediaSyncRequestDto request,CancellationToken token)=>
@@ -1305,49 +1294,95 @@ public sealed class MediaSyncService
                     break;
                 }
             }
-            if(!_options.SafeModeEnabled&&_options.EnableCloudUpload&&_rclone.IsConfigured)
+            var paused = 0;
+            if (!request.LocalOnly && !_options.SafeModeEnabled && _options.EnableCloudUpload && _rclone.IsConfigured)
             {
-                foreach(var gameId in await _store.GetMediaGamesNeedingCloudUploadAsync(ct).ConfigureAwait(false))
-                    assignedGameIds.Add(gameId);
-                foreach(var gameId in assignedGameIds)
+                foreach (var id in await _store.GetMediaGamesNeedingCloudUploadAsync(ct, pendingOnly: true).ConfigureAwait(false))
+                    if (request.PlayniteIds.Count == 0 || request.PlayniteIds.Contains(id, StringComparer.OrdinalIgnoreCase))
+                        assignedGameIds.Add(id);
+                foreach (var id in assignedGameIds)
                 {
-                    var game=games.First(x=>string.Equals(x.PlayniteId,gameId,StringComparison.OrdinalIgnoreCase));
-                    var policy=await _store.GetPolicyAsync(gameId,ct).ConfigureAwait(false);
-                    if(!request.UploadAfterSync&&!policy.UploadAfterBackup)continue;
-                    await progress.ReportAsync(94,$"正在复制 {game.Name} 的公共媒体到云端").ConfigureAwait(false);
-                    var gameDirectory=Path.Combine(_options.MediaArchiveDirectory,Sanitize(game.Name));
-                    var remote=Path.Combine(Environment.MachineName,"Media",Sanitize(game.Name));
-                    if(newlyAssignedGameIds.Contains(gameId))
-                        await _cloudState.StartNewAsync(CloudTransferKind.Media,gameId,ct).ConfigureAwait(false);
-                    await _store.UpdateMediaCloudStateAsync(gameId,"Pending",ct).ConfigureAwait(false);
-                    await _cloudState.MarkTransferringAsync(CloudTransferKind.Media,gameId,ct).ConfigureAwait(false);
-                    var cloud=await _cloudTransfers.RunUploadAsync("media inbox",transferToken=>_rclone.CopyAsync(gameDirectory,remote,transferToken),ct,
-                        CloudTransferStateService.GetTransferKey(CloudTransferKind.Media,gameId)).ConfigureAwait(false);
-                    if(!cloud.Success)
+                    // A shared scan can identify another game. Never reuse the triggering session's grant.
+                    var owner = games.FirstOrDefault(x => string.Equals(x.PlayniteId, id, StringComparison.OrdinalIgnoreCase));
+                    if (owner == null)
                     {
-                        var failure=RcloneFailureClassifier.Classify(cloud.StandardError);
-                        var errorCode=RcloneFailureClassifier.GetErrorCode(failure);
-                        await _cloudState.ScheduleAutomaticRetryAsync(CloudTransferKind.Media,gameId,errorCode,cloud.StandardError,ct).ConfigureAwait(false);
-                        await _store.UpdateMediaCloudStateAsync(gameId,
-                            errorCode == "RCLONE_AUTH_FAILED" ? "AuthenticationRequired" : RcloneFailureClassifier.IsRetryable(errorCode) ? "RetryScheduled" : "Failed",ct).ConfigureAwait(false);
-                        throw new InvalidOperationException($"{game.Name} 的公共媒体已在本地归档，但云端复制失败：{cloud.StandardError}");
+                        await PauseMediaAsync(id, "归属游戏已不在游戏库中，媒体仍保留在本地。", ct).ConfigureAwait(false);
+                        paused++;
+                        continue;
                     }
-                    await _store.UpdateMediaCloudStateAsync(gameId,"Synced",ct).ConfigureAwait(false);
-                    await _cloudState.MarkUploadedAsync(CloudTransferKind.Media,gameId,ct).ConfigureAwait(false);
+                    using var lease = await _gameLock.AcquireAsync(id, GameOperationKind.Media, TimeSpan.FromSeconds(10), ct).ConfigureAwait(false);
+                    if (lease == null) throw new WorkerOperationException("GAME_OPERATION_BUSY", "游戏正在执行其他操作，已跳过媒体上传。", id);
+                    await progress.ReportAsync(94, $"正在核对 {owner.Name} 的媒体上传范围").ConfigureAwait(false);
+                    if (!await UploadMediaAsync(id, newlyAssignedGameIds.Contains(id), false, ct).ConfigureAwait(false)) paused++;
                 }
             }
-            await progress.ReportAsync(100,$"公共媒体扫描完成，自动归类 {assigned} 个，待人工归类 {inbox} 个").ConfigureAwait(false);
+            var note = paused == 0 ? string.Empty : $"，{paused} 款游戏的云端上传已暂停";
+            await progress.ReportAsync(100,$"公共媒体扫描完成，自动归类 {assigned} 个，待人工归类 {inbox} 个{note}").ConfigureAwait(false);
         },token,request.NotificationSessionId,notificationIssueId:request.NotificationIssueId);
 
+    private async Task PauseMediaAsync(string id, string reason, CancellationToken token)
+    {
+        await _cloudState.MarkPausedAsync(CloudTransferKind.Media, id, reason, token).ConfigureAwait(false);
+        await _store.UpdateMediaCloudStateAsync(id, "Paused", token).ConfigureAwait(false);
+    }
+
+    private async Task<bool> UploadMediaAsync(string id, bool fresh, bool retry, CancellationToken token, bool automaticRetry = false)
+    {
+        try
+        {
+            var respectWindow = !retry || automaticRetry;
+            await MediaTransferScope.RequirePermissionAsync(_options, _store, _rclone, id, token, automaticRetry, respectWindow).ConfigureAwait(false);
+            if (fresh) await _cloudState.StartNewAsync(CloudTransferKind.Media, id, token).ConfigureAwait(false);
+            await _cloudState.MarkTransferringAsync(CloudTransferKind.Media, id, token).ConfigureAwait(false);
+            var result = await _cloudTransfers.RunUploadAsync(retry ? "media retry" : "media",
+                ct => MediaTransferScope.TransferAsync(_options, _store, _rclone, id, false, ct, automaticRetry, respectWindow), token,
+                CloudTransferStateService.GetTransferKey(CloudTransferKind.Media, id)).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                var failure = RcloneFailureClassifier.Classify(result.StandardError);
+                var code = RcloneFailureClassifier.GetErrorCode(failure);
+                await _cloudState.ScheduleAutomaticRetryAsync(CloudTransferKind.Media, id, code, result.StandardError, token).ConfigureAwait(false);
+                var entry = await _store.GetCloudTransferAsync(CloudTransferStateService.GetTransferKey(CloudTransferKind.Media, id), token).ConfigureAwait(false);
+                await _store.UpdateMediaCloudStateAsync(id, entry?.State ?? "Failed", token).ConfigureAwait(false);
+                throw new WorkerOperationException(code, "媒体已在本地归档，但云端复制失败：" +
+                    RcloneFailureClassifier.GetUserMessage(failure), result.StandardError);
+            }
+            await _store.UpdateMediaCloudStateAsync(id, "Synced", token).ConfigureAwait(false);
+            await _cloudState.MarkUploadedAsync(CloudTransferKind.Media, id, token).ConfigureAwait(false);
+            return true;
+        }
+        catch (WorkerOperationException ex) when (ex.Code == MediaTransferScope.Deferred)
+        {
+            var next = CloudUploadWindowPolicy.GetNextAllowedStartUtc(DateTime.UtcNow,
+                _options.CloudUploadAllowedStartMinute, _options.CloudUploadAllowedEndMinute);
+            var prior = await _store.GetCloudTransferAsync(CloudTransferStateService.GetTransferKey(CloudTransferKind.Media, id), token).ConfigureAwait(false);
+            await _cloudState.RecordRetryScheduledAsync(CloudTransferKind.Media, id, fresh ? 0 : prior?.AttemptCount ?? 0,
+                next, ex.Code, ex.Message, token).ConfigureAwait(false);
+            await _store.UpdateMediaCloudStateAsync(id, "RetryScheduled", token).ConfigureAwait(false);
+            return false;
+        }
+        catch (WorkerOperationException ex) when (ex.Code is MediaTransferScope.PolicyPaused or MediaTransferScope.InvalidScope)
+        {
+            await PauseMediaAsync(id, ex.Message, token).ConfigureAwait(false);
+            if (ex.Code == MediaTransferScope.InvalidScope) throw;
+            return false;
+        }
+        catch (OperationCanceledException)
+        {
+            await PauseMediaAsync(id, "媒体传输已取消，本地归档已保留。", CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
+    }
+
     /// <summary>Retries only the safe one-way media copy; it never rescans or deletes captures.</summary>
-    public async Task<TaskStatusDto> RetryCloudUploadAsync(string playniteId, CancellationToken token, string notificationIssueId = "")
+    public async Task<TaskStatusDto> RetryCloudUploadAsync(string playniteId, CancellationToken token, string notificationIssueId = "", bool automaticRetry = true)
     {
         var game=await _catalog.GetGameAsync(playniteId,token).ConfigureAwait(false)
             ??throw new WorkerOperationException("CLOUD_GAME_NOT_FOUND","找不到需要重试媒体云端上传的游戏。",playniteId);
         var policy=await _store.GetPolicyAsync(playniteId,token).ConfigureAwait(false);
         if(!policy.UploadAfterBackup)
         {
-            await _cloudState.MarkPausedAsync(CloudTransferKind.Media,playniteId,"该游戏策略未允许媒体上传，已暂停自动重试。",token).ConfigureAwait(false);
+            await PauseMediaAsync(playniteId,"该游戏策略未允许媒体上传，已暂停自动重试。",token).ConfigureAwait(false);
             return new TaskStatusDto{TaskType="CloudUpload",GameId=playniteId,GameName=game.Name,State=TaskState.Cancelled,Message="媒体云端上传已按策略暂停",CreatedUtc=DateTime.UtcNow,FinishedUtc=DateTime.UtcNow,SourceReferences=new List<TaskSourceReferenceDto>
             {
                 new TaskSourceReferenceDto
@@ -1364,27 +1399,12 @@ public sealed class MediaSyncService
         if(lease==null)throw new WorkerOperationException("GAME_OPERATION_BUSY","该游戏已有操作正在执行，已跳过媒体云端上传重试。",playniteId);
         return await _tasks.RunAsync("CloudUpload",game.PlayniteId,game.Name,async(progress,ct)=>
         {
-            if(_options.SafeModeEnabled)throw new WorkerOperationException("SAFE_MODE_ENABLED","安全模式已开启，云端上传已暂停。请先关闭安全模式。","SafeMode");
-            if(!_options.EnableCloudUpload||!_rclone.IsConfigured)throw new WorkerOperationException("RCLONE_NOT_CONFIGURED","云端复制尚未启用或 Rclone 配置不可用。",_options.RcloneDestination);
-            var local=Path.Combine(_options.MediaArchiveDirectory,Sanitize(game.Name));
-            if(!Directory.Exists(local))throw new WorkerOperationException("MEDIA_DIRECTORY_MISSING","本地媒体归档目录不存在，无法重试上传。",local);
-            await _store.UpdateMediaCloudStateAsync(playniteId,"Pending",ct).ConfigureAwait(false);
-            await _cloudState.MarkTransferringAsync(CloudTransferKind.Media,playniteId,ct).ConfigureAwait(false);
-            await progress.ReportAsync(10,"正在重新复制媒体到云端").ConfigureAwait(false);
-            var remote=Path.Combine(Environment.MachineName,"Media",Sanitize(game.Name));
-            var cloud=await _cloudTransfers.RunUploadAsync("media retry",transferToken=>_rclone.CopyAsync(local,remote,transferToken),ct,
-                CloudTransferStateService.GetTransferKey(CloudTransferKind.Media,playniteId)).ConfigureAwait(false);
-            if(!cloud.Success)
+            await progress.ReportAsync(10, "正在核对媒体归档和上传权限").ConfigureAwait(false);
+            if (!await UploadMediaAsync(game.PlayniteId, false, true, ct, automaticRetry).ConfigureAwait(false))
             {
-                var failure=RcloneFailureClassifier.Classify(cloud.StandardError);
-                var errorCode=RcloneFailureClassifier.GetErrorCode(failure);
-                await _cloudState.ScheduleAutomaticRetryAsync(CloudTransferKind.Media,playniteId,errorCode,cloud.StandardError,ct).ConfigureAwait(false);
-                await _store.UpdateMediaCloudStateAsync(playniteId,
-                    errorCode == "RCLONE_AUTH_FAILED" ? "AuthenticationRequired" : RcloneFailureClassifier.IsRetryable(errorCode) ? "RetryScheduled" : "Failed",ct).ConfigureAwait(false);
-                throw new WorkerOperationException(errorCode,$"媒体云端复制重试失败：{RcloneFailureClassifier.GetUserMessage(failure)}",cloud.StandardError);
+                progress.SetCancellationMessage("媒体云端上传已按策略暂停，本地归档已保留。");
+                throw new OperationCanceledException("媒体云端上传已暂停。");
             }
-            await _store.UpdateMediaCloudStateAsync(playniteId,"Synced",ct).ConfigureAwait(false);
-            await _cloudState.MarkUploadedAsync(CloudTransferKind.Media,playniteId,ct).ConfigureAwait(false);
             await progress.ReportAsync(100,"媒体云端复制重试完成").ConfigureAwait(false);
         },token,sourceReferences: new[]
         {
@@ -1411,8 +1431,7 @@ public sealed class MediaSyncService
         var policy = await _store.GetPolicyAsync(playniteId, token).ConfigureAwait(false);
         if (!policy.UploadAfterBackup)
         {
-            await _cloudState.MarkPausedAsync(
-                CloudTransferKind.Media,
+            await PauseMediaAsync(
                 playniteId,
                 "该游戏策略未允许媒体上传，已暂停手动重试。",
                 token).ConfigureAwait(false);
@@ -1435,7 +1454,7 @@ public sealed class MediaSyncService
             return CannotSubmit(playniteId, game.Name, "RCLONE_NOT_CONFIGURED", "云端复制尚未启用或 Rclone 配置不可用。请先完成云端设置。");
         }
 
-        var task = await RetryCloudUploadAsync(playniteId, token, notificationIssueId).ConfigureAwait(false);
+        var task = await RetryCloudUploadAsync(playniteId, token, notificationIssueId, automaticRetry: false).ConfigureAwait(false);
         if (task.State == TaskState.Failed)
         {
             return CannotSubmit(playniteId, game.Name, task.ErrorCode, task.ErrorMessage, task);
@@ -1443,6 +1462,12 @@ public sealed class MediaSyncService
 
         if (task.State == TaskState.Cancelled)
         {
+            if (!(await _store.GetPolicyAsync(playniteId, token).ConfigureAwait(false)).UploadAfterBackup)
+                return new MediaCloudRetryResultDto
+                {
+                    Outcome = MediaCloudRetryOutcome.PausedByPolicy, PlayniteId = playniteId,
+                    GameName = game.Name, Message = task.Message, Task = task
+                };
             return CannotSubmit(playniteId, game.Name, "RETRY_CANCELLED", task.Message, task);
         }
 
@@ -1723,7 +1748,7 @@ public sealed class MediaSyncService
     {
         var category=kind==MediaKind.Screenshot?"Screenshots":"Clips";
         var file=$"{captured:yyyy-MM-dd_HH-mm-ss}_{source}_{hash[..8]}{extension.ToLowerInvariant()}";
-        return Path.Combine(_options.MediaArchiveDirectory,Sanitize(game.Name),category,captured.ToString("yyyy"),captured.ToString("MM"),file);
+        return Path.Combine(MediaTransferScope.LocalRoot(_options.MediaArchiveDirectory, game.PlayniteId),category,captured.ToString("yyyy"),captured.ToString("MM"),file);
     }
 
     private string BuildInboxArchivePath(MediaSourceKind source,MediaKind kind,DateTime captured,string hash,string extension)
@@ -1835,12 +1860,6 @@ public sealed class MediaSyncService
 
     private static async Task CopyAtomicallyAsync(string source,string destination,CancellationToken token)
         => await AtomicFileWriter.CopyAtomicallyAsync(source,destination,token).ConfigureAwait(false);
-
-    private static string Sanitize(string value)
-    {
-        var invalid=Path.GetInvalidFileNameChars();var normalized=new string(value.Select(c=>invalid.Contains(c)?'_':c).ToArray()).Trim();
-        return string.IsNullOrWhiteSpace(normalized)?"Unknown Game":normalized;
-    }
 
     private sealed record MediaSource(string Path,MediaSourceKind Source,string IncludePattern="*",bool Required=false);
     private sealed record SharedMediaResolution(GameDescriptorDto? Game,string Reason);

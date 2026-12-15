@@ -85,6 +85,41 @@ public sealed class WorkerOptions
 
     public void Apply(WorkerSettingsDto settings, bool persist = false)
     {
+        lock (_persistenceGate) ApplyCore(settings, persist);
+    }
+
+    // Hold the same gate as settings.update. Publish the new file before committing
+    // the SQLite transaction, and only then expose the new roots to live consumers.
+    internal void CommitRemappedPaths(string oldSave, string oldMedia, string newSave, string newMedia, Action commit)
+    {
+        lock (_persistenceGate)
+        {
+            if (LudusaviBackupDirectory != oldSave || MediaArchiveDirectory != oldMedia || SafeModeEnabled)
+                throw new Services.WorkerOperationException("PATH_REMAP_STALE", "目录设置或安全模式已变化，请重新预览。");
+            if (oldSave == newSave && oldMedia == newMedia)
+            {
+                commit();
+                return;
+            }
+            var settings = ToDto();
+            settings.LudusaviBackupDirectory = newSave;
+            settings.MediaArchiveDirectory = newMedia;
+            var previous = File.Exists(RuntimeSettingsPath) ? File.ReadAllText(RuntimeSettingsPath) : null;
+            AtomicFileWriter.WriteAllText(RuntimeSettingsPath, JsonSerializer.Serialize(settings, JsonOptions));
+            try { commit(); }
+            catch
+            {
+                if (previous == null) File.Delete(RuntimeSettingsPath);
+                else AtomicFileWriter.WriteAllText(RuntimeSettingsPath, previous);
+                throw;
+            }
+            LudusaviBackupDirectory = newSave;
+            MediaArchiveDirectory = newMedia;
+        }
+    }
+
+    private void ApplyCore(WorkerSettingsDto settings, bool persist)
+    {
         if (IsValidDeviceId(settings.DeviceId)) DeviceId = settings.DeviceId.ToLowerInvariant();
         SafeModeEnabled = settings.SafeModeEnabled;
         SafeModeRequested = settings.SafeModeRequested;

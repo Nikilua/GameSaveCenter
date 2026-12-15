@@ -84,6 +84,7 @@ namespace GameSaveCenter.Contracts
     {
         public bool ShouldPrompt { get; set; }
         public bool SaveRecognized { get; set; }
+        public bool NeedsPathConfirmation { get; set; }
         public string PlayniteId { get; set; } = string.Empty;
         public string GameName { get; set; } = string.Empty;
         public ProtectionPromptState State { get; set; } = ProtectionPromptState.NeverShown;
@@ -118,6 +119,10 @@ namespace GameSaveCenter.Contracts
         public string LudusaviName { get; set; } = string.Empty;
         public DateTime? LastBackupUtc { get; set; }
         public int BackupVersionCount { get; set; }
+        public DateTime? LastVerifiedBackupUtc { get; set; }
+        public ProtectionRuleState ProtectionRule { get; set; }
+        public string ProtectionRuleReason { get; set; } = string.Empty;
+        public bool ProtectionSuspended { get; set; }
         public DateTime? LastMediaSyncUtc { get; set; }
         public int MediaCount { get; set; }
         public string CloudState { get; set; } = "Disabled";

@@ -227,11 +227,36 @@ SET playnite_id='',archive_path=$archive,classification_state='Inbox',classifica
 WHERE media_id=$id AND classification_state='Ignored';",
         new Dictionary<string,object?>{["$id"]=mediaId,["$archive"]=archivePath},token);
 
+    // Do not use the UI page limit here: a successful copy must cover the complete owned set.
+    // Count conflicting paths across all classifications before selecting the requested owner.
+    internal async Task<List<(string Id, string Path, string Hash, long Size, long Owners)>> GetMediaTransferFilesAsync(
+        string playniteId, CancellationToken token)
+    {
+        var rows = new List<(string, string, string, long, long)>();
+        await using var connection = Open();
+        await connection.OpenAsync(token).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = @"
+SELECT media_id, archive_path, sha256, size_bytes, owners
+FROM (
+    SELECT media_id, playnite_id, archive_path, classification_state, sha256, size_bytes,
+           COUNT(*) OVER (PARTITION BY replace(archive_path, '\', '/') COLLATE NOCASE) AS owners
+    FROM media
+)
+WHERE playnite_id=$game AND classification_state='Assigned'
+ORDER BY media_id;";
+        command.Parameters.AddWithValue("$game", playniteId);
+        await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
+        while (await reader.ReadAsync(token).ConfigureAwait(false))
+            rows.Add((reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetInt64(3), reader.GetInt64(4)));
+        return rows;
+    }
+
     public Task UpdateMediaCloudStateAsync(string playniteId, string state, CancellationToken token) => ExecuteAsync(
-        "UPDATE media SET cloud_state=$state WHERE playnite_id=$game;",
+        "UPDATE media SET cloud_state=$state WHERE playnite_id=$game AND classification_state='Assigned';",
         new Dictionary<string, object?> { ["$game"]=playniteId, ["$state"]=state }, token);
 
-    public async Task<List<string>> GetMediaGamesNeedingCloudUploadAsync(CancellationToken token)
+    public async Task<List<string>> GetMediaGamesNeedingCloudUploadAsync(CancellationToken token, bool pendingOnly = false)
     {
         var result = new List<string>();
         await using var connection = Open();
@@ -241,7 +266,8 @@ WHERE media_id=$id AND classification_state='Ignored';",
 FROM media
 WHERE playnite_id IS NOT NULL AND playnite_id <> ''
   AND classification_state='Assigned'
-  AND cloud_state IN ('Pending','Failed','RetryScheduled');";
+  AND (cloud_state='Pending' OR ($onlyPending=0 AND cloud_state IN ('Failed','RetryScheduled')));";
+        command.Parameters.AddWithValue("$onlyPending", pendingOnly ? 1 : 0);
         await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         while (await reader.ReadAsync(token).ConfigureAwait(false))
             result.Add(reader.GetString(0));

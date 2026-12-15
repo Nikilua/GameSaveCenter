@@ -25,6 +25,57 @@ public sealed class DeviceStateService
     public DeviceStateService(WorkerOptions options,SqliteStateStore store,RcloneClient rclone,CloudTransferCoordinator cloudTransfers,ILogger<DeviceStateService> logger)
     { _options=options;_store=store;_rclone=rclone;_cloudTransfers=cloudTransfers;_logger=logger; }
 
+    private async Task<ProcessResult> UploadDeviceSummaryAsync(DeviceStateSidecarDto local, CancellationToken token)
+    {
+        BackupCloudScope.RequireGlobal(_options, _rclone);
+        var approved = new DeviceStateSidecarDto
+        {
+            SchemaVersion = local.SchemaVersion, DeviceId = local.DeviceId, DeviceName = local.DeviceName,
+            GeneratedUtc = local.GeneratedUtc
+        };
+        var policies = await _store.GetAllPoliciesAsync(token).ConfigureAwait(false);
+        var uploaded = (await _store.GetCloudGameStatesAsync(token).ConfigureAwait(false))
+            .Where(x => x.State is "Uploaded" or "RemoteVerified").Select(x => x.PlayniteId)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var summary in local.Backups)
+        {
+            if (!uploaded.Contains(summary.PlayniteId) ||
+                !policies.TryGetValue(summary.PlayniteId, out var policy) || !policy.UploadAfterBackup) continue;
+            try
+            {
+                var scope = await BackupCloudScope.ResolveLocalAsync(_store, summary.PlayniteId,
+                    _options.LudusaviBackupDirectory, token).ConfigureAwait(false);
+                if (scope.Versions.Contains(summary.BackupId)) approved.Backups.Add(summary);
+            }
+            catch (Exception ex) when (ex is WorkerOperationException or IOException or UnauthorizedAccessException or ArgumentException or InvalidDataException)
+            {
+                _logger.LogWarning("Skipping ambiguous archive while publishing device state.");
+            }
+        }
+        if (!WorkerOptions.IsValidDeviceId(local.DeviceId)) throw new InvalidDataException("Invalid device identity.");
+        var temp = Directory.CreateTempSubdirectory("gsc-device-");
+        var name = local.DeviceId + ".json";
+        var file = Path.Combine(temp.FullName, name);
+        try
+        {
+            await File.WriteAllTextAsync(file, JsonSerializer.Serialize(approved, JsonOptions), token).ConfigureAwait(false);
+            return await _rclone.TransferFilesAsync(temp.FullName, Path.Combine(local.DeviceId, "DeviceState"),
+                new[] { name }, false, token, async ct =>
+                {
+                    var current = await _store.GetAllPoliciesAsync(ct).ConfigureAwait(false);
+                    if (approved.Backups.Any(x => !current.TryGetValue(x.PlayniteId, out var policy) || !policy.UploadAfterBackup) ||
+                        _options.DeviceId != local.DeviceId)
+                        throw new WorkerOperationException(BackupCloudScope.Paused, "云端设置已变更，未发布旧版设备摘要。");
+                    BackupCloudScope.RequireGlobal(_options, _rclone);
+                }).ConfigureAwait(false);
+        }
+        finally
+        {
+            File.Delete(file);
+            temp.Delete();
+        }
+    }
+
     public async Task<DeviceStateSyncResultDto> SyncAsync(CancellationToken token)
     {
         var device=Environment.MachineName;
@@ -41,7 +92,7 @@ public sealed class DeviceStateService
             StatusMessage="本地设备摘要已更新；尚未配置云端，未读取其他设备。"};
         if(!_options.EnableCloudUpload||!_rclone.IsConfigured)return result;
 
-        var upload=await _cloudTransfers.RunUploadAsync("device state",ct=>_rclone.CopyAsync(directory,Path.Combine(deviceId,"DeviceState"),ct),token).ConfigureAwait(false);
+        var upload=await _cloudTransfers.RunUploadAsync("device state",ct=>UploadDeviceSummaryAsync(sidecar, ct),token).ConfigureAwait(false);
         if(!upload.Success)
         {
             result.StatusMessage="本地设备摘要已更新，但上传失败："+upload.StandardError;

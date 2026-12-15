@@ -83,7 +83,7 @@ public sealed class MaintenanceReportService
         var ready = rows.Count(x => x.RestoreReadiness?.Status == RestoreReadinessStatus.Ready);
         var warning = rows.Count(x => x.RestoreReadiness?.Status == RestoreReadinessStatus.Warning);
         var corrupted = rows.Count(x => x.RestoreReadiness?.Status is RestoreReadinessStatus.Corrupted or RestoreReadinessStatus.Failed);
-        var protectedGames = games.Count(x => x.Policy.Enabled);
+        var automaticPolicies = games.Count(x => x.Policy.Enabled && (x.Policy.BackupDuringPlay || x.Policy.BackupOnGameStop));
         var attention = integrity.Findings.Count(x => x.Severity is "Warning" or "Error");
         var missingTools = integrity.Findings.Count(x => x.Code == "GAME_TOOL_FILE_MISSING");
         var storagePercent = storage.VolumeTotalBytes > 0
@@ -113,7 +113,7 @@ public sealed class MaintenanceReportService
         {
             $"数据库完整性结果：{integrity.StateDisplay}（{integrity.ErrorCount} 错误 / {integrity.WarningCount} 警告 / {integrity.SkippedCount} 跳过）。",
             $"恢复点统计：Ready {ready}，Warning {warning}，Corrupted {corrupted}。",
-            $"最近游戏：已保护 {protectedGames}，需关注 {attention}，已匹配存档 {counts.Matched}。",
+            $"全库自动备份策略已开 {automaticPolicies}（不代表已有恢复点），需关注项 {attention}，已匹配存档 {counts.Matched}。",
             $"云端快照：{CloudDisplay()}；{cloudTransfers.SummaryDisplay}；{cloudTransfers.QueueControlDisplay}。",
             $"本地镜像：{mirror.Message}",
             $"存储卷：{storagePercent:0.#}% used（{storage.VolumeFreeDisplay} 剩余）。",
