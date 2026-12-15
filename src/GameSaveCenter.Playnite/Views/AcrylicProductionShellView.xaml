@@ -90,8 +90,8 @@
                     Padding="0"
                     Margin="0"
                     CornerRadius="16,0,0,16"
-                    BorderBrush="{DynamicResource GscBlueprintBorderBrush}"
-                    BorderThickness="0,0,1,0"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
                     infra:RoundedClipBehavior.ClipToRoundedCorners="True"
                     ClipToBounds="True"
                     Panel.ZIndex="2">
