@@ -1290,13 +1290,11 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OpenHistoryInspector()
         {
-            historyInspectorTransitionGeneration++;
+            var generation = ++historyInspectorTransitionGeneration;
             historyInspectorClosing = false;
             historyInspectorOpen = true;
-            SaveHistoryInspectorFrame.IsHitTestVisible = true;
-            ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight > 0 ? responsiveHeight : ActualHeight);
-            AnimateInspectorEntrance(SaveHistoryInspectorFrame);
-            FocusElement(SaveHistoryActionsScrollViewer);
+            ShowInspector(SaveHistoryInspectorFrame, SaveHistoryActionsScrollViewer,
+                () => generation == historyInspectorTransitionGeneration);
         }
 
         private void OnSaveCandidateCompactDetailsClick(object sender, RoutedEventArgs e)
@@ -1311,13 +1309,11 @@ namespace GameSaveCenter.Playnite.Views
                 return;
             }
 
-            candidateInspectorTransitionGeneration++;
+            var generation = ++candidateInspectorTransitionGeneration;
             candidateInspectorClosing = false;
             candidateInspectorOpen = true;
-            SaveCandidateInspectorFrame.IsHitTestVisible = true;
-            ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight > 0 ? responsiveHeight : ActualHeight);
-            AnimateInspectorEntrance(SaveCandidateInspectorFrame);
-            FocusElement(SaveCandidateInspectorScrollViewer);
+            ShowInspector(SaveCandidateInspectorFrame, SaveCandidateInspectorScrollViewer,
+                () => generation == candidateInspectorTransitionGeneration);
         }
 
         private void StopSelectionFades()
@@ -1378,16 +1374,43 @@ namespace GameSaveCenter.Playnite.Views
                 ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
         }
 
-        private void AnimateInspectorEntrance(Border frame)
+        private void ShowInspector(Border frame, ScrollViewer target, Func<bool> isCurrent)
         {
-            if (!IsInspectorMotionEnabled)
+            const double offset = 8;
+            // Measuring a collapsed drawer for the first time can consume its entire
+            // entrance. Stage the initial pose before revealing it, then start the
+            // clocks after layout. A reversal must instead use the live exit values.
+            var fresh = detailBreakpoint.IsCompact && frame.Visibility == Visibility.Collapsed
+                && IsLoaded && IsVisible && IsInspectorMotionEnabled;
+            if (fresh)
             {
-                GscMotion.Normalize(frame);
-                return;
+                frame.Opacity = 0;
+                GscMotion.GetMutableTranslateTransform(frame).Y = offset;
             }
 
-            var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
-            GscMotion.AnimateEntrance(frame, 0, 8, duration, duration);
+            frame.IsHitTestVisible = true;
+            ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth,
+                lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight > 0 ? responsiveHeight : ActualHeight);
+
+            void StartEntrance()
+            {
+                // A close, selection change, resize or unload owns the next state.
+                if (!isCurrent()) return;
+                if (!IsLoaded || !frame.IsVisible || !frame.IsEnabled || !IsInspectorMotionEnabled)
+                {
+                    GscMotion.Normalize(frame);
+                    return;
+                }
+
+                var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
+                GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
+            }
+
+            if (fresh)
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(StartEntrance));
+            else
+                StartEntrance();
+            if (isCurrent()) FocusElement(target);
         }
 
         private void BeginHistoryInspectorClose()
