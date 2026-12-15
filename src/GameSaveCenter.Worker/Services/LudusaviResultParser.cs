@@ -17,8 +17,15 @@ internal static class LudusaviResultParser
             game=found.Value;
         }
         if(game.ValueKind!=JsonValueKind.Object || !game.TryGetProperty("files",out var files) || files.ValueKind!=JsonValueKind.Object) return snapshot;
+        if (game.TryGetProperty("decision", out var decision) && decision.ValueKind == JsonValueKind.String
+            && decision.GetString() is "Ignored" or "Skipped") return snapshot;
         foreach(var file in files.EnumerateObject())
         {
+            // A disabled or removed rule may still be listed in the diff against the previous version.
+            if (file.Value.ValueKind != JsonValueKind.Object) continue;
+            if (file.Value.TryGetProperty("failed", out var failed) && failed.ValueKind == JsonValueKind.True) continue;
+            if (file.Value.TryGetProperty("change", out var change) && change.ValueKind == JsonValueKind.String && change.GetString() == "Removed") continue;
+            if (file.Value.TryGetProperty("ignored", out var ignored) && ignored.ValueKind == JsonValueKind.True) continue;
             var bytes=file.Value.TryGetProperty("bytes",out var size)&&size.TryGetInt64(out var parsed)?parsed:0;
             snapshot.Files.Add(new FileManifestEntry{RelativePath=file.Name,SizeBytes=bytes,LastWriteUtc=createdUtc});
             snapshot.TotalBytes+=bytes;

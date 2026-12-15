@@ -39,6 +39,22 @@ internal static class Program
         });
 
         var options = WorkerOptions.Load(builder.Configuration);
+        ConfigureServices(builder, options);
+
+        try
+        {
+            await builder.Build().RunAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            try { singleInstance.ReleaseMutex(); } catch (ApplicationException) { }
+        }
+    }
+
+    // Reuse the production graph without starting hosted processes or pipes
+    // when evaluating the dispatcher against an isolated, synthetic database.
+    internal static void ConfigureServices(HostApplicationBuilder builder, WorkerOptions options)
+    {
         builder.Services.AddSingleton(options);
         builder.Services.AddSingleton<SqliteStateStore>();
         builder.Services.AddSingleton<ITaskStatusStore>(provider => provider.GetRequiredService<SqliteStateStore>());
@@ -88,14 +104,5 @@ internal static class Program
         builder.Services.AddHostedService(provider => provider.GetRequiredService<GameSessionCoordinator>());
         builder.Services.AddSingleton<IRestoreSessionState>(provider => provider.GetRequiredService<GameSessionCoordinator>());
         builder.Services.AddHostedService<ExternalGameProcessDetector>();
-
-        try
-        {
-            await builder.Build().RunAsync().ConfigureAwait(false);
-        }
-        finally
-        {
-            try { singleInstance.ReleaseMutex(); } catch (ApplicationException) { }
-        }
     }
 }

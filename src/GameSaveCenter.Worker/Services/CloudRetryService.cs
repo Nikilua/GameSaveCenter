@@ -37,21 +37,18 @@ public sealed class CloudRetryService : BackgroundService
         {
             try
             {
+                // Resolve both legacy and durable backup rows even when the policy has
+                // changed, so disabled rows become Paused rather than waking forever.
+                if (!_options.CloudUploadQueuePaused)
+                    await RetryBackupsAsync(stoppingToken).ConfigureAwait(false);
                 if (!_options.SafeModeEnabled && _options.EnableCloudUpload && _rclone.IsConfigured
                     && !_options.CloudUploadQueuePaused)
                 {
                     var now=DateTime.UtcNow;
                     if (!CloudUploadWindowPolicy.IsAllowed(now,_options.CloudUploadAllowedStartMinute,_options.CloudUploadAllowedEndMinute))
-                    {
-                        await DeferDueEntriesAsync(CloudUploadWindowPolicy.GetNextAllowedStartUtc(now,_options.CloudUploadAllowedStartMinute,_options.CloudUploadAllowedEndMinute),stoppingToken).ConfigureAwait(false);
-                    }
-                    else
-                    {
-                        if (Directory.Exists(_options.LudusaviBackupDirectory))
-                            await RetryBackupsAsync(stoppingToken).ConfigureAwait(false);
-                        if (Directory.Exists(_options.MediaArchiveDirectory))
-                            await RetryMediaAsync(stoppingToken).ConfigureAwait(false);
-                    }
+                        await DeferDueMediaAsync(CloudUploadWindowPolicy.GetNextAllowedStartUtc(now,_options.CloudUploadAllowedStartMinute,_options.CloudUploadAllowedEndMinute),stoppingToken).ConfigureAwait(false);
+                    else if (Directory.Exists(_options.MediaArchiveDirectory))
+                        await RetryMediaAsync(stoppingToken).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
@@ -65,14 +62,8 @@ public sealed class CloudRetryService : BackgroundService
         }
     }
 
-    private async Task DeferDueEntriesAsync(DateTime nextAttemptUtc, CancellationToken token)
+    private async Task DeferDueMediaAsync(DateTime nextAttemptUtc, CancellationToken token)
     {
-        var dueBackups=await _store.GetDueCloudRetriesAsync(DateTime.UtcNow,10,token).ConfigureAwait(false);
-        foreach(var entry in dueBackups)
-        {
-            await _store.DeferCloudRetryAsync(entry.PlayniteId,nextAttemptUtc,"当前不在云端允许上传时段。",token).ConfigureAwait(false);
-            await _cloudState.RecordRetryScheduledAsync(CloudTransferKind.Backup,entry.PlayniteId,entry.RetryCount,nextAttemptUtc,"CLOUD_OUTSIDE_ALLOWED_WINDOW","当前不在云端允许上传时段。",token).ConfigureAwait(false);
-        }
         var dueMedia=await _store.GetDueCloudTransfersAsync(CloudTransferKind.Media,DateTime.UtcNow,10,token).ConfigureAwait(false);
         foreach(var entry in dueMedia)
             await _cloudState.DeferAsync(CloudTransferKind.Media,entry.PlayniteId,nextAttemptUtc,"当前不在云端允许上传时段。",token).ConfigureAwait(false);
@@ -91,9 +82,15 @@ public sealed class CloudRetryService : BackgroundService
         {
             try
             {
-                var task = await _backups.RetryCloudUploadAsync(playniteId, token).ConfigureAwait(false);
+                if (_options.CloudUploadQueuePaused) return;
+                var task = await _backups.RetryCloudUploadAsync(playniteId, token, background: true).ConfigureAwait(false);
                 if (task.State == TaskState.Succeeded)
                     _logger.LogInformation("Cloud backup retry completed for {GameId}", playniteId);
+                else if (task.ErrorCode is BackupCloudScope.Invalid or BackupCloudScope.Paused or BackupCloudScope.OutsideWindow or BackupCloudScope.QueuePaused)
+                {
+                    // Already durably paused/deferred. Do not reactivate it on the next sweep.
+                    continue;
+                }
                 else if (string.Equals(task.ErrorCode, "CLOUD_GAME_NOT_FOUND", StringComparison.Ordinal))
                 {
                     await _store.RemoveCloudRetryAsync(playniteId, token).ConfigureAwait(false);
@@ -123,6 +120,7 @@ public sealed class CloudRetryService : BackgroundService
             catch (WorkerOperationException ex) when (string.Equals(ex.Code, "CLOUD_GAME_NOT_FOUND", StringComparison.Ordinal))
             {
                 await _store.RemoveCloudRetryAsync(playniteId, token).ConfigureAwait(false);
+                await _cloudState.MarkPausedAsync(CloudTransferKind.Backup, playniteId, "游戏已不存在，停止重试。", token).ConfigureAwait(false);
                 await _store.AppendAuditAsync("CloudRetry", "已移除不存在游戏的云端重试任务", playniteId, token).ConfigureAwait(false);
             }
             catch (WorkerOperationException ex) when (string.Equals(ex.Code, "GAME_OPERATION_BUSY", StringComparison.Ordinal))

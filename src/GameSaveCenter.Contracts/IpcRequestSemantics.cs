@@ -14,7 +14,7 @@ public static class IpcRequestSemantics
             MessageTypes.IgnoreMediaBatch or MessageTypes.RestoreIgnoredMediaBatch or
             MessageTypes.PreviewMediaClassification or MessageTypes.ApplyMediaClassification or MessageTypes.UndoMediaClassification or
             MessageTypes.AddMediaSource or MessageTypes.UpdateMediaSource or MessageTypes.DeleteMediaSource or
-            MessageTypes.AcceptSavePath or MessageTypes.RejectSavePath or MessageTypes.UpdateGamePolicy or
+            MessageTypes.ChangeSaveRule or MessageTypes.AcceptSavePath or MessageTypes.RejectSavePath or MessageTypes.RestoreIgnoredSavePath or MessageTypes.UpdateGamePolicy or
             MessageTypes.ProtectionPromptDecision or MessageTypes.ApplyRecommendedProtection or
             MessageTypes.AddNotificationRecord or MessageTypes.MarkNotificationRecordsRead or MessageTypes.ClearReadNotificationRecords or
             MessageTypes.SavePolicyTemplate or MessageTypes.DeletePolicyTemplate or MessageTypes.ApplyPolicyTemplate or MessageTypes.ApplyPolicyTemplateBatch or

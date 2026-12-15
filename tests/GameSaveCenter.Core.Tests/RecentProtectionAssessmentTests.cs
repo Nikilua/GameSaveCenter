@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Core.Services;
 using Xunit;
@@ -122,6 +123,61 @@ public sealed class RecentProtectionAssessmentTests
         Assert.Contains("不会执行备份、恢复或覆盖现有其他策略设置", preview);
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1, 1)]
+    [InlineData(100, 100)]
+    [InlineData(101, 100)]
+    public void BatchSelectorCapsVisibleAndDirectSelections(int count, int limit)
+    {
+        var items = Enumerable.Range(0, count).Select(i => new RecentProtectionItem
+            { PlayniteId = i.ToString(), IsSelected = true, IssueKind = RecentProtectionIssueKind.UnrecognizedSave });
+        Assert.Equal(limit, ProtectionRecommendationPreview.Select(items).Count);
+        var summary = Assess(Enumerable.Range(0, count).Select(i => Game(Now, i.ToString())).ToArray());
+        Assert.Equal(Math.Min(count, 6), summary.Items.Count);
+    }
+
+    [Fact]
+    public void PartialResultPreservesFailedAndSkippedIdsAcrossReorderedSnapshot()
+    {
+        var previous = Assess(Game(Now, "A"), Game(Now, "B"), Game(Now, "C"));
+        foreach (var item in previous.Items) item.IsSelected = true;
+        var ids = ProtectionRecommendationPreview.Select(previous.Items).Select(x => x.PlayniteId).ToArray();
+        var result = new ApplyRecommendedProtectionResultDto
+        {
+            AppliedIds = new() { "A" }, Count = 1, FailedCount = 1, SkippedCount = 1,
+            Failures = new() { new() { PlayniteId = "B", Reason = "busy" } }
+        };
+        Assert.True(ProtectionRecommendationPreview.HasCompleteResult(ids, result));
+        foreach (var item in previous.Items.Where(x => result.AppliedIds.Contains(x.PlayniteId))) item.IsSelected = false;
+        var next = Assess(Game(Now, "C"), Game(Now, "A"), Game(Now, "B"), Game(Now, "D"));
+        ProtectionRecommendationPreview.RestoreSelection(previous.Items, next.Items);
+        Assert.Equal(new[] { "B", "C" }, ProtectionRecommendationPreview.Select(next.Items).Select(x => x.PlayniteId));
+        result.Failures[0].PlayniteId = "A";
+        Assert.False(ProtectionRecommendationPreview.HasCompleteResult(ids, result));
+        Assert.False(ProtectionRecommendationPreview.HasCompleteResult(ids, new() { Count = ids.Length }));
+    }
+
+    [Theory]
+    [InlineData(ProtectionRuleState.Missing, RestoreReadinessStatus.Ready, 1, false)]
+    [InlineData(ProtectionRuleState.Unverified, RestoreReadinessStatus.Ready, 1, false)]
+    [InlineData(ProtectionRuleState.DiscoveryOnly, RestoreReadinessStatus.Ready, 1, false)]
+    [InlineData(ProtectionRuleState.NoData, RestoreReadinessStatus.Ready, 1, false)]
+    [InlineData(ProtectionRuleState.Failed, RestoreReadinessStatus.Ready, 1, false)]
+    [InlineData(ProtectionRuleState.Ready, RestoreReadinessStatus.Unknown, 1, false)]
+    [InlineData(ProtectionRuleState.Ready, RestoreReadinessStatus.Ready, 0, false)]
+    [InlineData(ProtectionRuleState.Ready, RestoreReadinessStatus.Ready, 1, true)]
+    public void ProtectionNeedsLiveRuleAndVerifiedVersion(ProtectionRuleState rule,
+        RestoreReadinessStatus readiness, int versionCount, bool suspended)
+    {
+        var game = Game(Now, "A", ready: true);
+        game.ProtectionRule = rule;
+        game.LatestRestoreReadinessStatus = readiness;
+        game.BackupVersionCount = versionCount;
+        game.ProtectionSuspended = suspended;
+        Assert.False(Assert.Single(Assess(game).Items).IsProtected);
+    }
+
     private static RecentProtectionSummary Assess(params GameStatusDto[] games)
         => new RecentProtectionAssessmentService().Assess(games, 7, Now);
 
@@ -132,6 +188,7 @@ public sealed class RecentProtectionAssessmentTests
             Name = name,
             LastPlayedUtc = lastPlayed,
             LudusaviMatched = matched,
+            ProtectionRule = matched ? ProtectionRuleState.Ready : ProtectionRuleState.Missing,
             LastBackupUtc = matched && (ready || hasBackup) ? lastPlayed : null,
             BackupVersionCount = matched && (ready || hasBackup) ? 1 : 0,
             LatestRestoreReadinessStatus = ready ? RestoreReadinessStatus.Ready : null,

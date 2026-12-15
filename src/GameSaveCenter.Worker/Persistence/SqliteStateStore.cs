@@ -40,6 +40,7 @@ public sealed partial class SqliteStateStore : ITaskStatusStore
         await using var command = connection.CreateCommand();
         command.CommandText = Schema;
         await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+        await EnsureSaveCandidateSchemaAsync(connection, token).ConfigureAwait(false);
         await EnsureQueryRevisionSchemaAsync(connection, token).ConfigureAwait(false);
         await EnsureBuiltInPolicyTemplatesAsync(connection, token).ConfigureAwait(false);
         await EnsureColumnAsync(connection, "media_sources", "shared_directory", "INTEGER NOT NULL DEFAULT 0", token).ConfigureAwait(false);
@@ -516,10 +517,12 @@ ON CONFLICT(playnite_id) DO UPDATE SET
         await connection.OpenAsync(token).ConfigureAwait(false);
         var command = connection.CreateCommand();
         command.CommandText = @"
-SELECT g.descriptor_json,g.descriptor_synced_utc,g.ludusavi_name,g.match_confidence,g.last_match_attempt_utc,
+SELECT g.descriptor_json,g.descriptor_synced_utc,COALESCE(o.title,g.ludusavi_name),CASE WHEN o.title IS NULL THEN g.match_confidence ELSE 1.0 END,g.last_match_attempt_utc,
        COALESCE((SELECT COUNT(*) FROM backup_versions b WHERE b.playnite_id=g.playnite_id),0),
        (SELECT MAX(b2.created_utc) FROM backup_versions b2 WHERE b2.playnite_id=g.playnite_id)
-FROM games g WHERE g.playnite_id=$id;";
+FROM games g LEFT JOIN managed_save_games o ON o.playnite_id=g.playnite_id AND
+ (o.synthetic=0 OR EXISTS(SELECT 1 FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1))
+WHERE g.playnite_id=$id;";
         command.Parameters.AddWithValue("$id", playniteId);
         await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         if (!await reader.ReadAsync(token).ConfigureAwait(false)) return null;
@@ -571,6 +574,7 @@ FROM games;";
 SET ludusavi_name=$name,match_confidence=$confidence,match_input_hash=$hash,last_match_attempt_utc=$utc,updated_utc=$utc
 WHERE playnite_id=$id;",
             new Dictionary<string, object?> { ["$id"] = playniteId, ["$name"] = ludusaviName, ["$confidence"] = confidence, ["$hash"] = matchInputHash, ["$utc"] = DateTime.UtcNow.ToString("O") }, token).ConfigureAwait(false);
+        InvalidateProtectionEvidence(playniteId);
     }
 
     public async Task<Dictionary<string, (string Name, double Confidence)>> GetGameMatchesAsync(CancellationToken token)
@@ -579,7 +583,7 @@ WHERE playnite_id=$id;",
         await using var connection = Open();
         await connection.OpenAsync(token).ConfigureAwait(false);
         var command = connection.CreateCommand();
-        command.CommandText = "SELECT playnite_id, ludusavi_name, match_confidence FROM games;";
+        command.CommandText = "SELECT g.playnite_id,COALESCE(o.title,g.ludusavi_name),CASE WHEN o.title IS NULL THEN g.match_confidence ELSE 1.0 END FROM games g LEFT JOIN managed_save_games o ON o.playnite_id=g.playnite_id;";
         await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         while (await reader.ReadAsync(token).ConfigureAwait(false))
             result[reader.GetString(0)] = (reader.IsDBNull(1) ? string.Empty : reader.GetString(1), reader.IsDBNull(2) ? 0 : reader.GetDouble(2));
@@ -622,13 +626,14 @@ WHERE playnite_id=$id;",
         await connection.OpenAsync(token).ConfigureAwait(false);
         var command = connection.CreateCommand();
         command.CommandText = @"
-SELECT g.descriptor_json,g.ludusavi_name,g.match_confidence,
+SELECT g.descriptor_json,COALESCE(o.title,g.ludusavi_name),CASE WHEN o.title IS NULL THEN g.match_confidence ELSE 1.0 END,
        CASE
            WHEN g.cloud_state='AuthenticationRequired' OR COALESCE(m.authentication_required_count,0)>0 THEN 'AuthenticationRequired'
            WHEN g.cloud_state='CheckFailed' OR COALESCE(m.check_failed_count,0)>0 THEN 'CheckFailed'
            WHEN g.cloud_state='Failed' OR COALESCE(m.failed_count,0)>0 THEN 'Failed'
            WHEN g.cloud_state='RetryScheduled' OR COALESCE(m.retry_count,0)>0 THEN 'RetryScheduled'
            WHEN g.cloud_state='Pending' OR COALESCE(m.pending_count,0)>0 THEN 'Pending'
+           WHEN g.cloud_state='Paused' OR COALESCE(m.paused_count,0)>0 THEN 'Paused'
            WHEN g.cloud_state='RemoteVerified' OR COALESCE(m.remote_verified_count,0)>0 THEN 'RemoteVerified'
            WHEN g.cloud_state='Uploaded' OR COALESCE(m.synced_count,0)>0 THEN 'Uploaded'
            ELSE COALESCE(g.cloud_state,'Disabled')
@@ -637,10 +642,17 @@ SELECT g.descriptor_json,g.ludusavi_name,g.match_confidence,
        COALESCE(bt.recent_backup_failures,0),bt.last_backup_attempt_utc,bt.latest_backup_state,
        COALESCE(m.media_count,0),m.last_media_utc,p.policy_json,
        COALESCE(f.warning_count,0),COALESCE(f.error_count,0),f.latest_title,
-       g.descriptor_synced_utc
+       g.descriptor_synced_utc,
+       EXISTS(SELECT 1 FROM save_candidates s WHERE s.playnite_id=g.playnite_id COLLATE NOCASE
+              AND s.status IN ('Pending','Review','Accepted')),
+       b.last_verified_utc
 FROM games g
+LEFT JOIN managed_save_games o ON o.playnite_id=g.playnite_id AND
+ (o.synthetic=0 OR EXISTS(SELECT 1 FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1))
 LEFT JOIN (
     SELECT bv.playnite_id,COUNT(*) AS version_count,MAX(bv.created_utc) AS last_backup_utc,
+           MAX(CASE WHEN json_valid(bv.restore_readiness_json) THEN
+               CASE WHEN json_extract(bv.restore_readiness_json,'$.status')=$ready THEN bv.created_utc END END) AS last_verified_utc,
            (SELECT b2.restore_readiness_json FROM backup_versions b2
             WHERE b2.playnite_id=bv.playnite_id ORDER BY b2.created_utc DESC LIMIT 1) AS latest_readiness_json
     FROM backup_versions bv GROUP BY bv.playnite_id
@@ -667,12 +679,14 @@ LEFT JOIN (
            SUM(CASE WHEN cloud_state='CheckFailed' THEN 1 ELSE 0 END) AS check_failed_count,
            SUM(CASE WHEN cloud_state='RetryScheduled' THEN 1 ELSE 0 END) AS retry_count,
            SUM(CASE WHEN cloud_state='Pending' THEN 1 ELSE 0 END) AS pending_count,
+           SUM(CASE WHEN cloud_state='Paused' THEN 1 ELSE 0 END) AS paused_count,
            SUM(CASE WHEN cloud_state='RemoteVerified' THEN 1 ELSE 0 END) AS remote_verified_count,
            SUM(CASE WHEN cloud_state IN ('Synced','Uploaded') THEN 1 ELSE 0 END) AS synced_count
     FROM media WHERE classification_state='Assigned' GROUP BY playnite_id
 ) m ON m.playnite_id=g.playnite_id
 LEFT JOIN game_policies p ON p.playnite_id=g.playnite_id
 ORDER BY g.name COLLATE NOCASE;";
+        command.Parameters.AddWithValue("$ready", (int)RestoreReadinessStatus.Ready);
         command.Parameters.AddWithValue("$backupFailureCutoff", DateTime.UtcNow.AddDays(-30).ToString("O"));
         await using var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         while (await reader.ReadAsync(token).ConfigureAwait(false))
@@ -699,6 +713,8 @@ ORDER BY g.name COLLATE NOCASE;";
                 OpenFindingWarningCount = reader.IsDBNull(13) ? 0 : reader.GetInt32(13),
                 OpenFindingErrorCount = reader.IsDBNull(14) ? 0 : reader.GetInt32(14),
                 LatestFindingTitle = reader.IsDBNull(15) ? string.Empty : reader.GetString(15),
+                HasSaveClues = reader.GetBoolean(17),
+                LastVerifiedBackupUtc = reader.IsDBNull(18) ? null : DateTime.Parse(reader.GetString(18)).ToUniversalTime(),
                 DescriptorSyncedUtc = reader.IsDBNull(16) ? null : DateTime.Parse(reader.GetString(16)).ToUniversalTime()
             });
         }
@@ -1315,12 +1331,48 @@ ORDER BY g.name COLLATE NOCASE, g.playnite_id;";
     public async Task<List<ProcessMappingDto>> GetProcessMappingsAsync(CancellationToken token)
     {
         var result=new List<ProcessMappingDto>();await using var connection=Open();await connection.OpenAsync(token).ConfigureAwait(false);
-        var command=connection.CreateCommand();command.CommandText="SELECT executable_name,playnite_id,game_name,enabled,created_utc FROM process_mappings ORDER BY game_name COLLATE NOCASE,executable_name COLLATE NOCASE;";
+        var command=connection.CreateCommand();command.CommandText="SELECT p.executable_name,p.playnite_id,COALESCE(g.name,p.game_name || '（目标已移除，请重新绑定）'),p.enabled,p.created_utc FROM process_mappings p LEFT JOIN games g ON g.playnite_id=p.playnite_id ORDER BY p.game_name COLLATE NOCASE,p.executable_name COLLATE NOCASE;";
         await using var reader=await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         while(await reader.ReadAsync(token).ConfigureAwait(false))result.Add(new ProcessMappingDto{ExecutableName=reader.GetString(0),PlayniteId=reader.GetString(1),GameName=reader.GetString(2),Enabled=reader.GetInt32(3)==1,CreatedUtc=DateTime.Parse(reader.GetString(4)).ToUniversalTime()});return result;
     }
-    public Task UpsertProcessMappingAsync(ProcessMappingDto value,CancellationToken token)=>ExecuteAsync("INSERT INTO process_mappings(executable_name,playnite_id,game_name,enabled,created_utc) VALUES($exe,$game,$name,$enabled,$utc) ON CONFLICT(executable_name) DO UPDATE SET playnite_id=excluded.playnite_id,game_name=excluded.game_name,enabled=excluded.enabled;",new Dictionary<string,object?>{{"$exe",value.ExecutableName},{"$game",value.PlayniteId},{"$name",value.GameName},{"$enabled",value.Enabled?1:0},{"$utc",value.CreatedUtc.ToString("O")}},token);
-    public Task DeleteProcessMappingAsync(string executableName,CancellationToken token)=>ExecuteAsync("DELETE FROM process_mappings WHERE executable_name=$exe;",new Dictionary<string,object?>{{"$exe",executableName}},token);
+    private long _processMappingRevision;
+    internal long ProcessMappingRevision => Interlocked.Read(ref _processMappingRevision);
+
+    public Task UpsertProcessMappingAsync(ProcessMappingDto value, CancellationToken token)
+        => ReplaceProcessMappingAsync(value.ExecutableName, value, token);
+
+    public Task DeleteProcessMappingAsync(string executableName, CancellationToken token)
+        => ReplaceProcessMappingAsync(executableName, null, token);
+
+    // The detector uses OrdinalIgnoreCase; SQLite NOCASE alone only folds ASCII.
+    // Replace old variants as one transaction, without guessing among legacy conflicts.
+    private async Task ReplaceProcessMappingAsync(string executableName, ProcessMappingDto? value, CancellationToken token)
+    {
+        await using var connection = Open();
+        await connection.OpenAsync(token).ConfigureAwait(false);
+        connection.CreateCollation("GSC_PROCESS", StringComparer.OrdinalIgnoreCase.Compare);
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "DELETE FROM process_mappings WHERE executable_name=$exe COLLATE GSC_PROCESS;";
+        command.Parameters.AddWithValue("$exe", executableName);
+        await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+        if (value != null)
+        {
+            command.CommandText = """
+                INSERT INTO process_mappings(executable_name,playnite_id,game_name,enabled,created_utc)
+                VALUES($exe,$game,$name,$enabled,$utc);
+                """;
+            command.Parameters.AddWithValue("$game", value.PlayniteId);
+            command.Parameters.AddWithValue("$name", value.GameName);
+            command.Parameters.AddWithValue("$enabled", value.Enabled ? 1 : 0);
+            command.Parameters.AddWithValue("$utc", value.CreatedUtc.ToString("O"));
+            await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
+        }
+        token.ThrowIfCancellationRequested();
+        transaction.Commit();
+        Interlocked.Increment(ref _processMappingRevision);
+    }
 
     public async Task RemoveMissingBackupVersionsAsync(string playniteId, IReadOnlyCollection<string> activeBackupIds, CancellationToken token)
     {
@@ -1368,57 +1420,7 @@ ORDER BY g.name COLLATE NOCASE, g.playnite_id;";
         }
     }
 
-    public Task AddSaveCandidateAsync(string playniteId, string path, double score, string reasonsJson, CancellationToken token) => ExecuteAsync(@"
-UPDATE save_candidates
-SET score=$score,reasons_json=$reasons,status='Pending',created_utc=$utc
-WHERE candidate_id=(
-    SELECT candidate_id FROM save_candidates
-    WHERE playnite_id=$game AND path=$path AND status<>'Accepted'
-    ORDER BY created_utc DESC LIMIT 1
-);
-INSERT INTO save_candidates(candidate_id,playnite_id,path,score,reasons_json,status,created_utc)
-SELECT $id,$game,$path,$score,$reasons,'Pending',$utc
-WHERE changes()=0
-  AND NOT EXISTS(
-      SELECT 1 FROM save_candidates
-      WHERE playnite_id=$game AND path=$path AND status='Accepted'
-  );",
-        new Dictionary<string, object?> { ["$id"]=Guid.NewGuid().ToString("N"),["$game"]=playniteId,["$path"]=path,["$score"]=score,["$reasons"]=reasonsJson,["$utc"]=DateTime.UtcNow.ToString("O")},token);
-
     public Task UpdateGameCloudStateAsync(string playniteId,string state,CancellationToken token)=>ExecuteAsync("UPDATE games SET cloud_state=$state,updated_utc=$utc WHERE playnite_id=$game;",new Dictionary<string,object?>{{"$game",playniteId},{"$state",state},{"$utc",DateTime.UtcNow.ToString("O")}},token);
-
-    public async Task<List<SavePathCandidateDto>> GetSaveCandidatesAsync(string playniteId, CancellationToken token)
-    {
-        var result=new List<SavePathCandidateDto>();
-        await using var connection=Open(); await connection.OpenAsync(token).ConfigureAwait(false);
-        var command=connection.CreateCommand();
-        command.CommandText=@"SELECT s.path,s.score,s.reasons_json,s.status
-FROM save_candidates s
-WHERE s.playnite_id=$game
-  AND s.candidate_id=(
-      SELECT x.candidate_id FROM save_candidates x
-      WHERE x.playnite_id=s.playnite_id AND x.path=s.path
-      ORDER BY CASE x.status WHEN 'Accepted' THEN 0 WHEN 'Pending' THEN 1 ELSE 2 END,
-               x.created_utc DESC
-      LIMIT 1
-  )
-ORDER BY CASE s.status WHEN 'Pending' THEN 0 WHEN 'Accepted' THEN 1 ELSE 2 END,
-         s.score DESC
-LIMIT 100;";
-        command.Parameters.AddWithValue("$game",playniteId);
-        await using var reader=await command.ExecuteReaderAsync(token).ConfigureAwait(false);
-        while(await reader.ReadAsync(token).ConfigureAwait(false)) result.Add(new SavePathCandidateDto
-        {
-            PlayniteId=playniteId, Path=reader.GetString(0), Score=reader.GetDouble(1),
-            Reasons=JsonSerializer.Deserialize<List<string>>(reader.IsDBNull(2)?"[]":reader.GetString(2),_json)??new List<string>(),
-            Status=reader.IsDBNull(3)?"Pending":reader.GetString(3)
-        });
-        return result;
-    }
-
-    public Task SetSaveCandidateStatusAsync(string playniteId,string path,string status,CancellationToken token) => ExecuteAsync(
-        "UPDATE save_candidates SET status=$status WHERE playnite_id=$game AND path=$path;",
-        new Dictionary<string, object?> { ["$game"]=playniteId,["$path"]=path,["$status"]=status },token);
 
     public async Task<ProtectionPromptRecord> GetProtectionPromptRecordAsync(string playniteId, CancellationToken token)
     {
@@ -1461,7 +1463,7 @@ last_prompt_utc=CASE WHEN $prompt IS NULL THEN last_prompt_utc ELSE $prompt END,
     {
         await using var connection=Open(); await connection.OpenAsync(token).ConfigureAwait(false);
         async Task<int> Scalar(string sql){var c=connection.CreateCommand();c.CommandText=sql;return Convert.ToInt32(await c.ExecuteScalarAsync(token).ConfigureAwait(false));}
-        return (await Scalar("SELECT COUNT(*) FROM games;"),await Scalar("SELECT COUNT(*) FROM games WHERE COALESCE(ludusavi_name,'')<>'';"),await Scalar("SELECT COUNT(*) FROM media WHERE classification_state='Assigned';"),await Scalar("SELECT COUNT(*) FROM media WHERE classification_state='Inbox';"));
+        return (await Scalar("SELECT COUNT(*) FROM games;"),await Scalar("SELECT COUNT(*) FROM games g WHERE COALESCE(g.ludusavi_name,'')<>'' OR EXISTS(SELECT 1 FROM managed_save_games o WHERE o.playnite_id=g.playnite_id AND (o.synthetic=0 OR EXISTS(SELECT 1 FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1)));"),await Scalar("SELECT COUNT(*) FROM media WHERE classification_state='Assigned';"),await Scalar("SELECT COUNT(*) FROM media WHERE classification_state='Inbox';"));
     }
 
     public async Task<Dictionary<string,int>> GetHealthStateCountsAsync(CancellationToken token)
@@ -1621,6 +1623,11 @@ WHERE playnite_id IN ({string.Join(",", gameParameters)}) AND remote_device IN (
 
     private const string Schema = @"
 PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS managed_save_games(
+ playnite_id TEXT PRIMARY KEY COLLATE NOCASE,title TEXT NOT NULL UNIQUE COLLATE NOCASE,synthetic INTEGER NOT NULL,revision INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS managed_save_rules(
+ playnite_id TEXT NOT NULL COLLATE NOCASE,path TEXT NOT NULL,path_key TEXT NOT NULL,recursive INTEGER NOT NULL,enabled INTEGER NOT NULL,
+ PRIMARY KEY(playnite_id,path_key));
 CREATE TABLE IF NOT EXISTS games(playnite_id TEXT PRIMARY KEY,name TEXT NOT NULL,platform INTEGER NOT NULL,platform_game_id TEXT,install_directory TEXT,descriptor_json TEXT NOT NULL,ludusavi_name TEXT,match_confidence REAL DEFAULT 0,match_input_hash TEXT,last_match_attempt_utc TEXT,descriptor_synced_utc TEXT,last_backup_utc TEXT,last_media_sync_utc TEXT,health_state TEXT DEFAULT 'Unknown',cloud_state TEXT DEFAULT 'Disabled',updated_utc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS game_policies(playnite_id TEXT PRIMARY KEY,policy_json TEXT NOT NULL,updated_utc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS backup_policy_templates(template_id TEXT PRIMARY KEY,name TEXT NOT NULL,is_built_in INTEGER NOT NULL,policy_json TEXT NOT NULL,created_utc TEXT NOT NULL,updated_utc TEXT NOT NULL);
@@ -1704,6 +1711,8 @@ public sealed class GameDiscoveryDiagnosticRecord
 
 public sealed class DashboardGameRecord
 {
+    public bool HasSaveClues { get; set; }
+    public DateTime? LastVerifiedBackupUtc { get; set; }
     public GameDescriptorDto Descriptor { get; set; } = new();
     public string LudusaviName { get; set; } = string.Empty;
     public double MatchConfidence { get; set; }

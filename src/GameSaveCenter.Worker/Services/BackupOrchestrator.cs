@@ -60,24 +60,32 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
     public async Task<BackupPreviewDto> PreviewAsync(BackupRequestDto request, CancellationToken token)
     {
         var requestedId = request.PlayniteIds.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? string.Empty;
-        var preview = new BackupPreviewDto { PlayniteId = requestedId };
         if (string.IsNullOrWhiteSpace(requestedId))
-        {
-            preview.State = "Unavailable";
-            preview.Summary = "请先选择一个游戏，再预览本次备份范围。";
-            return preview;
-        }
-
+            return new BackupPreviewDto { State = "Unavailable", Summary = "请先选择一个游戏，再预览本次备份范围。" };
         var games = await _catalog.GetGamesAsync(token).ConfigureAwait(false);
         var game = games.FirstOrDefault(x => string.Equals(x.PlayniteId, requestedId, StringComparison.OrdinalIgnoreCase));
         if (game == null)
+            return new BackupPreviewDto { PlayniteId = requestedId, State = "Unavailable", Summary = "当前游戏已不在 Playnite 清单中，无法预览备份范围。" };
+        var pending = _store.BeginProtectionEvidence(requestedId);
+        try
         {
-            preview.State = "Unavailable";
-            preview.Summary = "当前游戏已不在 Playnite 清单中，无法预览备份范围。";
-            return preview;
+            var result = await PreviewCoreAsync(request, game, token).ConfigureAwait(false);
+            var state = result.HasData ? ProtectionRuleState.Ready
+                : result.State == "NoData" ? ProtectionRuleState.NoData : ProtectionRuleState.Failed;
+            if (!_store.CompleteProtectionEvidence(requestedId, pending, state, result.Summary))
+                return new BackupPreviewDto { PlayniteId = requestedId, State = "Unavailable", Summary = "备份范围已变化，请重新预览。" };
+            return result;
         }
+        catch
+        {
+            _store.CompleteProtectionEvidence(requestedId, pending, ProtectionRuleState.Failed, "预览已取消或失败，请重试。");
+            throw;
+        }
+    }
 
-        preview.GameName = game.Name;
+    private async Task<BackupPreviewDto> PreviewCoreAsync(BackupRequestDto request, GameDescriptorDto game, CancellationToken token)
+    {
+        var preview = new BackupPreviewDto { PlayniteId = game.PlayniteId, GameName = game.Name };
         if (!_ludusavi.IsAvailable)
         {
             preview.State = "Unavailable";
@@ -93,7 +101,7 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
             return preview;
         }
 
-        var operation = await _ludusavi.BackupAsync(new[] { match.Name }, request.Force, true, token).ConfigureAwait(false);
+        var operation = await _ludusavi.BackupGameAsync(_store, game.PlayniteId, match.Name, request.Force, true, token).ConfigureAwait(false);
         if (!operation.Success)
         {
             preview.State = "Error";
@@ -228,6 +236,7 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                 continue;
             }
 
+            var evidence = _store.BeginProtectionEvidence(game.PlayniteId);
             var completedTask = await _tasks.RunAsync(
                 "Backup",
                 game.PlayniteId,
@@ -236,8 +245,22 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                 {
                     await progress.ReportAsync(10, $"{requestLabel}：正在扫描存档").ConfigureAwait(false);
                     var previousVersions = await _store.GetBackupVersionsAsync(game.PlayniteId, ct).ConfigureAwait(false);
+                    // SQLite can lag a completed CLI write (e.g. after a Worker crash).
+                    // Inventory this title only, without reconciling or deleting any rows yet.
+                    var priorIds = previousVersions.Select(version => version.BackupId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    var root = _options.LudusaviBackupDirectory;
+                    string? parentId = null;
+                    if (priorIds.Count != 0 || (Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any()))
+                    {
+                        var (live, _, _) = await ReadHistoryAsync(game.PlayniteId, match.Name, ct).ConfigureAwait(false);
+                        priorIds.UnionWith(live.Select(version => version.BackupId));
+                        parentId = live.MaxBy(version => version.CreatedUtc)?.BackupId;
+                    }
+                    // Adjacent manual, exit and timer requests can share a Ludusavi ZIP name.
+                    // Hold the existing per-game lease until the occupied second has passed.
+                    await PreRestoreRetention.WaitForAvailableTimestampAsync(priorIds, ct).ConfigureAwait(false);
                     var operation = await _ludusavi
-                        .BackupAsync(new[] { match.Name }, request.Force, false, ct)
+                        .BackupGameAsync(_store, game.PlayniteId, match.Name, request.Force, false, ct)
                         .ConfigureAwait(false);
 
                     if (!operation.Success)
@@ -287,6 +310,10 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                         $"pending-{now:yyyyMMddHHmmss}",
                         now);
 
+                    _store.CompleteProtectionEvidence(game.PlayniteId, evidence,
+                        snapshot.FileCount > 0 ? ProtectionRuleState.Ready : ProtectionRuleState.NoData,
+                        snapshot.FileCount > 0 ? "最近扫描发现可备份文件。" : "最近扫描未发现可备份文件。");
+
                     var previous = previousVersions.FirstOrDefault();
                     var policy = await _store.GetPolicyAsync(game.PlayniteId, ct).ConfigureAwait(false);
                     var previousDomain = previous == null
@@ -319,9 +346,7 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                     await RefreshBackupHistoryAsync(game.PlayniteId, match.Name, ct).ConfigureAwait(false);
 
                     var indexedVersions = await _store.GetBackupVersionsAsync(game.PlayniteId, ct).ConfigureAwait(false);
-                    var indexed = indexedVersions
-                        .OrderByDescending(x => x.CreatedUtc)
-                        .FirstOrDefault();
+                    var indexed = indexedVersions.FirstOrDefault(); // newest first, like previousVersions
                     if (indexed == null)
                     {
                         throw new WorkerOperationException(
@@ -330,19 +355,30 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                             operation.RawOutput);
                     }
 
-                    indexed.TotalBytes = snapshot.TotalBytes;
-                    indexed.FileCount = snapshot.FileCount;
-                    indexed.ParentBackupId = previous != null
-                        && !string.Equals(indexed.BackupId, previous.BackupId, StringComparison.OrdinalIgnoreCase)
-                        ? previous.BackupId
-                        : indexed.ParentBackupId;
-                    await _store.AddBackupVersionAsync(indexed, JsonSerializer.Serialize(snapshot.Files), ct)
-                        .ConfigureAwait(false);
-                    if (!string.IsNullOrWhiteSpace(request.NotificationSessionId) && (change is "New" or "Different"))
+                    if (snapshot.FileCount == 0 && indexed.FileCount > 0)
+                        throw new WorkerOperationException("BACKUP_NO_CURRENT_FILES",
+                            "未读取到本次存档文件，已保留原有历史记录，未触发上传。");
+
+                    // The operation describes live files, not necessarily a newly written archive.
+                    // Even an unchanged scan has fresh timestamps and must not rewrite a manifest.
+                    if (change != "Same")
                     {
-                        var priorIds = previousVersions.Select(version => version.BackupId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                        var newlyIndexed = indexedVersions.Where(version => !priorIds.Contains(version.BackupId)).Take(2).ToArray();
-                        if (newlyIndexed.Length == 1 && string.Equals(newlyIndexed[0].BackupId, indexed.BackupId, StringComparison.OrdinalIgnoreCase))
+                        if (!IsConfirmedSnapshotTarget(change, _options.BackupFormat, priorIds, indexedVersions))
+                        {
+                            const string reason = "无法确认本次存档对应的新版本，未将扫描结果写入历史版本，未触发上传。";
+                            const string next = "请刷新历史并核对完整和差异版本，再重试备份。";
+                            progress.SetBackupResult(new BackupResultDto { LocalState = "Failed", Summary = reason, Remediation = next });
+                            throw new WorkerOperationException("BACKUP_VERSION_UNCONFIRMED", reason + next, operation.RawOutput);
+                        }
+
+                        indexed.TotalBytes = snapshot.TotalBytes;
+                        indexed.FileCount = snapshot.FileCount;
+                        var newVersion = !priorIds.Contains(indexed.BackupId);
+                        if (parentId != null && newVersion)
+                            indexed.ParentBackupId = parentId;
+                        await _store.AddBackupVersionAsync(indexed, JsonSerializer.Serialize(snapshot.Files), ct)
+                            .ConfigureAwait(false);
+                        if (newVersion)
                             progress.AddSourceReference(new TaskSourceReferenceDto
                             {
                                 Kind = TaskSourceReferenceKind.BackupVersion,
@@ -356,7 +392,7 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                     {
                         LocalState = "Succeeded",
                         CloudState = "Disabled",
-                        Summary = "本地备份已完成，历史版本已保留。"
+                        Summary = change == "Same" ? "存档无变化，历史未新增。" : "本地备份已完成，历史版本已保留。"
                     };
                     progress.SetBackupResult(backupResult);
 
@@ -371,9 +407,7 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                         backupResult.CloudState = "Transferring";
                         backupResult.Summary = "本地备份已完成，正在复制到云端。";
                         await progress.ReportAsync(82, $"{requestLabel}：正在复制到云端").ConfigureAwait(false);
-                        var cloud = await _cloudTransfers.RunUploadAsync("backup", transferToken => _rclone
-                            .CopyAsync(_options.LudusaviBackupDirectory, Path.Combine(_options.DeviceStorageKey, "Saves"), transferToken), ct,
-                            CloudTransferStateService.GetTransferKey(CloudTransferKind.Backup, game.PlayniteId))
+                        var cloud = await TransferBackupAsync(game.PlayniteId, "backup", backupResult, progress, ct)
                             .ConfigureAwait(false);
                         if (!cloud.Success)
                         {
@@ -413,6 +447,8 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                 },
                 token, request.NotificationSessionId, requestId: request.RequestId,
                 notificationIssueId: notificationIssueIdSelector?.Invoke(game) ?? request.NotificationIssueId).ConfigureAwait(false);
+            if (completedTask.State != TaskState.Succeeded)
+                _store.CompleteProtectionEvidence(game.PlayniteId, evidence, ProtectionRuleState.Failed, completedTask.Message);
             results.Add(completedTask);
             await ReportProcessedAsync(game, completedTask.State == TaskState.Succeeded).ConfigureAwait(false);
         }
@@ -426,6 +462,19 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
         }
 
         return results;
+    }
+
+    internal static bool IsConfirmedSnapshotTarget(string change, BackupStorageFormat format,
+        IReadOnlySet<string> priorIds, IReadOnlyList<BackupVersionDto> newestFirst)
+    {
+        if (change is not ("New" or "Different") || newestFirst.Count == 0) return false;
+        var latest = newestFirst[0];
+        // Ludusavi may report Different without creating a ZIP when returning to the
+        // full version after a locked differential. A named archive is immutable.
+        if (priorIds.Contains(latest.BackupId))
+            return format == BackupStorageFormat.Simple && latest.BackupId == "."
+                && !latest.IsLocked && newestFirst.Count == 1;
+        return newestFirst.Skip(1).All(version => priorIds.Contains(version.BackupId));
     }
 
     private static string FormatBytes(long bytes) => ByteSizeFormatter.Format(bytes);
@@ -623,10 +672,8 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
     /// Repeats only the safe one-way cloud copy after a local backup already succeeded.
     /// It deliberately does not create another Ludusavi version.
     /// </summary>
-    public async Task<TaskStatusDto> RetryCloudUploadAsync(string playniteId,CancellationToken token,string notificationIssueId = "")
+    public async Task<TaskStatusDto> RetryCloudUploadAsync(string playniteId,CancellationToken token,string notificationIssueId = "", bool background = false)
     {
-        if(_options.SafeModeEnabled)
-            throw new WorkerOperationException("SAFE_MODE_ENABLED","安全模式已开启，云端上传已暂停。请先关闭安全模式。","SafeMode");
         var game=await _catalog.GetGameAsync(playniteId,token).ConfigureAwait(false)
                  ??throw new WorkerOperationException("CLOUD_GAME_NOT_FOUND","找不到需要重试云端上传的游戏。",playniteId);
         using var lease = await _gameLock.AcquireAsync(playniteId, GameOperationKind.CloudUpload, TimeSpan.FromSeconds(10), token).ConfigureAwait(false);
@@ -634,11 +681,6 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
             throw new WorkerOperationException("GAME_OPERATION_BUSY","该游戏已有操作正在执行，已跳过云端上传重试。",playniteId);
         var result = await _tasks.RunAsync("CloudUpload",game.PlayniteId,game.Name,async(progress,ct)=>
         {
-            if(!_options.EnableCloudUpload||!_rclone.IsConfigured)
-                throw new WorkerOperationException("RCLONE_NOT_CONFIGURED","云端复制尚未启用或 Rclone 配置不可用。",_options.RcloneDestination);
-            if(!Directory.Exists(_options.LudusaviBackupDirectory))
-                throw new WorkerOperationException("BACKUP_DIRECTORY_MISSING","本地 Ludusavi 备份目录不存在，无法重试上传。",_options.LudusaviBackupDirectory);
-
             var backupResult = new BackupResultDto
             {
                 LocalState = "Succeeded",
@@ -649,9 +691,8 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
             await _store.UpdateGameCloudStateAsync(game.PlayniteId,"Pending",ct).ConfigureAwait(false);
             await _cloudState.MarkTransferringAsync(CloudTransferKind.Backup, game.PlayniteId, ct).ConfigureAwait(false);
             await progress.ReportAsync(10,"正在重新复制本地备份到云端").ConfigureAwait(false);
-            var cloud=await _cloudTransfers.RunUploadAsync("backup retry",transferToken=>_rclone.CopyAsync(
-                _options.LudusaviBackupDirectory,Path.Combine(_options.DeviceStorageKey,"Saves"),transferToken),ct,
-                CloudTransferStateService.GetTransferKey(CloudTransferKind.Backup, game.PlayniteId)).ConfigureAwait(false);
+            var cloud = await TransferBackupAsync(game.PlayniteId, "backup retry", backupResult, progress, ct, background)
+                .ConfigureAwait(false);
             if(!cloud.Success)
             {
                 var failure = RcloneFailureClassifier.Classify(cloud.StandardError);
@@ -685,6 +726,44 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
             }
         },notificationIssueId: notificationIssueId).ConfigureAwait(false);
         return result;
+    }
+
+    private async Task<ProcessResult> TransferBackupAsync(string id, string operation,
+        BackupResultDto backupResult, TaskProgress progress, CancellationToken token, bool background = false)
+    {
+        try
+        {
+            return await _cloudTransfers.RunUploadAsync(operation,
+                ct => BackupCloudScope.TransferAsync(_store, _options, _rclone, id, false, ct, background: background), token,
+                CloudTransferStateService.GetTransferKey(CloudTransferKind.Backup, id)).ConfigureAwait(false);
+        }
+        catch (WorkerOperationException ex) when (ex.Code is BackupCloudScope.Invalid or BackupCloudScope.Paused or BackupCloudScope.OutsideWindow or BackupCloudScope.QueuePaused)
+        {
+            // A policy denial must not be reclassified as a transient provider failure.
+            // Retire the legacy row as well, otherwise it resurrects the durable queue.
+            if (ex.Code is BackupCloudScope.OutsideWindow or BackupCloudScope.QueuePaused)
+            {
+                var next = ex.Code == BackupCloudScope.QueuePaused ? DateTime.UtcNow :
+                    CloudUploadWindowPolicy.GetNextAllowedStartUtc(DateTime.UtcNow,
+                    _options.CloudUploadAllowedStartMinute, _options.CloudUploadAllowedEndMinute);
+                var existing = await _store.GetCloudTransferAsync(
+                    CloudTransferStateService.GetTransferKey(CloudTransferKind.Backup, id), token).ConfigureAwait(false);
+                await _store.DeferCloudRetryAsync(id, next, ex.Message, token).ConfigureAwait(false);
+                await _cloudState.RecordRetryScheduledAsync(CloudTransferKind.Backup, id,
+                    existing?.AttemptCount ?? 0, next, ex.Code, ex.Message, token).ConfigureAwait(false);
+                backupResult.CloudState = "RetryScheduled";
+            }
+            else
+            {
+                await _store.RemoveCloudRetryAsync(id, token).ConfigureAwait(false);
+                await _cloudState.MarkPausedAsync(CloudTransferKind.Backup, id, ex.Message, token).ConfigureAwait(false);
+                backupResult.CloudState = "Paused";
+            }
+            await _store.UpdateGameCloudStateAsync(id, backupResult.CloudState, token).ConfigureAwait(false);
+            backupResult.Summary = "本地备份已保留；" + ex.Message;
+            progress.SetBackupResult(backupResult);
+            throw;
+        }
     }
 
     private async Task<string> ScheduleCloudRetryAsync(string playniteId, string errorCode, string error, CancellationToken token)
@@ -731,7 +810,38 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
 
     public async Task RefreshBackupHistoryAsync(string playniteId, string ludusaviName, CancellationToken token)
     {
+        // Ludusavi reports "unknownGames" for a named archive that has never been created.
+        // A newly enabled synthetic title is not a failed reconciliation or a fake version.
+        if (ludusaviName.StartsWith("GameSaveCenter-", StringComparison.Ordinal)
+            && await _store.GetManagedRulesAsync(playniteId, token).ConfigureAwait(false) is { Synthetic: true } owner
+            && owner.Title == ludusaviName
+            && !Directory.Exists(Path.Combine(_options.LudusaviBackupDirectory, ludusaviName))
+            && (await _store.GetBackupVersionsAsync(playniteId, token).ConfigureAwait(false)).Count == 0) return;
+        var (versions, raw, missing) = await ReadHistoryAsync(playniteId, ludusaviName, token).ConfigureAwait(false);
+        if (missing) return; // No named inventory: never authorize removal of cached rows.
+        await _store.AppendAuditAsync(
+            "BackupHistory",
+            $"已同步 {ludusaviName} 的 {versions.Count} 个历史版本",
+            raw,
+            token).ConfigureAwait(false);
+
+        await _store.RemoveMissingBackupVersionsAsync(
+            playniteId,
+            versions.Select(x => x.BackupId).ToArray(),
+            token).ConfigureAwait(false);
+        foreach (var version in versions)
+        {
+            await _store.AddBackupVersionAsync(version, "{}", token).ConfigureAwait(false);
+        }
+    }
+
+    private async Task<(List<BackupVersionDto> Versions, string Raw, bool Missing)> ReadHistoryAsync(
+        string playniteId, string ludusaviName, CancellationToken token)
+    {
         var listed = await _ludusavi.ListBackupsAsync(new[] { ludusaviName }, token).ConfigureAwait(false);
+        if (IsMissingTitle(listed, ludusaviName)
+            && (await _store.GetBackupVersionsAsync(playniteId, token).ConfigureAwait(false)).Count == 0)
+            return (new(), listed.RawOutput, true);
         if (!listed.Success)
         {
             throw new WorkerOperationException(
@@ -747,32 +857,39 @@ public sealed class BackupOrchestrator : IBackupHistoryRebuilder
                 listed.RawOutput);
         }
 
-        var versions = LudusaviResultParser
-            .ParseBackupList(listed.Json.Value, playniteId, ludusaviName)
-            .ToList();
+        var versions = LudusaviResultParser.ParseBackupList(listed.Json.Value, playniteId, ludusaviName);
         var reportedCount = LudusaviResultParser.GetReportedBackupCount(listed.Json.Value, ludusaviName);
-        if (reportedCount.GetValueOrDefault() > 0 && versions.Count == 0)
+        if (LudusaviResultParser.SomeGamesFailed(listed.Json.Value) || reportedCount != versions.Count
+            || versions.Select(version => version.BackupId).Distinct(StringComparer.OrdinalIgnoreCase).Count() != versions.Count)
         {
             throw new WorkerOperationException(
                 "LUDUSAVI_BACKUP_LIST_PARSE_FAILED",
-                "Ludusavi 报告存在历史版本，但 GameSaveCenter 未能解析版本列表。",
+                "无法完整核对 Ludusavi 历史版本，请检查备份目录并刷新历史。",
                 listed.RawOutput);
         }
 
-        await _store.AppendAuditAsync(
-            "BackupHistory",
-            $"已同步 {ludusaviName} 的 {versions.Count} 个历史版本",
-            listed.RawOutput,
-            token).ConfigureAwait(false);
+        return (versions, listed.RawOutput, false);
+    }
 
-        await _store.RemoveMissingBackupVersionsAsync(
-            playniteId,
-            versions.Select(x => x.BackupId).ToArray(),
-            token).ConfigureAwait(false);
-        foreach (var version in versions)
+    // 0.31.0 returns an empty games object for a known title without archives,
+    // or an explicit unknownGames error for a title outside the current profile.
+    internal static bool IsMissingTitle(LudusaviCommandResult result, string title)
+    {
+        static bool EmptyGames(JsonElement root) => root.ValueKind == JsonValueKind.Object
+            && root.TryGetProperty("games", out var games) && games.ValueKind == JsonValueKind.Object && !games.EnumerateObject().Any();
+        if (result.Success)
+            return result.Json is { } json && EmptyGames(json) && !json.TryGetProperty("errors", out _);
+        if (result.ErrorCode != "LUDUSAVI_EXIT" || result.ExitCode != 1) return false;
+        try
         {
-            await _store.AddBackupVersionAsync(version, "{}", token).ConfigureAwait(false);
+            using var document = JsonDocument.Parse(result.RawOutput);
+            var root = document.RootElement;
+            return EmptyGames(root)
+                && root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object && errors.EnumerateObject().Count() == 1
+                && errors.TryGetProperty("unknownGames", out var missing) && missing.ValueKind == JsonValueKind.Array
+                && missing.GetArrayLength() == 1 && missing[0].ValueKind == JsonValueKind.String && missing[0].GetString() == title;
         }
+        catch (JsonException) { return false; }
     }
 
     private static string BuildDiagnostic(LudusaviCommandResult result)

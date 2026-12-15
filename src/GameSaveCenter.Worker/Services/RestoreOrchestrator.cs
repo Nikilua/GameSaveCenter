@@ -113,11 +113,15 @@ public sealed class RestoreOrchestrator
             if (!before.Success || !before.Json.HasValue || LudusaviResultParser.SomeGamesFailed(before.Json.Value))
                 throw new WorkerOperationException("RESTORE_PRERESTORE_FAILED",
                     "无法核对保护快照创建前的版本清单，已停止恢复。", before.ErrorMessage);
-            var beforeIds = LudusaviResultParser.ParseBackupList(before.Json.Value, game.PlayniteId, match)
-                .Select(version => version.BackupId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var prior = LudusaviResultParser.ParseBackupList(before.Json.Value, game.PlayniteId, match);
+            var beforeIds = prior.Select(version => version.BackupId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (_ludusavi is LudusaviClient && LudusaviResultParser.GetReportedBackupCount(before.Json.Value, match) != beforeIds.Count)
+                throw new WorkerOperationException("RESTORE_PRERESTORE_FAILED", "保护快照前的版本清单无法完整识别。");
             report.Stage="保护备份";progress.SetRestoreReport(report);
             await progress.ReportAsync(15,"正在创建 PreRestore 安全快照").ConfigureAwait(false);
-            var pre=await _ludusavi.BackupAsync(new[]{match},true,false,ct).ConfigureAwait(false);
+            var pre = _ludusavi is LudusaviClient client
+                ? await client.BackupGameAsync(_store, game.PlayniteId, match, true, false, ct, request.BackupId, targetBackupPath, beforeIds).ConfigureAwait(false)
+                : await _ludusavi.BackupAsync(new[]{match},true,false,ct).ConfigureAwait(false);
             if(!pre.Success||!pre.Json.HasValue||LudusaviResultParser.SomeGamesFailed(pre.Json.Value))
                 throw new WorkerOperationException(
                     "RESTORE_PRERESTORE_FAILED",
@@ -128,19 +132,23 @@ public sealed class RestoreOrchestrator
                 ? LudusaviResultParser.ParseBackupList(after.Json.Value, game.PlayniteId, match)
                 : new List<BackupVersionDto>();
             var created = versions.Where(version => !beforeIds.Contains(version.BackupId)).ToArray();
-            if (created.Length != 1)
+            if (created.Length != 1 || !beforeIds.IsSubsetOf(versions.Select(version => version.BackupId)))
                 throw new WorkerOperationException(
                     "RESTORE_PRERESTORE_FAILED",
                     "恢复前保护快照已返回，但无法确认其版本，已中止危险恢复；当前存档尚未进入写入阶段。",
                     "PreRestore version was not identified after the backup operation.");
             var preVersion = created[0];
-            preVersion.IsPreRestore=true;preVersion.IsLocked=true;preVersion.Comment=$"PreRestore {DateTime.Now:yyyy-MM-dd HH:mm:ss} {request.UserComment}".Trim();
+            preVersion.Comment=$"PreRestore {DateTime.Now:yyyy-MM-dd HH:mm:ss} {request.UserComment}".Trim();
             var edit=await _ludusavi.EditBackupAsync(match,preVersion.BackupId,preVersion.Comment,true,ct).ConfigureAwait(false);
             if(!edit.Success)
                 throw new WorkerOperationException(
                     "RESTORE_PRERESTORE_FAILED",
                     "恢复前保护快照已创建，但锁定失败，已中止危险恢复；当前存档尚未进入写入阶段。",
                     edit.ErrorMessage);
+            // A successful CLI exit is not proof that the edit took effect. Never
+            // manufacture a locked row in SQLite or write live files on that basis.
+            preVersion = await VerifyProtectionLockAsync(game.PlayniteId, match, prior, preVersion.BackupId, ct).ConfigureAwait(false);
+            preVersion.IsPreRestore = true;
             try
             {
                 await _store.AddBackupVersionAsync(preVersion,"{}",ct).ConfigureAwait(false);
@@ -166,6 +174,9 @@ public sealed class RestoreOrchestrator
             state=RestoreState.CloudJobsPaused;await AuditAsync(game.PlayniteId,state,request,ct).ConfigureAwait(false);
             report.Stage="写入目标";progress.SetRestoreReport(report);
             await progress.ReportAsync(60,"正在恢复指定版本").ConfigureAwait(false);
+            if (_ludusavi is LudusaviClient real)
+                await real.RecheckManagedRestoreAsync(_store, game.PlayniteId, match, request.BackupId,
+                    preview.Json.Value, pre.Json.Value, ct).ConfigureAwait(false);
             try
             {
                 // From this point onward the restore client may have changed a subset of live
@@ -245,6 +256,30 @@ public sealed class RestoreOrchestrator
                 Detail = "恢复目标版本；版本消失时保留任务诊断，不跳转其他版本"
             }
         }).ConfigureAwait(false);
+    }
+
+    private async Task<BackupVersionDto> VerifyProtectionLockAsync(string gameId, string title,
+        IReadOnlyList<BackupVersionDto> prior, string newId, CancellationToken token)
+    {
+        try
+        {
+            var result = await _ludusavi.ListBackupsAsync(new[] { title }, token).ConfigureAwait(false);
+            if (!result.Success || !result.Json.HasValue || LudusaviResultParser.SomeGamesFailed(result.Json.Value))
+                throw new InvalidDataException("无法重新读取备份清单。" + result.ErrorMessage);
+            var json = result.Json.Value;
+            var versions = LudusaviResultParser.ParseBackupList(json, gameId, title)
+                .ToDictionary(x => x.BackupId, StringComparer.Ordinal);
+            if (LudusaviResultParser.GetReportedBackupCount(json, title) != versions.Count ||
+                versions.Count != prior.Count + 1 || !versions.TryGetValue(newId, out var current) || !current.IsLocked ||
+                prior.Any(x => !versions.TryGetValue(x.BackupId, out var old) || x.IsLocked != old.IsLocked))
+                throw new InvalidDataException("新保护版本未锁定，或旧版本及锁定状态已变化。");
+            return current;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new WorkerOperationException("RESTORE_PRERESTORE_FAILED",
+                "无法复核保护快照的实际锁定状态和原有版本，已停止写入。", ex.Message, ex);
+        }
     }
 
     private Task<LudusaviCommandResult> RestoreTargetAsync(string? backupPath,string game,string backupId,bool preview,CancellationToken token)

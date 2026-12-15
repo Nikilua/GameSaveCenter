@@ -81,10 +81,13 @@ public sealed class RemoteBackupStagingService : IRemoteBackupStageProvider
         {
             var transfer=await cloudTransfers.RunUploadAsync("remote backup download",async ct=>
             {
-                var copy=await rclone.DownloadAsync(remoteSubPath,vaultPath,ct).ConfigureAwait(false);
+                var scope = await FindScopeAsync(remoteSubPath, request.PlayniteId, request.BackupId, ct).ConfigureAwait(false);
+                if (scope.Game != matchName)
+                    throw new WorkerOperationException("REMOTE_MAPPING_CHANGED", "当前游戏匹配发生变化，已阻止下载。");
+                var copy = await rclone.DownloadBackupFilesAsync(remoteSubPath, vaultPath, scope, ct).ConfigureAwait(false);
                 if(!copy.Success)return (Copy:copy,Check:(ProcessResult?)null);
                 await progress.ReportAsync(50,"已下载到隔离区，正在校验完整性").ConfigureAwait(false);
-                var check=await rclone.ChecksumCheckAsync(vaultPath,remoteSubPath,ct).ConfigureAwait(false);
+                var check = await CheckScopeAsync(vaultPath, remoteSubPath, scope, ct).ConfigureAwait(false);
                 return (Copy:copy,Check:(ProcessResult?)check);
             },token).ConfigureAwait(false);
             if(!transfer.Copy.Success)throw new WorkerOperationException("RCLONE_DOWNLOAD_FAILED","远端备份下载失败；本机存档未发生变化。",transfer.Copy.StandardError);
@@ -127,6 +130,67 @@ public sealed class RemoteBackupStagingService : IRemoteBackupStageProvider
         }
     }
 
+    private async Task<BackupCloudScope> FindScopeAsync(string remote, string playniteId, string version, CancellationToken token)
+    {
+        if (!rclone.IsConfigured)
+            throw new WorkerOperationException("RCLONE_NOT_CONFIGURED", "Rclone 尚未配置，无法暂存。");
+        var name = await BackupCloudScope.UniqueMatchAsync(store, playniteId, token).ConfigureAwait(false);
+        var listed = await rclone.ListBackupMappingsAsync(remote, token).ConfigureAwait(false);
+        if (!listed.Success)
+            throw new WorkerOperationException("REMOTE_MAPPING_LIST_FAILED", "无法读取远端归档目录。", listed.StandardError);
+        BackupCloudScope? found = null;
+        var entries = listed.StandardOutput.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        if (entries.Length > 512)
+            throw new WorkerOperationException("REMOTE_MAPPING_LIMIT", "远端映射过多，无法在安全上限内确认唯一游戏目录。");
+        foreach (var entry in entries)
+        {
+            var parts = entry.Split('/');
+            if (parts.Length != 2 || parts[1] != "mapping.yaml")
+                throw new WorkerOperationException("REMOTE_MAPPING_INVALID", "远端映射路径无效。");
+            BackupCloudScope.RequireSegment(parts[0]);
+            var content = await rclone.ReadBackupMappingAsync(remote, entry, token).ConfigureAwait(false);
+            if (!content.Success)
+                throw new WorkerOperationException("REMOTE_MAPPING_READ_FAILED", "远端映射读取失败。", content.StandardError);
+            var candidate = BackupCloudScope.Parse(parts[0], content.StandardOutput);
+            if (!candidate.Game.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
+            if (candidate.Game != name || found != null)
+                throw new WorkerOperationException("REMOTE_MAPPING_SHARED", "远端存在多个同名或不明确的映射，已阻止暂存。");
+            found = candidate;
+        }
+        if (found == null || !found.Versions.Contains(version))
+            throw new WorkerOperationException("REMOTE_BACKUP_NOT_FOUND", "远端映射中没有所选游戏和版本。");
+        return found;
+    }
+
+    private async Task<ProcessResult> CheckScopeAsync(string vault, string remote, BackupCloudScope scope, CancellationToken token)
+    {
+        // Require an exact snapshot, including the mapping used to select the payloads.
+        // Old whole-vault stages must be downloaded again before they can be restored.
+        var expected = new HashSet<string>(scope.Files, StringComparer.Ordinal);
+        var mapping = BackupCloudScope.SafeFile(vault, scope.Files[0]);
+        if (await File.ReadAllTextAsync(mapping, token).ConfigureAwait(false) != scope.Mapping)
+            throw new WorkerOperationException("REMOTE_STAGE_CHANGED", "远端映射发生变化，请重新暂存。");
+        var pending = new Stack<string>();
+        pending.Push(vault);
+        while (pending.TryPop(out var folder))
+        {
+            foreach (var path in Directory.EnumerateFileSystemEntries(folder))
+            {
+                token.ThrowIfCancellationRequested();
+                var attributes = File.GetAttributes(path);
+                if (attributes.HasFlag(FileAttributes.ReparsePoint))
+                    throw new WorkerOperationException("REMOTE_STAGE_CHANGED", "隔离库包含重解析点。");
+                if (attributes.HasFlag(FileAttributes.Directory)) pending.Push(path);
+                else if (!expected.Remove(Path.GetRelativePath(vault, path).Replace('\\', '/')))
+                    throw new WorkerOperationException("REMOTE_STAGE_CHANGED", "隔离库内出现其他归档，请重新暂存。");
+            }
+        }
+        if (expected.Count != 0)
+            throw new WorkerOperationException("REMOTE_STAGE_CHANGED", "隔离库依赖不完整，请重新暂存。");
+        scope.ValidatePayloads(vault, token);
+        return await rclone.TransferFilesAsync(vault, remote, scope.Files, true, token).ConfigureAwait(false);
+    }
+
     public RemoteBackupStage OpenVerified(string stagingId)
     {
         if(!IsOpaqueId(stagingId))throw new WorkerOperationException("REMOTE_STAGE_ID_INVALID","远端暂存标识无效。",stagingId);
@@ -149,7 +213,11 @@ public sealed class RemoteBackupStagingService : IRemoteBackupStageProvider
         var stage=OpenVerified(stagingId);
         var remoteSubPath=Path.Combine(ResolveRemoteStorageKey(stage.Manifest.RemoteDeviceId,stage.Manifest.RemoteDevice),"Saves");
         var check=await cloudTransfers.RunUploadAsync("remote backup restore revalidation",
-            ct=>rclone.ChecksumCheckAsync(stage.VaultPath,remoteSubPath,ct),token).ConfigureAwait(false);
+            async ct =>
+            {
+                var scope = await FindScopeAsync(remoteSubPath, stage.Manifest.PlayniteId, stage.Manifest.BackupId, ct).ConfigureAwait(false);
+                return await CheckScopeAsync(stage.VaultPath, remoteSubPath, scope, ct).ConfigureAwait(false);
+            }, token).ConfigureAwait(false);
         if(!check.Success)
             throw new WorkerOperationException("REMOTE_STAGE_CHANGED","远端或本机隔离备份在暂存后发生变化，已阻止恢复；请重新下载到隔离区并校验。",check.StandardError);
         var matches=await catalog.GetMatchesAsync(token).ConfigureAwait(false);
@@ -166,7 +234,7 @@ public sealed class RemoteBackupStagingService : IRemoteBackupStageProvider
 
     internal static bool IsSafeDeviceName(string? value)
         => !string.IsNullOrWhiteSpace(value)&&value.Length<=128&&value!="."&&value!=".."&&
-           value.IndexOfAny(Path.GetInvalidFileNameChars())<0&&!value.Contains('/')&&!value.Contains('\\');
+           !value.Contains(':')&&value.IndexOfAny(Path.GetInvalidFileNameChars())<0&&!value.Contains('/')&&!value.Contains('\\');
 
     internal static bool IsOpaqueId(string? value)
         => value?.Length==32&&value.All(c=>c is >= '0' and <= '9' or >= 'a' and <= 'f');

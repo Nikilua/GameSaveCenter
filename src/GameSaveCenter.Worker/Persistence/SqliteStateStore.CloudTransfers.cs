@@ -267,6 +267,7 @@ SELECT m.playnite_id,COALESCE(g.name,''),
             WHEN SUM(CASE WHEN m.cloud_state='Failed' THEN 1 ELSE 0 END)>0 THEN 'Failed'
             WHEN SUM(CASE WHEN m.cloud_state='RetryScheduled' THEN 1 ELSE 0 END)>0 THEN 'RetryScheduled'
             WHEN SUM(CASE WHEN m.cloud_state='Pending' THEN 1 ELSE 0 END)>0 THEN 'Pending'
+            WHEN SUM(CASE WHEN m.cloud_state='Paused' THEN 1 ELSE 0 END)>0 THEN 'Paused'
             WHEN SUM(CASE WHEN m.cloud_state='RemoteVerified' THEN 1 ELSE 0 END)>0 THEN 'RemoteVerified'
             WHEN SUM(CASE WHEN m.cloud_state IN ('Synced','Uploaded') THEN 1 ELSE 0 END)>0 THEN 'Uploaded'
             ELSE 'NotApplicable' END
@@ -314,6 +315,7 @@ WITH media_base AS (
                 WHEN SUM(CASE WHEN m.cloud_state='Failed' THEN 1 ELSE 0 END)>0 THEN 'Failed'
                 WHEN SUM(CASE WHEN m.cloud_state='RetryScheduled' THEN 1 ELSE 0 END)>0 THEN 'RetryScheduled'
                 WHEN SUM(CASE WHEN m.cloud_state='Pending' THEN 1 ELSE 0 END)>0 THEN 'Pending'
+                WHEN SUM(CASE WHEN m.cloud_state='Paused' THEN 1 ELSE 0 END)>0 THEN 'Paused'
                 WHEN SUM(CASE WHEN m.cloud_state='RemoteVerified' THEN 1 ELSE 0 END)>0 THEN 'RemoteVerified'
                 WHEN SUM(CASE WHEN m.cloud_state IN ('Synced','Uploaded') THEN 1 ELSE 0 END)>0 THEN 'Uploaded'
                 ELSE 'NotApplicable' END AS state
