@@ -249,7 +249,13 @@
                                         </ItemsControl>
                                         </StackPanel>
                                         <Grid Grid.Row="2">
-                                            <DataGrid x:Name="FindingsGrid" AutomationProperties.Name="维护诊断结果" Style="{StaticResource MaintenanceDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}" SelectionMode="Extended" SelectionChanged="OnMaintenanceDiagnosticsSelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="Finding" ToolTip="Ctrl+C 复制所选诊断行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选诊断行；Ctrl+Shift+C 复制当前单元格">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="*"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+                                            <DataGrid x:Name="FindingsGrid" Grid.RowSpan="4" AutomationProperties.Name="维护诊断结果" Style="{StaticResource MaintenanceDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}" SelectionMode="Extended" SelectionChanged="OnMaintenanceDiagnosticsSelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="Finding" ToolTip="Ctrl+C 复制所选诊断行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选诊断行；Ctrl+Shift+C 复制当前单元格">
                                                 <DataGrid.Columns>
                                                     <DataGridTemplateColumn HeaderStyle="{StaticResource MaintenanceFirstColumnHeader}" Header="等级" infra:DataGridColumnHeaderHelpBehavior.Description="诊断严重级别；错误和严重项需要先查看详情再处理。" Width="{StaticResource GscSeverityColumnWidth}">
                                                         <DataGridTemplateColumn.CellTemplate>
@@ -274,27 +280,27 @@
                                                     </DataGridTextColumn>
                                                 </DataGrid.Columns>
                                             </DataGrid>
-                                            <StackPanel VerticalAlignment="Center" IsHitTestVisible="False">
-                                                <TextBlock x:Name="MaintenanceFindingsEmptyStateText" Text="暂无待处理诊断项。">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                            <Style.Triggers>
-                                                                <MultiDataTrigger>
-                                                                    <MultiDataTrigger.Conditions>
-                                                                        <Condition Binding="{Binding MaintenanceState}" Value="Empty"/>
-                                                                        <Condition Binding="{Binding Findings.Count}" Value="0"/>
-                                                                        <Condition Binding="{Binding IsWorkerOffline}" Value="False"/>
-                                                                    </MultiDataTrigger.Conditions>
-                                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                                </MultiDataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                                <TextBlock Text="{Binding MaintenanceStateDetail, StringFormat=维护诊断 · {0}}" Style="{DynamicResource GscCaptionStyle}" HorizontalAlignment="Center" Visibility="{Binding Visibility, ElementName=MaintenanceFindingsEmptyStateText}" TextWrapping="Wrap"/>
-                                            </StackPanel>
-                                            <ui:WorkspaceStatePresenter State="{Binding MaintenancePresenterState}" Title="{Binding MaintenanceStateTitle}" Message="{Binding MaintenanceStateMessage}" Detail="{Binding MaintenanceStateDetail}" RetryCommand="{Binding RefreshDiagnosticsCommand}" RetryText="重试">
+                                            <TextBlock x:Name="MaintenanceFindingsEmptyStateText" Grid.Row="1" Text="暂无待处理诊断项。" IsHitTestVisible="False" TextWrapping="Wrap">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <MultiDataTrigger>
+                                                                <MultiDataTrigger.Conditions>
+                                                                    <Condition Binding="{Binding MaintenanceState}" Value="Empty"/>
+                                                                    <Condition Binding="{Binding Findings.Count}" Value="0"/>
+                                                                    <Condition Binding="{Binding IsWorkerOffline}" Value="False"/>
+                                                                </MultiDataTrigger.Conditions>
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </MultiDataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="2" Text="{Binding MaintenanceStateDetail, Mode=OneWay, StringFormat=维护诊断 · {0}}"
+                                                       Style="{DynamicResource GscCaptionStyle}" HorizontalAlignment="Center" TextWrapping="Wrap"
+                                                       IsHitTestVisible="False" Visibility="{Binding Visibility, ElementName=MaintenanceFindingsEmptyStateText}"/>
+                                            <ui:WorkspaceStatePresenter Grid.RowSpan="4" State="{Binding MaintenancePresenterState}" Title="{Binding MaintenanceStateTitle}" Message="{Binding MaintenanceStateMessage}" Detail="{Binding MaintenanceStateDetail}" RetryCommand="{Binding RefreshDiagnosticsCommand}" RetryText="重试">
                                                 <ui:WorkspaceStatePresenter.Style>
                                                     <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
