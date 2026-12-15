@@ -16458,3 +16458,8 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-15 合并后媒体操作换行修复
 
 合并提交 `40a7d0d0` 的根入口退出 1。原始诊断保留在 `artifacts/build-diagnostics/20261215T074502964Z-f3c37436/`，TRX 2,028 项，1,993 通过、2 失败、33 跳过。深浅主题的媒体收件箱次级操作在 577 DIP 仍换行，固定宽度阈值提前恢复了 4 DIP 行距。改为持续启用共享换行控制器，由实际行数恢复原始边距。回归覆盖 576→577→1040→576 DIP，保留换行间距和宽窗边距断言。修复提交需重新核对根入口及双 SDK 门禁。
+## 2026-12-15 合并后资源契约回归
+
+`7fa5564b8dd17e47ecde293caf4abe9f09f39882` 根入口 exit 1，TRX 2,340 项，2,266 通过、2 失败、72 跳过。原始诊断 `artifacts/build-diagnostics/20261215T083249777Z-63ab7beb/`。Windows [#1943](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167) 基线和 SDK10 均失败于同两项静态断言，诊断产物 [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167/artifacts/16860898999)、[SDK10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167/artifacts/16861496687)。
+
+导航增加顶栏通知图标后，全文件图标计数误报。逐项核对八个导航内容的图标和标签。维护诊断空态增加不可命中的容器，测试沿表格同级容器核对空态文字和共享样式。保留所有九个表格的检查。新候选重新运行根入口及双 SDK 门禁。

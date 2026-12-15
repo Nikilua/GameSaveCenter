@@ -210,12 +210,22 @@ public sealed class WpfUiResourceDictionaryTests
         var resources = File.ReadAllText(Path.Combine(root, "src", "GameSaveCenter.Playnite", "Themes", "AcrylicProductionResources.xaml"));
 
         Assert.Contains("<Setter Property=\"VerticalContentAlignment\" Value=\"Center\"/>", resources);
-        foreach (var name in new[] { "Overview", "Saves", "Trainers", "Media", "Tasks", "Notifications", "Maintenance", "Settings" })
+        var navigation = XDocument.Parse(shell);
+        var xaml = XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+        foreach (var (name, icon) in new[]
+        {
+            ("Overview", "Home"), ("Saves", "Saves"), ("Trainers", "Mods"), ("Media", "Media"),
+            ("Tasks", "Tasks"), ("Notifications", "Notifications"), ("Maintenance", "Maintenance"), ("Settings", "Settings")
+        })
         {
             Assert.Contains($"x:Name=\"Nav{name}Content\" Orientation=\"Horizontal\" VerticalAlignment=\"Center\"", shell);
             Assert.Contains($"x:Name=\"Nav{name}Label\"", shell);
+            var content = navigation.Descendants().Single(element => (string?)element.Attribute(xaml + "Name") == $"Nav{name}Content");
+            Assert.Single(content.Elements().Where(element =>
+                (string?)element.Attribute("IconData") == $"{{StaticResource GscIconNav{icon}}}"));
+            Assert.Single(content.Elements().Where(element =>
+                (string?)element.Attribute(xaml + "Name") == $"Nav{name}Label"));
         }
-        Assert.Equal(8, Regex.Matches(shell, "GscIconNav").Count);
     }
 
     [Fact]
@@ -5175,8 +5185,10 @@ public sealed class WpfUiResourceDictionaryTests
         foreach (var grid in dataGrids)
         {
             var overlay = grid.Parent?.Elements().FirstOrDefault(element =>
-                element.Name.LocalName == "TextBlock" &&
-                element.Attribute("IsHitTestVisible")?.Value == "False");
+                element.Attribute("IsHitTestVisible")?.Value == "False" &&
+                element.DescendantsAndSelf().Any(child =>
+                    child.Name.LocalName == "TextBlock" &&
+                    child.ToString().Contains("BasedOn=\"{StaticResource GscEmptyStateText}\"")));
             Assert.NotNull(overlay);
             Assert.Contains("BasedOn=\"{StaticResource GscEmptyStateText}\"", overlay!.ToString());
             if (grid.Attribute("Tag")?.Value != "FiniteViewport")

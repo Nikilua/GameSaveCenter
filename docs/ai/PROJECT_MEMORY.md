@@ -3208,3 +3208,8 @@ Task8临时输出已按路径/占用/引用/Git身份检查后清理，322文件
 ## 2026-12-15 合并候选的媒体换行修复
 
 媒体收件箱次级操作的实际换行受内容、主题和宿主宽度影响。共享 `WrapPanelRowGapController` 应依据实际布局恢复边距，避免以固定页面宽度提前取消行距。`40a7d0d0` 根入口的失败诊断保留在 `artifacts/build-diagnostics/20261215T074502964Z-f3c37436/`。修复候选须重跑同 SHA 一键入口及双 SDK 门禁。
+## 2026-12-15 合并后资源契约回归
+
+`7fa5564b8dd17e47ecde293caf4abe9f09f39882` 根入口 exit 1，TRX 2,340 项，2,266 通过、2 失败、72 跳过。原始诊断 `artifacts/build-diagnostics/20261215T083249777Z-63ab7beb/`。Windows [#1943](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167) 基线和 SDK10 均失败于同两项静态断言，诊断产物 [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167/artifacts/16860898999)、[SDK10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167/artifacts/16861496687)。
+
+导航增加顶栏通知图标后，全文件图标计数误报。逐项核对八个导航内容的图标和标签。维护诊断空态增加不可命中的容器，测试沿表格同级容器核对空态文字和共享样式。保留所有九个表格的检查。新候选重新运行根入口及双 SDK 门禁。
