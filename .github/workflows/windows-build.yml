@@ -107,6 +107,8 @@ jobs:
 
       - name: 隔离工作树并运行 Release 编译与测试
         shell: pwsh
+        env:
+          GSC_COLLECT_PLAYNITE_CLASS_FAILURES: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && '1' || '0' }}
         run: |
           ./scripts/verify-sdk-build.ps1 `
             -SdkVersion 10.0.401 `

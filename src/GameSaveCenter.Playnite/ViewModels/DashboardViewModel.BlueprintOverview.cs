@@ -44,7 +44,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             SaveTabIndex = 1;
             CurrentWorkspace = WorkspaceKind.Saves;
             RequestWorkspaceLoad();
-        }, _ => !IsBusy && SelectedGame != null);
+        }, _ => !IsBusy && gamePicker?.SelectedGame != null);
 
         // Only resolve SDK references on the dispatcher. Existence checks, metadata and
         // decoding belong to the bounded thumbnail loader. Never fetch network artwork.

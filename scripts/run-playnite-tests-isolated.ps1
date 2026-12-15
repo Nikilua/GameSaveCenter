@@ -276,10 +276,25 @@ try {
         Invoke-PlayniteTestProcess -Filter $sourceFilter -Label 'source test group' -StepId 'playnite-source'
     }
 
+    # Diagnostic collection never changes which tests run or makes a failure
+    # successful. Leave normal builds fail-fast; a hosted review may want each
+    # safely isolated class's own result before returning the nonzero exit.
+    $collectClassFailures = $env:GSC_COLLECT_PLAYNITE_CLASS_FAILURES -eq '1'
+    $classFailures = @()
     for ($index = 0; $index -lt $wpfClasses.Count; $index++) {
         $class = $wpfClasses[$index]
         Write-Host "  WPF isolated process [$($index + 1)/$($wpfClasses.Count)] $class" -ForegroundColor DarkCyan
-        Invoke-PlayniteTestProcess -Filter ("FullyQualifiedName~$class") -Label "class $class" -StepId ('wpf.' + $class.Substring($class.LastIndexOf('.') + 1)) -HiddenDesktop
+        try {
+            Invoke-PlayniteTestProcess -Filter ("FullyQualifiedName~$class") -Label "class $class" -StepId ('wpf.' + $class.Substring($class.LastIndexOf('.') + 1)) -HiddenDesktop
+        }
+        catch {
+            if (-not $collectClassFailures -or $_.Exception.Message -ne "class $class failed; dotnet exit code: 1") { throw }
+            $classFailures += $class
+            Write-Warning $_.Exception.Message
+        }
+    }
+    if ($classFailures.Count -gt 0) {
+        throw "$($classFailures.Count) isolated WPF class(es) failed: $($classFailures -join ', ')"
     }
 
     Write-Host 'All Playnite tests passed with WPF classes isolated by process.' -ForegroundColor Green
