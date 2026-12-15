@@ -62,6 +62,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private Brush? selectedGameBackgroundAmbientBrush;
         private bool hasSelectedGameBackgroundAmbientMaterial;
         private long lastTaskEventSequence;
+        private readonly BackupHistoryRefreshTracker backupHistoryRefreshTracker = new BackupHistoryRefreshTracker();
         private CancellationTokenSource? taskEventSubscription;
         private CancellationTokenSource? gamePickerPersistenceCancellation;
         private CancellationTokenSource? detailsLoadCancellation;
@@ -2836,11 +2837,15 @@ namespace GameSaveCenter.Playnite.ViewModels
                 var taskChanges=await plugin.RequestAsync<TaskChangeFeedDto>(MessageTypes.GetTaskChanges,
                     new TaskChangeRequestDto{AfterSequence=lastTaskEventSequence,Limit=100});
                 feedReceived = true;
-                lastTaskEventSequence=taskChanges.LatestSequence;
+                // The feed may be truncated to Limit. Advance only through events actually
+                // returned, except on reset when the retained window is no longer complete.
+                lastTaskEventSequence = BackupHistoryRefreshTracker.NextTaskSequence(taskChanges);
                 // The terminal event may arrive before the snapshot, making its state diff look unchanged.
                 var selectedGameBackupArrival = historyWorkspaceActive
                     && (taskChanges.ResetRequired || HasCompletedBackupVersionArrival(taskChanges, selectedGameId));
+                if (selectedGameBackupArrival) backupHistoryRefreshTracker.Request(selectedGameId);
                 var refreshDashboard=IsLibrarySnapshotStale||taskChanges.ResetRequired||taskChanges.Changes.Count>0||
+                    (historyWorkspaceActive && backupHistoryRefreshTracker.Capture(selectedGameId) != 0) ||
                     DateTime.UtcNow-lastFullDashboardRefreshUtc>=TimeSpan.FromMinutes(1);
                 if(!refreshDashboard)return;
                 var refreshDetails = await RefreshDashboardAsync(false, true);
@@ -2852,7 +2857,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                         selectedGameId,
                         StringComparison.OrdinalIgnoreCase);
                     loadDetails = !IsBusy && SelectedGame != null
-                        && (refreshDetails || (selectedGameBackupArrival
+                        && (refreshDetails || (backupHistoryRefreshTracker.Capture(selectedGameId) != 0
                             && stillShowingArrivalGame
                             && CurrentWorkspace == WorkspaceKind.Saves));
                 });
@@ -4290,6 +4295,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 case WorkspaceKind.Saves:
                 {
+                    var historyRefreshRevision = backupHistoryRefreshTracker.Capture(id);
                     ApplyOnUi(() =>
                     {
                         if (IsCurrentDetailsLoad(id, cancellationToken, requestGeneration, requestWorkspace))
@@ -4374,6 +4380,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                             EnsureBackupGalleryLoaded();
                             EnsurePlaySessionHistoryLoaded();
                             RaiseCommandStates();
+                            backupHistoryRefreshTracker.Complete(id, historyRefreshRevision);
                         });
                     }
                     catch (OperationCanceledException)

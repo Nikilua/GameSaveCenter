@@ -16504,3 +16504,6 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 ## 2026-12-16 主题同步循环修复候选
 
 `92847d01` 本地根入口 exit 1，Windows #1958 基线与 SDK10 均失败。两侧 Q23 设置确认测试因 2 分钟无活动被中止，原始诊断位于本机 `artifacts/build-diagnostics/20261215T170952562Z-db32f6f2/`，CI 原始日志与诊断产物保留在 [run #1958](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919) 的 [基线 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919/job/152734822470) 和 [SDK10 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919/job/152734822014)。共享监听把本页写回的 AccentBrush 当宿主变更，形成重复刷新。移除该键监听，保留其余宿主资源，增加自写资源不触发测试。原失败 Q23 及主题监听各 1/1 通过。新 SHA 需完整双侧门禁，真实热切主题仍待。
+## 2026-12-16 任务 3 历史页忙碌时的新档补刷
+
+复核后台任务变更链路时发现，历史页忙碌时已推进事件游标，后续轮询可能跳过新档；超过 100 条的事件页也可能跳过未返回部分。现在按实际返回的最后序号推进，按游戏保留待刷新修订号，只有对应历史成功应用后才清除。较晚到达的事件不会被旧刷新清除。SDK 8.0.423 定向 4/4 通过，0 失败/跳过。可见宿主的忙碌时序仍待复核。
