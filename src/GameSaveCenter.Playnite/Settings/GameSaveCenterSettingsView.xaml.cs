@@ -56,6 +56,7 @@ namespace GameSaveCenter.Playnite.Settings
         private GameSaveCenterSettings? observedSettings;
         private Window? observedHostWindow;
         private Window? observedOwnerWindow;
+        private readonly Window? capturedPlayniteWindow;
         private double originalSettingsHostMaxWidth;
         private double originalSettingsHostMaxHeight;
         private bool settingsHostSizeLimitsCaptured;
@@ -116,8 +117,11 @@ namespace GameSaveCenter.Playnite.Settings
             public string Terms { get; }
         }
 
-        public GameSaveCenterSettingsView()
+        public GameSaveCenterSettingsView() : this(null) { }
+
+        internal GameSaveCenterSettingsView(Window? playniteWindow)
         {
+            capturedPlayniteWindow = playniteWindow;
             InitializeComponent();
             UpdateSettingsResetDefaultsHeader();
             notificationScheduleStatusTimer = new DispatcherTimer(DispatcherPriority.Background)
@@ -1147,7 +1151,7 @@ namespace GameSaveCenter.Playnite.Settings
 
         private void AttachSettingsHostOwnerSizeHandler()
         {
-            var ownerWindow = observedHostWindow?.Owner;
+            var ownerWindow = observedHostWindow?.Owner ?? capturedPlayniteWindow;
             if (ownerWindow == null || ReferenceEquals(ownerWindow, observedHostWindow))
             {
                 DetachSettingsHostOwnerSizeHandler();

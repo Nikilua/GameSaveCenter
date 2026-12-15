@@ -534,7 +534,10 @@ namespace GameSaveCenter.Playnite
                 ObserveGameCount(GetPlayniteGameCount("settings view creation"));
                 interactiveSurfaceOpened = true;
                 StartTaskNotificationMonitor();
-                return new GameSaveCenterSettingsView { DataContext = Settings };
+                // Some Playnite settings windows have no explicit Owner. Use the
+                // application main window only as a sizing reference in that case.
+                var hostWindow = Application.Current?.MainWindow;
+                return new GameSaveCenterSettingsView(hostWindow) { DataContext = Settings };
             }
             catch (Exception ex)
             {

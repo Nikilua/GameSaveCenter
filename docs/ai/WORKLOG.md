@@ -16489,6 +16489,10 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 
 产品 `3bee0598607be9dbab771a2be5c211fec110738d` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。隔离 Playnite 私有管道握手及主页读取两款合成游戏、3 个版本；真实退出触发的原生三选项窗口已通过进程身份核对和窗口捕获确认。桌面点击被自动审查拒绝，空 UIA 树无法确认控件，因此选择持久化与键盘操作仍待。Windows [#1951](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425937) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425998) 均 completed/success。任务 1–3 总项继续待验，后台提示显示子场景已验证。证据与清理边界见任务 1–3 唯一 README。
 
-## 2026-12-15 存档详情首次展开回归
+## 2026-12-15 设置窗口跟随主窗口
 
-一键构建日志显示编译成功，R08MotionReverseBehaviorTests 首次展开未采到中间帧。第一版异步排队在 [PR #3 两套 Windows SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49567300427) 都重现同一个失败，不能从原输出确定是首次布局、焦点、动画时钟还是采样。第二版首开先同步完成布局再挂时钟，保留快速反转和减少动效。原测试显式设置历史页和有效选择，输出真实帧与时钟诊断，不放宽原时长、位移或透明度断言；另有独立测试验证布局先于时钟。Windows 验收绑定实际 Actions 提交；未操作用户电脑。
+Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用主窗口，仅在 Owner 缺失时作为尺寸上限参考；主窗口尺寸不变，卸载时恢复原设置窗上限。现有共享主题继续使用。SDK 8.0.423 窗口行为定向 1/1 通过，覆盖有 Owner、无 Owner 和捕获主窗口三种情况。首次定向运行因两个测试分别创建 WPF Application 导致线程冲突，原始诊断保留，合并到同一 STA 场景后通过。实际 Playnite 设置窗尺寸及主题切换待最终提交门禁和宿主核验。
+
+## 2026-12-16 存档详情首次展开回归
+
+一键构建日志显示编译成功，原 R08 未采到窄窗存档详情首次展开中间帧。异步 Loaded 版在 [PR #3](https://github.com/Nikilua/GameSaveCenter/pull/3) 两套 SDK 重现同一失败。改成先同步完成布局、再启动动画后，[两套 Windows SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49578168522) 都通过原 R08；只剩本 PR 新加的一项测试对 LayoutUpdated 通知时点作出不可靠假设。撤回该附加用例，保留原 R08 全部行为断言和新增的真实选中项/帧时钟诊断。最终提交重新跑双 SDK 和打包；不操作用户电脑。
