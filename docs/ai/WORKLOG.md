@@ -16463,3 +16463,6 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 `7fa5564b8dd17e47ecde293caf4abe9f09f39882` 根入口 exit 1，TRX 2,340 项，2,266 通过、2 失败、72 跳过。原始诊断 `artifacts/build-diagnostics/20261215T083249777Z-63ab7beb/`。Windows [#1943](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167) 基线和 SDK10 均失败于同两项静态断言，诊断产物 [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167/artifacts/16860898999)、[SDK10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49498064167/artifacts/16861496687)。
 
 导航增加顶栏通知图标后，全文件图标计数误报。逐项核对八个导航内容的图标和标签。维护诊断空态增加不可命中的容器，测试沿表格同级容器核对空态文字和共享样式。保留所有九个表格的检查。新候选重新运行根入口及双 SDK 门禁。
+## 2026-12-15 页头离屏裁切修复
+
+候选 `14f57821adba16c1fc8695009c0426dd910acee9` 根入口 exit 0，TRX 2,342 项（2,270 通过、0 失败、72 跳过），安装 0.6.73 六程序集身份匹配，隔离 Playnite 启动。Windows [#1945](https://github.com/Nikilua/GameSaveCenter/actions/runs/49504921680) SDK10 成功，基线离屏 QA 失败，[诊断](https://github.com/Nikilua/GameSaveCenter/actions/runs/49504921680/artifacts/16865670094)。本机离屏复现报告 `.tmp/render-check-14f57821-20261215/render-qa-report.txt` 显示四个宽度下页头 52 DIP，标题实际 52.7 DIP。将宽窗页头增至 60 DIP，保持紧凑页头自动高度。新候选重新执行完整门禁。

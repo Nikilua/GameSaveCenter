@@ -214,7 +214,7 @@
 
             <Grid Grid.Row="0" Grid.Column="1" Panel.ZIndex="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition x:Name="HeaderRow" Height="52"/>
+                    <RowDefinition x:Name="HeaderRow" Height="60"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
             <Border x:Name="HeaderSurface" Grid.Row="0"
