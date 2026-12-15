@@ -437,8 +437,11 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     .FirstOrDefault(candidate => string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
                 if (seeded != null)
                 {
-                    var game = viewModel.Games.FirstOrDefault(candidate =>
-                        Guid.TryParse(candidate.PlayniteId, out var identity) && identity == seeded.Id);
+                    // The Worker summary contains managed games only. The real picker
+                    // also exposes imported Playnite games that have not been managed yet.
+                    var game = viewModel.GamePicker.Items.Select(item => item.Game).Concat(viewModel.Games)
+                        .FirstOrDefault(candidate =>
+                            Guid.TryParse(candidate.PlayniteId, out var identity) && identity == seeded.Id);
                     if (game != null)
                     {
                         viewModel.SelectedGame = game;

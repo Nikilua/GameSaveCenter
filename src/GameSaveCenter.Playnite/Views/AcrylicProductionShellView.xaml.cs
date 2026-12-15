@@ -1075,6 +1075,10 @@ namespace GameSaveCenter.Playnite.Views
                     : HorizontalAlignment.Center;
                 content.Width = expanded ? double.NaN : 26;
                 content.VerticalAlignment = VerticalAlignment.Center;
+                // The horizontal StackPanel does not center an 18-DIP child inside
+                // its fixed 26-DIP collapsed slot, so reserve the two equal insets.
+                if (content.Children.Count > 0 && content.Children[0] is FrameworkElement icon)
+                    icon.Margin = expanded ? new Thickness(0) : new Thickness(4, 0, 4, 0);
             }
 
             var navigationPadding = expanded ? new Thickness(12, 6, 12, 6) : new Thickness(0, 6, 0, 6);
