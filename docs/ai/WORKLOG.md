@@ -16507,3 +16507,8 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 ## 2026-12-16 任务 3 历史页忙碌时的新档补刷
 
 复核后台任务变更链路时发现，历史页忙碌时已推进事件游标，后续轮询可能跳过新档；超过 100 条的事件页也可能跳过未返回部分。现在按实际返回的最后序号推进，按游戏保留待刷新修订号，只有对应历史成功应用后才清除。较晚到达的事件不会被旧刷新清除。SDK 8.0.423 定向 4/4 通过，0 失败/跳过。可见宿主的忙碌时序仍待复核。
+## 2026-12-16 任务 3 新档补刷交付门禁
+
+产品 `039daf994ce78a26efddc6ca7349db702277d479` 已推送 `origin/main`。首次入口因 D 盘低于 4 GiB 预检退出 1，原始日志保留在 `artifacts/arrival-039daf99-20261216/`。清理两份旧隔离扩展后重跑，根入口调用 Run.cmd，退出 0。TRX 2,347 项，2,275 通过、0 失败、72 未执行。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。合成宿主私有管道握手与主页返回本 SHA、2 款游戏及 3 个版本。窗口捕获黑帧，历史页忙碌时序未实际点击。Windows [#1962](https://github.com/Nikilua/GameSaveCenter/actions/runs/49622142839) 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49622142839/job/152820032754) 与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49622142839/job/152820033515) 均 completed/success。
+
+清理本批 build 逻辑 281,620,744 B，D 盘余量增加 284,221,440 B。此前主题批次 tests 清理 7,249,920 B，D 增加 7,348,224 B，旧设置和提示扩展各 112,727,072 B、112,727,056 B，D 分别增加 112,795,648 B、113,319,936 B。保留隔离 profile、最新包及原始诊断。主题修复 `fe4ac28305207eb44c2062d3970ed5fcde5bfa51` 根入口 exit 0，TRX 2,273 通过、0 失败、72 未执行，私有主页正确；[Windows #1960](https://github.com/Nikilua/GameSaveCenter/actions/runs/49606292991) [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49606292991/job/152763035812)和[SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49606292991/job/152763035347)均成功。实际宿主主题切换仍待验。
