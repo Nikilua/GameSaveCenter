@@ -16492,3 +16492,7 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-15 设置窗口跟随主窗口
 
 Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用主窗口，仅在 Owner 缺失时作为尺寸上限参考；主窗口尺寸不变，卸载时恢复原设置窗上限。现有共享主题继续使用。SDK 8.0.423 窗口行为定向 1/1 通过，覆盖有 Owner、无 Owner 和捕获主窗口三种情况。首次定向运行因两个测试分别创建 WPF Application 导致线程冲突，原始诊断保留，合并到同一 STA 场景后通过。实际 Playnite 设置窗尺寸及主题切换待最终提交门禁和宿主核验。
+
+## 2026-12-16 设置窗口尺寸交付门禁
+
+产品 `9957b0eb0b941ad29f57563a0b788332f9463b70` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装及六程序集身份匹配。新 profile 首次配置未进入设置；同产品程序集在独立合成配置中验证 Worker 私有握手和主页，健康、2 款游戏、3 个版本。窗口尺寸与主题的真实设置页交互仍待。Windows [#1955](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523/job/152668521465) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49580016523/job/152668520643) 均 completed/success。清理本批临时编译输出逻辑 281,601,044 B，D 盘余量增加 283,672,576 B。保留诊断、安装包、合成配置及证据。
