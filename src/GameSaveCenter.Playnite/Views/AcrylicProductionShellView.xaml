@@ -169,7 +169,7 @@
                                         </RadioButton>
                                         <RadioButton x:Name="NavNotifications" GroupName="DemoWorkspaceNavigation"
                                                      Style="{StaticResource AcrylicNavItem}" Tag="Notifications" Checked="OnNavChecked" ToolTip="通知收件箱" AutomationProperties.Name="打开通知收件箱">
-                                            <StackPanel x:Name="NavNotificationsContent" Orientation="Horizontal" VerticalAlignment="Center"><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconNavNotifications}" Width="18" Height="18" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/><TextBlock x:Name="NavNotificationsLabel" Margin="10,0,0,0" Text="通知收件箱" VerticalAlignment="Center"/></StackPanel>
+                                            <StackPanel x:Name="NavNotificationsContent" Orientation="Horizontal" VerticalAlignment="Center"><ui:ThemeAwareIcon x:Name="NavNotificationsIcon" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconNavNotifications}" Width="18" Height="18" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/><TextBlock x:Name="NavNotificationsLabel" Margin="10,0,0,0" Text="通知收件箱" VerticalAlignment="Center"/></StackPanel>
                                         </RadioButton>
                                         <RadioButton x:Name="NavMaintenance" GroupName="DemoWorkspaceNavigation"
                                                      Style="{StaticResource AcrylicNavItem}" Tag="Maintenance" Checked="OnNavChecked" ToolTip="维护中心" AutomationProperties.Name="打开维护中心">
@@ -293,7 +293,7 @@
                                    Visibility="Collapsed" Click="OnHeaderNotificationsClick" ToolTip="通知收件箱"
                                    AutomationProperties.Name="从顶栏打开通知收件箱">
                             <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}"
-                                               IconData="{StaticResource GscIconNavNotifications}"
+                                               IconData="{Binding IconData, ElementName=NavNotificationsIcon}"
                                                Width="18" Height="18" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
                         </ui:Button>
                         <ui:Button x:Name="HeaderKeyboardHelpButton" Style="{DynamicResource GscIconOnlyToolbarButton}"
