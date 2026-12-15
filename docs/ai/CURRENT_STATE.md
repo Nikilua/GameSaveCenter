@@ -1490,3 +1490,7 @@ d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→S
 
 当前 HEAD `9b339cc8b30b54d04fc53e428aa5ffad607d1f19`（Task23文档批次已推送）；工作树有本批日历令牌/回归改动。候选把右侧有效内缩从24调到32 DIP、顶部16 DIP不变；SDK8.0.423 R11 41/41、0失败、0跳过，自动化/离屏证据位于Task18唯一README的 `today-marker/r12-24-to-32dip-20261211/`。本轮Windows-MCP屏幕图像黑屏，没有当前SHA Playnite页面或Worker pipe；Task18总体“待验及原因”，Task15按钮图仍“已有证据满足”。本批尚待提交后运行根目录一键入口并核对GameSaveCenter-Run.cmd、TRX、发布/ZIP/PEXT、安装版本/六程序集身份及隔离Worker pipe，再跟踪该产品SHA的基线SDK和SDK10 CI。Task13冻结验收仍最后。
 ## 2026-12-10 Task28 d976 当前源稳定性回归
+
+## 2026-12-15 当前交付
+
+产品 `256d71a33af173c3b6ebb5bd2208c4c6bf33d9e6` 已推送。根一键入口退出 0，TRX 2,270 通过、0 失败、72 跳过，Windows [#1947](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490) 两个 SDK 均成功。隔离 Playnite 启动已核对，主页私有 Worker 读取仍待实机验证。详见[工作日志](WORKLOG.md)。

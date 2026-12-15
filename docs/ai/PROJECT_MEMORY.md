@@ -3216,3 +3216,7 @@ Task8临时输出已按路径/占用/引用/Git身份检查后清理，322文件
 ## 2026-12-15 页头离屏裁切修复
 
 候选 `14f57821adba16c1fc8695009c0426dd910acee9` 根入口 exit 0，TRX 2,342 项（2,270 通过、0 失败、72 跳过），安装 0.6.73 六程序集身份匹配，隔离 Playnite 启动。Windows [#1945](https://github.com/Nikilua/GameSaveCenter/actions/runs/49504921680) SDK10 成功，基线离屏 QA 失败，[诊断](https://github.com/Nikilua/GameSaveCenter/actions/runs/49504921680/artifacts/16865670094)。本机离屏复现报告 `.tmp/render-check-14f57821-20261215/render-qa-report.txt` 显示四个宽度下页头 52 DIP，标题实际 52.7 DIP。将宽窗页头增至 60 DIP，保持紧凑页头自动高度。新候选重新执行完整门禁。
+
+## 2026-12-15 合并后交付状态
+
+产品提交 `256d71a33af173c3b6ebb5bd2208c4c6bf33d9e6` 已推送 `origin/main`。一键入口 exit 0，TRX 2,270 通过、0 失败、72 跳过，0.6.73 安装及六程序集磁盘身份匹配。Windows [#1947](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490) 基线和 SDK 10 均成功。隔离 Playnite 已启动并退出，首次配置点击因自动审查无法确认目标而被拒绝，主页私有 Worker 读取仍待实机核验。详情见 [工作日志](WORKLOG.md)。

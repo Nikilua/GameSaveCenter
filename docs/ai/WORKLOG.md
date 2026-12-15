@@ -16466,3 +16466,11 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-15 页头离屏裁切修复
 
 候选 `14f57821adba16c1fc8695009c0426dd910acee9` 根入口 exit 0，TRX 2,342 项（2,270 通过、0 失败、72 跳过），安装 0.6.73 六程序集身份匹配，隔离 Playnite 启动。Windows [#1945](https://github.com/Nikilua/GameSaveCenter/actions/runs/49504921680) SDK10 成功，基线离屏 QA 失败，[诊断](https://github.com/Nikilua/GameSaveCenter/actions/runs/49504921680/artifacts/16865670094)。本机离屏复现报告 `.tmp/render-check-14f57821-20261215/render-qa-report.txt` 显示四个宽度下页头 52 DIP，标题实际 52.7 DIP。将宽窗页头增至 60 DIP，保持紧凑页头自动高度。新候选重新执行完整门禁。
+
+## 2026-12-15 合并后交付与门禁复核
+
+- 合入八工作区蓝图及功能审计分支后，修复媒体收件箱实际换行间距、导航和维护空状态回归断言、宽窗页头标题裁切。产品提交 `256d71a33af173c3b6ebb5bd2208c4c6bf33d9e6` 已推送 `origin/main`。
+- 根目录一键入口调用 `GameSaveCenter-Run.cmd`，入口退出码 0。TRX 共 2,342 项，2,270 通过、0 失败、72 跳过。构建、发布、ZIP/PEXT 和 0.6.73 隔离安装完成，六个程序集的磁盘身份均匹配产品 SHA。详细报告保留在本机 `artifacts/gap-final-256d71a3-report.txt`，构建诊断位于 `artifacts/build-diagnostics/20261215T100430715Z-56b5da9c/`。
+- [Windows #1947](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490) 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490/job/152436127692) 和 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49514104490/job/152436128171) 均完成且成功。当前候选离屏渲染 QA 通过。上一候选宽窗标题裁切的失败诊断保留于 `.tmp/render-check-14f57821-20261215/`。
+- 一键入口启动了隔离 Playnite，进程身份已核对。首次配置窗口的自动点击因审查无法确认当前点击目标而被拒绝，尚未验证主页经私有管道读取对应 Worker。隔离进程已正常退出。此项保留待验，不能将启动或磁盘身份视为主页实机证据。舒适度任务及 Task13 冻结验收仍按原账本跟进。
+- 核实后清理三个本批废弃临时目录，逻辑删除 243,932,900 字节。清理前后 C 盘余量减少 65,536 字节，D 盘增加 247,635,968 字节，期间其他写入会影响卷余量。保留最新包、当前离屏证据和失败诊断。
