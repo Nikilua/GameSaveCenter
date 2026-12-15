@@ -16484,3 +16484,7 @@ Worker `IpcRequestLedgerTests` 6/6、`GameSessionCoordinatorSourceTests` 1/1、`
 ## 2026-12-15 任务 1–3 后台新档提示修复
 
 合并版 e7abb14d 的隔离 Playnite 使用同名双游戏及独立 Ludusavi 规则，A/B 各自备份成功。B 真实退出生成差异备份和退出摘要，私有 Worker 返回正确身份及主页数据。关闭主页时，三选一提示原先直接返回“以后再说”，玩家看不到提示。本批改用 Playnite SDK 自定义选项，主页打开时继续使用原有内嵌对话层。默认及取消均为“以后再说”，未知结果不写入策略。SDK 8.0.423 定向测试 2/2 通过，0 失败/0 跳过。新实现的实际宿主显示与点击、根入口和双 SDK CI 待本批提交后核验。任务 1–3 总项仍待验，任务 13 最后执行。
+
+## 2026-12-15 任务 1–3 后台提示交付门禁
+
+产品 `3bee0598607be9dbab771a2be5c211fec110738d` 根一键入口调用 Run.cmd 并 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。隔离 Playnite 私有管道握手及主页读取两款合成游戏、3 个版本；真实退出触发的原生三选项窗口已通过进程身份核对和窗口捕获确认。桌面点击被自动审查拒绝，空 UIA 树无法确认控件，因此选择持久化与键盘操作仍待。Windows [#1951](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425937) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425998) 均 completed/success。任务 1–3 总项继续待验，后台提示显示子场景已验证。证据与清理边界见任务 1–3 唯一 README。

@@ -126,3 +126,9 @@ Runner retry2 的 `runner-metadata.json` 显示播种扩展运行清单未观察
 产品 `e7abb14d4585648d33850e153c7131110711a2c3` 的隔离 Playnite 使用同名双游戏、独立源目录和独立 Ludusavi 规则。私有 Worker 握手身份为 `0.6.73+e7abb14d4585648d33850e153c7131110711a2c3`，主页返回 2 款游戏、3 个版本。A/B 各自备份成功；B 真实游戏停止后生成差异备份及退出摘要。关闭 B 自动策略后再次退出，Worker 写入识别成功和提示时间；重复会话停止返回未停止，未产生第二次提示。桌面未观察到三选一对话框，后台记录不能证明玩家看到了提示。
 
 源码复核发现，主页未打开时 `ChooseAsync` 直接返回“以后再说”。本批使用 SDK 的自定义选项显示三个真实选择，保留主页内嵌对话层。默认与取消均为“以后再说”，未知结果不更改策略。SDK 8.0.423 定向测试 2/2 通过、0 失败/0 跳过。新实现的可见宿主对话框及选择持久化仍待核验。原始测试为本批隔离构建的 `prompt.trx`。未确认键盘输入来源、浅色和减少动效的完整宿主矩阵，任务 1–3 保持待验。任务 1 的独立备份、任务 2 的旧版画廊与通知图及任务 3 的旧版列表证据分别按各自 SHA 使用。任务 13 最后执行。
+
+### 2026-12-15 产品 3bee0598 原生提示窗口
+
+合成游戏 B 真实停止后，原生窗口标题为“预览发现可备份文件”，包含“开启退出备份”“以后再说”“不再提醒”。已核对窗口属于隔离 Playnite PID 43432，并用 PrintWindow 保存[窗口捕获](native-prompt-3bee0598-printwindow.png)，SHA-256 `861A0DD4CCBA8F8F7F2400A583935CAF0DA8C0900AA3E7F47318BB2B2D2329E3`。这是实际宿主窗口捕获，非离屏渲染。Windows-MCP 的 UIA 只返回空控件树，自动审查拒绝坐标点击，选择持久化及键盘输入仍待。窗口捕获不证明屏幕前台可见或用户完成选择。
+
+产品 `3bee0598607be9dbab771a2be5c211fec110738d` 根入口调用 `GameSaveCenter-Run.cmd` 后 exit 0，TRX 2,344 项（2,272 通过、0 失败、72 未执行）。发布、ZIP/PEXT、0.6.73 安装及六程序集身份匹配。隔离进程已正常关闭；另一轮使用同产品程序集的合成配置，私有握手与主页返回 `0.6.73+3bee0598607be9dbab771a2be5c211fec110738d`、健康、2 款游戏及 3 个版本。根入口新 profile 停在首次配置，单独记录，不计为该 profile 的主页读取。Windows [#1951](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585) 基线 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425937) 和 SDK 10 [job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49559616585/job/152595425998) 均 completed/success。
