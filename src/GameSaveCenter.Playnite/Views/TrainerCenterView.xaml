@@ -88,7 +88,7 @@
                         <ui:Button Click="OnTrainerImportOrigin" Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding ImportTrainerCommand}" Content="导入修改器" AutomationProperties.Name="导入修改器" Margin="0,0,8,0"/>
                         <ui:Button Click="OnTrainerImportOrigin" Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding ImportToolFolderCommand}" Content="导入目录" AutomationProperties.Name="导入工具目录" Margin="0,0,8,0"/>
                         <ui:Button Click="OnTrainerImportOrigin" Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding ImportCheatTableCommand}" Content="导入 CT" AutomationProperties.Name="导入 Cheat Table" Margin="0,0,8,0"/>
-                        <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Click="OnMoreToolsClick" Content="更多" ToolTip="添加自定义启动项" AutomationProperties.Name="更多工具导入选项">
+                        <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Click="OnMoreToolsClick" Content="更多导入" ToolTip="添加自定义启动项" AutomationProperties.Name="更多工具导入选项" AutomationProperties.HelpText="包含添加自定义启动项。">
                             <ui:Button.ContextMenu>
                                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                     <MenuItem Header="添加启动项" Command="{Binding ImportCustomLaunchItemCommand}" AutomationProperties.Name="添加工具启动项"/>
@@ -127,14 +127,13 @@
                 </Border>
                 <Border x:Name="TrainerToolsTable" Grid.Row="2" Style="{DynamicResource GscBlueprintCard}" Padding="12">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource GscDividerBrush}" BorderThickness="0,0,0,1" Padding="2,2,2,10" Margin="0,0,0,12">
-                            <TextBlock Text="当前游戏工具" Style="{DynamicResource GscBlueprintSectionTitle}"/>
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource GscDividerBrush}" BorderThickness="0,0,0,1" Padding="2,0,2,7" Margin="0,0,0,8">
+                            <DockPanel>
+                                <ui:Button x:Name="TrainerToolsCompactDetailsButton" DockPanel.Dock="Right" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="查看工具详情 ›" VerticalAlignment="Center" Margin="8,0,0,0" Visibility="Collapsed" Click="OnTrainerToolsCompactDetailsClick" AutomationProperties.Name="查看或收起所选工具详情"/>
+                                <TextBlock Text="当前游戏工具" Style="{DynamicResource GscBlueprintSectionTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="当前游戏工具"/>
+                            </DockPanel>
                         </Border>
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
                             <ListBox x:Name="TrainerToolsList" ItemsSource="{Binding GameTools}" SelectedItem="{Binding SelectedGameTool}" SelectionChanged="OnTrainerToolsSelectionChanged" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
@@ -198,11 +197,17 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <ui:WorkspaceStatePresenter State="Empty" Title="暂无已安装工具" Message="可以导入 EXE、ZIP、文件夹或 CT 文件。" IsHitTestVisible="False">
+                            <ui:WorkspaceStatePresenter State="Empty" IsHitTestVisible="False">
                                 <ui:WorkspaceStatePresenter.Style>
                                     <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Setter Property="Title" Value="暂无已安装工具"/>
+                                        <Setter Property="Message" Value="可通过上方入口导入工具。"/>
                                         <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                <Setter Property="Title" Value="请先选择游戏"/>
+                                                <Setter Property="Message" Value="在顶部选择游戏后，可以查看已绑定工具或导入新工具。"/>
+                                            </DataTrigger>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
                                                     <Condition Binding="{Binding GameTools.Count}" Value="0"/>
@@ -226,7 +231,6 @@
                                     </Style>
                                 </ui:WorkspaceStatePresenter.Style>
                             </ui:WorkspaceStatePresenter>
-                            <ui:Button x:Name="TrainerToolsCompactDetailsButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="查看工具详情 ›" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,8,0" Visibility="Collapsed" Click="OnTrainerToolsCompactDetailsClick" AutomationProperties.Name="查看或收起所选工具详情"/>
                         </Grid>
                     </DockPanel>
                 </Border>
