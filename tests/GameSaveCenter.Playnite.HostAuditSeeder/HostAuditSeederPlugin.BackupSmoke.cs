@@ -180,14 +180,33 @@ public sealed partial class HostAuditSeederPlugin
                 && Equals(Value(Value(vm, "SelectedBackup"), "BackupId"), version), "Wrong game or version at restore.");
             Invoke(restore!);
             Button? confirm = null;
+            TextBlock? title = null;
+            TextBox? targetDirectories = null;
+            var matchingSamples = 0;
             await WaitFor(() =>
             {
                 pendingCancel = dashboard.FindName("DialogCancelButton") as Button;
                 confirm = dashboard.FindName("DialogConfirmButton") as Button;
-                return confirm?.IsVisible == true && pendingCancel?.IsVisible == true;
-            }, "The production confirmation was not displayed.");
-            var title = dashboard.FindName("DialogTitleText") as TextBlock;
-            var targetDirectories = dashboard.FindName("DialogRestoreTargetDirectories") as TextBox;
+                title = dashboard.FindName("DialogTitleText") as TextBlock;
+                targetDirectories = dashboard.FindName("DialogRestoreTargetDirectories") as TextBox;
+                var state = BackupSmokeRestoreConfirmationGate.Observe(
+                    confirm?.IsVisible == true && confirm.IsEnabled
+                        && pendingCancel?.IsVisible == true && pendingCancel.IsEnabled,
+                    title?.Text, confirm?.Content as string,
+                    GameIs(Value(vm, "SelectedGame"), a)
+                        && Equals(Value(Value(vm, "SelectedBackup"), "BackupId"), version),
+                    targetDirectories?.IsVisible == true && targetDirectories.IsLoaded
+                        && PresentationSource.FromVisual(targetDirectories) != null,
+                    targetDirectories?.Text, source);
+                // No path or arbitrary dialog text is copied to the public failure artifact.
+                evidence["RestoreConfirmationObservation"] = state.ToString();
+                evidence["RestoreConfirmationTargetBinding"] =
+                    targetDirectories?.GetBindingExpression(TextBox.TextProperty)?.Status.ToString() ?? "missing";
+                matchingSamples = state == BackupSmokeRestoreConfirmationGate.Observation.ExactTarget
+                    ? matchingSamples + 1 : 0;
+                evidence["RestoreConfirmationMatchingSamples"] = matchingSamples;
+                return matchingSamples >= 2;
+            }, "The production confirmation did not resolve exactly the new synthetic directory.");
             Require(targetDirectories?.IsVisible == true && Eq(targetDirectories.Text.Trim().Replace('/', '\\').TrimEnd('\\'), source),
                 "The production confirmation did not resolve exactly the new synthetic directory.");
             Require(title?.Text == "GameSaveCenter 安全恢复" && Equals(confirm!.Content, "开始安全恢复")
