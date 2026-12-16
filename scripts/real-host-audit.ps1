@@ -1084,14 +1084,59 @@ if ($SeedHistoryFixture) {
     $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
 }
 
+function Save-HostedHistoryFailureLogTails {
+    # These synthetic runner logs may be uploaded in a public repo. Never read or
+    # export any default Playnite path, user profile, config, or complete log tree.
+    if (-not $SeedHistoryFixture -or $env:GITHUB_ACTIONS -ne 'true' -or
+        $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter' -or
+        $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215') { return }
+    try {
+        $profile = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $UserDataDir -ScopeRootName '.tmp'
+        if ($fixtureProfileMarker.CreatedBy -ne 'blueprint-host-ci' -or
+            -not [string]::Equals($fixtureProfileMarker.ProfilePath, $profile, [StringComparison]::OrdinalIgnoreCase)) { return }
+        $logDir = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path (Join-Path $Output 'host-failure-logs') -ScopeRootName 'artifacts'
+        if (Test-Path -LiteralPath $logDir) { return }
+        New-Item -ItemType Directory -Path $logDir | Out-Null
+        $entries = @(
+            @{ Input = 'playnite.log'; Output = 'playnite.tail.txt' },
+            @{ Input = 'extensions.log'; Output = 'extensions.tail.txt' },
+            @{ Input = 'cef.log'; Output = 'cef.tail.txt' },
+            @{ Input = 'GameSaveCenter/Logs/worker-launch.log'; Output = 'worker-launch.tail.txt' }
+        )
+        foreach ($entry in $entries) {
+            try {
+                # This rejects symlinks/junctions for the leaf and its ancestors.
+                $source = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path (Join-Path $profile $entry.Input) -ScopeRootName '.tmp'
+                if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
+                $tail = (Get-Content -LiteralPath $source -Tail 400 -ErrorAction Stop) -join "`n"
+                if ($tail.Length -gt 120000) { $tail = $tail.Substring($tail.Length - 120000) }
+                $tail | Set-Content -LiteralPath (Join-Path $logDir $entry.Output) -Encoding UTF8
+            }
+            catch {
+                Write-Warning "Unable to preserve isolated audit log $($entry.Input): $($_.Exception.Message)"
+            }
+        }
+    }
+    catch {
+        Write-Warning "Unable to archive isolated hosted logs: $($_.Exception.Message)"
+    }
+}
+
 $zip = Join-Path $artifactsRoot 'GameSaveCenter-ui-host-audit.zip'
-if (-not (Test-Path -LiteralPath $summary)) {
+if (-not (Test-Path -LiteralPath $summary -PathType Leaf)) {
+    Save-HostedHistoryFailureLogTails
     Write-Host "[PARTIAL] 未捕获真实 Embedded Dashboard。已生成 Controlled Host evidence，但它不是实际插件视觉真值。" -ForegroundColor Yellow
     Write-Host "Output: $Output"
     exit 2
 }
 
-$summaryJson = Get-Content -LiteralPath $summary -Raw | ConvertFrom-Json
+try {
+    $summaryJson = Get-Content -LiteralPath $summary -Raw | ConvertFrom-Json
+}
+catch {
+    Save-HostedHistoryFailureLogTails
+    throw
+}
 if ($summaryJson.EmbeddedDashboardCaptured) {
     Write-Host "[OK] Embedded Playnite Dashboard captured." -ForegroundColor Green
     Write-Host "Real host audit output: $Output" -ForegroundColor Green
@@ -1099,6 +1144,7 @@ if ($summaryJson.EmbeddedDashboardCaptured) {
     exit 0
 }
 
+Save-HostedHistoryFailureLogTails
 Write-Host "[PARTIAL] 未捕获真实 Embedded Dashboard（EmbeddedDashboardCaptured=false）。Controlled Host evidence 已生成，但不是真实插件视觉真值。" -ForegroundColor Yellow
 Write-Host "Output: $Output"
 Write-Host "ZIP: $zip"
