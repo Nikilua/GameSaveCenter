@@ -25,13 +25,15 @@ internal sealed class BlueprintHighContrastTheoryAttribute : TheoryAttribute
 {
     public BlueprintHighContrastTheoryAttribute()
     {
-        if (!string.Equals(Environment.GetEnvironmentVariable("GSC_RUN_HIGH_CONTRAST_WPF"), "1", StringComparison.Ordinal))
-            Skip = "Opt-in synthetic STA evidence; set GSC_RUN_HIGH_CONTRAST_WPF=1 on the isolated Windows job.";
+        var mode = Environment.GetEnvironmentVariable("GSC_RUN_HIGH_CONTRAST_WPF");
+        if (mode != "1" && mode != "system")
+            Skip = "Opt-in synthetic STA evidence; use the corresponding isolated Windows workflow job.";
     }
 }
 
-// Deliberately isolated: a production view in a controlled WPF Window, not Playnite
-// or a desktop capture. No system contrast setting, Worker, command, or keystroke is used.
+// Deliberately isolated: a production view in a standalone WPF Window, not Playnite
+// or a desktop capture. The system mode only observes the runner setting; these
+// tests never change it, start Worker, invoke a command, or send a keystroke.
 [Collection("R23ProductionResourcesWpf")]
 public sealed class BlueprintHighContrastStaTests
 {
@@ -39,10 +41,15 @@ public sealed class BlueprintHighContrastStaTests
     [InlineData("history")]
     [InlineData("media-inbox")]
     [InlineData("tasks")]
-    public void ProductionPageKeepsTextContrastAndKeyboardFocusUnderHighContrastOverride(string name)
+    public void ProductionPageKeepsTextContrastAndKeyboardFocusUnderHighContrast(string name)
     {
+        var useWindowsSystemTheme = Environment.GetEnvironmentVariable("GSC_RUN_HIGH_CONTRAST_WPF") == "system";
         RunSta(() =>
         {
+            var actualSystemHighContrast = SystemParameters.HighContrast;
+            if (useWindowsSystemTheme)
+                Assert.True(actualSystemHighContrast, "Windows must report active system high contrast in the WPF test process; an override is not evidence.");
+
             var fixture = CreatePage(name);
             var view = fixture.Page;
             view.DataContext = new LocalContext();
@@ -55,10 +62,11 @@ public sealed class BlueprintHighContrastStaTests
             BindingOperations.ClearBinding(grid, ItemsControl.ItemsSourceProperty);
             BindingOperations.ClearBinding(grid, Selector.SelectedItemProperty);
             grid.ItemsSource = fixture.Rows;
-            var actualSystemHighContrast = SystemParameters.HighContrast;
-            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
-                view, glassEnabled: true, strengthPercent: 78,
-                themeMode: GameSaveCenterThemeMode.Dark, highContrastOverride: true);
+            var palette = useWindowsSystemTheme
+                ? AdaptiveThemePaletteFactory.Create(view, glassEnabled: true, strengthPercent: 78)
+                : AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
+                    view, glassEnabled: true, strengthPercent: 78,
+                    themeMode: GameSaveCenterThemeMode.Dark, highContrastOverride: true);
             Assert.True(palette.IsHighContrast);
             Assert.False(palette.GlassEnabled);
             AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: true, motionEnabled: true);
@@ -86,6 +94,7 @@ public sealed class BlueprintHighContrastStaTests
                 WindowStyle = WindowStyle.None,
                 Opacity = 0.01
             };
+            AutomationProperties.SetName(window, "GameSaveCenter high-contrast workspace test");
             try
             {
                 fixture.Layout(layoutHost.Width, layoutHost.Height);
@@ -159,6 +168,7 @@ public sealed class BlueprintHighContrastStaTests
                     Assert.Contains("失败", label.Text);
                     var badgeContrast = Ratio(Solid(label.Foreground, "failure badge text"), Solid(failureBadge.Background, "failure badge fill"));
                     Assert.True(badgeContrast >= 4.5, $"Actual task failure status contrast was {badgeContrast:0.00}:1");
+                    additionalEvidence = FormattableString.Invariant($"taskFailureBadgeContrast={badgeContrast:0.00}");
                 }
 
                 // Test keyboard reachability of the production control when disabled,
@@ -170,7 +180,7 @@ public sealed class BlueprintHighContrastStaTests
                 Assert.True(row.IsKeyboardFocusWithin);
                 Assert.Same(fixture.Rows[0], grid.SelectedItem);
                 Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
-                Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast, additionalEvidence);
+                Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast, useWindowsSystemTheme, additionalEvidence);
             }
             finally
             {
@@ -289,7 +299,7 @@ public sealed class BlueprintHighContrastStaTests
 
     private static Color Solid(Brush brush, string role)
     {
-        Assert.True(brush is SolidColorBrush, $"{role} did not resolve to a solid brush under the override");
+        Assert.True(brush is SolidColorBrush, $"{role} did not resolve to a solid brush under high contrast");
         var solid = (SolidColorBrush)brush;
         var color = solid.Color;
         color.A = (byte)Math.Round(color.A * solid.Opacity);
@@ -345,17 +355,20 @@ public sealed class BlueprintHighContrastStaTests
         png.Save(stream);
     }
 
-    private static void Record(FrameworkElement view, string name, string button, double text, double focus, bool system, string? additionalEvidence)
+    private static void Record(FrameworkElement view, string name, string button, double text, double focus, bool system, bool useWindowsSystemTheme, string? additionalEvidence)
     {
         var directory = EvidenceRoot();
         if (directory == null) return;
         var dpi = VisualTreeHelper.GetDpi(view);
         var commit = Environment.GetEnvironmentVariable("GSC_BUILD_COMMIT") ?? "unspecified";
         File.WriteAllText(Path.Combine(directory, name + "-evidence.txt"), string.Join(Environment.NewLine,
-            "source=ControlledWpfWindow-ProductionWorkspace-SyntheticRows",
+            useWindowsSystemTheme
+                ? "source=SystemHighContrastWpfWindow-ProductionWorkspace-SyntheticRows"
+                : "source=ControlledWpfWindow-ProductionWorkspace-SyntheticRows",
             "commit=" + commit,
-            "overrideHighContrast=true",
+            "overrideHighContrast=" + (useWindowsSystemTheme ? "false" : "true"),
             "systemHighContrast=" + system,
+            FormattableString.Invariant($"systemWindow={SystemColors.WindowColor}; systemWindowText={SystemColors.WindowTextColor}; systemHighlight={SystemColors.HighlightColor}; systemHighlightText={SystemColors.HighlightTextColor}"),
             "physicalInput=false; actual Playnite=false; png=96-DPI visual-tree rendering",
             FormattableString.Invariant($"viewportDip={view.ActualWidth:0.##}x{view.ActualHeight:0.##}; actualWpfScale={dpi.DpiScaleX:0.###}x{dpi.DpiScaleY:0.###}"),
             FormattableString.Invariant($"fieldContrast={text:0.00}; focusBorderAgainstWindow={focus:0.00}"),

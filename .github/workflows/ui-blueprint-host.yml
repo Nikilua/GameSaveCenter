@@ -191,6 +191,38 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  system-high-contrast:
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    name: 探查 · Windows 系统高对比三页（独立 WPF，非 Playnite）
+    runs-on: windows-latest
+    # Evidence-only: a runner without a real color change remains unverified.
+    # This never substitutes for the existing controlled or real-host jobs.
+    continue-on-error: true
+    timeout-minutes: 30
+    env:
+      GSC_BUILD_COMMIT: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: 检出精确验收版本
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.GSC_BUILD_COMMIT }}
+          persist-credentials: false
+      - name: 安装构建 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: 核对 Windows 的系统状态、WPF 三页，再恢复 runner 设置
+        shell: pwsh
+        run: ./scripts/system-high-contrast-wpf.ps1
+      - name: 保留系统高对比证据（包括不支持和失败）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-system-high-contrast-wpf
+          path: artifacts/blueprint-system-high-contrast-wpf
+          if-no-files-found: warn
+          retention-days: 7
+
   real-host:
     # Never install or launch code supplied by a fork or a general PR. These jobs are
     # limited to the authorized staging PR, or the exact main push for root-entry.
