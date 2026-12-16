@@ -1,3 +1,7 @@
+## 2026-12-16 Task 2 键盘宿主核验未通过
+
+在 b78 同 SHA 的隔离 profile 启动 Playnite（PID 56048），Worker 正常并使用 profile 内数据目录与唯一私有管道。截图时实际前台为 ChatGPT，Playnite 页面在后方。Windows-MCP 自动审查拒绝切到 Playnite，指出 UIA 任务栏标签不能证明目标对应隔离进程；没有发出键盘输入。之后对精确隔离 profile 请求 `--shutdown`，入口退出 0，Playnite 和 Worker 均结束。Task 2 仍「待验及原因」；不以启动页代替键盘目录展开/换序证据。本批仅补证据边界，无产品源码改动。
+
 ## 2026-12-16 同档任务 1/2 场景补验
 
 同一 b78eee24f480de0b9f0d6d59d1442ca964b59188 隔离 Playnite profile 增补两个同名游戏、A1/B7历史、source-a/source-b 差异、3张不同截图与1条离线媒体的证据。Worker dashboard 同 SHA 显示健康且识别两款合成游戏。Task1 状态更新为「已实施并验证」。Task2 在同一 profile 核对A/B差异及交换、仅将B的8条通知标记已读、A/全局未读保持、第三张回顾图上移及PNG渲染。截图来自宿主 WPF 视觉树。目录复选框的键盘展开和 OS 保存对话框仍待真实输入，Task2 登记「待验及原因」。

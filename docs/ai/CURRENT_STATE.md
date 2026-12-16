@@ -1,3 +1,7 @@
+## 2026-12-16 Task 2 键盘宿主核验未通过
+
+在 b78 同 SHA 隔离 profile 启动 Playnite，进程 PID 56048、Worker 使用 profile 内独立数据目录及唯一私有管道；屏幕可见合成游戏主页与 Worker 正常。Windows-MCP 自动审查拒绝将前台切到 Playnite，理由是快照焦点为 ChatGPT，任务栏项未与隔离 PID 建立可审查关联。没有发送键盘输入；通过指定 profile 的 `--shutdown` 正常退出 0，Playnite 与 Worker 均结束。Task 2 继续「待验及原因」，记录见同档补充页。
+
 ## 2026-12-16 任务 1 同档数据基线补齐
 
 产品 b78eee24f480de0b9f0d6d59d1442ca964b59188 的隔离 Playnite profile 具备两个同名游戏、两个存档源目录、A1/B7历史、B 的目录差异、三张互异截图及一条离线媒体。Worker dashboard 的同 SHA 负载显示健康、匹配2款游戏，见唯一同档证据。Task1 登记「已实施并验证」。Task2 已核对通知只把 B 的8条记录标为已读、A及全局保留未读，并核对比较、交换和回顾图排序；目录键盘展开与系统保存对话框仍待实机输入。Task2 登记「待验及原因」。Task3 沿用连续新档提示同 SHA 证据。此次仅更新文档与合成证据。

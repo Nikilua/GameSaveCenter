@@ -12,7 +12,9 @@ Three distinct synthetic game captures are assigned to B. One offline media item
 
 The same profile has rendered comparison, directory grouping, reversed A/B, current-game notification filtering, mark-visible-as-read, three selected recap items with reordered preview, and an offline inbox item. The notification state records eight B items changed to read while A and global records remain unread.
 
-Images are RenderTargetBitmap captures from loaded WPF views in the Playnite process. The test invoked real ViewModel commands, with some selected values set by test helper code. The directory checkbox state is visible, but expansion through physical keyboard input was not tested. The recap PNG was produced by the application renderer without operating the OS save dialog. Task 2 remains pending because keyboard directory expansion and A/B reversal still need a user-input check.
+Images are RenderTargetBitmap captures from loaded WPF views in the Playnite process. The test invoked real ViewModel commands, with some selected values set by test helper code. The directory checkbox state is visible, but expansion through physical keyboard input was not tested. The recap PNG was produced by the application renderer without operating the OS save dialog.
+
+On 2026-12-16 Playnite was started with this isolated profile and showed the synthetic-game page with a healthy Worker. Windows-MCP then rejected the action to focus Playnite because the active window was ChatGPT and its taskbar item could not be tied to the isolated process. No keyboard input was sent. A shutdown request targeting this exact profile returned 0; the host and Worker both exited. The attempt identity and outcome are in [task2-input-attempt-20261216.json](task2-input-attempt-20261216.json). Task 2 remains pending until directory expansion and A/B keyboard reversal are performed in the input desktop.
 
 ## Evidence boundary
 

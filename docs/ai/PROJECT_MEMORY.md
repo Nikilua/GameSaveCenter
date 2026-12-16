@@ -1,3 +1,7 @@
+## 2026-12-16 Task 2 键盘宿主核验未通过
+
+b78 同 SHA 隔离 Playnite 可启动并读到合成游戏主页；下一步窗口切换遭 Windows-MCP 自动审查拒绝：前台是 ChatGPT，Playnite 任务栏项未和隔离进程建立目标身份映射。未发送键盘输入。用指定 profile 的 `--shutdown` 返回 0，Worker 随宿主退出。Task 2 的物理键盘展开和换序仍待验；不要把本轮启动/截图当作该场景通过。详细身份见 Task 2 补充 JSON。
+
 ## 2026-12-16 同档任务 1/2 场景补验
 
 同一 b78eee24f480de0b9f0d6d59d1442ca964b59188 隔离 Playnite profile 增补两个同名游戏、A1/B7历史、source-a/source-b 差异、3张不同截图与1条离线媒体的证据。Worker dashboard 同 SHA 显示健康且识别两款合成游戏。Task1 状态更新为「已实施并验证」。Task2 在同一 profile 核对A/B差异及交换、仅将B的8条通知标记已读、A/全局未读保持、第三张回顾图上移及PNG渲染。截图来自宿主 WPF 视觉树。目录复选框的键盘展开和 OS 保存对话框仍待真实输入，Task2 登记「待验及原因」。
