@@ -16560,3 +16560,7 @@ Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向
 已逐张查看八张概念稿，索引 953 条 XAML 声明和 258 个额外静态检查点。记录不等于可见运行验收。先补充相同条件的历史首屏测量与 Playnite 隔离证据，再改生产页面。未改全局主题或页面布局，[盘点摘要](../design/ui-blueprint-20261214/INVENTORY_REVIEW_20261216.md)单列可复核脚本。
 
 综合候选含上述两组补丁。隔离 Linux .NET SDK 8.0.423 Release 指定 ManagedSaveRule、SaveCloudScope、MediaUploadScope、SavePathDetection、Blueprint、FunctionalLinkage、Protection，共 125/125 通过，0 失败/0 跳过。没有把不同筛选范围数字相加。[逐项结果](../design/ui-blueprint-20261214/evidence/20261216/p0-integrated-results.csv)；原始 TRX SHA-256 `063f362f7deb56f024e8a157e2448dfd3c0fa03e02f0892533c9e4e7e7db0d39`。
+
+## 2026-12-16 第二轮 Windows 补验及历史改前基线
+
+精确候选 `2d44421` 在托管 Windows 定向测试 72 通过、0 失败、1 项仅 Linux 跳过。一键根入口实际构建、打包和隔离运行退出 0，2279 通过、73 跳过；Orbit 真跑 104 项。生产历史页在实际 997×786 仅 1 条完整可见，980×640 和 620×500 均 0。宽屏请求被环境限制，维护子页有误采，均不记为通过。详见[证据索引](../design/ui-blueprint-20261214/evidence/20261216/ROUND2_ACCEPTANCE.md)。
