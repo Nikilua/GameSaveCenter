@@ -1,3 +1,11 @@
+## 2026-12-16 最终收尾与 Task 13 冻结验收
+
+按最终收尾要求停止优化，仅核对现有证据与当前主线。合并提交仍在 `main` / `origin/main` 历史，当前 SHA `a84ac8d31e60f44f226e741aea8fc5926a96fb7b`；与本地根入口门禁产品 SHA `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的 `src/`、`tests/`、`scripts/`、`manifests/`、`.github/` 与构建身份文件无差异。未发现需在本轮追加的正常使用、存档安全、明显卡顿或功能修复。
+
+复用 b78 的根目录一键门禁：调用 `GameSaveCenter-Run.cmd`，入口 exit 0；TRX 2,349 项（2,277 通过、0 失败、72 未执行），发布、ZIP/PEXT、0.6.73 隔离安装及六程序集身份核对通过。根入口的私有 Worker 管道与合成主页读取正确；黑帧不计实际交互。a84 精确 SHA 的 [Windows #1971](https://github.com/Nikilua/GameSaveCenter/actions/runs/49698618550) 基线 job [153090064006](https://github.com/Nikilua/GameSaveCenter/actions/runs/49698618550/job/153090064006) 与 SDK 10 job [153090064502](https://github.com/Nikilua/GameSaveCenter/actions/runs/49698618550/job/153090064502) completed/success。
+
+冻结评估自身标「已实施并验证」，不表示整轮完成：12 项已实施并验证，Task 20 已有证据满足，Task 27 实测收益不足，16 项待验及原因。桌面由用户使用，本次未尝试前台操作；不把旧 SHA、离屏或自动化覆盖说成当前实机。WPF 静态检查沿用当前产品源码结果 0 错误、27 警告、182 提示。仅清理本次自有临时目录，逻辑删除 42,872,022 B；其余构建产物、最新包和诊断保留。逐项证据与卷空间记录见[Task 13 最终冻结 README](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。
+
 ## 2026-12-16 Task 2 键盘宿主核验未通过
 
 在 b78 同 SHA 的隔离 profile 启动 Playnite（PID 56048），Worker 正常并使用 profile 内数据目录与唯一私有管道。截图时实际前台为 ChatGPT，Playnite 页面在后方。Windows-MCP 自动审查拒绝切到 Playnite，指出 UIA 任务栏标签不能证明目标对应隔离进程；没有发出键盘输入。之后对精确隔离 profile 请求 `--shutdown`，入口退出 0，Playnite 和 Worker 均结束。Task 2 仍「待验及原因」；不以启动页代替键盘目录展开/换序证据。本批仅补证据边界，无产品源码改动。

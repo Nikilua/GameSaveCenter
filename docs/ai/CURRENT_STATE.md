@@ -1,3 +1,7 @@
+## 2026-12-16 最终收尾快照
+
+`main` / `origin/main` 为 `a84ac8d31e60f44f226e741aea8fc5926a96fb7b`；Task 13 最终冻结评估已执行。当前源码与本地完整产品门禁 SHA `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的产品/测试/脚本/打包文件无差异。根一键入口在 b78 候选 exit 0、TRX 2,277 通过 / 0 失败 / 72 未执行；精确 a84 的 GitHub #1971 基线 SDK 与 SDK 10 job 均成功。1–30：12 已实施并验证、1 已有证据满足、1 实测收益不足、16 待验及原因。详情与缺口见[最终冻结记录](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。不再扩展优化；未做当前桌面实机操作，缺口继续如实标待验。
+
 ## 2026-12-16 Task 2 键盘宿主核验未通过
 
 在 b78 同 SHA 隔离 profile 启动 Playnite，进程 PID 56048、Worker 使用 profile 内独立数据目录及唯一私有管道；屏幕可见合成游戏主页与 Worker 正常。Windows-MCP 自动审查拒绝将前台切到 Playnite，理由是快照焦点为 ChatGPT，任务栏项未与隔离 PID 建立可审查关联。没有发送键盘输入；通过指定 profile 的 `--shutdown` 正常退出 0，Playnite 与 Worker 均结束。Task 2 继续「待验及原因」，记录见同档补充页。
