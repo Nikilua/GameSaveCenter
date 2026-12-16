@@ -1,0 +1,11 @@
+{
+  "startedUtc": "2026-12-16T01:20:13.6538994Z",
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "sdk": "9.0.302",
+  "runtime": ".NETFramework v4.7.2",
+  "filter": "FullyQualifiedName~GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests",
+  "warmupSamples": 5,
+  "measuredSamples": 30,
+  "sourceAndTestsMatchProductSha": true,
+  "output": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task8-current-b78-sdk9-20261216"
+}

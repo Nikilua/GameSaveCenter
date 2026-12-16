@@ -1,0 +1,12 @@
+{
+  "startedUtc": "2026-12-16T01:25:31.0813821Z",
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "sdk": "9.0.302",
+  "testAssemblyProductVersion": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "testAssemblySha256": "9C17255EFA45E0D05FC00470777664D2DD18FEEA29A455382DEE305856FEC6BE",
+  "command": "dotnet vstest; no build; no restore",
+  "filter": "FullyQualifiedName~GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests",
+  "cFreeBefore": 6291173376,
+  "dFreeBefore": 4182659072,
+  "output": "D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task8-current-b78-sdk9-nobuild-20261216"
+}

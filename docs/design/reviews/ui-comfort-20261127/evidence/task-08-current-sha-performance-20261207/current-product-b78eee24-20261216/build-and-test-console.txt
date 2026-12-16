@@ -1,0 +1,262 @@
+SDK=9.0.302; Product SHA=b78eee24f480de0b9f0d6d59d1442ca964b59188; Filter=FullyQualifiedName~GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests
+  正在确定要还原的项目…
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Core\GameSaveCenter.Core.csproj (用时 181 毫秒)。
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Playnite\GameSaveCenter.Playnite.csproj (用时 181 毫秒)。
+  已还原 D:\workplace\github\GameSaveCenter\src\GameSaveCenter.Contracts\GameSaveCenter.Contracts.csproj (用时 181 毫秒)。
+  已还原 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.HostAuditSeeder\GameSaveCenter.Playnite.HostAuditSeeder.csproj (用时 181 毫秒)。
+  已还原 D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj (用时 198 毫秒)。
+  GameSaveCenter.Contracts -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\build\bin\GameSaveCenter.Contracts\Release\netstandard2.0\GameSaveCenter.Contracts.dll
+  GameSaveCenter.Core -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\build\bin\GameSaveCenter.Core\Release\netstandard2.0\GameSaveCenter.Core.dll
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+  GameSaveCenter.Playnite -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\build\bin\GameSaveCenter.Playnite\Release\net462\GameSaveCenter.Playnite.dll
+  GameSaveCenter.Playnite.HostAuditSeeder -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\build\bin\GameSaveCenter.Playnite.HostAuditSeeder\Release\net462\GameSaveCenter.Playnite.HostAuditSeeder.dll
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'nuget' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 8.0.423
+global.json file: D:\workplace\github\GameSaveCenter\global.json
+
+Installed SDKs:
+
+Install the [8.0.423] .NET SDK or update [D:\workplace\github\GameSaveCenter\global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\WpfUiResourceDictionaryTests.cs(224,13): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\WpfUiResourceDictionaryTests.cs(226,13): warning xUnit2031: Do not use a Where clause to filter before calling Assert.Single. Use the overload of Assert.Single that accepts a filtering function. (https://xunit.net/xunit.analyzers/rules/xUnit2031) [D:\workplace\github\GameSaveCenter\tests\GameSaveCenter.Playnite.Tests\GameSaveCenter.Playnite.Tests.csproj]
+  GameSaveCenter.Playnite.Tests -> D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll
+D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\build\bin\GameSaveCenter.Playnite.Tests\Release\net472\GameSaveCenter.Playnite.Tests.dll (.NETFramework,Version=v4.7.2)的测试运行
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.63]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:01.16]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:01.21]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedGamePickerWith2000Games_EmitsNoSecondCollectionNotification [149 ms]
+[xUnit.net 00:00:03.30]   Finished:    GameSaveCenter.Playnite.Tests
+数据收集器“Blame”消息: 所有测试都已运行完毕，将不生成序列文件。
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePicker2000_Benchmark_WritesMeasuredTimings [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePickerBenchmarkWaitTimesOutOnAnImpossibleExpectedCount [80 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.ChangedGamePickerWith2000Games_EmitsOneResetWithoutPerItemAdds [30 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedTasksWith2000Rows_EmitsNoSecondCollectionChanged [2 ms]
+
+测试运行成功。
+测试总数: 5
+     通过数: 5
+总时间: 5.3572 秒
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-20261216\results\Task8-current-b78-LargeLibraryPerformanceTests.trx
+DOTNET_EXIT=0

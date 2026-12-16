@@ -3277,6 +3277,10 @@ Task8临时输出已按路径/占用/引用/Git身份检查后清理，322文件
 
 产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 已推送 `origin/main`，根入口 exit 0，TRX 2,277/0/72，安装及私有 Worker 身份匹配。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 两个 SDK job 成功。任务 13 已完成冻结评估，整轮仍有实机场景待验，见[逐项冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。当前桌面捕获黑帧，真实中文候选、主题热切、物理 DPI 与部分带数据交互尚缺。后续只补缺失场景，保留既有证据身份。
 
+## 2026-12-16 Task8 当前源测量
+
+b78 当前源 `LargeLibraryPerformanceTests` 5/5 通过；2,000 款选框干净 30 次 P50/P95/max 为 46/47/47 ms，与 SHA 652 相比无可感知收益，未改实现。实际历史首批、画廊首图、慢 I/O 和并发端到端计时仍待，性能候选“实测收益不足”、Task8 整项“待验及原因”。根入口计数校正为 2,349 项（2,277 通过、72 未执行），Windows #1964 双 SDK 成功。详情只保存在 [Task8 唯一 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md)。
+
 ## 2026-12-16 正式版第二轮实施指引
 
 [接手计划](../design/ui-blueprint-20261214/NEXT_20261216.md) 以 b78eee24 产品及 a188df9e 记录为基线，先补验路径与传输，再用历史页做首屏对照。附 12 个生产 XAML 的 953 处声明和逐页检查表。此批仅文档，未调整视觉优先级，未把计划目标登记为已通过。

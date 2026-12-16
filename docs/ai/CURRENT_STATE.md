@@ -1517,3 +1517,7 @@ d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→S
 ## 2026-12-16 冻结候选与剩余验收
 
 `main` 产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的根入口 exit 0，TRX 2,277 通过、0 失败、72 未执行，安装及私有 Worker 身份匹配。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 基线和 SDK 10 均成功。任务 13 已评估，整体仍待验。逐项场景与缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。
+
+## 2026-12-16 Task8 当前源性能复测
+
+b78 产品源 2,000 款选框 `SearchText→FilteredCount` 干净 30 次样本 P50/P95/max 为 46/47/47 ms，定向回归 5/5 通过；相对 SHA 652 未证明可感知收益，性能候选“实测收益不足”。实际当前源历史首批、画廊首图、慢 I/O 与并发端到端证据仍缺，Task8 总项“待验及原因”。根门禁数为 TRX 2,349（2,277/0/72），Windows #1964 两个 SDK job 成功；唯一证据见 [Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-16-b78-当前产品源选框性能复测)。

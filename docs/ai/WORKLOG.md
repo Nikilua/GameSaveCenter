@@ -16537,6 +16537,12 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 
 Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向回归 18/18 通过，真实中文候选仍待。任务 13 最后评估，保留候选及已验证的改进，整轮待验。逐项状态、性能样本与实机缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。清理本批 build 281,627,433 B，D 盘样本增加 281,415,680 B，保留安装配置、包和诊断。
 
+## 2026-12-16 Task8 当前产品源性能复测
+
+对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：既有旧 SHA 宿主证据覆盖 100/10,139 条、精确尾项搜索、9/9 画廊和 3×3 预览；b78 当前宿主有私有 Worker 主页身份，但捕获黑帧，不能计作页面交互验收。慢 I/O、重叠请求、宿主峰值并发及操作到首条历史/首图的端到端时间仍缺。
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的定向 `LargeLibraryPerformanceTests` 两次结果均为 5/5 通过、0 失败、0 跳过。2,000 款选框 5 次预热、30 次 `SearchText→FilteredCount` 干净 P50/P95/max=46/47/47 ms；与 SHA 652 的 45/48/76 ms 无稳定可感知收益，标记“实测收益不足”，未修改代码。Task8 整项继续“待验及原因”。TRX、原始日志、SDK8 首次选择失败诊断及清理明细集中在[唯一 Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-16-b78-当前产品源选框性能复测)。复用同 SHA 根入口 exit 0、TRX 2,349（2,277/0/72）和 Windows #1964 基线/SDK10 success；本批仅文档与测试证据归档，不触发产品门禁循环。
+
 ## 2026-12-16 正式版第二轮实施指引
 
 [接手计划](../design/ui-blueprint-20261214/NEXT_20261216.md) 以 b78eee24 产品及 a188df9e 记录为基线，先补验路径与传输，再用历史页做首屏对照。附 12 个生产 XAML 的 953 处声明和逐页检查表。此批仅文档，未调整视觉优先级，未把计划目标登记为已通过。
