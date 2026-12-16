@@ -6,11 +6,17 @@ param(
     [string]$PlayniteExecutable = '',
     [string]$TestTempRoot = '',
     [switch]$SeedSyntheticLibrary,
+    [switch]$SeedHistoryFixture,
     [ValidateRange(1, 512)][int]$SyntheticLibraryCount = 64,
     [switch]$SkipInstallTests
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SeedHistoryFixture -and (-not $SeedSyntheticLibrary -or $SyntheticLibraryCount -lt 2 -or
+    $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
+    $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215')) {
+    throw '历史版面夹具仅用于一次性 Windows 托管 runner 的合成库。'
+}
 $root = Split-Path -Parent $PSScriptRoot
 $hostIsolationHelpers = Join-Path $PSScriptRoot 'PlayniteHostIsolation.ps1'
 . $hostIsolationHelpers
@@ -36,6 +42,13 @@ $UserDataDir = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $User
 $Output = Get-GscHostAuditOutputPath -RepositoryRoot $root -Output $Output
 $isolatedProfile = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $UserDataDir
 $UserDataDir = $isolatedProfile.Path
+if ($SeedHistoryFixture) {
+    $fixtureProfileMarker = Get-Content -LiteralPath $isolatedProfile.MarkerPath -Raw | ConvertFrom-Json
+    if ($isolatedProfile.Created -or $fixtureProfileMarker.CreatedBy -ne 'blueprint-host-ci' -or
+        (Test-Path -LiteralPath (Join-Path $UserDataDir 'GameSaveCenter'))) {
+        throw '历史验收必须由本次流水线预置全新隔离标记，且未启动 Worker。'
+    }
+}
 New-Item -ItemType Directory -Path $Output | Out-Null
 $artifactsRoot = [System.IO.Path]::GetFullPath((Join-Path $root 'artifacts'))
 
@@ -47,6 +60,8 @@ $previousAuditEventPipeName = [Environment]::GetEnvironmentVariable('GSC_UI_AUDI
 $previousSyntheticSeedDirectory = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_DIRECTORY', 'Process')
 $previousSyntheticSeedRunId = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_RUN_ID', 'Process')
 $previousSyntheticSeedCount = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_COUNT', 'Process')
+$previousHistoryFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_FIXTURE', 'Process')
+$previousHistoryEnvironment = @{}
 $isolatedWorkerDataDirectory = ''
 $isolatedPipeName = ''
 $isolatedEventPipeName = ''
@@ -432,9 +447,41 @@ try {
         if (-not (Test-Path -LiteralPath $pluginWorker -PathType Leaf)) {
             throw "Isolated GameSaveCenter Worker was not found: $pluginWorker"
         }
+        $pluginSettings = $null
         if (Test-Path -LiteralPath $pluginSettingsPath -PathType Leaf) {
             $pluginSettings = Get-Content -LiteralPath $pluginSettingsPath -Encoding UTF8 -Raw | ConvertFrom-Json
-            $pluginSettings.WorkerExecutable = $pluginWorker
+        }
+        elseif ($SeedHistoryFixture) {
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $pluginSettingsPath) | Out-Null
+            $pluginSettings = [pscustomobject]@{}
+        }
+        if ($null -ne $pluginSettings) {
+            $pluginSettings | Add-Member -NotePropertyName WorkerExecutable -NotePropertyValue $pluginWorker -Force
+            if ($SeedHistoryFixture) {
+                $fixtureSettings = @{
+                    LudusaviBackupDirectory = Join-Path $UserDataDir 'fixture-saves'
+                    MediaArchiveDirectory = Join-Path $UserDataDir 'fixture-media'
+                    EnableMediaSync = $false
+                    EnableSteamMedia = $false
+                    EnableWindowsScreenshotMedia = $false
+                    EnableXboxGameBarMedia = $false
+                    EnablePlatformAdjacentMedia = $false
+                    EnableCustomMedia = $false
+                    EnableCloudUpload = $false
+                    CloudUploadQueuePaused = $true
+                    EnableLocalMirror = $false
+                    EnableProcessDetection = $false
+                    EnableSessionSavePathDetection = $false
+                    HealthInspectionEnabled = $false
+                }
+                foreach ($setting in $fixtureSettings.GetEnumerator()) {
+                    $pluginSettings | Add-Member -NotePropertyName $setting.Key -NotePropertyValue $setting.Value -Force
+                    # Worker initializes directories before receiving plugin settings over IPC.
+                    $key = 'GameSaveCenter__' + $setting.Key
+                    $previousHistoryEnvironment[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+                    [Environment]::SetEnvironmentVariable($key, [string]$setting.Value, 'Process')
+                }
+            }
             $pluginSettings | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $pluginSettingsPath -Encoding UTF8
         }
 
@@ -476,6 +523,9 @@ try {
         $launchConflicts = @(Get-GscPlayniteConflictingProcesses)
         Assert-GscNoActivePlayniteProcesses -Processes $launchConflicts
         $playniteStartupArguments = New-GscPlayniteUserDataArguments -UserDataDir $UserDataDir
+        if ($SeedHistoryFixture) {
+            $env:GSC_UI_AUDIT_HISTORY_FIXTURE = $syntheticSeedRunId
+        }
         try {
             [Environment]::SetEnvironmentVariable('GSC_REAL_HOST_AUDIT', $Output, 'Process')
             $startedPlayniteProcess = Start-Process -FilePath $PlayniteExecutable `
@@ -517,6 +567,20 @@ try {
                 $runnerMetadata.SyntheticLibrary.AddedCount = [int]$seedManifest.addedCount
                 $runnerMetadata.SyntheticLibrary.RuntimeAssemblyIdentity = [string]$seedManifest.assemblyIdentity
                 $runnerMetadata.SyntheticLibrary.CopiedManifest = Join-Path $Output 'synthetic-library-manifest.json'
+                if ($SeedHistoryFixture) {
+                    try {
+                        & python (Join-Path $PSScriptRoot 'seed-history-host.py') $UserDataDir $syntheticSeedRunId
+                        if ($LASTEXITCODE -ne 0) { throw "历史数据夹具失败：$LASTEXITCODE" }
+                        $fixtureEvidence = Join-Path $syntheticSeedDirectory 'history-fixture.json'
+                        Copy-Item -LiteralPath $fixtureEvidence -Destination (Join-Path $Output 'history-fixture.json')
+                        $runnerMetadata.SyntheticLibrary.HistoryFixture = 'seeded'
+                    }
+                    catch {
+                        # Preserve host/audit diagnostics and allow the script to shut down this verified host.
+                        $runnerMetadata.SyntheticLibrary.HistoryFixture = 'failed: ' + $_.Exception.Message
+                        Write-Warning $runnerMetadata.SyntheticLibrary.HistoryFixture
+                    }
+                }
             }
             else {
                 $runnerMetadata.SyntheticLibrary.UnverifiedReason = 'No manifest from this run was observed before the host exited or the 30-second startup window elapsed.'
@@ -540,7 +604,8 @@ finally {
         @{ Name = 'GSC_UI_AUDIT_EVENT_PIPE_NAME'; Value = $previousAuditEventPipeName },
         @{ Name = 'GSC_UI_AUDIT_SEED_DIRECTORY'; Value = $previousSyntheticSeedDirectory },
         @{ Name = 'GSC_UI_AUDIT_SEED_RUN_ID'; Value = $previousSyntheticSeedRunId },
-        @{ Name = 'GSC_UI_AUDIT_SEED_COUNT'; Value = $previousSyntheticSeedCount }
+        @{ Name = 'GSC_UI_AUDIT_SEED_COUNT'; Value = $previousSyntheticSeedCount },
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_FIXTURE'; Value = $previousHistoryFixture }
     )) {
         if ($null -eq $entry.Value) {
             Remove-Item ("Env:" + $entry.Name) -ErrorAction SilentlyContinue
@@ -548,6 +613,9 @@ finally {
         else {
             Set-Item ("Env:" + $entry.Name) $entry.Value
         }
+    }
+    foreach ($setting in $previousHistoryEnvironment.GetEnumerator()) {
+        [Environment]::SetEnvironmentVariable($setting.Key, $setting.Value, 'Process')
     }
 }
 
@@ -839,6 +907,9 @@ function Invoke-GameSaveCenterSidebar {
         $windowResults = New-Object 'System.Collections.Generic.List[object]'
         $matchedWindows = New-Object 'System.Collections.Generic.List[object]'
         foreach ($candidate in @($candidateSnapshot.Candidates)) {
+            if ($SeedHistoryFixture -and ($null -eq $startedPlayniteProcess -or
+                $candidate.ProcessId -ne $runnerMetadata.PlayniteLaunch.ProcessId -or
+                -not $candidate.IsVisible)) { continue }
             $windowResult = [ordered]@{
                 Handle = [Int64]$candidate.Handle
                 HandleHex = [string]$candidate.HandleHex
@@ -919,6 +990,11 @@ function Invoke-GameSaveCenterSidebar {
                         TopLevelWindows = @($candidateSnapshot.TopLevelWindows)
                     }
                 }
+                if ($SeedHistoryFixture) {
+                    $windowResult.Action = 'no-safe-automation-pattern'
+                    $windowResults.Add($windowResult)
+                    continue
+                }
                 try {
                     $item.SetFocus()
                     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
@@ -968,8 +1044,9 @@ if ($startupBlocker) {
     Write-RealHostStartupBlocker -Blocker $startupBlocker
 }
 if ($null -eq $startupBlocker) {
-    Write-Host "[WAITING] 请在 Playnite 左侧点击 GameSaveCenter。将在检测到真实 DashboardView.Loaded 后继续；超时：90 秒。" -ForegroundColor Yellow
-    $deadline = (Get-Date).AddSeconds(90)
+    $deadlineSeconds = if ($SeedHistoryFixture) { 150 } else { 90 }
+    Write-Host "[WAITING] 等待隔离 Playnite 的 DashboardView 验收报告；超时：$deadlineSeconds 秒。" -ForegroundColor Yellow
+    $deadline = (Get-Date).AddSeconds($deadlineSeconds)
     while (-not (Test-Path -LiteralPath $summary)) {
         if ((Get-Date) -gt $deadline) {
             Write-Warning "Timed out waiting for $summary. Check Playnite extension logs."
@@ -981,6 +1058,30 @@ if ($null -eq $startupBlocker) {
             Write-RealHostStartupBlocker -Blocker $startupBlocker
         }
     }
+}
+
+if ($SeedHistoryFixture) {
+    $status = 'not-verified'
+    try {
+        $startedPlayniteProcess.Refresh()
+        if ($startedPlayniteProcess.HasExited) { throw '验收进程已离开。' }
+        $stopIdentity = Get-GscPlayniteProcessStartEvidence -StartedProcess $startedPlayniteProcess `
+            -ExpectedExecutable $PlayniteExecutable -ExpectedUserDataDir $UserDataDir
+        if ($stopIdentity.ProcessId -ne $runnerMetadata.PlayniteLaunch.ProcessId) { throw '验收进程身份已变。' }
+        $shutdownArgs = '--shutdown --userdatadir "{0}"' -f $UserDataDir
+        $stop = Start-Process -FilePath $PlayniteExecutable -WorkingDirectory (Split-Path -Parent $PlayniteExecutable) `
+            -ArgumentList $shutdownArgs -PassThru
+        if (-not $stop.WaitForExit(15000) -or $stop.ExitCode -ne 0 -or -not $startedPlayniteProcess.WaitForExit(15000)) {
+            throw '隔离 Playnite 未按时正常退出；不强制关闭。'
+        }
+        $status = 'graceful'
+    }
+    catch {
+        Write-Warning $_.Exception.Message
+        $status = 'not-verified: ' + $_.Exception.Message
+    }
+    $runnerMetadata.HistoryFixtureShutdown = $status
+    $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
 }
 
 $zip = Join-Path $artifactsRoot 'GameSaveCenter-ui-host-audit.zip'

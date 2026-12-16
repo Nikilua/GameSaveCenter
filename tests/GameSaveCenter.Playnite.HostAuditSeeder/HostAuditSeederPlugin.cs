@@ -43,14 +43,23 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
         {
             Directory.CreateDirectory(directory);
             var catalog = SyntheticGameCatalog.Create(count);
+            var historyFixture = string.Equals(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"), runId, StringComparison.Ordinal);
+            if (historyFixture)
+            {
+                if (catalog.Count < 2)
+                    throw new InvalidOperationException("The history comparison requires two games.");
+                catalog[1].Name = catalog[0].Name;
+            }
             var before = PlayniteApi.Database.Games.ToList();
+            if (historyFixture && before.Count != 0)
+                throw new InvalidOperationException("The history comparison requires a new synthetic game library.");
             var knownIds = new HashSet<string>(before.Select(game => game.GameId).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var knownNames = new HashSet<string>(before.Select(game => game.Name).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var addedCount = 0;
 
             foreach (var metadata in catalog)
             {
-                if (knownIds.Contains(metadata.GameId) || knownNames.Contains(metadata.Name))
+                if (knownIds.Contains(metadata.GameId) || (!historyFixture && knownNames.Contains(metadata.Name)))
                 {
                     continue;
                 }
@@ -64,7 +73,11 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
             var after = PlayniteApi.Database.Games.ToList();
             var presentIds = new HashSet<string>(after.Select(game => game.GameId).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var presentNames = new HashSet<string>(after.Select(game => game.Name).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
-            var presentCount = catalog.Count(item => presentIds.Contains(item.GameId) || presentNames.Contains(item.Name));
+            var presentCount = catalog.Count(item => presentIds.Contains(item.GameId) || (!historyFixture && presentNames.Contains(item.Name)));
+            var first = historyFixture ? after.Single(game => game.GameId == catalog[0].GameId) : null;
+            var second = historyFixture ? after.Single(game => game.GameId == catalog[1].GameId) : null;
+            if (historyFixture && (first!.Id == second!.Id || first.Name != second.Name))
+                throw new InvalidOperationException("The history comparison requires same-name games with distinct Playnite IDs.");
             WriteManifest(manifestPath, new SeedManifest
             {
                 Status = presentCount == catalog.Count ? "seeded" : "partial",
@@ -76,6 +89,8 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
                     .Select(item => item.GameId).ToArray(),
                 AssemblyIdentity = typeof(HostAuditSeederPlugin).Assembly
                     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown",
+                HistoryGameA = first?.Id.ToString("D") ?? string.Empty,
+                HistoryGameB = second?.Id.ToString("D") ?? string.Empty,
                 CompletedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
             });
         }
@@ -109,6 +124,8 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
         json.Append('{')
             .Append("\"status\":\"").Append(Escape(manifest.Status)).Append("\",")
             .Append("\"runId\":\"").Append(Escape(manifest.RunId)).Append("\",")
+            .Append("\"historyGameA\":\"").Append(Escape(manifest.HistoryGameA)).Append("\",")
+            .Append("\"historyGameB\":\"").Append(Escape(manifest.HistoryGameB)).Append("\",")
             .Append("\"requestedCount\":").Append(manifest.RequestedCount).Append(',')
             .Append("\"presentCount\":").Append(manifest.PresentCount).Append(',')
             .Append("\"addedCount\":").Append(manifest.AddedCount).Append(',')
@@ -132,6 +149,8 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
         public int RequestedCount { get; set; }
         public int PresentCount { get; set; }
         public int AddedCount { get; set; }
+        public string HistoryGameA { get; set; } = string.Empty;
+        public string HistoryGameB { get; set; } = string.Empty;
         public string[] GameIds { get; set; } = Array.Empty<string>();
         public string AssemblyIdentity { get; set; } = string.Empty;
         public string CompletedUtc { get; set; } = string.Empty;

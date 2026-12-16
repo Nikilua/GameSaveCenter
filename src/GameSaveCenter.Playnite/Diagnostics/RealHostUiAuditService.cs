@@ -29,7 +29,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
     /// of evidence: embedded-current viewport, controlled-host viewport, and individual
     /// ScrollSurfaceFull captures. It never triggers business actions.
     /// </summary>
-    internal static class RealHostUiAuditService
+    internal static partial class RealHostUiAuditService
     {
         private static readonly ILogger Logger = LogManager.GetLogger();
         private static readonly HashSet<string> CompletedRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -529,6 +529,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             if (verifySyntheticPicker)
                 UiDiagnosticsExporters.WriteJson(pickerChecks, Path.Combine(outputRoot, "shared-picker-embedded-checks.json"));
 
+            await CaptureHostedHistoryFixturesAsync(dashboard, outputRoot, metadata.ThemeMode);
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
         }
 

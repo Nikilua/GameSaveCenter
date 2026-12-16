@@ -12,10 +12,129 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  orbit:
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    name: Orbit · 交互回归和宽屏图
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: 运行独立 WPF 样机（非 Playnite）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw '只允许一次性托管 runner。' }
+          $dir = Join-Path $PWD '.tmp/orbit-check'
+          if (Test-Path -LiteralPath $dir) { throw 'Orbit 需全新输出目录。' }
+          & pwsh -NoProfile -File ./demo/Orbit/Preview.ps1 -Check
+          if ($LASTEXITCODE -ne 0) { throw "Orbit 交互检查失败：$LASTEXITCODE" }
+          $result = Get-Content -LiteralPath (Join-Path $dir 'result.txt') -Raw
+          if ($result.Trim() -ne '104 layouts + interaction checks') { throw "样机检查数不符：$result" }
+          $files = foreach ($i in 0..7) {
+            $png = Get-Item -LiteralPath (Join-Path $dir "$i.png")
+            if ($png.Length -eq 0) { throw "空白图文件：$png" }
+            [ordered]@{ File = $png.Name; SHA256 = (Get-FileHash -LiteralPath $png.FullName).Hash }
+          }
+          [ordered]@{ Commit = (& git rev-parse HEAD); Source = 'Orbit Standalone WPF'; Images = $files } |
+            ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $dir 'evidence.json') -Encoding utf8
+      - name: 保存独立样机结果（与正式版证据分离）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-orbit-check
+          path: |
+            .tmp/orbit-check/*.png
+            .tmp/orbit-check/result.txt
+            .tmp/orbit-check/evidence.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  synthetic-worker:
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    name: P0 · Windows 合成规则和本地传输
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: 真实 CLI（隔离存档、空配置、本地假远端）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw '只允许一次性托管 runner。' }
+          $dir = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'gsc-p0')).FullName
+          $out = (New-Item -ItemType Directory -Path (Join-Path $PWD 'artifacts/p0-windows')).FullName
+          $env:TEMP = $env:TMP = $dir
+          $env:GSC_BUILD_COMMIT = (& git rev-parse HEAD)
+          function Get-VerifiedTool($name, $url, $digest) {
+            $archive = Join-Path $dir "$name.zip"
+            Invoke-WebRequest -Uri $url -OutFile $archive
+            if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $digest) { throw "$name 校验失败。" }
+            $folder = Join-Path $dir $name
+            Expand-Archive -LiteralPath $archive -DestinationPath $folder
+            $items = @(Get-ChildItem -LiteralPath $folder -Recurse -File -Filter "$name.exe")
+            if ($items.Count -ne 1) { throw "$name 应唯一。" }
+            return $items[0].FullName
+          }
+          $ludusavi = Get-VerifiedTool ludusavi 'https://github.com/mtkennerly/ludusavi/releases/download/v0.31.0/ludusavi-v0.31.0-win64.zip' 'f47a8ad8c708f01d2eb124704973beffab205e292f5287a10fc4a101f8d68706'
+          $rclone = Get-VerifiedTool rclone 'https://github.com/rclone/rclone/releases/download/v1.71.2/rclone-v1.71.2-windows-amd64.zip' '4fe815f944b2c47c8a051020e8913728acc9bcf64df8bb85634399d9a1234cdd'
+          $lud = (& $ludusavi --version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $lud -notmatch '\b0\.31\.0\b') { throw "Ludusavi 版本不符：$lud" }
+          $rc = (& $rclone version --config (Join-Path $dir 'empty.conf') | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $rc -notmatch '\bv1\.71\.2\b') { throw "Rclone 版本不符：$rc" }
+          [ordered]@{
+            Commit = $env:GSC_BUILD_COMMIT; SDK = (& dotnet --version); Root = $dir
+            Ludusavi = $lud; Rclone = $rc; LocalOnly = $true
+            LudusaviSHA256 = (Get-FileHash -LiteralPath $ludusavi).Hash
+            RcloneSHA256 = (Get-FileHash -LiteralPath $rclone).Hash
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'tools.json') -Encoding utf8
+          $env:GSC_RULE_TEST_LUDUSAVI = $ludusavi
+          $env:GSC_TEST_RCLONE = $rclone
+          $filter = 'FullyQualifiedName~ManagedSaveRule|FullyQualifiedName~SavePathDetection|FullyQualifiedName~Blueprint|FullyQualifiedName~MediaUploadScopeTests|FullyQualifiedName~SaveCloudScopeTests'
+          & dotnet test tests/GameSaveCenter.Worker.Tests --configuration Release --filter $filter --logger 'trx;LogFileName=windows.trx' --results-directory $out
+          $exit = $LASTEXITCODE
+          [xml]$trx = Get-Content -LiteralPath (Join-Path $out 'windows.trx') -Raw
+          $cases = @($trx.TestRun.Results.UnitTestResult)
+          $cases | Select-Object testName,outcome,duration | Export-Csv -NoTypeInformation -Path (Join-Path $out 'cases.csv')
+          $linuxOnly = 'GameSaveCenter.Worker.Tests.SaveCloudScopeTests.SelectedFilesOnlyAcrossCopyRetryVerifyAndRestore'
+          $bad = @($cases | Where-Object { $_.outcome -ne 'Passed' -and -not ($_.testName -eq $linuxOnly -and $_.outcome -eq 'NotExecuted') })
+          if ($exit -ne 0 -or $bad.Count -ne 0) { throw '存在失败或意外跳过，见 windows.trx。' }
+          foreach ($group in 'MediaUploadScopeTests', 'SaveCloudScopeTests', 'ManagedSaveRuleTests', 'SavePathDetection') {
+            if (-not ($cases | Where-Object { $_.testName -like "*$group*" -and $_.outcome -eq 'Passed' })) { throw "缺少 $group 结果。" }
+          }
+          $source = Get-Content -LiteralPath 'tests/GameSaveCenter.Worker.Tests/ManagedSaveRuleTests.cs' -Raw
+          $real = [regex]::Matches($source, '\[RealCli\]\s+public\s+async\s+Task\s+(\w+)\(')
+          if ($real.Count -lt 7 -or $real.Count -ne [regex]::Matches($source, '\[RealCli\]').Count) { throw '无法核实 RealCli 用例清单。' }
+          foreach ($m in $real) {
+            $name = 'GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.' + $m.Groups[1].Value
+            if (-not ($cases | Where-Object { $_.testName -eq $name -and $_.outcome -eq 'Passed' })) { throw "未实际通过：$name" }
+          }
+          Write-Host "已核对 $($real.Count) 项 RealCli；Linux 专属项不计入通过。"
+      - name: 保存 Windows 原始测试与工具身份
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-p0-windows
+          path: artifacts/p0-windows/
+          if-no-files-found: error
+          retention-days: 7
+
   real-host:
     # Never install or launch code supplied by a fork or a general PR. These jobs are
     # limited to the owner's authorized blueprint staging branch and hosted runners.
-    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215'
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
     name: Playnite 10.56（${{ matrix.stage }}）
     runs-on: windows-latest
     timeout-minutes: 100
@@ -23,14 +142,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - stage: before
-            ref: 692048de12a3f152248fb0ad31aba2df8b453526
+          # The exact no-layout candidate is this round's populated before capture.
+          # Older base commits cannot use the isolated history fixture.
           - stage: after
-            ref: ${{ github.sha }}
+            ref: ${{ github.event.pull_request.head.sha }}
           - stage: after-light-reduced
-            ref: ${{ github.sha }}
+            ref: ${{ github.event.pull_request.head.sha }}
           - stage: root-entry
-            ref: ${{ github.sha }}
+            ref: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: 检出精确验收版本
         uses: actions/checkout@v4
@@ -48,6 +167,9 @@ jobs:
           if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
             throw '仅允许 GitHub 托管、一次性 Windows runner。'
           }
+          $commit = (& git rev-parse HEAD)
+          if ($commit -ne '${{ matrix.ref }}') { throw '验收代码与计划 SHA 不一致。' }
+          "GSC_UI_AUDIT_COMMIT=$commit" >> $env:GITHUB_ENV
           $location = Join-Path $env:RUNNER_TEMP 'gsc-playnite-10.56'
           New-Item -ItemType Directory -Path $location | Out-Null
           $archive = Join-Path $location '10.56.7z'
@@ -88,12 +210,12 @@ jobs:
             DatabasePath = Join-Path $marker.Path 'library'
             AutoBackupEnabled = $false
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
-          if ($env:GSC_BLUEPRINT_STAGE -in 'after', 'after-light-reduced') {
+          if ($env:GSC_BLUEPRINT_STAGE -in 'before', 'before-light-reduced', 'after', 'after-light-reduced') {
             # Seed appearance preferences only in this synthetic plugin data folder.
             # 1 = Light, 2 = Dark. The audit replaces the empty Worker path with the isolated copy.
             $pluginConfig = Join-Path $marker.Path 'ExtensionsData/66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
             New-Item -ItemType Directory -Path $pluginConfig | Out-Null
-            $light = $env:GSC_BLUEPRINT_STAGE -eq 'after-light-reduced'
+            $light = $env:GSC_BLUEPRINT_STAGE -in 'before-light-reduced', 'after-light-reduced'
             @{
               ThemeMode = if ($light) { 1 } else { 2 }
               EnableUiAnimations = -not $light
@@ -102,10 +224,32 @@ jobs:
           }
           # The repository helper refuses existing Playnite processes, resolves all paths
           # under .tmp, verifies the isolated command line, and creates unique Worker pipes.
+          if (-not (Test-Path -LiteralPath './scripts/seed-history-host.py' -PathType Leaf)) {
+            throw '缺少隔离历史数据夹具，不能把空库截图记作历史基线。'
+          }
+          $fixture = @{ SeedHistoryFixture = $true }
           & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `
             -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
-            -SyntheticLibraryCount 64 -SkipInstallTests
+            -SyntheticLibraryCount 64 -SkipInstallTests @fixture
           if ($LASTEXITCODE -ne 0) { throw "Playnite 宿主截图未通过，见 evidence：$LASTEXITCODE" }
+          if ($fixture.SeedHistoryFixture) {
+            $captureFile = Join-Path $evidence 'history-fixture-embedded/fixture-captures.json'
+            $capture = @(Get-Content -LiteralPath $captureFile -Raw | ConvertFrom-Json)
+            if ($capture.Count -ne 8 -or @($capture | Where-Object { -not $_.Image }).Count -gt 0) {
+              throw '同名 A1/B7 的宿主数据未全部确认；不要把空状态或独立渲染当作实际验证。'
+            }
+            foreach ($case in $capture) {
+              $metricPath = Join-Path (Split-Path -Parent $captureFile) ([IO.Path]::ChangeExtension($case.Image, '.history.json'))
+              $metric = Get-Content -LiteralPath $metricPath -Raw | ConvertFrom-Json
+              if (-not $metric.ImageValid -or $metric.Items -ne $case.Count) {
+                throw "未核实 $($case.Label) 的图像或真实历史条数。"
+              }
+            }
+            $mismatches = @($capture | Where-Object Status -eq 'actual-size-differs')
+            if ($mismatches.Count) {
+              Write-Warning "宿主不支持 $($mismatches.Count) 个目标内容区尺寸；实际 DIP 和 WPF 视觉树证据已保留，不能记为目标尺寸通过。"
+            }
+          }
           if ($env:GSC_BLUEPRINT_STAGE -in 'after', 'after-light-reduced') {
             $checksFile = Join-Path $evidence 'shared-picker-embedded-checks.json'
             $captures = @(Get-Content -LiteralPath $checksFile -Raw | ConvertFrom-Json)
@@ -131,6 +275,18 @@ jobs:
           $env:GSC_INSTALL_RUN_LOG_PATH = Join-Path $evidence 'one-click-install.log'
           $env:GSC_INSTALL_REPORT_PATH = Join-Path $evidence 'install-report.txt'
           $entry = Get-Item -LiteralPath 'GameSaveCenter-一键构建安装运行.cmd'
+          . ./scripts/PlayniteHostIsolation.ps1
+          Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+          Assert-GscProcessCommandLineInspectionAvailable
+          $approved = Resolve-GscRepositoryScopedPath -RepositoryRoot $PWD.Path -Path $env:GSC_ISOLATED_PLAYNITE_USER_DATA_DIR -ScopeRootName '.tmp'
+          $exe = Assert-GscPlayniteExecutable -PlayniteExecutable $env:GSC_ISOLATED_PLAYNITE_EXECUTABLE
+          $trustedRoot = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP 'gsc-playnite-10.56/portable')) + [IO.Path]::DirectorySeparatorChar
+          if ($approved -ne $profile -or -not $exe.StartsWith($trustedRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            throw '缺失隔离目录或便携宿主不在本次解包目录。'
+          }
+          if (-not (Get-Content -LiteralPath $entry.FullName -Raw).Contains('call "%~dp0GameSaveCenter-Run.cmd"')) {
+            throw '根入口未按要求调用 GameSaveCenter-Run.cmd。'
+          }
           & $entry.FullName
           $code = $LASTEXITCODE
           [ordered]@{
@@ -140,6 +296,33 @@ jobs:
             ExitCode = $code
           } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'root-entry.json') -Encoding UTF8
           if ($code -ne 0) { throw "根入口失败，保留原始退出码与诊断：$code" }
+          $report = Get-Content -LiteralPath $env:GSC_INSTALL_REPORT_PATH -Encoding UTF8
+          if ($report -notcontains 'Playnite启动状态：verified-isolated-process' -or
+              $report -notcontains "Playnite用户数据目录：$profile" -or
+              $report -notcontains "Worker数据目录：$(Join-Path $profile 'GameSaveCenter')" -or
+              @($report -match '^Worker IPC：GameSaveCenter\.Worker\.Isolated\.[0-9a-f]{32}$').Count -ne 1 -or
+              @($report -match '^  SHA-256：[0-9a-f]{64}$').Count -ne 6) {
+            throw '未核实隔离宿主、Worker 配置或六程序集身份。'
+          }
+      - name: 历史首屏合成样本（RenderHarness 离屏，非 Playnite）
+        if: always() && matrix.stage == 'after'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw '只允许一次性托管 runner。' }
+          if (-not (Test-Path -LiteralPath 'tests/GameSaveCenter.RenderHarness/HistoryFirstScreenAudit.cs')) {
+            $entryPoint = Get-Content -LiteralPath 'tests/GameSaveCenter.RenderHarness/Program.cs' -Raw
+            if ($entryPoint -notmatch 'history-first-screen') {
+              Write-Warning '当前提交无历史首屏测量命令，不能将已有截图当作测量。'
+              exit 0
+            }
+          }
+          $env:GSC_RENDER_SAMPLE_UTC = '2026-12-16T08:00:00Z'
+          $env:GSC_BUILD_COMMIT = (& git rev-parse HEAD)
+          & dotnet build tests/GameSaveCenter.RenderHarness -c Release -m:1 -nodeReuse:false -p:NuGetAudit=false
+          if ($LASTEXITCODE -ne 0) { throw '历史首屏测量编译失败。' }
+          & ./tests/GameSaveCenter.RenderHarness/bin/Release/net472/GameSaveCenter.RenderHarness.exe history-first-screen (Join-Path $PWD 'artifacts/ui-qa/blueprint-host/history-first-screen')
+          if ($LASTEXITCODE -ne 0) { throw '历史首屏测量失败。' }
       - name: 上传验收截图与诊断
         if: always()
         uses: actions/upload-artifact@v4
