@@ -69,7 +69,6 @@ namespace GameSaveCenter.Playnite.Views
         public SaveCenterView()
         {
             InitializeComponent();
-            SizeChanged += (_, e) => SaveScopeBanner.SetViewportHeight(e.NewSize.Height);
             IsVisibleChanged += (_, __) => { if (!IsVisible) StopSelectionFades(); };
             TextCompositionManager.AddPreviewTextInputStartHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionStarted);
             TextCompositionManager.AddPreviewTextInputUpdateHandler(SaveHistorySearchTextBox, OnHistorySearchCompositionUpdated);
