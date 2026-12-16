@@ -367,6 +367,54 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw '历史首屏测量编译失败。' }
           & ./tests/GameSaveCenter.RenderHarness/bin/Release/net472/GameSaveCenter.RenderHarness.exe history-first-screen (Join-Path $PWD 'artifacts/ui-qa/blueprint-host/history-first-screen')
           if ($LASTEXITCODE -ne 0) { throw '历史首屏测量失败。' }
+      - name: 受控 WPF 历史详情逐帧（非 Playnite 录像）
+        if: always() && matrix.stage == 'after'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
+              $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
+              $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') { throw '只允许一次性托管 Windows。' }
+          $commit = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -ne $env:GSC_UI_AUDIT_COMMIT) { throw '未核实精确 SHA。' }
+          $out = Join-Path $PWD 'artifacts/history-motion-wpf'
+          if (Test-Path -LiteralPath $out) { throw '采集根必须全新。' }
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $env:GSC_BUILD_COMMIT = $commit
+          $env:GSC_MOTION_EVIDENCE_PATH = Join-Path $out 'clock.csv'
+          $env:GSC_HISTORY_MOTION_FRAME_DIRECTORY = Join-Path $out 'frames'
+          $case = 'GameSaveCenter.Playnite.Tests.R08MotionReverseBehaviorTests.SaveInspectorRapidCloseOpenContinuesFromTheCurrentVisualValue'
+          & dotnet test tests/GameSaveCenter.Playnite.Tests -c Release -m:1 --filter "FullyQualifiedName=$case" `
+              --logger 'trx;LogFileName=history-motion.trx' --results-directory $out
+          if ($LASTEXITCODE -ne 0) { throw 'R08 动效回归未通过。' }
+          [xml]$trx = Get-Content -LiteralPath (Join-Path $out 'history-motion.trx') -Raw
+          $tests = @($trx.TestRun.Results.UnitTestResult)
+          if ($tests.Count -ne 1 -or $tests[0].testName -ne $case -or $tests[0].outcome -ne 'Passed') { throw '没有实际通过目标用例。' }
+          $reports = @(Get-ChildItem -LiteralPath $env:GSC_HISTORY_MOTION_FRAME_DIRECTORY -File -Filter '*.json')
+          if ($reports.Count -ne 1) { throw '缺少唯一逐帧报告。' }
+          $report = Get-Content -LiteralPath $reports[0].FullName -Raw | ConvertFrom-Json
+          if ($report.Commit -ne $commit -or $report.Source -ne 'ControlledWpfWindow-ProductionSaveCenterView-SyntheticHistory' -or
+              $report.CaptureError) { throw '逐帧身份或渲染无效。' }
+          foreach ($phase in 'details-open', 'details-close') {
+              $middle = @($report.Frames | Where-Object { $_.Phase -eq $phase -and $_.Kind -eq 'animated-middle' -and $_.Source -eq 'rendering' })
+              if ($middle.Count -lt 2 -or @($middle.RenderingMs | Sort-Object -Unique).Count -lt 2) { throw "$phase 不足两张独立中间帧。" }
+          }
+          $reduced = @($report.Frames | Where-Object Kind -eq 'reduced-state')
+          if ($reduced.Count -ne 2 -or $reduced[0].Visibility -ne 'Visible' -or $reduced[1].Visibility -ne 'Collapsed' -or
+              @($reduced | Where-Object { $_.OpacityAnimated -or $_.OffsetAnimated }).Count -ne 0) {
+              throw '没有证明减少动效即时开/关且无时钟。'
+          }
+          foreach ($image in $report.Frames) {
+              if ((Get-Item -LiteralPath (Join-Path $env:GSC_HISTORY_MOTION_FRAME_DIRECTORY $image.File)).Length -le 8) { throw 'PNG 缺失。' }
+          }
+      - name: 保存历史详情逐帧证据
+        if: always() && matrix.stage == 'after'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-history-motion-wpf
+          path: artifacts/history-motion-wpf/
+          if-no-files-found: warn
+          retention-days: 7
       - name: 上传验收截图与诊断
         if: always() && matrix.stage != 'backup-smoke'
         uses: actions/upload-artifact@v4
