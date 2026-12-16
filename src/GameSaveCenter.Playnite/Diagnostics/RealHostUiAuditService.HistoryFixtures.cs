@@ -138,6 +138,7 @@ internal static partial class RealHostUiAuditService
         var closeButton = saves?.FindName("SaveHistoryCloseInspectorButton") as ButtonBase;
         var inspector = saves?.FindName("SaveHistoryInspectorFrame") as FrameworkElement;
         var grid = saves?.FindName("SaveHistoryGrid") as DataGrid;
+        var table = saves?.FindName("SaveHistoryTableFrame") as FrameworkElement;
         var scroll = saves?.FindName("SaveHistoryPageScrollViewer") as ScrollViewer;
         var offset = scroll?.VerticalOffset ?? 0;
         var selected = (grid?.SelectedItem as BackupVersionDto)?.BackupId;
@@ -146,6 +147,30 @@ internal static partial class RealHostUiAuditService
         var status = "details-toggle-unavailable-in-this-layout";
         if (button == null || inspector == null || string.IsNullOrEmpty(selected))
             return new { stem, requestedSizeMatched, input, status, closed, opened };
+
+        if (table != null && ReferenceEquals(table.Parent, inspector.Parent)
+            && Grid.GetRow(inspector) == Grid.GetRow(table) && Grid.GetColumn(inspector) > Grid.GetColumn(table))
+        {
+            // The desktop inspector follows selection; it is not the compact drawer.
+            // Report the observed panes without counting a nonexistent toggle as exercised.
+            var tableInViewport = grid != null && HasHostedViewportArea(grid, dashboard);
+            var inspectorInViewport = HasHostedViewportArea(inspector, dashboard);
+            var sameSelection = SameSelection();
+            var versionIdInViewport = FindVisualChildren<TextBlock>(inspector).Any(text =>
+                AutomationProperties.GetName(text) == "所选版本编号"
+                && string.Equals(text.Text, selected, StringComparison.Ordinal)
+                && HasHostedViewportArea(text, dashboard));
+            var toggleHidden = button.Visibility == Visibility.Collapsed && closeButton?.Visibility == Visibility.Collapsed;
+            var persistentLayoutObserved = tableInViewport && inspectorInViewport && sameSelection && versionIdInViewport && toggleHidden;
+            return new { stem, requestedSizeMatched, input = "verified-host-layout-observation; no input",
+                status = persistentLayoutObserved ? "persistent-layout-confirmed-open-close-not-verified" : "persistent-layout-unverified",
+                ContractStatus = "open-close-and-return-focus-not-verified",
+                closed, opened, SelectedBackupId = selected, TableInViewport = tableInViewport,
+                InspectorInViewport = inspectorInViewport, SelectionRetained = sameSelection,
+                VersionIdInViewport = versionIdInViewport, CompactToggleHidden = toggleHidden,
+                PersistentImage = persistentLayoutObserved ? stem + ".png" : null,
+                OpenCloseVerified = false, InspectorRestoredClosed = (bool?)null, FocusRestoredToOpenControl = (bool?)null };
+        }
 
         try
         {
@@ -195,7 +220,8 @@ internal static partial class RealHostUiAuditService
         return new { stem, requestedSizeMatched, input, status, closed, opened, SelectedBackupId = selected,
             OpenControl = button.Name, OpenLabel = openLabel, CloseControl = closeControl, CloseLabel = closeLabel,
             InspectorRestoredClosed = !inspector.IsVisible, SelectionRestored = SameSelection(),
-            FocusRestoredToOpenControl = button.IsKeyboardFocusWithin };
+            FocusRestoredToOpenControl = button.IsKeyboardFocusWithin,
+            FourthRowAndFilterExercised = false };
 
         string Label(ButtonBase candidate)
         {
