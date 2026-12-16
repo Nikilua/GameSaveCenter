@@ -45,7 +45,8 @@ internal static partial class RealHostUiAuditService
                     new[] { ("MaintenanceTabControl", "诊断"), ("MaintenanceDiagnosticsSubTabs", "问题列表") }),
                 ("maintenance-overview", WorkspaceKind.Maintenance, typeof(MaintenanceView),
                     new[] { ("MaintenanceTabControl", "诊断"), ("MaintenanceDiagnosticsSubTabs", "诊断概览") }),
-                ("maintenance-process", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "进程映射") })
+                ("maintenance-process", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "进程映射") }),
+                ("maintenance-cloud-queue", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "云端队列") })
             };
 
             foreach (var size in new[] { (Width: 980, Height: 640), (Width: 620, Height: 500) })
