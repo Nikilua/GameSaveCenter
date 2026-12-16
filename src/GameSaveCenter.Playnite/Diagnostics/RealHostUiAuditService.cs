@@ -1274,7 +1274,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 HistoryFirstScreenProbe.Write(root, Path.ChangeExtension(path, ".history.json"), metadata.CaptureOrigin, scale, route, metadata.CommitSha);
             }
 
-            CheckChildLayoutOverflow(root, outputRoot);
+            CheckChildLayoutOverflow(root, outputRoot, route, workspace);
             var expected = UiDiagnosticsExporters.ExpectedBitmapSize(root, scale);
             var actual = UiDiagnosticsExporters.ReadPngSize(path);
             var validated = actual.HasValue
@@ -1560,7 +1560,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
             }
         }
 
-        internal static void CheckChildLayoutOverflow(FrameworkElement root, string outputRoot)
+        internal static void CheckChildLayoutOverflow(
+            FrameworkElement root, string outputRoot, string? route = null, string? workspace = null)
         {
             try
             {
@@ -1569,6 +1570,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 if (rootWidth <= 0 || rootHeight <= 0)
                     return;
                 var real = new List<string>();
+                var realSources = new List<string>();
                 var scrollable = new List<string>();
                 var decorative = new List<string>();
                 var falsePositive = new List<string>();
@@ -1595,6 +1597,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     {
                         case OverflowClassification.RealFixedLayoutOverflow:
                             real.Add(detail);
+                            if (realSources.Count < 4)
+                                realSources.Add(DescribeFixedOverflowSource(child, root));
                             break;
                         case OverflowClassification.IntentionalScrollableOverflow:
                             scrollable.Add(detail);
@@ -1611,7 +1615,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 {
                     WriteGate(
                         "CHILD_LAYOUT_OVERFLOW",
-                        "Fixed layout children exceed Dashboard bounds: " + string.Join("; ", real.Take(8)),
+                        "Fixed layout children exceed Dashboard bounds: " + string.Join("; ", real.Take(8))
+                            + $" [route={LayoutDiagnosticToken(route)}; workspace={LayoutDiagnosticToken(workspace)}; "
+                            + string.Join(" | ", realSources) + "]",
                         outputRoot);
                 }
                 else
@@ -1639,6 +1645,42 @@ namespace GameSaveCenter.Playnite.Diagnostics
             {
                 Logger.Debug(ex, "Real host audit child layout overflow check failed.");
             }
+        }
+
+        private static string DescribeFixedOverflowSource(FrameworkElement child, FrameworkElement root)
+        {
+            // Use code identities only: no bindings, event arguments, content,
+            // automation names, tooltips, paths or model values.
+            var ancestors = new List<string>();
+            Control? owner = child.TemplatedParent as Control;
+            for (var node = VisualTreeHelper.GetParent(child); node != null && ancestors.Count < 6;
+                 node = VisualTreeHelper.GetParent(node))
+            {
+                if (owner == null && node is Control control)
+                    owner = control;
+                ancestors.Add(LayoutElementIdentity(node));
+                if (ReferenceEquals(node, root))
+                    break;
+            }
+
+            return $"{LayoutElementIdentity(child)}: owner={LayoutElementIdentity(owner)}, "
+                + $"templateOwner={LayoutElementIdentity(child.TemplatedParent)}, ancestors={string.Join(">", ancestors)}";
+        }
+
+        private static string LayoutElementIdentity(DependencyObject? element)
+        {
+            if (element == null)
+                return "unspecified";
+            var type = LayoutDiagnosticToken(element.GetType().Name);
+            var name = (element as FrameworkElement)?.Name;
+            return string.IsNullOrEmpty(name) ? type : type + "#" + LayoutDiagnosticToken(name);
+        }
+
+        private static string LayoutDiagnosticToken(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return "unspecified";
+            return new string(value.Take(64).Select(c => char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.' ? c : '_').ToArray());
         }
 
         internal static OverflowClassification ClassifyOverflow(FrameworkElement element)
