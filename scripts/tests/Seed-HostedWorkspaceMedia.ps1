@@ -33,13 +33,18 @@ $Profile = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $Profile 
 $marker = Get-Content -LiteralPath (Resolve-FixturePath (Join-Path $Profile '.gsc-playnite-audit-profile.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
 $seed = Resolve-FixturePath (Join-Path $Profile 'audit-fixtures')
 $history = Get-Content -LiteralPath (Resolve-FixturePath (Join-Path $seed 'history-fixture.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
+$library = Get-Content -LiteralPath (Resolve-FixturePath (Join-Path $seed 'synthetic-library-manifest.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
+$fixtureTitle = 'GSC Audit Synthetic 001'
 $a = [Guid]$history.games.A1
 $b = [Guid]$history.games.B7
 if ($marker.SchemaVersion -ne 2 -or $marker.CreatedBy -cne 'blueprint-host-ci' -or
     $marker.RepositoryRoot -ne $root -or $marker.ProfilePath -ne $Profile -or
     ([Guid]$marker.ProfileId) -eq [Guid]::Empty -or $marker.ProfileId -ne $history.profileId -or
     $seed -ne $env:GSC_UI_AUDIT_SEED_DIRECTORY -or $history.status -cne 'seeded' -or
-    $RunId -ne [Guid]$history.runId -or $a -eq [Guid]::Empty -or $b -eq [Guid]::Empty -or $a -eq $b) {
+    $RunId -ne [Guid]$history.runId -or $a -eq [Guid]::Empty -or $b -eq [Guid]::Empty -or $a -eq $b -or
+    $history.title -cne $fixtureTitle -or $library.status -cne 'seeded' -or
+    -not ([string]$library.assemblyIdentity).EndsWith("+$ExpectedCommit", [StringComparison]::OrdinalIgnoreCase) -or
+    [Guid]$library.runId -ne $RunId -or [Guid]$library.historyGameA -ne $a -or [Guid]$library.historyGameB -ne $b) {
     throw 'Media fixture profile and synthetic A/B identities do not match this run.'
 }
 $aId = $a.ToString('D')
@@ -111,6 +116,37 @@ if ($emptySources.Count -ne 0 -or $emptyInbox.totalCount -ne 0 -or $emptyA.total
     throw 'The media fixture may only run from an empty Worker index.'
 }
 
+# The history fixture writes only version rows; its manifest can appear before
+# the plugin's queued library export registers the games in the Worker catalog.
+# Validate the actual catalog, and bootstrap only the two independently verified
+# synthetic descriptors when absent. Never retry a failed media mutation.
+function Get-VerifiedFixtureCatalog {
+    $dashboard = Invoke-FixtureIpc 'dashboard.get'
+    if ($dashboard.workerHealthy -ne $true -or $dashboard.workerBuildIdentity -ne $handshake.buildIdentity) {
+        throw 'Unexpected Worker catalog identity.'
+    }
+    foreach ($id in $aId, $bId) {
+        $rows = @($dashboard.games | Where-Object { $_.playniteId -eq $id })
+        if ($rows.Count -gt 1 -or ($rows.Count -eq 1 -and $rows[0].name -cne $fixtureTitle)) {
+            throw 'Worker catalog conflicts with the exact synthetic Playnite game.'
+        }
+        if ($rows.Count -eq 1) { $rows[0].playniteId }
+    }
+}
+
+$knownFixtureGames = @(Get-VerifiedFixtureCatalog)
+$missingFixtureGames = @(@($aId, $bId) | Where-Object { $_ -notin $knownFixtureGames })
+Write-Host "[MEDIA FIXTURE] Worker catalog missing $($missingFixtureGames.Count) synthetic game(s) before import."
+foreach ($id in $missingFixtureGames) {
+    $sync = Invoke-FixtureIpc 'games.descriptor.sync' @{descriptor = @{playniteId = $id; name = $fixtureTitle}}
+    if ($sync.accepted -ne $true -or $sync.playniteId -ne $id) { throw 'Worker did not register the exact synthetic game.' }
+}
+$verifiedFixtureGames = @(Get-VerifiedFixtureCatalog)
+if ($verifiedFixtureGames.Count -ne 2) { throw 'The verified A/B identities are not available in the Worker catalog.' }
+# Send the literal persisted identifiers to the case-sensitive Worker lookup.
+$aId = @($verifiedFixtureGames | Where-Object { $_ -eq $aId })[0]
+$bId = @($verifiedFixtureGames | Where-Object { $_ -eq $bId })[0]
+
 New-Item -ItemType Directory -Path $inputDir | Out-Null
 & python -B -c 'import importlib,sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); draw=importlib.import_module("seed-comfort-a2c-host").make_scene; [draw(i,Path(sys.argv[2]) / ("capture-%02d.png" % i)) for i in range(1,4)]' (Join-Path $root 'scripts') $inputDir
 if ($LASTEXITCODE -ne 0) { throw 'Could not create the three synthetic PNGs.' }
@@ -153,8 +189,14 @@ if (@($imports.MediaId | Select-Object -Unique).Count -ne 3 -or @($imports.Sha25
 }
 $toAssign = @($imports | Where-Object FileName -eq 'capture-01.png')[0]
 $assigned = Invoke-FixtureIpc 'media.reassign.batch' @{mediaIds = @($toAssign.MediaId); targetPlayniteId = $bId}
-if (@($assigned.failures).Count -ne 0 -or @($assigned.updatedItems).Count -ne 1 -or
-    $assigned.updatedItems[0].mediaId -ne $toAssign.MediaId) { throw 'The real Worker did not assign the expected ID.' }
+if (@($assigned.failures).Count -ne 0) {
+    $detail = ([string]$assigned.failures[0].errorMessage).Replace($Profile, '[isolated profile]') -replace '[\r\n]', ' '
+    if ($detail.Length -gt 512) { $detail = $detail.Substring(0, 512) }
+    throw "Worker rejected media reassignment for the verified synthetic B: $detail"
+}
+if (@($assigned.updatedItems).Count -ne 1 -or $assigned.updatedItems[0].mediaId -ne $toAssign.MediaId) {
+    throw "Worker media reassignment returned an unexpected set (updated: $(@($assigned.updatedItems).Count))."
+}
 
 $inbox = Invoke-FixtureIpc 'media.inbox.page' @{limit = 10}
 $gameA = Invoke-FixtureIpc 'media.page' @{playniteId = $aId; limit = 10}
@@ -177,6 +219,7 @@ $result = @{
     RunId = $RunId.ToString('D'); Commit = $ExpectedCommit; WorkerBuild = $handshake.buildIdentity
     ProfileId = $marker.ProfileId; Source = 'IsolatedRealWorkerPrivateIpc'; A = $aId; B = $bId
     ImportTaskId = $tasks[0].taskId; LocalOnly = $true; ExternalTransferEnabled = $false
+    RegisteredMissingSyntheticGameCount = $missingFixtureGames.Count
     InboxBefore = 3; InboxAfter = 2; TotalA = 0; SummaryB = $summaryB
     Media = @($actualB); Inbox = $actualInbox
 }
