@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-16",
+  "removedFiles": [
+    {
+      "formerPath": "docs/design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/host-screen-gallery-order-current-b78eee24-20261216.png",
+      "bytes": 2599652,
+      "sha256": "CE4386B394F94D0FF61E837E68391B52A467C8BD7D0B9CB8593DAE34897D42A0",
+      "reason": "Screenshot showed ChatGPT instead of Playnite"
+    },
+    {
+      "formerPath": "docs/design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/host-screen-gallery-order-current-b78eee24-20261216-second.png",
+      "bytes": 6109,
+      "sha256": "0F52608DD021E7069EF19F9D8F46F6D651AAF5CBAC5154465092DE3574CF8514",
+      "reason": "Screenshot was black"
+    }
+  ],
+  "logicalDeletedBytes": 2605761,
+  "volumeFreeBytes": {
+    "D": {
+      "before": 1114333184,
+      "after": 1116942336,
+      "delta": 2609152
+    },
+    "C": {
+      "before": 4594847744,
+      "after": 4588412928,
+      "delta": -6434816
+    }
+  },
+  "retainedReason": "Current synthetic profile, current host runtime and referenced WPF evidence remain in use. No unrelated .tmp or artifacts directories were deleted."
+}

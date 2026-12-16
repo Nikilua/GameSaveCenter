@@ -1,3 +1,7 @@
+## 2026-12-16 同档任务 1/2 场景补验
+
+同一 b78eee24f480de0b9f0d6d59d1442ca964b59188 隔离 Playnite profile 增补两个同名游戏、A1/B7历史、source-a/source-b 差异、3张不同截图与1条离线媒体的证据。Worker dashboard 同 SHA 显示健康且识别两款合成游戏。Task1 状态更新为「已实施并验证」。Task2 在同一 profile 核对A/B差异及交换、仅将B的8条通知标记已读、A/全局未读保持、第三张回顾图上移及PNG渲染。截图来自宿主 WPF 视觉树。目录复选框的键盘展开和 OS 保存对话框仍待真实输入，Task2 登记「待验及原因」。
+
 ## 2026-12-16 连续新档提示复核
 
 产品 b78eee24f480de0b9f0d6d59d1442ca964b59188 的隔离 Playnite 连续两次后台停止 B，版本 4→6，提示累计 2 个，旧选择保持，定位后提示消失。任务 3 登记“已实施并验证”。操作由测试扩展调用真实控件，截图为宿主 WPF 视觉树渲染。任务 1、2、18 的完整矩阵仍待验。隔离宿主正常退出 0，Worker 已退出。产品根入口与 Windows 双 SDK 门禁沿用同 SHA 的记录。本批仅文档和证据。[连续序列](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/README.md)。
