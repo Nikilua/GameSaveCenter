@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using GameSaveCenter.Playnite.Infrastructure;
 
 namespace GameSaveCenter.Playnite.Views
 {
@@ -8,17 +9,47 @@ namespace GameSaveCenter.Playnite.Views
     {
         private bool compact;
         private bool shortHost;
+        private bool compactWithoutArtwork;
+        private bool hasArtworkReference;
 
         public BlueprintGameBanner()
         {
             InitializeComponent();
             SizeChanged += (_, __) => ApplyLayout();
+            Art.ArtworkContextChanged += (_, __) => UpdateArtworkLayout();
         }
 
         public bool Compact
         {
             get => compact;
             set { compact = value; ApplyLayout(); }
+        }
+
+        /// <summary>Opt-in: keep a full artwork banner only for games with a Playnite image reference.</summary>
+        public bool CompactWithoutArtwork
+        {
+            get => compactWithoutArtwork;
+            set
+            {
+                compactWithoutArtwork = value;
+                UpdateArtworkLayout();
+            }
+        }
+
+        private void UpdateArtworkLayout()
+        {
+            if (!compactWithoutArtwork) return;
+            // Do not probe the disk or wait on bitmap decoding for layout decisions.
+            // A stable SDK reference avoids shifting rows when an image finishes fading in.
+            hasArtworkReference = Art.HasLocalArtworkReference();
+            ApplyLayout();
+        }
+
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.Property == AdaptiveThemePaletteFactory.HighContrastActiveProperty && CompactWithoutArtwork && Surface != null)
+                ApplyLayout();
         }
 
         internal void SetViewportHeight(double height)
@@ -31,10 +62,12 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ApplyLayout()
         {
-            var plain = shortHost || ActualWidth < 540;
+            var plain = shortHost || ActualWidth < 540 || (compactWithoutArtwork
+                && (!hasArtworkReference || SystemParameters.HighContrast || AdaptiveThemePaletteFactory.GetHighContrastActive(this)));
             Art.Visibility = plain ? Visibility.Collapsed : Visibility.Visible;
-            Scope.Visibility = compact || plain ? Visibility.Collapsed : Visibility.Visible;
+            Scope.Visibility = compact || (plain && !compactWithoutArtwork) ? Visibility.Collapsed : Visibility.Visible;
             Actions.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            Actions.Margin = plain && compactWithoutArtwork ? new Thickness(0, 6, 0, 0) : new Thickness(0, 14, 0, 0);
             Title.FontSize = plain ? 17 : compact ? 22 : 26;
             Surface.MinHeight = plain ? 0 : compact ? 112 : 192;
             Summary.Margin = plain ? new Thickness(12, 8, 12, 8) :

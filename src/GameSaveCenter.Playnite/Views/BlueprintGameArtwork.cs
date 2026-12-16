@@ -24,6 +24,16 @@ namespace GameSaveCenter.Playnite.Views
         public GameStatusDto? Game { get => (GameStatusDto?)GetValue(GameProperty); set => SetValue(GameProperty, value); }
         public DashboardViewModel? Owner { get => (DashboardViewModel?)GetValue(OwnerProperty); set => SetValue(OwnerProperty, value); }
 
+        internal event EventHandler? ArtworkContextChanged;
+
+        internal bool HasLocalArtworkReference()
+        {
+            var owner = Owner;
+            var id = Game?.PlayniteId;
+            return owner != null && !string.IsNullOrWhiteSpace(id)
+                && (owner.GetLibraryArtwork(id!, cover: false) != null || owner.GetLibraryArtwork(id!, cover: true) != null);
+        }
+
         private readonly Rectangle previous = new Rectangle();
         private readonly Rectangle current = new Rectangle();
         private CancellationTokenSource? loading;
@@ -78,7 +88,11 @@ namespace GameSaveCenter.Playnite.Views
         }
 
         private static void OnSourceChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
-            => ((BlueprintGameArtwork)target).UpdateSource(true);
+        {
+            var artwork = (BlueprintGameArtwork)target;
+            artwork.ArtworkContextChanged?.Invoke(artwork, EventArgs.Empty);
+            artwork.UpdateSource(true);
+        }
 
         private void StopFade()
         {

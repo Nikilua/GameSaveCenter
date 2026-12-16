@@ -13,11 +13,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             ? (IsDashboardSnapshotLoaded ? $"显示上次快照 · {OverviewSnapshotUpdatedDisplay}" : "尚未取得快照")
             : IsDashboardSnapshotLoaded ? OverviewSnapshotUpdatedDisplay : "正在读取…";
 
+        public string LibrarySnapshotCompactTime => OverviewSnapshotDisplay.LibraryHeading(
+            IsDashboardSnapshotLoaded, IsLibrarySnapshotStale, Snapshot.GeneratedUtc);
+
         private void UpdateLibraryRefreshState(bool failed)
         {
             libraryRefreshFailed = failed;
             OnPropertyChanged(nameof(IsLibrarySnapshotStale));
             OnPropertyChanged(nameof(LibrarySnapshotTime));
+            OnPropertyChanged(nameof(LibrarySnapshotCompactTime));
             if (failed) NotifyOverviewPriorityChanged();
         }
 

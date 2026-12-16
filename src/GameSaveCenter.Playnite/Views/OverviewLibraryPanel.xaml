@@ -14,11 +14,11 @@
         </Style>
     </UserControl.Resources>
     <StackPanel>
-        <views:BlueprintGameBanner x:Name="GameBanner"/>
+        <views:BlueprintGameBanner x:Name="GameBanner" CompactWithoutArtwork="True"/>
         <DockPanel Margin="0,16,0,8">
             <TextBlock DockPanel.Dock="Left" Style="{DynamicResource GscBlueprintSectionTitle}" Text="全库概览"/>
-            <TextBlock Style="{DynamicResource GscBlueprintSecondaryText}" Text="{Binding LibrarySnapshotTime}"
-                       ToolTip="{Binding OverviewSnapshotUpdatedDisplay}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <TextBlock Style="{DynamicResource GscBlueprintSecondaryText}" Text="{Binding LibrarySnapshotCompactTime, FallbackValue={x:Null}}"
+                       ToolTip="{Binding LibrarySnapshotTime}" AutomationProperties.HelpText="{Binding LibrarySnapshotTime}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </DockPanel>
         <Border Style="{DynamicResource GscBlueprintCard}" Padding="8,4">
             <UniformGrid x:Name="Totals" Columns="4">
@@ -74,7 +74,7 @@
                                CommandParameter="{Binding PlayniteId}" AutomationProperties.Name="{Binding Name, StringFormat=切换到 {0}}"
                                AutomationProperties.HelpText="{Binding IdentityDisplay}">
                         <ui:Button.ToolTip>
-                            <StackPanel><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding IdentityDisplay}"/></StackPanel>
+                            <StackPanel><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding PlatformDisplay}"/><TextBlock Text="{Binding IdentityDisplay}"/></StackPanel>
                         </ui:Button.ToolTip>
                         <Border CornerRadius="8" infra:RoundedClipBehavior.ClipToRoundedCorners="True">
                             <StackPanel>
@@ -83,7 +83,11 @@
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource GscSecondaryTextBrush}"/>
                                     <views:BlueprintGameArtwork Game="{Binding}" Owner="{Binding DataContext, RelativeSource={RelativeSource AncestorType=views:OverviewLibraryPanel}}"/>
                                 </Grid>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="12,9" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Margin="12,7">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding PlatformDisplay}" Style="{DynamicResource GscBlueprintSecondaryText}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </ui:Button>
