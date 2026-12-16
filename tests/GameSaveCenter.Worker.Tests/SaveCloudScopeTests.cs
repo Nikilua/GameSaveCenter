@@ -27,8 +27,11 @@ public sealed class SaveCloudScopeTests : IDisposable
     private const string Diff = "backup-20261215T000001Z-diff.zip";
     private readonly CancellationToken ct = CancellationToken.None;
 
-    public SaveCloudScopeTests()
+    private readonly Xunit.Abstractions.ITestOutputHelper output;
+
+    public SaveCloudScopeTests(Xunit.Abstractions.ITestOutputHelper output)
     {
+        this.output = output;
         options = new WorkerOptions
         {
             DataDirectory = root, EnableCloudUpload = true,
@@ -259,9 +262,11 @@ public sealed class SaveCloudScopeTests : IDisposable
         var rcloneExe = Environment.GetEnvironmentVariable("GSC_SYNTHETIC_RCLONE")!;
         var config = Directory.CreateDirectory(Path.Combine(root, "config")).FullName;
         var source = Directory.CreateDirectory(Path.Combine(root, "source")).FullName;
+        var target = Directory.CreateDirectory(Path.Combine(root, "restored")).FullName;
         await File.WriteAllTextAsync(Path.Combine(config, "manifest.yaml"), "{}");
         await File.WriteAllTextAsync(Path.Combine(config, "config.yaml"),
-            $"customGames:\n  - name: {Match}\n    files:\n      - '{source}/*.dat'\n");
+            $"customGames:\n  - name: {Match}\n    files:\n      - '{source}/*.dat'\n" +
+            $"redirects:\n  - kind: restore\n    source: '{source}'\n    target: '{target}'\n");
         options.LudusaviExecutable = Path.Combine(root, "synthetic-ludusavi");
         await File.WriteAllTextAsync(options.LudusaviExecutable,
             $"#!/bin/sh\nexport HOME='{root}' XDG_CONFIG_HOME='{config}'\nexec \"$GSC_SYNTHETIC_LUDUSAVI\" --config '{config}' --no-manifest-update \"$@\"\n");
@@ -279,6 +284,11 @@ public sealed class SaveCloudScopeTests : IDisposable
         await File.WriteAllTextAsync(Path.Combine(remoteB, "b.dat"), "original remote B");
         await File.WriteAllTextAsync(Path.Combine(options.LudusaviBackupDirectory, "unowned.dat"), "unowned");
         var request = new BackupRequestDto { PlayniteIds = new List<string> { Id }, Force = true };
+        static string Digest(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+        static string[] Manifest(string path) => Directory.GetFiles(path, "*", SearchOption.AllDirectories)
+            .Select(x => Path.GetRelativePath(path, x) + "=" + Digest(x)).Order(StringComparer.Ordinal).ToArray();
+        var originalB = Manifest(remoteB);
+        output.WriteLine("B before: " + string.Join(", ", originalB));
         var first = Assert.Single(await backup.BackupAsync(request, ct));
         Assert.True(first.State == TaskState.Succeeded, first.ErrorCode + ": " + first.ErrorMessage);
         Assert.Equal("original remote B", await File.ReadAllTextAsync(Path.Combine(remoteB, "b.dat")));
@@ -304,6 +314,16 @@ public sealed class SaveCloudScopeTests : IDisposable
         Assert.Equal(4, copyLists.Count);
         Assert.All(copyLists, files => Assert.All(files, file => Assert.StartsWith(name + "/", file)));
         Assert.All(copyLists.Skip(1), files => Assert.Equal(3, files.Length));
+        var expected = new[] { name + "/mapping.yaml", name + "/" + original.BackupId, name + "/" + latest.BackupId };
+        for (var i = 0; i < copyLists.Count; ++i)
+        {
+            Assert.Equal(expected.Take(i == 0 ? 2 : 3).Order(StringComparer.Ordinal), copyLists[i].Order(StringComparer.Ordinal));
+            output.WriteLine($"Allow[{i}]: " + string.Join(", ", copyLists[i]));
+        }
+        var actualFiles = Manifest(remote);
+        output.WriteLine("Remote after retries: " + string.Join(", ", actualFiles));
+        Assert.Equal(expected.Select(x => x + "=" + Digest(Path.Combine(options.LudusaviBackupDirectory, x)))
+            .Concat(originalB.Select(x => "B/" + x)).Order(StringComparer.Ordinal), actualFiles);
         Assert.Equal("RemoteVerified", (await state.VerifyAsync(
             new CloudTransferVerifyRequestDto { PlayniteId = Id, Kind = CloudTransferKind.Backup }, ct)).State);
         Assert.Equal("original remote B", await File.ReadAllTextAsync(Path.Combine(remoteB, "b.dat")));
@@ -333,12 +353,20 @@ public sealed class SaveCloudScopeTests : IDisposable
             "DeviceState", options.DeviceId + ".json"));
         Assert.Contains(Id, published);
         Assert.DoesNotContain("game-b", published);
-        File.Delete(a);
-        File.Delete(unchanged);
+        // A separate restore root keeps both synthetic inputs in place and proves actual recreation.
+        var sourceManifest = Manifest(source);
+        var preview = await client.RestoreFromPathAsync(stage.VaultPath, Match, latest.BackupId, true, ct);
+        Assert.True(preview.Success, preview.ErrorMessage);
+        Assert.Contains(Path.Combine(target, "a.dat"), preview.RawOutput);
+        Assert.Contains(Path.Combine(target, "unchanged.dat"), preview.RawOutput);
+        Assert.Empty(Manifest(target));
         var restore = await client.RestoreFromPathAsync(stage.VaultPath, Match, latest.BackupId, false, ct);
         Assert.True(restore.Success, restore.ErrorMessage);
-        Assert.Equal(hash, SHA256.HashData(await File.ReadAllBytesAsync(a)));
-        Assert.Equal("parent only", await File.ReadAllTextAsync(unchanged));
+        Assert.Equal(hash, SHA256.HashData(await File.ReadAllBytesAsync(Path.Combine(target, "a.dat"))));
+        Assert.Equal("parent only", await File.ReadAllTextAsync(Path.Combine(target, "unchanged.dat")));
+        Assert.Equal(sourceManifest, Manifest(source));
+        Assert.Equal(sourceManifest, Manifest(target));
+        output.WriteLine("A source and restored: " + string.Join(", ", sourceManifest));
         // A provider error must leave a durable local version, and disabling A
         // before the next sweep must retire both retry representations.
         failNextCopy = true;
@@ -348,6 +376,7 @@ public sealed class SaveCloudScopeTests : IDisposable
         Assert.Equal("RetryScheduled", failed.BackupResult.CloudState);
         Assert.NotNull(await store.GetCloudRetryAsync(Id, ct));
         var previousCalls = calls.Count;
+        var beforeDisable = Manifest(options.RcloneDestination);
         await store.SetPolicyAsync(Id, new BackupPolicyDto(), ct);
         await store.DeferCloudRetryAsync(Id, DateTime.UtcNow.AddSeconds(-1), "due", ct);
         using var restarted = new CloudRetryService(options, store, backup, null!, state, rclone, NullLogger<CloudRetryService>.Instance);
@@ -356,6 +385,9 @@ public sealed class SaveCloudScopeTests : IDisposable
             await Task.Delay(20);
         await restarted.StopAsync(ct);
         Assert.Equal(previousCalls, calls.Count);
+        Assert.Equal(beforeDisable, Manifest(options.RcloneDestination));
+        Assert.Equal(originalB, Manifest(remoteB));
+        output.WriteLine("Disabled: 0 new calls; remote unchanged. B after: " + string.Join(", ", Manifest(remoteB)));
         Assert.Null(await store.GetCloudRetryAsync(Id, ct));
         Assert.Equal("Paused", (await store.GetCloudTransferAsync("Backup:" + Id, ct))!.State);
         Assert.Contains(await store.GetBackupVersionsAsync(Id, ct), x => x.BackupId == latest.BackupId);
