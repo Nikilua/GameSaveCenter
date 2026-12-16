@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -124,6 +125,7 @@ public sealed class BlueprintHighContrastStaTests
                 Pump(window);
                 Assert.True(button.IsKeyboardFocused);
                 Capture(view, name, "button-focused");
+                var inboxContrastBefore = name == "media-inbox" ? MeasureInboxLabels(view) : ((double Heading, double Target)?)null;
 
                 grid.SelectedItem = fixture.Rows[0];
                 grid.ScrollIntoView(fixture.Rows[0]);
@@ -140,6 +142,16 @@ public sealed class BlueprintHighContrastStaTests
                 var focusContrast = Ratio(focus, SystemColors.WindowColor);
                 Assert.True(focusContrast >= 3, $"{name}: focused row accent/background was {focusContrast:0.00}:1");
                 Capture(view, name, "selection-focused");
+                string? additionalEvidence = null;
+                if (inboxContrastBefore is { } before)
+                {
+                    var selected = MeasureInboxLabels(view);
+                    var heading = Math.Min(before.Heading, selected.Heading);
+                    var target = Math.Min(before.Target, selected.Target);
+                    Assert.True(heading >= 4.5, $"Actual media batch heading contrast was {heading:0.00}:1");
+                    Assert.True(target >= 4.5, $"Actual media classification target contrast was {target:0.00}:1");
+                    additionalEvidence = FormattableString.Invariant($"batchHeadingContrastMin={heading:0.00}; classificationTargetContrastMin={target:0.00}");
+                }
                 if (name == "tasks")
                 {
                     var failureBadge = Children<Border>(row).Single(item => item.Name == "TaskStatusPill");
@@ -158,7 +170,7 @@ public sealed class BlueprintHighContrastStaTests
                 Assert.True(row.IsKeyboardFocusWithin);
                 Assert.Same(fixture.Rows[0], grid.SelectedItem);
                 Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
-                Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast);
+                Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast, additionalEvidence);
             }
             finally
             {
@@ -245,6 +257,36 @@ public sealed class BlueprintHighContrastStaTests
         }
     }
 
+    private static (double Heading, double Target) MeasureInboxLabels(FrameworkElement view)
+    {
+        var tableSurface = Find<Border>(view, "MediaInboxTableFrame");
+        var heading = Children<TextBlock>(tableSurface).Single(text => text.IsVisible && text.Text == "批量处理");
+        var targetSurface = Find<Border>(view, "MediaInboxGlobalTargetSummary");
+        var target = Children<TextBlock>(targetSurface).Single(text =>
+            text.IsVisible && AutomationProperties.GetName(text) == "当前全局目标游戏");
+        Assert.Equal(((LocalContext)view.DataContext).SelectedGame.Name, target.Text);
+        Assert.True(heading.ActualWidth > 0 && target.ActualWidth > 0);
+
+        double Measure(TextBlock text, Border surface, string role)
+        {
+            // High contrast disables textured surfaces. A reading-card gradient
+            // may still exist as a Brush with two equal, opaque system-color stops.
+            Color fill;
+            if (surface.Background is GradientBrush gradient)
+            {
+                Assert.Equal(1d, gradient.Opacity);
+                fill = Assert.Single(gradient.GradientStops.Select(stop => Composite(stop.Color, SystemColors.WindowColor)).Distinct());
+            }
+            else
+            {
+                fill = Composite(Solid(surface.Background, role + " fill"), SystemColors.WindowColor);
+            }
+            return Ratio(Solid(text.Foreground, role), fill);
+        }
+
+        return (Measure(heading, tableSurface, "batch heading"), Measure(target, targetSurface, "classification target"));
+    }
+
     private static Color Solid(Brush brush, string role)
     {
         Assert.True(brush is SolidColorBrush, $"{role} did not resolve to a solid brush under the override");
@@ -303,7 +345,7 @@ public sealed class BlueprintHighContrastStaTests
         png.Save(stream);
     }
 
-    private static void Record(FrameworkElement view, string name, string button, double text, double focus, bool system)
+    private static void Record(FrameworkElement view, string name, string button, double text, double focus, bool system, string? additionalEvidence)
     {
         var directory = EvidenceRoot();
         if (directory == null) return;
@@ -317,7 +359,8 @@ public sealed class BlueprintHighContrastStaTests
             "physicalInput=false; actual Playnite=false; png=96-DPI visual-tree rendering",
             FormattableString.Invariant($"viewportDip={view.ActualWidth:0.##}x{view.ActualHeight:0.##}; actualWpfScale={dpi.DpiScaleX:0.###}x{dpi.DpiScaleY:0.###}"),
             FormattableString.Invariant($"fieldContrast={text:0.00}; focusBorderAgainstWindow={focus:0.00}"),
-            "buttonUiaName=" + button, "focused=row/button; disabledButtonRejectedFocus=true"));
+            "buttonUiaName=" + button, "focused=row/button; disabledButtonRejectedFocus=true")
+            + (additionalEvidence == null ? string.Empty : Environment.NewLine + additionalEvidence));
     }
 
     private static void Pump(Window window)

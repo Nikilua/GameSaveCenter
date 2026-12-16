@@ -253,7 +253,7 @@
                             </Border>
                             <WrapPanel x:Name="MediaInboxBatchActionRow" Margin="0,0,0,10" VerticalAlignment="Center">
                                 <StackPanel x:Name="MediaInboxBatchIntroduction" Margin="0,0,4,4">
-                                    <TextBlock Text="批量处理" FontWeight="SemiBold"/>
+                                    <TextBlock Text="批量处理" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
                                     <TextBlock x:Name="MediaInboxBatchSelectionSummary" HorizontalAlignment="Left" Text="未选择媒体 · Ctrl / Shift 多选" Style="{DynamicResource GscCaptionStyle}" Width="128" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.Name="批量选择摘要" AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <ComboBox x:Name="MediaInboxModeCombo" Width="88" Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding MediaInboxModeOptions}" SelectedItem="{Binding MediaInboxMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="OnMediaInboxModeSelectionChanged" ToolTip="切换媒体收件箱视图" AutomationProperties.Name="媒体收件箱视图" VerticalAlignment="Center" Margin="0,0,4,4"/>
@@ -268,7 +268,7 @@
                                         <Grid VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <TextBlock Text="归类到" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
                                     <ui:Button x:Name="MediaInboxAssignSelectedButton" Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding AssignInboxMediaBatchCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaInboxGrid}" Margin="0,0,4,4" VerticalAlignment="Center" AutomationProperties.Name="归类所选媒体">
@@ -639,7 +639,7 @@
                                     </StackPanel.Style>
                                     <TextBlock Text="归类到顶部当前游戏" Style="{DynamicResource GscCaptionStyle}" Margin="0,0,0,5"/>
                                     <Border x:Name="MediaInboxInspectorGlobalTargetSummary" MinHeight="36" Style="{DynamicResource GscRedesignSubCard}" Padding="8,6" Margin="0,0,0,8" AutomationProperties.Name="媒体收件箱当前全局目标游戏">
-                                        <TextBlock Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}"/>
+                                        <TextBlock Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}"/>
                                     </Border>
                                     <ui:Button Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding AssignInboxMediaCommand}" AutomationProperties.Name="确认归类" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionCategorize}"/><TextBlock Text="确认归类" VerticalAlignment="Center"/></StackPanel>
