@@ -1591,8 +1591,18 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     {
                         continue;
                     }
-                    var classification = ClassifyOverflow(child);
                     var detail = $"{child.Name}: {bounds.Left:0},{bounds.Top:0}-{bounds.Right:0},{bounds.Bottom:0} (root {rootWidth:0}x{rootHeight:0})";
+                    var hiddenAncestor = FindExplicitlyHiddenLayoutAncestor(child);
+                    if (hiddenAncestor != null)
+                    {
+                        if (falsePositive.Count < 8)
+                            falsePositive.Add($"{detail} [reason=hidden-ancestor; route={LayoutDiagnosticToken(route)}; "
+                                + $"workspace={LayoutDiagnosticToken(workspace)}; hiddenBy={LayoutElementIdentity(hiddenAncestor)}; "
+                                + $"ancestorVisibility={hiddenAncestor.Visibility}/{hiddenAncestor.IsVisible}; "
+                                + $"{DescribeFixedOverflowSource(child, root)}]");
+                        continue;
+                    }
+                    var classification = ClassifyOverflow(child);
                     switch (classification)
                     {
                         case OverflowClassification.RealFixedLayoutOverflow:
@@ -1647,6 +1657,17 @@ namespace GameSaveCenter.Playnite.Diagnostics
             }
         }
 
+        internal static UIElement? FindExplicitlyHiddenLayoutAncestor(FrameworkElement child)
+        {
+            // IsVisible also reflects attachment to a presentation source. An arranged,
+            // detached rendering harness must still audit visible declarations just like
+            // the hosted tree. Only an explicitly non-visible visual ancestor excludes it.
+            for (var node = VisualTreeHelper.GetParent(child); node != null; node = VisualTreeHelper.GetParent(node))
+                if (node is UIElement ancestor && ancestor.Visibility != Visibility.Visible)
+                    return ancestor;
+            return null;
+        }
+
         private static string DescribeFixedOverflowSource(FrameworkElement child, FrameworkElement root)
         {
             // Use code identities only: no bindings, event arguments, content,
@@ -1664,7 +1685,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
             }
 
             return $"{LayoutElementIdentity(child)}: owner={LayoutElementIdentity(owner)}, "
-                + $"templateOwner={LayoutElementIdentity(child.TemplatedParent)}, ancestors={string.Join(">", ancestors)}";
+                + $"templateOwner={LayoutElementIdentity(child.TemplatedParent)}, "
+                + $"childVisibility={child.Visibility}/{child.IsVisible}, ownerVisibility={owner?.Visibility}/{owner?.IsVisible}, "
+                + $"ancestors={string.Join(">", ancestors)}";
         }
 
         private static string LayoutElementIdentity(DependencyObject? element)
