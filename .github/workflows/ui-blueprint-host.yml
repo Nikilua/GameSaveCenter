@@ -241,7 +241,9 @@ jobs:
             foreach ($case in $capture) {
               $metricPath = Join-Path (Split-Path -Parent $captureFile) ([IO.Path]::ChangeExtension($case.Image, '.history.json'))
               $metric = Get-Content -LiteralPath $metricPath -Raw | ConvertFrom-Json
-              if (-not $metric.ImageValid -or $metric.Items -ne $case.Count) {
+              $png = Get-Item -LiteralPath (Join-Path (Split-Path -Parent $captureFile) $case.Image)
+              if ($png.Length -le 8 -or $metric.SourceKind -ne 'EmbeddedPlaynite-HostedSyntheticHistory' -or
+                  $metric.HistoryItemCount -ne $case.Count -or $metric.Commit -ne $env:GSC_UI_AUDIT_COMMIT) {
                 throw "未核实 $($case.Label) 的图像或真实历史条数。"
               }
             }

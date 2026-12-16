@@ -68,6 +68,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 FirstVisibleDataRowYDip = Round(firstVisibleTop), FirstVisibleDataRowYPx = Round(firstVisibleTop * scale),
                 DataViewportAreaShare = rowViewport.IsEmpty || viewport.ActualWidth <= 0 || viewport.ActualHeight <= 0
                     ? 0d : Math.Round(rowViewport.Width * rowViewport.Height / (viewport.ActualWidth * viewport.ActualHeight), 4),
+                FirstVisibleDataRowTopRatio = firstVisibleTop.HasValue && viewport.ActualHeight > 0
+                    ? Math.Round(firstVisibleTop.Value / viewport.ActualHeight, 4) : (double?)null,
                 FullyVisibleDataRows = countFull, Rows = rows
             }, path);
         }

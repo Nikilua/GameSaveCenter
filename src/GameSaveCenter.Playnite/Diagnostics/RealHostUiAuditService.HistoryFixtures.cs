@@ -82,8 +82,9 @@ internal static partial class RealHostUiAuditService
                         var png = Path.Combine(directory, $"{target.Label}-{size.Item1:0}x{size.Item2:0}-requested.png");
                         var scale = GetRenderScale(dashboard);
                         UiDiagnosticsExporters.SavePng(dashboard, png, scale);
-                        HistoryFirstScreenProbe.Record(dashboard, png, "EmbeddedPlaynite-HostedSyntheticHistory", theme,
-                            scale, target.Label, new DateTime(2026, 12, 16, 8, 0, 0, DateTimeKind.Utc));
+                        HistoryFirstScreenProbe.Write(dashboard, Path.ChangeExtension(png, ".history.json"),
+                            "EmbeddedPlaynite-HostedSyntheticHistory", scale, target.Label,
+                            Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"));
                         results.Add(new { target.Label, target.Id, target.Count, Width = size.Item1, Height = size.Item2,
                             ActualWidth = dashboard.ActualWidth, ActualHeight = dashboard.ActualHeight, theme,
                             Image = Path.GetFileName(png), Status = dimensionMatch ? "measured-exact-content-size" : "actual-size-differs" });
