@@ -120,7 +120,11 @@ internal static partial class RealHostUiAuditService
         catch (Exception exception)
         {
             Logger.Warn("Hosted history fixture capture was incomplete: " + exception);
-            results.Add(new { Status = "fixture-or-host-unverified", Diagnostic = exception.GetType().Name });
+            results.Add(new
+            {
+                Status = "fixture-or-host-unverified", Diagnostic = exception.GetType().Name,
+                FixtureProbeSeconds = GetHostedHistoryFixtureWaitSeconds()
+            });
         }
         finally
         {
@@ -411,14 +415,10 @@ internal static partial class RealHostUiAuditService
             throw new InvalidOperationException("The fixture must come from an isolated seeder run.");
 
         var manifest = Path.Combine(seedDirectory, "history-fixture.json");
-        // The authorized wide lane permits a slower cold seeder. The original
-        // GUID, status and hosted fixture requirements still apply below.
-        var wide = Environment.GetEnvironmentVariable("GSC_BLUEPRINT_STAGE") == "after-wide"
-            && Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request"
-            && Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") == "Nikilua/GameSaveCenter"
-            && Environment.GetEnvironmentVariable("GITHUB_HEAD_REF") == "dot/ui-blueprint-20261215"
-            && Environment.GetEnvironmentVariable("GITHUB_BASE_REF") == "main";
-        var deadline = DateTime.UtcNow.AddSeconds(wide ? 105 : 65);
+        // Keep a little headroom for writing the private history fixture after
+        // a slow hosted Playnite startup. This never changes the nonce/status checks.
+        var waitSeconds = GetHostedHistoryFixtureWaitSeconds();
+        var deadline = DateTime.UtcNow.AddSeconds(waitSeconds);
         do
         {
             if (File.Exists(manifest))
@@ -431,7 +431,18 @@ internal static partial class RealHostUiAuditService
             }
             await Task.Delay(150);
         } while (DateTime.UtcNow < deadline);
-        throw new TimeoutException("The isolated Worker fixture manifest was not produced.");
+        throw new TimeoutException($"The isolated Worker fixture manifest was not produced within {waitSeconds} seconds.");
+    }
+
+    private static int GetHostedHistoryFixtureWaitSeconds()
+    {
+        var hostedBlueprintFixture = Environment.GetEnvironmentVariable("GSC_BLUEPRINT_STAGE")
+            is "after" or "after-light-reduced" or "after-wide"
+            && Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request"
+            && Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") == "Nikilua/GameSaveCenter"
+            && Environment.GetEnvironmentVariable("GITHUB_HEAD_REF") == "dot/ui-blueprint-20261215"
+            && Environment.GetEnvironmentVariable("GITHUB_BASE_REF") == "main";
+        return hostedBlueprintFixture ? 145 : 65;
     }
 
     private static async Task<bool> SelectHostedHistoryFixtureAsync(DashboardView dashboard, Guid id, int expected)

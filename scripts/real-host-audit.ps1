@@ -550,13 +550,17 @@ try {
             -ExpectedUserDataDir $UserDataDir
         $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
         if ($SeedSyntheticLibrary) {
-            # The wide hosted image took 35 seconds before Playnite even reported
-            # ApplicationStarted. The seeder only writes its nonce-bound manifest
-            # from that startup event; a cold launch must not become an empty sample.
-            $isWideFixture = $SeedHistoryFixture -and $env:GSC_BLUEPRINT_STAGE -eq 'after-wide' -and
-                $env:GITHUB_EVENT_NAME -eq 'pull_request' -and $env:GITHUB_BASE_REF -eq 'main'
-            $seedProbeSeconds = if ($isWideFixture) { 90 } else { 30 }
+            # The seeder writes its nonce-bound manifest from ApplicationStarted.
+            # Hosted Playnite exceeded 90 seconds on a cold light-theme runner.
+            # Keep the wider budget confined to the authorized hosted blueprint fixture.
+            $isHostedBlueprintFixture = $SeedHistoryFixture -and
+                $env:GSC_BLUEPRINT_STAGE -in @('after', 'after-light-reduced', 'after-wide') -and
+                $env:GITHUB_EVENT_NAME -eq 'pull_request' -and $env:GITHUB_BASE_REF -eq 'main' -and
+                $env:GITHUB_REPOSITORY -eq 'Nikilua/GameSaveCenter' -and
+                $env:GITHUB_HEAD_REF -eq 'dot/ui-blueprint-20261215'
+            $seedProbeSeconds = if ($isHostedBlueprintFixture) { 120 } else { 30 }
             $runnerMetadata.SyntheticLibrary.RuntimeProbeSeconds = $seedProbeSeconds
+            $runnerMetadata.SyntheticLibrary.RuntimeProbeScope = if ($isHostedBlueprintFixture) { $env:GSC_BLUEPRINT_STAGE } else { 'standard' }
             $seedDeadline = (Get-Date).AddSeconds($seedProbeSeconds)
             $seedManifest = $null
             while ((Get-Date) -lt $seedDeadline) {
