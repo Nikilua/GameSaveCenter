@@ -197,19 +197,33 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <ui:WorkspaceStatePresenter State="Empty" IsHitTestVisible="False">
+                            <ui:WorkspaceStatePresenter State="Empty" Title="暂无已安装工具" Message="可以导入 EXE、ZIP、文件夹或 CT 文件。" IsHitTestVisible="False">
                                 <ui:WorkspaceStatePresenter.Style>
                                     <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Setter Property="Title" Value="暂无已安装工具"/>
-                                        <Setter Property="Message" Value="可通过上方入口导入工具。"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
-                                                <Setter Property="Title" Value="请先选择游戏"/>
-                                                <Setter Property="Message" Value="在顶部选择游戏后，可以查看已绑定工具或导入新工具。"/>
-                                            </DataTrigger>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding GameTools.Count}" Value="0"/>
+                                                    <Condition Binding="{Binding IsTrainerToolsLoading}" Value="False"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                            <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:WorkspaceStatePresenter.Style>
+                            </ui:WorkspaceStatePresenter>
+                            <ui:WorkspaceStatePresenter State="Empty" Title="请先选择游戏" Message="在顶部选择游戏后，可以查看已绑定工具或导入新工具。" IsHitTestVisible="False">
+                                <ui:WorkspaceStatePresenter.Style>
+                                    <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding SelectedGame}" Value="{x:Null}"/>
                                                     <Condition Binding="{Binding GameTools.Count}" Value="0"/>
                                                     <Condition Binding="{Binding IsTrainerToolsLoading}" Value="False"/>
                                                 </MultiDataTrigger.Conditions>
