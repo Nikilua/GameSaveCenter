@@ -49,6 +49,7 @@ internal static partial class RealHostUiAuditService
                 ("maintenance-cloud-queue", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "云端队列") })
             };
 
+            var mediaFixture = await ReadOptionalHostedMediaFixtureAsync(fixtureGame);
             foreach (var size in new[] { (Width: 980, Height: 640), (Width: 620, Height: 500) })
             {
                 window.WindowState = WindowState.Normal;
@@ -95,6 +96,14 @@ internal static partial class RealHostUiAuditService
                             && selections.All(item => item.Control.IsVisible && item.Expected.IsSelected
                                 && ReferenceEquals(item.Control.SelectedItem, item.Expected)
                                 && (item.Expected.Content is not FrameworkElement content || (content.IsLoaded && content.IsVisible)));
+                        var mediaEvidence = settled && mediaFixture != null && (route.Key == "media" || route.Key == "inbox")
+                            ? await ObserveHostedMediaRowsAsync(dashboard, view!, route.Key, fixtureGame, mediaFixture)
+                            : null;
+                        if (mediaEvidence != null)
+                            settled = HasFixtureGame() && view?.IsVisible == true
+                                && dashboard.ViewModelForAudit.CurrentWorkspace == route.Workspace
+                                && selections.All(item => item.Control.IsVisible && item.Expected.IsSelected
+                                    && ReferenceEquals(item.Control.SelectedItem, item.Expected));
                         if (settled)
                         {
                             image = route.Key + "-" + size.Width + "x" + size.Height + "-requested.png";
@@ -121,6 +130,7 @@ internal static partial class RealHostUiAuditService
                                 Header = (item.Control.SelectedItem as TabItem)?.Header?.ToString(),
                                 Matched = item.Control.IsVisible && item.Expected.IsSelected && ReferenceEquals(item.Control.SelectedItem, item.Expected)
                             }).ToArray(),
+                            MediaFixture = mediaEvidence,
                             ViewType = view?.GetType().Name, SourceKind = "EmbeddedPlaynite-HostedSyntheticWorkspace",
                             VisibleGridCounts = view == null ? Array.Empty<object>() : FindVisualChildren<DataGrid>(view)
                                 .Where(grid => grid.IsLoaded && grid.IsVisible)

@@ -7,11 +7,13 @@ param(
     [string]$TestTempRoot = '',
     [switch]$SeedSyntheticLibrary,
     [switch]$SeedHistoryFixture,
+    [switch]$SeedMediaFixture,
     [ValidateRange(1, 512)][int]$SyntheticLibraryCount = 64,
     [switch]$SkipInstallTests
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SeedMediaFixture -and -not $SeedHistoryFixture) { throw '带数据媒体验收必须使用托管历史夹具的同一隔离档。' }
 if ($SeedHistoryFixture -and (-not $SeedSyntheticLibrary -or $SyntheticLibraryCount -lt 2 -or
     $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
     $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215')) {
@@ -61,6 +63,7 @@ $previousSyntheticSeedDirectory = [Environment]::GetEnvironmentVariable('GSC_UI_
 $previousSyntheticSeedRunId = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_RUN_ID', 'Process')
 $previousSyntheticSeedCount = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_COUNT', 'Process')
 $previousHistoryFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_FIXTURE', 'Process')
+$previousMediaFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_MEDIA_FIXTURE', 'Process')
 $previousHistoryEnvironment = @{}
 $isolatedWorkerDataDirectory = ''
 $isolatedPipeName = ''
@@ -461,18 +464,22 @@ try {
                 $fixtureSettings = @{
                     LudusaviBackupDirectory = Join-Path $UserDataDir 'fixture-saves'
                     MediaArchiveDirectory = Join-Path $UserDataDir 'fixture-media'
-                    EnableMediaSync = $false
+                    EnableMediaSync = [bool]$SeedMediaFixture
                     EnableSteamMedia = $false
                     EnableWindowsScreenshotMedia = $false
                     EnableXboxGameBarMedia = $false
                     EnablePlatformAdjacentMedia = $false
-                    EnableCustomMedia = $false
+                    EnableCustomMedia = [bool]$SeedMediaFixture
                     EnableCloudUpload = $false
                     CloudUploadQueuePaused = $true
                     EnableLocalMirror = $false
                     EnableProcessDetection = $false
                     EnableSessionSavePathDetection = $false
                     HealthInspectionEnabled = $false
+                }
+                if ($SeedMediaFixture) {
+                    $fixtureSettings.RcloneExecutable = ''
+                    $fixtureSettings.RcloneDestination = ''
                 }
                 foreach ($setting in $fixtureSettings.GetEnumerator()) {
                     $pluginSettings | Add-Member -NotePropertyName $setting.Key -NotePropertyValue $setting.Value -Force
@@ -525,6 +532,7 @@ try {
         $playniteStartupArguments = New-GscPlayniteUserDataArguments -UserDataDir $UserDataDir
         if ($SeedHistoryFixture) {
             $env:GSC_UI_AUDIT_HISTORY_FIXTURE = $syntheticSeedRunId
+            if ($SeedMediaFixture) { $env:GSC_UI_AUDIT_MEDIA_FIXTURE = $syntheticSeedRunId }
         }
         try {
             [Environment]::SetEnvironmentVariable('GSC_REAL_HOST_AUDIT', $Output, 'Process')
@@ -580,6 +588,17 @@ try {
                         $runnerMetadata.SyntheticLibrary.HistoryFixture = 'failed: ' + $_.Exception.Message
                         Write-Warning $runnerMetadata.SyntheticLibrary.HistoryFixture
                     }
+                    if ($SeedMediaFixture -and $runnerMetadata.SyntheticLibrary.HistoryFixture -eq 'seeded') {
+                        try {
+                            $mediaFixture = & (Join-Path $PSScriptRoot 'tests/Seed-HostedWorkspaceMedia.ps1') -Profile $UserDataDir -RunId $syntheticSeedRunId -PipeName $isolatedPipeName -ExpectedCommit $commit
+                            Copy-Item -LiteralPath $mediaFixture -Destination (Join-Path $Output 'hosted-media-fixture.json')
+                            $runnerMetadata.SyntheticLibrary.MediaFixture = 'verified-private-worker-ipc'
+                        }
+                        catch {
+                            $runnerMetadata.SyntheticLibrary.MediaFixture = 'failed: ' + $_.Exception.Message
+                            Write-Warning $runnerMetadata.SyntheticLibrary.MediaFixture
+                        }
+                    }
                 }
             }
             else {
@@ -605,7 +624,8 @@ finally {
         @{ Name = 'GSC_UI_AUDIT_SEED_DIRECTORY'; Value = $previousSyntheticSeedDirectory },
         @{ Name = 'GSC_UI_AUDIT_SEED_RUN_ID'; Value = $previousSyntheticSeedRunId },
         @{ Name = 'GSC_UI_AUDIT_SEED_COUNT'; Value = $previousSyntheticSeedCount },
-        @{ Name = 'GSC_UI_AUDIT_HISTORY_FIXTURE'; Value = $previousHistoryFixture }
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_FIXTURE'; Value = $previousHistoryFixture },
+        @{ Name = 'GSC_UI_AUDIT_MEDIA_FIXTURE'; Value = $previousMediaFixture }
     )) {
         if ($null -eq $entry.Value) {
             Remove-Item ("Env:" + $entry.Name) -ErrorAction SilentlyContinue
@@ -1136,6 +1156,29 @@ try {
 catch {
     Save-HostedHistoryFailureLogTails
     throw
+}
+if ($SeedMediaFixture -and $summaryJson.EmbeddedDashboardCaptured) {
+    $observed = @()
+    try {
+        $routeEvidence = Join-Path $Output 'workspaces-p2-embedded/workspace-captures.json'
+        $routeRows = Get-Content -LiteralPath $routeEvidence -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($route in 'media', 'inbox') {
+            if (@($routeRows | Where-Object {
+                $_.Route -ceq $route -and $_.Commit -eq $commit -and $_.MediaFixture.Status -ceq 'verified' -and
+                    $_.Image -match '^(media|inbox)-[0-9]+x[0-9]+-requested\.png$' -and
+                    (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $routeEvidence) $_.Image) -PathType Leaf)
+            }).Count -gt 0) { $observed += $route }
+        }
+    }
+    catch { Write-Warning "Hosted media route evidence unavailable: $($_.Exception.Message)" }
+    $runnerMetadata.SyntheticLibrary.MediaVerifiedRoutes = $observed
+    $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
+    if ($runnerMetadata.SyntheticLibrary.MediaFixture -cne 'verified-private-worker-ipc' -or
+        $observed.Count -ne 2 -or $runnerMetadata.HistoryFixtureShutdown -cne 'graceful') {
+        Save-HostedHistoryFailureLogTails
+        Write-Warning '带数据媒体补验未完成；请检查 Worker、实际媒体行及可见缩略证据。'
+        exit 2
+    }
 }
 if ($summaryJson.EmbeddedDashboardCaptured) {
     Write-Host "[OK] Embedded Playnite Dashboard captured." -ForegroundColor Green
