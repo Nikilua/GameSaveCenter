@@ -12,7 +12,7 @@ using Playnite.SDK.Plugins;
 
 namespace GameSaveCenter.Playnite.HostAuditSeeder;
 
-public sealed class HostAuditSeederPlugin : GenericPlugin
+public sealed partial class HostAuditSeederPlugin : GenericPlugin
 {
     private static readonly Guid PluginId = Guid.Parse("9466c3cb-4c5d-4909-8334-21c608eeb309");
     private const string ManifestFileName = "synthetic-library-manifest.json";
@@ -39,6 +39,17 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
             : 64;
         var manifestPath = Path.Combine(directory, ManifestFileName);
 
+        var smoke = string.Equals(Environment.GetEnvironmentVariable("GSC_BACKUP_SMOKE_RUN"), runId, StringComparison.Ordinal);
+        if (smoke)
+        {
+            try { AssertBackupSmokeProfile(directory, runId!, PlayniteApi.Paths.ConfigurationPath, out _); }
+            catch (Exception exception)
+            {
+                LogManager.GetLogger().Warn("Backup smoke was not authorized to seed this profile: " + exception.Message);
+                return;
+            }
+        }
+
         try
         {
             Directory.CreateDirectory(directory);
@@ -51,6 +62,11 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
                 catalog[1].Name = catalog[0].Name;
             }
             var before = PlayniteApi.Database.Games.ToList();
+            if (smoke && (before.Count != 0 || count != 2 || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"))
+                || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true"
+                || Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted"
+                || Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") != "Nikilua/GameSaveCenter"))
+                throw new InvalidOperationException("The backup smoke requires a fresh two-game library on an ephemeral runner.");
             if (historyFixture && before.Count != 0)
                 throw new InvalidOperationException("The history comparison requires a new synthetic game library.");
             var knownIds = new HashSet<string>(before.Select(game => game.GameId).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
@@ -93,6 +109,12 @@ public sealed class HostAuditSeederPlugin : GenericPlugin
                 HistoryGameB = second?.Id.ToString("D") ?? string.Empty,
                 CompletedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
             });
+            if (smoke && presentCount == 2 && addedCount == 2 && after.Count == 2)
+            {
+                var a = after.Single(game => game.GameId == catalog[0].GameId).Id;
+                var b = after.Single(game => game.GameId == catalog[1].GameId).Id;
+                PlayniteApi.MainView.UIDispatcher.BeginInvoke(new Action(() => RunBackupSmoke(directory, runId!, a, b, PlayniteApi.Paths.ConfigurationPath)));
+            }
         }
         catch (Exception exception)
         {

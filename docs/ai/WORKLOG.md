@@ -16568,3 +16568,7 @@ Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向
 ## 2026-12-16 第二轮 P1 历史样板候选
 
 精简存档历史摘要和表格上方操作，原命令参数和列表虚拟化保留；窄窗版本详情覆盖层不移动列表，Esc/返回恢复选中和滚动锚。普通选中不再误提示恢复草稿，旧预览迟到响应不能绑定到新选择。静态盘点存档中心命令 99→101、Shell 5→5，原绑定未删；RenderHarness Release Windows-targeted 编译 0 警告/错误，Playnite.Tests 编译 0 错误（2 项既有 xUnit 警告），Linux 未执行 WPF 行为测试。现进入托管 Windows 同样本实测，不据编译宣告样板通过。[迁移及验收](../design/ui-blueprint-20261214/P1_HISTORY_20261216.md)。
+
+## 2026-12-16 空历史开始的宿主备份与恢复探针
+
+另设托管 Windows 验收项。只在一次性 runner 与全新隔离 Playnite 下从空历史开始，以真实 UI 命令调用 Worker 和官方 Ludusavi；核对所选游戏的 ZIP 及内容、离开/返回后历史版本、目标文件与锁定保护快照。不会复用插入索引行的截图夹具，不启用真实云端和媒体。测试专用 seeder 合并后 net462 交叉编译 0 警告/错误；Windows 运行结果待验。详见[探针边界](../../tests/GameSaveCenter.Playnite.HostAuditSeeder/BACKUP_SMOKE.md)。

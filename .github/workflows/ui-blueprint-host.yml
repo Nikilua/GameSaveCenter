@@ -150,6 +150,8 @@ jobs:
             ref: ${{ github.event.pull_request.head.sha }}
           - stage: root-entry
             ref: ${{ github.event.pull_request.head.sha }}
+          - stage: backup-smoke
+            ref: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: 检出精确验收版本
         uses: actions/checkout@v4
@@ -184,8 +186,9 @@ jobs:
           $exe = @(Get-ChildItem -LiteralPath $portable -Recurse -File -Filter 'Playnite.DesktopApp.exe')
           if ($exe.Count -ne 1) { throw '归档必须恰有一个 Playnite.DesktopApp.exe。' }
           "GSC_BLUEPRINT_HOST_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
+          "GSC_BLUEPRINT_HOST_ARCHIVE=$archive" >> $env:GITHUB_ENV
       - name: 独立 Playnite 配置与合成库的页面截图
-        if: matrix.stage != 'root-entry'
+        if: matrix.stage == 'after' || matrix.stage == 'after-light-reduced'
         shell: pwsh
         env:
           GSC_BLUEPRINT_STAGE: ${{ matrix.stage }}
@@ -306,6 +309,32 @@ jobs:
               @($report -match '^  SHA-256：[0-9a-f]{64}$').Count -ne 6) {
             throw '未核实隔离宿主、Worker 配置或六程序集身份。'
           }
+      - name: 实际备份、重新打开历史与隔离恢复
+        if: matrix.stage == 'backup-smoke'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            throw '仅允许 GitHub 托管、一次性 Windows runner。'
+          }
+          $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-blueprint-ludusavi-v0.31.0-win64.zip'
+          Invoke-WebRequest -Uri 'https://github.com/mtkennerly/ludusavi/releases/download/v0.31.0/ludusavi-v0.31.0-win64.zip' -OutFile $ludusavi
+          if ((Get-FileHash -LiteralPath $ludusavi -Algorithm SHA256).Hash -ne 'f47a8ad8c708f01d2eb124704973beffab205e292f5287a10fc4a101f8d68706') {
+            throw 'Ludusavi 真实工具压缩包不匹配。'
+          }
+          & pwsh -NoProfile -File ./scripts/package.ps1 -Configuration Release -SkipPackageArchives
+          if ($LASTEXITCODE -ne 0) { throw '同一 SHA 构建安装目录失败。' }
+          $package = Join-Path $PWD 'artifacts/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
+          if ($LASTEXITCODE -ne 0) { throw '真实备份历史与恢复链未通过，见 smoke 报告。' }
+      - name: 保留备份历史与恢复探针证据
+        if: always() && matrix.stage == 'backup-smoke'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-backup-history-restore
+          path: artifacts/backup-smoke-*/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: 历史首屏合成样本（RenderHarness 离屏，非 Playnite）
         if: always() && matrix.stage == 'after'
         shell: pwsh
@@ -326,7 +355,7 @@ jobs:
           & ./tests/GameSaveCenter.RenderHarness/bin/Release/net472/GameSaveCenter.RenderHarness.exe history-first-screen (Join-Path $PWD 'artifacts/ui-qa/blueprint-host/history-first-screen')
           if ($LASTEXITCODE -ne 0) { throw '历史首屏测量失败。' }
       - name: 上传验收截图与诊断
-        if: always()
+        if: always() && matrix.stage != 'backup-smoke'
         uses: actions/upload-artifact@v4
         with:
           name: GameSaveCenter-blueprint-host-${{ matrix.stage }}
