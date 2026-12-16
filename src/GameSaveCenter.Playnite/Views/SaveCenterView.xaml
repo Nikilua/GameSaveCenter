@@ -1058,26 +1058,39 @@
                         </Grid>
                     </Border>
                     <StackPanel Grid.Row="1">
-                    <WrapPanel x:Name="SaveCandidatePageTools" Margin="0,8,0,0">
-                        <WrapPanel.Style>
-                            <Style TargetType="WrapPanel">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CandidateFilterLabel, FallbackValue={x:Null}}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </WrapPanel.Style>
-                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="{Binding CandidatePendingFilterLabel}"
-                                       AutomationProperties.Name="{Binding CandidatePendingFilterLabel}" Command="{Binding TogglePendingCandidatesCommand}"
-                                       ToolTip="待处理包括待确认和待核对，已忽略的目录不会回到待处理列表。"
-                                       Visibility="{Binding SupportsPendingCandidates, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}" Margin="0,0,8,8"/>
-                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="{Binding CandidateFilterLabel}" AutomationProperties.Name="{Binding CandidateFilterLabel}" Command="{Binding ToggleIgnoredCandidatesCommand}" Margin="0,0,8,8"/>
-                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="上一页" AutomationProperties.Name="存档候选上一页" Command="{Binding PreviousCandidatesCommand}" Margin="0,0,8,8"/>
-                            <TextBlock Text="{Binding CandidatePageSummary}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,8,8"/>
-                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="下一页" AutomationProperties.Name="存档候选下一页" Command="{Binding NextCandidatesCommand}" Margin="0,0,8,8"/>
-                        <TextBlock Text="正在处理，请稍候…" VerticalAlignment="Center" Margin="0,0,8,8"
-                                   Visibility="{Binding IsBusy, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"
-                                   Foreground="{DynamicResource GscAccentBrush}"/>
-                    </WrapPanel>
+                        <Grid x:Name="SaveCandidatePageTools" Margin="0,8,0,0">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CandidateFilterLabel, FallbackValue={x:Null}}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*" MinWidth="0"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <WrapPanel MaxWidth="{Binding ActualWidth, ElementName=SaveCandidatePageTools}">
+                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="{Binding CandidatePendingFilterLabel}"
+                                           AutomationProperties.Name="{Binding CandidatePendingFilterLabel}" Command="{Binding TogglePendingCandidatesCommand}"
+                                           ToolTip="待处理包括待确认和待核对，已忽略的目录不会回到待处理列表。"
+                                           Visibility="{Binding SupportsPendingCandidates, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}" Margin="0,0,8,8"/>
+                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="{Binding CandidateFilterLabel}" AutomationProperties.Name="{Binding CandidateFilterLabel}" Command="{Binding ToggleIgnoredCandidatesCommand}" Margin="0,0,8,8"/>
+                                <!-- Treat both page directions as one layout item. The scope summary
+                                     may trim, but it never separates or displaces these commands. -->
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="上一页" AutomationProperties.Name="存档候选上一页" Command="{Binding PreviousCandidatesCommand}" Margin="0,0,8,8"/>
+                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="下一页" AutomationProperties.Name="存档候选下一页" Command="{Binding NextCandidatesCommand}" Margin="0,0,8,8"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Grid.Column="1" MinWidth="0" Text="{Binding CandidatePageSummary}" Style="{DynamicResource GscCaptionStyle}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,8"
+                                       ToolTip="{Binding CandidatePageSummary}" AutomationProperties.Name="{Binding CandidatePageSummary}"/>
+                            <TextBlock Grid.Column="2" Text="正在处理，请稍候…" VerticalAlignment="Center" Margin="0,0,8,8"
+                                       Visibility="{Binding IsBusy, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"
+                                       Foreground="{DynamicResource GscAccentBrush}"/>
+                        </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <Expander Grid.Column="0" VerticalAlignment="Top" Header="自定义规则与待核对草稿" Style="{StaticResource GscDisclosureCard}" AutomationProperties.Name="管理自定义存档规则">
