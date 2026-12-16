@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace GameSaveCenter.Worker.Tests;
 
@@ -27,8 +28,11 @@ public sealed class ManagedSaveRuleTests : IDisposable
     private NamedPipeServerService server = null!;
     private const string Id = "game-one";
 
-    public ManagedSaveRuleTests()
+    private readonly ITestOutputHelper output;
+
+    public ManagedSaveRuleTests(ITestOutputHelper output)
     {
+        this.output = output;
         profile = Directory.CreateDirectory(Path.Combine(root, "profile")).FullName;
         options = new()
         {
@@ -50,6 +54,10 @@ public sealed class ManagedSaveRuleTests : IDisposable
         Program.ConfigureServices(builder, options);
         builder.Services.AddSingleton(provider => new LudusaviClient(options,
             provider.GetRequiredService<ExternalProcessRunner>(), NullLogger<LudusaviClient>.Instance) { ProfileDirectory = profile });
+        // Discovery in this fixture must never enumerate a developer's real user profile.
+        builder.Services.AddSingleton(provider => new SavePathDetectionService(options,
+            provider.GetRequiredService<GameCatalogService>(), provider.GetRequiredService<SqliteStateStore>(),
+            NullLogger<SavePathDetectionService>.Instance) { IncludeProfileRoots = false });
         host = builder.Build();
         store = host.Services.GetRequiredService<SqliteStateStore>();
         await store.InitializeAsync(token);
@@ -151,6 +159,108 @@ public sealed class ManagedSaveRuleTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => scope.IncludeCurrentRestoreTarget(Path.Combine(link.FullName, "new", "slot.sav")));
         var broken = File.CreateSymbolicLink(Path.Combine(root, "safe", "broken.sav"), Path.Combine(root, "absent"));
         Assert.Throws<InvalidOperationException>(() => scope.IncludeCurrentRestoreTarget(broken.FullName));
+    }
+
+    [RealCli]
+    public async Task IgnoredCandidateToDeferredBackupAndFreshRestoreKeepsTheOriginalScope()
+    {
+        await StartAsync(true);
+        var first = Save("一号", "first.sav", "synthetic-first");
+        var second = Save("second", "old.sav", "synthetic-second");
+        var outside = Save("outside", "excluded.dat", "not in either rule");
+        var a = Path.GetDirectoryName(first)!;
+        var b = Path.GetDirectoryName(second)!;
+        var decision = new AcceptSavePathRequestDto { PlayniteId = Id, Path = a + Path.DirectorySeparatorChar };
+        Task<SaveCandidateScanDto> Scan() => Call<SaveCandidateScanDto>(MessageTypes.ScanSaveCandidates,
+            new DetectionRequestDto { PlayniteId = Id, AdditionalRoots = new() { a, decision.Path } });
+        Task<BackupVersionPageDto> History() => Call<BackupVersionPageDto>(MessageTypes.ListBackupHistoryPage,
+            new BackupHistoryPageQueryDto { PlayniteId = Id, ForceRefresh = true });
+
+        // Enough recent files to meet the real detector's threshold even under Windows Temp.
+        var probes = Enumerable.Range(1, 10).Select(i => Save("一号", $"{i}.sav", "probe")).ToArray();
+        Assert.Equal(a, Assert.Single((await Scan()).Candidates).Path);
+        await Call<JsonElement>(MessageTypes.RejectSavePath, decision);
+        for (var i = 0; i < 2; i++)
+        {
+            var scan = await Scan();
+            Assert.Equal((1, 0, 0), (scan.HitCount, scan.NewCount, scan.PendingCount));
+            Assert.Empty(scan.Candidates);
+        }
+        await StartAsync(true);
+        var ignored = await Call<SaveCandidatePageDto>(MessageTypes.ListSaveCandidatePage,
+            new SaveCandidateQueryDto { PlayniteId = Id, IgnoredOnly = true });
+        Assert.Equal(a, Assert.Single(ignored.Items).Path);
+        await Call<JsonElement>(MessageTypes.RestoreIgnoredSavePath, decision);
+        Assert.Equal(a, Assert.Single((await Scan()).Candidates).Path);
+        foreach (var probe in probes) File.Move(probe, Path.Combine(root, Path.GetFileName(probe)));
+
+        // No "Enable" after the first preview, and no "Backup" after enabling.
+        var cancelled = await Rules("Preview", a);
+        Assert.True(cancelled.Success, cancelled.Summary);
+        Assert.Null(await store.GetManagedRulesAsync(Id, token));
+        Assert.Equal("Pending", Assert.Single(await store.GetSaveCandidatesAsync(Id, token)).Status);
+        await Enable(first);
+        await StartAsync(true);
+        Assert.Equal("Accepted", Assert.Single(await store.GetSaveCandidatesAsync(Id, token)).Status);
+        Assert.Equal("Ready", Assert.Single((await Rules("List")).Rules).State);
+        Assert.Empty((await History()).Items);
+
+        // A rename keeps the byte count but invalidates the consented list.
+        var stale = await Rules("Preview", b);
+        Assert.True(stale.Success, stale.Summary);
+        var renamed = Path.Combine(b, "second.sav");
+        File.Move(second, renamed);
+        Assert.False((await Rules("Enable", b, false, stale.Confirmation)).Success);
+        Assert.Equal(first, Path.GetFullPath(Assert.Single((await Preview()).Paths).Path));
+        await Enable(renamed);
+        var enabled = (await Rules("List")).Rules;
+        Assert.Equal(2, enabled.Count);
+        Assert.All(enabled, rule => Assert.Equal("Ready", rule.State));
+        Assert.Empty((await History()).Items);
+
+        var hashes = new[] { first, renamed, outside }.Select(Digest).ToArray();
+        await Backup();
+        await StartAsync(true);
+        var version = Assert.Single((await History()).Items);
+        var archiveHash = Digest(version.ArchivePath);
+        static Dictionary<string, string> ArchiveEntries(string path)
+        {
+            using var zip = ZipFile.OpenRead(path);
+            return zip.Entries.Where(x => x.Name.Length != 0).ToDictionary(x => x.Name, x =>
+            {
+                using var stream = x.Open();
+                return Convert.ToHexString(SHA256.HashData(stream));
+            });
+        }
+        var entries = ArchiveEntries(version.ArchivePath);
+        Assert.Equal(2, entries.Count);
+        Assert.Equal(hashes[0], entries["first.sav"]);
+        Assert.Equal(hashes[1], entries["second.sav"]);
+
+        Assert.True((await Rules("Disable", b)).Success);
+        Assert.Equal(first, Path.GetFullPath(Assert.Single((await Preview()).Paths).Path));
+        // Retain both source trees untouched. Re-create the mapped paths as new isolated targets.
+        Directory.Move(a, Path.Combine(root, "original-a"));
+        Directory.Move(b, Path.Combine(root, "original-b"));
+        Save("一号", "first.sav", "target-a");
+        Save("second", "second.sav", "target-b");
+        var targetHashes = new[] { first, renamed }.Select(Digest).ToArray();
+        var restored = await Call<TaskStatusDto>(MessageTypes.RestoreExecute, new RestoreRequestDto
+        { PlayniteId = Id, BackupId = version.BackupId, ConfirmedCurrentSnapshot = true, ConfirmedGameClosed = true });
+        Assert.True(restored.State == TaskState.Succeeded, restored.ErrorCode + restored.ErrorMessage);
+        Assert.Equal(hashes, new[] { first, renamed, outside }.Select(Digest));
+        Assert.Equal(hashes[0], Digest(Path.Combine(root, "original-a", "first.sav")));
+        Assert.Equal(hashes[1], Digest(Path.Combine(root, "original-b", "second.sav")));
+        Assert.Equal(archiveHash, Digest(version.ArchivePath));
+        var safety = Assert.Single((await History()).Items, v => v.IsPreRestore && v.IsLocked);
+        var protectedEntries = ArchiveEntries(safety.ArchivePath);
+        Assert.Equal(2, protectedEntries.Count);
+        Assert.Equal(targetHashes[0], protectedEntries["first.sav"]);
+        Assert.Equal(targetHashes[1], protectedEntries["second.sav"]);
+        Assert.Equal(first, Assert.Single(Directory.GetFiles(a)));
+        Assert.Equal(renamed, Assert.Single(Directory.GetFiles(b)));
+        output.WriteLine($"Game={Id}; version={version.BackupId}; locked={safety.BackupId}; archive={archiveHash}");
+        output.WriteLine($"Original = restored SHA-256: first.sav={hashes[0]}, second.sav={hashes[1]}; excluded.dat unchanged={hashes[2]}");
     }
 
     [RealCli]
