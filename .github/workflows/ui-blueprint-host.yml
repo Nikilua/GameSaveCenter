@@ -291,7 +291,7 @@ jobs:
           if (-not (Test-Path -LiteralPath './scripts/seed-history-host.py' -PathType Leaf)) {
             throw '缺少隔离历史数据夹具，不能把空库截图记作历史基线。'
           }
-          $fixture = @{ SeedHistoryFixture = $true }
+          $fixture = @{ SeedHistoryFixture = $true; SeedMediaFixture = $true }
           & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `
             -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
             -SyntheticLibraryCount 64 -SkipInstallTests @fixture
