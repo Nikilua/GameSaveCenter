@@ -1400,11 +1400,12 @@ namespace GameSaveCenter.Playnite.Views
             HeaderRow.Height = compact ? GridLength.Auto : new GridLength(60);
             HeaderCommandDirectoryLabel.Visibility = width >= 1480 ? Visibility.Visible : Visibility.Collapsed;
             HeaderNotificationsButton.Visibility = width >= 1280 ? Visibility.Visible : Visibility.Collapsed;
-            // Keep a visible whole-library label on narrow history windows.
-            // Unlike an icon, "全库" cannot be mistaken for "立即备份" for the current game.
+            // Keep the whole-library action clearly labelled alongside the
+            // current-game backup on History/Paths or media sync in Media Center.
             var showingHistory = PageHost.Content is SaveCenterView saves
                 && (viewModel == null ? saves.IsShowingHistory : viewModel.SaveTabIndex == 0);
-            var compactLibraryBackup = width < 700 && showingHistory;
+            var showingPaths = PageHost.Content is SaveCenterView && viewModel?.SaveTabIndex == 1;
+            var compactLibraryBackup = width < 700 && (showingHistory || showingPaths || PageHost.Content is MediaCenterView);
             HeaderBackupAllLabel.Text = compactLibraryBackup ? "全库" : "全部备份";
             HeaderBackupAllIcon.Visibility = compactLibraryBackup ? Visibility.Collapsed : Visibility.Visible;
             if (historyLibraryBackupSubtle != showingHistory)
