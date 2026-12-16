@@ -578,6 +578,86 @@ public sealed class ManagedSaveRuleTests : IDisposable
         Assert.Equal(0, options.DifferentialBackupLimit);
     }
 
+    [RealCli]
+    public async Task OrdinaryPreRestoreHistoryReportsProtectedPayload() => await VerifyProtectionPayloadAsync(managed: false);
+
+    [RealCli]
+    public async Task ManagedPreRestoreHistoryReportsProtectedPayload() => await VerifyProtectionPayloadAsync(managed: true);
+
+    private async Task VerifyProtectionPayloadAsync(bool managed)
+    {
+        await StartAsync(true);
+        var first = Save("source-one", "slot1.sav", "archive one");
+        var second = managed ? Save("source-two", "slot2.sav", "archive two") : null;
+        var outside = Save("not-managed", "outside.sav", "not a restore target");
+        var outsideHash = Digest(outside);
+        if (managed)
+        {
+            await Enable(first);
+            await Enable(second!);
+        }
+        else
+        {
+            Save("profile", "manifest.yaml", JsonSerializer.Serialize(new Dictionary<string, object>
+                { ["Synthetic"] = new { files = new Dictionary<string, object> { [first] = new { } } } }));
+            await store.SetGameMatchAsync(Id, "Synthetic", 1, "test", token);
+        }
+
+        await Backup();
+        var original = Assert.Single(await store.GetBackupVersionsAsync(Id, token));
+        var originalHash = Digest(original.ArchivePath);
+        var originalFirst = Digest(first);
+        var originalSecond = second == null ? null : Digest(second);
+        await Task.Delay(1100);
+        File.WriteAllText(first, "fresh synthetic data before restoration");
+        // Even a zero-byte live file is a protected file, not an absent directory.
+        if (second != null) File.WriteAllBytes(second, Array.Empty<byte>());
+        var targets = second == null ? new[] { first } : new[] { first, second };
+        var current = targets.ToDictionary(x => x, x => (Bytes: new FileInfo(x).Length, Hash: Digest(x)));
+
+        var task = await Call<TaskStatusDto>(MessageTypes.RestoreExecute, new RestoreRequestDto
+        { PlayniteId = Id, BackupId = original.BackupId, ConfirmedCurrentSnapshot = true, ConfirmedGameClosed = true });
+        Assert.True(task.State == TaskState.Succeeded, task.ErrorCode + task.ErrorMessage);
+        Assert.Equal(originalFirst, Digest(first));
+        if (second != null) Assert.Equal(originalSecond, Digest(second));
+        Assert.Equal(outsideHash, Digest(outside));
+        Assert.Equal(originalHash, Digest(original.ArchivePath));
+
+        var protection = Assert.Single(await store.GetBackupVersionsAsync(Id, token), row => row.IsPreRestore && row.IsLocked);
+        using (var zip = ZipFile.OpenRead(protection.ArchivePath))
+        {
+            var entries = zip.Entries.Where(x => x.Name.Length != 0).ToDictionary(x => x.Name);
+            Assert.Equal(targets.Length, entries.Count);
+            foreach (var target in targets)
+            {
+                var member = entries[Path.GetFileName(target)];
+                using var contents = member.Open();
+                Assert.Equal(current[target].Bytes, member.Length);
+                Assert.Equal(current[target].Hash, Convert.ToHexString(SHA256.HashData(contents)));
+            }
+        }
+
+        Assert.Equal(targets.Length, protection.FileCount);
+        Assert.Equal(current.Values.Sum(x => x.Bytes), protection.TotalBytes);
+        await StartAsync(true);
+        var history = await Call<BackupVersionPageDto>(MessageTypes.ListBackupHistoryPage,
+            new BackupHistoryPageQueryDto { PlayniteId = Id, ForceRefresh = true });
+        var reopened = Assert.Single(history.Items, row => row.IsPreRestore && row.IsLocked);
+        Assert.Equal(protection.BackupId, reopened.BackupId);
+        Assert.Equal(protection.FileCount, reopened.FileCount);
+        Assert.Equal(protection.TotalBytes, reopened.TotalBytes);
+        Assert.Contains(history.Items, row => row.BackupId == original.BackupId);
+        using (var manifest = JsonDocument.Parse(await store.GetBackupManifestAsync(Id, reopened.BackupId, token)))
+        {
+            var entries = manifest.RootElement.EnumerateArray().ToDictionary(
+                row => Path.GetFullPath(row.GetProperty("RelativePath").GetString()!), row => row.GetProperty("SizeBytes").GetInt64());
+            Assert.Equal(targets.Length, entries.Count);
+            foreach (var target in targets) Assert.Equal(current[target].Bytes, entries[target]);
+        }
+
+        output.WriteLine($"Managed={managed}; version={reopened.BackupId}; locked={reopened.IsLocked}; files={reopened.FileCount}; bytes={reopened.TotalBytes}; protection ZIP SHA-256={Digest(reopened.ArchivePath)}");
+    }
+
     private static string Digest(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 
     private sealed class RealCliAttribute : FactAttribute

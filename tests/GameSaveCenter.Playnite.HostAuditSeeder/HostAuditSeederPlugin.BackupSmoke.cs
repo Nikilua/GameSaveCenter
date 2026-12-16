@@ -218,6 +218,12 @@ public sealed partial class HostAuditSeederPlugin
                 var member = contents.Entries.Single(x => x.Name.Length != 0);
                 using var data = member.Open();
                 Require(member.Name == "slot.sav" && Hash(data) == changed, "PreRestore does not preserve the previous target state.");
+                var reportedFiles = Convert.ToInt64(Value(safety, "FileCount"));
+                var reportedBytes = Convert.ToInt64(Value(safety, "TotalBytes"));
+                Require(reportedFiles == 1 && reportedBytes == member.Length,
+                    "Protection history payload metadata does not match the verified ZIP.");
+                evidence["LockedPreRestoreFiles"] = reportedFiles;
+                evidence["LockedPreRestoreBytes"] = reportedBytes;
             }
             Require(Digest(zip) == zipHash && Digest(Path.Combine(originalDirectory, "slot.sav")) == original
                 && Digest(target) == original && Digest(outside) == untouched
