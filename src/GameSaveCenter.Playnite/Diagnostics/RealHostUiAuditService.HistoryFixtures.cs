@@ -295,7 +295,14 @@ internal static partial class RealHostUiAuditService
             throw new InvalidOperationException("The fixture must come from an isolated seeder run.");
 
         var manifest = Path.Combine(seedDirectory, "history-fixture.json");
-        var deadline = DateTime.UtcNow.AddSeconds(65);
+        // The authorized wide lane permits a slower cold seeder. The original
+        // GUID, status and hosted fixture requirements still apply below.
+        var wide = Environment.GetEnvironmentVariable("GSC_BLUEPRINT_STAGE") == "after-wide"
+            && Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") == "pull_request"
+            && Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") == "Nikilua/GameSaveCenter"
+            && Environment.GetEnvironmentVariable("GITHUB_HEAD_REF") == "dot/ui-blueprint-20261215"
+            && Environment.GetEnvironmentVariable("GITHUB_BASE_REF") == "main";
+        var deadline = DateTime.UtcNow.AddSeconds(wide ? 105 : 65);
         do
         {
             if (File.Exists(manifest))

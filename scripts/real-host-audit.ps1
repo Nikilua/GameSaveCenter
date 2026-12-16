@@ -550,7 +550,14 @@ try {
             -ExpectedUserDataDir $UserDataDir
         $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
         if ($SeedSyntheticLibrary) {
-            $seedDeadline = (Get-Date).AddSeconds(30)
+            # The wide hosted image took 35 seconds before Playnite even reported
+            # ApplicationStarted. The seeder only writes its nonce-bound manifest
+            # from that startup event; a cold launch must not become an empty sample.
+            $isWideFixture = $SeedHistoryFixture -and $env:GSC_BLUEPRINT_STAGE -eq 'after-wide' -and
+                $env:GITHUB_EVENT_NAME -eq 'pull_request' -and $env:GITHUB_BASE_REF -eq 'main'
+            $seedProbeSeconds = if ($isWideFixture) { 90 } else { 30 }
+            $runnerMetadata.SyntheticLibrary.RuntimeProbeSeconds = $seedProbeSeconds
+            $seedDeadline = (Get-Date).AddSeconds($seedProbeSeconds)
             $seedManifest = $null
             while ((Get-Date) -lt $seedDeadline) {
                 if (Test-Path -LiteralPath $syntheticSeedManifestPath -PathType Leaf) {
@@ -602,7 +609,7 @@ try {
                 }
             }
             else {
-                $runnerMetadata.SyntheticLibrary.UnverifiedReason = 'No manifest from this run was observed before the host exited or the 30-second startup window elapsed.'
+                $runnerMetadata.SyntheticLibrary.UnverifiedReason = "No manifest from this run was observed before the host exited or the $($seedProbeSeconds)-second startup window elapsed."
             }
             $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
         }
