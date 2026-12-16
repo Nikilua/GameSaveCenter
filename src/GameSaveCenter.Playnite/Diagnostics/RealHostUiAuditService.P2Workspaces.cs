@@ -50,7 +50,11 @@ internal static partial class RealHostUiAuditService
             };
 
             var mediaFixture = await ReadOptionalHostedMediaFixtureAsync(fixtureGame);
-            foreach (var size in new[] { (Width: 980, Height: 640), (Width: 620, Height: 500) })
+            // The caller already proved this is the hosted in-process Playnite fixture.
+            var sizes = Environment.GetEnvironmentVariable("GSC_BLUEPRINT_STAGE") == "after-wide"
+                ? new[] { (Width: 1600, Height: 900), (Width: 1280, Height: 800) }
+                : new[] { (Width: 980, Height: 640), (Width: 620, Height: 500) };
+            foreach (var size in sizes)
             {
                 window.WindowState = WindowState.Normal;
                 window.SizeToContent = SizeToContent.Manual;
