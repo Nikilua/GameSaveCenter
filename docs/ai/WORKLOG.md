@@ -16546,3 +16546,7 @@ Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向
 ## 2026-12-16 正式版第二轮实施指引
 
 [接手计划](../design/ui-blueprint-20261214/NEXT_20261216.md) 以 b78eee24 产品及 a188df9e 记录为基线，先补验路径与传输，再用历史页做首屏对照。附 12 个生产 XAML 的 953 处声明和逐页检查表。此批仅文档，未调整视觉优先级，未把计划目标登记为已通过。
+
+## 2026-12-16 存档详情首次展开回归
+
+一键构建日志显示编译成功，原 R08 未采到窄窗存档详情首次展开中间帧。异步 Loaded 版在 [PR #3](https://github.com/Nikilua/GameSaveCenter/pull/3) 两套 SDK 重现同一失败。改成先同步完成布局、再启动动画后，[两套 Windows SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49578168522) 都通过原 R08；只剩本 PR 新加的一项测试对 LayoutUpdated 通知时点作出不可靠假设。撤回该附加用例，保留原 R08 全部行为断言和新增的真实选中项/帧时钟诊断。最终提交重新跑双 SDK 和打包；不操作用户电脑。
