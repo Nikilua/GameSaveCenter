@@ -1,3 +1,19 @@
+## 2026-12-16 Task 2 键盘宿主核验未通过
+
+在 b78 同 SHA 的隔离 profile 启动 Playnite（PID 56048），Worker 正常并使用 profile 内数据目录与唯一私有管道。截图时实际前台为 ChatGPT，Playnite 页面在后方。Windows-MCP 自动审查拒绝切到 Playnite，指出 UIA 任务栏标签不能证明目标对应隔离进程；没有发出键盘输入。之后对精确隔离 profile 请求 `--shutdown`，入口退出 0，Playnite 和 Worker 均结束。Task 2 仍「待验及原因」；不以启动页代替键盘目录展开/换序证据。本批仅补证据边界，无产品源码改动。
+
+## 2026-12-16 同档任务 1/2 场景补验
+
+同一 b78eee24f480de0b9f0d6d59d1442ca964b59188 隔离 Playnite profile 增补两个同名游戏、A1/B7历史、source-a/source-b 差异、3张不同截图与1条离线媒体的证据。Worker dashboard 同 SHA 显示健康且识别两款合成游戏。Task1 状态更新为「已实施并验证」。Task2 在同一 profile 核对A/B差异及交换、仅将B的8条通知标记已读、A/全局未读保持、第三张回顾图上移及PNG渲染。截图来自宿主 WPF 视觉树。目录复选框的键盘展开和 OS 保存对话框仍待真实输入，Task2 登记「待验及原因」。
+
+## 2026-12-16 连续新档提示复核
+
+产品 b78eee24f480de0b9f0d6d59d1442ca964b59188 的隔离 Playnite 连续两次后台停止 B，版本 4→6，提示累计 2 个，旧选择保持，定位后提示消失。任务 3 登记“已实施并验证”。操作由测试扩展调用真实控件，截图为宿主 WPF 视觉树渲染。任务 1、2、18 的完整矩阵仍待验。隔离宿主正常退出 0，Worker 已退出。产品根入口与 Windows 双 SDK 门禁沿用同 SHA 的记录。本批仅文档和证据。[连续序列](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/README.md)。
+
+## 2026-12-16 带数据宿主续验
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的隔离 Playnite 中，B 的后台停止两次生成新档，旧档保持选中，提示定位到最新版本。A 的历史独立为 1 项。有档日历筛选和清除已核对。测试扩展调用真实控件和命令，画面为宿主 WPF 视觉树渲染。任务 1–3 和 18 整体仍待验，完整同一数据序列、未处理时连续到达、物理键盘及跨午夜和主题组合尚缺。任务 13 已复核并保留候选。产品门禁沿用同 SHA 的根入口与 Windows 双 SDK 成功结果，本批只改文档和证据。[观测记录](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/README.md)。
+
 ## 2026-12-15 八工作区蓝图分支
 
 按八张设计与现行生产 WPF 做分组提交；合入本轮共享外壳、首页、历史、路径、修改器、媒体库及收件箱、任务与维护。验收路线和不足单列在[实施账本](../design/ui-blueprint-20261214/IMPLEMENTATION_20261215.md)。本轮使用独立分支与草稿 PR，功能审计分支为前置，不向主分支写入。
@@ -16504,6 +16520,32 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 ## 2026-12-16 主题同步循环修复候选
 
 `92847d01` 本地根入口 exit 1，Windows #1958 基线与 SDK10 均失败。两侧 Q23 设置确认测试因 2 分钟无活动被中止，原始诊断位于本机 `artifacts/build-diagnostics/20261215T170952562Z-db32f6f2/`，CI 原始日志与诊断产物保留在 [run #1958](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919) 的 [基线 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919/job/152734822470) 和 [SDK10 job](https://github.com/Nikilua/GameSaveCenter/actions/runs/49598457919/job/152734822014)。共享监听把本页写回的 AccentBrush 当宿主变更，形成重复刷新。移除该键监听，保留其余宿主资源，增加自写资源不触发测试。原失败 Q23 及主题监听各 1/1 通过。新 SHA 需完整双侧门禁，真实热切主题仍待。
+## 2026-12-16 任务 3 历史页忙碌时的新档补刷
+
+复核后台任务变更链路时发现，历史页忙碌时已推进事件游标，后续轮询可能跳过新档；超过 100 条的事件页也可能跳过未返回部分。现在按实际返回的最后序号推进，按游戏保留待刷新修订号，只有对应历史成功应用后才清除。较晚到达的事件不会被旧刷新清除。SDK 8.0.423 定向 4/4 通过，0 失败/跳过。可见宿主的忙碌时序仍待复核。
+## 2026-12-16 任务 3 新档补刷交付门禁
+
+产品 `039daf994ce78a26efddc6ca7349db702277d479` 已推送 `origin/main`。首次入口因 D 盘低于 4 GiB 预检退出 1，原始日志保留在 `artifacts/arrival-039daf99-20261216/`。清理两份旧隔离扩展后重跑，根入口调用 Run.cmd，退出 0。TRX 2,347 项，2,275 通过、0 失败、72 未执行。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。合成宿主私有管道握手与主页返回本 SHA、2 款游戏及 3 个版本。窗口捕获黑帧，历史页忙碌时序未实际点击。Windows [#1962](https://github.com/Nikilua/GameSaveCenter/actions/runs/49622142839) 的 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49622142839/job/152820032754) 与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49622142839/job/152820033515) 均 completed/success。
+
+清理本批 build 逻辑 281,620,744 B，D 盘余量增加 284,221,440 B。此前主题批次 tests 清理 7,249,920 B，D 增加 7,348,224 B，旧设置和提示扩展各 112,727,072 B、112,727,056 B，D 分别增加 112,795,648 B、113,319,936 B。保留隔离 profile、最新包及原始诊断。主题修复 `fe4ac28305207eb44c2062d3970ed5fcde5bfa51` 根入口 exit 0，TRX 2,273 通过、0 失败、72 未执行，私有主页正确；[Windows #1960](https://github.com/Nikilua/GameSaveCenter/actions/runs/49606292991) [基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49606292991/job/152763035812)和[SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49606292991/job/152763035347)均成功。实际宿主主题切换仍待验。
+## 2026-12-16 任务 19 输入法取消后恢复键盘
+
+命令目录和游戏选框的组合标记原先只在文字提交时清除。空组合更新或失焦后可能一直挡住 Enter/Escape。现在根据组合文本与范围更新状态，关闭弹层及失焦时清理，历史搜索也在失焦时清理。复用原有显式全历史搜索和游戏选框。SDK 8.0.423 的 WPF 定向回归 18/18 通过，0 失败/跳过。首次编译缺少 System.Windows.Documents 引用，修正后通过。真实中文输入法候选与取消仍待可见宿主核对。
+## 2026-12-16 任务 13 冻结评估与输入法交付
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 已推送 `origin/main`。根目录一键入口调用 Run.cmd，退出 0，TRX 2,277 通过、0 失败、72 未执行。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。合成配置的私有 Worker 握手及主页读取本 SHA，2 款游戏、3 个版本。入口新配置停在首次配置，另一次合成配置验证了主页。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 的[基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888704812)与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888705353)均 completed/success。
+
+Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向回归 18/18 通过，真实中文候选仍待。任务 13 最后评估，保留候选及已验证的改进，整轮待验。逐项状态、性能样本与实机缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。清理本批 build 281,627,433 B，D 盘样本增加 281,415,680 B，保留安装配置、包和诊断。
+
+## 2026-12-16 Task8 当前产品源性能复测
+
+对照[清单第8项](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：既有旧 SHA 宿主证据覆盖 100/10,139 条、精确尾项搜索、9/9 画廊和 3×3 预览；b78 当前宿主有私有 Worker 主页身份，但捕获黑帧，不能计作页面交互验收。慢 I/O、重叠请求、宿主峰值并发及操作到首条历史/首图的端到端时间仍缺。
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的定向 `LargeLibraryPerformanceTests` 两次结果均为 5/5 通过、0 失败、0 跳过。2,000 款选框 5 次预热、30 次 `SearchText→FilteredCount` 干净 P50/P95/max=46/47/47 ms；与 SHA 652 的 45/48/76 ms 无稳定可感知收益，标记“实测收益不足”，未修改代码。Task8 整项继续“待验及原因”。TRX、原始日志、SDK8 首次选择失败诊断及清理明细集中在[唯一 Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-16-b78-当前产品源选框性能复测)。复用同 SHA 根入口 exit 0、TRX 2,349（2,277/0/72）和 Windows #1964 基线/SDK10 success；本批仅文档与测试证据归档，不触发产品门禁循环。
+
+## 2026-12-16 正式版第二轮实施指引
+
+[接手计划](../design/ui-blueprint-20261214/NEXT_20261216.md) 以 b78eee24 产品及 a188df9e 记录为基线，先补验路径与传输，再用历史页做首屏对照。附 12 个生产 XAML 的 953 处声明和逐页检查表。此批仅文档，未调整视觉优先级，未把计划目标登记为已通过。
 
 ## 2026-12-16 存档详情首次展开回归
 

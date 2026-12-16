@@ -1,0 +1,11 @@
+action=reveal
+loaded=True
+window=Playnite.DesktopApp.Windows.MainWindow
+width=1313.33333333333
+height=898
+game=e4e564aa-7824-4da3-b1e0-a1c197a3d3bf
+calendarOpen=False
+calendarDay=
+pending=False
+count=4
+selected=backup-20261215T224241Z-diff.zip

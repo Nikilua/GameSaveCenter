@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Documents;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
@@ -83,6 +84,34 @@ public sealed class CommandDirectoryKeyboardBehaviorTests
             Assert.Equal(1, command.ExecutionCount);
             Assert.Equal(Visibility.Collapsed, host.Overlay.Visibility);
         });
+    }
+
+    [Fact]
+    public void CancelledCompositionAllowsCommandKeysAgain()
+    {
+        RunSta(() =>
+        {
+            var command = new RecordingCommand();
+            using var host = CreateHost(Item("workspace.tasks", "查看任务", command));
+            host.OpenSearch();
+            RaiseTextComposition(host.Search, host.Window, TextCompositionManager.PreviewTextInputStartEvent, "zhong");
+            Assert.False(RaisePreviewKey(host.Search, host.Window, Key.Escape).Handled);
+            RaiseFrameworkComposition(host.Search, TextCompositionManager.PreviewTextInputUpdateEvent, "");
+            var escape = RaisePreviewKey(host.Search, host.Window, Key.Escape);
+            PumpDispatcher(host.Window.Dispatcher);
+            Assert.True(escape.Handled);
+            Assert.Equal(0, command.ExecutionCount);
+            Assert.Equal(Visibility.Collapsed, host.Overlay.Visibility);
+        });
+    }
+
+    internal static void RaiseFrameworkComposition(FrameworkElement source, RoutedEvent routedEvent, string text)
+    {
+        var constructor = typeof(FrameworkTextComposition).GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic, null,
+            new[] { typeof(InputManager), typeof(IInputElement), typeof(object) }, null)!;
+        var composition = (FrameworkTextComposition)constructor.Invoke(new object[] { InputManager.Current, source, text });
+        source.RaiseEvent(new TextCompositionEventArgs(Keyboard.PrimaryDevice, composition) { RoutedEvent = routedEvent });
     }
 
     [Fact]

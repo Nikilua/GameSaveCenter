@@ -1,3 +1,19 @@
+## 2026-12-16 Task 2 键盘宿主核验未通过
+
+在 b78 同 SHA 隔离 profile 启动 Playnite，进程 PID 56048、Worker 使用 profile 内独立数据目录及唯一私有管道；屏幕可见合成游戏主页与 Worker 正常。Windows-MCP 自动审查拒绝将前台切到 Playnite，理由是快照焦点为 ChatGPT，任务栏项未与隔离 PID 建立可审查关联。没有发送键盘输入；通过指定 profile 的 `--shutdown` 正常退出 0，Playnite 与 Worker 均结束。Task 2 继续「待验及原因」，记录见同档补充页。
+
+## 2026-12-16 任务 1 同档数据基线补齐
+
+产品 b78eee24f480de0b9f0d6d59d1442ca964b59188 的隔离 Playnite profile 具备两个同名游戏、两个存档源目录、A1/B7历史、B 的目录差异、三张互异截图及一条离线媒体。Worker dashboard 的同 SHA 负载显示健康、匹配2款游戏，见唯一同档证据。Task1 登记「已实施并验证」。Task2 已核对通知只把 B 的8条记录标为已读、A及全局保留未读，并核对比较、交换和回顾图排序；目录键盘展开与系统保存对话框仍待实机输入。Task2 登记「待验及原因」。Task3 沿用连续新档提示同 SHA 证据。此次仅更新文档与合成证据。
+
+## 2026-12-16 连续新档提示复核
+
+产品 b78eee24f480de0b9f0d6d59d1442ca964b59188 的隔离 Playnite 连续两次后台停止 B，版本 4→6，提示累计 2 个，旧选择保持，定位后提示消失。任务 3 登记“已实施并验证”。操作由测试扩展调用真实控件，截图为宿主 WPF 视觉树渲染。任务 1、2、18 的完整矩阵仍待验。隔离宿主正常退出 0，Worker 已退出。产品根入口与 Windows 双 SDK 门禁沿用同 SHA 的记录。本批仅文档和证据。[连续序列](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/README.md)。
+
+## 2026-12-16 带数据宿主续验
+
+产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的隔离 Playnite 中，B 的后台停止两次生成新档，旧档保持选中，提示定位到最新版本。A 的历史独立为 1 项。有档日历筛选和清除已核对。测试扩展调用真实控件和命令，画面为宿主 WPF 视觉树渲染。任务 1–3 和 18 整体仍待验，完整同一数据序列、未处理时连续到达、物理键盘及跨午夜和主题组合尚缺。任务 13 已复核并保留候选。产品门禁沿用同 SHA 的根入口与 Windows 双 SDK 成功结果，本批只改文档和证据。[观测记录](../design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/current-b78eee24-20261216/README.md)。
+
 ## 2026-12-15 当前状态：Task18可见浮层通过，任务1–3基线仍待补
 
 当前 `main` 与 `origin/main` 的产品SHA为 `652dcc0340caef524f919756a5a1fd875ba9922b`。该SHA根目录一键入口调用 `GameSaveCenter-Run.cmd` 并exit0，TRX 2,185（2,115/0/70），安装/ZIP/PEXT/六程序集身份及Windows workflow #1925基线SDK、SDK10均成功。真实隔离Playnite现能显示当前SHA的GameSaveCenter；Worker私有pipe握手身份精确匹配，dashboard读到2款合成游戏。Task18实际深色宽/窄窗日历浮层及Escape回焦已核验；无存档版本，所以有档筛选/清除、跨午夜、浅色/减少动效宿主仍待，整项“待验及原因”。Task1–3目前只有普通合成双游戏，非同名A/B、无差异备份/媒体/通知；后台GameStopped新档提示待实测。Task15画廊按钮已有9项合成Playnite唯一实机图。Task13冻结验收最后。详细SHA、截图、CI与TRX只引用Task18和Task1–3唯一README，历史候选记录仍保留。
@@ -1498,3 +1514,10 @@ d976 根入口 TRX 的通知筛选键盘组 13/13 通过（Light/Dark Escape→S
 ## 2026-12-15 当前合并状态
 
 `main` 的产品合并提交 `e7abb14d4585648d33850e153c7131110711a2c3` 包含 dot 的 UI 蓝图和功能审计分支，已推送。根入口 exit 0，Windows [#1949](https://github.com/Nikilua/GameSaveCenter/actions/runs/49534513063) 两个 SDK 均成功。主页私有 Worker 读取仍待实机核验。详情见 [工作日志](WORKLOG.md)。
+## 2026-12-16 冻结候选与剩余验收
+
+`main` 产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 的根入口 exit 0，TRX 2,277 通过、0 失败、72 未执行，安装及私有 Worker 身份匹配。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 基线和 SDK 10 均成功。任务 13 已评估，整体仍待验。逐项场景与缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。
+
+## 2026-12-16 Task8 当前源性能复测
+
+b78 产品源 2,000 款选框 `SearchText→FilteredCount` 干净 30 次样本 P50/P95/max 为 46/47/47 ms，定向回归 5/5 通过；相对 SHA 652 未证明可感知收益，性能候选“实测收益不足”。实际当前源历史首批、画廊首图、慢 I/O 与并发端到端证据仍缺，Task8 总项“待验及原因”。根门禁数为 TRX 2,349（2,277/0/72），Windows #1964 两个 SDK job 成功；唯一证据见 [Task8 README](../design/reviews/ui-comfort-20261127/evidence/task-08-current-sha-performance-20261207/README.md#2026-12-16-b78-当前产品源选框性能复测)。

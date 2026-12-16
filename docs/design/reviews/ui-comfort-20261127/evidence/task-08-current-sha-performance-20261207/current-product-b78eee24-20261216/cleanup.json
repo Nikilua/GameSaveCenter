@@ -1,0 +1,35 @@
+{
+  "checkedAtLocal": "2026-12-16 10:01:17 +08:00",
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "targets": [
+    ".tmp/comfort-task8-current-b78-20261216",
+    ".tmp/comfort-task8-current-b78-sdk9-20261216",
+    ".tmp/comfort-task8-current-b78-sdk9-nobuild-20261216"
+  ],
+  "filesDeleted": 341,
+  "directoriesDeleted": 110,
+  "logicalBytesDeleted": 32128350,
+  "preflight": {
+    "allTargetsStrictlyWithinRepositoryTmp": true,
+    "pathChainAndContentsReparsePoints": 0,
+    "gitTrackedFiles": 0,
+    "nestedWorktrees": 0,
+    "activeTaskBuildOrTestProcesses": 0,
+    "testInvocationsHadCompleted": true,
+    "archivedLogPathsAreHistoricalOnly": true
+  },
+  "volumes": {
+    "C": {
+      "freeBefore": 6255820800,
+      "freeAfter": 6255820800,
+      "change": 0
+    },
+    "D": {
+      "freeBefore": 5379235840,
+      "freeAfter": 5412265984,
+      "change": 33030144
+    }
+  },
+  "retained": "Copied TRX, performance samples, console output and SDK selection diagnostic; isolated Playnite profile, latest package and all other task outputs.",
+  "note": "Archived console files retain original .tmp source paths for traceability; no documentation depends on those live directories. Volume free-space deltas may include unrelated system/user activity."
+}

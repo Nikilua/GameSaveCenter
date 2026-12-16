@@ -1,0 +1,137 @@
+{
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "profile": "<repo>/.tmp/comfort-host-b78-20261216/profile",
+  "appVersion": "0.6.73.0",
+  "workerVersion": "0.6.73.0",
+  "buildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "games": [
+    {
+      "playniteId": "c089e86b-326e-41d7-82c0-90170a9cbd09",
+      "gameId": "987654301",
+      "name": "GSC Audit Synthetic 001",
+      "saveSource": "source-a"
+    },
+    {
+      "playniteId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "gameId": "987654302",
+      "name": "GSC Audit Synthetic 001",
+      "saveSource": "source-b"
+    }
+  ],
+  "historyCounts": {
+    "gameA": 1,
+    "gameB": 7
+  },
+  "directories": [
+    "source-a",
+    "source-b"
+  ],
+  "gameBFiles": [
+    "profile-save.dat",
+    "extra-slot.dat"
+  ],
+  "compareAB": {
+    "added": 1,
+    "modified": 1,
+    "removed": 0
+  },
+  "media": {
+    "gameBScreenshots": [
+      "scene-01.png",
+      "scene-02.png",
+      "scene-03.png"
+    ],
+    "offlineInboxAsset": "offline-capture-04.png",
+    "distinctScreenshotSha256": [
+      "5B2C3502D9B91C42CDD14657CC1CEE50827E2A38C289C40F3F7FBE7417A8C5AB",
+      "1A1B6FA2E5CDCBF84B66A0788D32261A4309F1C25EFCF02AA86C741F1CCCDB20",
+      "DA581B6A566792297B49C8A1061E108AD29147CF5AE5D539B082AA60AF518D0F"
+    ]
+  },
+  "screenshots": {
+    "scene-01.png": {
+      "sizeBytes": 2433,
+      "sha256": "5B2C3502D9B91C42CDD14657CC1CEE50827E2A38C289C40F3F7FBE7417A8C5AB"
+    },
+    "scene-02.png": {
+      "sizeBytes": 2479,
+      "sha256": "1A1B6FA2E5CDCBF84B66A0788D32261A4309F1C25EFCF02AA86C741F1CCCDB20"
+    },
+    "scene-03.png": {
+      "sizeBytes": 2497,
+      "sha256": "DA581B6A566792297B49C8A1061E108AD29147CF5AE5D539B082AA60AF518D0F"
+    },
+    "offline-capture-04.png": {
+      "sizeBytes": 2477,
+      "sha256": "2B1F9ADA7F95685F066A862342AF6C3146A43000D02621E2EF9DE30FF41E281F"
+    },
+    "history-b.png": {
+      "sizeBytes": 363329,
+      "sha256": "49B9D1B7F4E544A097461471A580906A51D05955C0CAD9EF261E34DD9F5361BB"
+    },
+    "compare-ab.png": {
+      "sizeBytes": 360079,
+      "sha256": "4314AF3AE9C70A489787E3988C201132214AADD33B06D591F8BE8E2F81E1FD38"
+    },
+    "compare-by-directory.png": {
+      "sizeBytes": 349472,
+      "sha256": "BE5EC01E4958B451A0559EB0733A9E0FA75D1E7FA73B55959ED97C21EF1F2200"
+    },
+    "compare-ab-swapped.png": {
+      "sizeBytes": 349233,
+      "sha256": "69352605BF99B2C403A4CB3D810AAD72649F38705DE0DF4D822C46182EFC9954"
+    },
+    "progress-gallery-selected.png": {
+      "sizeBytes": 390901,
+      "sha256": "34F5074D6AF69DF1F7D67F4286D5C490DD084D0FF6A12BCBF369959B4F80C143"
+    },
+    "progress-gallery-reordered.png": {
+      "sizeBytes": 371545,
+      "sha256": "B08206462D3491D9DA41807B0766D2D84321FCE4987209613B4B85D16BF7267E"
+    },
+    "progress-recap-export.png": {
+      "sizeBytes": 20420,
+      "sha256": "60F7DAE36278573EE56699BBB80439F543BA1AD9925A3E1C762B7B0192B89B13"
+    },
+    "notifications-current-game.png": {
+      "sizeBytes": 337516,
+      "sha256": "F2851EE7B2DCA847382A05A43A28BE625EC34CFA7E6549CCECBDFC1AE2D94ED1"
+    },
+    "notifications-current-game-read.png": {
+      "sizeBytes": 352553,
+      "sha256": "8D2F9DEDB4B00AFFE80CA4DA65524A6D0C0874673D62AB93342F4CA9D729B5DD"
+    },
+    "offline-media-inbox.png": {
+      "sizeBytes": 274313,
+      "sha256": "88ACF96B1EBBABB12B86418DAB5102C7AC4C307E325B6186D2AF0AE4B856F67D"
+    },
+    "notification-scope.json": {
+      "sizeBytes": 2891,
+      "sha256": "0CE0B12C2331F7CA694652CCD3480470DBB531950563D85C3906E5B7070BA6B5"
+    },
+    "worker-handshake.json": {
+      "sizeBytes": 666,
+      "sha256": "1AD249BABE3926430CCE21E365D3BE582CD3607429C33D5F566C743710EE1A6F"
+    },
+    "synthetic-library-manifest.json": {
+      "sizeBytes": 545,
+      "sha256": "ABA97473B5370BF14FAB23FBFDEAF6909B983EB645499BAFA0A77BD42BBDC25A"
+    },
+    "dashboard-proof.json": {
+      "sizeBytes": 773,
+      "sha256": "EA7CFBC99730C475655C062AFE7757A8FA12447D097E40EEDCBB85E3080EB6B6"
+    }
+  },
+  "notes": [
+    "Screenshot evidence is rendered from the loaded Playnite WPF view via RenderTargetBitmap.",
+    "No physical keyboard input was exercised.",
+    "The progress recap PNG was produced by ProgressRecapRenderer.SavePng, bypassing SaveFileDialog."
+  ],
+  "privateDashboardSnapshot": {
+    "file": "dashboard-proof.json",
+    "capturedUtc": "2026-12-15T22:42:44.5109855Z",
+    "managedGames": 2,
+    "versionsAtCapture": 5,
+    "workerBuildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188"
+  }
+}

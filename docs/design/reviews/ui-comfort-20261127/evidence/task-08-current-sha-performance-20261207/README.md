@@ -140,3 +140,15 @@ Task13 冻结验收仍最后执行；自动化、离屏/IPC 和实际宿主证�
 
 
 **清理与磁盘核对。** 两处临时测量目录已逐项核实并删除，回查均不存在；逻辑删除合计322个文件、30,910,414 B。最后一次删除前盘符余量快照为C: 6,452,305,920 B、D: 10,617,856,000 B；清理后复查为C: 6,415,228,928 B、D: 9,010,655,232 B，观测差额为C −37,076,992 B、D −1,607,200,768 B。该差额远超此次逻辑删除量且期间有其他系统/用户活动，不能归因于清理本身。保留正式证据归档和仍在运行的隔离Playnite profile；未清理其他任务输出。
+
+## 2026-12-16 b78 当前产品源选框性能复测
+
+**场景、既有覆盖与缺口。** 对照[清单第8项](../../../../UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md#8-编号)：百条/万条历史首批、全历史搜索、画廊首屏和九图预览。较早的 ffb 实际 Playnite 已见 100/10,139 条、尾项搜索 1/1、画廊 9/9 和 3×3 预览；这些是旧 SHA 的宿主证据。b78 的隔离宿主已验证私有 Worker 和主页数据，但截图黑帧，不能证明 Task8 页面操作。受控慢 I/O、过期请求重叠、峰值并发，以及操作到首条记录/首张图片可用的当前 SHA 端到端时间仍缺，因此总项“待验及原因”。
+
+**当前源自动化。** `src/` 与 `tests/` 相对产品 SHA `b78eee24f480de0b9f0d6d59d1442ca964b59188` 完全一致。SDK 9.0.302 / Release / .NET Framework 4.7.2 / VSTest 17.14.1 的 `LargeLibraryPerformanceTests` 两次运行均 5/5 通过、0 失败、0 跳过、exit 0；一次构建运行的嵌套 SDK 解析错误计数和原始输出已保留，随后独立 `--no-build` 复核同样 5/5。首次 SDK 8.0.423 选择在测试前退出 1、未执行测试，原始诊断也已归档。程序集 ProductVersion 与 SHA-256、逐项结果和日志见[唯一摘要](current-product-b78eee24-20261216/summary.json)、[构建测试 TRX](current-product-b78eee24-20261216/build-and-test.trx)、[无构建复核 TRX](current-product-b78eee24-20261216/nobuild-recheck.trx)及同目录原文。
+
+**测量和结论。** 2,000 款游戏，5 次预热、30 次 `SearchText→FilteredCount`，30/30 次结果集均变化；干净复核 P50/P95/max 为 46/47/47 ms，首次构建运行为 46/60/61 ms。与产品 SHA 652 的 45/48/76 ms 比较，中位数差 1 ms、P95 差 −1 ms；尾值不稳定且测量终点只是 ViewModel 计数，不是 WPF 首绘。性能候选“实测收益不足”，没有修改产品实现。
+
+**同 SHA 产品门禁。** 根入口 `GameSaveCenter-一键构建安装运行.cmd` 运行 ID `20261215T203634950Z-18870133` 实际调用 `GameSaveCenter-Run.cmd`，exit 0；TRX 共 2,349 项，2,277 通过、0 失败、72 未执行。构建、发布、ZIP/PEXT、0.6.73 隔离安装和六个程序集身份已核对。Windows [run #1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 的基线 SDK [job 152888704812](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888704812) 与 SDK 10 [job 152888705353](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888705353) 均 completed/success。门禁来源为同 SHA 的[冻结记录](../task-13-freeze-20261216/README.md#可复核的交付门禁)。本批只增加测量和文档，没有源、测试、脚本、资源或打包改动；因此复用该 SHA 门禁，不重跑产品入口或 CI。
+
+**临时输出。** 三个本批 `.tmp/comfort-task8-current-b78*` 目录通过路径边界、目录链/内容重解析点、Git 跟踪、嵌套工作树与活动测试进程核验后，以 PowerShell `Remove-Item -LiteralPath ... -Recurse -Force` 清理并确认路径消失；共删除 341 个文件、110 个目录、逻辑 32,128,350 B。C 盘空余 6,255,820,800→6,255,820,800 B（变化 0），D 盘 5,379,235,840→5,412,265,984 B（增加 33,030,144 B）；卷变化可能含系统/用户活动，不能全归因于删除。成功 TRX、原始样本和失败诊断已归档；日志保留原始 `.tmp` 源路径供追溯，但没有文档依赖已删除目录。隔离 Playnite profile 与其他任务输出保留。精确记录见[清理 JSON](current-product-b78eee24-20261216/cleanup.json)。

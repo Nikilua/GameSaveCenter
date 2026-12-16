@@ -1,0 +1,28 @@
+{
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "capturedUtc": "2026-12-15T22:42:44.5109855Z",
+  "workerHealthy": true,
+  "safeModeEnabled": false,
+  "workerVersion": "0.6.73.0",
+  "workerBuildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "managedGames": 2,
+  "matchedGames": 2,
+  "libraryBackupTotals": {
+    "backedUpGames": 2,
+    "versions": 5,
+    "indexedBytes": 263,
+    "candidatesToReview": 0
+  },
+  "games": [
+    {
+      "playniteId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "name": "GSC Audit Synthetic 001",
+      "backupVersionCount": 4
+    },
+    {
+      "playniteId": "c089e86b-326e-41d7-82c0-90170a9cbd09",
+      "name": "GSC Audit Synthetic 001",
+      "backupVersionCount": 1
+    }
+  ]
+}

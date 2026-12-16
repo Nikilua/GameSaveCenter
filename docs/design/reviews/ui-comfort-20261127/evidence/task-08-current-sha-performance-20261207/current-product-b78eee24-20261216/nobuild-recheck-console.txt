@@ -1,0 +1,22 @@
+{"startedUtc":"2026-12-16T01:25:31.0813821Z","productSha":"b78eee24f480de0b9f0d6d59d1442ca964b59188","sdk":"9.0.302","testAssemblyProductVersion":"0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188","testAssemblySha256":"9C17255EFA45E0D05FC00470777664D2DD18FEEA29A455382DEE305856FEC6BE","command":"dotnet vstest; no build; no restore","filter":"FullyQualifiedName~GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests","cFreeBefore":6291173376,"dFreeBefore":4182659072,"output":"D:\\workplace\\github\\GameSaveCenter\\.tmp\\comfort-task8-current-b78-sdk9-nobuild-20261216"}
+VSTest 版本 17.14.1 (x64)
+
+正在启动测试执行，请稍候...
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET Framework 4.8.9181.0)
+[xUnit.net 00:00:00.54]   Discovering: GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:01.91]   Discovered:  GameSaveCenter.Playnite.Tests
+[xUnit.net 00:00:01.98]   Starting:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedGamePickerWith2000Games_EmitsNoSecondCollectionNotification [147 ms]
+[xUnit.net 00:00:04.05]   Finished:    GameSaveCenter.Playnite.Tests
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePicker2000_Benchmark_WritesMeasuredTimings [1 s]
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.GamePickerBenchmarkWaitTimesOutOnAnImpossibleExpectedCount [92 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.ChangedGamePickerWith2000Games_EmitsOneResetWithoutPerItemAdds [27 ms]
+  已通过 GameSaveCenter.Playnite.Tests.LargeLibraryPerformanceTests.UnchangedTasksWith2000Rows_EmitsNoSecondCollectionChanged [2 ms]
+
+测试运行成功。
+测试总数: 5
+     通过数: 5
+总时间: 5.3758 秒
+结果文件: D:\workplace\github\GameSaveCenter\.tmp\comfort-task8-current-b78-sdk9-nobuild-20261216\results\Task8-current-b78-sdk9-nobuild.trx
+DOTNET_VSTEST_EXIT=0

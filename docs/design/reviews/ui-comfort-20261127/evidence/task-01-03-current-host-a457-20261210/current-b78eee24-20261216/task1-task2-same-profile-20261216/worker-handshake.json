@@ -1,0 +1,26 @@
+{
+  "protocolVersion": 1,
+  "minimumSupportedProtocolVersion": 1,
+  "workerVersion": "0.6.73.0",
+  "appVersion": "0.6.73.0",
+  "buildIdentity": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "capabilities": [
+    "RestoreReadiness",
+    "MetadataBackup",
+    "RepositoryRebuild",
+    "PathRemap",
+    "TaskReconcile",
+    "GameOperationLock",
+    "AtomicIo",
+    "StorageAnalysis",
+    "RetentionSimulation",
+    "RetentionQuarantineRecovery",
+    "LocalMirror",
+    "MaintenanceReport",
+    "HealthInspection",
+    "MediaInboxBatch",
+    "CloudTransferQueue",
+    "NotificationRecords"
+  ],
+  "utc": "2026-12-15T22:15:10.8703623Z"
+}

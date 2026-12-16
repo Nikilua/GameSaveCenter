@@ -1,0 +1,11 @@
+action=history-a
+loaded=True
+window=Playnite.DesktopApp.Windows.MainWindow
+width=1313.33333333333
+height=898
+game=c089e86b-326e-41d7-82c0-90170a9cbd09
+calendarOpen=False
+calendarDay=
+pending=False
+count=1
+selected=backup-20261215T055921Z.zip

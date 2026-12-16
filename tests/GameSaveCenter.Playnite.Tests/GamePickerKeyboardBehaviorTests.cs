@@ -132,6 +132,27 @@ public sealed class GamePickerKeyboardBehaviorTests
     }
 
     [Fact]
+    public void CancelledCompositionDoesNotBlockPickerConfirmation()
+    {
+        RunSta(() =>
+        {
+            using var picker = CreatePicker("旧游戏", "目标游戏");
+            var candidate = picker.Items.Single(item => item.Name == "目标游戏");
+            using var host = CreatePickerHost(picker, out var shell, out var overlay, out var search, out var list);
+            list.SelectedItem = candidate;
+            overlay.Visibility = Visibility.Visible;
+            AttachPickerForInput(shell, picker);
+            Keyboard.Focus(search);
+            RaiseTextComposition(search, host.Window, TextCompositionManager.PreviewTextInputStartEvent, "zhong");
+            Assert.False(RaisePreviewKey(search, host.Window, Key.Enter).Handled);
+            CommandDirectoryKeyboardBehaviorTests.RaiseFrameworkComposition(search, TextCompositionManager.PreviewTextInputUpdateEvent, "");
+            Assert.True(RaisePreviewKey(search, host.Window, Key.Enter).Handled);
+            Assert.Same(candidate.Game, picker.SelectedGame);
+            Assert.Equal(Visibility.Collapsed, overlay.Visibility);
+        });
+    }
+
+    [Fact]
     public void EnterConfirmsTheVisibleListCandidateAndReturnsFocusToTheContextButton()
     {
         RunSta(() =>

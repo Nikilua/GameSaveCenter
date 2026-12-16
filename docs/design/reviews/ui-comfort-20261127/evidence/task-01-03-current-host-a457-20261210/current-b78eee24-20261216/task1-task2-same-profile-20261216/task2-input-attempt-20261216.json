@@ -1,0 +1,24 @@
+{
+  "task": 2,
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "profile": ".tmp/comfort-host-b78-20261216/profile",
+  "playniteExecutable": "D:/software/Playnite/Playnite.DesktopApp.exe",
+  "playnitePid": 56048,
+  "launchArguments": "--startdesktop --hidesplashscreen --userdatadir \"D:/workplace/github/GameSaveCenter/.tmp/comfort-host-b78-20261216/profile\"",
+  "workerDataDirectory": ".tmp/comfort-host-b78-20261216/profile/synthetic-data/WorkerData",
+  "workerPipe": "GameSaveCenter.Worker.Audit.Task2Keys.b98aadb9a4d342c19a2a1913a53d5ebd",
+  "workerEventPipe": "GameSaveCenter.Worker.Audit.Task2Keys.b98aadb9a4d342c19a2a1913a53d5ebd.Events",
+  "launchObservation": "Synthetic-game page and healthy Worker were visible in the Playnite window behind the foreground ChatGPT window.",
+  "uiReview": {
+    "result": "rejected",
+    "reason": "Foreground was ChatGPT; the Playnite taskbar label was not proven to belong to the isolated process.",
+    "keyboardInputSent": false
+  },
+  "shutdown": {
+    "command": "--shutdown --userdatadir <isolated profile>",
+    "exitCode": 0,
+    "playniteProcessExited": true,
+    "workerProcessExited": true
+  },
+  "acceptance": "pending: physical keyboard directory expansion and A/B reversal were not verified"
+}

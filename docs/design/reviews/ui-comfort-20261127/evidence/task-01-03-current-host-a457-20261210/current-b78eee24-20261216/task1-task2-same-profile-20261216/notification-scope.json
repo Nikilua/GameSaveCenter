@@ -1,0 +1,104 @@
+{
+  "remaining": [
+    {
+      "notificationId": "47a4fb0a2431412b8778c051b8e52c2c",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "958e039db8e94958bca7a1170f612973",
+      "gameId": "",
+      "isRead": false
+    },
+    {
+      "notificationId": "7f0e7730cbc7485b87a0984c3e591e59",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "f57ea5c37a844c9f8124cb0dd9ca5b36",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "b337498a28b845ceb4f29e0d36b07eb0",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "add7e7cbdd1244fc9f9412567726cb21",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "cf89cc0edea8455b855f3b3f291ed1d2",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "0f9fdd1b910c4748863edfba1c81e8ac",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "0700f592e57045448b99a6e63efca4d9",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "isRead": true
+    },
+    {
+      "notificationId": "03ebbeed4b224e69a9a1cbb48d477efb",
+      "gameId": "c089e86b-326e-41d7-82c0-90170a9cbd09",
+      "isRead": false
+    }
+  ],
+  "changes": [
+    {
+      "id": "47a4fb0a2431412b8778c051b8e52c2c",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "7f0e7730cbc7485b87a0984c3e591e59",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "f57ea5c37a844c9f8124cb0dd9ca5b36",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "b337498a28b845ceb4f29e0d36b07eb0",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "add7e7cbdd1244fc9f9412567726cb21",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "cf89cc0edea8455b855f3b3f291ed1d2",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "0f9fdd1b910c4748863edfba1c81e8ac",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    },
+    {
+      "id": "0700f592e57045448b99a6e63efca4d9",
+      "gameId": "e4e564aa-7824-4da3-b1e0-a1c197a3d3bf",
+      "before": false,
+      "after": true
+    }
+  ]
+}

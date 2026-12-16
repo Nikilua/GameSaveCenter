@@ -1,0 +1,143 @@
+{
+  "task": 8,
+  "productSha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+  "checkoutHeadAtMeasurement": "39ad37c80f435f0f99b7646862c918d3df45a9ae",
+  "sourceAndTestsMatchProductSha": true,
+  "runtime": ".NET Framework 4.7.2",
+  "testAssembly": {
+    "productVersion": "0.6.73+b78eee24f480de0b9f0d6d59d1442ca964b59188",
+    "sha256": "9C17255EFA45E0D05FC00470777664D2DD18FEEA29A455382DEE305856FEC6BE"
+  },
+  "sdkResolution": {
+    "requiredByGlobalJson": "8.0.423",
+    "installedSdkForLocalSample": "9.0.302",
+    "initialExit": 1,
+    "initialTestsExecuted": 0,
+    "diagnostic": "sdk8-selection-failure.txt"
+  },
+  "buildAndTest": {
+    "sdk": "9.0.302",
+    "vstest": "17.14.1",
+    "exit": 0,
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "sdkResolutionErrorOccurrences": 15,
+    "console": "build-and-test-console.txt",
+    "trx": "build-and-test.trx"
+  },
+  "nobuildRecheck": {
+    "sdk": "9.0.302",
+    "vstest": "17.14.1",
+    "exit": 0,
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "console": "nobuild-recheck-console.txt",
+    "trx": "nobuild-recheck.trx"
+  },
+  "benchmark": {
+    "games": 2000,
+    "warmupSamples": 5,
+    "measuredSamples": 30,
+    "endpoint": "SearchText→FilteredCount",
+    "changedResultSets": 30,
+    "cleanRun": {
+      "p50Ms": 46,
+      "p95Ms": 47,
+      "maxMs": 47
+    },
+    "firstBuildRun": {
+      "p50Ms": 46,
+      "p95Ms": 60,
+      "maxMs": 61
+    },
+    "baseline652": {
+      "p50Ms": 45,
+      "p95Ms": 48,
+      "maxMs": 76
+    },
+    "conclusion": "实测收益不足；无稳定或可感知的改进，不改代码。P50差1 ms、P95差-1 ms；max由离群样本影响。"
+  },
+  "overallStatus": "待验及原因",
+  "remaining": "真实宿主首批/首图、慢I/O、重叠请求与并发端到端时延未覆盖",
+  "rootGate": {
+    "rootEntrySha": "b78eee24f480de0b9f0d6d59d1442ca964b59188",
+    "rootEntryRunId": "20261215T203634950Z-18870133",
+    "rootEntryExit": 0,
+    "trxTotal": 2349,
+    "trxPassed": 2277,
+    "trxFailed": 0,
+    "trxNotExecuted": 72,
+    "windowsWorkflow": 1964,
+    "baselineJobId": 152888704812,
+    "sdk10JobId": 152888705353,
+    "baselineSdk": "completed/success",
+    "sdk10": "completed/success",
+    "source": "Task 13 freeze record"
+  },
+  "cleanup": {
+    "filesDeleted": 341,
+    "directoriesDeleted": 110,
+    "logicalBytesDeleted": 32128350,
+    "cFreeBefore": 6255820800,
+    "cFreeAfter": 6255820800,
+    "dFreeBefore": 5379235840,
+    "dFreeAfter": 5412265984,
+    "evidence": "cleanup.json"
+  },
+  "artifacts": [
+    {
+      "file": "build-and-test-console.txt",
+      "bytes": 12735,
+      "sha256": "9E301AA47D796387FA69493D9A5EFEC54B50A8A059385715D36AC79100EE550D"
+    },
+    {
+      "file": "build-and-test-large-library.txt",
+      "bytes": 747,
+      "sha256": "83BA5C943F96438CDF965F2914B4DEE7E9545FD36A5959D2B9835361BC9501DA"
+    },
+    {
+      "file": "build-and-test.trx",
+      "bytes": 9788,
+      "sha256": "58253FCD8A69EEB8BA94DA9BDE0A8E57B21870AA4C86FD227FE397AAD24FCD0D"
+    },
+    {
+      "file": "build-run-metadata.json",
+      "bytes": 460,
+      "sha256": "C9E00CDB09858AF9786C8DF461FA8B6B65082D61C3AF294A78CB394EEA1600C2"
+    },
+    {
+      "file": "nobuild-recheck-console.txt",
+      "bytes": 2031,
+      "sha256": "B360E1F0BB5671EB158A24E183E7268F2E1F29B559914D872E2618D4D66A9DB0"
+    },
+    {
+      "file": "nobuild-recheck-large-library.txt",
+      "bytes": 747,
+      "sha256": "1B677700FC4BBEFE85BC7DBE08D8BCEFDA1611933549B6BE88820FC3C7B8B3D3"
+    },
+    {
+      "file": "nobuild-recheck.trx",
+      "bytes": 9519,
+      "sha256": "2DCFDA5A8A96154A2BCD541F80A1D0AEDF441FFBD6350E4D0F07B6D4B269ED78"
+    },
+    {
+      "file": "nobuild-run-metadata.json",
+      "bytes": 629,
+      "sha256": "C42AA4D307C3510B2E610E0569A5A33204EBE2DABCBD8D2E497FB3DD1DF1F688"
+    },
+    {
+      "file": "sdk8-selection-failure.txt",
+      "bytes": 773,
+      "sha256": "47C4BE0EF79DF5D183BD1DF703519DA72D1BD11F022B3AC721BB1A796F50FFA4"
+    },
+    {
+      "file": "cleanup.json",
+      "bytes": 1306,
+      "sha256": "2B67FF9F6B982551A4CF131578B30A0E53A00877D2544480AFF67DB3AC0C0584"
+    }
+  ]
+}
