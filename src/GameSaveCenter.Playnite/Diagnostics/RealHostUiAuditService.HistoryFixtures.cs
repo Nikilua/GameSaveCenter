@@ -98,7 +98,11 @@ internal static partial class RealHostUiAuditService
                             RequiredWindowWidth = size.Item1 + window.ActualWidth - dashboard.ActualWidth,
                             RequiredWindowHeight = size.Item2 + window.ActualHeight - dashboard.ActualHeight });
                         if (target.Label == "B7")
+                        {
                             detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png), target.Id, dimensionMatch));
+                            if (size == (1280d, 800d))
+                                await CaptureHostedHistoryFourthRowAsync(dashboard, directory, target.Id, dimensionMatch, theme);
+                        }
                     }
                 }
                 await CaptureHostedP2WorkspaceSamplesAsync(dashboard, window, outputRoot, theme, b);
