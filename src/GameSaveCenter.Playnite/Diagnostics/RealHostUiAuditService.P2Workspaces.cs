@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using GameSaveCenter.Playnite.ViewModels;
+using GameSaveCenter.Playnite.Views;
+
+namespace GameSaveCenter.Playnite.Diagnostics;
+
+internal static partial class RealHostUiAuditService
+{
+    // Called only inside the verified embedded hosted history fixture. Keep this
+    // allowlist to navigation and view loading; never invoke business buttons,
+    // start a tool, or visit the online catalog from the screenshot route.
+    private static async Task CaptureHostedP2WorkspaceSamplesAsync(
+        DashboardView dashboard, Window window, string outputRoot, string theme, Guid fixtureGame)
+    {
+        var dir = Path.Combine(outputRoot, "workspaces-p2-embedded");
+        Directory.CreateDirectory(dir);
+        var workspace = dashboard.ViewModelForAudit.CurrentWorkspace;
+        var evidence = new List<object>();
+        try
+        {
+            if (!HasFixtureGame())
+            {
+                evidence.Add(new { Status = "synthetic-game-unverified" });
+                return;
+            }
+
+            var routes = new (string Key, WorkspaceKind Workspace, Type View, (string Control, string Header)[] Tabs)[]
+            {
+                ("home", WorkspaceKind.Overview, typeof(OverviewView), Array.Empty<(string, string)>()),
+                ("paths", WorkspaceKind.Saves, typeof(SaveCenterView), new[] { ("SaveWorkspaceTabs", "路径与校验") }),
+                ("trainer", WorkspaceKind.Trainers, typeof(TrainerCenterView), new[] { ("TrainerWorkspaceTabs", "已绑定工具") }),
+                ("media", WorkspaceKind.Media, typeof(MediaCenterView), new[] { ("MediaTabControl", "当前游戏媒体") }),
+                ("inbox", WorkspaceKind.Media, typeof(MediaCenterView), new[] { ("MediaTabControl", "待归类") }),
+                ("tasks", WorkspaceKind.Tasks, typeof(TaskCenterView), Array.Empty<(string, string)>()),
+                ("maintenance-findings", WorkspaceKind.Maintenance, typeof(MaintenanceView),
+                    new[] { ("MaintenanceTabControl", "诊断"), ("MaintenanceDiagnosticsSubTabs", "问题列表") }),
+                ("maintenance-overview", WorkspaceKind.Maintenance, typeof(MaintenanceView),
+                    new[] { ("MaintenanceTabControl", "诊断"), ("MaintenanceDiagnosticsSubTabs", "诊断概览") }),
+                ("maintenance-process", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "进程映射") })
+            };
+
+            foreach (var size in new[] { (Width: 980, Height: 640), (Width: 620, Height: 500) })
+            {
+                window.WindowState = WindowState.Normal;
+                window.SizeToContent = SizeToContent.Manual;
+                for (var pass = 0; pass < 3; pass++)
+                {
+                    window.Width = Math.Max(window.MinWidth, window.ActualWidth + size.Width - dashboard.ActualWidth);
+                    window.Height = Math.Max(window.MinHeight, window.ActualHeight + size.Height - dashboard.ActualHeight);
+                    await WaitForRenderAsync(dashboard.Dispatcher);
+                    if (Math.Abs(dashboard.ActualWidth - size.Width) <= 2 && Math.Abs(dashboard.ActualHeight - size.Height) <= 2)
+                        break;
+                }
+
+                foreach (var route in routes)
+                {
+                    dashboard.ApplyWorkspaceForAudit(route.Workspace);
+                    var view = await WaitForP2ViewAsync(dashboard, route.View, route.Workspace);
+                    var selections = new List<(TabControl Control, TabItem Expected, object Previous)>();
+                    var settled = view != null;
+                    string? image = null, hash = null;
+                    try
+                    {
+                        if (view != null)
+                        {
+                            foreach (var tab in route.Tabs)
+                            {
+                                var target = view.FindName(tab.Control) as TabControl;
+                                if (target?.IsVisible != true)
+                                    target = FindVisualChildren<TabControl>(view).FirstOrDefault(t => t.Name == tab.Control && t.IsVisible);
+                                var item = target?.Items.OfType<TabItem>().FirstOrDefault(t =>
+                                    t.Visibility == Visibility.Visible && ResolveTabHeaderName(t, target.Items.IndexOf(t)) == tab.Header);
+                                if (target == null || item == null)
+                                {
+                                    settled = false;
+                                    break;
+                                }
+                                selections.Add((target, item, target.SelectedItem));
+                                target.SetCurrentValue(Selector.SelectedItemProperty, item);
+                                await WaitForRenderAsync(dashboard.Dispatcher);
+                            }
+                        }
+                        settled = settled && HasFixtureGame() && view?.IsVisible == true && view.IsLoaded
+                            && dashboard.ViewModelForAudit.CurrentWorkspace == route.Workspace
+                            && selections.All(item => item.Control.IsVisible && item.Expected.IsSelected
+                                && ReferenceEquals(item.Control.SelectedItem, item.Expected)
+                                && (item.Expected.Content is not FrameworkElement content || (content.IsLoaded && content.IsVisible)));
+                        if (settled)
+                        {
+                            image = route.Key + "-" + size.Width + "x" + size.Height + "-requested.png";
+                            var path = Path.Combine(dir, image);
+                            UiDiagnosticsExporters.SavePng(dashboard, path, GetRenderScale(dashboard));
+                            using var sha = SHA256.Create();
+                            using var file = File.OpenRead(path);
+                            hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", string.Empty);
+                        }
+
+                        var dpi = VisualTreeHelper.GetDpi(dashboard);
+                        var sizeMatched = Math.Abs(dashboard.ActualWidth - size.Width) <= 2 && Math.Abs(dashboard.ActualHeight - size.Height) <= 2;
+                        evidence.Add(new
+                        {
+                            Route = route.Key, Workspace = route.Workspace.ToString(), theme,
+                            Requested = new { size.Width, size.Height },
+                            Actual = new { dashboard.ActualWidth, dashboard.ActualHeight },
+                            WindowActual = new { window.ActualWidth, window.ActualHeight },
+                            PrimaryWorkArea = new { SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height },
+                            DpiScale = new { dpi.DpiScaleX, dpi.DpiScaleY },
+                            Selection = selections.Select(item => new
+                            {
+                                item.Control.Name, item.Control.SelectedIndex,
+                                Header = (item.Control.SelectedItem as TabItem)?.Header?.ToString(),
+                                Matched = item.Control.IsVisible && item.Expected.IsSelected && ReferenceEquals(item.Control.SelectedItem, item.Expected)
+                            }).ToArray(),
+                            ViewType = view?.GetType().Name, SourceKind = "EmbeddedPlaynite-HostedSyntheticWorkspace",
+                            VisibleGridCounts = view == null ? Array.Empty<object>() : FindVisualChildren<DataGrid>(view)
+                                .Where(grid => grid.IsLoaded && grid.IsVisible)
+                                .Select(grid => (object)new { grid.Name, Items = grid.Items.Count, Selected = grid.SelectedItems.Count }).ToArray(),
+                            Status = !settled ? "route-or-tab-unverified" : sizeMatched ? "captured-exact-content-size" : "actual-size-differs",
+                            FixtureGameSelected = HasFixtureGame(), Image = image, PngSha256 = hash,
+                            Commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT")
+                        });
+                    }
+                    finally
+                    {
+                        for (var i = selections.Count - 1; i >= 0; i--)
+                            selections[i].Control.SetCurrentValue(Selector.SelectedItemProperty, selections[i].Previous);
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.Warn("Hosted P2 workspace capture was incomplete: " + exception);
+            evidence.Add(new { Status = "host-workspace-capture-failed", Diagnostic = exception.GetType().Name });
+        }
+        finally
+        {
+            dashboard.ApplyWorkspaceForAudit(workspace);
+            UiDiagnosticsExporters.WriteJson(evidence, Path.Combine(dir, "workspace-captures.json"));
+        }
+
+        bool HasFixtureGame() => Guid.TryParse(dashboard.ViewModelForAudit.SelectedGame?.PlayniteId, out var selected) && selected == fixtureGame;
+    }
+
+    private static async Task<UserControl?> WaitForP2ViewAsync(DashboardView dashboard, Type viewType, WorkspaceKind workspace)
+    {
+        for (var pass = 0; pass < 8; pass++)
+        {
+            await WaitForRenderAsync(dashboard.Dispatcher);
+            if (dashboard.ViewModelForAudit.CurrentWorkspace != workspace)
+                continue;
+            var view = FindVisualChildren<UserControl>(dashboard)
+                .FirstOrDefault(candidate => candidate.GetType() == viewType && candidate.IsLoaded && candidate.IsVisible);
+            if (view != null)
+                return view;
+        }
+        return null;
+    }
+}

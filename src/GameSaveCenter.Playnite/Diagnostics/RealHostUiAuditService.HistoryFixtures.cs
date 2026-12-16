@@ -101,6 +101,7 @@ internal static partial class RealHostUiAuditService
                             detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png), target.Id, dimensionMatch));
                     }
                 }
+                await CaptureHostedP2WorkspaceSamplesAsync(dashboard, window, outputRoot, theme, b);
             }
             finally
             {
