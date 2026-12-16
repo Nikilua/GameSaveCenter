@@ -279,7 +279,35 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBlock Text="概览与更多筛选" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="{Binding TaskActiveFiltersSummary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" Foreground="{DynamicResource GscMutedTextBrush}" TextTrimming="CharacterEllipsis" Margin="12,0,12,0" VerticalAlignment="Center"/>
+                    <!-- Use the existing header line for live activity when no filter context
+                         needs it. The expanded summary still exposes all count scopes. -->
+                    <TextBlock Grid.Column="1" Foreground="{DynamicResource GscMutedTextBrush}" TextTrimming="CharacterEllipsis"
+                               Margin="12,0,12,0" VerticalAlignment="Center"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                               AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                <Setter Property="Text" Value="{Binding TaskActiveFiltersSummary, Mode=OneWay}"/>
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsExpanded, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}" Value="False"/>
+                                            <Condition Binding="{Binding TaskHasActiveFilters, Mode=OneWay}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Text">
+                                            <Setter.Value>
+                                                <MultiBinding StringFormat="{}运行中 {0} · 当前结果可重试 {1} · 今日完成 {2}">
+                                                    <Binding Path="RunningTaskCount"/>
+                                                    <Binding Path="RetryableTaskCount"/>
+                                                    <Binding Path="CompletedTaskCount"/>
+                                                </MultiBinding>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <!-- Icon-only: clear filters keeps an explicit accessible name. -->
                     <ui:Button x:Name="TaskClearFiltersButton" Grid.Column="2" Command="{Binding ClearTaskFiltersCommand}" ToolTip="清除搜索、状态、类型、游戏和时间筛选" AutomationProperties.Name="清除任务筛选" Click="OnClearTaskFiltersClick"><ui:Button.Content><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnClear}" Width="18" Height="18"/></ui:Button.Content>
                         <ui:Button.Style>
