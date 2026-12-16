@@ -3276,3 +3276,7 @@ Task8临时输出已按路径/占用/引用/Git身份检查后清理，322文件
 ## 2026-12-16 界面舒适度冻结候选
 
 产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 已推送 `origin/main`，根入口 exit 0，TRX 2,277/0/72，安装及私有 Worker 身份匹配。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 两个 SDK job 成功。任务 13 已完成冻结评估，整轮仍有实机场景待验，见[逐项冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。当前桌面捕获黑帧，真实中文候选、主题热切、物理 DPI 与部分带数据交互尚缺。后续只补缺失场景，保留既有证据身份。
+
+## 2026-12-16 正式版第二轮实施指引
+
+[接手计划](../design/ui-blueprint-20261214/NEXT_20261216.md) 以 b78eee24 产品及 a188df9e 记录为基线，先补验路径与传输，再用历史页做首屏对照。附 12 个生产 XAML 的 953 处声明和逐页检查表。此批仅文档，未调整视觉优先级，未把计划目标登记为已通过。

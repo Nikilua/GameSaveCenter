@@ -16536,3 +16536,7 @@ Playnite 设置窗可能没有显式 Owner。设置视图创建时记录应用�
 产品 `b78eee24f480de0b9f0d6d59d1442ca964b59188` 已推送 `origin/main`。根目录一键入口调用 Run.cmd，退出 0，TRX 2,277 通过、0 失败、72 未执行。发布、ZIP/PEXT、0.6.73 安装和六程序集身份匹配。合成配置的私有 Worker 握手及主页读取本 SHA，2 款游戏、3 个版本。入口新配置停在首次配置，另一次合成配置验证了主页。Windows [#1964](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737) 的[基线](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888704812)与 [SDK 10](https://github.com/Nikilua/GameSaveCenter/actions/runs/49641317737/job/152888705353)均 completed/success。
 
 Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向回归 18/18 通过，真实中文候选仍待。任务 13 最后评估，保留候选及已验证的改进，整轮待验。逐项状态、性能样本与实机缺口见[冻结评估](../design/reviews/ui-comfort-20261127/evidence/task-13-freeze-20261216/README.md)。清理本批 build 281,627,433 B，D 盘样本增加 281,415,680 B，保留安装配置、包和诊断。
+
+## 2026-12-16 正式版第二轮实施指引
+
+[接手计划](../design/ui-blueprint-20261214/NEXT_20261216.md) 以 b78eee24 产品及 a188df9e 记录为基线，先补验路径与传输，再用历史页做首屏对照。附 12 个生产 XAML 的 953 处声明和逐页检查表。此批仅文档，未调整视觉优先级，未把计划目标登记为已通过。
