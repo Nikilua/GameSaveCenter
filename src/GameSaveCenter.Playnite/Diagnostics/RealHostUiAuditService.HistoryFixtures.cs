@@ -139,6 +139,7 @@ internal static partial class RealHostUiAuditService
         const string input = "verified-host-routed-button-click; not physical input";
         var saves = FindVisualChildren<SaveCenterView>(dashboard).FirstOrDefault(view => view.IsVisible);
         var button = saves?.FindName("SaveHistoryCompactDetailsButton") as ButtonBase;
+        var wideButton = saves?.FindName("SaveHistoryWideDetailsButton") as ButtonBase;
         var closeButton = saves?.FindName("SaveHistoryCloseInspectorButton") as ButtonBase;
         var inspector = saves?.FindName("SaveHistoryInspectorFrame") as FrameworkElement;
         var grid = saves?.FindName("SaveHistoryGrid") as DataGrid;
@@ -155,23 +156,23 @@ internal static partial class RealHostUiAuditService
         if (table != null && ReferenceEquals(table.Parent, inspector.Parent)
             && Grid.GetRow(inspector) == Grid.GetRow(table) && Grid.GetColumn(inspector) > Grid.GetColumn(table))
         {
-            // The desktop inspector follows selection; it is not the compact drawer.
-            // Report the observed panes without counting a nonexistent toggle as exercised.
+            // The open desktop layout is still selection-driven, but its return button
+            // now collapses the pane and reveals the distinct desktop reopen control.
             var tableInViewport = grid != null && HasHostedViewportArea(grid, dashboard);
             var inspectorInViewport = HasHostedViewportArea(inspector, dashboard);
             var sameSelection = SameSelection();
-            var versionIdInViewport = FindVisualChildren<TextBlock>(inspector).Any(text =>
-                AutomationProperties.GetName(text) == "所选版本编号"
-                && string.Equals(text.Text, selected, StringComparison.Ordinal)
-                && HasHostedViewportArea(text, dashboard));
-            var toggleHidden = button.Visibility == Visibility.Collapsed && closeButton?.Visibility == Visibility.Collapsed;
-            var persistentLayoutObserved = tableInViewport && inspectorInViewport && sameSelection && versionIdInViewport && toggleHidden;
+            var versionIdInViewport = WideVersionIdInViewport();
+            var compactToggleHidden = button.Visibility == Visibility.Collapsed;
+            var persistentLayoutObserved = tableInViewport && inspectorInViewport && sameSelection
+                && versionIdInViewport && compactToggleHidden;
+            if (persistentLayoutObserved && wideButton != null && closeButton != null)
+                return await ReplayWideDetailsAsync(wideButton, closeButton);
             return new { stem, requestedSizeMatched, input = "verified-host-layout-observation; no input",
                 status = persistentLayoutObserved ? "persistent-layout-confirmed-open-close-not-verified" : "persistent-layout-unverified",
                 ContractStatus = "open-close-and-return-focus-not-verified",
                 closed, opened, SelectedBackupId = selected, TableInViewport = tableInViewport,
                 InspectorInViewport = inspectorInViewport, SelectionRetained = sameSelection,
-                VersionIdInViewport = versionIdInViewport, CompactToggleHidden = toggleHidden,
+                VersionIdInViewport = versionIdInViewport, CompactToggleHidden = compactToggleHidden,
                 PersistentImage = persistentLayoutObserved ? stem + ".png" : null,
                 OpenCloseVerified = false, InspectorRestoredClosed = (bool?)null, FocusRestoredToOpenControl = (bool?)null };
         }
@@ -226,6 +227,91 @@ internal static partial class RealHostUiAuditService
             InspectorRestoredClosed = !inspector.IsVisible, SelectionRestored = SameSelection(),
             FocusRestoredToOpenControl = button.IsKeyboardFocusWithin,
             FourthRowAndFilterExercised = false };
+
+        bool WideVersionIdInViewport() => FindVisualChildren<TextBlock>(inspector).Any(text =>
+            AutomationProperties.GetName(text) == "所选版本编号"
+            && string.Equals(text.Text, selected, StringComparison.Ordinal)
+            && HasHostedViewportArea(text, dashboard));
+
+        async Task<object> ReplayWideDetailsAsync(ButtonBase reopen, ButtonBase close)
+        {
+            var wideStatus = "wide-close-control-not-hit-testable";
+            var collapsedWithSameSelection = false;
+            var focusOnReopen = false;
+            var reopenedWithSameSelection = false;
+            var focusOnClose = false;
+            try
+            {
+                await RevealAsync(close);
+                if (CanReplay(close) && SameSelection())
+                {
+                    closeLabel = Label(close);
+                    await ToggleAsync(close, false);
+                    collapsedWithSameSelection = !inspector.IsVisible && SameSelection();
+                    focusOnReopen = reopen.IsKeyboardFocusWithin;
+                    if (collapsedWithSameSelection)
+                        closed = SaveVariant("closed");
+                    await RevealAsync(reopen);
+                    wideStatus = !collapsedWithSameSelection ? "wide-close-or-selection-unverified" : "wide-reopen-control-not-hit-testable";
+                    if (collapsedWithSameSelection && CanReplay(reopen))
+                    {
+                        openLabel = Label(reopen);
+                        await ToggleAsync(reopen, true);
+                        reopenedWithSameSelection = inspector.IsVisible && SameSelection()
+                            && grid != null && HasHostedViewportArea(grid, dashboard)
+                            && HasHostedViewportArea(inspector, dashboard) && WideVersionIdInViewport();
+                        focusOnClose = close.IsKeyboardFocusWithin;
+                        if (reopenedWithSameSelection)
+                            opened = SaveVariant("open");
+                        wideStatus = !reopenedWithSameSelection ? "wide-reopen-or-selection-unverified"
+                            : !focusOnReopen || !focusOnClose ? "wide-keyboard-focus-restoration-unverified"
+                            : "verified-existing-wide-toggle";
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.Warn("Hosted wide history detail replay could not be completed: " + exception);
+                wideStatus = "wide-detail-replay-invalidated";
+            }
+            finally
+            {
+                try
+                {
+                    if (!inspector.IsVisible && SameSelection())
+                    {
+                        await RevealAsync(reopen);
+                        if (CanReplay(reopen))
+                            await ToggleAsync(reopen, true);
+                    }
+                    scroll?.ScrollToVerticalOffset(offset);
+                    await WaitForRenderAsync(dashboard.Dispatcher);
+                }
+                catch (Exception exception)
+                {
+                    Logger.Warn("Hosted wide history detail replay cleanup could not be completed: " + exception);
+                    wideStatus = "wide-detail-initial-layout-restoration-unverified";
+                }
+            }
+
+            var initialLayoutRestored = inspector.IsVisible && SameSelection();
+            if (!initialLayoutRestored && wideStatus == "verified-existing-wide-toggle")
+                wideStatus = "wide-detail-initial-layout-restoration-unverified";
+            var verified = requestedSizeMatched && wideStatus == "verified-existing-wide-toggle"
+                && opened != null && closed != null;
+            return new
+            {
+                stem, requestedSizeMatched, input, status = wideStatus,
+                ContractStatus = verified ? "verified-on-hosted-wpf-input-path" : "open-close-and-return-focus-not-verified",
+                closed, opened, SelectedBackupId = selected,
+                OpenControl = reopen.Name, OpenLabel = openLabel, CloseControl = close.Name, CloseLabel = closeLabel,
+                CollapsedWithSameSelection = collapsedWithSameSelection,
+                ReopenedWithSameSelection = reopenedWithSameSelection,
+                FocusRestoredToOpenControl = focusOnReopen, FocusMovedToCloseControl = focusOnClose,
+                SelectionRestored = initialLayoutRestored, InitialOpenLayoutRestored = initialLayoutRestored,
+                OpenCloseVerified = verified
+            };
+        }
 
         string Label(ButtonBase candidate)
         {
