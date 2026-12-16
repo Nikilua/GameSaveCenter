@@ -322,8 +322,21 @@ jobs:
           if ((Get-FileHash -LiteralPath $ludusavi -Algorithm SHA256).Hash -ne 'f47a8ad8c708f01d2eb124704973beffab205e292f5287a10fc4a101f8d68706') {
             throw 'Ludusavi 真实工具压缩包不匹配。'
           }
-          & pwsh -NoProfile -File ./scripts/package.ps1 -Configuration Release -SkipPackageArchives
-          if ($LASTEXITCODE -ne 0) { throw '同一 SHA 构建安装目录失败。' }
+          $commit = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
+              $commit -ne $env:GSC_UI_AUDIT_COMMIT -or $commit -ne '${{ matrix.ref }}') {
+            throw '备份探针检出版本与计划 SHA 不一致。'
+          }
+          $trackedChanges = @(& git status --porcelain --untracked-files=no)
+          if ($LASTEXITCODE -ne 0 -or $trackedChanges.Count -ne 0) { throw '备份探针需要干净的跟踪文件。' }
+          $env:GSC_BUILD_COMMIT = $commit
+          $buildRoot = Join-Path $PWD '.tmp/bsmoke-build'
+          if (Test-Path -LiteralPath $buildRoot) { throw '备份探针必须使用全新的构建目录。' }
+          # 此阶段只验证真实宿主业务路径，不替代常规双 SDK、打包和一键入口门禁。
+          & pwsh -NoProfile -File ./scripts/build.ps1 -Configuration Release -SkipTests -OutputRoot $buildRoot
+          if ($LASTEXITCODE -ne 0) { throw '备份探针同一 SHA 编译失败。' }
+          & pwsh -NoProfile -File ./scripts/package.ps1 -Configuration Release -SkipBuild -BuildOutputRoot $buildRoot -SkipPackageArchives
+          if ($LASTEXITCODE -ne 0) { throw '备份探针同一 SHA 打包失败。' }
           $package = Join-Path $PWD 'artifacts/GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
           & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
           if ($LASTEXITCODE -ne 0) { throw '真实备份历史与恢复链未通过，见 smoke 报告。' }
