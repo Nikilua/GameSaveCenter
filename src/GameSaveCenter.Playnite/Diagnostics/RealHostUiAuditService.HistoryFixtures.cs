@@ -5,7 +5,10 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.ViewModels;
 using GameSaveCenter.Playnite.Views;
@@ -27,6 +30,7 @@ internal static partial class RealHostUiAuditService
         var directory = Path.Combine(outputRoot, "history-fixture-embedded");
         Directory.CreateDirectory(directory);
         var results = new List<object>();
+        var detailResults = new List<object>();
         try
         {
             var window = Window.GetWindow(dashboard);
@@ -87,7 +91,14 @@ internal static partial class RealHostUiAuditService
                             Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"));
                         results.Add(new { target.Label, target.Id, target.Count, Width = size.Item1, Height = size.Item2,
                             ActualWidth = dashboard.ActualWidth, ActualHeight = dashboard.ActualHeight, theme,
-                            Image = Path.GetFileName(png), Status = dimensionMatch ? "measured-exact-content-size" : "actual-size-differs" });
+                            Image = Path.GetFileName(png), Status = dimensionMatch ? "measured-exact-content-size" : "actual-size-differs",
+                            WorkArea = new { Width = SystemParameters.WorkArea.Width, Height = SystemParameters.WorkArea.Height },
+                            Host = new { window.Width, window.Height, window.ActualWidth, window.ActualHeight,
+                                window.MinWidth, window.MinHeight, MaxWidth = Finite(window.MaxWidth), MaxHeight = Finite(window.MaxHeight) },
+                            RequiredWindowWidth = size.Item1 + window.ActualWidth - dashboard.ActualWidth,
+                            RequiredWindowHeight = size.Item2 + window.ActualHeight - dashboard.ActualHeight });
+                        if (target.Label == "B7")
+                            detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png), target.Id, dimensionMatch));
                     }
                 }
             }
@@ -109,7 +120,171 @@ internal static partial class RealHostUiAuditService
         finally
         {
             UiDiagnosticsExporters.WriteJson(results, Path.Combine(directory, "fixture-captures.json"));
+            UiDiagnosticsExporters.WriteJson(detailResults, Path.Combine(directory, "detail-captures.json"));
         }
+    }
+
+    private static double? Finite(double value) => double.IsInfinity(value) ? (double?)null : value;
+
+    // Replay the existing compact UI button on the verified embedded host. These pictures
+    // are not initial-screen measurements or evidence of physical input.
+    private static async Task<object> CaptureHostedHistoryDetailsAsync(
+        DashboardView dashboard, string directory, string stem, Guid gameId, bool requestedSizeMatched)
+    {
+        const string input = "verified-host-routed-button-click; not physical input";
+        var saves = FindVisualChildren<SaveCenterView>(dashboard).FirstOrDefault(view => view.IsVisible);
+        var button = saves?.FindName("SaveHistoryCompactDetailsButton") as ButtonBase;
+        var closeButton = saves?.FindName("SaveHistoryCloseInspectorButton") as ButtonBase;
+        var inspector = saves?.FindName("SaveHistoryInspectorFrame") as FrameworkElement;
+        var grid = saves?.FindName("SaveHistoryGrid") as DataGrid;
+        var scroll = saves?.FindName("SaveHistoryPageScrollViewer") as ScrollViewer;
+        var offset = scroll?.VerticalOffset ?? 0;
+        var selected = (grid?.SelectedItem as BackupVersionDto)?.BackupId;
+        string? closed = null, opened = null;
+        string? openLabel = null, closeLabel = null, closeControl = null;
+        var status = "details-toggle-unavailable-in-this-layout";
+        if (button == null || inspector == null || string.IsNullOrEmpty(selected))
+            return new { stem, requestedSizeMatched, input, status, closed, opened };
+
+        try
+        {
+            if (inspector.IsVisible)
+                await TryCloseAsync();
+            await RevealAsync(button);
+            if (!inspector.IsVisible && CanReplay(button) && SameSelection())
+            {
+                openLabel = Label(button);
+                closed = SaveVariant("closed");
+                await ToggleAsync(button, true);
+                if (inspector.IsVisible && SameSelection())
+                {
+                    if (closeButton?.IsVisible == true)
+                        await RevealAsync(closeButton);
+                    else
+                        await RevealAsync(inspector);
+                    if (HasHostedViewportArea(inspector, dashboard) && SameSelection())
+                    {
+                        var genuineClose = await FindCloseAsync();
+                        if (genuineClose != null)
+                        {
+                            closeLabel = Label(genuineClose);
+                            closeControl = genuineClose.Name;
+                            opened = SaveVariant("open");
+                        }
+                    }
+                }
+            }
+            status = opened == null ? "details-states-or-viewport-unverified" : "verified-existing-toggle";
+        }
+        catch (InvalidOperationException exception)
+        {
+            Logger.Warn("Hosted history detail replay could not be completed: " + exception);
+            status = "details-replay-invalidated";
+        }
+        finally
+        {
+            if (inspector.IsVisible && SameSelection())
+                await TryCloseAsync();
+            scroll?.ScrollToVerticalOffset(offset);
+            await WaitForRenderAsync(dashboard.Dispatcher);
+        }
+        var restored = !inspector.IsVisible && SameSelection();
+        if (!restored)
+            status = "details-close-or-selection-restoration-unverified";
+        return new { stem, requestedSizeMatched, input, status, closed, opened, SelectedBackupId = selected,
+            OpenControl = button.Name, OpenLabel = openLabel, CloseControl = closeControl, CloseLabel = closeLabel,
+            InspectorRestoredClosed = !inspector.IsVisible, SelectionRestored = SameSelection(),
+            FocusRestoredToOpenControl = button.IsKeyboardFocusWithin };
+
+        string Label(ButtonBase candidate)
+        {
+            var label = AutomationProperties.GetName(candidate);
+            return string.IsNullOrWhiteSpace(label) ? candidate.Content as string ?? string.Empty : label;
+        }
+
+        bool CanReplay(ButtonBase candidate)
+        {
+            if (!candidate.IsEnabled || string.IsNullOrWhiteSpace(Label(candidate)) || !HasHostedViewportArea(candidate, dashboard))
+                return false;
+            var center = candidate.TranslatePoint(new Point(candidate.ActualWidth / 2, candidate.ActualHeight / 2), dashboard);
+            var hit = dashboard.InputHitTest(center) as DependencyObject;
+            return hit != null && (ReferenceEquals(hit, candidate) || candidate.IsAncestorOf(hit));
+        }
+
+        async Task<ButtonBase?> FindCloseAsync()
+        {
+            // In the current P1 layout the overlay owns this control and can cover
+            // the original trigger. Never click through it or bypass it with a flag.
+            if (closeButton != null)
+            {
+                await RevealAsync(closeButton);
+                return CanReplay(closeButton) ? closeButton : null;
+            }
+            await RevealAsync(button);
+            return CanReplay(button) ? button : null; // Legacy layout only.
+        }
+
+        async Task TryCloseAsync()
+        {
+            var target = await FindCloseAsync();
+            if (target != null && SameSelection())
+                await ToggleAsync(target, false);
+        }
+
+        async Task RevealAsync(FrameworkElement element)
+        {
+            if (element.IsVisible && !HasHostedViewportArea(element, dashboard))
+            {
+                element.BringIntoView();
+                await WaitForRenderAsync(dashboard.Dispatcher);
+            }
+        }
+
+        async Task ToggleAsync(ButtonBase control, bool visible)
+        {
+            control.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            for (var pass = 0; pass < 12; pass++)
+            {
+                await WaitForRenderAsync(dashboard.Dispatcher);
+                if (inspector.IsVisible == visible && (!visible || inspector.Opacity >= 0.99))
+                    break;
+            }
+        }
+
+        bool SameSelection() => HostedHistoryMatches(dashboard, gameId, 7)
+            && string.Equals((grid?.SelectedItem as BackupVersionDto)?.BackupId, selected, StringComparison.Ordinal);
+
+        string SaveVariant(string state)
+        {
+            var png = Path.Combine(directory, stem + "-details-" + state + ".png");
+            var scale = GetRenderScale(dashboard);
+            UiDiagnosticsExporters.SavePng(dashboard, png, scale);
+            HistoryFirstScreenProbe.Write(dashboard, Path.ChangeExtension(png, ".history.json"),
+                "EmbeddedPlaynite-HostedSyntheticHistory", scale, "B7-details-" + state,
+                Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"));
+            return Path.GetFileName(png);
+        }
+    }
+
+    private static bool HasHostedViewportArea(FrameworkElement element, FrameworkElement viewport)
+    {
+        if (!element.IsLoaded || !element.IsVisible || !viewport.IsAncestorOf(element))
+            return false;
+        Rect Local(FrameworkElement item) => item.TransformToAncestor(viewport).TransformBounds(new Rect(item.RenderSize));
+        var bounds = Local(element);
+        bounds.Intersect(new Rect(viewport.RenderSize));
+        for (DependencyObject? node = element; node != null && !ReferenceEquals(node, viewport); node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is FrameworkElement ancestor)
+            {
+                if (ancestor.ClipToBounds || ancestor is ScrollContentPresenter)
+                    bounds.Intersect(Local(ancestor));
+                var clip = VisualTreeHelper.GetClip(ancestor);
+                if (clip != null)
+                    bounds.Intersect(ancestor.TransformToAncestor(viewport).TransformBounds(clip.Bounds));
+            }
+        }
+        return !bounds.IsEmpty && bounds.Width > 6 && bounds.Height > 6;
     }
 
     private static async Task<JObject> ReadHostedHistoryFixturesAsync(Guid run)

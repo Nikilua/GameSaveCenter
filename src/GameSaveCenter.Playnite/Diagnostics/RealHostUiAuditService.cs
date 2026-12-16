@@ -692,7 +692,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 await WaitForRenderAsync(dashboard.Dispatcher);
                 var tabControls = FindVisualChildren<TabControl>(dashboard)
                     .Where(tabControl => !ReferenceEquals(tabControl, outer))
-                    .Where(tabControl => tabControl.Visibility == Visibility.Visible)
+                    .Where(tabControl => tabControl.IsVisible)
                     .ToList();
                 var workspacePrefix = workspace.ToString().ToLowerInvariant();
                 foreach (var tabControl in tabControls)
@@ -754,15 +754,45 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 if (!captured.Add(dedupeKey))
                     continue;
                 var tabRoute = routePrefix + "-" + safe;
+                var proofDir = Path.Combine(outputRoot, "tab-selection-identity");
+                Directory.CreateDirectory(proofDir);
+                var proofFile = Path.Combine(proofDir, SafeFileName(tabRoute) + ".json");
+                var selectedTab = tabControl.SelectedItem as TabItem;
+                var selectedHeader = selectedTab == null ? null : ResolveTabHeaderName(selectedTab, tabControl.SelectedIndex);
+                var png = Path.Combine(viewportDir, $"tab-{safe}.png");
+                if (!ReferenceEquals(selectedTab, tab) || !tab.IsSelected || !tabControl.IsVisible)
+                {
+                    UiDiagnosticsExporters.WriteJson(new
+                    {
+                        Status = "not-captured-selection-unverified", tabRoute, workspace,
+                        RequestedHeader = raw, ObservedHeader = selectedHeader, ObservedIndex = tabControl.SelectedIndex,
+                        TabControl = tabControl.Name, Image = (string?)null
+                    }, proofFile);
+                    continue;
+                }
                 SaveViewport(
                     dashboard,
-                    Path.Combine(viewportDir, $"tab-{safe}.png"),
+                    png,
                     outputRoot,
                     tabRoute,
                     workspace,
                     safe,
                     metadata,
                     manifest);
+                string? pngSha = null;
+                if (File.Exists(png))
+                {
+                    using var hash = System.Security.Cryptography.SHA256.Create();
+                    using var file = File.OpenRead(png);
+                    pngSha = BitConverter.ToString(hash.ComputeHash(file)).Replace("-", string.Empty);
+                }
+                UiDiagnosticsExporters.WriteJson(new
+                {
+                    Status = pngSha == null ? "missing-image" : "selection-confirmed-image-requires-review",
+                    tabRoute, workspace, RequestedHeader = raw, ObservedHeader = selectedHeader,
+                    ObservedIndex = tabControl.SelectedIndex, TabControl = tabControl.Name,
+                    Image = Path.GetFileName(png), PngSha256 = pngSha
+                }, proofFile);
                 CaptureScrollSurfaces(dashboard, scrollDir, outputRoot, tabRoute, workspace, safe, metadata.CaptureOrigin, manifest, "Dashboard");
                 if (session != null)
                     await CaptureEmbeddedGridReplayAsync(dashboard, outputRoot, tabRoute, workspace, session);
@@ -770,14 +800,14 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 var nested = new List<TabControl>();
                 foreach (var candidate in FindVisualChildren<TabControl>(tab))
                 {
-                    if (candidate.Visibility == Visibility.Visible && !nested.Contains(candidate))
+                    if (candidate.IsVisible && !nested.Contains(candidate))
                         nested.Add(candidate);
                 }
                 if (tab.Content is DependencyObject contentRoot)
                 {
                     foreach (var candidate in FindVisualChildren<TabControl>(contentRoot))
                     {
-                        if (candidate.Visibility == Visibility.Visible && !nested.Contains(candidate))
+                        if (candidate.IsVisible && !nested.Contains(candidate))
                             nested.Add(candidate);
                     }
                 }
