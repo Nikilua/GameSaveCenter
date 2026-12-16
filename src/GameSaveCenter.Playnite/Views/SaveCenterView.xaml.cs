@@ -29,6 +29,7 @@ namespace GameSaveCenter.Playnite.Views
         private bool isApplyingLayout;
         private readonly ResponsiveDetailBreakpointLatch detailBreakpoint = new ResponsiveDetailBreakpointLatch();
         private bool historyInspectorOpen;
+        private object? historyWideInspectorCollapsedFor;
         private IInputElement? historyInspectorOrigin;
         private double? historyInspectorPageOffset;
         private double? historyInspectorGridOffset;
@@ -749,6 +750,10 @@ namespace GameSaveCenter.Playnite.Views
                         ? HorizontalAlignment.Stretch
                         : HorizontalAlignment.Right;
                 }
+                var historyWideInspectorCollapsed = SaveHistoryGrid.SelectedItem != null
+                    && ReferenceEquals(historyWideInspectorCollapsedFor, SaveHistoryGrid.SelectedItem);
+                SaveHistoryWideDetailsButton.Visibility = !compact && historyWideInspectorCollapsed
+                    ? Visibility.Visible : Visibility.Collapsed;
                 // On compact hosts the selected-version inspector is a drawer, not a
                 // permanent second row. The table keeps the finite star row by default;
                 // every action remains one click away through the compact details button.
@@ -792,7 +797,7 @@ namespace GameSaveCenter.Playnite.Views
                 {
                     SaveHistoryCompactDetailsButton.Visibility = Visibility.Collapsed;
                     SaveCandidateCompactDetailsButton.Visibility = Visibility.Collapsed;
-                    SaveHistoryActionsScrollViewer.Visibility = SaveHistoryGrid.SelectedItem != null
+                    SaveHistoryActionsScrollViewer.Visibility = SaveHistoryGrid.SelectedItem != null && !historyWideInspectorCollapsed
                         ? Visibility.Visible
                         : Visibility.Collapsed;
                     SaveCandidateInspectorScrollViewer.Visibility = SaveCandidateGrid.SelectedItem != null
@@ -805,7 +810,7 @@ namespace GameSaveCenter.Playnite.Views
             // reachable without letting either inner scrollbar escape its surface.
             var showHistoryInspector = SaveHistoryActionsScrollViewer.Visibility == Visibility.Visible;
             SaveHistoryInspectorFrame.Visibility = SaveHistoryActionsScrollViewer.Visibility;
-            SaveHistoryCloseInspectorButton.Visibility = showHistoryInspector && compact ? Visibility.Visible : Visibility.Collapsed;
+            SaveHistoryCloseInspectorButton.Visibility = showHistoryInspector ? Visibility.Visible : Visibility.Collapsed;
             var historySideBySide = showHistoryInspector && !compact;
             SaveHistoryLayout.ColumnDefinitions[1].Width = historySideBySide ? new GridLength(14) : new GridLength(0);
             SaveHistoryLayout.ColumnDefinitions[2].Width = historySideBySide ? inspectorWidth : new GridLength(0);
@@ -955,6 +960,8 @@ namespace GameSaveCenter.Playnite.Views
         private void OnSaveHistorySelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateBackupHistoryReadingPosition();
+            if (!ReferenceEquals(historyWideInspectorCollapsedFor, SaveHistoryGrid.SelectedItem))
+                historyWideInspectorCollapsedFor = null;
             historyInspectorOpen = false;
             CancelHistoryInspectorTransition();
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
@@ -1347,8 +1354,21 @@ namespace GameSaveCenter.Playnite.Views
             OpenHistoryInspector();
         }
 
+        private void OnSaveHistoryWideDetailsClick(object sender, RoutedEventArgs e)
+        {
+            if (detailBreakpoint.IsCompact || SaveHistoryGrid.SelectedItem == null
+                || !ReferenceEquals(historyWideInspectorCollapsedFor, SaveHistoryGrid.SelectedItem))
+                return;
+
+            OpenHistoryInspector();
+            SaveHistoryActionsScrollViewer.ScrollToTop();
+            SaveHistoryInspectorFrame.UpdateLayout();
+            FocusElement(SaveHistoryCloseInspectorButton);
+        }
+
         private void OpenHistoryInspector()
         {
+            historyWideInspectorCollapsedFor = null;
             var generation = ++historyInspectorTransitionGeneration;
             if (!historyInspectorClosing && detailBreakpoint.IsCompact)
             {
@@ -1411,7 +1431,8 @@ namespace GameSaveCenter.Playnite.Views
             if (e.Key != Key.Escape)
                 return;
 
-            if (ReferenceEquals(sender, SaveHistoryActionsScrollViewer) && historyInspectorOpen)
+            if (ReferenceEquals(sender, SaveHistoryActionsScrollViewer)
+                && (historyInspectorOpen || (!detailBreakpoint.IsCompact && SaveHistoryInspectorFrame.IsVisible)))
             {
                 BeginHistoryInspectorClose();
                 e.Handled = true;
@@ -1482,7 +1503,22 @@ namespace GameSaveCenter.Playnite.Views
 
         private void BeginHistoryInspectorClose()
         {
-            if (!historyInspectorOpen || !detailBreakpoint.IsCompact)
+            if (!detailBreakpoint.IsCompact)
+            {
+                if (!SaveHistoryInspectorFrame.IsVisible || SaveHistoryGrid.SelectedItem == null)
+                    return;
+
+                historyWideInspectorCollapsedFor = SaveHistoryGrid.SelectedItem;
+                historyInspectorOpen = false;
+                CancelHistoryInspectorTransition();
+                ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth,
+                    lastRequestedHeight > 0 ? lastRequestedHeight : ActualHeight);
+                SaveHistoryWideDetailsButton.BringIntoView();
+                FocusElement(SaveHistoryWideDetailsButton);
+                return;
+            }
+
+            if (!historyInspectorOpen)
                 return;
 
             historyInspectorOpen = false;

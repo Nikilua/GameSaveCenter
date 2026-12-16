@@ -167,6 +167,11 @@
                                                        ToolTip="{Binding RestoreAvailabilityHint, Mode=OneWay}"
                                                        AutomationProperties.Name="查看或收起所选版本详情"
                                                        AutomationProperties.HelpText="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
+                                            <ui:Button x:Name="SaveHistoryWideDetailsButton" Grid.Column="1"
+                                                       Style="{DynamicResource GscWpfUiCompactButton}" VerticalAlignment="Center"
+                                                       Content="展开版本详情 ›" Visibility="Collapsed" Click="OnSaveHistoryWideDetailsClick"
+                                                       ToolTip="展开所选版本的详情，不更改选中的版本"
+                                                       AutomationProperties.Name="展开所选版本详情"/>
                                         </Grid>
                                         <WrapPanel VerticalAlignment="Center" Margin="0,3,0,0">
                                             <WrapPanel.Style>

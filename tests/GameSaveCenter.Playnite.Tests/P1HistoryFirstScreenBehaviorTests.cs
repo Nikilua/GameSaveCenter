@@ -135,6 +135,78 @@ public sealed class P1HistoryFirstScreenBehaviorTests
         });
     }
 
+    [Fact]
+    public void WideHistoryClosesAndReopensTheSelectedDetailsWithKeyboardFocus()
+    {
+        RunSta(() =>
+        {
+            var state = new HistoryFixture();
+            var view = new SaveCenterView { DataContext = state, Width = 1280, Height = 740 };
+            view.SystemMotionEnabledProviderForBehaviorTest = () => false;
+            var window = new Window
+            {
+                Content = view, Width = 1280, Height = 740, WindowStyle = WindowStyle.None,
+                ShowInTaskbar = false, ShowActivated = true
+            };
+            try
+            {
+                window.Show();
+                window.Activate();
+                Settle(window, view);
+                var grid = Assert.IsType<DataGrid>(view.FindName("SaveHistoryGrid"));
+                var frame = Assert.IsType<Border>(view.FindName("SaveHistoryInspectorFrame"));
+                var details = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryActionsScrollViewer"));
+                var close = Assert.IsAssignableFrom<ButtonBase>(view.FindName("SaveHistoryCloseInspectorButton"));
+                var open = Assert.IsAssignableFrom<ButtonBase>(view.FindName("SaveHistoryWideDetailsButton"));
+                var compactOpen = Assert.IsAssignableFrom<ButtonBase>(view.FindName("SaveHistoryCompactDetailsButton"));
+                var original = grid.SelectedItem;
+                var widthWithInspector = grid.ActualWidth;
+
+                Assert.Same(state.Backups[0], original);
+                Assert.Equal(7, grid.Items.Count);
+                Assert.Equal(2, Grid.GetColumn(frame));
+                Assert.True(frame.IsVisible && close.IsVisible);
+                Assert.False(open.IsVisible || compactOpen.IsVisible);
+                Assert.Same(close, Keyboard.Focus(close));
+
+                close.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Settle(window, view);
+                Assert.False(frame.IsVisible || close.IsVisible || compactOpen.IsVisible);
+                Assert.True(open.IsVisible);
+                Assert.Same(open, Keyboard.FocusedElement);
+                Assert.Same(original, grid.SelectedItem);
+                Assert.True(grid.ActualWidth > widthWithInspector);
+
+                open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Settle(window, view);
+                Assert.Equal(2, Grid.GetColumn(frame));
+                Assert.True(frame.IsVisible && close.IsVisible);
+                Assert.False(open.IsVisible || compactOpen.IsVisible);
+                Assert.Same(close, Keyboard.FocusedElement);
+                Assert.Same(original, grid.SelectedItem);
+
+                var escape = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(details),
+                    Environment.TickCount, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+                details.RaiseEvent(escape);
+                Settle(window, view);
+                Assert.True(escape.Handled);
+                Assert.False(frame.IsVisible);
+                Assert.Same(open, Keyboard.FocusedElement);
+                Assert.Same(original, grid.SelectedItem);
+
+                grid.SetCurrentValue(DataGrid.SelectedItemProperty, state.Backups[1]);
+                Settle(window, view);
+                Assert.True(frame.IsVisible && close.IsVisible);
+                Assert.False(open.IsVisible || compactOpen.IsVisible);
+                Assert.Same(state.Backups[1], grid.SelectedItem);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
     private static void Settle(Window window, SaveCenterView view)
     {
         window.UpdateLayout();
