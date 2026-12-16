@@ -1328,9 +1328,11 @@ namespace GameSaveCenter.Playnite.Views
                 // The old 154 DIP allocation clipped the bottom of the first tile
                 // inside the nested gallery viewer, even with outer space available.
                 // Keep the entire 16:9 tile and metadata; let the lower actions scroll.
-                var galleryMinHeight = denseFirstScreen && MediaComparisonStrip.Visibility == Visibility.Collapsed
-                    ? 200d : 154d;
-                MediaGrid.MinHeight = galleryMinHeight;
+                if (denseFirstScreen && MediaComparisonStrip.Visibility == Visibility.Collapsed)
+                    MediaGrid.MinHeight = 200d;
+                else
+                    MediaGrid.MinHeight = 154d;
+                var galleryMinHeight = MediaGrid.MinHeight;
 
                 // Match the demo: the media table and its inspector share the main
                 // work area on wide hosts; on compact hosts the inspector is a drawer
