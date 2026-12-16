@@ -1122,10 +1122,10 @@ namespace GameSaveCenter.Playnite.Views
                 // four-row reading floor by entering the compact metric treatment before
                 // the table star row has to surrender a row.
                 var compactHeight = height > 0 && height < 800;
-                MediaSummaryPanel.MinHeight = compactHeight ? 68 : 84;
+                MediaSummaryPanel.MinHeight = compactHeight ? 58 : 70;
                 MediaSummaryPanel.Padding = compactHeight
-                    ? new Thickness(6, 8, 6, 8)
-                    : new Thickness(6, 14, 6, 14);
+                    ? new Thickness(6, 4, 6, 4)
+                    : new Thickness(6, 8, 6, 8);
                 // The page-level metric strip already supplies the inbox count. At the
                 // short heights used by the production shell, the second title/count band
                 // was duplicate context that pushed batch actions and five table rows below
