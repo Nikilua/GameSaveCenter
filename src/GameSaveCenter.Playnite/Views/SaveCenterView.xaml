@@ -641,12 +641,20 @@
                                 <DockPanel LastChildFill="True">
                                     <ui:Button x:Name="SaveHistoryCloseInspectorButton" DockPanel.Dock="Right"
                                                Content="返回列表" Style="{DynamicResource GscWpfUiCompactButton}"
-                                               Click="OnSaveHistoryCloseInspectorClick" Visibility="Collapsed"
+                                               Click="OnSaveHistoryCloseInspectorClick" Visibility="Collapsed" VerticalAlignment="Center"
                                                ToolTip="关闭版本详情（Esc）"
                                                AutomationProperties.Name="关闭版本详情并返回列表"/>
-                                    <TextBlock Text="版本详情" Style="{StaticResource SaveHistoryDetailSectionTitle}" VerticalAlignment="Center"/>
+                                    <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="版本详情" Style="{StaticResource SaveHistoryDetailSectionTitle}"/>
+                                        <TextBlock Text="{Binding SelectedBackup.BackupId, TargetNullValue=选择一个存档版本查看详情}" Style="{StaticResource GscPathText}" Margin="0,2,0,0" ToolTip="{Binding SelectedBackup.BackupId}" AutomationProperties.Name="所选版本编号"/>
+                                    </StackPanel>
                                 </DockPanel>
-                                <TextBlock Text="{Binding SelectedBackup.BackupId, TargetNullValue=选择一个存档版本查看详情}" Style="{StaticResource GscPathText}" Margin="0,4,0,0" ToolTip="{Binding SelectedBackup.BackupId}" AutomationProperties.Name="所选版本编号"/>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <ui:Button Style="{DynamicResource GscBlueprintPrimaryButton}" Command="{Binding PreviewRestorePlanMappingCommand}" Content="恢复预览" ToolTip="只读核对文件与目标路径，不执行恢复" Margin="0,0,8,4" AutomationProperties.Name="只读预览恢复映射"/>
+                                    <ui:Button Style="{DynamicResource GscBlueprintSecondaryButton}" Command="{Binding CompareBackupCommand}" Content="比较 A/B 版本" ToolTip="使用比较与保留页选择的 A/B 版本；默认是上一版本与当前版本" AutomationProperties.Name="在历史详情中比较 A 与 B 版本" Margin="0,0,8,4"/>
+                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 A" Command="{Binding PinHistoryComparisonACommand}" Margin="0,0,8,4" AutomationProperties.Name="将所选版本设为 A 比较基准"/>
+                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 B" Command="{Binding PinHistoryComparisonBCommand}" Margin="0,0,8,4" AutomationProperties.Name="将所选版本设为 B 比较对照"/>
+                                </WrapPanel>
                                 <Border Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,12,0,0">
                                     <StackPanel>
                                         <TextBlock Text="存档封面" Style="{StaticResource SaveHistoryDetailSectionTitle}"/>
@@ -734,12 +742,6 @@
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
-                                <WrapPanel Margin="0,12,0,0">
-                                    <ui:Button Style="{DynamicResource GscBlueprintPrimaryButton}" Command="{Binding PreviewRestorePlanMappingCommand}" Content="恢复预览" ToolTip="只读核对文件与目标路径，不执行恢复" Margin="0,0,8,4" AutomationProperties.Name="只读预览恢复映射"/>
-                                    <ui:Button Style="{DynamicResource GscBlueprintSecondaryButton}" Command="{Binding CompareBackupCommand}" Content="比较 A/B 版本" ToolTip="使用比较与保留页选择的 A/B 版本；默认是上一版本与当前版本" AutomationProperties.Name="在历史详情中比较 A 与 B 版本" Margin="0,8,0,0"/>
-                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 A" Command="{Binding PinHistoryComparisonACommand}" Margin="0,0,8,6" AutomationProperties.Name="将所选版本设为 A 比较基准"/>
-                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 B" Command="{Binding PinHistoryComparisonBCommand}" Margin="0,0,8,6" AutomationProperties.Name="将所选版本设为 B 比较对照"/>
-                                </WrapPanel>
                                 <TextBlock Text="{Binding RestorePlanDraftStatus, Mode=OneWay}" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.Name="恢复方案草稿状态">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
