@@ -1037,12 +1037,15 @@
                                 <Grid MinWidth="0">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <TextBlock Text="当前存档规则" Style="{DynamicResource GscSectionTitleStyle}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedGame.LudusaviName, Mode=OneWay, TargetNullValue=尚未匹配 Ludusavi 规则}" Style="{DynamicResource GscBodyStyle}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.LudusaviName}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedGame.LudusaviName, Mode=OneWay, TargetNullValue=尚未匹配 Ludusavi 规则, FallbackValue=未选游戏}" Style="{DynamicResource GscBodyStyle}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.LudusaviName}" VerticalAlignment="Center"/>
                                 </Grid>
-                                <TextBlock x:Name="SaveCurrentRuleSublineText" Style="{DynamicResource GscCaptionStyle}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.HealthReasonDisplay, Mode=OneWay}"><Run Text="{Binding SelectedGame.MatchStateDisplay, Mode=OneWay, TargetNullValue=未匹配}"/><Run Text=" · "/><Run Text="{Binding SelectedGame.HealthStateDisplay, Mode=OneWay, TargetNullValue=尚未校验}"/></TextBlock>
+                                <TextBlock x:Name="SaveCurrentRuleSublineText" Text="{Binding SavePathNextStep, Mode=OneWay}"
+                                           Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextWrapping="Wrap"
+                                           ToolTip="{Binding SavePathNextStep, Mode=OneWay}"
+                                           AutomationProperties.HelpText="{Binding SavePathNextStep, Mode=OneWay}"/>
                             </StackPanel>
                             <Border x:Name="SaveHealthBadge" Grid.Column="2" Style="{StaticResource SaveHealthStateBadge}" Margin="14,0,0,0" ToolTip="{Binding SelectedGame.HealthReasonDisplay, Mode=OneWay}">
-                                <TextBlock Style="{StaticResource SaveHealthStateText}" HorizontalAlignment="Center"><Run Text="校验状态："/><Run Text="{Binding SelectedGame.HealthStateDisplay, Mode=OneWay, TargetNullValue=尚未校验}" FontWeight="SemiBold"/></TextBlock>
+                                <TextBlock Style="{StaticResource SaveHealthStateText}" HorizontalAlignment="Center"><Run Text="校验状态："/><Run Text="{Binding SelectedGame.HealthStateDisplay, Mode=OneWay, TargetNullValue=尚未校验, FallbackValue=未选游戏}" FontWeight="SemiBold"/></TextBlock>
                             </Border>
                             <WrapPanel x:Name="SaveCurrentRuleActions" Grid.Column="3" Margin="14,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
                                 <!-- Scan and validation have distinct outcomes, so retain explicit text. -->
@@ -1055,22 +1058,6 @@
                         </Grid>
                     </Border>
                     <StackPanel Grid.Row="1">
-                    <Expander Header="自定义规则与待核对草稿" Style="{StaticResource GscDisclosureCard}" AutomationProperties.Name="管理自定义存档规则">
-                        <StackPanel Margin="0,8,0,0">
-                            <TextBlock Text="{Binding ManagedRuleStatus}" TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"/>
-                            <ComboBox Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding ManagedRules}" SelectedItem="{Binding SelectedManagedRule, Mode=TwoWay}" DisplayMemberPath="Path" AutomationProperties.Name="自定义规则与历史草稿路径" Margin="0,6,0,6" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
-                            <TextBlock Text="{Binding SelectedManagedRule.Path}" TextWrapping="Wrap" Style="{DynamicResource GscBodyStyle}"/>
-                            <TextBlock Text="{Binding SelectedManagedRule.Display}" TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"/>
-                            <WrapPanel Margin="0,8,0,0">
-                                <ui:Button Command="{Binding RefreshManagedRulesCommand}" Content="刷新规则" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="刷新当前游戏自定义规则和历史草稿" Margin="0,0,8,8"/>
-                                <CheckBox Style="{DynamicResource GscCheckBox}" IsChecked="{Binding IncludeRuleChildren}" Content="包含子目录" AutomationProperties.Name="规则包含子目录" Margin="0,0,8,8"/>
-                                <ui:Button Command="{Binding AddManagedRuleCommand}" Content="选择新目录…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="选择新存档目录并预览规则" Margin="0,0,8,8"/>
-                                <ui:Button Command="{Binding EnableManagedRuleCommand}" Content="预览并启用…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="预览并启用所选规则" Margin="0,0,8,8"/>
-                                <ui:Button Command="{Binding DisableManagedRuleCommand}" Content="停用…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="停用所选自定义规则" Margin="0,0,8,8"/>
-                                <ui:Button Command="{Binding RemoveManagedRuleCommand}" Content="移除…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="移除所选自定义规则" Margin="0,0,8,8"/>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Expander>
                     <WrapPanel x:Name="SaveCandidatePageTools" Margin="0,8,0,0">
                         <WrapPanel.Style>
                             <Style TargetType="WrapPanel">
@@ -1091,27 +1078,46 @@
                                    Visibility="{Binding IsBusy, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"
                                    Foreground="{DynamicResource GscAccentBrush}"/>
                     </WrapPanel>
-                    <Expander x:Name="SaveCandidateViewConfigurationExpander" Style="{StaticResource GscDisclosureCard}" IsExpanded="False" Margin="0">
-                        <Expander.Header>
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="候选列与保存的视图" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                <ui:Button x:Name="SaveCandidateCompactDetailsButton" Grid.Column="1" Style="{DynamicResource GscWpfUiCompactButton}" Content="查看候选详情 ›" Visibility="Collapsed" Click="OnSaveCandidateCompactDetailsClick" AutomationProperties.Name="查看或收起所选候选详情"/>
-                            </Grid>
-                        </Expander.Header>
-                        <WrapPanel x:Name="SaveCandidateViewConfigurationActions" Margin="0,8,0,0">
-                            <ui:Button x:Name="SaveCandidateColumnVisibilityButton" Style="{DynamicResource GscWpfUiCompactButton}" Content="候选列" ToolTip="选择候选路径表格显示的列；状态和路径始终显示。" AutomationProperties.Name="设置存档候选路径表格显示列" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                            <ComboBox x:Name="SaveCandidateViewConfigurationComboBox" Width="132" Style="{DynamicResource GscWpfUiFilterComboBox}" ToolTip="选择默认或已保存的候选路径表格布局" AutomationProperties.Name="存档候选表格视图" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                            <TextBox x:Name="SaveCandidateViewConfigurationNameBox" Width="110" MaxLength="48" Style="{DynamicResource GscWpfUiTextBox}" ToolTip="输入视图名称，最多 48 个字符" AutomationProperties.Name="存档候选视图名称" Margin="0,0,8,8" VerticalAlignment="Center"/>
-                            <ui:Button x:Name="SaveCandidateViewConfigurationSaveButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="保存当前" AutomationProperties.Name="保存当前存档候选视图" Margin="0,0,8,8"/>
-                            <ui:Button x:Name="SaveCandidateViewConfigurationCopyButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="另存副本" AutomationProperties.Name="另存存档候选视图副本" Margin="0,0,8,8"/>
-                            <ui:Button x:Name="SaveCandidateViewConfigurationRenameButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="重命名" AutomationProperties.Name="重命名存档候选视图" Margin="0,0,8,8"/>
-                            <ui:Button x:Name="SaveCandidateViewConfigurationDeleteButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="删除" AutomationProperties.Name="删除存档候选视图" Margin="0,0,8,8"/>
-                            <TextBlock x:Name="SaveCandidateViewConfigurationDirtyStatusText" Text="" Style="{DynamicResource GscCaptionStyle}" Visibility="Collapsed" Focusable="False" IsHitTestVisible="False" AutomationProperties.Name="候选视图保存状态"/>
-                            <ui:Button x:Name="SaveCandidateViewConfigurationRestoreButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="恢复已保存" ToolTip="放弃临时视图改动并恢复已保存排列；不更改业务配置" AutomationProperties.Name="恢复已保存候选视图" IsEnabled="False" Visibility="Collapsed" Margin="0,0,8,8"/>
-                            <ui:Button x:Name="SaveCandidateViewConfigurationResetButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="重置…" ToolTip="先预览范围，再选择只重置候选路径表格或全部工作视图" AutomationProperties.Name="预览候选路径布局重置范围" Margin="0,0,0,8"/>
-                        </WrapPanel>
-                    </Expander>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Expander Grid.Column="0" VerticalAlignment="Top" Header="自定义规则与待核对草稿" Style="{StaticResource GscDisclosureCard}" AutomationProperties.Name="管理自定义存档规则">
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding ManagedRuleStatus}" TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"/>
+                                    <ComboBox Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding ManagedRules}" SelectedItem="{Binding SelectedManagedRule, Mode=TwoWay}" DisplayMemberPath="Path" AutomationProperties.Name="自定义规则与历史草稿路径" Margin="0,6,0,6" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
+                                    <TextBlock Text="{Binding SelectedManagedRule.Path}" TextWrapping="Wrap" Style="{DynamicResource GscBodyStyle}"/>
+                                    <TextBlock Text="{Binding SelectedManagedRule.Display}" TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"/>
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <ui:Button Command="{Binding RefreshManagedRulesCommand}" Content="刷新规则" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="刷新当前游戏自定义规则和历史草稿" Margin="0,0,8,8"/>
+                                        <CheckBox Style="{DynamicResource GscCheckBox}" IsChecked="{Binding IncludeRuleChildren}" Content="包含子目录" AutomationProperties.Name="规则包含子目录" Margin="0,0,8,8"/>
+                                        <ui:Button Command="{Binding AddManagedRuleCommand}" Content="选择新目录…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="选择新存档目录并预览规则" Margin="0,0,8,8"/>
+                                        <ui:Button Command="{Binding EnableManagedRuleCommand}" Content="预览并启用…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="预览并启用所选规则" Margin="0,0,8,8"/>
+                                        <ui:Button Command="{Binding DisableManagedRuleCommand}" Content="停用…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="停用所选自定义规则" Margin="0,0,8,8"/>
+                                        <ui:Button Command="{Binding RemoveManagedRuleCommand}" Content="移除…" Style="{DynamicResource GscWpfUiCompactButton}" AutomationProperties.Name="移除所选自定义规则" Margin="0,0,8,8"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Expander>
+                            <Expander x:Name="SaveCandidateViewConfigurationExpander" Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource GscDisclosureCard}" IsExpanded="False" Margin="0">
+                                <Expander.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="候选列与保存的视图" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <ui:Button x:Name="SaveCandidateCompactDetailsButton" Grid.Column="1" Style="{DynamicResource GscWpfUiCompactButton}" Content="查看候选详情 ›" Visibility="Collapsed" Click="OnSaveCandidateCompactDetailsClick" AutomationProperties.Name="查看或收起所选候选详情"/>
+                                    </Grid>
+                                </Expander.Header>
+                                <WrapPanel x:Name="SaveCandidateViewConfigurationActions" Margin="0,8,0,0">
+                                    <ui:Button x:Name="SaveCandidateColumnVisibilityButton" Style="{DynamicResource GscWpfUiCompactButton}" Content="候选列" ToolTip="选择候选路径表格显示的列；状态和路径始终显示。" AutomationProperties.Name="设置存档候选路径表格显示列" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="SaveCandidateViewConfigurationComboBox" Width="132" Style="{DynamicResource GscWpfUiFilterComboBox}" ToolTip="选择默认或已保存的候选路径表格布局" AutomationProperties.Name="存档候选表格视图" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="SaveCandidateViewConfigurationNameBox" Width="110" MaxLength="48" Style="{DynamicResource GscWpfUiTextBox}" ToolTip="输入视图名称，最多 48 个字符" AutomationProperties.Name="存档候选视图名称" Margin="0,0,8,8" VerticalAlignment="Center"/>
+                                    <ui:Button x:Name="SaveCandidateViewConfigurationSaveButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="保存当前" AutomationProperties.Name="保存当前存档候选视图" Margin="0,0,8,8"/>
+                                    <ui:Button x:Name="SaveCandidateViewConfigurationCopyButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="另存副本" AutomationProperties.Name="另存存档候选视图副本" Margin="0,0,8,8"/>
+                                    <ui:Button x:Name="SaveCandidateViewConfigurationRenameButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="重命名" AutomationProperties.Name="重命名存档候选视图" Margin="0,0,8,8"/>
+                                    <ui:Button x:Name="SaveCandidateViewConfigurationDeleteButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="删除" AutomationProperties.Name="删除存档候选视图" Margin="0,0,8,8"/>
+                                    <TextBlock x:Name="SaveCandidateViewConfigurationDirtyStatusText" Text="" Style="{DynamicResource GscCaptionStyle}" Visibility="Collapsed" Focusable="False" IsHitTestVisible="False" AutomationProperties.Name="候选视图保存状态"/>
+                                    <ui:Button x:Name="SaveCandidateViewConfigurationRestoreButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="恢复已保存" ToolTip="放弃临时视图改动并恢复已保存排列；不更改业务配置" AutomationProperties.Name="恢复已保存候选视图" IsEnabled="False" Visibility="Collapsed" Margin="0,0,8,8"/>
+                                    <ui:Button x:Name="SaveCandidateViewConfigurationResetButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="重置…" ToolTip="先预览范围，再选择只重置候选路径表格或全部工作视图" AutomationProperties.Name="预览候选路径布局重置范围" Margin="0,0,0,8"/>
+                                </WrapPanel>
+                            </Expander>
+                        </Grid>
                     </StackPanel>
                     <Grid x:Name="SaveCandidateLayout" Grid.Row="3" Margin="0,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="{StaticResource GscWorkspaceInspectorWidth}"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="0"/></Grid.RowDefinitions>
                                 <Border x:Name="SaveCandidateTableFrame" Grid.Column="0" Grid.Row="0" Style="{StaticResource SaveTableFrame}"><Grid x:Name="SaveCandidateTableLayout"><Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions><DataGrid x:Name="SaveCandidateGrid" AutomationProperties.Name="存档候选" Style="{StaticResource SaveDataGrid}" ItemsSource="{Binding SaveCandidates}" SelectedItem="{Binding SelectedCandidate}" SelectionMode="Extended" SelectionChanged="OnSaveCandidateSelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveCandidate" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选候选行；Ctrl+Shift+C 复制当前单元格"><DataGrid.Columns><DataGridTemplateColumn HeaderStyle="{StaticResource SaveFirstHeader}" Header="可信度" infra:DataGridColumnHeaderHelpBehavior.Description="候选匹配置信度（规则评分）；用于排序和辅助复核，不是准确率。" Width="130" MinWidth="108"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Margin="0,0,8,0" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="60"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions><ProgressBar Height="8" Minimum="0" Maximum="1" Value="{Binding Score, Mode=OneWay}" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding Score, Mode=OneWay, StringFormat=P0}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource GscSecondaryTextBrush}"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="状态" infra:DataGridColumnHeaderHelpBehavior.Description="候选处理状态；不等同于备份锁定状态。" Binding="{Binding StatusDisplay, Mode=OneWay}" Width="90" MinWidth="82"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn><DataGridTemplateColumn Header="路径" SortMemberPath="Path" ClipboardContentBinding="{Binding Path}"
@@ -1121,14 +1127,18 @@
                                             <DockPanel VerticalAlignment="Center" ToolTip="{Binding Path}">
                                                 <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconActionBrowseFolder}"
                                                                    Width="18" Height="18" Margin="0,0,8,0" Foreground="{DynamicResource GscAccentBrush}"/>
-                                                <TextBlock Text="{Binding Path, Mode=OneWay, Converter={StaticResource CandidateFolder}}"
-                                                           AutomationProperties.HelpText="{Binding Path}">
-                                                    <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource SavePathText}"/></TextBlock.Style>
-                                                </TextBlock>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Path, Mode=OneWay, Converter={StaticResource CandidateFolder}}"
+                                                               FontWeight="SemiBold" AutomationProperties.HelpText="{Binding Path}">
+                                                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource SavePathText}"/></TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Path, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                                               Style="{DynamicResource GscCaptionStyle}" AutomationProperties.HelpText="{Binding Path}"/>
+                                                </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn><DataGridTextColumn HeaderStyle="{StaticResource SaveLastHeader}" Header="依据" infra:DataGridColumnHeaderHelpBehavior.Description="生成候选的匹配依据；长内容在详情中查看。" Binding="{Binding ReasonsDisplay, Mode=OneWay}" Width="1.2*" MinWidth="250"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn></DataGrid.Columns></DataGrid><TextBlock x:Name="SaveCandidateEmptyStateText" Text="{Binding SaveCandidateEmptyText, Mode=OneWay}" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveDetailsState}" Value="Empty"><Setter Property="Visibility" Value="Visible"/></DataTrigger><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding SaveDetailsState}" Value="Ready"/><Condition Binding="{Binding SaveCandidates.Count}" Value="0"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><ui:WorkspaceStatePresenter x:Name="SaveCandidateStatePresenter" Grid.Row="0" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试"><ui:WorkspaceStatePresenter.Style><Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveCandidateStateOverlayVisible}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ui:WorkspaceStatePresenter.Style></ui:WorkspaceStatePresenter></Grid></Border>
+                                </DataGridTemplateColumn><DataGridTextColumn HeaderStyle="{StaticResource SaveLastHeader}" Header="依据" infra:DataGridColumnHeaderHelpBehavior.Description="生成候选的匹配依据；长内容在详情中查看。" Binding="{Binding ReasonsDisplay, Mode=OneWay}" Width="1.2*" MinWidth="250"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn></DataGrid.Columns></DataGrid><TextBlock x:Name="SaveCandidateEmptyStateText" Text="{Binding SaveCandidateEmptyText, Mode=OneWay}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="12,64,12,12"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveDetailsState}" Value="Empty"><Setter Property="Visibility" Value="Visible"/></DataTrigger><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding SaveDetailsState}" Value="Ready"/><Condition Binding="{Binding SaveCandidates.Count}" Value="0"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><ui:WorkspaceStatePresenter x:Name="SaveCandidateStatePresenter" Grid.Row="0" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试"><ui:WorkspaceStatePresenter.Style><Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveCandidateStateOverlayVisible}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ui:WorkspaceStatePresenter.Style></ui:WorkspaceStatePresenter></Grid></Border>
                 <Border x:Name="SaveCandidateInspectorFrame" Grid.Column="2" Grid.Row="0" Style="{DynamicResource GscReadingCardStyle}" Padding="14" ClipToBounds="True" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

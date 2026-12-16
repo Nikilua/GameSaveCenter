@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -33,6 +34,27 @@ public sealed partial class DashboardViewModel
         $"待确认 {candidatePage.Counts.Pending} · 待核对 {candidatePage.Counts.Review} · " +
         (candidatePage.Total == 0 ? "共 0 条" : $"{candidatePage.Offset + 1}–{candidatePage.Offset + candidatePage.Items.Count} / {candidatePage.Total}");
 
+    public string SavePathNextStep
+    {
+        get
+        {
+            var game = gamePicker?.SelectedGame;
+            var id = game?.PlayniteId;
+            var hasCurrentIdentity = !string.IsNullOrWhiteSpace(id);
+            var counts = hasCurrentIdentity && string.Equals(id, candidatePageGameId, StringComparison.OrdinalIgnoreCase)
+                ? candidatePage?.Counts : null;
+            var hasDrafts = hasCurrentIdentity && string.Equals(id, managedRulesGameId, StringComparison.OrdinalIgnoreCase)
+                && ManagedRules.Any(rule => !rule.Enabled && string.Equals(rule.State, "Draft", StringComparison.OrdinalIgnoreCase));
+            return SavePathWorkspaceGuidance.Describe(game, counts, hasDrafts);
+        }
+    }
+
+    private void NotifySavePathSelectionDisplays()
+    {
+        OnPropertyChanged(nameof(SavePathNextStep));
+        OnPropertyChanged(nameof(SaveCandidateEmptyText));
+    }
+
     private Task<SaveCandidatePageDto> RequestCandidatePageAsync(string gameId, int offset, bool ignoredOnly, bool pendingOnly, CancellationToken token)
         => plugin.RequestAsync<SaveCandidatePageDto>(MessageTypes.ListSaveCandidatePage, new SaveCandidateQueryDto
         {
@@ -61,7 +83,7 @@ public sealed partial class DashboardViewModel
         OnPropertyChanged(nameof(CandidatePendingFilterLabel));
         OnPropertyChanged(nameof(CandidateFilterLabel));
         OnPropertyChanged(nameof(CandidatePageSummary));
-        OnPropertyChanged(nameof(SaveCandidateEmptyText));
+        NotifySavePathSelectionDisplays();
     }
 
     private async Task NavigateCandidatesAsync(int offset, bool ignoredOnly, bool pendingOnly)

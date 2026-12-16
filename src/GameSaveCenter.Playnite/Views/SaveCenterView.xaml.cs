@@ -724,9 +724,6 @@ namespace GameSaveCenter.Playnite.Views
                     SaveCurrentRuleCard.Padding = compact
                         ? new Thickness(8, 0, 8, 0)
                         : new Thickness(12, 10, 12, 10);
-                    SaveCurrentRuleSublineText.Visibility = compact
-                        ? Visibility.Collapsed
-                        : Visibility.Visible;
                     SaveCandidatePageSurface.RowDefinitions[2].Height = compact
                         ? new GridLength(0)
                         : new GridLength(14);

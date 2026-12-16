@@ -55,6 +55,7 @@ public sealed partial class DashboardViewModel
         managedRulesGameId = string.Empty;
         ManagedRules = Array.Empty<ManagedSaveRuleDto>();
         OnPropertyChanged(nameof(ManagedRules));
+        OnPropertyChanged(nameof(SavePathNextStep));
         SelectedManagedRule = null;
         IncludeCandidateChildren = false;
         ManagedRuleStatus = "刷新查看当前游戏的规则和待核对草稿。";
@@ -74,6 +75,7 @@ public sealed partial class DashboardViewModel
             managedRulesGameId = id;
             ManagedRules = list.Rules;
             OnPropertyChanged(nameof(ManagedRules));
+            OnPropertyChanged(nameof(SavePathNextStep));
             SelectedManagedRule = ManagedRules.FirstOrDefault(x => string.Equals(x.Path, prior, StringComparison.OrdinalIgnoreCase))
                 ?? ManagedRules.FirstOrDefault();
             ManagedRuleStatus = list.Summary.Length > 0 ? list.Summary : ManagedRules.Count == 0
