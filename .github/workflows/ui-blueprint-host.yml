@@ -1,6 +1,9 @@
 name: UI 蓝图隔离 Playnite 验收
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ui-blueprint-host.yml]
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -8,12 +11,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ui-blueprint-host-${{ github.event.pull_request.number }}
+  group: ui-blueprint-host-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
   orbit:
-    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
     name: Orbit · 交互回归和宽屏图
     runs-on: windows-latest
     timeout-minutes: 15
@@ -57,7 +60,7 @@ jobs:
           retention-days: 7
 
   synthetic-worker:
-    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
     name: P0 · Windows 合成规则和本地传输
     runs-on: windows-latest
     timeout-minutes: 30
@@ -133,30 +136,26 @@ jobs:
 
   real-host:
     # Never install or launch code supplied by a fork or a general PR. These jobs are
-    # limited to the owner's authorized blueprint staging branch and hosted runners.
-    if: github.repository == 'Nikilua/GameSaveCenter' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    # limited to the authorized staging PR, or the exact main push for root-entry.
+    if: >-
+      github.repository == 'Nikilua/GameSaveCenter' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted && !github.event.forced && github.event.after == github.sha))
     name: Playnite 10.56（${{ matrix.stage }}）
     runs-on: windows-latest
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # The exact no-layout candidate is this round's populated before capture.
-          # Older base commits cannot use the isolated history fixture.
-          - stage: after
-            ref: ${{ github.event.pull_request.head.sha }}
-          - stage: after-light-reduced
-            ref: ${{ github.event.pull_request.head.sha }}
-          - stage: root-entry
-            ref: ${{ github.event.pull_request.head.sha }}
-          - stage: backup-smoke
-            ref: ${{ github.event.pull_request.head.sha }}
+        stage: ${{ fromJSON(github.event_name == 'push' && '["root-entry"]' || '["after","after-light-reduced","root-entry","backup-smoke"]') }}
+    env:
+      GSC_BLUEPRINT_EXPECTED_SHA: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
+      GSC_BLUEPRINT_STAGE: ${{ matrix.stage }}
     steps:
       - name: 检出精确验收版本
         uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.ref }}
+          ref: ${{ env.GSC_BLUEPRINT_EXPECTED_SHA }}
           persist-credentials: false
       - name: 安装构建 SDK
         uses: actions/setup-dotnet@v4
@@ -170,7 +169,14 @@ jobs:
             throw '仅允许 GitHub 托管、一次性 Windows runner。'
           }
           $commit = (& git rev-parse HEAD)
-          if ($commit -ne '${{ matrix.ref }}') { throw '验收代码与计划 SHA 不一致。' }
+          if ($LASTEXITCODE -ne 0 -or $env:GSC_BLUEPRINT_EXPECTED_SHA -notmatch '^[0-9a-f]{40}$' -or
+              $commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA) { throw '验收代码与计划 SHA 不一致。' }
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and
+              ($env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter' -or $env:GITHUB_REF -ne 'refs/heads/main' -or
+               $env:GITHUB_SHA -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or $env:GITHUB_WORKFLOW_SHA -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or
+               $env:GSC_BLUEPRINT_STAGE -ne 'root-entry')) {
+            throw '仅允许为 main 的精确提交运行根入口。'
+          }
           "GSC_UI_AUDIT_COMMIT=$commit" >> $env:GITHUB_ENV
           $location = Join-Path $env:RUNNER_TEMP 'gsc-playnite-10.56'
           New-Item -ItemType Directory -Path $location | Out-Null
@@ -190,8 +196,6 @@ jobs:
       - name: 独立 Playnite 配置与合成库的页面截图
         if: matrix.stage == 'after' || matrix.stage == 'after-light-reduced'
         shell: pwsh
-        env:
-          GSC_BLUEPRINT_STAGE: ${{ matrix.stage }}
         run: |
           $ErrorActionPreference = 'Stop'
           $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
@@ -324,7 +328,7 @@ jobs:
           }
           $commit = (& git rev-parse --verify HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
-              $commit -ne $env:GSC_UI_AUDIT_COMMIT -or $commit -ne '${{ matrix.ref }}') {
+              $commit -ne $env:GSC_UI_AUDIT_COMMIT -or $commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA) {
             throw '备份探针检出版本与计划 SHA 不一致。'
           }
           $trackedChanges = @(& git status --porcelain --untracked-files=no)
