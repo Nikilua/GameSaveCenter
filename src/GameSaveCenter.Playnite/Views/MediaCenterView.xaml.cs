@@ -76,6 +76,7 @@ namespace GameSaveCenter.Playnite.Views
             MediaGrid.Loaded += (_, _) => ResizeMediaCards();
             MediaGrid.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnLibraryScrollChanged));
             MediaComparisonWorkspace.IsVisibleChanged += (_, _) => Reveal(MediaComparisonWorkspace, GscMotion.Transition);
+            MediaComparisonStrip.IsVisibleChanged += OnMediaInspectorIsVisibleChanged;
             MediaComparisonFirstImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
             MediaComparisonSecondImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
             mediaFilterPresetRowGap = new WrapPanelRowGapController(MediaFilterPresetRow);
@@ -233,6 +234,21 @@ namespace GameSaveCenter.Playnite.Views
                 mediaComparisonViewportState.FitBoth();
                 Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateMediaComparisonViewports));
             }
+        }
+
+        private void OnCompactComparisonAddClick(object sender, RoutedEventArgs e)
+        {
+            if (!MediaCompactComparisonAddButton.IsKeyboardFocusWithin) return;
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                // A successful add restores the full comparison strip and hides this
+                // shortcut. Hand off focus after the command/binding update.
+                var focused = Keyboard.FocusedElement;
+                if (!MediaCompactComparisonAddButton.IsVisible && MediaComparisonAddButton.IsVisible
+                    && (focused == null || ReferenceEquals(focused, MediaCompactComparisonAddButton)
+                        || ReferenceEquals(focused, MediaGrid)))
+                    FocusElement(MediaComparisonAddButton);
+            }));
         }
 
         private void OnMediaComparisonWorkspaceToggleClick(object sender, RoutedEventArgs e)
@@ -1309,7 +1325,12 @@ namespace GameSaveCenter.Playnite.Views
                 MediaInboxGrid.Height = finiteInboxHeight;
                 MediaInboxGrid.MaxHeight = finiteInboxHeight;
                 MediaCurrentScrollSurface.MinHeight = pageViewportHeight;
-                MediaGrid.MinHeight = 154d;
+                // The old 154 DIP allocation clipped the bottom of the first tile
+                // inside the nested gallery viewer, even with outer space available.
+                // Keep the entire 16:9 tile and metadata; let the lower actions scroll.
+                var galleryMinHeight = denseFirstScreen && MediaComparisonStrip.Visibility == Visibility.Collapsed
+                    ? 200d : 154d;
+                MediaGrid.MinHeight = galleryMinHeight;
 
                 // Match the demo: the media table and its inspector share the main
                 // work area on wide hosts; on compact hosts the inspector is a drawer
@@ -1416,7 +1437,7 @@ namespace GameSaveCenter.Playnite.Views
                 var mediaInspectorBudget = shortDrawer ? mediaInspectorHeight + 30 : 0;
                 var mediaTableViewportHeight = WorkspaceTableViewportPolicy.CalculateTableHeight(
                     pageViewportHeight,
-                    154d,
+                    galleryMinHeight,
                     mediaTableChromeHeight,
                     mediaInspectorBudget);
                 var mediaPageContentHeight = WorkspaceTableViewportPolicy.CalculatePageContentHeight(

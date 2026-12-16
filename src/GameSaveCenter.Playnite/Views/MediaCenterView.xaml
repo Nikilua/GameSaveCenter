@@ -762,7 +762,21 @@
                                 </ui:Button.Style>
                             </ui:Button>
                         </Grid>
-                        <Border Grid.Row="1" BorderBrush="{DynamicResource GscDividerBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,4" Margin="0,0,0,6" AutomationProperties.Name="图片比较对象集合">
+                        <Border x:Name="MediaComparisonStrip" Grid.Row="1" BorderBrush="{DynamicResource GscDividerBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,4" Margin="0,0,0,6" AutomationProperties.Name="图片比较对象集合">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Tag, ElementName=MediaComparisonStatusText}" Value="True"/>
+                                                <Condition Binding="{Binding MediaComparisonItems.Count}" Value="0"/>
+                                                <Condition Binding="{Binding MediaComparisonStatus}" Value="选择截图后加入比较；录像和缺失文件不会加入。"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <WrapPanel VerticalAlignment="Center">
@@ -1066,6 +1080,21 @@
                             </WrapPanel>
                             <WrapPanel x:Name="MediaCurrentBatchActions" Grid.Column="1" HorizontalAlignment="Right">
                                 <TextBlock x:Name="MediaCurrentBatchSelectionSummary" Text="当前结果 0 项 · 未选择媒体 · Ctrl / Shift 多选" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" MaxWidth="250" VerticalAlignment="Center" Margin="0,0,10,4" AutomationProperties.Name="当前游戏媒体批量选择摘要"/>
+                                <!-- Short idle views disclose the same comparison command after the media grid. -->
+                                <ui:Button x:Name="MediaCompactComparisonAddButton" Command="{Binding AddSelectedMediaToComparisonCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaGrid}"
+                                           Click="OnCompactComparisonAddClick" Content="加入图片比较" ToolTip="比较对象 0/2。将所选有效截图加入比较，最多两张；筛选变化不会替换已加入对象。"
+                                           AutomationProperties.Name="将所选截图加入图片比较" AutomationProperties.HelpText="{Binding MediaComparisonStatus, Mode=OneWay}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiMediaBatchButton}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Visibility, ElementName=MediaComparisonStrip}" Value="Collapsed">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                </ui:Button>
                                 <ui:Button Style="{DynamicResource GscWpfUiMediaBatchButton}" Command="{Binding FavoriteSelectedMediaCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaGrid}" Content="收藏所选" AutomationProperties.Name="收藏所选媒体"/>
                                 <ui:Button Style="{DynamicResource GscWpfUiMediaBatchButton}" Command="{Binding UnfavoriteSelectedMediaCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaGrid}" Content="取消收藏" AutomationProperties.Name="取消收藏所选媒体"/>
                                 <ui:Button Style="{DynamicResource GscWpfUiMediaBatchButton}" Command="{Binding CommentSelectedMediaCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaGrid}" Content="应用当前备注" AutomationProperties.Name="为所选媒体应用当前备注"/>
