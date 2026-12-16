@@ -11,6 +11,8 @@
             <Setter Property="FontSize" Value="22"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="Text" Value="暂不可用"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
         </Style>
     </UserControl.Resources>
     <StackPanel>

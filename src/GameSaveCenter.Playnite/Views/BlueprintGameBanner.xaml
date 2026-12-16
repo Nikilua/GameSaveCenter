@@ -16,54 +16,65 @@
                     </LinearGradientBrush>
                 </views:BlueprintGameArtwork.OpacityMask>
             </views:BlueprintGameArtwork>
-            <StackPanel x:Name="Summary" Margin="22,16" VerticalAlignment="Center">
-                <TextBlock x:Name="Scope" Text="当前游戏" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,0,0,4"/>
-                <TextBlock x:Name="Title" Text="{Binding SelectedGame.Name, TargetNullValue=选择一款游戏, FallbackValue=选择一款游戏}"
-                           FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
-                    <TextBlock.ToolTip>
-                        <StackPanel><TextBlock Text="{Binding SelectedGame.Name}"/><TextBlock Text="{Binding SelectedGame.IdentityDisplay}"/></StackPanel>
-                    </TextBlock.ToolTip>
-                </TextBlock>
-                <WrapPanel Margin="0,4,0,0">
-                    <WrapPanel.Style>
-                        <Style TargetType="WrapPanel">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </WrapPanel.Style>
-                    <TextBlock ToolTip="{Binding SelectedGame.LastBackupFullDisplay}" Margin="0,0,16,0">
+            <Grid x:Name="Summary" Margin="22,16" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="0"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel MinWidth="0">
+                    <TextBlock x:Name="Scope" Text="当前游戏" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="Title" Text="{Binding SelectedGame.Name, TargetNullValue=选择一款游戏, FallbackValue=选择一款游戏}"
+                               FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+                        <TextBlock.ToolTip>
+                            <StackPanel><TextBlock Text="{Binding SelectedGame.Name}"/><TextBlock Text="{Binding SelectedGame.IdentityDisplay}"/></StackPanel>
+                        </TextBlock.ToolTip>
+                    </TextBlock>
+                    <WrapPanel Margin="0,4,0,0">
+                        <WrapPanel.Style>
+                            <Style TargetType="WrapPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </WrapPanel.Style>
+                        <TextBlock ToolTip="{Binding SelectedGame.LastBackupFullDisplay}" Margin="0,0,16,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding SelectedGame.LastBackupRelativeDisplay, StringFormat=上次本地备份 · {0}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedGame.LastBackupUtc}" Value="{x:Null}"><Setter Property="Text" Value="尚无本地备份记录"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding SelectedGame.CloudStateDisplay, StringFormat=云端 · {0}}" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="CheckFailed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="RetryScheduled"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding LibrarySnapshotTime, StringFormat=无法刷新 · {0}}" TextWrapping="Wrap" Foreground="{DynamicResource GscWarningBrush}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
-                                <Setter Property="Text" Value="{Binding SelectedGame.LastBackupRelativeDisplay, StringFormat=上次本地备份 · {0}}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding SelectedGame.LastBackupUtc}" Value="{x:Null}"><Setter Property="Text" Value="尚无本地备份记录"/></DataTrigger>
-                                </Style.Triggers>
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBlock Text="{Binding SelectedGame.CloudStateDisplay, StringFormat=云端 · {0}}" TextTrimming="CharacterEllipsis">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="CheckFailed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="RetryScheduled"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </WrapPanel>
-                <TextBlock Text="{Binding LibrarySnapshotTime, StringFormat=无法刷新 · {0}}" TextWrapping="Wrap" Foreground="{DynamicResource GscWarningBrush}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers><DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <WrapPanel x:Name="Actions" Margin="0,14,0,0">
+                </StackPanel>
+                <WrapPanel x:Name="Actions" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,14,0,0"
+                           VerticalAlignment="Center">
                     <Grid>
                         <Grid.Resources>
                             <Style TargetType="Border" x:Key="ForBackup">
@@ -98,7 +109,7 @@
                         </Border>
                     </Grid>
                 </WrapPanel>
-            </StackPanel>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

@@ -67,7 +67,14 @@ namespace GameSaveCenter.Playnite.Views
             Art.Visibility = plain ? Visibility.Collapsed : Visibility.Visible;
             Scope.Visibility = compact || (plain && !compactWithoutArtwork) ? Visibility.Collapsed : Visibility.Visible;
             Actions.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-            Actions.Margin = plain && compactWithoutArtwork ? new Thickness(0, 6, 0, 0) : new Thickness(0, 14, 0, 0);
+            // Only the Home caller opts in. A plain summary can put its one existing
+            // action beside the fields; the artwork and narrow layouts keep the bottom action.
+            var inlineHomeAction = plain && compactWithoutArtwork && !compact && ActualWidth >= 720;
+            Grid.SetRow(Actions, inlineHomeAction ? 0 : 1);
+            Grid.SetColumn(Actions, inlineHomeAction ? 1 : 0);
+            Grid.SetColumnSpan(Actions, inlineHomeAction ? 1 : 2);
+            Actions.Margin = inlineHomeAction ? new Thickness(16, 0, 0, 0)
+                : plain && compactWithoutArtwork ? new Thickness(0, 6, 0, 0) : new Thickness(0, 14, 0, 0);
             Title.FontSize = plain ? 17 : compact ? 22 : 26;
             Surface.MinHeight = plain ? 0 : compact ? 112 : 192;
             Summary.Margin = plain ? new Thickness(12, 8, 12, 8) :
