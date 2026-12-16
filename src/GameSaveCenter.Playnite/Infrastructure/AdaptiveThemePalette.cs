@@ -382,7 +382,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
             // These semantic surfaces are used by both the extracted workspaces and the
             // settings page. Keep them in the same palette as their status strokes instead
             // of leaving the static DesignTokens fallback active after a theme switch.
-            resources["GscErrorTintBrush"] = Brush(SemanticTint(palette.Error, palette.IsDark ? 0.20 : 0.12, palette.IsHighContrast));
+            // Error labels and borders use the high-contrast primary text color.
+            // Keep the fill on the opaque control surface so those labels never
+            // become foreground-on-foreground (e.g. a black failure badge).
+            resources["GscErrorTintBrush"] = Brush(palette.IsHighContrast ? palette.ControlFill : WithAlpha(palette.Error, palette.IsDark ? 0.20 : 0.12));
             resources["GscRestoreInfoFillBrush"] = Brush(SemanticTint(palette.Info, palette.IsDark ? 0.20 : 0.11, palette.IsHighContrast));
             resources["GscRestoreInfoStrokeBrush"] = Brush(SemanticTint(palette.Info, palette.IsDark ? 0.46 : 0.32, palette.IsHighContrast));
             resources["GscSafetyFillBrush"] = Brush(SemanticTint(palette.Warning, palette.IsDark ? 0.20 : 0.12, palette.IsHighContrast));
@@ -615,7 +618,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             resources["GscSuccessIconFillBrush"] = Brush(palette.SuccessIconFill);
             resources["GscWarningIconFillBrush"] = Brush(palette.WarningIconFill);
             resources["GscErrorIconFillBrush"] = Brush(palette.ErrorIconFill);
-            resources["GscErrorTintBrush"] = Brush(SemanticTint(palette.Error, palette.IsDark ? 0.20 : 0.12, palette.IsHighContrast));
+            resources["GscErrorTintBrush"] = Brush(palette.IsHighContrast ? palette.ControlFill : WithAlpha(palette.Error, palette.IsDark ? 0.20 : 0.12));
             resources["GscRestoreInfoFillBrush"] = Brush(SemanticTint(palette.Info, palette.IsDark ? 0.20 : 0.11, palette.IsHighContrast));
             resources["GscRestoreInfoStrokeBrush"] = Brush(SemanticTint(palette.Info, palette.IsDark ? 0.46 : 0.32, palette.IsHighContrast));
             resources["GscSafetyFillBrush"] = Brush(SemanticTint(palette.Warning, palette.IsDark ? 0.20 : 0.12, palette.IsHighContrast));

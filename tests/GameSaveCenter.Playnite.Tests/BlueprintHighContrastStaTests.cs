@@ -48,8 +48,7 @@ public sealed class BlueprintHighContrastStaTests
             var grid = Find<DataGrid>(view, fixture.Grid);
             var button = Find<ButtonBase>(view, fixture.Button);
             var field = Find<Control>(view, fixture.Field);
-            if (fixture.Tabs != null)
-                Find<TabControl>(view, fixture.Tabs).SelectedIndex = 0;
+            var tabs = fixture.Tabs == null ? null : Find<TabControl>(view, fixture.Tabs);
 
             // Explicit test-only rows; never start Playnite/Worker or bind executable commands.
             BindingOperations.ClearBinding(grid, ItemsControl.ItemsSourceProperty);
@@ -68,9 +67,14 @@ public sealed class BlueprintHighContrastStaTests
             Assert.Null(view.Resources["GscSurfaceEffect"]);
             Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
 
+            // The borderless OS window still lost 14 DIP to the hosted desktop.
+            // Use the same explicit client layout host as the production workspace
+            // geometry tests so on-load responsive transitions use the intended size.
+            var layoutHost = new Grid { Width = 980, Height = 640, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+            layoutHost.Children.Add(view);
             var window = new Window
             {
-                Content = view,
+                Content = layoutHost,
                 Background = SystemColors.WindowBrush,
                 Width = 980,
                 Height = 640,
@@ -83,14 +87,28 @@ public sealed class BlueprintHighContrastStaTests
             };
             try
             {
+                fixture.Layout(layoutHost.Width, layoutHost.Height);
                 window.Show();
                 window.Activate();
                 Pump(window);
+                // Both tabbed views bind a real workspace index; settle the BAML
+                // content presenter after the item's visuals are actually attached.
+                if (tabs != null)
+                {
+                    tabs.SetCurrentValue(Selector.SelectedIndexProperty, 0);
+                    Pump(window);
+                    Assert.Equal(0, tabs.SelectedIndex);
+                }
                 fixture.Layout(view.ActualWidth, view.ActualHeight);
                 Pump(window);
 
-                Assert.True(button.IsVisible && button.IsEnabled && button.IsTabStop);
-                Assert.True(field.IsVisible && field.IsEnabled && field.IsTabStop);
+                if (!IsUsableTabStop(field) || !IsUsableTabStop(button))
+                    Capture(view, name, "preflight-failed");
+                Assert.True(IsUsableTabStop(button), Describe(button));
+                Assert.True(IsUsableTabStop(field), Describe(field));
+                Assert.NotNull(PresentationSource.FromVisual(field));
+                Assert.Same(field, Keyboard.Focus(field));
+                Pump(window);
                 Assert.NotNull(button.FocusVisualStyle);
                 Assert.NotNull(field.FocusVisualStyle);
                 var peer = UIElementAutomationPeer.CreatePeerForElement(button);
@@ -122,6 +140,14 @@ public sealed class BlueprintHighContrastStaTests
                 var focusContrast = Ratio(focus, SystemColors.WindowColor);
                 Assert.True(focusContrast >= 3, $"{name}: focused row accent/background was {focusContrast:0.00}:1");
                 Capture(view, name, "selection-focused");
+                if (name == "tasks")
+                {
+                    var failureBadge = Children<Border>(row).Single(item => item.Name == "TaskStatusPill");
+                    var label = Assert.IsType<TextBlock>(failureBadge.Child);
+                    Assert.Contains("失败", label.Text);
+                    var badgeContrast = Ratio(Solid(label.Foreground, "failure badge text"), Solid(failureBadge.Background, "failure badge fill"));
+                    Assert.True(badgeContrast >= 4.5, $"Actual task failure status contrast was {badgeContrast:0.00}:1");
+                }
 
                 // Test keyboard reachability of the production control when disabled,
                 // without invoking a destructive command or emulating physical key input.
@@ -172,7 +198,7 @@ public sealed class BlueprintHighContrastStaTests
                     "TaskSearchTextBox", "TaskClearFiltersButton", "清除任务筛选",
                     Enumerable.Range(1, 3).Select(i => (object)new TaskStatusDto
                     {
-                        TaskId = $"controlled-task-{i}", TaskType = "BackupGame", GameName = "合成游戏",
+                        TaskId = $"controlled-task-{i}", TaskType = "Backup", GameName = "合成游戏",
                         State = TaskState.Failed, CreatedUtc = time.AddHours(-i), ErrorMessage = "受控错误状态"
                     }).ToArray());
             default:
@@ -182,11 +208,28 @@ public sealed class BlueprintHighContrastStaTests
 
     private sealed class LocalContext
     {
+        public int SaveTabIndex { get; set; }
+        public int MediaTabIndex { get; set; }
+        public GameStatusDto SelectedGame { get; } = new GameStatusDto
+        {
+            PlayniteId = "controlled-hc-game", Name = "合成游戏"
+        };
         public bool TaskHasActiveFilters => true;
         public string TaskSearchText { get; set; } = "合成游戏";
         public string BackupHistorySearchText { get; set; } = string.Empty;
         public string[] MediaInboxModeOptions { get; } = new[] { "待归类", "已忽略" };
         public string MediaInboxMode { get; set; } = "待归类";
+    }
+
+    private static bool IsUsableTabStop(Control control)
+        => control.IsVisible && control.IsEnabled && control.IsTabStop;
+
+    private static string Describe(Control control)
+    {
+        string Source(DependencyProperty property) => DependencyPropertyHelper.GetValueSource(control, property).BaseValueSource.ToString();
+        return $"{control.Name}: localVisibility={control.Visibility}, visible={control.IsVisible}, enabled={control.IsEnabled}, "
+            + $"tabStop={control.IsTabStop}, focusable={control.Focusable}, live={PresentationSource.FromVisual(control) != null}, "
+            + $"enabledSource={Source(UIElement.IsEnabledProperty)}, tabSource={Source(Control.IsTabStopProperty)}";
     }
 
     private static T Find<T>(FrameworkElement view, string name) where T : FrameworkElement
