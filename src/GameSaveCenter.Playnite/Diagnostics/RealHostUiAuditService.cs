@@ -1237,6 +1237,12 @@ namespace GameSaveCenter.Playnite.Diagnostics
         {
             var scale = GetRenderScale(root);
             UiDiagnosticsExporters.SavePng(root, path, scale);
+            if (Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out _)
+                && string.Equals(workspace, WorkspaceKind.Saves.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                HistoryFirstScreenProbe.Write(root, Path.ChangeExtension(path, ".history.json"), metadata.CaptureOrigin, scale, route, metadata.CommitSha);
+            }
+
             CheckChildLayoutOverflow(root, outputRoot);
             var expected = UiDiagnosticsExporters.ExpectedBitmapSize(root, scale);
             var actual = UiDiagnosticsExporters.ReadPngSize(path);

@@ -153,6 +153,18 @@ public static partial class Program
 
     public static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0].Equals("history-first-screen", StringComparison.OrdinalIgnoreCase))
+        {
+            if (args.Length != 2)
+                throw new ArgumentException("Supply an output directory for history-first-screen.");
+            var historyExitCode = 1;
+            var historyThread = new Thread(() => { historyExitCode = RunHistoryFirstScreen(Path.GetFullPath(args[1])); });
+            historyThread.SetApartmentState(ApartmentState.STA);
+            historyThread.Start();
+            historyThread.Join();
+            return historyExitCode;
+        }
+
         if (args.Length > 0
             && (args[0].Equals("audit", StringComparison.OrdinalIgnoreCase)
                 || args[0].Equals("--audit", StringComparison.OrdinalIgnoreCase)))
