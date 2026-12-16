@@ -16572,3 +16572,7 @@ Windows-MCP 捕获仍为黑帧，已释放桌面。输入法取消的 WPF 定向
 ## 2026-12-16 空历史开始的宿主备份与恢复探针
 
 另设托管 Windows 验收项。只在一次性 runner 与全新隔离 Playnite 下从空历史开始，以真实 UI 命令调用 Worker 和官方 Ludusavi；核对所选游戏的 ZIP 及内容、离开/返回后历史版本、目标文件与锁定保护快照。不会复用插入索引行的截图夹具，不启用真实云端和媒体。测试专用 seeder 合并后 net462 交叉编译 0 警告/错误；Windows 运行结果待验。详见[探针边界](../../tests/GameSaveCenter.Playnite.HostAuditSeeder/BACKUP_SMOKE.md)。
+
+## 2026-12-16 历史样板第一次 Windows 复验回归
+
+候选 `347a6e7` 两套 Windows SDK 和根中文一键在同一个旧回归失败：历史页未保留可见的「当前游戏」标签。未改原用例。离屏运行另确认 SaveCenterView 的新样式把动态资源用于普通属性 Style.BasedOn，导致 WPF 加载报错；托管宿主已启停隔离 Worker 并播种 A1/B7，但未得到页面截图，不计通过。P0 与 Orbit 独立检查仍成功。源码编译不等于页面成功装载。原始 [双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/49740293360) 和[宿主](https://github.com/Nikilua/GameSaveCenter/actions/runs/49740293363)保留。根一键与空历史探针均在实际启动前被旧回归挡住。
