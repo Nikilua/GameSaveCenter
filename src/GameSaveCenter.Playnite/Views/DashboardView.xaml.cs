@@ -1570,6 +1570,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             FrameworkElement? target = workspace switch
             {
+                WorkspaceKind.Saves => (getWorkspaceView(WorkspaceKind.Saves) as SaveCenterView)?.HistorySearchTarget,
                 WorkspaceKind.Trainers => getWorkspaceView(WorkspaceKind.Trainers)?.FindName("TrainerSearchTextBox") as FrameworkElement,
                 WorkspaceKind.Tasks => getWorkspaceView(WorkspaceKind.Tasks)?.FindName("TaskSearchTextBox") as FrameworkElement,
                 WorkspaceKind.Notifications => getWorkspaceView(WorkspaceKind.Notifications)?.FindName("NotificationInboxSearchTextBox") as FrameworkElement,

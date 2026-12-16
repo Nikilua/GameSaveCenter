@@ -3,8 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using GameSaveCenter.Playnite.Diagnostics;
-using GameSaveCenter.Playnite.ViewModels;
 using GameSaveCenter.Playnite.Views;
 
 namespace GameSaveCenter.RenderHarness;
@@ -48,7 +48,7 @@ public static partial class Program
             // Saves chrome, but exercise the actual layout and styles at each viewport.
             ((TextBlock)shell.FindName("PageTitleText")).Text = "存档中心";
             ((TextBlock)shell.FindName("PageSubtitleText")).Text =
-                AcrylicProductionShellView.GetPageSubtitle(WorkspaceKind.Saves, data.SelectedGame?.Name, null);
+                "历史版本 · 路径与恢复";
             ((RadioButton)shell.FindName("NavSaves")).IsChecked = true;
             ((FrameworkElement)shell.FindName("HeaderBackupSelectedButton")).Visibility = Visibility.Visible;
             ((FrameworkElement)shell.FindName("HeaderMediaButton")).Visibility = Visibility.Collapsed;
@@ -57,22 +57,36 @@ public static partial class Program
             ApplyThemePalette(view, themeMode, glassEnabled: true, motionEnabled: false);
             var host = new Grid { Width = width, Height = height, Background = CreateHarnessBackground(shell), ClipToBounds = true };
             host.Children.Add(shell);
-            var size = new Size(width, height);
-            host.Measure(size);
-            host.Arrange(new Rect(size));
-            host.UpdateLayout();
-            SelectTab(view, 0);
-            shell.ApplyResponsiveLayout(width, height);
-            host.UpdateLayout();
-            view.ApplyResponsiveLayout(pageHost.ActualWidth, pageHost.ActualHeight);
-            host.UpdateLayout();
+            // A presentation source is required for WPF IsVisible and virtualization.
+            // Fixed host DIP preserves the fixture size when the runner viewport clamps HWNDs.
+            var window = new Window
+            {
+                Width = width, Height = height, Content = host, WindowStyle = WindowStyle.None,
+                ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false,
+                Left = -32000, Top = -32000, Opacity = 0.01
+            };
+            try
+            {
+                window.Show();
+                host.UpdateLayout();
+                SelectTab(view, 0);
+                shell.ApplyResponsiveLayout(width, height);
+                host.UpdateLayout();
+                view.ApplyResponsiveLayout(pageHost.ActualWidth, pageHost.ActualHeight);
+                Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
+                host.UpdateLayout();
 
-            var grid = FindVisualChildren<DataGrid>(view).Single(visual => visual.Name == "SaveHistoryGrid");
-            if (grid.Items.Count != scenario.Count)
-                throw new InvalidOperationException($"{scenario.Name}: expected {scenario.Count} history items; bound {grid.Items.Count}.");
-            var stem = Path.Combine(outputRoot, $"history-{themeName}-{width}x{height}-{scenario.Name}");
-            SavePngCore(host, stem + ".png");
-            HistoryFirstScreenProbe.Write(host, stem + ".history.json", "OffscreenWpfFixture", 1, scenario.Name, commit);
+                var grid = FindVisualChildren<DataGrid>(view).Single(visual => visual.Name == "SaveHistoryGrid");
+                if (grid.Items.Count != scenario.Count)
+                    throw new InvalidOperationException($"{scenario.Name}: expected {scenario.Count} history items; bound {grid.Items.Count}.");
+                var stem = Path.Combine(outputRoot, $"history-{themeName}-{width}x{height}-{scenario.Name}");
+                SavePngCore(host, stem + ".png");
+                HistoryFirstScreenProbe.Write(host, stem + ".history.json", "OffscreenWpfFixture", 1, scenario.Name, commit);
+            }
+            finally
+            {
+                window.Close();
+            }
         }
 
         app.Shutdown();
