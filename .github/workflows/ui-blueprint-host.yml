@@ -134,6 +134,63 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  controlled-high-contrast:
+    if: github.repository == 'Nikilua/GameSaveCenter' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main'
+    name: 受控 WPF 高对比三页（非系统主题验收）
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GSC_BUILD_COMMIT: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: 检出精确验收版本
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.GSC_BUILD_COMMIT }}
+          persist-credentials: false
+      - name: 安装构建 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: 验证高对比资源、可访问名称和焦点
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            throw '仅允许 GitHub 托管、一次性 Windows runner。'
+          }
+          $commit = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -ne $env:GSC_BUILD_COMMIT -or $commit -notmatch '^[0-9a-f]{40}$') {
+            throw '未核实精确 SHA。'
+          }
+          $evidence = Join-Path $PWD 'artifacts/blueprint-high-contrast-wpf'
+          if (Test-Path -LiteralPath $evidence) { throw '只允许全新证据目录。' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          $env:GSC_RUN_HIGH_CONTRAST_WPF = '1'
+          $env:GSC_HIGH_CONTRAST_WPF_EVIDENCE_DIRECTORY = Join-Path $evidence 'captures'
+          dotnet test tests/GameSaveCenter.Playnite.Tests -c Release -m:1 `
+            --filter 'FullyQualifiedName~GameSaveCenter.Playnite.Tests.BlueprintHighContrastStaTests' `
+            --logger 'trx;LogFileName=high-contrast-wpf.trx' --results-directory $evidence
+          if ($LASTEXITCODE -ne 0) { throw '受控 WPF 高对比测试失败。' }
+          [xml] $result = Get-Content -LiteralPath (Join-Path $evidence 'high-contrast-wpf.trx') -Raw
+          $counts = $result.TestRun.ResultSummary.Counters
+          if ([int] $counts.passed -ne 3 -or [int] $counts.failed -ne 0 -or
+              @(Get-ChildItem -LiteralPath $env:GSC_HIGH_CONTRAST_WPF_EVIDENCE_DIRECTORY -Recurse -File -Filter '*.png').Count -ne 6) {
+            throw '需有三个已执行场景及六张焦点照；跳过不验收。'
+          }
+          foreach ($page in 'history', 'media-inbox', 'tasks') {
+            $meta = Get-Content -LiteralPath (Join-Path $env:GSC_HIGH_CONTRAST_WPF_EVIDENCE_DIRECTORY "$page-evidence.txt") -Raw
+            if ($meta -notmatch ('(?m)^commit=' + $commit + '\r?$') -or
+                $meta -notmatch '(?m)^overrideHighContrast=true\r?$') { throw '高对比证据身份未核对。' }
+          }
+      - name: 保留高对比测试证据（包括失败）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-high-contrast-wpf
+          path: artifacts/blueprint-high-contrast-wpf
+          if-no-files-found: warn
+          retention-days: 7
+
   real-host:
     # Never install or launch code supplied by a fork or a general PR. These jobs are
     # limited to the authorized staging PR, or the exact main push for root-entry.

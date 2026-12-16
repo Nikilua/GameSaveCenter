@@ -1,0 +1,301 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Runtime.ExceptionServices;
+using System.Threading;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.Settings;
+using GameSaveCenter.Playnite.Views;
+using Xunit;
+
+namespace GameSaveCenter.Playnite.Tests;
+
+internal sealed class BlueprintHighContrastTheoryAttribute : TheoryAttribute
+{
+    public BlueprintHighContrastTheoryAttribute()
+    {
+        if (!string.Equals(Environment.GetEnvironmentVariable("GSC_RUN_HIGH_CONTRAST_WPF"), "1", StringComparison.Ordinal))
+            Skip = "Opt-in synthetic STA evidence; set GSC_RUN_HIGH_CONTRAST_WPF=1 on the isolated Windows job.";
+    }
+}
+
+// Deliberately isolated: a production view in a controlled WPF Window, not Playnite
+// or a desktop capture. No system contrast setting, Worker, command, or keystroke is used.
+[Collection("R23ProductionResourcesWpf")]
+public sealed class BlueprintHighContrastStaTests
+{
+    [BlueprintHighContrastTheory]
+    [InlineData("history")]
+    [InlineData("media-inbox")]
+    [InlineData("tasks")]
+    public void ProductionPageKeepsTextContrastAndKeyboardFocusUnderHighContrastOverride(string name)
+    {
+        RunSta(() =>
+        {
+            var fixture = CreatePage(name);
+            var view = fixture.Page;
+            view.DataContext = new LocalContext();
+            var grid = Find<DataGrid>(view, fixture.Grid);
+            var button = Find<ButtonBase>(view, fixture.Button);
+            var field = Find<Control>(view, fixture.Field);
+            if (fixture.Tabs != null)
+                Find<TabControl>(view, fixture.Tabs).SelectedIndex = 0;
+
+            // Explicit test-only rows; never start Playnite/Worker or bind executable commands.
+            BindingOperations.ClearBinding(grid, ItemsControl.ItemsSourceProperty);
+            BindingOperations.ClearBinding(grid, Selector.SelectedItemProperty);
+            grid.ItemsSource = fixture.Rows;
+            var actualSystemHighContrast = SystemParameters.HighContrast;
+            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(
+                view, glassEnabled: true, strengthPercent: 78,
+                themeMode: GameSaveCenterThemeMode.Dark, highContrastOverride: true);
+            Assert.True(palette.IsHighContrast);
+            Assert.False(palette.GlassEnabled);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: true, motionEnabled: true);
+            AdaptiveThemePaletteFactory.SetHighContrastActive(view, palette.IsHighContrast);
+            Assert.True(AdaptiveThemePaletteFactory.GetHighContrastActive(view));
+            Assert.Equal(TimeSpan.Zero, Assert.IsType<Duration>(view.Resources["GscMotionNormal"]).TimeSpan);
+            Assert.Null(view.Resources["GscSurfaceEffect"]);
+            Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
+
+            var window = new Window
+            {
+                Content = view,
+                Background = SystemColors.WindowBrush,
+                Width = 980,
+                Height = 640,
+                Left = 0,
+                Top = 0,
+                ShowInTaskbar = false,
+                ShowActivated = true,
+                WindowStyle = WindowStyle.None,
+                Opacity = 0.01
+            };
+            try
+            {
+                window.Show();
+                window.Activate();
+                Pump(window);
+                fixture.Layout(view.ActualWidth, view.ActualHeight);
+                Pump(window);
+
+                Assert.True(button.IsVisible && button.IsEnabled && button.IsTabStop);
+                Assert.True(field.IsVisible && field.IsEnabled && field.IsTabStop);
+                Assert.NotNull(button.FocusVisualStyle);
+                Assert.NotNull(field.FocusVisualStyle);
+                var peer = UIElementAutomationPeer.CreatePeerForElement(button);
+                Assert.NotNull(peer);
+                Assert.Equal(fixture.AccessibleName, peer!.GetName());
+
+                var text = Solid(field.Foreground, "field foreground");
+                var fill = Solid(field.Background, "field background");
+                var textContrast = Ratio(text, Composite(fill, SystemColors.WindowColor));
+                Assert.True(textContrast >= 4.5, $"{name}: actual input text contrast was {textContrast:0.00}:1");
+
+                Assert.Same(button, Keyboard.Focus(button));
+                Pump(window);
+                Assert.True(button.IsKeyboardFocused);
+                Capture(view, name, "button-focused");
+
+                grid.SelectedItem = fixture.Rows[0];
+                grid.ScrollIntoView(fixture.Rows[0]);
+                Pump(window);
+                var row = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(fixture.Rows[0]));
+                var cell = Children<DataGridCell>(row).First(c => c.IsVisible && c.ActualWidth > 0);
+                Assert.Same(cell, Keyboard.Focus(cell));
+                Pump(window);
+                Assert.True(row.IsSelected && row.IsKeyboardFocusWithin);
+                var chrome = Assert.IsType<Border>(row.Template.FindName("RowChrome", row));
+                Assert.Equal(new Thickness(2), chrome.BorderThickness);
+                var focus = Solid(chrome.BorderBrush, "actual focused-row border");
+                Assert.Equal(Solid((Brush)view.Resources["GscAccentBrush"], "resolved production accent"), focus);
+                var focusContrast = Ratio(focus, SystemColors.WindowColor);
+                Assert.True(focusContrast >= 3, $"{name}: focused row accent/background was {focusContrast:0.00}:1");
+                Capture(view, name, "selection-focused");
+
+                // Test keyboard reachability of the production control when disabled,
+                // without invoking a destructive command or emulating physical key input.
+                button.IsEnabled = false;
+                Assert.False(peer.IsEnabled());
+                Assert.NotSame(button, Keyboard.Focus(button));
+                Pump(window);
+                Assert.True(row.IsKeyboardFocusWithin);
+                Assert.Same(fixture.Rows[0], grid.SelectedItem);
+                Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
+                Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    private static (UserControl Page, Action<double, double> Layout, string? Tabs, string Grid,
+        string Field, string Button, string AccessibleName, object[] Rows) CreatePage(string name)
+    {
+        var time = new DateTime(2026, 12, 16, 8, 0, 0, DateTimeKind.Utc);
+        switch (name)
+        {
+            case "history":
+                var save = new SaveCenterView();
+                return (save, save.ApplyResponsiveLayout, "SaveWorkspaceTabs", "SaveHistoryGrid",
+                    "SaveHistorySearchTextBox", "BackupCalendarToggleButton", "按日历查看存档历史",
+                    Enumerable.Range(1, 3).Select(i => (object)new BackupVersionDto
+                    {
+                        BackupId = $"controlled-backup-{i}", SourceDevice = "WPF 夹具", Comment = $"版本 {i}",
+                        CreatedUtc = time.AddHours(-i), FileCount = i, TotalBytes = i * 1024
+                    }).ToArray());
+            case "media-inbox":
+                var media = new MediaCenterView();
+                return (media, media.ApplyResponsiveLayout, "MediaTabControl", "MediaInboxGrid",
+                    "MediaInboxModeCombo", "MediaInboxAssignSelectedButton", "归类所选媒体",
+                    Enumerable.Range(1, 3).Select(i => (object)new MediaItemDto
+                    {
+                        MediaId = $"controlled-media-{i}", OriginalPath = $"synthetic-{i}.png",
+                        Kind = MediaKind.Screenshot, Source = MediaSourceKind.WindowsScreenshot,
+                        ClassificationState = "Inbox", ClassificationReason = "未匹配", CapturedUtc = time.AddHours(-i)
+                    }).ToArray());
+            case "tasks":
+                var tasks = new TaskCenterView();
+                return (tasks, tasks.ApplyResponsiveLayout, null, "TaskGrid",
+                    "TaskSearchTextBox", "TaskClearFiltersButton", "清除任务筛选",
+                    Enumerable.Range(1, 3).Select(i => (object)new TaskStatusDto
+                    {
+                        TaskId = $"controlled-task-{i}", TaskType = "BackupGame", GameName = "合成游戏",
+                        State = TaskState.Failed, CreatedUtc = time.AddHours(-i), ErrorMessage = "受控错误状态"
+                    }).ToArray());
+            default:
+                throw new ArgumentOutOfRangeException(nameof(name));
+        }
+    }
+
+    private sealed class LocalContext
+    {
+        public bool TaskHasActiveFilters => true;
+        public string TaskSearchText { get; set; } = "合成游戏";
+        public string BackupHistorySearchText { get; set; } = string.Empty;
+        public string[] MediaInboxModeOptions { get; } = new[] { "待归类", "已忽略" };
+        public string MediaInboxMode { get; set; } = "待归类";
+    }
+
+    private static T Find<T>(FrameworkElement view, string name) where T : FrameworkElement
+        => Assert.IsAssignableFrom<T>(view.FindName(name));
+
+    private static System.Collections.Generic.IEnumerable<T> Children<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T result) yield return result;
+            foreach (var nested in Children<T>(child)) yield return nested;
+        }
+    }
+
+    private static Color Solid(Brush brush, string role)
+    {
+        Assert.True(brush is SolidColorBrush, $"{role} did not resolve to a solid brush under the override");
+        var solid = (SolidColorBrush)brush;
+        var color = solid.Color;
+        color.A = (byte)Math.Round(color.A * solid.Opacity);
+        return color;
+    }
+
+    private static Color Composite(Color foreground, Color background)
+    {
+        var alpha = foreground.A / 255.0;
+        byte Byte(byte a, byte b) => (byte)Math.Round(a * alpha + b * (1 - alpha));
+        return Color.FromRgb(Byte(foreground.R, background.R), Byte(foreground.G, background.G), Byte(foreground.B, background.B));
+    }
+
+    private static double Ratio(Color foreground, Color background)
+    {
+        double Linear(byte value)
+        {
+            var s = value / 255.0;
+            return s <= 0.04045 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        }
+        double Luminance(Color color) => 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        var a = Luminance(Composite(foreground, background));
+        var b = Luminance(background);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    private static string? EvidenceRoot()
+    {
+        var path = Environment.GetEnvironmentVariable("GSC_HIGH_CONTRAST_WPF_EVIDENCE_DIRECTORY");
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        Assert.True(Path.IsPathRooted(path), "Use an absolute, isolated evidence directory.");
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    private static void Capture(FrameworkElement view, string name, string state)
+    {
+        var directory = EvidenceRoot();
+        if (directory == null) return;
+        var image = new RenderTargetBitmap((int)Math.Ceiling(view.ActualWidth), (int)Math.Ceiling(view.ActualHeight),
+            96, 96, PixelFormats.Pbgra32);
+        var frame = new DrawingVisual();
+        using (var context = frame.RenderOpen())
+        {
+            var rect = new Rect(view.RenderSize);
+            context.DrawRectangle(SystemColors.WindowBrush, null, rect);
+            context.DrawRectangle(new VisualBrush(view) { Stretch = Stretch.None }, null, rect);
+        }
+        image.Render(frame);
+        var png = new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(image));
+        using var stream = File.Create(Path.Combine(directory, name + "-" + state + ".png"));
+        png.Save(stream);
+    }
+
+    private static void Record(FrameworkElement view, string name, string button, double text, double focus, bool system)
+    {
+        var directory = EvidenceRoot();
+        if (directory == null) return;
+        var dpi = VisualTreeHelper.GetDpi(view);
+        var commit = Environment.GetEnvironmentVariable("GSC_BUILD_COMMIT") ?? "unspecified";
+        File.WriteAllText(Path.Combine(directory, name + "-evidence.txt"), string.Join(Environment.NewLine,
+            "source=ControlledWpfWindow-ProductionWorkspace-SyntheticRows",
+            "commit=" + commit,
+            "overrideHighContrast=true",
+            "systemHighContrast=" + system,
+            "physicalInput=false; actual Playnite=false; png=96-DPI visual-tree rendering",
+            FormattableString.Invariant($"viewportDip={view.ActualWidth:0.##}x{view.ActualHeight:0.##}; actualWpfScale={dpi.DpiScaleX:0.###}x{dpi.DpiScaleY:0.###}"),
+            FormattableString.Invariant($"fieldContrast={text:0.00}; focusBorderAgainstWindow={focus:0.00}"),
+            "buttonUiaName=" + button, "focused=row/button; disabledButtonRejectedFocus=true"));
+    }
+
+    private static void Pump(Window window)
+    {
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
+        window.UpdateLayout();
+    }
+
+    private static void RunSta(Action action)
+    {
+        ExceptionDispatchInfo? failure = null;
+        var thread = new Thread(() =>
+        {
+            try { action(); }
+            catch (Exception error) { failure = ExceptionDispatchInfo.Capture(error); }
+            finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(45)), "The controlled WPF probe did not shut down.");
+        failure?.Throw();
+    }
+}
