@@ -400,6 +400,11 @@ namespace GameSaveCenter.Playnite.Views
                     : ignored
                         ? $"已选 {totalCount} 项 · 可恢复到待归类"
                         : $"已选 {totalCount} 项 · 可批量处理";
+            // Avoid repeating the ordinary selection summary below the table.
+            // Retain a full-width warning when a scoped batch excludes hidden picks.
+            MediaInboxHiddenSelectionNotice.Visibility = unavailableCount > 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
             if (lastInboxSelectionCount == 0 && totalCount > 0 && InboxMotionAllowed)
                 GscMotion.AnimateEntrance(MediaInboxSecondaryActions, 6, GscMotion.Selection, GscMotion.Selection);
             else if (totalCount == 0)

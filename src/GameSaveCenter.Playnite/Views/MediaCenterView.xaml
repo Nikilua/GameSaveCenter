@@ -250,7 +250,7 @@
                             <WrapPanel x:Name="MediaInboxBatchActionRow" Margin="0,0,0,10" VerticalAlignment="Center">
                                 <StackPanel x:Name="MediaInboxBatchIntroduction" Margin="0,0,4,4">
                                     <TextBlock Text="批量处理" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="MediaInboxBatchSelectionSummary" HorizontalAlignment="Left" Text="未选择媒体 · Ctrl / Shift 多选" Style="{DynamicResource GscCaptionStyle}" Width="128" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.Name="批量选择摘要" Margin="0,3,0,0"/>
+                                    <TextBlock x:Name="MediaInboxBatchSelectionSummary" HorizontalAlignment="Left" Text="未选择媒体 · Ctrl / Shift 多选" Style="{DynamicResource GscCaptionStyle}" Width="128" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.Name="批量选择摘要" AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <ComboBox x:Name="MediaInboxModeCombo" Width="88" Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding MediaInboxModeOptions}" SelectedItem="{Binding MediaInboxMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="OnMediaInboxModeSelectionChanged" ToolTip="切换媒体收件箱视图" AutomationProperties.Name="媒体收件箱视图" VerticalAlignment="Center" Margin="0,0,4,4"/>
                                 <StackPanel x:Name="MediaInboxTargetActions" Orientation="Horizontal">
@@ -383,8 +383,20 @@
                                 <TextBlock Text="{Binding MediaInboxLoadedSummary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,10,4" AutomationProperties.Name="媒体收件箱加载统计"/>
                                 <TextBlock x:Name="MediaInboxWindowAnchorNotice" Text="列表窗口已前移，当前位置不可恢复" Style="{DynamicResource GscCaptionStyle}" Foreground="{DynamicResource GscWarningBrush}" VerticalAlignment="Center" Margin="0,0,8,4" Visibility="Collapsed"/>
                                 <ui:Button x:Name="ReloadMediaInboxButton" Content="返回最新" Command="{Binding ReloadMediaInboxCommand}" Click="OnReloadMediaInboxClick" ToolTip="重新载入较新的媒体收件箱内容并回到列表顶部" AutomationProperties.Name="返回最新媒体收件箱内容" Visibility="Collapsed" Margin="0,0,8,4"/>
-                                <TextBlock Text="{Binding MediaClassificationPreviewSummary}" Style="{DynamicResource GscCaptionStyle}" TextTrimming="CharacterEllipsis" Width="220" VerticalAlignment="Center" Margin="0,0,10,4" ToolTip="{Binding MediaClassificationPreview.ExpiresFullDisplay}" AutomationProperties.Name="媒体归类建议状态" AutomationProperties.HelpText="{Binding MediaClassificationPreview.ExpiresFullDisplay}"/>
-                                <TextBlock Text="{Binding Text, ElementName=MediaInboxBatchSelectionSummary, FallbackValue=选择媒体后可在右侧预览并归类}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,10,4" ToolTip="选中的媒体可在右侧预览，并归类到顶部游戏"/>
+                                <TextBlock Text="{Binding MediaClassificationPreviewSummary}" Style="{DynamicResource GscCaptionStyle}" TextTrimming="CharacterEllipsis" MaxWidth="220" VerticalAlignment="Center" Margin="0,0,10,4" AutomationProperties.Name="媒体归类建议状态">
+                                    <TextBlock.ToolTip>
+                                        <TextBlock TextWrapping="Wrap" MaxWidth="360">
+                                            <Run Text="{Binding MediaClassificationPreviewSummary, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding MediaClassificationPreview.ExpiresFullDisplay, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </TextBlock.ToolTip>
+                                    <AutomationProperties.HelpText>
+                                        <MultiBinding StringFormat="{}{0} {1}">
+                                            <Binding Path="MediaClassificationPreviewSummary"/>
+                                            <Binding Path="MediaClassificationPreview.ExpiresFullDisplay"/>
+                                        </MultiBinding>
+                                    </AutomationProperties.HelpText>
+                                </TextBlock>
+                                <TextBlock x:Name="MediaInboxHiddenSelectionNotice" Text="{Binding Text, ElementName=MediaInboxBatchSelectionSummary}" Style="{DynamicResource GscCaptionStyle}" Foreground="{DynamicResource GscWarningBrush}" MaxWidth="260" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,4" Visibility="Collapsed" AutomationProperties.Name="含当前不可见的已选媒体" AutomationProperties.HelpText="{Binding Text, ElementName=MediaInboxBatchSelectionSummary}"/>
                                 <ui:Button x:Name="MediaInboxClearSelectionButton" Style="{DynamicResource GscWpfUiActionButton}" Content="清空选择" ToolTip="只清空当前媒体收件箱视图的选择，不改变视图或筛选条件" AutomationProperties.Name="清空媒体批量选择" Click="OnClearMediaInboxSelectionClick" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,8,4"/>
                                 <ui:Button x:Name="MediaInboxResetColumnWidthButton" Style="{DynamicResource GscWpfUiActionButton}" Content="重置列宽" ToolTip="恢复媒体收件箱表格的默认列宽" AutomationProperties.Name="重置媒体收件箱表格列宽" Click="OnResetColumnLayoutClick" VerticalAlignment="Center" Margin="0,0,8,4"/>
                                 <ui:Button x:Name="MediaInboxHistoryButton" Content="批次历史" Style="{DynamicResource GscWpfUiSecondaryButton}" Click="OnMediaInboxHistoryClick" ToolTip="单独打开媒体归类批次历史" AutomationProperties.Name="打开媒体归类批次历史" Margin="0,0,8,4"/>
