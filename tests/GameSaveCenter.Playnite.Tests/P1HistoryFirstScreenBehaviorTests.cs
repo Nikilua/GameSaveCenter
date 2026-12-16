@@ -47,7 +47,7 @@ public sealed class P1HistoryFirstScreenBehaviorTests
     }
 
     [Fact]
-    public void NarrowHistoryKeepsTheSameSelectionAndTableGeometryWhenOpeningAndClosingDetails()
+    public void NarrowHistoryKeepsSelectionAndScrollAnchorsWhenClosingStackedDetails()
     {
         RunSta(() =>
         {
@@ -73,6 +73,8 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 Assert.Equal(7, history.Items.Count);
                 Assert.Same(state.SelectedBackup, history.SelectedItem);
                 Assert.True(history.IsVisible && open.IsVisible);
+                var viewMenu = (Expander)view.FindName("SaveHistoryViewConfigurationExpander");
+                Assert.Same(view.FindName("SaveHistoryFooterActions"), viewMenu.Parent);
                 Assert.Same(view.FindName("SaveHistorySearchTextBox"), view.HistorySearchTarget);
                 Assert.False(((FrameworkElement)view.FindName("SaveScopeBanner")).IsVisible);
                 Assert.False(frame.IsVisible);
@@ -86,20 +88,18 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 var outerOffset = page.VerticalOffset;
                 var innerOffset = inner.VerticalOffset;
                 Assert.True(outerOffset > 0 && innerOffset > 0);
-                var initial = history.TranslatePoint(new Point(), view);
 
                 open.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 Settle(window, view);
                 Assert.True(frame.IsVisible && close.IsVisible);
-                var host = (Grid)view.FindName("SaveHistoryCompactInspectorHost");
-                Assert.Same(host, frame.Parent);
-                Assert.False(page.IsAncestorOf(frame));
-                Assert.False(history.IsEnabled);
-                Assert.Equal(KeyboardNavigationMode.Cycle, KeyboardNavigation.GetTabNavigation(host));
-                Assert.Equal(initial, history.TranslatePoint(new Point(), view));
+                Assert.Same(view.FindName("SaveHistoryLayout"), frame.Parent);
+                Assert.True(page.IsAncestorOf(frame));
+                Assert.Equal(1, Grid.GetRow(frame));
+                Assert.True(history.IsEnabled);
                 Assert.Same(state.SelectedBackup, history.SelectedItem);
 
                 var details = (ScrollViewer)view.FindName("SaveHistoryActionsScrollViewer");
+                Assert.InRange(details.ActualHeight, 1, details.MaxHeight + 1);
                 var escape = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(details), Environment.TickCount, Key.Escape)
                 {
                     RoutedEvent = Keyboard.PreviewKeyDownEvent
@@ -121,6 +121,7 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 Assert.True(frame.IsVisible && history.IsEnabled);
                 Assert.Same(view.FindName("SaveHistoryLayout"), frame.Parent);
                 Assert.True(((Grid)frame.Parent).ColumnDefinitions[2].ActualWidth > 0);
+                Assert.Same(view.FindName("SaveHistoryToolbarActions"), viewMenu.Parent);
 
                 tabs.SelectedIndex = 1;
                 Settle(window, view);

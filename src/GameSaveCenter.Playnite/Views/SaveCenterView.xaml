@@ -136,7 +136,6 @@
         </views:BlueprintGameBanner>
         <TabControl Grid.Row="1" x:Name="SaveWorkspaceTabs" MinWidth="0" MinHeight="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Style="{StaticResource GscRedesignWorkspaceTabControl}" SelectedIndex="{Binding SaveTabIndex, Mode=TwoWay}"><TabControl.Resources><Style TargetType="TabItem" BasedOn="{StaticResource SaveTabItem}"/></TabControl.Resources>
             <TabItem Header="历史版本">
-                <Grid ClipToBounds="True">
                 <ScrollViewer x:Name="SaveHistoryPageScrollViewer" Style="{DynamicResource GscPageScrollViewer}" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                 <Grid x:Name="SaveHistoryLayout" Margin="0,4,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="{StaticResource GscWorkspaceInspectorWidth}"/></Grid.ColumnDefinitions>
@@ -301,18 +300,9 @@
                                         <ui:Button Style="{DynamicResource GscIconOnlyToolbarButton}" Command="{Binding LoadDetailsCommand}" Margin="0,0,6,0" ToolTip="重新加载存档详情" AutomationProperties.Name="重新加载存档详情">
                                             <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" Width="16" Height="16" IconData="{StaticResource GscIconActionRefresh}"/>
                                         </ui:Button>
-                                        <Expander x:Name="SaveHistoryOperationsExpander" Style="{StaticResource GscDisclosureCard}"
-                                                  Header="存档操作" IsExpanded="False" MaxWidth="{Binding ActualWidth, ElementName=SaveHistorySummaryActions}"
-                                                  AutomationProperties.Name="当前游戏的存档操作" PreviewKeyDown="OnSaveHistoryDisclosurePreviewKeyDown">
-                                            <WrapPanel Margin="0,4,0,0">
-                                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="路径与校验 ›"
-                                                           Command="{Binding FindCurrentGamePathsCommand}" Margin="0,0,8,6"
-                                                           AutomationProperties.Name="进入当前游戏的路径与校验"/>
-                                        <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding PreviewBackupCommand}" MinWidth="100" Margin="0,0,8,6" ToolTip="只扫描当前游戏本次备份范围，不创建归档" AutomationProperties.Name="预览当前游戏备份范围">
+                                        <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding PreviewBackupCommand}" MinWidth="100" Margin="0,0,8,0" ToolTip="只扫描当前游戏本次备份范围，不创建归档" AutomationProperties.Name="预览当前游戏备份范围">
                                             <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionVerify}"/><TextBlock Text="预览备份" VerticalAlignment="Center"/></StackPanel>
                                         </ui:Button>
-                                            </WrapPanel>
-                                        </Expander>
                                         <TextBlock Text="{Binding BackupHistoryRangeSummary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}"
                                                    Margin="8,3,6,3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                    MaxWidth="{Binding ActualWidth, ElementName=SaveHistorySummaryActions}"
@@ -356,16 +346,7 @@
                                             </Grid>
                                             <ComboBox Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding BackupHistoryRangeOptions}" SelectedItem="{Binding BackupHistoryRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="108" Margin="0,0,8,6" ToolTip="按本地日历日期筛选历史版本；今天/昨天不按固定 24 小时计算。" AutomationProperties.Name="历史版本日期范围"/>
                                             <ui:Button x:Name="BackupCalendarToggleButton" Style="{DynamicResource GscWpfUiCompactButton}" Content="日历" Command="{Binding ToggleBackupCalendarCommand}" Margin="0,0,8,6" AutomationProperties.Name="按日历查看存档历史"/>
-                                            <Expander x:Name="SaveHistoryExtraFiltersExpander" Style="{StaticResource GscDisclosureCard}"
-                                                      Header="更多筛选" IsExpanded="False" MaxWidth="{Binding ActualWidth, ElementName=SaveHistoryToolbarActions}"
-                                                      AutomationProperties.Name="更多历史筛选和定位" PreviewKeyDown="OnSaveHistoryDisclosurePreviewKeyDown"
-                                                      Margin="0,0,8,6">
-                                                <WrapPanel Margin="0,4,0,0">
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="清空范围" Command="{Binding ClearBackupHistoryRangeCommand}" Margin="0,0,8,6" ToolTip="恢复显示全部历史版本" AutomationProperties.Name="清空历史版本日期范围"/>
-                                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="最近版本" Command="{Binding JumpToRecentBackupCommand}" Margin="0,0,8,6" ToolTip="选择当前日期范围内最新的版本" AutomationProperties.Name="跳到最近历史版本"/>
-                                            <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="较早版本" Command="{Binding JumpToEarlierBackupCommand}" Margin="0,0,8,6" ToolTip="选择当前已载入日期范围内最早的版本" AutomationProperties.Name="跳到较早历史版本"/>
-                                                </WrapPanel>
-                                            </Expander>
                                             <ui:Button Content="搜索全部历史" Command="{Binding SearchAllBackupHistoryCommand}" Margin="0,0,8,6">
                                                 <ui:Button.Style>
                                                     <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
@@ -629,15 +610,19 @@
                                     </Grid>
                                 </Border>
                             </Grid>
-                            <ui:Button x:Name="SaveHistoryPageMoreButton" Grid.Row="4" HorizontalAlignment="Left" Margin="0,6,0,0" Content="加载更早版本" Command="{Binding LoadMoreBackupHistoryCommand}" ToolTip="按创建时间继续载入下一段历史；已选版本会保持不变。" AutomationProperties.Name="加载更早的备份历史" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}">
-                                <ui:Button.Style>
-                                    <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
-                                        <Style.Triggers>
-                                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ui:Button.Style>
-                            </ui:Button>
+                            <WrapPanel x:Name="SaveHistoryFooterActions" Grid.Row="4" Margin="0,4,0,0" AutomationProperties.Name="历史版本定位与分页">
+                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="最近版本" Command="{Binding JumpToRecentBackupCommand}" Margin="0,0,8,4" ToolTip="选择当前日期范围内最新的版本" AutomationProperties.Name="跳到最近历史版本"/>
+                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="较早版本" Command="{Binding JumpToEarlierBackupCommand}" Margin="0,0,8,4" ToolTip="选择当前已载入日期范围内最早的版本" AutomationProperties.Name="跳到较早历史版本"/>
+                                <ui:Button x:Name="SaveHistoryPageMoreButton" Margin="0,0,8,4" Content="加载更早版本" Command="{Binding LoadMoreBackupHistoryCommand}" ToolTip="按创建时间继续载入下一段历史；已选版本会保持不变。" AutomationProperties.Name="加载更早的备份历史" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsEnabled" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                </ui:Button>
+                            </WrapPanel>
                         </Grid>
                     </Border>
                     <Border x:Name="SaveHistoryInspectorFrame" Grid.Column="2" Grid.Row="0" Style="{DynamicResource GscReadingCardStyle}" Padding="14" ClipToBounds="True" MinWidth="0" HorizontalAlignment="Stretch" Visibility="Collapsed">
@@ -1030,9 +1015,6 @@
                     </Border>
                 </Grid>
                 </ScrollViewer>
-                    <Grid x:Name="SaveHistoryCompactInspectorHost" Visibility="Collapsed" Panel.ZIndex="2"
-                          KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"/>
-                </Grid>
             </TabItem>
             <TabItem Header="路径与校验">
                 <ScrollViewer x:Name="SaveCandidatePageScrollViewer" Style="{DynamicResource GscPageScrollViewer}" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">

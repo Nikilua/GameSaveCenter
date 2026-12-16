@@ -681,8 +681,10 @@ namespace GameSaveCenter.Playnite.Views
                 var compact = detailBreakpoint.Evaluate(width);
                 // Give device names and version IDs a useful editing width on a
                 // two-column desktop while keeping every filter reachable on compact hosts.
-                SaveHistorySearchBoxHost.Width = width < 565 ? 150d
+                var shortHistoryToolbar = width < 565;
+                SaveHistorySearchBoxHost.Width = shortHistoryToolbar ? 150d
                     : !compact && SaveHistoryGrid.SelectedItem != null ? 372d : 196d;
+                LayoutHistoryViewConfiguration(shortHistoryToolbar);
                 if (hadDetailBreakpoint && wasCompactDetailLayout != compact)
                 {
                     CancelHistoryInspectorTransition();
@@ -800,34 +802,30 @@ namespace GameSaveCenter.Playnite.Views
                         ? Visibility.Visible
                         : Visibility.Collapsed;
                 }
-            // Keep the table in place while the compact inspector covers it.
-            // Its independent viewport prevents a short window from scrolling the
-            // table away (and recycling the selected row) when opening details.
+            // The demo keeps the history table and the selected-version inspector
+            // side by side when there is room. Compact pages stack the inspector;
+            // their outer ScrollViewer keeps the complete finite table and detail card
+            // reachable without letting either inner scrollbar escape its surface.
             var showHistoryInspector = SaveHistoryActionsScrollViewer.Visibility == Visibility.Visible;
             SaveHistoryInspectorFrame.Visibility = SaveHistoryActionsScrollViewer.Visibility;
+            SaveHistoryCloseInspectorButton.Visibility = showHistoryInspector && compact ? Visibility.Visible : Visibility.Collapsed;
             var historySideBySide = showHistoryInspector && !compact;
             SaveHistoryLayout.ColumnDefinitions[1].Width = historySideBySide ? new GridLength(14) : new GridLength(0);
             SaveHistoryLayout.ColumnDefinitions[2].Width = historySideBySide ? inspectorWidth : new GridLength(0);
-            SaveHistoryLayout.RowDefinitions[1].Height = new GridLength(0);
-            var overlayVisible = compact && showHistoryInspector;
-            var inspectorParent = overlayVisible ? SaveHistoryCompactInspectorHost : SaveHistoryLayout;
-            if (SaveHistoryInspectorFrame.Parent is Panel oldParent && !ReferenceEquals(oldParent, inspectorParent))
-            {
-                oldParent.Children.Remove(SaveHistoryInspectorFrame);
-                inspectorParent.Children.Add(SaveHistoryInspectorFrame);
-            }
+            SaveHistoryLayout.RowDefinitions[1].Height = showHistoryInspector && compact ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);
             Grid.SetColumn(SaveHistoryInspectorFrame, historySideBySide ? 2 : 0);
-            Grid.SetColumnSpan(SaveHistoryInspectorFrame, 1);
-            Grid.SetRow(SaveHistoryInspectorFrame, 0);
-            SaveHistoryInspectorFrame.VerticalAlignment = VerticalAlignment.Stretch;
-            SaveHistoryCompactInspectorHost.Visibility = overlayVisible ? Visibility.Visible : Visibility.Collapsed;
-            // Underlying commands cannot receive pointer, Tab or automation focus while covered.
-            SaveHistoryPageScrollViewer.IsEnabled = !overlayVisible;
-            SaveHistoryCloseInspectorButton.Visibility = overlayVisible ? Visibility.Visible : Visibility.Collapsed;
-            SaveHistoryInspectorFrame.Margin = new Thickness(0);
-            var historyInspectorHeight = Math.Max(0, pageViewportHeight - 30);
+            Grid.SetColumnSpan(SaveHistoryInspectorFrame, compact ? 3 : 1);
+            Grid.SetRow(SaveHistoryInspectorFrame, compact ? 1 : 0);
+            SaveHistoryInspectorFrame.Margin = showHistoryInspector && compact ? new Thickness(0, 10, 0, 0) : new Thickness(0);
+            var historyInspectorHeight = Math.Min(220, Math.Max(0, pageViewportHeight * 0.30));
+            var historyInspectorBudget = showHistoryInspector && compact
+                ? historyInspectorHeight + 30 + SaveHistoryInspectorFrame.Margin.Top + SaveHistoryInspectorFrame.Margin.Bottom
+                : 0;
             var historyTableBudget = WorkspaceTableViewportPolicy.CalculateTableHeight(
-                historyPageBudgetHeight, tableMinHeight, historyFrameChromeHeight, 0);
+                historyPageBudgetHeight,
+                tableMinHeight,
+                historyFrameChromeHeight,
+                historyInspectorBudget);
             // Let the history grid use the complete height left by the current PageHost.
             // A fixed desktop-sized cap left large 4K workspaces with unused vertical space.
             var tableViewportHeight = Math.Max(tableMinHeight, historyTableBudget);
@@ -919,6 +917,24 @@ namespace GameSaveCenter.Playnite.Views
                 historyColumnLayout?.EndLayoutPass();
                 isApplyingLayout = false;
             }
+        }
+
+        private void LayoutHistoryViewConfiguration(bool compactToolbar)
+        {
+            SaveHistoryToolbarSurface.Padding = compactToolbar ? new Thickness(8, 6, 8, 6) : new Thickness(8);
+            var target = compactToolbar ? SaveHistoryFooterActions : SaveHistoryToolbarActions;
+            if (SaveHistoryViewConfigurationExpander.Parent is not Panel oldParent || ReferenceEquals(oldParent, target))
+                return;
+
+            // Reuse the same view configuration controller and its controls.
+            // On narrow history pages one extra toolbar row costs a visible record.
+            var focused = SaveHistoryViewConfigurationExpander.IsKeyboardFocusWithin
+                ? Keyboard.FocusedElement as UIElement : null;
+            oldParent.Children.Remove(SaveHistoryViewConfigurationExpander);
+            SaveHistoryViewConfigurationExpander.Margin = new Thickness(0, 0, 0, compactToolbar ? 4 : 6);
+            target.Children.Add(SaveHistoryViewConfigurationExpander);
+            if (focused != null)
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => FocusElement(focused)));
         }
 
         private static double GetTableFrameChromeHeight(
@@ -1293,7 +1309,7 @@ namespace GameSaveCenter.Playnite.Views
         internal bool IsShowingHistory => SaveWorkspaceTabs.SelectedIndex == 0;
 
         internal TextBox? HistorySearchTarget
-            => IsShowingHistory && SaveHistoryPageScrollViewer.IsEnabled && SaveHistorySearchTextBox.IsVisible
+            => IsShowingHistory && SaveHistorySearchTextBox.IsVisible
                 ? SaveHistorySearchTextBox : null;
 
         private void OnSaveHistoryDisclosurePreviewKeyDown(object sender, KeyEventArgs e)
