@@ -184,6 +184,76 @@ public sealed class MediaUploadScopeTests : IDisposable
         Assert.Equal(a.ArchivePath, cover.ArchivePath);
     }
 
+    [Fact]
+    public async Task RescanTracksChangedContentEvenWhenFileLengthAndTimestampAreIdentical()
+    {
+        await Game("a", "Synthetic", true);
+        var source = Directory.CreateDirectory(Path.Combine(root, "source")).FullName;
+        var path = Path.Combine(source, "capture.png");
+        await store.AddMediaSourceAsync(new MediaSourceRuleDto
+        {
+            SourceId = "synthetic", PlayniteId = "a", RootPath = source, SourceKind = MediaSourceKind.Custom,
+            Enabled = true, IncludePattern = "*.png"
+        }, ct);
+        var first = new string('a', 32768);
+        var second = first[..8192] + "b" + first[8193..];
+        var request = new MediaSyncRequestDto { IncludeUnassignedInbox = false, UploadAfterSync = true };
+        await File.WriteAllTextAsync(path, first);
+        var timestamp = File.GetLastWriteTimeUtc(path);
+        await media.SyncAsync(request, ct);
+        Assert.Equal(first, Assert.Single(Remote()));
+        using (var locked = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var task = Assert.Single(await media.SyncAsync(request, ct));
+            Assert.Equal(TaskState.Failed, task.State);
+            Assert.Equal("MEDIA_FILE_UNAVAILABLE", task.ErrorCode);
+            Assert.Single(calls);
+            Assert.Equal(first, Assert.Single(Remote()));
+        }
+
+        await File.WriteAllTextAsync(path, second);
+        File.SetLastWriteTimeUtc(path, timestamp);
+        Assert.Equal(timestamp, File.GetLastWriteTimeUtc(path));
+        await media.SyncAsync(request, ct);
+        Assert.Equal(2, (await store.GetMediaAsync("a", 10, ct)).Count);
+        Assert.Equal(new[] { first, second }, Remote());
+        Assert.Equal(second, await File.ReadAllTextAsync(path));
+        var afterChange = calls.Count;
+        await media.SyncAsync(request, ct);
+        Assert.Equal(afterChange, calls.Count);
+        Assert.Equal(2, (await store.GetMediaAsync("a", 10, ct)).Count);
+    }
+
+    [Fact]
+    public async Task MixedInboxReassignmentUploadsOnlyCurrentOwnersAndKeepsUnassignedLocal()
+    {
+        await Game("a", "Synthetic Twin", true);
+        await Game("b", "Synthetic Twin", false);
+        var shared = Directory.CreateDirectory(Path.Combine(root, "inbox")).FullName;
+        await store.AddMediaSourceAsync(new MediaSourceRuleDto
+        {
+            SourceId = "shared", RootPath = shared, SourceKind = MediaSourceKind.Custom,
+            Enabled = true, SharedDirectory = true, IncludePattern = "*.png"
+        }, ct);
+        foreach (var label in new[] { "public", "private", "unassigned" })
+            await File.WriteAllTextAsync(Path.Combine(shared, label + ".png"), label);
+        await media.SyncAsync(new MediaSyncRequestDto { SharedOnly = true, IncludeUnassignedInbox = true, UploadAfterSync = true }, ct);
+        Assert.Empty(calls);
+        var pending = (await store.GetUnassignedMediaAsync(10, ct)).ToDictionary(x => File.ReadAllText(x.ArchivePath));
+        Assert.Equal(3, pending.Count);
+        await media.ReassignAsync(new ReassignMediaRequestDto { MediaId = pending["public"].MediaId, TargetPlayniteId = "a" }, ct);
+        await media.ReassignAsync(new ReassignMediaRequestDto { MediaId = pending["private"].MediaId, TargetPlayniteId = "b" }, ct);
+        Assert.Empty(calls);
+        await media.SyncAsync(new MediaSyncRequestDto { IncludeUnassignedInbox = true, UploadAfterSync = true }, ct);
+        Assert.Single(calls);
+        Assert.Equal("public", Assert.Single(Remote()));
+        Assert.Equal(pending["unassigned"].MediaId, Assert.Single(await store.GetUnassignedMediaAsync(10, ct)).MediaId);
+        Assert.Equal("Synced", Assert.Single(await store.GetMediaAsync("a", 10, ct)).CloudState);
+        Assert.Equal("Paused", Assert.Single(await store.GetMediaAsync("b", 10, ct)).CloudState);
+        foreach (var pair in pending)
+            Assert.Equal(pair.Key, File.ReadAllText(pair.Value.OriginalPath));
+    }
+
     [Theory]
     [InlineData("owner")]
     [InlineData("global")]

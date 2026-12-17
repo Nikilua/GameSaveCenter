@@ -31,6 +31,7 @@ namespace GameSaveCenter.Playnite.Views
         private string? pendingInboxResultMode;
         private int pendingInboxResultIndex;
         private bool mediaComparisonWorkspaceUserOverride;
+        private bool mediaDenseFirstScreen;
         private bool mediaComparisonWipeMode;
         private bool mediaComparisonWipeDragging;
         private bool mediaSelectionTransitionQueued;
@@ -71,9 +72,11 @@ namespace GameSaveCenter.Playnite.Views
             mediaTileTemplate = MediaGrid.ItemTemplate;
             MediaGridMode.Checked += OnMediaDisplayModeChanged;
             MediaListMode.Checked += OnMediaDisplayModeChanged;
+            MediaLibraryClear.IsVisibleChanged += (_, _) => ApplyMediaLibraryHeaderLayout(MediaLibraryHeader.ActualWidth);
             MediaGrid.Loaded += (_, _) => ResizeMediaCards();
             MediaGrid.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnLibraryScrollChanged));
             MediaComparisonWorkspace.IsVisibleChanged += (_, _) => Reveal(MediaComparisonWorkspace, GscMotion.Transition);
+            MediaComparisonStrip.IsVisibleChanged += OnMediaInspectorIsVisibleChanged;
             MediaComparisonFirstImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
             MediaComparisonSecondImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
             mediaFilterPresetRowGap = new WrapPanelRowGapController(MediaFilterPresetRow);
@@ -231,6 +234,21 @@ namespace GameSaveCenter.Playnite.Views
                 mediaComparisonViewportState.FitBoth();
                 Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateMediaComparisonViewports));
             }
+        }
+
+        private void OnCompactComparisonAddClick(object sender, RoutedEventArgs e)
+        {
+            if (!MediaCompactComparisonAddButton.IsKeyboardFocusWithin) return;
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                // A successful add restores the full comparison strip and hides this
+                // shortcut. Hand off focus after the command/binding update.
+                var focused = Keyboard.FocusedElement;
+                if (!MediaCompactComparisonAddButton.IsVisible && MediaComparisonAddButton.IsVisible
+                    && (focused == null || ReferenceEquals(focused, MediaCompactComparisonAddButton)
+                        || ReferenceEquals(focused, MediaGrid)))
+                    FocusElement(MediaComparisonAddButton);
+            }));
         }
 
         private void OnMediaComparisonWorkspaceToggleClick(object sender, RoutedEventArgs e)
@@ -400,6 +418,11 @@ namespace GameSaveCenter.Playnite.Views
                     : ignored
                         ? $"已选 {totalCount} 项 · 可恢复到待归类"
                         : $"已选 {totalCount} 项 · 可批量处理";
+            // Avoid repeating the ordinary selection summary below the table.
+            // Retain a full-width warning when a scoped batch excludes hidden picks.
+            MediaInboxHiddenSelectionNotice.Visibility = unavailableCount > 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
             if (lastInboxSelectionCount == 0 && totalCount > 0 && InboxMotionAllowed)
                 GscMotion.AnimateEntrance(MediaInboxSecondaryActions, 6, GscMotion.Selection, GscMotion.Selection);
             else if (totalCount == 0)
@@ -549,8 +572,22 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnMediaLibraryHeaderSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (!e.WidthChanged) return;
-            var narrow = e.NewSize.Width < 600;
+            if (e.WidthChanged) ApplyMediaLibraryHeaderLayout(e.NewSize.Width);
+        }
+
+        private void ApplyMediaLibraryHeaderLayout(double headerWidth)
+        {
+            if (headerWidth <= 0) return;
+            const double compactFilterWidth = 240d;
+            // Keep the search, category, mode and favorite controls on one line only
+            // when they have room. Clearing active filters keeps its original row.
+            var modeWidth = Math.Max(178d, MediaModeActions.DesiredSize.Width + 10d);
+            var oneLineCompact = mediaDenseFirstScreen && headerWidth < 600d
+                && headerWidth >= modeWidth + compactFilterWidth && MediaLibraryClear.Visibility != Visibility.Visible;
+            var narrow = headerWidth < 600d && !oneLineCompact;
+            MediaLibraryHeader.ColumnDefinitions[1].MinWidth = oneLineCompact ? compactFilterWidth : 300d;
+            MediaLibraryFilters.ColumnDefinitions[0].MinWidth = oneLineCompact ? 128d : 160d;
+            MediaLibraryFilters.ColumnDefinitions[1].Width = new GridLength(oneLineCompact ? 112d : 140d);
             Grid.SetColumnSpan(MediaModeActions, narrow ? 3 : 1);
             Grid.SetRow(MediaLibraryFilters, narrow ? 1 : 0);
             Grid.SetColumn(MediaLibraryFilters, narrow ? 0 : 1);
@@ -1099,6 +1136,12 @@ namespace GameSaveCenter.Playnite.Views
                     fallbackHeight: 340d);
                 responsiveWidth = width;
                 responsiveHeight = height;
+                var denseFirstScreen = width >= 420d && width <= 580d && height > 0d && height <= 520d;
+                if (mediaDenseFirstScreen != denseFirstScreen)
+                {
+                    mediaDenseFirstScreen = denseFirstScreen;
+                    ApplyMediaLibraryHeaderLayout(MediaLibraryHeader.ActualWidth);
+                }
                 if (height > 0
                     && height < 680d
                     && !mediaComparisonWorkspaceUserOverride
@@ -1122,10 +1165,15 @@ namespace GameSaveCenter.Playnite.Views
                 // four-row reading floor by entering the compact metric treatment before
                 // the table star row has to surrender a row.
                 var compactHeight = height > 0 && height < 800;
-                MediaSummaryPanel.MinHeight = compactHeight ? 68 : 84;
+                MediaSummaryPanel.MinHeight = denseFirstScreen ? 38d : compactHeight ? 58d : 70d;
                 MediaSummaryPanel.Padding = compactHeight
-                    ? new Thickness(6, 8, 6, 8)
-                    : new Thickness(6, 14, 6, 14);
+                    ? new Thickness(6, 4, 6, 4)
+                    : new Thickness(6, 8, 6, 8);
+                MediaSummaryPanel.Margin = new Thickness(0, 0, 0, denseFirstScreen ? 8d : 12d);
+                ApplyMediaMetricDensity(denseFirstScreen);
+                // Only the idle instructional sentence tucked under the comparison
+                // action moves to its accessible help; dynamic feedback stays visible.
+                MediaComparisonStatusText.Tag = denseFirstScreen;
                 // The page-level metric strip already supplies the inbox count. At the
                 // short heights used by the production shell, the second title/count band
                 // was duplicate context that pushed batch actions and five table rows below
@@ -1277,7 +1325,14 @@ namespace GameSaveCenter.Playnite.Views
                 MediaInboxGrid.Height = finiteInboxHeight;
                 MediaInboxGrid.MaxHeight = finiteInboxHeight;
                 MediaCurrentScrollSurface.MinHeight = pageViewportHeight;
-                MediaGrid.MinHeight = 154d;
+                // The old 154 DIP allocation clipped the bottom of the first tile
+                // inside the nested gallery viewer, even with outer space available.
+                // Keep the entire 16:9 tile and metadata; let the lower actions scroll.
+                if (denseFirstScreen && MediaComparisonStrip.Visibility == Visibility.Collapsed)
+                    MediaGrid.MinHeight = 200d;
+                else
+                    MediaGrid.MinHeight = 154d;
+                var galleryMinHeight = MediaGrid.MinHeight;
 
                 // Match the demo: the media table and its inspector share the main
                 // work area on wide hosts; on compact hosts the inspector is a drawer
@@ -1384,7 +1439,7 @@ namespace GameSaveCenter.Playnite.Views
                 var mediaInspectorBudget = shortDrawer ? mediaInspectorHeight + 30 : 0;
                 var mediaTableViewportHeight = WorkspaceTableViewportPolicy.CalculateTableHeight(
                     pageViewportHeight,
-                    154d,
+                    galleryMinHeight,
                     mediaTableChromeHeight,
                     mediaInspectorBudget);
                 var mediaPageContentHeight = WorkspaceTableViewportPolicy.CalculatePageContentHeight(
@@ -1407,6 +1462,24 @@ namespace GameSaveCenter.Playnite.Views
             finally
             {
                 isApplyingLayout = false;
+            }
+        }
+
+        private void ApplyMediaMetricDensity(bool dense)
+        {
+            foreach (var metric in MediaSummaryMetrics.Children.OfType<StackPanel>())
+            {
+                if (metric.Children.Count != 3 || metric.Children[0] is not TextBlock value
+                    || metric.Children[1] is not TextBlock caption || metric.Children[2] is not TextBlock compactCaption)
+                    continue;
+                metric.Orientation = dense ? Orientation.Horizontal : Orientation.Vertical;
+                metric.Margin = dense ? new Thickness(6, 0, 6, 0) : new Thickness(14, 2, 14, 0);
+                metric.VerticalAlignment = dense ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+                value.FontSize = dense ? 17d : 26d;
+                value.VerticalAlignment = dense ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+                caption.Visibility = dense ? Visibility.Collapsed : Visibility.Visible;
+                compactCaption.Visibility = dense ? Visibility.Visible : Visibility.Collapsed;
+
             }
         }
 

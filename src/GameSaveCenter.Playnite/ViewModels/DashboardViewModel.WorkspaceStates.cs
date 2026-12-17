@@ -161,7 +161,9 @@ namespace GameSaveCenter.Playnite.ViewModels
         public bool SaveCandidateStateOverlayVisible => (saveDetailsState == WorkspaceDataState.Loading && SaveCandidates.Count == 0)
             || (saveDetailsState == WorkspaceDataState.Error && !saveDetailsLastSuccessUtc.HasValue && SaveCandidates.Count == 0);
         public bool SaveDetailsStaleVisible => saveDetailsState == WorkspaceDataState.Stale;
-        public string SaveCandidateEmptyText => candidatePage?.IgnoredOnly == true
+        public string SaveCandidateEmptyText => gamePicker is { SelectedGame: null }
+            ? SavePathWorkspaceGuidance.ChooseGame
+            : candidatePage?.IgnoredOnly == true
             ? "当前没有已忽略的候选。点击“查看全部”返回所有路径。"
             : saveDetailsState == WorkspaceDataState.Empty
             ? "暂无待处理的存档路径候选\n首次读取为空；可以点击“立即扫描”重新检测候选目录。"

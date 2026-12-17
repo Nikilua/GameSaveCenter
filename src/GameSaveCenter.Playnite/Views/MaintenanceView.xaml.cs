@@ -633,8 +633,8 @@ namespace GameSaveCenter.Playnite.Views
             var stackDiagnostics = compact;
             var expandedDiagnostics = !stackDiagnostics && width >= 980 && height >= 700;
             DiagnosticsHealthStrip.Visibility = expandedDiagnostics ? Visibility.Visible : Visibility.Collapsed;
-            DiagnosticsQuickActions.Visibility = expandedDiagnostics ? Visibility.Visible : Visibility.Collapsed;
-            DiagnosticsQuickMenu.Visibility = expandedDiagnostics ? Visibility.Collapsed : Visibility.Visible;
+            // The common diagnostics menu stays in the heading at every width; duplicate actions no
+            // longer consume a row below the findings table. The overview keeps its direct actions.
             var hasDiagnosticsSelection = FindingsGrid.SelectedItem != null;
             if (stackDiagnostics)
             {

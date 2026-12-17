@@ -1,0 +1,72 @@
+﻿TRX,Method,Outcome,Duration,ManagedSaveRule.RealCli
+full.trx,GameSaveCenter.Worker.Tests.BlueprintActivityTests.SuccessfulIgnoreIsAPathDecisionAndNotAWorkerFailure,Passed,00:00:00.0024181,-
+full.trx,GameSaveCenter.Worker.Tests.BlueprintLibraryTests.LibraryTotalsCountIndexedGamesOnceAndDoNotMultiplyVersionsByCandidates,Passed,00:00:00.0142416,-
+full.trx,GameSaveCenter.Worker.Tests.BlueprintLibraryTests.PendingFilterPagesByDecisionAcrossRestartWithoutReactivatingIgnoredPaths,Passed,00:00:00.0189386,-
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.BuiltInAndUserRulesSurviveExtensionWithoutRewritingTheProfile,Passed,00:00:00.1204334,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.CommitRollsBackOnStaleOrRejectedCandidate,Passed,00:00:00.0117228,-
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.ConfirmedChangesInvalidateReadyBeforeAnotherPreviewWithoutLosingHistory,Passed,00:00:00.3697631,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.EmptyDirectoryStalePreviewAndFailedWriteDoNotCollectUnexpectedFiles,Passed,00:00:00.1034462,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.IgnoredCandidateToDeferredBackupAndFreshRestoreKeepsTheOriginalScope,Passed,00:00:00.8435385,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.LegacyAcceptedAndDraftAreHintsOnlyAndInvalidScopesCannotBeEnabled,Passed,00:00:00.0188897,-
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.ManagedMissingFileRestoreWithExistingSiblingRechecksScopeAndLock,Passed,00:00:00.9839294,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.ManagedMissingFilesNeverBypassProtectedRootsOrAncestorChecks,Passed,00:00:00.0021326,-
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.PreRestoreRetainsMixedChainAfterTheUserReducesOrdinaryLimits,Passed,00:00:03.8172740,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.ProtectiveBackupBlocksOnMappingDriftFutureTimestampsAndCancellation,Passed,00:00:00.0062152,-
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.SessionTimerAndGameStopProtectRealChangedFiles,Passed,00:01:03.3874974,yes
+full.trx,GameSaveCenter.Worker.Tests.ManagedSaveRuleTests.TwoScopesThroughIpcToRealArchiveDashboardCalendarAndRestoreAfterRemoval,Passed,00:00:04.8681636,yes
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.DeferredAutomaticRetryResumesWithoutLosingItsDurableQueueEntry,Passed,00:00:00.0829425,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.DisabledOrLocalOnlyOperationLeavesExistingPendingFilesLocal(mode: ""global"")",Passed,00:00:00.8938267,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.DisabledOrLocalOnlyOperationLeavesExistingPendingFilesLocal(mode: ""local"")",Passed,00:00:00.0164158,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.DisabledOrLocalOnlyOperationLeavesExistingPendingFilesLocal(mode: ""safe"")",Passed,00:00:00.0138204,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.IpcReturnsOwnerBoundScanRetryAndRemoteCheckResults,Passed,00:00:00.2862996,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.LegacyAndCurrentRecordsUseDistinctScopedListsAndFailedCheckCannotPromoteStatus,Passed,00:00:00.3343922,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.LegacyFalseInheritsOwnerAndExplicitRetryWorksWhileAutomaticQueueIsPaused,Passed,00:00:00.1183667,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.NewlyArchivedCapturesUseSeparateStableDirectoriesAndOnlyAuthorizedBytes(first: ""A/B"", second: ""A_B"")",Passed,00:00:00.8531523,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.NewlyArchivedCapturesUseSeparateStableDirectoriesAndOnlyAuthorizedBytes(first: ""Twin"", second: ""Twin"")",Passed,00:00:01.6816277,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.OutsideAutomaticWindowDefersWithoutCallingProcess,Passed,00:00:00.0227678,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.PauseSurvivesReopenAndRemovesDueRetryWhenOwnerDisablesUpload,Passed,00:00:00.0219122,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.RequestCannotOverrideDisabledOwnerInSharedOrGameSync(shared: False),Passed,00:00:00.0798582,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.RequestCannotOverrideDisabledOwnerInSharedOrGameSync(shared: True),Passed,00:00:00.0802521,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.RescanDoesNotBypassTheDueTimeOfAnExistingRetry,Passed,00:00:00.0184285,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.RetryAndVerificationUseOnlyAssignedFilesEvenInMixedLegacyFolderAfterRename,Passed,00:00:00.2013955,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.SharedFolderAuthorizesActualOwnerRatherThanTriggeringSession,Passed,00:00:00.7835424,-
+full.trx,GameSaveCenter.Worker.Tests.MediaUploadScopeTests.SharedTransferAdapterRejectsRootAncestorLinkAndManifestInjection,Passed,00:00:00.0114672,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.SwitchChangedWhileWaitingForTransferGatePreventsRetry(mode: ""global"")",Passed,00:00:00.0190654,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.SwitchChangedWhileWaitingForTransferGatePreventsRetry(mode: ""owner"")",Passed,00:00:00.0132090,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.SwitchChangedWhileWaitingForTransferGatePreventsRetry(mode: ""safe"")",Passed,00:00:00.0130268,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.UnsafeScopePausesWithoutCopyOrDeletion(cause: ""changed"")",Passed,00:00:00.0157727,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.UnsafeScopePausesWithoutCopyOrDeletion(cause: ""conflict"")",Passed,00:00:00.0152408,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.UnsafeScopePausesWithoutCopyOrDeletion(cause: ""empty"")",Passed,00:00:00.0114897,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.UnsafeScopePausesWithoutCopyOrDeletion(cause: ""missing"")",Passed,00:00:00.0139982,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.UnsafeScopePausesWithoutCopyOrDeletion(cause: ""outside"")",Passed,00:00:00.0116540,-
+full.trx,"GameSaveCenter.Worker.Tests.MediaUploadScopeTests.UnsafeScopePausesWithoutCopyOrDeletion(cause: ""wrong-id"")",Passed,00:00:00.1887097,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.DisabledBeforeBackgroundSweepPausesOldQueueWithoutCopyOrRequeue(mode: ""game"")",Passed,00:00:00.0181237,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.DisabledBeforeBackgroundSweepPausesOldQueueWithoutCopyOrRequeue(mode: ""global"")",Passed,00:00:00.0245132,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.DisabledBeforeBackgroundSweepPausesOldQueueWithoutCopyOrRequeue(mode: ""safe"")",Passed,00:00:00.0113505,-
+full.trx,GameSaveCenter.Worker.Tests.SaveCloudScopeTests.DisabledDuringGateWaitPausesBothQueueGenerationsWithoutCopying,Passed,00:00:00.0152147,-
+full.trx,GameSaveCenter.Worker.Tests.SaveCloudScopeTests.PausedQueueDefersBackgroundWithoutBlockingManualRetry,Passed,00:00:00.0260228,-
+full.trx,GameSaveCenter.Worker.Tests.SaveCloudScopeTests.PublishedStateContainsOnlyEligibleGamesAndTheCurrentDeviceFile,Passed,00:00:00.0158208,-
+full.trx,GameSaveCenter.Worker.Tests.SaveCloudScopeTests.SelectedFilesOnlyAcrossCopyRetryVerifyAndRestore,Passed,00:00:02.1028546,-
+full.trx,GameSaveCenter.Worker.Tests.SaveCloudScopeTests.SharedFolderWithStaleOwnerOrLinkCannotTransfer,Passed,00:00:00.0153077,-
+full.trx,GameSaveCenter.Worker.Tests.SaveCloudScopeTests.SimpleMappingEnumeratesOnlyMappedFilesAndLiveDifferentialEntries,Passed,00:00:00.0092926,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UndeclaredOrAmbiguousPayloadCannotTransfer(reason: ""ambiguous-registry"")",Passed,00:00:00.0116748,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UndeclaredOrAmbiguousPayloadCannotTransfer(reason: ""extra-member"")",Passed,00:00:00.0152443,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UndeclaredOrAmbiguousPayloadCannotTransfer(reason: ""legacy-registry"")",Passed,00:00:00.0156433,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UndeclaredOrAmbiguousPayloadCannotTransfer(reason: ""wrong-size"")",Passed,00:00:00.0127473,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""duplicate-key"")",Passed,00:00:00.0135253,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""escape"")",Passed,00:00:00.0123528,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""global-off"")",Passed,00:00:00.0130509,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""mapping-mismatch"")",Passed,00:00:00.0124113,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""missing-parent"")",Passed,00:00:00.0126902,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""safe-mode"")",Passed,00:00:00.0130984,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""shared"")",Passed,00:00:00.0119922,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""unindexed"")",Passed,00:00:00.0090341,-
+full.trx,"GameSaveCenter.Worker.Tests.SaveCloudScopeTests.UnsafeOrUnauthorizedScopeNeverFallsBackToVault(problem: ""window"")",Passed,00:00:00.0135755,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.IpcDecisionsAndReplayPersistAcrossRebuiltWorkerServices,Passed,00:00:00.0500552,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.MissingAdditionalRootFailsInsteadOfReturningAnEmptyCandidateList,Passed,00:00:00.0092017,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.ParallelWritersInsertOnceAndPreserveDecisionsBeyondTheFirstPage,Passed,00:00:00.1693175,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.RejectedPathStaysQuietDuringManualAndSessionScansAndCanBeRestoredExplicitly,Passed,00:00:00.0287657,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.RejectedPathStaysRejectedAcrossRescansAndWorkerRestart,Passed,00:00:00.0139484,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.RemapMaintainsTheDecisionKeyAndConflictingMovesFailClosed,Passed,00:00:00.0174037,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.StaleAcceptanceCannotOverwriteDraftAndPublishFailureRollsBackDecision,Passed,00:00:00.0151081,-
+full.trx,GameSaveCenter.Worker.Tests.SavePathDetectionServiceTests.UpgradeNormalizesAndPreservesLegacyDecisionsWithoutGuessingConflicts,Passed,00:00:00.0176128,-

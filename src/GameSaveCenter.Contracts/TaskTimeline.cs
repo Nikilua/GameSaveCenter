@@ -77,7 +77,7 @@ public static class TaskTimelineBuilder
             if (!string.IsNullOrWhiteSpace(stage) && !string.Equals(stage, lastStage, StringComparison.Ordinal))
             {
                 lastStage = stage;
-                Add(entries, ref sequence, Stage, change.Task.StageDisplay, stage, changeTime, change.Sequence);
+                Add(entries, ref sequence, Stage, change.Task.ReportedStageDisplay, stage, changeTime, change.Sequence);
             }
 
             var currentCancellation = change.Task.CancellationState;
@@ -105,7 +105,7 @@ public static class TaskTimelineBuilder
         }
 
         if (string.IsNullOrWhiteSpace(lastStage) && !string.IsNullOrWhiteSpace(task.StageMessage))
-            Add(entries, ref sequence, Stage, task.StageDisplay, task.StageMessage, null);
+            Add(entries, ref sequence, Stage, task.ReportedStageDisplay, task.StageMessage, null);
 
         if (!finishedObserved && IsTerminal(task.State))
         {

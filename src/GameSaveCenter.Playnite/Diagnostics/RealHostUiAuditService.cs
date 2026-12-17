@@ -29,7 +29,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
     /// of evidence: embedded-current viewport, controlled-host viewport, and individual
     /// ScrollSurfaceFull captures. It never triggers business actions.
     /// </summary>
-    internal static class RealHostUiAuditService
+    internal static partial class RealHostUiAuditService
     {
         private static readonly ILogger Logger = LogManager.GetLogger();
         private static readonly HashSet<string> CompletedRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -529,6 +529,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             if (verifySyntheticPicker)
                 UiDiagnosticsExporters.WriteJson(pickerChecks, Path.Combine(outputRoot, "shared-picker-embedded-checks.json"));
 
+            await CaptureHostedHistoryFixturesAsync(dashboard, outputRoot, metadata.ThemeMode);
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
         }
 
@@ -691,7 +692,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 await WaitForRenderAsync(dashboard.Dispatcher);
                 var tabControls = FindVisualChildren<TabControl>(dashboard)
                     .Where(tabControl => !ReferenceEquals(tabControl, outer))
-                    .Where(tabControl => tabControl.Visibility == Visibility.Visible)
+                    .Where(tabControl => tabControl.IsVisible)
                     .ToList();
                 var workspacePrefix = workspace.ToString().ToLowerInvariant();
                 foreach (var tabControl in tabControls)
@@ -753,15 +754,45 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 if (!captured.Add(dedupeKey))
                     continue;
                 var tabRoute = routePrefix + "-" + safe;
+                var proofDir = Path.Combine(outputRoot, "tab-selection-identity");
+                Directory.CreateDirectory(proofDir);
+                var proofFile = Path.Combine(proofDir, SafeFileName(tabRoute) + ".json");
+                var selectedTab = tabControl.SelectedItem as TabItem;
+                var selectedHeader = selectedTab == null ? null : ResolveTabHeaderName(selectedTab, tabControl.SelectedIndex);
+                var png = Path.Combine(viewportDir, $"tab-{safe}.png");
+                if (!ReferenceEquals(selectedTab, tab) || !tab.IsSelected || !tabControl.IsVisible)
+                {
+                    UiDiagnosticsExporters.WriteJson(new
+                    {
+                        Status = "not-captured-selection-unverified", tabRoute, workspace,
+                        RequestedHeader = raw, ObservedHeader = selectedHeader, ObservedIndex = tabControl.SelectedIndex,
+                        TabControl = tabControl.Name, Image = (string?)null
+                    }, proofFile);
+                    continue;
+                }
                 SaveViewport(
                     dashboard,
-                    Path.Combine(viewportDir, $"tab-{safe}.png"),
+                    png,
                     outputRoot,
                     tabRoute,
                     workspace,
                     safe,
                     metadata,
                     manifest);
+                string? pngSha = null;
+                if (File.Exists(png))
+                {
+                    using var hash = System.Security.Cryptography.SHA256.Create();
+                    using var file = File.OpenRead(png);
+                    pngSha = BitConverter.ToString(hash.ComputeHash(file)).Replace("-", string.Empty);
+                }
+                UiDiagnosticsExporters.WriteJson(new
+                {
+                    Status = pngSha == null ? "missing-image" : "selection-confirmed-image-requires-review",
+                    tabRoute, workspace, RequestedHeader = raw, ObservedHeader = selectedHeader,
+                    ObservedIndex = tabControl.SelectedIndex, TabControl = tabControl.Name,
+                    Image = Path.GetFileName(png), PngSha256 = pngSha
+                }, proofFile);
                 CaptureScrollSurfaces(dashboard, scrollDir, outputRoot, tabRoute, workspace, safe, metadata.CaptureOrigin, manifest, "Dashboard");
                 if (session != null)
                     await CaptureEmbeddedGridReplayAsync(dashboard, outputRoot, tabRoute, workspace, session);
@@ -769,14 +800,14 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 var nested = new List<TabControl>();
                 foreach (var candidate in FindVisualChildren<TabControl>(tab))
                 {
-                    if (candidate.Visibility == Visibility.Visible && !nested.Contains(candidate))
+                    if (candidate.IsVisible && !nested.Contains(candidate))
                         nested.Add(candidate);
                 }
                 if (tab.Content is DependencyObject contentRoot)
                 {
                     foreach (var candidate in FindVisualChildren<TabControl>(contentRoot))
                     {
-                        if (candidate.Visibility == Visibility.Visible && !nested.Contains(candidate))
+                        if (candidate.IsVisible && !nested.Contains(candidate))
                             nested.Add(candidate);
                     }
                 }
@@ -1237,7 +1268,13 @@ namespace GameSaveCenter.Playnite.Diagnostics
         {
             var scale = GetRenderScale(root);
             UiDiagnosticsExporters.SavePng(root, path, scale);
-            CheckChildLayoutOverflow(root, outputRoot);
+            if (Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out _)
+                && string.Equals(workspace, WorkspaceKind.Saves.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                HistoryFirstScreenProbe.Write(root, Path.ChangeExtension(path, ".history.json"), metadata.CaptureOrigin, scale, route, metadata.CommitSha);
+            }
+
+            CheckChildLayoutOverflow(root, outputRoot, route, workspace);
             var expected = UiDiagnosticsExporters.ExpectedBitmapSize(root, scale);
             var actual = UiDiagnosticsExporters.ReadPngSize(path);
             var validated = actual.HasValue
@@ -1523,7 +1560,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
             }
         }
 
-        internal static void CheckChildLayoutOverflow(FrameworkElement root, string outputRoot)
+        internal static void CheckChildLayoutOverflow(
+            FrameworkElement root, string outputRoot, string? route = null, string? workspace = null)
         {
             try
             {
@@ -1532,6 +1570,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 if (rootWidth <= 0 || rootHeight <= 0)
                     return;
                 var real = new List<string>();
+                var realSources = new List<string>();
                 var scrollable = new List<string>();
                 var decorative = new List<string>();
                 var falsePositive = new List<string>();
@@ -1552,12 +1591,24 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     {
                         continue;
                     }
-                    var classification = ClassifyOverflow(child);
                     var detail = $"{child.Name}: {bounds.Left:0},{bounds.Top:0}-{bounds.Right:0},{bounds.Bottom:0} (root {rootWidth:0}x{rootHeight:0})";
+                    var hiddenAncestor = FindExplicitlyHiddenLayoutAncestor(child);
+                    if (hiddenAncestor != null)
+                    {
+                        if (falsePositive.Count < 8)
+                            falsePositive.Add($"{detail} [reason=hidden-ancestor; route={LayoutDiagnosticToken(route)}; "
+                                + $"workspace={LayoutDiagnosticToken(workspace)}; hiddenBy={LayoutElementIdentity(hiddenAncestor)}; "
+                                + $"ancestorVisibility={hiddenAncestor.Visibility}/{hiddenAncestor.IsVisible}; "
+                                + $"{DescribeFixedOverflowSource(child, root)}]");
+                        continue;
+                    }
+                    var classification = ClassifyOverflow(child);
                     switch (classification)
                     {
                         case OverflowClassification.RealFixedLayoutOverflow:
                             real.Add(detail);
+                            if (realSources.Count < 4)
+                                realSources.Add(DescribeFixedOverflowSource(child, root));
                             break;
                         case OverflowClassification.IntentionalScrollableOverflow:
                             scrollable.Add(detail);
@@ -1574,7 +1625,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 {
                     WriteGate(
                         "CHILD_LAYOUT_OVERFLOW",
-                        "Fixed layout children exceed Dashboard bounds: " + string.Join("; ", real.Take(8)),
+                        "Fixed layout children exceed Dashboard bounds: " + string.Join("; ", real.Take(8))
+                            + $" [route={LayoutDiagnosticToken(route)}; workspace={LayoutDiagnosticToken(workspace)}; "
+                            + string.Join(" | ", realSources) + "]",
                         outputRoot);
                 }
                 else
@@ -1602,6 +1655,55 @@ namespace GameSaveCenter.Playnite.Diagnostics
             {
                 Logger.Debug(ex, "Real host audit child layout overflow check failed.");
             }
+        }
+
+        internal static UIElement? FindExplicitlyHiddenLayoutAncestor(FrameworkElement child)
+        {
+            // IsVisible also reflects attachment to a presentation source. An arranged,
+            // detached rendering harness must still audit visible declarations just like
+            // the hosted tree. Only an explicitly non-visible visual ancestor excludes it.
+            for (var node = VisualTreeHelper.GetParent(child); node != null; node = VisualTreeHelper.GetParent(node))
+                if (node is UIElement ancestor && ancestor.Visibility != Visibility.Visible)
+                    return ancestor;
+            return null;
+        }
+
+        private static string DescribeFixedOverflowSource(FrameworkElement child, FrameworkElement root)
+        {
+            // Use code identities only: no bindings, event arguments, content,
+            // automation names, tooltips, paths or model values.
+            var ancestors = new List<string>();
+            Control? owner = child.TemplatedParent as Control;
+            for (var node = VisualTreeHelper.GetParent(child); node != null && ancestors.Count < 6;
+                 node = VisualTreeHelper.GetParent(node))
+            {
+                if (owner == null && node is Control control)
+                    owner = control;
+                ancestors.Add(LayoutElementIdentity(node));
+                if (ReferenceEquals(node, root))
+                    break;
+            }
+
+            return $"{LayoutElementIdentity(child)}: owner={LayoutElementIdentity(owner)}, "
+                + $"templateOwner={LayoutElementIdentity(child.TemplatedParent)}, "
+                + $"childVisibility={child.Visibility}/{child.IsVisible}, ownerVisibility={owner?.Visibility}/{owner?.IsVisible}, "
+                + $"ancestors={string.Join(">", ancestors)}";
+        }
+
+        private static string LayoutElementIdentity(DependencyObject? element)
+        {
+            if (element == null)
+                return "unspecified";
+            var type = LayoutDiagnosticToken(element.GetType().Name);
+            var name = (element as FrameworkElement)?.Name;
+            return string.IsNullOrEmpty(name) ? type : type + "#" + LayoutDiagnosticToken(name);
+        }
+
+        private static string LayoutDiagnosticToken(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return "unspecified";
+            return new string(value.Take(64).Select(c => char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.' ? c : '_').ToArray());
         }
 
         internal static OverflowClassification ClassifyOverflow(FrameworkElement element)

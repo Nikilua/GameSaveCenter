@@ -247,11 +247,10 @@ public sealed partial class DashboardViewModel
         ApplyOnUi(() => UpdatePendingQuarantineEntries(page, reset: false));
     }
 
-    private void RebuildMaintenanceActionItems()
+    internal static MaintenanceActionItem BuildHealthInspectionAction(HealthInspectionStateDto inspection)
     {
-        var items = new List<MaintenanceActionItem>();
-        var inspection = Snapshot.HealthInspection ?? new HealthInspectionStateDto();
-        items.Add(new MaintenanceActionItem
+        const string scheduleDisabled = "巡检已停用";
+        return new MaintenanceActionItem
         {
             ItemId = "health-inspection",
             CategoryDisplay = "恢复巡检",
@@ -262,12 +261,20 @@ public sealed partial class DashboardViewModel
             LastVerifiedFullDisplay = inspection.LastSuccessfulFullDisplay,
             LastAttemptDisplay = inspection.LastCompletedRelativeDisplay,
             LastAttemptFullDisplay = inspection.LastCompletedFullDisplay,
-            NextAttemptDisplay = inspection.NextDueRelativeDisplay,
-            NextAttemptFullDisplay = inspection.NextDueFullDisplay,
+            NextAttemptDisplay = inspection.Enabled ? inspection.NextDueRelativeDisplay : scheduleDisabled,
+            NextAttemptFullDisplay = inspection.Enabled ? inspection.NextDueFullDisplay : scheduleDisabled,
             ActionText = inspection.IsRunning ? "查看巡检状态" : "立即巡检",
             ActionToolTip = "运行现有的非破坏性恢复可用性巡检，不覆盖真实存档。",
             ActionKind = MaintenanceActionKind.HealthInspection
-        });
+        };
+    }
+
+    private void RebuildMaintenanceActionItems()
+    {
+        var items = new List<MaintenanceActionItem>
+        {
+            BuildHealthInspectionAction(Snapshot.HealthInspection ?? new HealthInspectionStateDto())
+        };
 
         var cloudMerge = MaintenanceCloudTransferResolver.Resolve(
             Snapshot.CloudTransfers?.Items,

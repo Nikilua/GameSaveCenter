@@ -28,7 +28,9 @@ namespace GameSaveCenter.Playnite.Views
             UpdateSnapshot();
             SizeChanged += (_, __) =>
             {
-                var metricColumns = ActualWidth >= 960 ? 4 : ActualWidth >= 480 ? 2 : 1;
+                // This is the usable page width after the sidebar and scroll gutter.
+                // Four 225-DIP cells fit at 900 DIP; a 1280-DIP shell provides about 950.
+                var metricColumns = ActualWidth >= 900 ? 4 : ActualWidth >= 480 ? 2 : 1;
                 Totals.Columns = metricColumns;
                 var recentLimit = ActualWidth >= 960 ? 4 : ActualWidth >= 680 ? 2 : 1;
                 if (recentLimit == visibleRecentGames) return;

@@ -1,0 +1,215 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$PlayniteArchive,
+    [Parameter(Mandatory = $true)][string]$LudusaviArchive,
+    [Parameter(Mandatory = $true)][string]$PackageDirectory
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
+    $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') {
+    throw 'Only the project on ephemeral GitHub-hosted Windows may run this smoke.'
+}
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+if ($root -ne [IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)) { throw 'Unexpected checkout root.' }
+. (Join-Path $root 'scripts/PlayniteHostIsolation.ps1')
+Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+Assert-GscProcessCommandLineInspectionAvailable
+$commit = (& git -C $root rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'No exact Git identity.' }
+$trackedChanges = (& git -C $root status --porcelain --untracked-files=no)
+if ($LASTEXITCODE -ne 0 -or $trackedChanges) { throw 'The verification requires a clean tracked checkout.' }
+
+$package = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $PackageDirectory -ScopeRootName 'artifacts'
+Assert-GscNoReparsePointsUnderPath -Path $package
+$pluginId = '66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+if (-not (Select-String -Quiet -LiteralPath (Join-Path $package 'extension.yaml') -Pattern "^Id:\s*$pluginId\s*$")) { throw 'Package manifest ID mismatch.' }
+foreach ($relative in 'GameSaveCenter.Playnite.dll', 'Worker/GameSaveCenter.Worker.dll') {
+    $assembly = Get-Item -LiteralPath (Join-Path $package $relative)
+    if (-not ([string]$assembly.VersionInfo.ProductVersion).EndsWith("+$commit", [StringComparison]::OrdinalIgnoreCase)) {
+        throw "$relative does not identify this checkout."
+    }
+}
+foreach ($asset in @(
+    @{ Path = $PlayniteArchive; Hash = '402dc4a4b818b1ebbee4f571f81585bb6bbf8e17f817c1012cded0b3d1cc565f' },
+    @{ Path = $LudusaviArchive; Hash = 'f47a8ad8c708f01d2eb124704973beffab205e292f5287a10fc4a101f8d68706' }
+)) {
+    if ((Get-FileHash -LiteralPath $asset.Path -Algorithm SHA256).Hash -ne $asset.Hash) { throw 'An official input archive failed its pinned SHA-256.' }
+}
+
+$run = [Guid]::NewGuid()
+$runKey = $run.ToString('N')
+$runId = $run.ToString('D')
+$temp = (New-Item -ItemType Directory -Force -Path (Join-Path $root '.tmp')).FullName
+$profile = Join-Path $temp "backup-smoke-$runKey"
+$marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
+if (-not $marker.Created) { throw 'Not a fresh profile.' }
+$profile = $marker.Path
+$evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/backup-smoke-$runKey")).FullName
+$evidence = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $evidence -ScopeRootName 'artifacts'
+$staged = Join-Path $profile 'portable-host'
+& (Get-Command 7z.exe -CommandType Application).Source x $PlayniteArchive "-o$staged" -y | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Failed to extract pinned Playnite 10.56.' }
+$lud = Join-Path $profile 'ludusavi'
+Expand-Archive -LiteralPath $LudusaviArchive -DestinationPath $lud
+Assert-GscNoReparsePointsUnderPath -Path $profile
+$executables = @(Get-ChildItem -LiteralPath $staged -Recurse -File -Filter 'Playnite.DesktopApp.exe')
+if ($executables.Count -ne 1) { throw 'Ambiguous portable Playnite executable.' }
+$exe = Assert-GscPlayniteExecutable -PlayniteExecutable $executables[0].FullName
+$ludExe = (Get-Item -LiteralPath (Join-Path $lud 'ludusavi.exe')).FullName
+$mainCfg = @{
+    FirstTimeWizardComplete = $true
+    DatabasePath = Join-Path $profile 'library'
+    AutoBackupEnabled = $false
+    CheckForProgramUpdates = 3
+    CheckForAddonUpdates = 3
+    CheckForLibraryUpdates = 0
+    CheckForEmulatedLibraryUpdates = 0
+}
+Assert-GscPlayniteProfileDatabaseIsolation -UserDataDir $profile -Configuration ([pscustomobject]$mainCfg) | Out-Null
+$mainCfg | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $profile 'config.json') -Encoding utf8NoBOM
+$seed = (New-Item -ItemType Directory -Path (Join-Path $profile 'audit-fixtures')).FullName
+$a = (New-Item -ItemType Directory -Path (Join-Path $profile 'source-a')).FullName
+$b = (New-Item -ItemType Directory -Path (Join-Path $profile 'source-b')).FullName
+$workerData = (New-Item -ItemType Directory -Path (Join-Path $profile 'GameSaveCenter')).FullName
+$gameA = Join-Path $a 'slot.sav'
+$gameB = Join-Path $b 'excluded.sav'
+'synthetic original A' | Set-Content -LiteralPath $gameA -Encoding utf8NoBOM -NoNewline
+'synthetic other game B' | Set-Content -LiteralPath $gameB -Encoding utf8NoBOM -NoNewline
+New-Item -ItemType File -Path (Join-Path $lud 'ludusavi.portable') | Out-Null
+'{}' | Set-Content -LiteralPath (Join-Path $lud 'manifest.yaml') -Encoding utf8NoBOM
+@{
+    release = @{ check = $false }
+    manifest = @{ enable = $false; secondary = @() }
+    roots = @()
+    redirects = @()
+    customGames = @(
+        @{ name = 'GSC Audit Synthetic 001'; integration = 'extend'; files = @($gameA.Replace('\','/')) },
+        @{ name = 'GSC Audit Synthetic 002'; integration = 'extend'; files = @($gameB.Replace('\','/')) }
+    )
+} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $lud 'config.yaml') -Encoding utf8NoBOM
+$version = (& $ludExe --version | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $version -ne 'ludusavi 0.31.0') { throw 'Unexpected Ludusavi version.' }
+$located = (& $ludExe --no-manifest-update config path | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($located) -ne (Join-Path $lud 'config.yaml')) {
+    throw 'Ludusavi did not use the isolated portable configuration.'
+}
+$found = (& $ludExe --no-manifest-update find --api 'GSC Audit Synthetic 001' | Out-String | ConvertFrom-Json)
+if ($LASTEXITCODE -ne 0 -or -not $found.games.'GSC Audit Synthetic 001') { throw 'The portable CLI did not resolve the synthetic game.' }
+
+$installed = (New-Item -ItemType Directory -Path (Join-Path $profile "Extensions/GameSaveCenter_$pluginId") -Force).FullName
+Get-ChildItem -LiteralPath $package -Force | Copy-Item -Destination $installed -Recurse -Force
+$worker = Join-Path $installed 'Worker/GameSaveCenter.Worker.exe'
+$pluginConfig = (New-Item -ItemType Directory -Path (Join-Path $profile "ExtensionsData/$pluginId") -Force).FullName
+$settings = @{
+    WorkerExecutable = $worker
+    LudusaviExecutable = $ludExe
+    LudusaviBackupDirectory = Join-Path $profile 'fixture-saves'
+    MediaArchiveDirectory = Join-Path $profile 'fixture-media'
+    RcloneExecutable = ''
+    RcloneDestination = ''
+    EnableMediaSync = $false
+    EnableSteamMedia = $false
+    EnableXboxGameBarMedia = $false
+    EnableWindowsScreenshotMedia = $false
+    EnablePlatformAdjacentMedia = $false
+    EnableCustomMedia = $false
+    EnableCloudUpload = $false
+    CloudUploadQueuePaused = $true
+    EnableLocalMirror = $false
+    EnableProcessDetection = $false
+    EnableSessionSavePathDetection = $false
+    HealthInspectionEnabled = $false
+    OnboardingCompleted = $true
+    EnableUiAnimations = $false
+    BackupFormat = 1
+    Compression = 'deflate'
+    DifferentialBackupLimit = 0
+    FullBackupLimit = 5
+}
+$settings | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $pluginConfig 'config.json') -Encoding utf8NoBOM
+$seeder = Join-Path $root 'tests/GameSaveCenter.Playnite.HostAuditSeeder'
+$seederBuild = Join-Path $profile 'seeder-build'
+Push-Location $root
+try {
+    & dotnet build (Join-Path $seeder 'GameSaveCenter.Playnite.HostAuditSeeder.csproj') -c Release -o $seederBuild "-p:GscBuildCommit=$commit"
+    if ($LASTEXITCODE -ne 0) { throw 'The host-only seeder could not be built.' }
+}
+finally { Pop-Location }
+$seederTarget = (New-Item -ItemType Directory -Path (Join-Path $profile 'Extensions/GameSaveCenter_AuditSeeder_9466c3cb-4c5d-4909-8334-21c608eeb309')).FullName
+Copy-Item -LiteralPath (Join-Path $seederBuild 'GameSaveCenter.Playnite.HostAuditSeeder.dll') -Destination $seederTarget
+Copy-Item -LiteralPath (Join-Path $seederBuild 'extension.yaml') -Destination $seederTarget
+
+function New-PrivateProcessStartInfo([string]$Arguments) {
+    $startInfo = [Diagnostics.ProcessStartInfo]::new($exe, $Arguments)
+    $startInfo.WorkingDirectory = Split-Path -Parent $exe
+    $startInfo.UseShellExecute = $false
+    Configure-GscIsolatedPlayniteProcessEnvironment -ProcessStartInfo $startInfo -WorkerDataDirectory $workerData -PipeName $pipe -EventPipeName "$pipe.Events"
+    foreach ($key in $settings.Keys) { $startInfo.EnvironmentVariables["GameSaveCenter__$key"] = [string]$settings[$key] }
+    $startInfo.EnvironmentVariables['GSC_UI_AUDIT_PIPE_NAME'] = $pipe
+    $startInfo.EnvironmentVariables['GSC_UI_AUDIT_EVENT_PIPE_NAME'] = "$pipe.Events"
+    return $startInfo
+}
+$pipe = "GscBackupSmoke.$runKey"
+$launch = New-PrivateProcessStartInfo (New-GscPlayniteUserDataArguments -UserDataDir $profile)
+$launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_DIRECTORY'] = $seed
+$launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_RUN_ID'] = $runId
+$launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_COUNT'] = '2'
+$launch.EnvironmentVariables['GSC_BACKUP_SMOKE_RUN'] = $runId
+$launch.EnvironmentVariables['GSC_BUILD_COMMIT'] = $commit
+$guard = [ordered]@{
+    RunId = $runId; ProfileId = $marker.ProfileId; Commit = $commit
+    ProductPluginSHA256 = (Get-FileHash -LiteralPath (Join-Path $installed 'GameSaveCenter.Playnite.dll')).Hash
+    ProductWorkerSHA256 = (Get-FileHash -LiteralPath (Join-Path $installed 'Worker/GameSaveCenter.Worker.dll')).Hash
+    Ludusavi = $version; LudusaviSHA256 = (Get-FileHash -LiteralPath $ludExe).Hash
+    RequestPipe = $pipe; EventPipe = "$pipe.Events"; Result = 'not-verified'; Shutdown = 'not-verified'
+}
+function Write-RunnerReport { $guard | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $evidence 'runner.json') -Encoding utf8NoBOM }
+Write-RunnerReport
+$process = $null
+$observed = $null
+try {
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+    Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+    $process = [Diagnostics.Process]::Start($launch)
+    $observed = Get-GscPlayniteProcessStartEvidence -StartedProcess $process -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+    $guard.Launch = $observed
+    Write-RunnerReport
+    $resultFile = Join-Path $seed 'backup-smoke.json'
+    $deadline = [DateTime]::UtcNow.AddMinutes(6)
+    while (-not (Test-Path -LiteralPath $resultFile -PathType Leaf)) {
+        if ($process.HasExited -or [DateTime]::UtcNow -gt $deadline) { throw 'Missing result from the isolated, embedded backup smoke.' }
+        Start-Sleep -Milliseconds 250
+    }
+    $result = Get-Content -LiteralPath $resultFile -Raw | ConvertFrom-Json
+    if ($result.RunId -ne $runId -or $result.ProfileId -ne $marker.ProfileId -or $result.HostPid -ne $process.Id -or
+        $result.Commit -ne $commit -or $result.PipeName -ne $pipe -or $result.PluginSHA256 -ne $guard.ProductPluginSHA256 -or $result.Status -ne 'passed') {
+        throw "The smoke did not verify: $($result.Stage), $($result.Diagnostic)"
+    }
+    $workerProcess = @(Get-GscPlayniteConflictingProcesses | Where-Object ProcessName -eq 'GameSaveCenter.Worker')
+    if ($workerProcess.Count -ne 1 -or $workerProcess[0].Path -ne $worker) { throw 'The runtime Worker path was not independently verified.' }
+    $guard.Worker = $workerProcess[0]
+    $shots = @(Get-ChildItem -LiteralPath $seed -Filter 'backup-smoke-*.png' -File)
+    if ($shots.Count -ne 6 -or @($shots | Where-Object Length -le 8).Count -gt 0) { throw 'Incomplete WPF visual evidence.' }
+    $guard.Images = @($shots | ForEach-Object { @{ Name = $_.Name; SHA256 = (Get-FileHash -LiteralPath $_.FullName).Hash } })
+    $guard.Result = 'passed'
+}
+finally {
+    if ($null -ne $observed -and -not $process.HasExited) {
+        try {
+            $identity = Get-GscPlayniteProcessStartEvidence -StartedProcess $process -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+            if ($identity.ProcessId -ne $observed.ProcessId) { throw 'Host identity changed; refusing shutdown.' }
+            $stopInfo = New-PrivateProcessStartInfo ('--shutdown --userdatadir "{0}"' -f $profile)
+            $stop = [Diagnostics.Process]::Start($stopInfo)
+            if (-not $stop.WaitForExit(15000) -or $stop.ExitCode -ne 0 -or -not $process.WaitForExit(15000)) { throw 'Host did not stop gracefully.' }
+            Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+            $guard.Shutdown = 'graceful'
+        }
+        catch { $guard.Shutdown = $_.Exception.Message }
+    }
+    Get-ChildItem -LiteralPath $seed -File | Where-Object Name -Match '^(backup-smoke[.-]|synthetic-library-manifest\.json$)' |
+        Copy-Item -Destination $evidence -Force
+    Write-RunnerReport
+}
+if ($guard.Result -ne 'passed' -or $guard.Shutdown -ne 'graceful') { throw "Smoke not verified. Read $evidence/runner.json." }
+Write-Host "Verified backup smoke with WPF visual-tree captures: $evidence"

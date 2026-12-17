@@ -413,8 +413,23 @@ namespace GameSaveCenter.Contracts
             }
         }
         public string StageKey => TaskStageResolver.ResolveKey(TaskType, string.IsNullOrWhiteSpace(StageMessage) ? Message : StageMessage);
-        public string StageDisplay => TaskStageResolver.GetDisplay(StageKey);
-        public bool HasKnownStage => !string.Equals(StageKey, TaskStageResolver.Unknown, StringComparison.Ordinal);
+        internal string ReportedStageDisplay => TaskStageResolver.GetDisplay(StageKey);
+        // Keep the Worker event as history; a successful terminal row must not
+        // still appear to be running its last reported stage.
+        public string StageDisplay => State == TaskState.Succeeded
+            ? (HasPartialSuccess ? "本地已完成" : "已完成")
+            : ReportedStageDisplay;
+        public bool HasKnownStage => State == TaskState.Succeeded
+            || !string.Equals(StageKey, TaskStageResolver.Unknown, StringComparison.Ordinal);
+        public string StageHeadingDisplay => State switch
+        {
+            TaskState.Succeeded => "任务结果",
+            TaskState.Failed or TaskState.Cancelled => "最后报告阶段",
+            _ => "当前阶段"
+        };
+        public string StageReportDisplay => string.IsNullOrWhiteSpace(StageMessage)
+            ? string.Empty
+            : $"最后报告：{StageMessage}";
         public string StateDisplay => State switch
         {
             TaskState.Queued => "等待中",

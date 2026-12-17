@@ -32,6 +32,13 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ? $"更新于 {TimeDisplayFormatter.Full(generatedUtc)}"
                 : "更新时间未知";
 
+        public static string LibraryHeading(bool loaded, bool stale, DateTime generatedUtc)
+        {
+            if (!loaded) return stale ? "尚未取得快照" : "正在读取…";
+            var updated = UpdatedRelative(loaded, generatedUtc);
+            return stale ? $"上次快照 · {updated}" : updated;
+        }
+
         public static string UpdatedRawUtc(bool loaded, DateTime generatedUtc)
             => loaded && generatedUtc != default(DateTime)
                 ? TimeDisplayFormatter.RawUtc(generatedUtc)

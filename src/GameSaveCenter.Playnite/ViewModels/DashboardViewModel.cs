@@ -6527,6 +6527,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (string.Equals(e.PropertyName, nameof(GamePickerViewModel.SelectedGame), StringComparison.Ordinal))
             {
                 OnPropertyChanged(nameof(SelectedGame));
+                NotifySavePathSelectionDisplays();
                 NotifyOverviewSelectedGameDisplaysChanged();
                 OnPropertyChanged(nameof(HasSelectedNotificationScopeGame));
                 OnPropertyChanged(nameof(NotificationGameScopeDescription));
@@ -6554,6 +6555,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 GameDiagnosticPlayniteId = selected.PlayniteId;
             UpdateSelectedGamePolicyBaseline(selected);
             OnPropertyChanged(nameof(SelectedGame));
+            NotifySavePathSelectionDisplays();
             NotifyOverviewSelectedGameDisplaysChanged();
             OnPropertyChanged(nameof(RestoreAvailabilityHint));
             OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));

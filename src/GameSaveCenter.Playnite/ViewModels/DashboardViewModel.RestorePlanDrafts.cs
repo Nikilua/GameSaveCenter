@@ -15,12 +15,14 @@ namespace GameSaveCenter.Playnite.ViewModels
     public sealed partial class DashboardViewModel
     {
         private RestoreMappingPreviewDto? restorePlanMappingPreview;
-        private string restorePlanDraftStatus = "先预览所选版本的映射，再保存只读方案草稿。";
+        private string restorePlanDraftStatus = string.Empty;
         private RestorePlanDraftDefinition? selectedRestorePlanDraftFrom;
         private RestorePlanDraftDefinition? selectedRestorePlanDraftTo;
         private RestorePlanDraftDefinition? selectedRestorePlanDraftForExport;
         private string restorePlanDraftExportPreviewText = string.Empty;
         private RestorePlanDraftComparison? restorePlanDraftComparison;
+        private long restorePlanPreviewGeneration;
+        private bool restorePlanPreviewPending;
 
         public ObservableCollection<RestorePlanDraftDefinition> RestorePlanDrafts { get; } = new ObservableCollection<RestorePlanDraftDefinition>();
         public ICommand PreviewRestorePlanMappingCommand { get; private set; } = null!;
@@ -214,24 +216,41 @@ namespace GameSaveCenter.Playnite.ViewModels
             var backup = SelectedBackup ?? throw new InvalidOperationException("请先选择备份版本。");
             var gameId = game.PlayniteId;
             var backupId = backup.BackupId;
+            var generation = ++restorePlanPreviewGeneration;
+            restorePlanPreviewPending = true;
             RestorePlanMappingPreview = null;
             RestorePlanDraftStatus = "正在只读检查版本映射；不会写入当前存档。";
             RestoreMappingPreviewDto preview;
-            using (var key = RestorePlanMappingFingerprintKeyStore.GetOrCreate(
-                plugin.Settings,
-                () => plugin.SavePluginSettings(plugin.Settings)))
+            try
             {
-                preview = await plugin.RequestAsync<RestoreMappingPreviewDto>(MessageTypes.RestorePreview,
-                    new RestoreMappingPreviewRequestDto
-                    {
-                        PlayniteId = gameId,
-                        BackupId = backupId,
-                        MappingFingerprintKeyBase64 = key.KeyBase64,
-                        MappingFingerprintKeyId = key.KeyId
-                    },
-                    TimeSpan.FromMinutes(2));
+                using (var key = RestorePlanMappingFingerprintKeyStore.GetOrCreate(
+                    plugin.Settings,
+                    () => plugin.SavePluginSettings(plugin.Settings)))
+                {
+                    preview = await plugin.RequestAsync<RestoreMappingPreviewDto>(MessageTypes.RestorePreview,
+                        new RestoreMappingPreviewRequestDto
+                        {
+                            PlayniteId = gameId,
+                            BackupId = backupId,
+                            MappingFingerprintKeyBase64 = key.KeyBase64,
+                            MappingFingerprintKeyId = key.KeyId
+                        },
+                        TimeSpan.FromMinutes(2));
+                }
+            }
+            catch
+            {
+                if (generation != restorePlanPreviewGeneration) return;
+                RestorePlanDraftStatus = "暂时无法预览当前版本，请重试。";
+                throw;
+            }
+            finally
+            {
+                if (generation == restorePlanPreviewGeneration) restorePlanPreviewPending = false;
             }
 
+            // Also covers leaving and then returning to the same selection.
+            if (generation != restorePlanPreviewGeneration) return;
             if (!string.Equals(SelectedGame?.PlayniteId, gameId, StringComparison.OrdinalIgnoreCase)
                 || !string.Equals(SelectedBackup?.BackupId, backupId, StringComparison.OrdinalIgnoreCase))
             {
@@ -353,9 +372,13 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void ResetRestorePlanMappingPreview(string? status = null)
         {
+            var hadMappingFlow = RestorePlanMappingPreview != null || restorePlanPreviewPending;
+            ++restorePlanPreviewGeneration;
+            restorePlanPreviewPending = false;
             RestorePlanMappingPreview = null;
-            if (!string.IsNullOrWhiteSpace(status)) RestorePlanDraftStatus = status!;
-            else RestorePlanDraftStatus = "所选游戏或版本已变化；请重新预览映射后再保存草稿。";
+            RestorePlanDraftStatus = !string.IsNullOrWhiteSpace(status) ? status!
+                : hadMappingFlow ? "所选游戏或版本已变化；请重新预览映射后再保存草稿。"
+                : string.Empty;
         }
 
         private void MarkRestorePlanDraftsForMappingPreview(RestoreMappingPreviewDto preview)

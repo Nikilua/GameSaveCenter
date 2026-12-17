@@ -1197,6 +1197,7 @@ public sealed class FakeDashboardData
     public string SaveDetailsStateTitle => FixtureStateTitle("存档列表");
     public string SaveDetailsStateMessage => FixtureStateMessage("存档列表");
     public string SaveDetailsStateDetail => FixtureStateDetail;
+    public bool SaveHistoryHasNoRecords => Backups.Count == 0 && (fixtureState is WorkspaceFixtureState.Ready or WorkspaceFixtureState.Empty);
     public bool SaveHistoryStateOverlayVisible => (fixtureState == WorkspaceFixtureState.Loading && Backups.Count == 0)
         || (fixtureState == WorkspaceFixtureState.Error && Backups.Count == 0)
         || IsFixtureOffline;

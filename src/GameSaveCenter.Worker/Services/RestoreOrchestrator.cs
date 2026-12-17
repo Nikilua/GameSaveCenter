@@ -151,7 +151,14 @@ public sealed class RestoreOrchestrator
             preVersion.IsPreRestore = true;
             try
             {
-                await _store.AddBackupVersionAsync(preVersion,"{}",ct).ConfigureAwait(false);
+                // Relisting is authoritative for version identity and lock state, but contains no file sizes.
+                // Attach the successful operation manifest only to this proven new protection version.
+                var snapshot = LudusaviResultParser.ParseOperationSnapshot(
+                    pre.Json.Value, match, preVersion.BackupId, preVersion.CreatedUtc, isPreRestore: true);
+                preVersion.FileCount = snapshot.FileCount;
+                preVersion.TotalBytes = snapshot.TotalBytes;
+                var manifest = snapshot.FileCount > 0 ? JsonSerializer.Serialize(snapshot.Files) : "{}";
+                await _store.AddBackupVersionAsync(preVersion, manifest, ct).ConfigureAwait(false);
             }
             catch(Exception ex) when(ex is not OperationCanceledException)
             {

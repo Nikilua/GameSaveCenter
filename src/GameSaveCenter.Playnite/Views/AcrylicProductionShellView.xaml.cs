@@ -1120,6 +1120,11 @@ namespace GameSaveCenter.Playnite.Views
             }
             if (e.PropertyName == nameof(DashboardViewModel.CurrentWorkspace) && viewModel != null)
                 NavigateTo(viewModel.CurrentWorkspace);
+            else if (e.PropertyName == nameof(DashboardViewModel.SaveTabIndex) && viewModel?.CurrentWorkspace == WorkspaceKind.Saves)
+            {
+                ApplyHeaderLayout(ActualWidth);
+                UpdatePageHeader(WorkspaceKind.Saves);
+            }
             else if (e.PropertyName == nameof(DashboardViewModel.SelectedGame) && viewModel != null)
                 UpdatePageHeader(viewModel.CurrentWorkspace);
             else if (e.PropertyName == nameof(DashboardViewModel.OverviewPriorityTitle)
@@ -1196,10 +1201,9 @@ namespace GameSaveCenter.Playnite.Views
                 WorkspaceKind.Maintenance => "维护中心",
                 _ => "首页",
             };
-            PageSubtitleText.Text = GetPageSubtitle(
-                workspace,
-                viewModel?.SelectedGame?.Name,
-                viewModel?.OverviewPriorityTitle);
+            PageSubtitleText.Text = workspace == WorkspaceKind.Saves && viewModel?.SaveTabIndex == 0
+                ? "历史版本 · 路径与恢复"
+                : GetPageSubtitle(workspace, viewModel?.SelectedGame?.Name, viewModel?.OverviewPriorityTitle);
             AutomationProperties.SetHelpText(PageTitleText, PageSubtitleText.Text);
         }
 
@@ -1380,6 +1384,8 @@ namespace GameSaveCenter.Playnite.Views
             }
         }
 
+        private bool? historyLibraryBackupSubtle;
+
         private void ApplyHeaderLayout(double width)
         {
             if (width <= 0 || HeaderLayoutGrid == null)
@@ -1394,6 +1400,28 @@ namespace GameSaveCenter.Playnite.Views
             HeaderRow.Height = compact ? GridLength.Auto : new GridLength(60);
             HeaderCommandDirectoryLabel.Visibility = width >= 1480 ? Visibility.Visible : Visibility.Collapsed;
             HeaderNotificationsButton.Visibility = width >= 1280 ? Visibility.Visible : Visibility.Collapsed;
+            // Keep the whole-library action clearly labelled alongside the
+            // current-game backup on History/Paths or media sync in Media Center.
+            var showingHistory = PageHost.Content is SaveCenterView saves
+                && (viewModel == null ? saves.IsShowingHistory : viewModel.SaveTabIndex == 0);
+            var showingPaths = PageHost.Content is SaveCenterView && viewModel?.SaveTabIndex == 1;
+            var compactLibraryBackup = width < 700 && (showingHistory || showingPaths || PageHost.Content is MediaCenterView);
+            HeaderBackupAllLabel.Text = compactLibraryBackup ? "全库" : "全部备份";
+            HeaderBackupAllIcon.Visibility = compactLibraryBackup ? Visibility.Collapsed : Visibility.Visible;
+            if (historyLibraryBackupSubtle != showingHistory)
+            {
+                historyLibraryBackupSubtle = showingHistory;
+                if (showingHistory)
+                {
+                    HeaderBackupButton.SetResourceReference(BackgroundProperty, "GscControlFillBrush");
+                    HeaderBackupButton.SetResourceReference(ForegroundProperty, "GscPrimaryTextBrush");
+                }
+                else
+                {
+                    HeaderBackupButton.ClearValue(BackgroundProperty);
+                    HeaderBackupButton.ClearValue(ForegroundProperty);
+                }
+            }
             // Compact hosts use a single-column header: title first, then the global
             // game picker and commands across the available width. A two-column header
             // leaves too little room for those controls while the action strip wraps.

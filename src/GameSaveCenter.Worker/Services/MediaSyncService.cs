@@ -1504,22 +1504,24 @@ public sealed class MediaSyncService
     {
         try
         {
-            // Fast path: a size+last-write match plus three small content samples against a
-            // previously hashed version lets us reuse the stored SHA-256 without the 350 ms
-            // stability wait or a full-file read on every rescan. Old rows without a sample
-            // deliberately fall through to a full hash. The sample is only a change detector;
-            // the archive hash still remains the deduplication source of truth.
+            // Matching metadata can avoid the stability delay, but not content verification:
+            // a timestamp-preserving edit may fall between all three sample windows.
             var current=new FileInfo(path);
             if(!current.Exists)return false;
             var signature=await _store.TryGetMediaFileSignatureAsync(path,token).ConfigureAwait(false);
             if(signature!=null&&signature.Length==current.Length&&signature.LastWriteTimeUtc==current.LastWriteTimeUtc&&!string.IsNullOrWhiteSpace(signature.SampleHash))
             {
-                var sampleHash=await ComputeSampleHashAsync(path,current.Length,token).ConfigureAwait(false);
-                if(string.Equals(sampleHash,signature.SampleHash,StringComparison.OrdinalIgnoreCase)
+                await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+                    128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                var digest = Convert.ToHexString(await SHA256.HashDataAsync(stream, token).ConfigureAwait(false));
+                current.Refresh();
+                if (!current.Exists || current.Length != signature.Length || current.LastWriteTimeUtc != signature.LastWriteTimeUtc)
+                    throw new IOException("媒体文件在校验期间发生变化，请重新同步。");
+                if (string.Equals(digest, signature.Sha256, StringComparison.OrdinalIgnoreCase)
                     && await _store.MediaHashExistsAsync(signature.Sha256,token).ConfigureAwait(false))
                 {
-                    // Refresh the retention timestamp whenever a cached source is observed.
-                    await _store.UpsertMediaFileSignatureAsync(path,current.Length,current.LastWriteTimeUtc,signature.Sha256,sampleHash,token).ConfigureAwait(false);
+                    await _store.UpsertMediaFileSignatureAsync(path, current.Length, current.LastWriteTimeUtc,
+                        signature.Sha256, signature.SampleHash, token).ConfigureAwait(false);
                     return false;
                 }
             }

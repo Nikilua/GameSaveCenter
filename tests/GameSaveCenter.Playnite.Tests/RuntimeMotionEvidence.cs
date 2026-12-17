@@ -13,11 +13,12 @@ namespace GameSaveCenter.Playnite.Tests;
 /// Optional, timestamped samples from real WPF CompositionTarget.Rendering callbacks.
 /// Set GSC_MOTION_EVIDENCE_PATH to write; ordinary test runs stay side-effect free.
 /// </summary>
-internal sealed class RuntimeMotionEvidence : IDisposable
+internal sealed partial class RuntimeMotionEvidence : IDisposable
 {
     private const string Header = "capture_id,phase,source,elapsed_ms,frame,opacity,x_dip,y_dip,visibility,is_visible,is_hit_test_visible";
     private readonly string? outputPath;
     private readonly string captureId;
+    private readonly RenderedFrameEvidence? renderedFrames;
     private readonly Stopwatch stopwatch = Stopwatch.StartNew();
     private readonly List<string> rows = new List<string>();
     private FrameworkElement? target;
@@ -30,7 +31,10 @@ internal sealed class RuntimeMotionEvidence : IDisposable
         outputPath = Environment.GetEnvironmentVariable("GSC_MOTION_EVIDENCE_PATH");
         captureId = $"{scenario}-{DateTime.UtcNow:yyyyMMddTHHmmssfffZ}";
         if (!string.IsNullOrWhiteSpace(outputPath))
+        {
+            renderedFrames = RenderedFrameEvidence.Create(scenario, captureId);
             CompositionTarget.Rendering += OnRendering;
+        }
         else
             outputPath = null;
     }
@@ -51,21 +55,23 @@ internal sealed class RuntimeMotionEvidence : IDisposable
         => target = null;
 
     private void OnRendering(object? sender, EventArgs e)
-        => Capture("rendering");
+        => Capture("rendering", (e as RenderingEventArgs)?.RenderingTime);
 
-    private void Capture(string source)
+    private void Capture(string source, TimeSpan? renderingTime = null)
     {
         if (target == null || disposed)
             return;
 
         var offset = target.RenderTransform.Transform(new Point(0, 0));
+        var elapsed = stopwatch.Elapsed.TotalMilliseconds;
+        var ordinal = ++frame;
         rows.Add(string.Join(",", new[]
         {
             Csv(captureId),
             Csv(phase),
             source,
-            stopwatch.Elapsed.TotalMilliseconds.ToString("F3", CultureInfo.InvariantCulture),
-            (++frame).ToString(CultureInfo.InvariantCulture),
+            elapsed.ToString("F3", CultureInfo.InvariantCulture),
+            ordinal.ToString(CultureInfo.InvariantCulture),
             target.Opacity.ToString("F4", CultureInfo.InvariantCulture),
             offset.X.ToString("F3", CultureInfo.InvariantCulture),
             offset.Y.ToString("F3", CultureInfo.InvariantCulture),
@@ -73,6 +79,7 @@ internal sealed class RuntimeMotionEvidence : IDisposable
             target.IsVisible ? "true" : "false",
             target.IsHitTestVisible ? "true" : "false"
         }));
+        renderedFrames?.TryCapture(phase, source, ordinal, elapsed, renderingTime, target, offset);
     }
 
     private static string Csv(string value)
@@ -84,6 +91,8 @@ internal sealed class RuntimeMotionEvidence : IDisposable
             return;
 
         disposed = true;
+        if (outputPath != null)
+            CompositionTarget.Rendering -= OnRendering;
         if (outputPath == null || rows.Count == 0)
             return;
 
@@ -102,5 +111,6 @@ internal sealed class RuntimeMotionEvidence : IDisposable
             foreach (var row in rows)
                 writer.WriteLine(row);
         }
+        renderedFrames?.Save();
     }
 }
