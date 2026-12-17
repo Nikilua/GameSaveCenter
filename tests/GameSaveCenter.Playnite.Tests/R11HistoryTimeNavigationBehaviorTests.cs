@@ -85,6 +85,49 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
         });
     }
 
+    [Fact]
+    public void CalendarScrollUsesReachableOffsetOnFirstPassWithFractionalExtentShortfall()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel();
+            SetField(model, "isBackupCalendarOpen", true);
+            var view = new SaveCenterView { DataContext = model, PreferencePersistenceOverrideForBehaviorTest = () => { } };
+            var window = new Window { Width = 620, Height = 500, Content = view, ShowInTaskbar = false };
+            try
+            {
+                var panel = Assert.IsType<Border>(view.FindName("BackupCalendarPanel"));
+                var viewer = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryPageScrollViewer"));
+                var spacer = Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent"));
+                // Keep a finite scroll range independent of the month and host font metrics.
+                Assert.IsType<Border>(view.FindName("SaveHistoryTableFrame")).MinHeight = 600;
+                spacer.MaxHeight = 0;
+                window.Show();
+                PumpLayout(window);
+                viewer.ScrollToVerticalOffset(0);
+                window.UpdateLayout();
+                Assert.True(panel.IsVisible && viewer.ScrollableHeight > 0);
+                Assert.Equal(0, viewer.VerticalOffset);
+
+                // Reproduce a 150% rounding deficit (2/3 DIP) even on a 100% CI desktop.
+                var bottom = panel.TranslatePoint(new Point(0, panel.ActualHeight), viewer).Y;
+                panel.RenderTransform = new TranslateTransform(0,
+                    viewer.ViewportHeight + viewer.ScrollableHeight + 2d / 3 - bottom);
+                window.UpdateLayout();
+                Assert.Equal(2d / 3, panel.TranslatePoint(new Point(0, panel.ActualHeight), viewer).Y
+                    - viewer.ViewportHeight - viewer.ScrollableHeight, 3);
+
+                Invoke(view, "EnsureBackupCalendarPanelVisible");
+                window.UpdateLayout();
+
+                Assert.Equal(viewer.ScrollableHeight, viewer.VerticalOffset, 3);
+                Assert.InRange(panel.TranslatePoint(new Point(0, panel.ActualHeight), viewer).Y,
+                    viewer.ViewportHeight, viewer.ViewportHeight + 1);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData(GameSaveCenterThemeMode.Light, false, 980, 640)]
     [InlineData(GameSaveCenterThemeMode.Dark, false, 980, 640)]
