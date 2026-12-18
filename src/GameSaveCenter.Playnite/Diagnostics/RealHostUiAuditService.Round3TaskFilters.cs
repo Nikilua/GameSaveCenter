@@ -37,6 +37,8 @@ internal static partial class RealHostUiAuditService
         var dir = Path.Combine(outputRoot, "round3-task-filters");
         Directory.CreateDirectory(dir);
         var evidence = new List<object>();
+        var waits = new List<object>();
+        var probeClock = Stopwatch.StartNew();
         var status = "failed";
         var stage = "initial";
         string? failure = null;
@@ -44,6 +46,9 @@ internal static partial class RealHostUiAuditService
         bool? hadMoreOpen = null;
         bool? restored = null;
         var interactive = false;
+        bool? filteredEmptyObserved = null;
+        bool? navigationRetained = null;
+        string? clearRoute = null;
         try
         {
             DataGrid Grid() => Control<DataGrid>("TaskGrid");
@@ -59,8 +64,13 @@ internal static partial class RealHostUiAuditService
                 do
                 {
                     await WaitForRenderAsync(dashboard.Dispatcher);
-                    if (test()) return;
+                    if (test())
+                    {
+                        waits.Add(new { Stage = stage, Expectation = expectation, ElapsedMs = clock.ElapsedMilliseconds, Matched = true });
+                        return;
+                    }
                 } while (clock.Elapsed < TimeSpan.FromSeconds(7));
+                waits.Add(new { Stage = stage, Expectation = expectation, ElapsedMs = clock.ElapsedMilliseconds, Matched = false });
                 throw new TimeoutException(expectation);
             }
 
@@ -101,6 +111,13 @@ internal static partial class RealHostUiAuditService
                     KnownTaskVisible = RowIds().Contains(taskId), VisibleResultIds = RowIds(),
                     SelectedTaskId = model.SelectedTask?.TaskId, model.TaskTotalCount, model.TaskLoadedSummary,
                     model.TaskStatusFilter, SearchIsExactKnownId = model.TaskSearchText == taskId,
+                    model.TaskHistoryScope, model.TaskHistoryRange,
+                    SearchControlHasExactKnownId = Control<TextBox>("TaskSearchTextBox").Text == taskId,
+                    StatusControlSelection = Control<ComboBox>("TaskStatusFilterComboBox").SelectedItem as string,
+                    PersistedSearchHasExactKnownId = model.PluginSettings.TaskSearchTextState == taskId,
+                    PersistedStatus = model.PluginSettings.TaskStatusFilterState,
+                    PersistedScope = model.PluginSettings.TaskHistoryScopeState,
+                    model.IsTaskPageLoading, model.TaskPageLoadFailed, model.IsBusy,
                     model.TaskHasActiveFilters, model.TaskPageState, VisiblePresenters = States(),
                     model.TaskPageLastUpdatedUtc, WidthDip = dashboard.ActualWidth, HeightDip = dashboard.ActualHeight,
                     ScaleX = dpi.DpiScaleX, ScaleY = dpi.DpiScaleY,
@@ -113,69 +130,131 @@ internal static partial class RealHostUiAuditService
                 && Grid().Items.OfType<TaskStatusDto>().Any(task => task.TaskId == taskId && task.State == TaskState.Succeeded));
             Record("01-default-real-worker-task", true);
 
-            stage = "all-history-exact-id";
-            var more = Control<Expander>("TaskMoreFiltersExpander");
-            hadMoreOpen = more.IsExpanded;
-            RequireHostedTaskFilter(more.IsVisible && more.IsEnabled, "Additional filters are not reachable.");
-            if (!hadMoreOpen.Value)
-            {
-                var expand = UIElementAutomationPeer.CreatePeerForElement(more)?.GetPattern(PatternInterface.ExpandCollapse) as IExpandCollapseProvider;
-                RequireHostedTaskFilter(expand != null, "More filters has no expand pattern.");
-                expand!.Expand();
-                await Wait("More filters did not expand.", () => more.IsExpanded && Control<ComboBox>("TaskHistoryScopeComboBox").IsVisible);
-            }
-            interactive = true;
-            var prior = model.TaskPageLastUpdatedUtc;
-            Pick("TaskHistoryScopeComboBox", "全部历史");
-            SetSearch(taskId);
-            await ExpectPage(prior, "Exact-ID history query did not settle to the known real task.",
-                () => model.TaskHistoryScope == "全部历史" && model.TaskSearchText == taskId && RowIds().SequenceEqual(new[] { taskId })
-                    && model.TaskTotalCount == 1);
+            await FilterToKnownTask();
+            Record("02-combined-real-worker-result", true);
 
-            stage = "combined-after-navigation";
-            prior = model.TaskPageLastUpdatedUtc;
-            Pick("TaskStatusFilterComboBox", "已完成");
-            await ExpectPage(prior, "Exact ID + completed status did not settle together.",
-                () => model.TaskStatusFilter == "已完成" && model.TaskSearchText == taskId && RowIds().SequenceEqual(new[] { taskId }));
-            dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Overview);
-            await Wait("Leaving Tasks did not change workspace.", () => model.CurrentWorkspace == WorkspaceKind.Overview && !view.IsVisible);
-            dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Tasks);
-            view = await WaitForP2ViewAsync(dashboard, typeof(TaskCenterView), WorkspaceKind.Tasks)
-                ?? throw new InvalidOperationException("Tasks did not reopen.");
-            await Wait("Returning to Tasks did not retain both filters and the result ID.",
-                () => model.TaskSearchText == taskId && model.TaskStatusFilter == "已完成"
-                    && Control<TextBox>("TaskSearchTextBox").Text == taskId
-                    && Equals(Control<ComboBox>("TaskStatusFilterComboBox").SelectedItem, "已完成")
-                    && RowIds().SequenceEqual(new[] { taskId }));
-            Record("02-combined-filters-retained", true);
-
+            // Exercise the no-match path before navigation: a navigation failure cannot
+            // otherwise tell us whether the Worker returned zero or which presenter won.
             stage = "server-no-match";
-            prior = model.TaskPageLastUpdatedUtc;
+            var prior = model.TaskPageLastUpdatedUtc;
             Pick("TaskStatusFilterComboBox", "失败");
             await ExpectPage(prior, "Mismatched failed status did not settle to zero results.",
-                () => model.TaskStatusFilter == "失败" && model.TaskSearchText == taskId && RowIds().Length == 0
+                () => model.TaskHistoryScope == "全部历史" && model.TaskStatusFilter == "失败"
+                    && model.TaskSearchText == taskId && RowIds().Length == 0
                     && model.TaskTotalCount == 0 && model.TaskHasActiveFilters);
-            // The server's empty result is *not* evidence that an unfiltered task
-            // page is empty: the known successful task was observed moments ago.
-            var falseEmpty = model.TaskPageState != "FilterEmpty" || !States().Contains("FilterEmpty");
-            Record("03-no-results-after-worker-reply", !falseEmpty);
+            var activePresenter = FindVisualChildren<WorkspaceStatePresenter>(view)
+                .SingleOrDefault(control => control.IsVisible && control.State == "FilterEmpty");
+            filteredEmptyObserved = model.TaskPageState == "FilterEmpty" && activePresenter != null
+                && !States().Contains("Empty");
+            Record("03-no-results-after-worker-reply", filteredEmptyObserved.Value);
 
             stage = "clear-and-recover";
             prior = model.TaskPageLastUpdatedUtc;
-            InvokeClear();
+            // Assert and use the presenter's own Clear when it exists. An incorrect
+            // Empty result is still marked red even if the secondary toolbar can recover.
+            if (activePresenter != null)
+            {
+                var inline = FindVisualChildren<ButtonBase>(activePresenter).SingleOrDefault(control => control.Name == "RetryButton")
+                    ?? throw new InvalidOperationException("The visible filter-empty presenter has no inline Clear.");
+                InvokeClear(inline, "清除筛选");
+                clearRoute = "inline-filter-empty";
+            }
+            else
+            {
+                InvokeClear(Control<ButtonBase>("TaskClearFiltersButton"), "清除任务筛选");
+                clearRoute = "toolbar-after-missing-inline-clear";
+            }
             await ExpectPage(prior, "The real Clear button did not recover the known result.",
                 () => !model.TaskHasActiveFilters && RowIds().Contains(taskId) && model.TaskStatusFilter == "全部"
-                    && Control<TextBox>("TaskSearchTextBox").Text.Length == 0);
+                    && model.TaskHistoryScope == "最近任务" && Control<TextBox>("TaskSearchTextBox").Text.Length == 0);
             restored = true;
             Record("04-real-clear-restored", true);
-            status = falseEmpty ? "failed" : "passed";
-            failure = falseEmpty ? "A settled filtered no-result page rendered the no-records state or lacked its no-results presenter." : null;
-            stage = falseEmpty ? "server-no-match-state" : "complete";
 
-            void InvokeClear()
+            await FilterToKnownTask();
+            restored = false;
+            stage = "combined-after-navigation";
+            Record("05-before-navigation", true);
+            Navigate("NavOverview", "打开首页");
+            await Wait("Leaving Tasks did not change workspace.", () => model.CurrentWorkspace == WorkspaceKind.Overview && !view.IsVisible);
+            Navigate("NavTasks", "打开任务中心");
+            view = await WaitForP2ViewAsync(dashboard, typeof(TaskCenterView), WorkspaceKind.Tasks)
+                ?? throw new InvalidOperationException("Tasks did not reopen.");
+            try
             {
-                var clear = Control<ButtonBase>("TaskClearFiltersButton");
-                RequireHostedTaskFilter(clear.IsVisible && clear.IsEnabled && AutomationProperties.GetName(clear) == "清除任务筛选"
+                await Wait("Returning to Tasks did not retain both filters and the result ID.",
+                    () => !model.IsTaskPageLoading && model.TaskHistoryScope == "全部历史"
+                        && model.TaskSearchText == taskId && model.TaskStatusFilter == "已完成"
+                        && Control<TextBox>("TaskSearchTextBox").Text == taskId
+                        && Equals(Control<ComboBox>("TaskStatusFilterComboBox").SelectedItem, "已完成")
+                        && RowIds().SequenceEqual(new[] { taskId }));
+                navigationRetained = true;
+            }
+            catch (TimeoutException)
+            {
+                navigationRetained = false;
+            }
+            Record("06-after-navigation", navigationRetained.Value);
+
+            stage = "final-clear";
+            if (model.TaskHasActiveFilters)
+            {
+                prior = model.TaskPageLastUpdatedUtc;
+                InvokeClear(Control<ButtonBase>("TaskClearFiltersButton"), "清除任务筛选");
+                await ExpectPage(prior, "Final Clear did not restore the synthetic default.",
+                    () => !model.TaskHasActiveFilters && RowIds().Contains(taskId));
+            }
+            restored = true;
+            status = filteredEmptyObserved == true && navigationRetained == true ? "passed" : "failed";
+            stage = status == "passed" ? "complete" : "observed-regressions";
+            failure = status == "failed"
+                ? string.Join(" ", new[]
+                {
+                    filteredEmptyObserved == false ? "Settled filtered zero rendered the wrong presenter." : null,
+                    navigationRetained == false ? "Navigation did not retain the filters and result ID." : null
+                }.Where(message => message != null))
+                : null;
+
+            async Task FilterToKnownTask()
+            {
+                stage = "all-history-exact-id";
+                var more = Control<Expander>("TaskMoreFiltersExpander");
+                if (!hadMoreOpen.HasValue) hadMoreOpen = more.IsExpanded;
+                RequireHostedTaskFilter(more.IsVisible && more.IsEnabled, "Additional filters are not reachable.");
+                if (!more.IsExpanded)
+                {
+                    var expand = UIElementAutomationPeer.CreatePeerForElement(more)?.GetPattern(PatternInterface.ExpandCollapse) as IExpandCollapseProvider;
+                    RequireHostedTaskFilter(expand != null, "More filters has no expand pattern.");
+                    expand!.Expand();
+                    await Wait("More filters did not expand.", () => more.IsExpanded && Control<ComboBox>("TaskHistoryScopeComboBox").IsVisible);
+                }
+                interactive = true;
+                var before = model.TaskPageLastUpdatedUtc;
+                Pick("TaskHistoryScopeComboBox", "全部历史");
+                SetSearch(taskId);
+                await ExpectPage(before, "Exact-ID history query did not settle to the known real task.",
+                    () => model.TaskHistoryScope == "全部历史" && model.TaskSearchText == taskId
+                        && RowIds().SequenceEqual(new[] { taskId }) && model.TaskTotalCount == 1);
+
+                stage = "combined-real-worker-result";
+                before = model.TaskPageLastUpdatedUtc;
+                Pick("TaskStatusFilterComboBox", "已完成");
+                await ExpectPage(before, "Exact ID + completed status did not settle together.",
+                    () => model.TaskStatusFilter == "已完成" && model.TaskSearchText == taskId && RowIds().SequenceEqual(new[] { taskId }));
+            }
+
+            void Navigate(string elementName, string accessibleName)
+            {
+                var nav = FindVisualChildren<RadioButton>(dashboard).SingleOrDefault(control => control.Name == elementName);
+                RequireHostedTaskFilter(nav != null && nav.IsVisible && nav.IsEnabled
+                    && AutomationProperties.GetName(nav) == accessibleName, "The actual navigation control is unavailable: " + elementName);
+                var select = UIElementAutomationPeer.CreatePeerForElement(nav!)?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
+                RequireHostedTaskFilter(select != null, "Navigation has no selection automation pattern: " + elementName);
+                select!.Select();
+            }
+
+            void InvokeClear(ButtonBase clear, string accessibleName)
+            {
+                RequireHostedTaskFilter(clear.IsVisible && clear.IsEnabled && AutomationProperties.GetName(clear) == accessibleName
                     && ReferenceEquals(clear.Command, model.ClearTaskFiltersCommand)
                     && clear.Command.CanExecute(clear.CommandParameter), "The accessible production Clear command is not reachable.");
                 var peer = UIElementAutomationPeer.CreatePeerForElement(clear)?.GetPattern(PatternInterface.Invoke) as IInvokeProvider;
@@ -205,6 +284,8 @@ internal static partial class RealHostUiAuditService
             UiDiagnosticsExporters.WriteJson(new
             {
                 Status = status, Stage = stage, Failure = failure, RestoredDefaultFilters = restored,
+                FilteredEmptyObserved = filteredEmptyObserved, NavigationRetainedFilters = navigationRetained, ClearRoute = clearRoute,
+                ElapsedMs = probeClock.ElapsedMilliseconds, Waits = waits,
                 Commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"),
                 TaskId = taskId, Source = "EmbeddedPlaynite-ProductionControls-RealPrivateWorkerTaskQuery",
                 Input = "WPF controls and automation providers; no physical input and no task command",
