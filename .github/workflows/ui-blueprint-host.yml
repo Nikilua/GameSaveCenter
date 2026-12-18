@@ -231,16 +231,19 @@ jobs:
       ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/ui-blueprint-20261215' && github.base_ref == 'main') ||
        (github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted && !github.event.forced && github.event.after == github.sha))
     name: Playnite 10.56（${{ matrix.stage }}）
-    runs-on: ${{ matrix.stage == 'after-wide' && 'windows-2025-vs2026' || 'windows-latest' }}
-    continue-on-error: ${{ matrix.stage == 'after-wide' }}
+    runs-on: ${{ (matrix.stage == 'after-wide' || matrix.stage == 'after-wide-light') && 'windows-2025-vs2026' || 'windows-latest' }}
+    continue-on-error: ${{ matrix.stage == 'after-wide' || matrix.stage == 'after-wide-light' }}
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        stage: ${{ fromJSON(github.event_name == 'push' && '["root-entry"]' || '["after","after-light-reduced","root-entry","backup-smoke","after-wide"]') }}
+        stage: ${{ fromJSON(github.event_name == 'push' && '["root-entry"]' || '["after","after-light-reduced","root-entry","backup-smoke","after-wide","after-wide-light"]') }}
     env:
       GSC_BLUEPRINT_EXPECTED_SHA: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
-      GSC_BLUEPRINT_STAGE: ${{ matrix.stage }}
+      # The additional theme uses the same restricted wide-host fixture code,
+      # with a separate pristine runner/profile and distinct evidence artifacts.
+      GSC_BLUEPRINT_STAGE: ${{ matrix.stage == 'after-wide-light' && 'after-wide' || matrix.stage }}
+      GSC_BLUEPRINT_WIDE_THEME: ${{ matrix.stage == 'after-wide-light' && 'Light' || 'Dark' }}
     steps:
       - name: 检出精确验收版本
         uses: actions/checkout@v4
@@ -248,7 +251,7 @@ jobs:
           ref: ${{ env.GSC_BLUEPRINT_EXPECTED_SHA }}
           persist-credentials: false
       - name: 探测一次性托管 Windows 的真实 1920×1080 工作区
-        if: matrix.stage == 'after-wide'
+        if: env.GSC_BLUEPRINT_STAGE == 'after-wide'
         id: wide-display
         shell: pwsh
         timeout-minutes: 3
@@ -258,7 +261,7 @@ jobs:
               $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_EVENT_NAME -ne 'pull_request' -or
               $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter' -or
               $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215' -or $env:GITHUB_BASE_REF -ne 'main' -or
-              $env:GSC_BLUEPRINT_STAGE -ne 'after-wide') { throw '只允许授权 PR 的一次性 Windows 托管作业。' }
+              $env:GSC_BLUEPRINT_STAGE -ne 'after-wide' -or $env:GSC_BLUEPRINT_WIDE_THEME -notin 'Dark', 'Light') { throw '只允许授权 PR 的一次性 Windows 托管作业。' }
           $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
           $commit = (& git rev-parse --verify HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
@@ -270,7 +273,7 @@ jobs:
           Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
           $out = New-Item -ItemType Directory -Path (Join-Path $PWD 'artifacts/ui-qa/blueprint-wide-display')
           $report = [ordered]@{
-            Commit = $commit; Status = 'display-preflight-not-verified'
+            Commit = $commit; Status = 'display-preflight-not-verified'; ExpectedTheme = $env:GSC_BLUEPRINT_WIDE_THEME
             RequestedPx = @{ Width = 1920; Height = 1080 }; RequiredWorkAreaAt100Percent = @{ Width = 1647; Height = 902 }
             Runner = @{ Environment = $env:RUNNER_ENVIRONMENT; ImageOS = $env:ImageOS; ImageVersion = $env:ImageVersion }
             Before = $null; After = $null; Diagnostic = $null
@@ -317,12 +320,12 @@ jobs:
             $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'display.json') -Encoding utf8
           }
       - name: 安装构建 SDK
-        if: matrix.stage != 'after-wide' || steps.wide-display.outputs.ready == 'true'
+        if: env.GSC_BLUEPRINT_STAGE != 'after-wide' || steps.wide-display.outputs.ready == 'true'
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
       - name: 下载并验证官方 Playnite 10.56 便携包
-        if: matrix.stage != 'after-wide' || steps.wide-display.outputs.ready == 'true'
+        if: env.GSC_BLUEPRINT_STAGE != 'after-wide' || steps.wide-display.outputs.ready == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -355,7 +358,7 @@ jobs:
           "GSC_BLUEPRINT_HOST_EXE=$($exe[0].FullName)" >> $env:GITHUB_ENV
           "GSC_BLUEPRINT_HOST_ARCHIVE=$archive" >> $env:GITHUB_ENV
       - name: 独立 Playnite 配置与合成库的页面截图
-        if: matrix.stage == 'after' || matrix.stage == 'after-light-reduced' || (matrix.stage == 'after-wide' && steps.wide-display.outputs.ready == 'true')
+        if: matrix.stage == 'after' || matrix.stage == 'after-light-reduced' || (env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true')
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -383,10 +386,11 @@ jobs:
             # 1 = Light, 2 = Dark. The audit replaces the empty Worker path with the isolated copy.
             $pluginConfig = Join-Path $marker.Path 'ExtensionsData/66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
             New-Item -ItemType Directory -Path $pluginConfig | Out-Null
-            $light = $env:GSC_BLUEPRINT_STAGE -in 'before-light-reduced', 'after-light-reduced'
+            $reduced = $env:GSC_BLUEPRINT_STAGE -in 'before-light-reduced', 'after-light-reduced'
+            $light = $reduced -or ($env:GSC_BLUEPRINT_STAGE -eq 'after-wide' -and $env:GSC_BLUEPRINT_WIDE_THEME -eq 'Light')
             @{
               ThemeMode = if ($light) { 1 } else { 2 }
-              EnableUiAnimations = -not $light
+              EnableUiAnimations = -not $reduced
               WorkerExecutable = ''
             } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $pluginConfig 'config.json') -Encoding utf8NoBOM
           }
@@ -430,7 +434,7 @@ jobs:
             }
           }
       - name: 核实宽屏历史夹具的宿主尺寸、工作区、DPI 和图像
-        if: matrix.stage == 'after-wide' && steps.wide-display.outputs.ready == 'true'
+        if: env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -439,6 +443,7 @@ jobs:
           $out = Join-Path $PWD 'artifacts/ui-qa/blueprint-wide-display/wide-history-validation.json'
           $proof = [ordered]@{
             Commit = $env:GSC_BLUEPRINT_EXPECTED_SHA; Status = 'host-geometry-not-verified'
+            ExpectedTheme = $env:GSC_BLUEPRINT_WIDE_THEME; ObservedTheme = $null; AnimationsEnabled = $null
             Scope = '100% DPI; embedded Playnite dashboard geometry, not a desktop screenshot or high DPI evaluation'
             Checked = @(); Diagnostic = $null
           }
@@ -446,6 +451,14 @@ jobs:
             $summary = Get-Content -LiteralPath (Join-Path $evidence 'summary.json') -Raw | ConvertFrom-Json
             if (-not $summary.EmbeddedDashboardCaptured -or $summary.EmbeddedDashboardOrigin -ne 'EmbeddedPlaynite' -or
                 $summary.CommitSha -ne $proof.Commit) { throw '不是本次的真实 Playnite 宿主截图。' }
+            $appearance = Get-Content -LiteralPath (Join-Path $evidence 'metadata.json') -Raw | ConvertFrom-Json
+            $proof.ObservedTheme = $appearance.ThemeMode
+            $proof.AnimationsEnabled = $appearance.AnimationsEnabled
+            if ($proof.ExpectedTheme -notin 'Light', 'Dark' -or $proof.ObservedTheme -ne $proof.ExpectedTheme -or
+                $proof.AnimationsEnabled -ne $true -or $appearance.ThemeOverrideApplied -ne $false -or
+                $appearance.CaptureOrigin -ne 'EmbeddedPlaynite' -or $appearance.CommitSha -ne $proof.Commit) {
+              throw "真实宿主没有使用本次预期主题和普通动效：$($proof.ExpectedTheme)。"
+            }
             $cases = @(Get-Content -LiteralPath (Join-Path $detail 'fixture-captures.json') -Raw | ConvertFrom-Json)
             foreach ($target in @(@{ Width = 1280; Height = 800 }, @{ Width = 1600; Height = 900 })) {
               foreach ($label in 'A1', 'B7') {
@@ -454,7 +467,8 @@ jobs:
                 if ($match.Count -ne 1) { throw "缺少唯一宽屏宿主记录：$label / $($target.Width)×$($target.Height)" }
                 $item = $match[0]
                 $stem = "$label-$($target.Width)x$($target.Height)-requested"
-                if ($item.Status -ne 'measured-exact-content-size' -or $item.Count -ne $expectedRows -or
+                if ($item.Status -ne 'measured-exact-content-size' -or $item.theme -ne $proof.ExpectedTheme -or
+                    $item.Count -ne $expectedRows -or
                     $item.Image -ne "$stem.png" -or $null -eq $item.WorkArea -or $null -eq $item.Host -or
                     [math]::Abs($item.ActualWidth - $target.Width) -gt 2 -or [math]::Abs($item.ActualHeight - $target.Height) -gt 2 -or
                     $item.Host.ActualWidth -lt $item.ActualWidth -or $item.Host.ActualHeight -lt $item.ActualHeight -or
@@ -800,7 +814,7 @@ jobs:
           path: artifacts/backup-smoke-*/**
           if-no-files-found: warn
           retention-days: 7
-      - name: 第三轮路径忽略、进程重启与双目录恢复
+      - name: 第三轮路径忽略、进程重启与撤销
         if: matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
         timeout-minutes: 8
         shell: pwsh
@@ -950,15 +964,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: 保存宽屏预检和实测验收
-        if: always() && matrix.stage == 'after-wide'
+        if: always() && env.GSC_BLUEPRINT_STAGE == 'after-wide'
         uses: actions/upload-artifact@v4
         with:
-          name: GameSaveCenter-blueprint-wide-display
+          name: ${{ matrix.stage == 'after-wide-light' && 'GameSaveCenter-blueprint-wide-display-light' || 'GameSaveCenter-blueprint-wide-display' }}
           path: artifacts/ui-qa/blueprint-wide-display/
           if-no-files-found: warn
           retention-days: 7
       - name: 上传验收截图与诊断
-        if: always() && matrix.stage != 'backup-smoke' && (matrix.stage != 'after-wide' || steps.wide-display.outputs.ready == 'true')
+        if: always() && matrix.stage != 'backup-smoke' && (env.GSC_BLUEPRINT_STAGE != 'after-wide' || steps.wide-display.outputs.ready == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: GameSaveCenter-blueprint-host-${{ matrix.stage }}

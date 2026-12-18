@@ -151,6 +151,7 @@ internal static partial class RealHostUiAuditService
         var scroll = saves?.FindName("SaveHistoryPageScrollViewer") as ScrollViewer;
         var offset = scroll?.VerticalOffset ?? 0;
         var selected = (grid?.SelectedItem as BackupVersionDto)?.BackupId;
+        var toastObstructions = new List<object>();
         string? closed = null, opened = null;
         string? openLabel = null, closeLabel = null, closeControl = null;
         var status = "details-toggle-unavailable-in-this-layout";
@@ -185,7 +186,7 @@ internal static partial class RealHostUiAuditService
         {
             if (inspector.IsVisible)
                 await TryCloseAsync();
-            await RevealAsync(button);
+            await PrepareReplayAsync(button);
             if (!inspector.IsVisible && CanReplay(button) && SameSelection())
             {
                 openLabel = Label(button);
@@ -230,7 +231,7 @@ internal static partial class RealHostUiAuditService
             OpenControl = button.Name, OpenLabel = openLabel, CloseControl = closeControl, CloseLabel = closeLabel,
             InspectorRestoredClosed = !inspector.IsVisible, SelectionRestored = SameSelection(),
             FocusRestoredToOpenControl = button.IsKeyboardFocusWithin,
-            FourthRowAndFilterExercised = false };
+            FourthRowAndFilterExercised = false, ToastObstructions = toastObstructions };
 
         bool WideVersionIdInViewport() => FindVisualChildren<TextBlock>(inspector).Any(text =>
             AutomationProperties.GetName(text) == "所选版本编号"
@@ -246,7 +247,7 @@ internal static partial class RealHostUiAuditService
             var focusOnClose = false;
             try
             {
-                await RevealAsync(close);
+                await PrepareReplayAsync(close);
                 if (CanReplay(close) && SameSelection())
                 {
                     closeLabel = Label(close);
@@ -255,7 +256,7 @@ internal static partial class RealHostUiAuditService
                     focusOnReopen = reopen.IsKeyboardFocusWithin;
                     if (collapsedWithSameSelection)
                         closed = SaveVariant("closed");
-                    await RevealAsync(reopen);
+                    await PrepareReplayAsync(reopen);
                     wideStatus = !collapsedWithSameSelection ? "wide-close-or-selection-unverified" : "wide-reopen-control-not-hit-testable";
                     if (collapsedWithSameSelection && CanReplay(reopen))
                     {
@@ -284,7 +285,7 @@ internal static partial class RealHostUiAuditService
                 {
                     if (!inspector.IsVisible && SameSelection())
                     {
-                        await RevealAsync(reopen);
+                        await PrepareReplayAsync(reopen);
                         if (CanReplay(reopen))
                             await ToggleAsync(reopen, true);
                     }
@@ -313,7 +314,7 @@ internal static partial class RealHostUiAuditService
                 ReopenedWithSameSelection = reopenedWithSameSelection,
                 FocusRestoredToOpenControl = focusOnReopen, FocusMovedToCloseControl = focusOnClose,
                 SelectionRestored = initialLayoutRestored, InitialOpenLayoutRestored = initialLayoutRestored,
-                OpenCloseVerified = verified
+                OpenCloseVerified = verified, ToastObstructions = toastObstructions
             };
         }
 
@@ -338,10 +339,10 @@ internal static partial class RealHostUiAuditService
             // the original trigger. Never click through it or bypass it with a flag.
             if (closeButton != null)
             {
-                await RevealAsync(closeButton);
+                await PrepareReplayAsync(closeButton);
                 return CanReplay(closeButton) ? closeButton : null;
             }
-            await RevealAsync(button);
+            await PrepareReplayAsync(button);
             return CanReplay(button) ? button : null; // Legacy layout only.
         }
 
@@ -350,6 +351,13 @@ internal static partial class RealHostUiAuditService
             var target = await FindCloseAsync();
             if (target != null && SameSelection())
                 await ToggleAsync(target, false);
+        }
+
+        async Task PrepareReplayAsync(ButtonBase control)
+        {
+            await RevealAsync(control);
+            if (!CanReplay(control))
+                await ClearHistoryReplayToastAsync(dashboard, control, directory, stem, toastObstructions);
         }
 
         async Task RevealAsync(FrameworkElement element)
