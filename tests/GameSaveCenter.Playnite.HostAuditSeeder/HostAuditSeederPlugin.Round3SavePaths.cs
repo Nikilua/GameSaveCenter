@@ -8,6 +8,8 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
@@ -22,6 +24,7 @@ public sealed partial class HostAuditSeederPlugin
             || Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") != "pull_request") return;
 
         string? resultPath = null;
+        FrameworkElement? verifiedDashboard = null;
         var evidence = new Dictionary<string, object> { ["RunId"] = runId, ["Phase"] = phase, ["Status"] = "failed" };
         try
         {
@@ -116,6 +119,7 @@ public sealed partial class HostAuditSeederPlugin
             Require(assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.EndsWith("+" + commit, StringComparison.OrdinalIgnoreCase) == true,
                 "Loaded product identity differs.");
             evidence["PluginSHA256"] = Digest(assembly.Location);
+            verifiedDashboard = dashboard;
             var vm = Value(dashboard, "ViewModelForAudit");
             var plugin = Value(dashboard, "PluginForAudit");
             var type = Assembly.Load(assembly.GetReferencedAssemblies().Single(item => item.Name == "GameSaveCenter.Contracts"))
@@ -155,19 +159,55 @@ public sealed partial class HostAuditSeederPlugin
                 control!.BringIntoView();
                 Invoke(control);
             }
+            TabControl? Tabs() => Nodes(dashboard).OfType<TabControl>()
+                .SingleOrDefault(control => control.Name == "SaveWorkspaceTabs" && control.IsVisible && control.IsLoaded);
+            async Task SelectTab(int index, string title)
+            {
+                TabItem? item = null;
+                await WaitFor(() => (item = Tabs()?.Items[index] as TabItem)?.IsVisible == true
+                    && item.IsEnabled && Equals(item.Header, title), "The expected production tab is not visible: " + title);
+                if (!item!.IsSelected)
+                {
+                    var provider = UIElementAutomationPeer.CreatePeerForElement(item)?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
+                    Require(provider != null, "The production tab lacks a selection automation provider: " + title);
+                    provider!.Select();
+                }
+                await WaitFor(() => item.IsSelected && Tabs()?.SelectedIndex == index && Equals(Value(vm, "SaveTabIndex"), index),
+                    "The production tab and model have different selected indices: " + title);
+            }
             async Task Select(Guid game)
             {
-                Workspace(dashboard, "Saves");
-                Set(vm, "SaveTabIndex", 1);
+                evidence["SelectingGame"] = game.ToString("D");
                 var picker = Value(vm, "GamePicker");
                 object? selected = null;
                 await WaitFor(() => (selected = Items(picker, "Items").Select(item => Value(item, "Game"))
                     .SingleOrDefault(item => GameIs(item, game))) != null, "Synthetic game not in production picker.");
+                // Route the actual model selection first; entering Saves starts its reads
+                // for this game, not for the dashboard's previous/initial selection.
                 Set(vm, "SelectedGame", selected);
-                await WaitFor(() => Ready(game) && CandidateGrid() != null
-                    && FindAction(dashboard, vm, "DetectPathsCommand", "立即扫描存档路径") != null
-                    && Action("ToggleIgnoredCandidatesCommand") != null && Summary().StartsWith("待处理 · ", StringComparison.Ordinal),
-                    "The visible paths tab did not load the expected game and filter.");
+                await WaitFor(() => GameIs(Value(vm, "SelectedGame"), game), "The requested synthetic game was not selected.");
+                if (!Equals(Value(vm, "CurrentWorkspace")?.ToString(), "Saves"))
+                    Workspace(dashboard, "Saves");
+                await SelectTab(1, "路径与校验");
+                await WaitFor(() =>
+                {
+                    var gameMatches = GameIs(Value(vm, "SelectedGame"), game);
+                    var busy = Equals(Value(vm, "IsBusy"), true);
+                    var gridVisible = CandidateGrid() != null;
+                    var scanAvailable = FindAction(dashboard, vm, "DetectPathsCommand", "立即扫描存档路径") != null;
+                    var filterAvailable = Action("ToggleIgnoredCandidatesCommand") != null;
+                    // Assert the product's default; do not programmatically set a filter.
+                    var defaultPending = Summary().StartsWith("待处理 · ", StringComparison.Ordinal);
+                    evidence["PathsReadyGameMatches"] = gameMatches;
+                    evidence["PathsReadyBusy"] = busy;
+                    evidence["PathsReadyWorkerOffline"] = Equals(Value(vm, "IsWorkerOffline"), true);
+                    evidence["PathsReadyDetailsState"] = Value(vm, "SaveDetailsState") as string ?? "unknown";
+                    evidence["PathsReadyGridVisible"] = gridVisible;
+                    evidence["PathsReadyScanAvailable"] = scanAvailable;
+                    evidence["PathsReadyFilterAvailable"] = filterAvailable;
+                    evidence["PathsReadyDefaultPending"] = defaultPending;
+                    return gameMatches && !busy && gridVisible && scanAvailable && filterAvailable && defaultPending;
+                }, "The visible paths tab did not load the expected game and default filter.");
             }
             async Task Expect(Guid game, string filter, int pending, int dropped, string? state)
             {
@@ -221,18 +261,19 @@ public sealed partial class HostAuditSeederPlugin
                 await Expect(game, "待处理", 0, 1, null);
             }
 
+            evidence["Stage"] = "select-production-paths";
             await Select(c.Id);
             if (phase == "before")
             {
                 evidence["Stage"] = "initial-scan-and-ignore";
                 await Expect(c.Id, "待处理", 0, 0, null);
                 var originalFilter = Summary();
-                Set(vm, "SaveTabIndex", 0);
+                await SelectTab(0, "历史版本");
                 await WaitFor(() => Ready(c.Id) && Grid(dashboard) is DataGrid history && history.Items.Count == 0
                     && Convert.ToInt32(Value(vm, "BackupHistoryTotalCount")) == 0, "C initially has history.");
                 evidence["InitialHistoryCount"] = 0;
                 evidence["InitialFilter"] = originalFilter;
-                Set(vm, "SaveTabIndex", 1);
+                await SelectTab(1, "路径与校验");
                 await Scan(c.Id, 1, 1);
                 await Expect(c.Id, "待处理", 1, 0, "Pending");
                 Capture(dashboard, directory, "round3-path-01-new");
@@ -247,7 +288,7 @@ public sealed partial class HostAuditSeederPlugin
                 }
                 evidence["RescansAfterIgnore"] = 2;
                 evidence["Stage"] = "switch-tab-and-game";
-                Set(vm, "SaveTabIndex", 0);
+                await SelectTab(0, "历史版本");
                 await WaitFor(() => Grid(dashboard) != null, "Could not switch away from paths.");
                 await Select(a.Id);
                 await Expect(a.Id, "待处理", 0, 0, null);
@@ -291,6 +332,11 @@ public sealed partial class HostAuditSeederPlugin
         {
             // Gate failure diagnostics describe stages, not arbitrary dialog or game contents.
             evidence["Diagnostic"] = exception.GetBaseException().Message;
+            if (verifiedDashboard?.IsVisible == true && resultPath != null)
+            {
+                try { Capture(verifiedDashboard, directory, "round3-path-failed-" + phase); }
+                catch { /* Preserve the original failure, never treat a diagnostic image as passing. */ }
+            }
         }
         finally
         {
