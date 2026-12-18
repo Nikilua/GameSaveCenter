@@ -847,6 +847,41 @@ jobs:
           path: artifacts/round3-path-*/**
           if-no-files-found: warn
           retention-days: 7
+      - name: 第三轮实际设置取消、保存、重开与宿主重启
+        if: ${{ !cancelled() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request' }}
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifacts = Join-Path $PWD 'artifacts'
+          $package = Join-Path $artifacts 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-blueprint-ludusavi-v0.31.0-win64.zip'
+          if (@(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round3-settings-*').Count -ne 0) {
+            throw '设置探针不能使用旧证据。'
+          }
+          & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -Round3Settings -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
+          if ($LASTEXITCODE -ne 0) { throw '第三轮设置流程未验证，见两阶段原始证据。' }
+          $output = @(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round3-settings-*')
+          if ($output.Count -ne 1) { throw '缺少唯一第三轮设置证据目录。' }
+          $runner = Get-Content -LiteralPath (Join-Path $output[0].FullName 'runner.json') -Raw | ConvertFrom-Json
+          $before = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round3-settings-before.json') -Raw | ConvertFrom-Json
+          $after = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round3-settings-after.json') -Raw | ConvertFrom-Json
+          if ($runner.Commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or $runner.Result -ne 'passed' -or
+              $runner.Phases.before.Shutdown -ne 'graceful' -or $runner.Phases.after.Shutdown -ne 'graceful' -or
+              $before.Status -ne 'passed' -or $after.Status -ne 'passed' -or
+              $before.ConfigInitialSha256 -ne $before.ConfigAfterCancelSha256 -or $before.ConfigAfterSaveSha256 -ne $after.ConfigInitialSha256 -or
+              $before.PrivateWorkerSavedInterval -ne 47 -or $after.InitialInterval -ne 47 -or
+              $before.InvalidNumericInputRejectedWithoutMutation -ne $true -or $runner.Images.Count -ne 4) {
+            throw '缺少设置写入/取消、重启或四张真实嵌入设置截图。'
+          }
+      - name: 保留第三轮真实设置操作与重启证据（包括失败）
+        if: always() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-round3-settings
+          path: artifacts/round3-settings-*/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: 历史首屏合成样本（RenderHarness 离屏，非 Playnite）
         if: always() && matrix.stage == 'after'
         shell: pwsh

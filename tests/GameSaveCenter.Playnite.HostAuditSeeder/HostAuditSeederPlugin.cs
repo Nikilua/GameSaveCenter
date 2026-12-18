@@ -50,6 +50,13 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
             }
         }
 
+        var settingsPhase = Environment.GetEnvironmentVariable("GSC_ROUND3_SETTINGS_PHASE");
+        if (!string.IsNullOrEmpty(settingsPhase))
+        {
+            PlayniteApi.MainView.UIDispatcher.BeginInvoke(new Action(() => RunRound3Settings(directory, runId!, smoke, settingsPhase)));
+            return;
+        }
+
         var pathPhase = Environment.GetEnvironmentVariable("GSC_ROUND3_SAVE_PHASE");
         if (!string.IsNullOrEmpty(pathPhase))
         {
