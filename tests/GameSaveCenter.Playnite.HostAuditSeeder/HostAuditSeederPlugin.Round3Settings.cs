@@ -12,6 +12,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Interop;
+using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace GameSaveCenter.Playnite.HostAuditSeeder;
@@ -25,15 +26,17 @@ public sealed partial class HostAuditSeederPlugin
 
     private sealed class HostedSettings
     {
-        public HostedSettings(Window window, FrameworkElement view)
+        public HostedSettings(Window window, FrameworkElement view, DispatcherOperation modal)
         {
             Window = window;
+            Modal = modal;
             View = view;
             Interval = (TextBox)view.FindName("DefaultBackupIntervalMinutesTextBox");
             Tabs = (ListBox)view.FindName("SettingsSectionTabs");
         }
 
         public Window Window { get; }
+        public DispatcherOperation Modal { get; }
         public FrameworkElement View { get; }
         public TextBox Interval { get; }
         public ListBox Tabs { get; }
@@ -116,44 +119,87 @@ public sealed partial class HostAuditSeederPlugin
 
             async Task<HostedSettings> OpenSettings()
             {
-                Exception? openError = null;
-                _ = main!.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-                {
-                    try { PlayniteApi.MainView.OpenPluginSettings(SettingsAuditPluginId); }
-                    catch (Exception exception) { openError = exception; }
-                }));
+                // Playnite 10.56's OpenPluginSettings API opens PluginSettingsWindow,
+                // not AddonsWindow. Use the actual main-menu Add-ons command (also bound to F9).
+                Require(main!.DataContext?.GetType().FullName == "Playnite.DesktopApp.ViewModels.DesktopAppViewModel",
+                    "The main Playnite command owner was not found.");
+                var addons = Value(main.DataContext, "OpenAddonsCommand") as ICommand;
+                Require(addons?.CanExecute(null) == true, "The Playnite Add-ons menu command is not available.");
+                Require(!Application.Current.Windows.OfType<Window>().Any(window => window.IsVisible
+                    && window.GetType().FullName == "Playnite.DesktopApp.Windows.AddonsWindow"),
+                    "A different Add-ons window is already open.");
+                var modal = main.Dispatcher.InvokeAsync(() => addons!.Execute(null), DispatcherPriority.Background);
+                evidence["SettingsOpenProgress"] = "host-addons-command-invoked";
+
                 Window? host = null;
+                await WaitFor(() =>
+                {
+                    if (modal.Task.IsFaulted)
+                        throw new InvalidOperationException("The Playnite Add-ons menu command failed.", modal.Task.Exception);
+                    if (modal.Status is DispatcherOperationStatus.Completed or DispatcherOperationStatus.Aborted)
+                        throw new InvalidOperationException("The Playnite Add-ons command returned before exposing the real modal window.");
+                    host = Application.Current.Windows.OfType<Window>().SingleOrDefault(window => window.IsVisible
+                        && window.GetType().FullName == "Playnite.DesktopApp.Windows.AddonsWindow"
+                        && window.GetType().Assembly == main.GetType().Assembly
+                        && new WindowInteropHelper(window).Handle != IntPtr.Zero
+                        && window.DataContext?.GetType().FullName == "Playnite.DesktopApp.ViewModels.AddonsViewModel");
+                    return host != null;
+                }, "Could not observe the Playnite Add-ons modal window.");
+                evidence["SettingsOpenProgress"] = "native-addons-window-verified";
+
+                // This is the real AddonsWindow tree and its GenericPlugins data binding.
+                // Match the exact loaded plugin object plus its GUID, never a localized caption.
+                TreeViewItem? group = null;
+                await WaitFor(() => (group = Nodes(host!).OfType<TreeViewItem>().SingleOrDefault(item =>
+                    item.IsVisible && ReferenceEquals(item.DataContext, host!.DataContext)
+                    && BindingOperations.GetBinding(item, ItemsControl.ItemsSourceProperty)?.Path.Path == "GenericPlugins")) != null,
+                    "The Playnite installed plugin settings branch did not materialize.");
+                var entry = group!.Items.Cast<object>().SingleOrDefault(item =>
+                    ReferenceEquals(Value(item, "Plugin"), plugin)
+                    && Equals(Value(plugin, "Id"), SettingsAuditPluginId));
+                Require(entry != null, "The exact installed GameSaveCenter plugin is absent from the settings tree.");
+                group.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
+                TreeViewItem? container = null;
+                await WaitFor(() => (container = group.ItemContainerGenerator.ContainerFromItem(entry) as TreeViewItem) is TreeViewItem node
+                    && node.IsVisible && node.IsEnabled && ReferenceEquals(Window.GetWindow(node), host),
+                    "The exact installed plugin's real tree row did not materialize.");
+                container!.BringIntoView();
+                container.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+                evidence["SettingsOpenProgress"] = "exact-installed-plugin-tree-item-selected";
+
                 FrameworkElement? settings = null;
                 await WaitFor(() =>
                 {
-                    if (openError != null) throw new InvalidOperationException("Playnite failed to open the plugin settings.", openError);
-                    host = Application.Current.Windows.OfType<Window>().SingleOrDefault(window => window.IsVisible
-                        && window.GetType().FullName == "Playnite.DesktopApp.Windows.AddonsWindow"
-                        && new WindowInteropHelper(window).Handle != IntPtr.Zero);
-                    settings = host == null ? null : Nodes(host).OfType<FrameworkElement>()
+                    settings = Nodes(host!).OfType<FrameworkElement>()
                         .SingleOrDefault(view => view.IsLoaded && view.IsVisible
                             && view.GetType().FullName == "GameSaveCenter.Playnite.Settings.GameSaveCenterSettingsView"
                             && ReferenceEquals(view.DataContext, pluginSettings) && ReferenceEquals(Window.GetWindow(view), host));
-                    return settings != null && Equals(Value(pluginSettings, "HasPendingEdit"), true);
-                }, "Could not observe actual AddonsWindow with active GameSaveCenter edit buffer.");
-                var ui = new HostedSettings(host!, settings!);
+                    return host!.IsVisible && container.IsSelected && settings != null
+                        && modal.Status == DispatcherOperationStatus.Executing
+                        && Equals(Value(pluginSettings, "HasPendingEdit"), true);
+                }, "The selected plugin did not expose its production view and active edit buffer.");
+                evidence["SettingsOpenProgress"] = "actual-plugin-edit-buffer-active";
+                evidence["SettingsRoute"] = "Playnite 10.56 main Add-ons command, native AddonsWindow settings tree, exact plugin ID";
+                var ui = new HostedSettings(host!, settings!, modal);
                 var names = ui.Tabs.Items.OfType<ListBoxItem>().Select(item => item.Content as string);
                 Require(names.SequenceEqual(new[] { "常规与目录", "备份与恢复", "外观与可访问性", "自动化与媒体", "设置迁移" }),
                     "The production settings categories no longer match the audited routes.");
                 return ui;
             }
 
-            async Task HostButton(Window window, string name)
+            async Task HostButton(HostedSettings ui, string name)
             {
                 // In Playnite 10.56 the command getters create fresh commands, so match the
                 // actual button binding, same host DataContext, live Window and CanExecute.
-                var button = Nodes(window).OfType<Button>().Single(control => control.IsVisible && control.IsEnabled
-                    && ReferenceEquals(control.DataContext, window.DataContext)
+                var button = Nodes(ui.Window).OfType<Button>().Single(control => control.IsVisible && control.IsEnabled
+                    && ReferenceEquals(control.DataContext, ui.Window.DataContext)
                     && BindingOperations.GetBinding(control, ButtonBase.CommandProperty)?.Path.Path == name);
                 Require(button.Command?.CanExecute(button.CommandParameter) == true, "Host action is not executable: " + name);
                 Invoke(button);
-                await WaitFor(() => !window.IsVisible && Equals(Value(pluginSettings, "HasPendingEdit"), false),
+                await WaitFor(() => !ui.Window.IsVisible && Equals(Value(pluginSettings, "HasPendingEdit"), false)
+                    && ui.Modal.Status == DispatcherOperationStatus.Completed,
                     "Host action did not close the settings window and finish the edit: " + name);
+                await ui.Modal.Task;
             }
 
             async Task SelectAutomation(HostedSettings ui)
@@ -195,7 +241,7 @@ public sealed partial class HostAuditSeederPlugin
                 await SelectAutomation(restarted);
                 Require(restarted.Interval.Text == SavedInterval.ToString(CultureInfo.InvariantCulture), "Restarted settings control did not load persisted value.");
                 Capture(restarted.View, directory, "round3-settings-04-restart");
-                await HostButton(restarted.Window, "CancelCommand");
+                await HostButton(restarted, "CancelCommand");
                 Require(HashConfig() == initial && await WorkerInterval() == SavedInterval, "Read-only reopen changed persisted settings.");
             }
             else
@@ -224,7 +270,7 @@ public sealed partial class HostAuditSeederPlugin
                 await EditInterval(cancelled, CancelledInterval);
                 Capture(cancelled.View, directory, "round3-settings-01-discard-draft");
                 Require(HashConfig() == initial && await WorkerInterval() == OriginalInterval, "Editing wrote the file or changed the Worker before Save.");
-                await HostButton(cancelled.Window, "CancelCommand");
+                await HostButton(cancelled, "CancelCommand");
                 Require(DraftInterval() == OriginalInterval && HashConfig() == initial
                     && await WorkerInterval() == OriginalInterval, "Playnite Cancel changed persisted or Worker settings.");
                 evidence["ConfigAfterCancelSha256"] = HashConfig();
@@ -234,7 +280,7 @@ public sealed partial class HostAuditSeederPlugin
                 Require(!ReferenceEquals(saved.Window, cancelled.Window) && DraftInterval() == OriginalInterval, "Cancel reopen did not start a new window at the original value.");
                 await EditInterval(saved, SavedInterval);
                 Capture(saved.View, directory, "round3-settings-02-save-draft");
-                await HostButton(saved.Window, "ConfirmCommand");
+                await HostButton(saved, "ConfirmCommand");
                 var afterSave = HashConfig();
                 Require(afterSave != initial, "Playnite Save did not change the scoped config.");
                 var wait = Stopwatch.StartNew();
@@ -251,7 +297,7 @@ public sealed partial class HostAuditSeederPlugin
                 Require(!ReferenceEquals(reopened.Window, saved.Window)
                     && reopened.Interval.Text == SavedInterval.ToString(CultureInfo.InvariantCulture), "Saved value was not shown on reopening settings.");
                 Capture(reopened.View, directory, "round3-settings-03-reopen-after-save");
-                await HostButton(reopened.Window, "CancelCommand");
+                await HostButton(reopened, "CancelCommand");
                 Require(HashConfig() == afterSave, "Reopening and cancelling changed persisted configuration.");
             }
             evidence["Status"] = "passed";
