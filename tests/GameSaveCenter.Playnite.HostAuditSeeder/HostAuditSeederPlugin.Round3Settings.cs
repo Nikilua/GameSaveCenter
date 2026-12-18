@@ -1,10 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -14,6 +16,7 @@ using System.Windows.Data;
 using System.Windows.Interop;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Xml;
 
 namespace GameSaveCenter.Playnite.HostAuditSeeder;
 
@@ -40,6 +43,46 @@ public sealed partial class HostAuditSeederPlugin
         public FrameworkElement View { get; }
         public TextBox Interval { get; }
         public ListBox Tabs { get; }
+    }
+
+    private sealed class PersistedAuditSettings
+    {
+        public PersistedAuditSettings(string sha256, int interval, string serializedPendingEdit)
+        {
+            Sha256 = sha256;
+            Interval = interval;
+            SerializedPendingEdit = serializedPendingEdit;
+        }
+
+        public string Sha256 { get; }
+        public int Interval { get; }
+        public string SerializedPendingEdit { get; }
+    }
+
+    private static PersistedAuditSettings ReadPersistedAuditSettings(string config)
+    {
+        RejectReparse(config);
+        using var file = File.OpenRead(config);
+        Require(file.Length > 0 && file.Length <= 1024 * 1024, "Unexpected isolated settings file size.");
+        using var snapshot = new MemoryStream((int)file.Length);
+        file.CopyTo(snapshot);
+        var bytes = snapshot.ToArray();
+        using var reader = JsonReaderWriterFactory.CreateJsonReader(bytes, new XmlDictionaryReaderQuotas());
+        var document = new XmlDocument { XmlResolver = null };
+        document.Load(reader);
+        var root = document.DocumentElement;
+        Require(root?.GetAttribute("type") == "object", "The isolated settings config is not a JSON object.");
+        var fields = root!.ChildNodes.OfType<XmlElement>().ToArray();
+        var persistedInterval = fields.SingleOrDefault(field => field.LocalName == "DefaultBackupIntervalMinutes");
+        var interval = 0;
+        Require(persistedInterval?.GetAttribute("type") == "number"
+            && int.TryParse(persistedInterval.InnerText, NumberStyles.None, CultureInfo.InvariantCulture, out interval),
+            "The persisted backup interval is missing or is not an integer.");
+        var editing = fields.SingleOrDefault(field => field.LocalName == "HasPendingEdit");
+        snapshot.Position = 0;
+        // The workflow never publishes the config, only a byte hash and these two allowlisted values.
+        return new PersistedAuditSettings(Hash(snapshot), interval, editing?.GetAttribute("type") == "boolean"
+            ? (Equals(editing.InnerText, "true") ? "true" : "false") : "absent");
     }
 
     private async void RunRound3Settings(string directory, string runId, bool smoke, string phase)
@@ -81,18 +124,26 @@ public sealed partial class HostAuditSeederPlugin
             var main = Application.Current.MainWindow;
             await WaitFor(() => main != null && new WindowInteropHelper(main).Handle != IntPtr.Zero,
                 "No actual Playnite main window.");
-            OpenSaveCenter();
-            FrameworkElement? dashboard = null;
-            await WaitFor(() => (dashboard = Nodes(main!).OfType<FrameworkElement>()
-                .SingleOrDefault(view => view.GetType().FullName == "GameSaveCenter.Playnite.Views.DashboardView"
-                    && view.IsVisible && view.IsLoaded && ReferenceEquals(Window.GetWindow(view), main))) != null,
-                "No embedded dashboard.");
-            var assembly = dashboard!.GetType().Assembly;
-            Require(IsChild(assembly.Location, Path.Combine(profile, "Extensions"))
+            // R5 exercises Settings only. Opening Dashboard loads preferences and can independently
+            // schedule SavePluginSettings, which would contaminate the exact restart byte comparison.
+            // Read the same loaded instance that Playnite's AddonsViewModel uses, without opening it.
+            object? loadedPlugin = null;
+            await WaitFor(() =>
+            {
+                var extensions = Value(main!.DataContext, "Extensions");
+                var registry = Value(extensions, "Plugins") as IDictionary;
+                loadedPlugin = Value(registry?[SettingsAuditPluginId], "Plugin");
+                return loadedPlugin != null;
+            }, "The exact installed plugin did not appear in Playnite's loaded extension registry.");
+            var plugin = loadedPlugin!;
+            var assembly = plugin.GetType().Assembly;
+            Require(plugin.GetType().FullName == "GameSaveCenter.Playnite.GameSaveCenterPlugin"
+                && Equals(Value(plugin, "Id"), SettingsAuditPluginId)
+                && IsChild(assembly.Location, Path.Combine(profile, "Extensions"))
                 && assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                     .EndsWith("+" + commit, StringComparison.OrdinalIgnoreCase) == true, "Wrong installed product identity.");
             evidence["PluginSHA256"] = Digest(assembly.Location);
-            var plugin = Value(dashboard, "PluginForAudit");
+            evidence["SettingsBaselineSource"] = "Installed Playnite extension registry; no Dashboard opened";
             var pluginSettings = Value(plugin, "Settings");
             var snapshotType = Assembly.Load(assembly.GetReferencedAssemblies().Single(item => item.Name == "GameSaveCenter.Contracts"))
                 .GetType("GameSaveCenter.Contracts.WorkerSettingsSnapshotDto", throwOnError: true)!;
@@ -221,10 +272,20 @@ public sealed partial class HostAuditSeederPlugin
             }
 
             var expected = phase == "before" ? OriginalInterval : SavedInterval;
-            Require(DraftInterval() == expected && await WorkerInterval() == expected, "Unexpected initial setting in plugin or private Worker.");
-            evidence["InitialInterval"] = expected;
-            var initial = HashConfig();
+            Require(!Nodes(main!).OfType<FrameworkElement>().Any(view => view.IsLoaded && view.IsVisible
+                && view.GetType().FullName == "GameSaveCenter.Playnite.Views.DashboardView"),
+                "The settings-only test requires Playnite's library without an active Dashboard preference writer.");
+            var loadedInterval = DraftInterval();
+            var workerInterval = await WorkerInterval();
+            var initialSnapshot = ReadPersistedAuditSettings(config);
+            var initial = initialSnapshot.Sha256;
+            evidence["InitialInterval"] = loadedInterval;
+            evidence["InitialPrivateWorkerInterval"] = workerInterval;
+            evidence["ConfigInitialInterval"] = initialSnapshot.Interval;
+            evidence["ConfigInitialSerializedPendingEdit"] = initialSnapshot.SerializedPendingEdit;
             evidence["ConfigInitialSha256"] = initial;
+            Require(loadedInterval == expected && workerInterval == expected && initialSnapshot.Interval == expected,
+                "The installed plugin, independent config read and private Worker did not agree on the initial interval.");
             if (phase == "after")
             {
                 evidence["Stage"] = "verify-different-process-and-config";
@@ -233,9 +294,15 @@ public sealed partial class HostAuditSeederPlugin
                 using var input = File.OpenRead(previous);
                 var first = (Dictionary<string, object>)Json().ReadObject(input);
                 Require(Equals(first["Status"], "passed") && Equals(first["RunId"], runId) && Equals(first["ProfileId"], profileId)
-                    && Equals(first["Commit"], commit) && !Equals(first["LaunchId"], launchId)
-                    && Convert.ToInt32(first["HostPid"], CultureInfo.InvariantCulture) != desktop.Id
-                    && Equals(first["ConfigAfterSaveSha256"], initial), "Restart does not match the saved first session.");
+                    && Equals(first["Commit"], commit) && Equals(first["Phase"], "before") && Equals(first["PipeName"], pipe)
+                    && Equals(first["PluginSHA256"], evidence["PluginSHA256"])
+                    && !Equals(first["LaunchId"], launchId) && Convert.ToInt32(first["HostPid"], CultureInfo.InvariantCulture) != desktop.Id,
+                    "Restart did not verify the same isolated input and a different actual host process.");
+                evidence["PriorSavedConfigSha256"] = first["ConfigAfterSaveSha256"];
+                evidence["PriorSavedConfigSerializedPendingEdit"] = first["ConfigAfterSaveSerializedPendingEdit"];
+                Require(Convert.ToInt32(first["ConfigAfterSaveInterval"], CultureInfo.InvariantCulture) == SavedInterval
+                    && Equals(first["ConfigAfterSaveSha256"], initial),
+                    "The saved config bytes changed between sessions; exact restart SHA-256 did not match.");
                 evidence["Stage"] = "read-actual-control-after-restart";
                 var restarted = await OpenSettings();
                 await SelectAutomation(restarted);
@@ -281,15 +348,19 @@ public sealed partial class HostAuditSeederPlugin
                 await EditInterval(saved, SavedInterval);
                 Capture(saved.View, directory, "round3-settings-02-save-draft");
                 await HostButton(saved, "ConfirmCommand");
-                var afterSave = HashConfig();
-                Require(afterSave != initial, "Playnite Save did not change the scoped config.");
+                var savedSnapshot = ReadPersistedAuditSettings(config);
+                var afterSave = savedSnapshot.Sha256;
+                evidence["ConfigAfterSaveInterval"] = savedSnapshot.Interval;
+                evidence["ConfigAfterSaveSerializedPendingEdit"] = savedSnapshot.SerializedPendingEdit;
+                evidence["ConfigAfterSaveSha256"] = afterSave;
+                Require(afterSave != initial && savedSnapshot.Interval == SavedInterval,
+                    "Playnite Save did not write the new interval into the scoped config.");
                 var wait = Stopwatch.StartNew();
                 while (await WorkerInterval() != SavedInterval)
                 {
                     if (wait.Elapsed > TimeSpan.FromSeconds(15)) throw new TimeoutException("The private Worker did not read the saved interval.");
                     await Task.Delay(200);
                 }
-                evidence["ConfigAfterSaveSha256"] = afterSave;
                 evidence["PrivateWorkerSavedInterval"] = SavedInterval;
                 evidence["Stage"] = "reopen-read-after-save";
                 var reopened = await OpenSettings();
