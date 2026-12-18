@@ -244,16 +244,49 @@ public sealed partial class HostAuditSeederPlugin
                 }
                 finally { observer.PropertyChanged -= change; }
             }
-            async Task PickRow(Guid game, string state)
+            async Task Decide(Guid game, string state, string command, string title, string? screenshot = null)
             {
                 var grid = CandidateGrid()!;
                 var row = grid.Items.Cast<object>().Single();
                 Require(Matches(row, game, state), "Wrong game, path, or state on candidate row.");
                 grid.ScrollIntoView(row);
-                grid.SelectedItem = row;
-                await WaitFor(() => ReferenceEquals(Value(vm, "SelectedCandidate"), row)
-                    && grid.ItemContainerGenerator.ContainerFromItem(row) is DataGridRow visual && visual.IsVisible
-                    && PresentationSource.FromVisual(visual) != null, "The candidate was not realized in production WPF.");
+                await WaitFor(() => grid.ItemContainerGenerator.ContainerFromItem(row) is DataGridRow visual
+                    && visual.IsVisible && PresentationSource.FromVisual(visual) != null,
+                    "The candidate was not realized in production WPF.");
+                if (!ReferenceEquals(grid.SelectedItem, row))
+                {
+                    var item = UIElementAutomationPeer.CreatePeerForElement(grid)?.GetChildren()
+                        ?.OfType<DataGridItemAutomationPeer>().SingleOrDefault(peer => ReferenceEquals(peer.Item, row));
+                    var selection = item?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
+                    Require(selection != null, "No logical selection peer for the exact candidate.");
+                    selection!.Select();
+                }
+                bool SameCandidate() => Ready(game) && ReferenceEquals(grid.SelectedItem, row)
+                    && ReferenceEquals(Value(vm, "SelectedCandidate"), row) && Matches(row, game, state);
+                await WaitFor(SameCandidate, "The selected game and candidate did not agree.");
+
+                ButtonBase? disclosure = null;
+                ButtonBase? decision = null;
+                await WaitFor(() => SameCandidate() && ((decision = Action(command)) != null
+                    || (disclosure = Nodes(dashboard).OfType<ButtonBase>().SingleOrDefault(button =>
+                        button.Name == "SaveCandidateCompactDetailsButton" && button.IsVisible && button.IsEnabled
+                        && Equals(button.Content, "查看候选详情 ›"))) != null),
+                    "Neither the production decision nor its candidate-details launcher was available.");
+                evidence["DecisionEntry"] = decision == null ? "compact-details-disclosure" : "visible-inspector";
+                if (decision == null)
+                {
+                    disclosure!.BringIntoView();
+                    Require(SameCandidate(), "Candidate changed before viewing its details.");
+                    Invoke(disclosure);
+                }
+                await WaitFor(() => SameCandidate() && (decision = Action(command)) != null
+                    && Equals(decision.Content, title) && PresentationSource.FromVisual(decision) != null,
+                    "The production inspector did not expose " + title + " for the exact selected candidate.");
+                decision!.BringIntoView();
+                if (screenshot != null) Capture(dashboard, directory, screenshot);
+                Require(SameCandidate() && ReferenceEquals(Action(command), decision),
+                    "Candidate or control changed before deciding.");
+                Invoke(decision);
             }
             async Task CheckIgnored(Guid game, string? screenshot = null)
             {
@@ -283,9 +316,7 @@ public sealed partial class HostAuditSeederPlugin
                 await SelectTab(1, "路径与校验");
                 await Scan(c.Id, 1, 1);
                 await Expect(c.Id, "待处理", 1, 0, "Pending");
-                Capture(dashboard, directory, "round3-path-01-new");
-                await PickRow(c.Id, "Pending");
-                await Click(c.Id, "RejectCandidateCommand");
+                await Decide(c.Id, "Pending", "RejectCandidateCommand", "忽略候选", "round3-path-01-new");
                 await Expect(c.Id, "待处理", 0, 1, null);
                 for (var i = 1; i <= 2; i++)
                 {
@@ -318,8 +349,7 @@ public sealed partial class HostAuditSeederPlugin
                 await Select(c.Id);
                 await Click(c.Id, "ToggleIgnoredCandidatesCommand");
                 await Expect(c.Id, "已忽略", 0, 1, "Rejected");
-                await PickRow(c.Id, "Rejected");
-                await Click(c.Id, "RestoreIgnoredCandidateCommand");
+                await Decide(c.Id, "Rejected", "RestoreIgnoredCandidateCommand", "撤销忽略");
                 await Expect(c.Id, "已忽略", 1, 0, null);
                 await Click(c.Id, "ToggleIgnoredCandidatesCommand");
                 await Expect(c.Id, "全部", 1, 0, "Pending");
