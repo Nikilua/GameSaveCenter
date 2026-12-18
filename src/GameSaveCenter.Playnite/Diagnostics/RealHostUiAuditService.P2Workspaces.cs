@@ -143,6 +143,12 @@ internal static partial class RealHostUiAuditService
                             FixtureGameSelected = HasFixtureGame(), Image = image, PngSha256 = hash,
                             Commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT")
                         });
+                        // Separate behavioral evidence, not a condition for ordinary workspace screenshots.
+                        if (settled && sizeMatched && size.Width == 980 && route.Key == "tasks"
+                            && mediaFixture != null
+                            && Environment.GetEnvironmentVariable("GSC_BLUEPRINT_STAGE") == "after")
+                            await CaptureRound3TaskFiltersAsync(dashboard, view!, outputRoot,
+                                (string?)mediaFixture["ImportTaskId"] ?? string.Empty);
                     }
                     finally
                     {
