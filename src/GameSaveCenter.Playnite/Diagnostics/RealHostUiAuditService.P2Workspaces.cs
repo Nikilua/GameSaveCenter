@@ -157,6 +157,10 @@ internal static partial class RealHostUiAuditService
                     }
                 }
             }
+            // Mutating synthetic inbox scenarios must run after all ordinary before-state
+            // captures, and only on the guarded hosted fixture.
+            if (mediaFixture != null && HasFixtureGame())
+                await CaptureRound3MediaInboxActionsAsync(dashboard, outputRoot, fixtureGame, mediaFixture);
         }
         catch (Exception exception)
         {
