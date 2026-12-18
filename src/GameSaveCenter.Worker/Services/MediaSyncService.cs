@@ -90,7 +90,9 @@ public sealed class MediaSyncService
         var destination=BuildArchivePath(game,item.Source,item.Kind,item.CapturedUtc,item.Sha256,extension);
         await RelocateArchivedCopyAsync(item,destination,token).ConfigureAwait(false);
         await _store.AssignMediaAsync(item.MediaId,game.PlayniteId,destination,token).ConfigureAwait(false);
-        await _store.AppendAuditAsync("Media","媒体已人工归类",JsonSerializer.Serialize(new{item.MediaId,game.PlayniteId,game.Name,item.OriginalPath,destination}),token).ConfigureAwait(false);
+        // Ownership and the file move are already committed. A failed audit append must not
+        // put this completed item into the inbox's retry list.
+        await TryAppendClassificationAuditAsync("媒体已人工归类",new{item.MediaId,game.PlayniteId,game.Name,item.OriginalPath,destination}).ConfigureAwait(false);
         item.PlayniteId=game.PlayniteId;
         item.ArchivePath=destination;
         item.ClassificationState="Assigned";

@@ -6,6 +6,7 @@ using GameSaveCenter.Worker.Ipc;
 using GameSaveCenter.Worker.Persistence;
 using GameSaveCenter.Worker.Services;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -140,6 +141,94 @@ public sealed class MediaSyncServiceTests : IDisposable
         Assert.NotEqual(string.Empty, failure.ErrorMessage);
         Assert.Equal("Ignored", (await store.GetMediaByIdAsync(media.MediaId, CancellationToken.None))!.ClassificationState);
     }
+
+    [Fact]
+    public async Task InboxReassignDiskFailureKeepsTheFailedItemForRetryWithoutRepeatingSuccess()
+    {
+        var success = await PrepareClassificationAsync("manual-batch-success");
+        var blocked = await PrepareClassificationAsync("manual-batch-blocked-target");
+        Assert.NotEqual(success.Media.Sha256, blocked.Media.Sha256);
+        await store.UpsertGamesAsync(new GameDescriptorDto[]
+        {
+            new() { PlayniteId = "game-1", Name = "Alpha Quest", Platform = GamePlatformKind.Steam },
+            new() { PlayniteId = "game-2", Name = "Alpha Quest", Platform = GamePlatformKind.Steam }
+        }, CancellationToken.None);
+        // A directory occupying the exact target file path produces a real write failure on both platforms.
+        Directory.CreateDirectory(blocked.AppliedPath);
+        var service = CreateService();
+
+        var partial = await service.ReassignBatchAsync(new MediaInboxBatchRequestDto
+        {
+            TargetPlayniteId = "game-1",
+            MediaIds = new() { success.Media.MediaId, blocked.Media.MediaId }
+        }, CancellationToken.None);
+
+        Assert.Equal(success.Media.MediaId, Assert.Single(partial.UpdatedItems).MediaId);
+        Assert.Equal(blocked.Media.MediaId, Assert.Single(partial.Failures).MediaId);
+        Assert.Equal(blocked.Media.MediaId, Assert.Single(await store.GetUnassignedMediaAsync(10, CancellationToken.None)).MediaId);
+        Assert.Equal(blocked.Media.Sha256, await ReadHashAsync(blocked.InboxPath));
+        Assert.Equal(success.Media.Sha256, await ReadHashAsync(success.AppliedPath));
+        Assert.Empty(Directory.GetFiles(options.MediaArchiveDirectory, "*.partial", SearchOption.AllDirectories));
+        Assert.Empty(await store.GetMediaAsync("game-2", 10, CancellationToken.None));
+
+        Directory.Delete(blocked.AppliedPath);
+        var retry = await service.ReassignBatchAsync(new MediaInboxBatchRequestDto
+        {
+            TargetPlayniteId = "game-1",
+            MediaIds = partial.Failures.Select(x => x.MediaId).ToList()
+        }, CancellationToken.None);
+
+        Assert.Equal(blocked.Media.MediaId, Assert.Single(retry.UpdatedItems).MediaId);
+        Assert.Empty(retry.Failures);
+        Assert.Empty(await store.GetUnassignedMediaAsync(10, CancellationToken.None));
+        Assert.Equal(2, (await store.GetMediaAsync("game-1", 10, CancellationToken.None)).Count);
+        Assert.Empty(await store.GetMediaAsync("game-2", 10, CancellationToken.None));
+        foreach (var item in new[] { success, blocked })
+        {
+            Assert.Equal(item.Media.Sha256, await ReadHashAsync(item.AppliedPath));
+            Assert.Equal(item.Media.Sha256, await ReadHashAsync(item.Media.OriginalPath));
+        }
+    }
+
+    [Fact]
+    public async Task InboxReassignAuditFailureDoesNotMarkCommittedItemAsRetryable()
+    {
+        var item = await PrepareClassificationAsync("manual-batch-audit");
+        await ExecuteSqlAsync(@"CREATE TRIGGER fail_manual_media_audit
+BEFORE INSERT ON audit_log
+BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END;");
+        var auditLog = new ReassignErrorLogger();
+        var result = await CreateService(logger: auditLog).ReassignBatchAsync(new MediaInboxBatchRequestDto
+        {
+            TargetPlayniteId = "game-1",
+            MediaIds = new() { item.Media.MediaId }
+        }, CancellationToken.None);
+
+        var stored = await store.GetMediaByIdAsync(item.Media.MediaId, CancellationToken.None);
+        Assert.Equal("Assigned", stored!.ClassificationState);
+        Assert.Equal("game-1", stored.PlayniteId);
+        Assert.Equal(item.Media.Sha256, await ReadHashAsync(item.AppliedPath));
+        Assert.Equal(item.Media.MediaId, Assert.Single(result.UpdatedItems).MediaId);
+        Assert.Empty(result.Failures);
+        Assert.Equal(item.Media.Sha256, await ReadHashAsync(item.Media.OriginalPath));
+        Assert.False(File.Exists(item.InboxPath));
+        Assert.Contains(auditLog.Errors, x => x is SqliteException && x.Message.Contains("injected audit failure"));
+    }
+
+    private sealed class ReassignErrorLogger : ILogger<MediaSyncService>
+    {
+        public List<Exception> Errors { get; } = new();
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Error;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (IsEnabled(logLevel) && exception is not null) Errors.Add(exception);
+        }
+    }
+
+    private static async Task<string> ReadHashAsync(string path)
+        => Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(path))).ToLowerInvariant();
 
     [Fact]
     public async Task UserMediaRetryReportsPolicyPauseWithoutStartingMediaSync()
@@ -897,7 +986,7 @@ BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END;");
         return item;
     }
 
-    private MediaSyncService CreateService(SqliteStateStore? stateStore = null)
+    private MediaSyncService CreateService(SqliteStateStore? stateStore = null, ILogger<MediaSyncService>? logger = null)
     {
         stateStore ??= store;
         var runner=new ExternalProcessRunner(NullLogger<ExternalProcessRunner>.Instance);
@@ -906,7 +995,7 @@ BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END;");
         var tasks=new TaskCoordinator(stateStore,new TaskEventBroadcaster(),NullLogger<TaskCoordinator>.Instance);
         return new MediaSyncService(options,catalog,stateStore,new RcloneClient(options,runner),
             new CloudTransferCoordinator(NullLogger<CloudTransferCoordinator>.Instance),tasks,new GameOperationLock(),
-            NullLogger<MediaSyncService>.Instance);
+            logger ?? NullLogger<MediaSyncService>.Instance);
     }
 
     private Task AddCustomSourceAsync(string playniteId, string rootPath, string includePattern)
