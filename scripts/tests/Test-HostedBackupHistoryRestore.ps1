@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$PlayniteArchive,
     [Parameter(Mandatory = $true)][string]$LudusaviArchive,
-    [Parameter(Mandatory = $true)][string]$PackageDirectory
+    [Parameter(Mandatory = $true)][string]$PackageDirectory,
+    [switch]$Round3SavePaths
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,6 +20,16 @@ $commit = (& git -C $root rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'No exact Git identity.' }
 $trackedChanges = (& git -C $root status --porcelain --untracked-files=no)
 if ($LASTEXITCODE -ne 0 -or $trackedChanges) { throw 'The verification requires a clean tracked checkout.' }
+if ($Round3SavePaths) {
+    if ($env:GITHUB_EVENT_NAME -ne 'pull_request' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215' -or
+        $env:GITHUB_BASE_REF -ne 'main' -or (-not (Test-Path -LiteralPath $env:GITHUB_EVENT_PATH -PathType Leaf))) {
+        throw 'Round 3 paths may only run on the existing same-repository acceptance PR.'
+    }
+    $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+    if ($event.pull_request.head.repo.full_name -ne $env:GITHUB_REPOSITORY -or $event.pull_request.head.sha -ne $commit) {
+        throw 'Wrong PR or checkout for Round 3 paths.'
+    }
+}
 
 $package = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $PackageDirectory -ScopeRootName 'artifacts'
 Assert-GscNoReparsePointsUnderPath -Path $package
@@ -45,7 +56,8 @@ $profile = Join-Path $temp "backup-smoke-$runKey"
 $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
 if (-not $marker.Created) { throw 'Not a fresh profile.' }
 $profile = $marker.Path
-$evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/backup-smoke-$runKey")).FullName
+$artifactPrefix = if ($Round3SavePaths) { 'round3-path' } else { 'backup-smoke' }
+$evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/$artifactPrefix-$runKey")).FullName
 $evidence = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $evidence -ScopeRootName 'artifacts'
 $staged = Join-Path $profile 'portable-host'
 & (Get-Command 7z.exe -CommandType Application).Source x $PlayniteArchive "-o$staged" -y | Out-Null
@@ -76,6 +88,14 @@ $gameA = Join-Path $a 'slot.sav'
 $gameB = Join-Path $b 'excluded.sav'
 'synthetic original A' | Set-Content -LiteralPath $gameA -Encoding utf8NoBOM -NoNewline
 'synthetic other game B' | Set-Content -LiteralPath $gameB -Encoding utf8NoBOM -NoNewline
+if ($Round3SavePaths) {
+    $syntheticScanRoot = (New-Item -ItemType Directory -Path (Join-Path $profile 'scan-owned')).FullName
+    $scanX = (New-Item -ItemType Directory -Path (Join-Path $syntheticScanRoot 'X')).FullName
+    foreach ($index in 1..10) {
+        "GSC isolated X payload $index" | Set-Content -LiteralPath (Join-Path $scanX "probe-$index.sav") -Encoding utf8NoBOM -NoNewline
+    }
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+}
 New-Item -ItemType File -Path (Join-Path $lud 'ludusavi.portable') | Out-Null
 '{}' | Set-Content -LiteralPath (Join-Path $lud 'manifest.yaml') -Encoding utf8NoBOM
 @{
@@ -84,8 +104,10 @@ New-Item -ItemType File -Path (Join-Path $lud 'ludusavi.portable') | Out-Null
     roots = @()
     redirects = @()
     customGames = @(
-        @{ name = 'GSC Audit Synthetic 001'; integration = 'extend'; files = @($gameA.Replace('\','/')) },
-        @{ name = 'GSC Audit Synthetic 002'; integration = 'extend'; files = @($gameB.Replace('\','/')) }
+        if (-not $Round3SavePaths) {
+            @{ name = 'GSC Audit Synthetic 001'; integration = 'extend'; files = @($gameA.Replace('\','/')) }
+            @{ name = 'GSC Audit Synthetic 002'; integration = 'extend'; files = @($gameB.Replace('\','/')) }
+        }
     )
 } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $lud 'config.yaml') -Encoding utf8NoBOM
 $version = (& $ludExe --version | Out-String).Trim()
@@ -94,8 +116,10 @@ $located = (& $ludExe --no-manifest-update config path | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($located) -ne (Join-Path $lud 'config.yaml')) {
     throw 'Ludusavi did not use the isolated portable configuration.'
 }
-$found = (& $ludExe --no-manifest-update find --api 'GSC Audit Synthetic 001' | Out-String | ConvertFrom-Json)
-if ($LASTEXITCODE -ne 0 -or -not $found.games.'GSC Audit Synthetic 001') { throw 'The portable CLI did not resolve the synthetic game.' }
+if (-not $Round3SavePaths) {
+    $found = (& $ludExe --no-manifest-update find --api 'GSC Audit Synthetic 001' | Out-String | ConvertFrom-Json)
+    if ($LASTEXITCODE -ne 0 -or -not $found.games.'GSC Audit Synthetic 001') { throw 'The portable CLI did not resolve the synthetic game.' }
+}
 
 $installed = (New-Item -ItemType Directory -Path (Join-Path $profile "Extensions/GameSaveCenter_$pluginId") -Force).FullName
 Get-ChildItem -LiteralPath $package -Force | Copy-Item -Destination $installed -Recurse -Force
@@ -128,6 +152,10 @@ $settings = @{
     FullBackupLimit = 5
 }
 $settings | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $pluginConfig 'config.json') -Encoding utf8NoBOM
+if ($Round3SavePaths) {
+    # Child processes only; do not write this opt-in to a config file or a machine/user environment.
+    $settings['IsolatedSavePathScanRoot'] = $syntheticScanRoot
+}
 $seeder = Join-Path $root 'tests/GameSaveCenter.Playnite.HostAuditSeeder'
 $seederBuild = Join-Path $profile 'seeder-build'
 Push-Location $root
@@ -166,6 +194,82 @@ $guard = [ordered]@{
 }
 function Write-RunnerReport { $guard | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $evidence 'runner.json') -Encoding utf8NoBOM }
 Write-RunnerReport
+if ($Round3SavePaths) {
+    $guard['Phases'] = [ordered]@{}
+    $guard['Images'] = @()
+    $previous = $null
+    try {
+        foreach ($phase in 'before', 'after') {
+            $process = $null
+            $observed = $null
+            $launchId = [Guid]::NewGuid().ToString('D')
+            $launch.EnvironmentVariables['GSC_ROUND3_SAVE_PHASE'] = $phase
+            $launch.EnvironmentVariables['GSC_ROUND3_SAVE_LAUNCH_ID'] = $launchId
+            $resultFile = Join-Path $seed "round3-path-$phase.json"
+            if (Test-Path -LiteralPath $resultFile) { throw 'An old phase result cannot prove a new launch.' }
+            $phaseResult = [ordered]@{ LaunchId = $launchId; Result = 'not-verified'; Shutdown = 'not-verified' }
+            $guard.Phases[$phase] = $phaseResult
+            try {
+                Assert-GscNoReparsePointsUnderPath -Path $profile
+                Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+                $process = [Diagnostics.Process]::Start($launch)
+                $observed = Get-GscPlayniteProcessStartEvidence -StartedProcess $process -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+                $phaseResult['Launch'] = $observed
+                Write-RunnerReport
+                $deadline = [DateTime]::UtcNow.AddSeconds(105)
+                while (-not (Test-Path -LiteralPath $resultFile -PathType Leaf)) {
+                    if ($process.HasExited -or [DateTime]::UtcNow -gt $deadline) { throw "No current Playnite phase result: $phase." }
+                    Start-Sleep -Milliseconds 250
+                }
+                $result = Get-Content -LiteralPath $resultFile -Raw | ConvertFrom-Json
+                if ($result.RunId -ne $runId -or $result.Phase -ne $phase -or $result.LaunchId -ne $launchId -or
+                    $result.ProfileId -ne $marker.ProfileId -or $result.HostPid -ne $process.Id -or $result.Commit -ne $commit -or
+                    $result.PipeName -ne $pipe -or $result.PluginSHA256 -ne $guard.ProductPluginSHA256 -or $result.Status -ne 'passed') {
+                    throw "The paths did not verify: $phase / $($result.Stage), $($result.Diagnostic)"
+                }
+                $workers = @(Get-GscPlayniteConflictingProcesses | Where-Object ProcessName -eq 'GameSaveCenter.Worker')
+                if ($workers.Count -ne 1 -or $workers[0].Path -ne $worker -or
+                    ($null -ne $previous -and ($previous.Launch.ProcessId -eq $process.Id -or $previous.Worker.ProcessId -eq $workers[0].ProcessId))) {
+                    throw 'The exact private Worker and two different runtime PIDs were not verified.'
+                }
+                $phaseResult['Worker'] = $workers[0]
+                $phaseResult.Result = 'passed'
+                $previous = $phaseResult
+            }
+            finally {
+                if ($null -ne $observed -and -not $process.HasExited) {
+                    try {
+                        $identity = Get-GscPlayniteProcessStartEvidence -StartedProcess $process -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+                        if ($identity.ProcessId -ne $observed.ProcessId) { throw 'Host identity changed; refusing shutdown.' }
+                        $stopInfo = New-PrivateProcessStartInfo ('--shutdown --userdatadir "{0}"' -f $profile)
+                        $stop = [Diagnostics.Process]::Start($stopInfo)
+                        if (-not $stop.WaitForExit(15000) -or $stop.ExitCode -ne 0 -or -not $process.WaitForExit(15000)) { throw 'Host did not stop gracefully.' }
+                        Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+                        $phaseResult.Shutdown = 'graceful'
+                    }
+                    catch { $phaseResult.Shutdown = $_.Exception.Message }
+                }
+                Write-RunnerReport
+            }
+            if ($phaseResult.Result -ne 'passed' -or $phaseResult.Shutdown -ne 'graceful') {
+                throw "A phase failed or did not stop privately; refusing another launch: $phase."
+            }
+        }
+        $images = @(Get-ChildItem -LiteralPath $seed -Filter 'round3-path-*.png' -File)
+        if ($images.Count -ne 5 -or @($images | Where-Object Length -le 8).Count -gt 0) { throw 'Missing paths WPF screenshots.' }
+        $guard.Result = 'passed'
+        $guard.Shutdown = 'graceful'
+    }
+    finally {
+        $guard.Images = @(Get-ChildItem -LiteralPath $seed -File -Filter 'round3-path-*.png' |
+            ForEach-Object { @{ Name = $_.Name; SHA256 = (Get-FileHash -LiteralPath $_.FullName).Hash } })
+        Get-ChildItem -LiteralPath $seed -File | Where-Object Name -Match '^round3-path-[a-zA-Z0-9-]+\.(json|png)$' |
+            Copy-Item -Destination $evidence -Force
+        Write-RunnerReport
+    }
+    Write-Host "Verified opt-in Round 3 paths and full process restart: $evidence"
+    return
+}
 $process = $null
 $observed = $null
 try {

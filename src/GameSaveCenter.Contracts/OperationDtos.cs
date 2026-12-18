@@ -774,6 +774,7 @@ namespace GameSaveCenter.Contracts
     public sealed class WorkerSettingsSnapshotDto
     {
         public string DataDirectory { get; set; } = string.Empty;
+        public string IsolatedSavePathScanRoot { get; set; } = string.Empty;
         public bool SafeModeEnabled { get; set; }
         public bool SafeModeRequested { get; set; }
         public string LudusaviExecutable { get; set; } = string.Empty;

@@ -322,6 +322,26 @@ public sealed class SavePathDetectionService
 
     private IEnumerable<RootSpec> CandidateRoots(GameDescriptorDto game, DetectionRequestDto request)
     {
+        if (!string.IsNullOrEmpty(_options.IsolatedSavePathScanRoot))
+        {
+            // In an isolated host, a stale descriptor or unexpected request must not
+            // fall back to a real user directory, even when the scope is unavailable.
+            var scope = _options.IsolatedSavePathScanRoot;
+            if (!Path.IsPathFullyQualified(scope) || !Directory.Exists(scope))
+                yield break;
+            var canonical = Path.GetFullPath(scope);
+            if (!string.Equals(scope, canonical, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(game.InstallDirectory, canonical, StringComparison.OrdinalIgnoreCase))
+                yield break;
+            for (var ancestor = new DirectoryInfo(canonical); ancestor != null; ancestor = ancestor.Parent)
+            {
+                if ((ancestor.Attributes & FileAttributes.ReparsePoint) != 0)
+                    yield break;
+            }
+            yield return new RootSpec(canonical, 4, true, true);
+            yield break;
+        }
+
         foreach (var root in request.AdditionalRoots.Where(x => !string.IsNullOrWhiteSpace(x)))
             yield return new RootSpec(Environment.ExpandEnvironmentVariables(root), 4, false, true);
 
