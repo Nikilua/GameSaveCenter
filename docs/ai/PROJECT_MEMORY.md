@@ -1,3 +1,7 @@
+## 第三轮产品验收接手
+
+[第三轮执行单](../design/ui-blueprint-20261214/ROUND3_ACCEPTANCE.md) 以 b7d1f0c0 为复核起点，先复走忽略重扫与双目录首次备份，再逐页验收。最终产品同一提交须通过隔离根目录中文一键入口和 GitHub Windows 双 SDK。此次仅交付计划，未执行产品验收。
+
 ## 2026-12-18 布局审计的 DIP 与像素边界
 
 `TransformToAncestor(root)` 的结果与同一根的 `ActualWidth`/`ActualHeight` 同属 WPF 根视觉坐标。不可通过“除以 DPI 后是否进入视口”猜单位；这样会把 150% 下真实的 6 DIP 越界判成在视口内。截图位图的明确像素转换保留在捕获层。用 `SetRootDpi` 在独立 WPF 根验证 100%/150% 的可见阻断及隐藏/折叠归类，不把它记为物理显示环境验收。
