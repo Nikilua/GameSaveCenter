@@ -5,11 +5,12 @@ param(
     [Parameter(Mandatory = $true)][string]$PackageDirectory,
     [switch]$Round3SavePaths,
     [switch]$Round3Settings,
-    [switch]$Round3DualRestore
+    [switch]$Round3DualRestore,
+    [switch]$Round3ColdProcess
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Round3SavePaths, $Round3Settings, $Round3DualRestore).Where({ $_ }).Count -gt 1) { throw 'Select exactly one Round 3 fixture.' }
+if (@($Round3SavePaths, $Round3Settings, $Round3DualRestore, $Round3ColdProcess).Where({ $_ }).Count -gt 1) { throw 'Select exactly one Round 3 fixture.' }
 $round3Phases = $Round3SavePaths -or $Round3Settings
 if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
     $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') {
@@ -24,7 +25,7 @@ $commit = (& git -C $root rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'No exact Git identity.' }
 $trackedChanges = (& git -C $root status --porcelain --untracked-files=no)
 if ($LASTEXITCODE -ne 0 -or $trackedChanges) { throw 'The verification requires a clean tracked checkout.' }
-if ($round3Phases -or $Round3DualRestore) {
+if ($round3Phases -or $Round3DualRestore -or $Round3ColdProcess) {
     if ($env:GITHUB_EVENT_NAME -ne 'pull_request' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215' -or
         $env:GITHUB_BASE_REF -ne 'main' -or (-not (Test-Path -LiteralPath $env:GITHUB_EVENT_PATH -PathType Leaf))) {
         throw 'Round 3 fixtures may only run on the existing same-repository acceptance PR.'
@@ -60,7 +61,7 @@ $profile = Join-Path $temp "backup-smoke-$runKey"
 $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
 if (-not $marker.Created) { throw 'Not a fresh profile.' }
 $profile = $marker.Path
-$artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } elseif ($Round3DualRestore) { 'round3-dual-restore' } else { 'backup-smoke' }
+$artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } elseif ($Round3DualRestore) { 'round3-dual-restore' } elseif ($Round3ColdProcess) { 'round3-cold-process' } else { 'backup-smoke' }
 $evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/$artifactPrefix-$runKey")).FullName
 $evidence = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $evidence -ScopeRootName 'artifacts'
 $staged = Join-Path $profile 'portable-host'
@@ -203,6 +204,9 @@ function New-PrivateProcessStartInfo([string]$Arguments) {
     foreach ($key in $settings.Keys) { $startInfo.EnvironmentVariables["GameSaveCenter__$key"] = [string]$settings[$key] }
     $startInfo.EnvironmentVariables['GSC_UI_AUDIT_PIPE_NAME'] = $pipe
     $startInfo.EnvironmentVariables['GSC_UI_AUDIT_EVENT_PIPE_NAME'] = "$pipe.Events"
+    foreach ($name in 'GSC_ROUND3_COLD_PHASE', 'GSC_ROUND3_COLD_LAUNCH_ID', 'GSC_ROUND3_COLD_START_TICKS') {
+        $startInfo.EnvironmentVariables.Remove($name)
+    }
     return $startInfo
 }
 $pipe = "GscBackupSmoke.$runKey"
@@ -222,6 +226,103 @@ $guard = [ordered]@{
 }
 function Write-RunnerReport { $guard | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $evidence 'runner.json') -Encoding utf8NoBOM }
 Write-RunnerReport
+if ($Round3ColdProcess) {
+    # Use the same pinned fixture but never invoke the backup command. Seed once, then restart
+    # five times with exactly the same private profile. Disk/OS caches are not cleared.
+    if (-not [Diagnostics.Stopwatch]::IsHighResolution) { throw 'No monotonic high-resolution Windows clock.' }
+    $guard['TimingScope'] = 'Playnite 10.56, cold process, same seeded synthetic profile, read-only production backup button, observed WPF Rendering; not first physical present or cold disk'
+    $guard['RunnerImage'] = "$env:ImageOS $env:ImageVersion"
+    $guard['WpfReadinessPollMilliseconds'] = 200
+    $guard['ResultBudgetSecondsAfterHostVerification'] = 105
+    $guard['TimingSamples'] = [Collections.Generic.List[object]]::new()
+    $hostIds = [Collections.Generic.HashSet[int]]::new()
+    $workerIds = [Collections.Generic.HashSet[int]]::new()
+    $gamePair = $null
+    try {
+        foreach ($number in 0..5) {
+            $phase = [string]$number
+            $nonce = [Guid]::NewGuid().ToString('D')
+            $launch.EnvironmentVariables['GSC_ROUND3_COLD_PHASE'] = $phase
+            $launch.EnvironmentVariables['GSC_ROUND3_COLD_LAUNCH_ID'] = $nonce
+            $path = Join-Path $seed "round3-cold-process-$phase.json"
+            if (Test-Path -LiteralPath $path) { throw 'An existing file cannot prove a new cold-process launch.' }
+            $sample = [ordered]@{ Sample = $number; BootstrapOnly = ($number -eq 0); Result = 'not-verified'; Shutdown = 'not-verified' }
+            $guard.TimingSamples.Add($sample)
+            $proc = $null
+            $observed = $null
+            try {
+                Assert-GscNoReparsePointsUnderPath -Path $profile
+                Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+                $tick = [Diagnostics.Stopwatch]::GetTimestamp()
+                $launch.EnvironmentVariables['GSC_ROUND3_COLD_START_TICKS'] = [string]$tick
+                $proc = [Diagnostics.Process]::Start($launch)
+                $observed = Get-GscPlayniteProcessStartEvidence -StartedProcess $proc -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+                $sample['Host'] = $observed
+                $budget = [Diagnostics.Stopwatch]::StartNew()
+                while (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                    if ($proc.HasExited -or $budget.Elapsed.TotalSeconds -ge 105) {
+                        throw 'No observed actionable frame within the host evidence budget, or the process exited.'
+                    }
+                    Start-Sleep -Milliseconds 100
+                }
+                $r = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+                $workers = @(Get-GscPlayniteConflictingProcesses | Where-Object ProcessName -eq 'GameSaveCenter.Worker')
+                if ($r.Status -ne 'passed' -or $r.Stage -ne 'actionable-render-observed') { throw "Probe did not verify: $($r.Stage), $($r.Diagnostic)" }
+                if ($r.RunId -ne $runId -or $r.ColdPhase -ne $phase -or $r.ColdLaunchId -ne $nonce -or
+                    $r.ProfileId -ne $marker.ProfileId -or $r.HostPid -ne $proc.Id -or $r.Commit -ne $commit -or
+                    $r.PluginSHA256 -ne $guard.ProductPluginSHA256 -or $r.PipeName -ne $pipe -or
+                    $workers.Count -ne 1 -or $workers[0].Path -ne $worker -or
+                    (-not $hostIds.Add($proc.Id)) -or (-not $workerIds.Add($workers[0].ProcessId)) -or
+                    $r.ClockFrequency -ne [Diagnostics.Stopwatch]::Frequency -or $r.BeforeProcessStartTicks -ne $tick -or
+                    $r.ObservedWindowTicks -le $tick -or $r.ActionableTicks -lt $r.ObservedWindowTicks -or
+                    $r.WpfRenderingTicks -lt $r.ActionableTicks -or [string]::IsNullOrWhiteSpace($r.A) -or
+                    [string]::IsNullOrWhiteSpace($r.B) -or $r.A -eq $r.B) {
+                    throw 'Cold-process sample has an invalid identity, clock or private Worker.'
+                }
+                $pair = "$($r.A)/$($r.B)"
+                if ($null -ne $gamePair -and $pair -ne $gamePair) { throw 'The two fixture game identities changed.' }
+                $gamePair = $pair
+                $sample['WorkerPid'] = $workers[0].ProcessId
+                $sample['StartupToWindowMs'] = [Math]::Round(($r.ObservedWindowTicks - $tick) * 1000.0 / $r.ClockFrequency, 2)
+                $sample['WindowToRenderedActionMs'] = [Math]::Round(($r.WpfRenderingTicks - $r.ObservedWindowTicks) * 1000.0 / $r.ClockFrequency, 2)
+                $sample['StartupToRenderedActionMs'] = [Math]::Round(($r.WpfRenderingTicks - $tick) * 1000.0 / $r.ClockFrequency, 2)
+                $sample.Result = 'passed'
+            }
+            catch {
+                $sample['Diagnostic'] = $_.Exception.Message
+                throw
+            }
+            finally {
+                if ($null -ne $observed -and -not $proc.HasExited) {
+                    try {
+                        $identity = Get-GscPlayniteProcessStartEvidence -StartedProcess $proc -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+                        if ($identity.ProcessId -ne $observed.ProcessId) { throw 'Host identity changed; refusing shutdown.' }
+                        $stopInfo = New-PrivateProcessStartInfo ('--shutdown --userdatadir "{0}"' -f $profile)
+                        $stop = [Diagnostics.Process]::Start($stopInfo)
+                        if (-not $stop.WaitForExit(15000) -or $stop.ExitCode -ne 0 -or -not $proc.WaitForExit(15000)) { throw 'Host did not stop gracefully.' }
+                        Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+                        $sample.Shutdown = 'graceful'
+                    } catch { $sample.Shutdown = $_.Exception.Message }
+                }
+                Write-RunnerReport
+            }
+            if ($sample.Shutdown -ne 'graceful') { throw 'No proven private shutdown; refusing another sample.' }
+        }
+        $measured = @($guard.TimingSamples | Where-Object { -not $_.BootstrapOnly } | Select-Object -ExpandProperty StartupToRenderedActionMs | Sort-Object)
+        if ($measured.Count -ne 5) { throw 'Exactly five usable cold-process measurements are required.' }
+        $guard['ObservedCount'] = 5
+        $guard['MedianMs'] = $measured[2]
+        $guard['MaxMs'] = $measured[4]
+        $guard.Result = 'passed'
+        $guard.Shutdown = 'graceful'
+    }
+    finally {
+        Get-ChildItem -LiteralPath $seed -File | Where-Object Name -Match '^round3-cold-process-[0-5]\.json$' |
+            Copy-Item -Destination $evidence
+        Write-RunnerReport
+    }
+    return
+}
 if ($round3Phases) {
     $phaseVariable = if ($Round3Settings) { 'GSC_ROUND3_SETTINGS_PHASE' } else { 'GSC_ROUND3_SAVE_PHASE' }
     $launchVariable = if ($Round3Settings) { 'GSC_ROUND3_SETTINGS_LAUNCH_ID' } else { 'GSC_ROUND3_SAVE_LAUNCH_ID' }

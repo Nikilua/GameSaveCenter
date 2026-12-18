@@ -53,7 +53,21 @@ public sealed partial class HostAuditSeederPlugin
                 && Eq(Environment.GetEnvironmentVariable("GameSaveCenter__LudusaviBackupDirectory"), Path.Combine(profile, "fixture-saves")),
                 "Wrong Worker paths or pipes.");
             RejectReparse(directory);
-            resultPath = Path.Combine(directory, "backup-smoke.json");
+            var coldPhase = Environment.GetEnvironmentVariable("GSC_ROUND3_COLD_PHASE");
+            var cold = !string.IsNullOrEmpty(coldPhase);
+            var coldLaunch = Guid.Empty;
+            var coldStart = 0L;
+            if (cold)
+            {
+                Require(coldPhase!.Length == 1 && "012345".IndexOf(coldPhase, StringComparison.Ordinal) >= 0
+                    && Guid.TryParseExact(Environment.GetEnvironmentVariable("GSC_ROUND3_COLD_LAUNCH_ID"), "D", out coldLaunch)
+                    && coldLaunch != Guid.Empty && Stopwatch.IsHighResolution
+                    && long.TryParse(Environment.GetEnvironmentVariable("GSC_ROUND3_COLD_START_TICKS"), out coldStart)
+                    && coldStart > 0 && coldStart < Stopwatch.GetTimestamp(), "Invalid cold-process measurement identity or clock.");
+                evidence["ColdLaunchId"] = coldLaunch.ToString("D");
+                evidence["ColdPhase"] = coldPhase;
+            }
+            resultPath = Path.Combine(directory, cold ? $"round3-cold-process-{coldPhase}.json" : "backup-smoke.json");
 
             var source = Path.Combine(profile, "source-a");
             var outside = Path.Combine(profile, "source-b", "excluded.sav");
@@ -76,7 +90,9 @@ public sealed partial class HostAuditSeederPlugin
             var desktop = Process.GetCurrentProcess();
             Require(window != null && Eq(desktop.ProcessName, "Playnite.DesktopApp"), "Not Playnite desktop.");
             evidence["HostPid"] = desktop.Id;
-            await WaitFor(() => new WindowInteropHelper(window).Handle != IntPtr.Zero, "A loaded host window was not found.");
+            await WaitFor(() => new WindowInteropHelper(window).Handle != IntPtr.Zero && (!cold || window!.IsVisible),
+                "A loaded host window was not found.");
+            var windowTick = Stopwatch.GetTimestamp();
             // Use the host's own sidebar command with the actual View item, never create a substitute dashboard.
             OpenSaveCenter();
             FrameworkElement? view = null;
@@ -128,6 +144,48 @@ public sealed partial class HostAuditSeederPlugin
             await WaitFor(() => (backup = FindAction(dashboard, vm, "BackupSelectedCommand", "立即备份当前游戏")) != null,
                 "Current-game backup did not become executable.");
             Require(GameIs(Value(vm, "SelectedGame"), a), "The current game changed before backup.");
+            if (cold)
+            {
+                // A real enabled production control is observed, never invoked in benchmark mode.
+                bool Actionable()
+                {
+                    if (backup == null || !backup.IsVisible || !backup.IsEnabled || backup.ActualWidth <= 0 || backup.ActualHeight <= 0
+                        || !ReferenceEquals(Window.GetWindow(backup), window) || PresentationSource.FromVisual(backup) == null
+                        || !GameIs(Value(vm, "SelectedGame"), a) || !Equals(Value(vm, "IsBusy"), false)
+                        || !Equals(Value(vm, "IsWorkerOffline"), false) || backup.Command?.CanExecute(backup.CommandParameter) != true)
+                        return false;
+                    var point = backup.TranslatePoint(new Point(backup.ActualWidth / 2, backup.ActualHeight / 2), window);
+                    return window.InputHitTest(point) is Visual target && (ReferenceEquals(target, backup) || backup.IsAncestorOf(target));
+                }
+                var present = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var controlTick = 0L;
+                EventHandler observeFrame = (_, __) =>
+                {
+                    // A fallback or obscured button never marks a sample ready.
+                    try { if (Actionable()) present.TrySetResult(Stopwatch.GetTimestamp()); }
+                    catch (Exception exception) { present.TrySetException(exception); }
+                };
+                try
+                {
+                    await WaitFor(Actionable, "The real current-game backup button was not actionable.", 12);
+                    controlTick = Stopwatch.GetTimestamp();
+                    CompositionTarget.Rendering += observeFrame;
+                    await WaitFor(() => present.Task.IsCompleted, "No subsequent WPF rendering callback with the action still usable.", 12);
+                }
+                finally { CompositionTarget.Rendering -= observeFrame; }
+                var rendered = await present.Task;
+                Require(Digest(target) == original && Digest(outside) == untouched
+                    && !Directory.EnumerateFileSystemEntries(archive).Any(), "The observation-only probe changed a fixture payload.");
+                Require(coldStart < windowTick && windowTick <= controlTick && controlTick <= rendered, "Non-monotonic process timing.");
+                evidence["ClockFrequency"] = Stopwatch.Frequency;
+                evidence["BeforeProcessStartTicks"] = coldStart;
+                evidence["ObservedWindowTicks"] = windowTick;
+                evidence["ActionableTicks"] = controlTick;
+                evidence["WpfRenderingTicks"] = rendered;
+                evidence["Stage"] = "actionable-render-observed";
+                evidence["Status"] = "passed";
+                return;
+            }
             Capture(dashboard, directory, "backup-smoke-00-empty");
             Invoke(backup!);
             await WaitFor(() => Grid(dashboard)?.Items.Count == 1 && Equals(Value(vm, "IsBusy"), false)

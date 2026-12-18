@@ -76,7 +76,16 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                 catalog[1].Name = catalog[0].Name;
             }
             var before = PlayniteApi.Database.Games.ToList();
-            if (smoke && (before.Count != 0 || count != 2 || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"))
+            var coldPhase = Environment.GetEnvironmentVariable("GSC_ROUND3_COLD_PHASE");
+            var cold = !string.IsNullOrEmpty(coldPhase);
+            if (cold && (!smoke || "012345".IndexOf(coldPhase!, StringComparison.Ordinal) < 0 || coldPhase!.Length != 1
+                || Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") != "pull_request"
+                || Environment.GetEnvironmentVariable("GITHUB_HEAD_REF") != "dot/ui-blueprint-20261215"
+                || Environment.GetEnvironmentVariable("GITHUB_BASE_REF") != "main"
+                || (coldPhase == "0" ? before.Count != 0 : before.Count != 2 || catalog.Any(expected =>
+                    before.Count(game => game.GameId == expected.GameId && game.Name == expected.Name) != 1))))
+                throw new InvalidOperationException("The cold-process probe requires the exact two-game private profile and trusted PR.");
+            if (smoke && ((!cold && before.Count != 0) || count != 2 || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"))
                 || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true"
                 || Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted"
                 || Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") != "Nikilua/GameSaveCenter"))
@@ -123,7 +132,7 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                 HistoryGameB = second?.Id.ToString("D") ?? string.Empty,
                 CompletedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
             });
-            if (smoke && presentCount == 2 && addedCount == 2 && after.Count == 2)
+            if (smoke && presentCount == 2 && addedCount == (cold && coldPhase != "0" ? 0 : 2) && after.Count == 2)
             {
                 var a = after.Single(game => game.GameId == catalog[0].GameId).Id;
                 var b = after.Single(game => game.GameId == catalog[1].GameId).Id;
