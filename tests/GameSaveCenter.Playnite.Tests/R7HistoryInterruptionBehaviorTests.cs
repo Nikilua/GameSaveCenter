@@ -62,6 +62,8 @@ public sealed class R7HistoryInterruptionBehaviorTests
                 var scroll = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryActionsScrollViewer"));
                 var page = Assert.IsType<ScrollViewer>(view.FindName("SaveHistoryPageScrollViewer"));
                 var launcher = Assert.IsAssignableFrom<ButtonBase>(view.FindName("SaveHistoryCompactDetailsButton"));
+                var historyOpenFlag = typeof(SaveCenterView).GetField("historyInspectorOpen", BindingFlags.Instance | BindingFlags.NonPublic)
+                    ?? throw new InvalidOperationException("The selected history inspector open state is unavailable.");
                 frame.Resources["GscMotionSelection"] = new Duration(SampleDuration);
                 window = new Window
                 {
@@ -105,9 +107,35 @@ public sealed class R7HistoryInterruptionBehaviorTests
                             && frame.Opacity > .001 && frame.Opacity < beforeEscape - .005 && LauncherHit(),
                             "exiting inspector with a still-clickable reopen control", requireRendering: true);
                         Capture(iteration, "closing-intermediate");
-                        ClickLauncher();
-                        Assert.True(frame.IsHitTestVisible && HasClock(), "The real reopen must replace the active exit clock.");
-                        Capture(iteration, "reopen-clock-active");
+                        // The close must still be animated when the hit-tested reopen is issued.
+                        Assert.True(!IsHistoryDetailOpen() && frame.IsVisible && !frame.IsHitTestVisible && HasClock(),
+                            "The reopened operation must start while the prior exit is still active.");
+                        var closingOpacity = frame.Opacity;
+                        ClickLauncher(() =>
+                        {
+                            Capture(iteration, "reopen-routed-before-layout");
+                            Assert.True(IsHistoryDetailOpen(), "The real routed Click did not reopen the selected version.");
+                        });
+                        Capture(iteration, "reopen-layout-observed");
+                        Assert.True(frame.IsVisible && frame.IsHitTestVisible,
+                            "The real reopen did not reactivate the visible inspector.");
+
+                        // WPF's new clock is not considered animated until a frame
+                        // beyond its starting point. Prove real opening progress,
+                        // not a synchronous clock flag or just the final open state.
+                        var reopenProgressObserved = false;
+                        try
+                        {
+                            RenderUntil(() => IsHistoryDetailOpen() && frame.IsVisible && frame.IsHitTestVisible && HasClock()
+                                && frame.Opacity > closingOpacity + .01 && frame.Opacity < .99
+                                && scroll.IsKeyboardFocusWithin && ReferenceEquals(version, grid.SelectedItem),
+                                "reopening frame reversed the active exit and retained detail focus", requireRendering: true);
+                            reopenProgressObserved = true;
+                        }
+                        finally
+                        {
+                            Capture(iteration, reopenProgressObserved ? "reopen-clock-active" : "reopen-last-observed");
+                        }
                         RenderUntil(OpenSettled, "reopened, no stale close and detail focus");
                     }
                     else
@@ -150,11 +178,14 @@ public sealed class R7HistoryInterruptionBehaviorTests
                     && Math.Abs(frame.Opacity - 1) < .001
                     && Math.Abs(frame.RenderTransform.Transform(new Point(0, 0)).Y) < .001;
 
-                bool OpenSettled() => OpenClockFree() && scroll.IsKeyboardFocusWithin && ReferenceEquals(version, grid.SelectedItem);
+                bool IsHistoryDetailOpen() => (bool)historyOpenFlag.GetValue(view)!;
+
+                bool OpenSettled() => IsHistoryDetailOpen() && OpenClockFree()
+                    && scroll.IsKeyboardFocusWithin && ReferenceEquals(version, grid.SelectedItem);
 
                 bool ClosedClockFree() => frame.Visibility == Visibility.Collapsed && !HasClock();
 
-                bool ClosedSettled() => ClosedClockFree()
+                bool ClosedSettled() => !IsHistoryDetailOpen() && ClosedClockFree()
                     && launcher.IsKeyboardFocused && LauncherHit() && ReferenceEquals(version, grid.SelectedItem);
 
                 bool LauncherHit()
@@ -166,10 +197,11 @@ public sealed class R7HistoryInterruptionBehaviorTests
                     return hit != null && (ReferenceEquals(hit, launcher) || launcher.IsAncestorOf(hit));
                 }
 
-                void ClickLauncher()
+                void ClickLauncher(Action? afterRoutedClick = null)
                 {
                     Assert.True(LauncherHit(), "Do not invoke a hidden, disabled or covered control in the interruption fixture.");
                     launcher.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    afterRoutedClick?.Invoke();
                     window.UpdateLayout();
                 }
 
@@ -238,11 +270,11 @@ public sealed class R7HistoryInterruptionBehaviorTests
 
                 void Capture(int iteration, string at)
                 {
-                    Assert.Same(version, grid.SelectedItem);
                     stages.Add(new
                     {
                         Iteration = iteration, Stage = at, ElapsedMs = watch.Elapsed.TotalMilliseconds,
-                        VersionId = version.BackupId, Visibility = frame.Visibility.ToString(),
+                        VersionId = (grid.SelectedItem as BackupVersionDto)?.BackupId, ExpectedVersionId = version.BackupId,
+                        HistoryDetailOpen = IsHistoryDetailOpen(), Visibility = frame.Visibility.ToString(),
                         frame.IsVisible, frame.IsHitTestVisible, frame.Opacity,
                         OffsetY = frame.RenderTransform.Transform(new Point(0, 0)).Y,
                         Animated = HasClock(), Focus = (Keyboard.FocusedElement as FrameworkElement)?.Name,
@@ -250,6 +282,7 @@ public sealed class R7HistoryInterruptionBehaviorTests
                         FocusOnLauncher = launcher.IsKeyboardFocused, LauncherHit = LauncherHit(),
                         EscPressCount = escPressCount, FirstEscClosedInnerSurface = firstEscClosedInnerSurface
                     });
+                    Assert.Same(version, grid.SelectedItem);
                 }
             }
             catch (Exception exception)
