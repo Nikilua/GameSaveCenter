@@ -1136,21 +1136,23 @@ namespace GameSaveCenter.Playnite.Views
                 var existingSpacerHeight = BackupCalendarScrollExtent.Height;
                 var baseScrollableHeight = Math.Max(0, scrollViewer.ScrollableHeight - existingSpacerHeight);
                 var requiredSpacerHeight = Math.Max(0, targetOffset - baseScrollableHeight);
+                // The overlay and the scroll extent round independently. Reserve one device
+                // pixel only when the calendar actually needs extra scroll space.
+                if (requiredSpacerHeight > 0)
+                    requiredSpacerHeight += 1 / VisualTreeHelper.GetDpi(scrollViewer).DpiScaleY;
                 if (Math.Abs(requiredSpacerHeight - existingSpacerHeight) > 0.5)
                 {
                     BackupCalendarScrollExtent.Height = requiredSpacerHeight;
                     SaveHistoryTableLayout.UpdateLayout();
                     scrollViewer.UpdateLayout();
-                    if (targetOffset > scrollViewer.ScrollableHeight + 0.5)
-                    {
-                        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
-                        return;
-                    }
                 }
 
-                if (Math.Abs(correction) > 0.5)
+                // A rounded extent can still fall short. Scroll as far as possible now;
+                // a real size change already requests a fresh measurement.
+                var reachableOffset = Math.Min(targetOffset, scrollViewer.ScrollableHeight);
+                if (Math.Abs(reachableOffset - scrollViewer.VerticalOffset) > 0.5)
                 {
-                    scrollViewer.ScrollToVerticalOffset(targetOffset);
+                    scrollViewer.ScrollToVerticalOffset(reachableOffset);
                     scrollViewer.UpdateLayout();
                 }
             }
