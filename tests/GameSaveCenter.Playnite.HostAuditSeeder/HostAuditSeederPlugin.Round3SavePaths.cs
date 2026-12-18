@@ -163,13 +163,20 @@ public sealed partial class HostAuditSeederPlugin
                 .SingleOrDefault(control => control.Name == "SaveWorkspaceTabs" && control.IsVisible && control.IsLoaded);
             async Task SelectTab(int index, string title)
             {
+                TabControl? tabs = null;
                 TabItem? item = null;
-                await WaitFor(() => (item = Tabs()?.Items[index] as TabItem)?.IsVisible == true
-                    && item.IsEnabled && Equals(item.Header, title), "The expected production tab is not visible: " + title);
+                await WaitFor(() => (tabs = Tabs()) != null && tabs.Items.Count > index
+                    && (item = tabs.Items[index] as TabItem)?.IsVisible == true && item.IsEnabled
+                    && Equals(item.Header, title), "The expected production tab is not visible: " + title);
                 if (!item!.IsSelected)
                 {
-                    var provider = UIElementAutomationPeer.CreatePeerForElement(item)?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
-                    Require(provider != null, "The production tab lacks a selection automation provider: " + title);
+                    // The visual TabItem is a container; the TabControl owns its logical
+                    // SelectionItem peer. Match that peer by the exact production item.
+                    var parent = UIElementAutomationPeer.CreatePeerForElement(tabs!) as TabControlAutomationPeer;
+                    var child = parent?.GetChildren()?.OfType<TabItemAutomationPeer>()
+                        .SingleOrDefault(peer => ReferenceEquals(peer.Item, item));
+                    var provider = child?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
+                    Require(provider != null, "The production tab has no logical selection automation peer: " + title);
                     provider!.Select();
                 }
                 await WaitFor(() => item.IsSelected && Tabs()?.SelectedIndex == index && Equals(Value(vm, "SaveTabIndex"), index),
