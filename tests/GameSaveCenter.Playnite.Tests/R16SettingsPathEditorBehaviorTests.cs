@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Settings;
 using Xunit;
@@ -39,6 +40,36 @@ public sealed class R16SettingsPathEditorBehaviorTests
         finally
         {
             try { Directory.Delete(root, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void WorkerFieldProbeAndSaveIdentityAgreeForExistingFiles()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "gsc-settings-worker-name-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var worker = SettingsPathEditorCatalog.Options.Single(option => option.Key == "WorkerExecutable");
+            var rclone = SettingsPathEditorCatalog.Options.Single(option => option.Key == "RcloneExecutable");
+            var wrong = Path.Combine(root, "Ludusavi.exe");
+            var right = Path.Combine(root, "gamesavecenter.worker.EXE");
+            File.WriteAllText(wrong, "synthetic path probe only");
+            File.WriteAllText(right, "synthetic path probe only");
+
+            var rejected = SettingsPathEditorService.Probe(worker, wrong);
+            Assert.False(GameSaveCenterSettings.IsWorkerExecutable(wrong));
+            Assert.False(rejected.IsValid);
+            Assert.True(rejected.Exists);
+            Assert.Contains("GameSaveCenter.Worker.exe", rejected.Message);
+            Assert.DoesNotContain("有效", rejected.Message);
+            Assert.True(GameSaveCenterSettings.IsWorkerExecutable(right));
+            Assert.True(SettingsPathEditorService.Probe(worker, right).IsValid);
+            Assert.True(SettingsPathEditorService.Probe(rclone, wrong).IsValid);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
         }
     }
 

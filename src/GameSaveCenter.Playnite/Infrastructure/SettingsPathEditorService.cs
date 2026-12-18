@@ -46,7 +46,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             {
                 var fullPath = Path.GetFullPath(expandedPath);
                 if (option.Kind == SettingsPathEditorKind.Executable)
-                    return ProbeExecutable(fullPath);
+                    return ProbeExecutable(fullPath, option);
                 return ProbeDirectory(fullPath);
             }
             catch (Exception exception) when (IsPathAccessFailure(exception))
@@ -55,7 +55,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
         }
 
-        private static SettingsPathEditorProbe ProbeExecutable(string path)
+        internal static bool HasExecutableFileName(string path, string expectedName)
+            => string.Equals(Path.GetFileName(path), expectedName, StringComparison.OrdinalIgnoreCase);
+
+        private static SettingsPathEditorProbe ProbeExecutable(string path, SettingsPathEditorOption option)
         {
             FileAttributes attributes;
             try
@@ -81,6 +84,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
             if ((attributes & FileAttributes.Directory) != 0)
                 return Invalid("当前路径指向目录，不能作为可执行文件。", path, true);
+            if (option.RequiredExecutableName is string expectedName && !HasExecutableFileName(path, expectedName))
+                return Invalid($"{option.DisplayName}必须指向 {expectedName}，不能选择其他程序。", path, true);
             return Valid(path, "当前可执行文件有效，可打开所在目录或复制完整路径。", true);
         }
 
