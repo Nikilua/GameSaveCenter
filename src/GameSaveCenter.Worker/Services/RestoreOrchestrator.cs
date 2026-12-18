@@ -132,6 +132,17 @@ public sealed class RestoreOrchestrator
                 ? LudusaviResultParser.ParseBackupList(after.Json.Value, game.PlayniteId, match)
                 : new List<BackupVersionDto>();
             var created = versions.Where(version => !beforeIds.Contains(version.BackupId)).ToArray();
+            // The CLI's --force answers the prompt; it does not create an identical version.
+            // Report the deduplication only for a complete and unchanged inventory. It is
+            // not proof of an independently verified, locked rollback point.
+            if (created.Length == 0 && beforeIds.Count > 0 && after.Success && after.Json.HasValue
+                && !LudusaviResultParser.SomeGamesFailed(after.Json.Value)
+                && LudusaviResultParser.GetReportedBackupCount(after.Json.Value, match) == beforeIds.Count
+                && versions.Count == beforeIds.Count && beforeIds.SetEquals(versions.Select(version => version.BackupId))
+                && string.Equals(LudusaviResultParser.ParseGameChange(pre.Json.Value, match), "Same", StringComparison.Ordinal))
+                throw new WorkerOperationException(
+                    "RESTORE_PRERESTORE_FAILED",
+                    "备份工具判定当前存档未变化，没有生成独立保护快照；恢复已停止，未写入当前存档。");
             if (created.Length != 1 || !beforeIds.IsSubsetOf(versions.Select(version => version.BackupId)))
                 throw new WorkerOperationException(
                     "RESTORE_PRERESTORE_FAILED",

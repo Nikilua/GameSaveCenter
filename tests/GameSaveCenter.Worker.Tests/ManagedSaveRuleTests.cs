@@ -16,7 +16,7 @@ using Xunit.Abstractions;
 
 namespace GameSaveCenter.Worker.Tests;
 
-public sealed class ManagedSaveRuleTests : IDisposable
+public sealed partial class ManagedSaveRuleTests : IDisposable
 {
     private readonly string root = Directory.CreateTempSubdirectory("gsc-managed-").FullName;
     private readonly WorkerOptions options;
