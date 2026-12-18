@@ -33,6 +33,8 @@ namespace GameSaveCenter.Playnite.Views
         private DataGridColumnVisibilityController? columnVisibility;
         private DataGridStableSortController? sortController;
         private DataGridViewConfigurationController? viewConfigurationController;
+        private DashboardViewModel? lastConfigurationOwner;
+        private string? lastUnloadedConfigurationId;
         private ScrollViewer? taskGridScrollViewer;
         private DashboardViewModel? navigationViewModel;
         private bool restoringTaskGridScroll;
@@ -162,6 +164,12 @@ namespace GameSaveCenter.Playnite.Views
                 viewModel.PersistUiPreference,
                 columnLayout.RefreshResponsiveLayout);
             sortController = ProductionDataGridSortProfiles.AttachTasks(TaskGrid);
+            // The shell caches the page and its VM when switching workspaces. Reattach
+            // visual controllers, but don't replay an older persisted filter over live
+            // criteria (or a named preset over edits made while that view was selected).
+            var reattachingSameConfiguration = ReferenceEquals(lastConfigurationOwner, viewModel)
+                && string.Equals(lastUnloadedConfigurationId,
+                    viewModel.PluginSettings.GetActiveViewConfigurationId("tasks"), StringComparison.Ordinal);
             viewConfigurationController = new DataGridViewConfigurationController(
                 this,
                 "tasks",
@@ -186,7 +194,9 @@ namespace GameSaveCenter.Playnite.Views
                 viewModel.CaptureTaskFilterStateFingerprint,
                 viewModel.GetTaskFilterPresetFingerprint,
                 viewModel.ConfirmViewConfigurationMutationAsync,
-                viewModel.ReportViewConfigurationStatus);
+                viewModel.ReportViewConfigurationStatus,
+                restoreAssociatedFilterOnAttach: !reattachingSameConfiguration);
+            lastConfigurationOwner = viewModel;
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
@@ -195,6 +205,8 @@ namespace GameSaveCenter.Playnite.Views
             CaptureTaskGridScroll();
             DetachTaskGridScrollViewer();
             UnsubscribeNavigationViewModel();
+            if (viewConfigurationController != null && lastConfigurationOwner != null)
+                lastUnloadedConfigurationId = lastConfigurationOwner.PluginSettings.GetActiveViewConfigurationId("tasks");
             viewConfigurationController?.Dispose();
             columnVisibility?.Dispose();
             columnLayout?.Dispose();
