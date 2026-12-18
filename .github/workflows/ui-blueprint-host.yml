@@ -984,6 +984,29 @@ jobs:
           foreach ($image in $report.Frames) {
               if ((Get-Item -LiteralPath (Join-Path $env:GSC_HISTORY_MOTION_FRAME_DIRECTORY $image.File)).Length -le 8) { throw 'PNG 缺失。' }
           }
+          $env:GSC_HISTORY_INTERRUPTION_DIRECTORY = Join-Path $out 'interruption'
+          $interruptCase = 'GameSaveCenter.Playnite.Tests.R7HistoryInterruptionBehaviorTests.CompactHistoryInterruptionKeepsTheLastActionSelectionAndRealKeyboardFocus'
+          & dotnet test tests/GameSaveCenter.Playnite.Tests -c Release -m:1 --no-build --filter "FullyQualifiedName=$interruptCase" `
+              --logger 'trx;LogFileName=history-interruption.trx' --results-directory $out
+          if ($LASTEXITCODE -ne 0) { throw '历史详情中断、最后一次操作或回焦验收未通过。' }
+          [xml]$interruptTrx = Get-Content -LiteralPath (Join-Path $out 'history-interruption.trx') -Raw
+          $interruptTests = @($interruptTrx.TestRun.Results.UnitTestResult)
+          if ($interruptTests.Count -ne 2 -or @($interruptTests | Where-Object outcome -ne 'Passed').Count -ne 0) {
+            throw '缺少普通或少动效历史中断用例的通过结果。'
+          }
+          foreach ($mode in 'normal', 'reduced') {
+            $result = Get-Content -LiteralPath (Join-Path $env:GSC_HISTORY_INTERRUPTION_DIRECTORY "interruption-$mode.json") -Raw | ConvertFrom-Json
+            $last = @($result.Stages | Where-Object Stage -eq 'last-close-settled')
+            if ($result.Commit -ne $commit -or $result.Source -ne 'ControlledWpfWindow-ProductionSaveCenterView-SyntheticHistory' -or
+                $result.Motion -ne $mode -or $result.Error -or $result.CompletedRepetitions -ne 3 -or $last.Count -ne 3 -or
+                @($last | Where-Object { $_.Visibility -ne 'Collapsed' -or $_.Animated -or -not $_.FocusOnLauncher -or -not $_.LauncherHit }).Count) {
+              throw "历史中断重复、终态或回焦原始证据不完整：$mode。"
+            }
+            $png = Join-Path $env:GSC_HISTORY_INTERRUPTION_DIRECTORY "$mode-closed-settled.png"
+            if ($result.FinalClosedImage -ne "$mode-closed-settled.png" -or (Get-Item -LiteralPath $png).Length -le 8) {
+              throw "缺少真实 WPF 绘制后关闭帧：$mode。"
+            }
+          }
       - name: 保存历史详情逐帧证据
         if: always() && matrix.stage == 'after'
         uses: actions/upload-artifact@v4
