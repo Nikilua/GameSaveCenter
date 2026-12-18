@@ -75,7 +75,7 @@ internal static partial class RealHostUiAuditService
             }
 
             Task ExpectPage(DateTime? previous, string expectation, Func<bool> result)
-                => Wait(expectation, () => !model.IsTaskPageLoading && !model.TaskPageLoadFailed
+                => Wait(expectation, () => !model.IsBusy && !model.IsTaskPageLoading && !model.TaskPageLoadFailed
                     && model.TaskPageLastUpdatedUtc.HasValue
                     && (!previous.HasValue || model.TaskPageLastUpdatedUtc.Value > previous.Value)
                     && result());
@@ -136,6 +136,11 @@ internal static partial class RealHostUiAuditService
             // Exercise the no-match path before navigation: a navigation failure cannot
             // otherwise tell us whether the Worker returned zero or which presenter won.
             stage = "server-no-match";
+            var disclosure = Control<Expander>("TaskMoreFiltersExpander");
+            var collapse = UIElementAutomationPeer.CreatePeerForElement(disclosure)?.GetPattern(PatternInterface.ExpandCollapse) as IExpandCollapseProvider;
+            RequireHostedTaskFilter(collapse != null, "More filters has no collapse pattern.");
+            collapse!.Collapse();
+            await Wait("Expanded filters still cover the task table.", () => !disclosure.IsExpanded);
             var prior = model.TaskPageLastUpdatedUtc;
             Pick("TaskStatusFilterComboBox", "失败");
             await ExpectPage(prior, "Mismatched failed status did not settle to zero results.",
