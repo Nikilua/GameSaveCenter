@@ -496,10 +496,26 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $source = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -notmatch '^[0-9a-f]{40}$' -or
+              $source -ne $env:GSC_BLUEPRINT_EXPECTED_SHA) { throw '根入口检出版本不符。' }
+          $changes = @(& git status --porcelain --untracked-files=no)
+          if ($LASTEXITCODE -ne 0 -or $changes.Count -gt 0) { throw '根入口需要干净的跟踪文件。' }
           $profile = Join-Path $PWD '.tmp/blueprint-root-profile'
           $temp = Join-Path $PWD '.tmp/blueprint-root-temp'
           $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
-          if (Test-Path -LiteralPath $profile) { throw '只允许全新配置。' }
+          $artifacts = Join-Path $PWD 'artifacts'
+          $diag = Join-Path $artifacts 'build-diagnostics'
+          $ownership = Join-Path $artifacts 'package-ownership'
+          $extension = 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          $stage = Join-Path $artifacts $extension
+          foreach ($fresh in $profile, $temp, $evidence, $diag, $ownership, $stage) {
+            if (Test-Path -LiteralPath $fresh) { throw "根入口路径必须全新：$fresh" }
+          }
+          if ((Test-Path -LiteralPath $artifacts) -and @(Get-ChildItem -LiteralPath $artifacts -File |
+              Where-Object Name -Match '^GameSaveCenter-.+(-playnite\.zip|\.pext)$').Count -ne 0) {
+            throw '根入口不能使用已有的归档包。'
+          }
           New-Item -ItemType Directory -Path $temp, $evidence | Out-Null
           $env:GSC_ISOLATED_PLAYNITE_USER_DATA_DIR = $profile
           $env:GSC_ISOLATED_PLAYNITE_EXECUTABLE = $env:GSC_BLUEPRINT_HOST_EXE
@@ -522,7 +538,11 @@ jobs:
           & $entry.FullName
           $code = $LASTEXITCODE
           [ordered]@{
-            Commit = (& git rev-parse HEAD)
+            Commit = (& git rev-parse HEAD).Trim()
+            ExpectedCommit = $source
+            WorkflowSha = $env:GITHUB_WORKFLOW_SHA
+            RunId = $env:GITHUB_RUN_ID
+            Attempt = $env:GITHUB_RUN_ATTEMPT
             Entry = $entry.Name
             IsolatedProfile = $profile
             ExitCode = $code
@@ -536,6 +556,211 @@ jobs:
               @($report -match '^  SHA-256：[0-9a-f]{64}$').Count -ne 6) {
             throw '未核实隔离宿主、Worker 配置或六程序集身份。'
           }
+          if ((& git rev-parse --verify HEAD).Trim() -ne $source -or $LASTEXITCODE -ne 0 -or
+              @($report -match ('^  (?:Worker/)?GameSaveCenter\.(?:Playnite|Core|Contracts|Worker)\.dll：[^+]+\+' + $source + '$')).Count -ne 6) {
+            throw '安装报告的程序集未全部绑定到本次源码。'
+          }
+
+          # Evidence from this one invocation, not the separate SDK build.
+          foreach ($owned in $diag, $ownership, $stage) {
+            Assert-GscNoReparsePointsUnderPath -Path $owned
+          }
+          $buildRuns = @(Get-ChildItem -LiteralPath $diag -Directory)
+          $packageRuns = @(Get-ChildItem -LiteralPath $ownership -File -Filter '*.json')
+          if ($buildRuns.Count -ne 1 -or $packageRuns.Count -ne 1) { throw '需要唯一的根入口构建和打包记录。' }
+          $trx = @(Get-ChildItem -LiteralPath (Join-Path $buildRuns[0].FullName 'tests') -Recurse -File -Filter '*.trx')
+          $build = Get-Content -LiteralPath (Join-Path $buildRuns[0].FullName 'summary.json') -Raw | ConvertFrom-Json
+          $package = Get-Content -LiteralPath $packageRuns[0].FullName -Raw | ConvertFrom-Json
+          if ($build.sourceCommit -ne $source -or $build.outcome -ne 'passed' -or $build.runType -ne 'solution-build' -or
+              -not $build.testsRequested -or -not $build.workingTreeClean -or $trx.Count -eq 0 -or
+              $build.testSummary.trxFileCount -ne $trx.Count -or $build.testSummary.totals.passed -le 0 -or
+              $build.testSummary.totals.failed -ne 0 -or $build.testSummary.totals.parseErrorCount -ne 0 -or
+              $package.sourceCommit -ne $source -or $package.outcome -ne 'passed' -or
+              $build.owner.processId -le 0 -or $build.owner.processId -ne $package.owner.processId -or
+              $build.owner.processStartedUtc -ne $package.owner.processStartedUtc) {
+            throw '未核实同一入口进程的源码、实际测试 TRX 与打包。'
+          }
+
+          $published = @($package.artifacts | Where-Object {
+            $_.Path -eq $stage -and $_.CreatedByThisRun -and $_.Exists
+          })
+          $archives = @(Get-ChildItem -LiteralPath $artifacts -File | Where-Object Name -Match '^GameSaveCenter-.+(-playnite\.zip|\.pext)$')
+          $zip = @($archives | Where-Object Name -Like '*-playnite.zip')
+          $pext = @($archives | Where-Object Extension -eq '.pext')
+          if ($published.Count -ne 1 -or $zip.Count -ne 1 -or $pext.Count -ne 1 -or
+              $zip[0].Name -ne ($pext[0].BaseName + '-playnite.zip')) { throw '需要本次发布目录和同版本 ZIP/PEXT。' }
+          $archiveManifest = foreach ($file in $zip[0], $pext[0]) {
+            if ($file.Length -le 0 -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+              throw "归档为空或是重解析点：$($file.Name)"
+            }
+            $digest = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+            $record = @($package.artifacts | Where-Object {
+              $_.Path -eq $file.FullName -and $_.CreatedByThisRun -and $_.Exists -and $_.SHA256 -eq $digest
+            })
+            if ($record.Count -ne 1) { throw "不是本次打包的归档：$($file.Name)" }
+            [ordered]@{ File = $file.Name; Bytes = $file.Length; SHA256 = $digest }
+          }
+          if ($archiveManifest[0].SHA256 -ne $archiveManifest[1].SHA256) { throw 'ZIP 与 PEXT 不是同一次打包。' }
+
+          $installed = Join-Path (Join-Path $profile 'Extensions') $extension
+          $safeInstall = Resolve-GscRepositoryScopedPath -RepositoryRoot $PWD.Path -Path $installed -ScopeRootName '.tmp'
+          if ($safeInstall -ne $installed) { throw '已装目录不在本次隔离配置。' }
+          Assert-GscNoReparsePointsUnderPath -Path $installed
+          $assemblies = foreach ($relative in 'GameSaveCenter.Playnite.dll', 'GameSaveCenter.Core.dll',
+              'GameSaveCenter.Contracts.dll', 'Worker/GameSaveCenter.Worker.dll', 'Worker/GameSaveCenter.Core.dll',
+              'Worker/GameSaveCenter.Contracts.dll') {
+            $publishedHash = (Get-FileHash -LiteralPath (Join-Path $stage $relative) -Algorithm SHA256).Hash
+            $installedHash = (Get-FileHash -LiteralPath (Join-Path $installed $relative) -Algorithm SHA256).Hash
+            if ($publishedHash -ne $installedHash -or $report -notcontains "  SHA-256：$installedHash") {
+              throw "发布内容与隔离安装不一致：$relative"
+            }
+            [ordered]@{ File = $relative; SHA256 = $installedHash }
+          }
+          [ordered]@{
+            Commit = $source; Entry = $entry.Name; ExitCode = $code
+            Playnite = 'verified-isolated-process'; Worker = 'isolated configuration verified, runtime not independently observed'
+            InstalledAssemblies = $assemblies; TrxFiles = $trx.Count; Sdk = $build.sdk; Tests = $build.testSummary.totals
+            BuildSummaryFile = "build-diagnostics/$($buildRuns[0].Name)/summary.json"
+            PackageOwnershipFile = "package-ownership/$($packageRuns[0].Name)"
+            PackageArchives = $archiveManifest
+          } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evidence 'root-entry-delivery.json') -Encoding UTF8
+      - name: 保留根入口本次的诊断、安装报告和构建产物
+        if: always() && matrix.stage == 'root-entry'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-root-entry-delivery
+          path: |
+            artifacts/ui-qa/blueprint-host/root-entry*.json
+            artifacts/ui-qa/blueprint-host/install-report.txt
+            artifacts/ui-qa/blueprint-host/one-click-install.log
+            artifacts/build-diagnostics/**/*.trx
+            artifacts/build-diagnostics/**/summary.json
+            artifacts/package-ownership/*.json
+            artifacts/GameSaveCenter-*-playnite.zip
+            artifacts/GameSaveCenter-*.pext
+          if-no-files-found: warn
+          retention-days: 7
+      - name: 单独核实同一发布包的隔离 Worker 运行
+        if: matrix.stage == 'root-entry'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
+              $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') {
+            throw '仅允许同仓的一次性托管 Windows。'
+          }
+          $artifacts = Join-Path $PWD 'artifacts'
+          $evidence = Join-Path $artifacts 'ui-qa/blueprint-host'
+          $commit = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
+              $commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA) { throw 'Worker 探针检出版本不符。' }
+          $primary = Get-Content -LiteralPath (Join-Path $evidence 'root-entry-delivery.json') -Raw | ConvertFrom-Json
+          $entry = Get-Content -LiteralPath (Join-Path $evidence 'root-entry.json') -Raw | ConvertFrom-Json
+          if ($primary.Commit -ne $commit -or $entry.Commit -ne $commit -or
+              $primary.ExitCode -ne 0 -or $entry.ExitCode -ne 0 -or $primary.Playnite -ne 'verified-isolated-process') {
+            throw 'Worker 补验必须使用已通过的同次根入口和发布包。'
+          }
+          $proof = [ordered]@{
+            Commit = $commit; Status = 'not-verified'; Scope = 'same package in a second disposable profile, not the one-click host session'
+            PrimaryShutdown = 'not-verified'; Worker = $null; Diagnostic = $null
+          }
+          $proofPath = Join-Path $evidence 'root-worker-verification.json'
+          try {
+            . ./scripts/PlayniteHostIsolation.ps1
+            Assert-GscProcessCommandLineInspectionAvailable
+            $profile = Resolve-GscRepositoryScopedPath -RepositoryRoot $PWD.Path -Path $entry.IsolatedProfile -ScopeRootName '.tmp'
+            if ($profile -ne (Join-Path $PWD '.tmp/blueprint-root-profile')) { throw '根入口配置与计划不符。' }
+            $exe = Assert-GscPlayniteExecutable -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE
+            $trustedRoot = [IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP 'gsc-playnite-10.56/portable')) + [IO.Path]::DirectorySeparatorChar
+            if (-not $exe.StartsWith($trustedRoot, [StringComparison]::OrdinalIgnoreCase)) { throw '宿主不在本次可信解包目录。' }
+            $install = Get-Content -LiteralPath (Join-Path $evidence 'install-report.txt') -Raw
+            $owner = [regex]::Match($install, '(?m)^Playnite进程ID：([0-9]+)\r?$')
+            $pipe = [regex]::Match($install, '(?m)^Worker IPC：(GameSaveCenter\.Worker\.Isolated\.[0-9a-f]{32})\r?$')
+            if (-not $owner.Success -or -not $pipe.Success) { throw '缺少原始隔离 PID 或私有管道。' }
+            $primaryPid = [int]$owner.Groups[1].Value
+            $requestPipe = $pipe.Groups[1].Value
+            $extension = 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+            $expectedWorker = Join-Path (Join-Path (Join-Path $profile 'Extensions') $extension) 'Worker/GameSaveCenter.Worker.exe'
+            $active = @(Get-GscPlayniteConflictingProcesses)
+            if ($active.Count -eq 0) {
+              $proof.PrimaryShutdown = 'already-exited-with-no-conflict'
+            }
+            else {
+              $hosts = @($active | Where-Object ProcessName -ne 'GameSaveCenter.Worker')
+              $workers = @($active | Where-Object ProcessName -eq 'GameSaveCenter.Worker')
+              if ($hosts.Count -ne 1 -or $hosts[0].ProcessId -ne $primaryPid -or $hosts[0].Path -ne $exe -or
+                  $workers.Count -gt 1 -or ($workers.Count -eq 1 -and $workers[0].Path -ne $expectedWorker)) {
+                throw '存在非根入口所有的宿主或 Worker；不会请求关闭。'
+              }
+              $primaryHost = [Diagnostics.Process]::GetProcessById($primaryPid)
+              $verified = Get-GscPlayniteProcessStartEvidence -StartedProcess $primaryHost -ExpectedExecutable $exe -ExpectedUserDataDir $profile
+              if ($verified.ProcessId -ne $primaryPid -or $verified.Status -ne 'verified-isolated-process') {
+                throw '未核实待关闭的隔离 PID。'
+              }
+              $stopInfo = [Diagnostics.ProcessStartInfo]::new()
+              $stopInfo.FileName = $exe
+              $stopInfo.Arguments = '--shutdown --userdatadir "{0}"' -f $profile
+              $stopInfo.WorkingDirectory = Split-Path -Parent $exe
+              $stopInfo.UseShellExecute = $false
+              Configure-GscIsolatedPlayniteProcessEnvironment -ProcessStartInfo $stopInfo -WorkerDataDirectory (Join-Path $profile 'GameSaveCenter') `
+                -PipeName $requestPipe -EventPipeName "$requestPipe.Events"
+              $stop = [Diagnostics.Process]::Start($stopInfo)
+              if (-not $stop.WaitForExit(15000) -or $stop.ExitCode -ne 0 -or -not $primaryHost.WaitForExit(15000)) {
+                throw '原隔离宿主未正常退出，不会强制终止。'
+              }
+              $proof.PrimaryShutdown = 'graceful'
+            }
+            Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
+
+            $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-root-worker-ludusavi-v0.31.0-win64.zip'
+            if (Test-Path -LiteralPath $ludusavi) { throw 'Worker 补验工具路径必须全新。' }
+            if (@(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'backup-smoke-*').Count -ne 0) {
+              throw 'Worker 补验不能复用已有的报告。'
+            }
+            Invoke-WebRequest -Uri 'https://github.com/mtkennerly/ludusavi/releases/download/v0.31.0/ludusavi-v0.31.0-win64.zip' -OutFile $ludusavi
+            # This existing guarded smoke independently verifies the second profile, exact Worker path, private
+            # connection, actual bytes, and graceful shutdown. No second build or deployment to a daily profile.
+            & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE `
+              -LudusaviArchive $ludusavi -PackageDirectory (Join-Path $artifacts $extension)
+            if ($LASTEXITCODE -ne 0) { throw '同包 Worker 运行未通过；查看独立探针的原始报告。' }
+
+            $runs = @(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'backup-smoke-*')
+            if ($runs.Count -ne 1) { throw '缺少唯一同包 Worker 证据。' }
+            $second = Get-Content -LiteralPath (Join-Path $runs[0].FullName 'runner.json') -Raw | ConvertFrom-Json
+            $secondProfile = Resolve-GscRepositoryScopedPath -RepositoryRoot $PWD.Path -Path $second.Launch.ObservedUserDataDir -ScopeRootName '.tmp'
+            $secondExpectedWorker = Join-Path (Join-Path (Join-Path $secondProfile 'Extensions') $extension) 'Worker/GameSaveCenter.Worker.exe'
+            $plugin = @($primary.InstalledAssemblies | Where-Object File -eq 'GameSaveCenter.Playnite.dll')
+            $worker = @($primary.InstalledAssemblies | Where-Object File -eq 'Worker/GameSaveCenter.Worker.dll')
+            if ($second.Result -ne 'passed' -or $second.Shutdown -ne 'graceful' -or $second.Commit -ne $commit -or
+                $second.Launch.Status -ne 'verified-isolated-process' -or $second.Launch.ProcessId -eq $primaryPid -or
+                $secondProfile -eq $profile -or (Split-Path -Leaf $secondProfile) -notmatch '^backup-smoke-[0-9a-f]{32}$' -or
+                $second.Worker.ProcessId -le 0 -or $second.Worker.Path -ne $secondExpectedWorker -or
+                $second.RequestPipe -notmatch '^GscBackupSmoke\.[0-9a-f]{32}$' -or
+                $second.RequestPipe -eq $requestPipe -or $second.EventPipe -ne "$($second.RequestPipe).Events" -or
+                $plugin.Count -ne 1 -or $worker.Count -ne 1 -or
+                $second.ProductPluginSHA256 -ne $plugin[0].SHA256 -or $second.ProductWorkerSHA256 -ne $worker[0].SHA256) {
+              throw '第二宿主的版本、隔离配置、Worker 或已安装包哈希未证实。'
+            }
+            $proof.Status = 'verified-same-package-worker'
+            $proof.Worker = $second.Worker
+            $proof.SmokeReport = "$($runs[0].Name)/runner.json"
+          } catch {
+            $proof.Diagnostic = $_.Exception.Message
+            throw
+          } finally {
+            $proof | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $proofPath -Encoding UTF8
+          }
+      - name: 保留同包 Worker 单独验证的证据（包括失败）
+        if: always() && matrix.stage == 'root-entry'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-root-worker
+          path: |
+            artifacts/ui-qa/blueprint-host/root-worker-verification.json
+            artifacts/backup-smoke-*/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: 实际备份、重新打开历史与隔离恢复
         if: matrix.stage == 'backup-smoke'
         shell: pwsh
@@ -573,6 +798,53 @@ jobs:
         with:
           name: GameSaveCenter-blueprint-backup-history-restore
           path: artifacts/backup-smoke-*/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: 第三轮路径忽略、进程重启与双目录恢复
+        if: matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
+              $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter' -or
+              $env:GITHUB_EVENT_NAME -ne 'pull_request' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215' -or
+              $env:GITHUB_BASE_REF -ne 'main') { throw '只允许同仓受保护 PR 的一次性 Windows runner。' }
+          $prEvent = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          $commit = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
+              $commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or $commit -ne $prEvent.pull_request.head.sha -or
+              $prEvent.pull_request.head.repo.full_name -ne $env:GITHUB_REPOSITORY) {
+            throw '路径探针需要本次受保护 PR 的精确 HEAD。'
+          }
+          $artifacts = Join-Path $PWD 'artifacts'
+          $package = Join-Path $artifacts 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-blueprint-ludusavi-v0.31.0-win64.zip'
+          if (@(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round3-path-*').Count -ne 0) {
+            throw '第三轮路径探针不能使用既有证据。'
+          }
+          & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -Round3SavePaths `
+            -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
+          if ($LASTEXITCODE -ne 0) { throw '第三轮路径流程失败，见本次探针证据。' }
+          $output = @(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round3-path-*')
+          if ($output.Count -ne 1) { throw '缺少唯一第三轮路径证据目录。' }
+          $e = Get-Content -LiteralPath (Join-Path $output[0].FullName 'runner.json') -Raw | ConvertFrom-Json
+          $before = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round3-path-before.json') -Raw | ConvertFrom-Json
+          $after = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round3-path-after.json') -Raw | ConvertFrom-Json
+          $png = @(Get-ChildItem -LiteralPath $output[0].FullName -File -Filter 'round3-path-*.png')
+          if ($e.Commit -ne $commit -or $e.Result -ne 'passed' -or $e.Shutdown -ne 'graceful' -or
+              $e.Phases.before.Result -ne 'passed' -or $e.Phases.before.Shutdown -ne 'graceful' -or
+              $e.Phases.after.Result -ne 'passed' -or $e.Phases.after.Shutdown -ne 'graceful' -or
+              $before.Status -ne 'passed' -or $after.Status -ne 'passed' -or $png.Count -ne 5 -or
+              @($png | Where-Object Length -LE 8).Count -ne 0) {
+            throw '不可把未完成的路径探查、重启或图片计为验收通过。'
+          }
+      - name: 保留第三轮路径操作与重启证据（包括失败）
+        if: always() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-round3-save-paths
+          path: artifacts/round3-path-*/**
           if-no-files-found: warn
           retention-days: 7
       - name: 历史首屏合成样本（RenderHarness 离屏，非 Playnite）
