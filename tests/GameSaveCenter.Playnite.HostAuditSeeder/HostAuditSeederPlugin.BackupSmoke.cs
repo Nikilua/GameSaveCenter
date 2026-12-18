@@ -30,6 +30,12 @@ public sealed partial class HostAuditSeederPlugin
         if (Environment.GetEnvironmentVariable("GSC_BACKUP_SMOKE_RUN") != runId)
             return;
 
+        if (Environment.GetEnvironmentVariable("GSC_ROUND3_DUAL_RESTORE_RUN") == runId)
+        {
+            RunRound3DualRestore(directory, runId, a, b, configurationPath);
+            return;
+        }
+
         var evidence = new Dictionary<string, object> { ["RunId"] = runId, ["Status"] = "failed" };
         string? resultPath = null;
         Button? pendingCancel = null;

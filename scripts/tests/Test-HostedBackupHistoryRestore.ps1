@@ -4,11 +4,12 @@ param(
     [Parameter(Mandatory = $true)][string]$LudusaviArchive,
     [Parameter(Mandatory = $true)][string]$PackageDirectory,
     [switch]$Round3SavePaths,
-    [switch]$Round3Settings
+    [switch]$Round3Settings,
+    [switch]$Round3DualRestore
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Round3SavePaths -and $Round3Settings) { throw 'Select exactly one Round 3 fixture.' }
+if (@($Round3SavePaths, $Round3Settings, $Round3DualRestore).Where({ $_ }).Count -gt 1) { throw 'Select exactly one Round 3 fixture.' }
 $round3Phases = $Round3SavePaths -or $Round3Settings
 if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
     $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') {
@@ -23,7 +24,7 @@ $commit = (& git -C $root rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'No exact Git identity.' }
 $trackedChanges = (& git -C $root status --porcelain --untracked-files=no)
 if ($LASTEXITCODE -ne 0 -or $trackedChanges) { throw 'The verification requires a clean tracked checkout.' }
-if ($round3Phases) {
+if ($round3Phases -or $Round3DualRestore) {
     if ($env:GITHUB_EVENT_NAME -ne 'pull_request' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215' -or
         $env:GITHUB_BASE_REF -ne 'main' -or (-not (Test-Path -LiteralPath $env:GITHUB_EVENT_PATH -PathType Leaf))) {
         throw 'Round 3 fixtures may only run on the existing same-repository acceptance PR.'
@@ -59,7 +60,7 @@ $profile = Join-Path $temp "backup-smoke-$runKey"
 $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
 if (-not $marker.Created) { throw 'Not a fresh profile.' }
 $profile = $marker.Path
-$artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } else { 'backup-smoke' }
+$artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } elseif ($Round3DualRestore) { 'round3-dual-restore' } else { 'backup-smoke' }
 $evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/$artifactPrefix-$runKey")).FullName
 $evidence = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $evidence -ScopeRootName 'artifacts'
 $staged = Join-Path $profile 'portable-host'
@@ -91,6 +92,14 @@ $gameA = Join-Path $a 'slot.sav'
 $gameB = Join-Path $b 'excluded.sav'
 'synthetic original A' | Set-Content -LiteralPath $gameA -Encoding utf8NoBOM -NoNewline
 'synthetic other game B' | Set-Content -LiteralPath $gameB -Encoding utf8NoBOM -NoNewline
+$nativeTargets = @($gameA.Replace('\','/'))
+if ($Round3DualRestore) {
+    $z = (New-Item -ItemType Directory -Path (Join-Path $profile 'source-z')).FullName
+    $gameZ = Join-Path $z 'slot.sav'
+    'synthetic original Z distinct' | Set-Content -LiteralPath $gameZ -Encoding utf8NoBOM -NoNewline
+    $nativeTargets += $gameZ.Replace('\','/')
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+}
 if ($Round3SavePaths) {
     $syntheticScanRoot = (New-Item -ItemType Directory -Path (Join-Path $profile 'scan-owned')).FullName
     $scanX = (New-Item -ItemType Directory -Path (Join-Path $syntheticScanRoot 'X')).FullName
@@ -108,7 +117,7 @@ New-Item -ItemType File -Path (Join-Path $lud 'ludusavi.portable') | Out-Null
     redirects = @()
     customGames = @(
         if (-not $round3Phases) {
-            @{ name = 'GSC Audit Synthetic 001'; integration = 'extend'; files = @($gameA.Replace('\','/')) }
+            @{ name = 'GSC Audit Synthetic 001'; integration = 'extend'; files = $nativeTargets }
             @{ name = 'GSC Audit Synthetic 002'; integration = 'extend'; files = @($gameB.Replace('\','/')) }
         }
     )
@@ -125,6 +134,18 @@ if (-not $Round3Settings) {
 if (-not $round3Phases) {
     $found = (& $ludExe --no-manifest-update find --api 'GSC Audit Synthetic 001' | Out-String | ConvertFrom-Json)
     if ($LASTEXITCODE -ne 0 -or -not $found.games.'GSC Audit Synthetic 001') { throw 'The portable CLI did not resolve the synthetic game.' }
+}
+if ($Round3DualRestore) {
+    $previewArgs = @('--no-manifest-update', 'backup', '--preview', '--api', '--no-cloud-sync',
+        '--path', (Join-Path $profile 'fixture-saves'), 'GSC Audit Synthetic 001')
+    $preview = (& $ludExe @previewArgs | Out-String | ConvertFrom-Json -AsHashtable)
+    if ($LASTEXITCODE -ne 0 -or $preview.errors.someGamesFailed -or $preview.games.Count -ne 1) {
+        throw 'The pinned portable CLI could not preview only the synthetic two-directory game.'
+    }
+    $previewPaths = @($preview.games['GSC Audit Synthetic 001'].files.Keys | ForEach-Object { [IO.Path]::GetFullPath($_) })
+    if ($previewPaths.Count -ne 2 -or $gameA -notin $previewPaths -or $gameZ -notin $previewPaths) {
+        throw 'The synthetic two-directory CLI scope did not match exactly.'
+    }
 }
 
 $installed = (New-Item -ItemType Directory -Path (Join-Path $profile "Extensions/GameSaveCenter_$pluginId") -Force).FullName
@@ -191,6 +212,7 @@ $launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_RUN_ID'] = $runId
 $launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_COUNT'] = '2'
 $launch.EnvironmentVariables['GSC_BACKUP_SMOKE_RUN'] = $runId
 $launch.EnvironmentVariables['GSC_BUILD_COMMIT'] = $commit
+if ($Round3DualRestore) { $launch.EnvironmentVariables['GSC_ROUND3_DUAL_RESTORE_RUN'] = $runId }
 $guard = [ordered]@{
     RunId = $runId; ProfileId = $marker.ProfileId; Commit = $commit
     ProductPluginSHA256 = (Get-FileHash -LiteralPath (Join-Path $installed 'GameSaveCenter.Playnite.dll')).Hash
@@ -303,7 +325,17 @@ try {
     if ($workerProcess.Count -ne 1 -or $workerProcess[0].Path -ne $worker) { throw 'The runtime Worker path was not independently verified.' }
     $guard.Worker = $workerProcess[0]
     $shots = @(Get-ChildItem -LiteralPath $seed -Filter 'backup-smoke-*.png' -File)
-    if ($shots.Count -ne 6 -or @($shots | Where-Object Length -le 8).Count -gt 0) { throw 'Incomplete WPF visual evidence.' }
+    if ($Round3DualRestore) {
+        if ($result.Fixture -ne 'two-preconfigured-native-save-paths' -or
+            $result.RestoreConfirmationMatchingSamples -lt 2 -or $result.CancelWroteNothing -ne $true -or
+            $result.LockedPreRestoreFiles -ne 2 -or $result.LockedPreRestoreBytes -le 0 -or
+            $result.OriginalFirstSHA256 -ne $result.RestoredFirstSHA256 -or $result.OriginalSecondSHA256 -ne $result.RestoredSecondSHA256 -or
+            $result.OtherGameSHA256 -ne $result.OtherGameFinalSHA256 -or $shots.Count -ne 7) {
+            throw 'The opted-in two-directory fixture did not verify.'
+        }
+    }
+    elseif ($shots.Count -ne 6) { throw 'Incomplete WPF visual evidence.' }
+    if (@($shots | Where-Object Length -le 8).Count -gt 0) { throw 'Incomplete WPF visual evidence.' }
     $guard.Images = @($shots | ForEach-Object { @{ Name = $_.Name; SHA256 = (Get-FileHash -LiteralPath $_.FullName).Hash } })
     $guard.Result = 'passed'
 }
