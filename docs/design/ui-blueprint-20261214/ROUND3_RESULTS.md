@@ -7,7 +7,7 @@
 | 项 | 动作与样本 | 环境及实测 | 状态 | 下一步 / 证据 |
 | --- | --- | --- | --- | --- |
 | R1 | 同名游戏隔离、忽略重扫，正式操作跨页/跨进程保持 | 基线 Linux 服务用合成 SQLite、真实 Ludusavi；定向 10/10。真实托管 57b121f 首跑已确认范围、10 个 X 文件和安全退出；c0d17b5 到达真实路径页签，但视觉项自身无 SelectionItem，未扫描或重启 | 待验 | [首跑原始诊断](https://github.com/Nikilua/GameSaveCenter/actions/runs/50259446535/artifacts/17210667032)；[c0d 路径页签诊断](https://github.com/Nikilua/GameSaveCenter/actions/runs/50264290320/artifacts/17211189392)；改用父 TabControl 的真实逻辑节点后重跑 |
-| R1 | 草稿取消/暂不备份、双目录档案和历史刷新 | 真实 Ludusavi 的合成 Worker 流程可归档两份同名但不同字节的存档；托管 57b121f 的实际按钮、历史和恢复仍只覆盖一个目录 | 待验 | [单目录基准](https://github.com/Nikilua/GameSaveCenter/actions/runs/50259446535/artifacts/17210131962)；不得当作多目录 UI 闭环 |
+| R1 | 草稿取消/暂不备份、双目录档案和历史刷新 | Linux 实际 Worker 与 Ludusavi：101 候选分页、大小写/尾分隔符决定、迟到旧响应和持久化；Y/Z 双目录延期/过期预览/去重、双版本及未归档改动存在时锁定真保护包再恢复，核验两个文件 SHA 和 B 哨兵。托管实际按钮、历史和恢复仍仅单目录 | 待验 | [单目录基准](https://github.com/Nikilua/GameSaveCenter/actions/runs/50259446535/artifacts/17210131962)；不得当作多目录 UI 闭环 |
 | R1 | 当前文件与最新 v2 完全相同，恢复 v1 | Linux 真实 Ludusavi 0.31.0 返回成功但去重，未生成第三 ZIP。恢复安全中止，两文件、B 哨兵、旧 ZIP 哈希及锁/备注不变。修后 32/32 证明安全中止，不证明恢复成功 | 失败 | 修复为明确报未生成保护点且未写入；独立目录的 ZIP/锁定虽实测成功，未接入 canonical 恢复、历史和清理协议，不在本轮冒充恢复 |
 | R2 | 规则就绪 + 草稿 + 旧历史、101 待确认 + 2 待复核 | Linux 执行实际文案逻辑；基线两个新断言失败，修后定向 6/6。没有将当前页数据当全量 | 通过 | 合成 UI 上补测文本、读屏、重试、切换、离线复合状态；整项未全验 |
 | R3 | 同名 A/B 真实本地 Rclone：普通、媒体、重试、禁用和恢复边界 | Linux SDK8.0.423 + 真实 Ludusavi/Rclone；R3/R6 定向组修后 145/145、0 跳过，B 哨兵哈希不变，禁用后 0 新 copy，未连接真实远端 | 通过 | [Windows P0](https://github.com/Nikilua/GameSaveCenter/actions/runs/50259446535/artifacts/17210158181) 74通过/0失败/1 Linux 专项跳过；完整宿主命令矩阵仍待 |
