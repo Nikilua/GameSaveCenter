@@ -925,6 +925,35 @@ jobs:
           path: artifacts/round3-dual-restore-*/**
           if-no-files-found: warn
           retention-days: 7
+      - name: 第三轮冷进程到首个可用动作（合成馆藏）
+        if: ${{ !cancelled() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request' }}
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifacts = Join-Path $PWD 'artifacts'
+          $package = Join-Path $artifacts 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-blueprint-ludusavi-v0.31.0-win64.zip'
+          if (@(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round3-cold-process-*').Count -ne 0) {
+            throw '冷进程计时必须使用本次生成的独立证据。'
+          }
+          & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -Round3ColdProcess -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
+          if ($LASTEXITCODE -ne 0) { throw '第三轮冷进程取样未完成，见原始记录。' }
+          $output = @(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round3-cold-process-*')
+          if ($output.Count -ne 1) { throw '缺少唯一冷进程证据。' }
+          $runner = Get-Content -LiteralPath (Join-Path $output[0].FullName 'runner.json') -Raw | ConvertFrom-Json
+          if ($runner.Commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or $runner.Result -ne 'passed' -or
+              $runner.TimingSamples.Count -ne 6 -or @($runner.TimingSamples | Where-Object Shutdown -NE 'graceful').Count -ne 0) {
+            throw '缺少同提交预热及五次独立进程正常退出和可用操作数据。'
+          }
+      - name: 保留第三轮真实冷进程计时原始证据（包括失败）
+        if: always() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-round3-cold-process
+          path: artifacts/round3-cold-process-*/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: 历史首屏合成样本（RenderHarness 离屏，非 Playnite）
         if: always() && matrix.stage == 'after'
         shell: pwsh
