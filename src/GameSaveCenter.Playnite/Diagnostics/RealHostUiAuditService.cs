@@ -1494,31 +1494,6 @@ namespace GameSaveCenter.Playnite.Diagnostics
                 && bounds.Bottom <= viewportHeight + tolerance;
         }
 
-        private static Rect NormalizeBoundsToRootDips(Rect bounds, FrameworkElement root)
-        {
-            // Playnite can report TransformToAncestor coordinates in device pixels
-            // while ActualWidth/ActualHeight remain DIPs. Normalize only when the
-            // DPI-adjusted rectangle fits; genuine fixed-layout overflow stays intact
-            // and still trips the audit gate.
-            var dpi = VisualTreeHelper.GetDpi(root);
-            var scaleX = dpi.DpiScaleX > 1.01 ? dpi.DpiScaleX : 1d;
-            var scaleY = dpi.DpiScaleY > 1.01 ? dpi.DpiScaleY : 1d;
-            if (scaleX == 1d && scaleY == 1d)
-                return bounds;
-
-            if (IsBoundsWithinViewport(bounds, root.ActualWidth, root.ActualHeight, 2d))
-                return bounds;
-
-            var normalized = new Rect(
-                bounds.X / scaleX,
-                bounds.Y / scaleY,
-                bounds.Width / scaleX,
-                bounds.Height / scaleY);
-            return IsBoundsWithinViewport(normalized, root.ActualWidth, root.ActualHeight, 2d)
-                ? normalized
-                : bounds;
-        }
-
         private static string RelativeTo(string path, string root)
         {
             var full = Path.GetFullPath(path);
@@ -1583,9 +1558,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     {
                         continue;
                     }
+                    // Visual-to-ancestor transforms already return root-local DIPs, like ActualWidth/Height.
                     var bounds = child.TransformToAncestor(root).TransformBounds(
                         new Rect(0, 0, child.ActualWidth, child.ActualHeight));
-                    bounds = NormalizeBoundsToRootDips(bounds, root);
                     if (!(bounds.Right > rootWidth + 2d || bounds.Bottom > rootHeight + 2d
                         || bounds.Left < -2d || bounds.Top < -2d))
                     {

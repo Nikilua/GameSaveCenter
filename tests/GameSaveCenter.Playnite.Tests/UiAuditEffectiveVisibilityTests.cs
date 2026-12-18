@@ -13,9 +13,11 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class UiAuditEffectiveVisibilityTests
 {
     [Theory]
-    [InlineData(Visibility.Hidden)]
-    [InlineData(Visibility.Collapsed)]
-    public void SameSixDipOverflowBlocksWhileVisibleButNotUnderHiddenGrandparent(Visibility parentVisibility)
+    [InlineData(Visibility.Hidden, 1d)]
+    [InlineData(Visibility.Collapsed, 1d)]
+    [InlineData(Visibility.Hidden, 1.5d)]
+    [InlineData(Visibility.Collapsed, 1.5d)]
+    public void SameSixDipOverflowBlocksWhileVisibleButNotUnderHiddenGrandparent(Visibility parentVisibility, double dpiScale)
     {
         Exception? failure = null;
         var output = Path.Combine(Path.GetTempPath(), "gsc-audit-visible-overflow-" + Guid.NewGuid().ToString("N"));
@@ -33,14 +35,20 @@ public sealed class UiAuditEffectiveVisibilityTests
                 canvas.Children.Add(child);
                 hiddenParent.Children.Add(canvas);
                 root.Children.Add(hiddenParent);
+                VisualTreeHelper.SetRootDpi(root, new DpiScale(dpiScale, dpiScale));
                 root.Measure(new Size(100, 100));
                 root.Arrange(new Rect(0, 0, 100, 100));
                 root.UpdateLayout();
+
+                var dpi = VisualTreeHelper.GetDpi(root);
+                Assert.Equal(dpiScale, dpi.DpiScaleX);
+                Assert.Equal(dpiScale, dpi.DpiScaleY);
 
                 Assert.False(root.IsVisible); // detached WPF harness, not a reason to ignore a visible declaration
                 Assert.Null(RealHostUiAuditService.FindExplicitlyHiddenLayoutAncestor(child));
                 Assert.Equal(106d, RightEdge(), 6);
                 RealHostUiAuditService.CheckChildLayoutOverflow(root, output, "workspace-test", "Test");
+                Assert.True(File.Exists(gate), $"Expected an overflow gate at {dpiScale:P0} WPF scale.");
                 Assert.Contains("OverflowProbe: 80,0-106,20 (root 100x100)", File.ReadAllText(gate));
                 Assert.Contains("route=workspace-test", File.ReadAllText(gate));
 
