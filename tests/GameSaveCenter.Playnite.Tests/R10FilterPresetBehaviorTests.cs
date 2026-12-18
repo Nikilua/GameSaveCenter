@@ -242,7 +242,8 @@ public sealed class R10FilterPresetBehaviorTests
                 settings.SetActiveViewConfigurationId("tasks", configuration.Id);
 
             var plugin = (GameSaveCenterPlugin)FormatterServices.GetUninitializedObject(typeof(GameSaveCenterPlugin));
-            SetField(plugin, "<Settings>k__BackingField", settings);
+            SetAutoPropertyBackingField(plugin, nameof(GameSaveCenterPlugin.Settings), settings);
+            Assert.Same(settings, plugin.Settings);
             var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
             SetField(dashboard, "plugin", plugin);
             var tasks = new BatchObservableCollection<TaskStatusDto>();
@@ -380,24 +381,20 @@ public sealed class R10FilterPresetBehaviorTests
     }
 
     private static void SetAutoPropertyBackingField(object target, string propertyName, object value)
-    {
-        var field = typeof(DashboardViewModel).GetField($"<{propertyName}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(field);
-        field!.SetValue(target, value);
-    }
+        => SetField(target, $"<{propertyName}>k__BackingField", value);
 
     private static void SetField(object target, string fieldName, object value)
-    {
-        var field = typeof(DashboardViewModel).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(field);
-        field!.SetValue(target, value);
-    }
+        => FindFixtureField(target, fieldName).SetValue(target, value);
 
     private static object? GetField(object target, string fieldName)
+        => FindFixtureField(target, fieldName).GetValue(target);
+
+    private static FieldInfo FindFixtureField(object target, string fieldName)
     {
-        var field = typeof(DashboardViewModel).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(field);
-        return field!.GetValue(target);
+        var owner = target.GetType();
+        var field = owner.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.True(field != null, $"Missing fixture field {owner.FullName}.{fieldName}.");
+        return field!;
     }
 
     private sealed class TestPresetBinding
