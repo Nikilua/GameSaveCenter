@@ -28,6 +28,13 @@ public sealed class IsolatedSavePathScopeTests
                 for (var i = 0; i < 10; i++)
                     await File.WriteAllTextAsync(Path.Combine(folder, $"{i}.sav"), folder == owned ? "owned" : "not owned");
 
+            if (!OperatingSystem.IsWindows()) // Windows agents need not allow creating symlinks.
+            {
+                Directory.CreateSymbolicLink(Path.Combine(owned, "linked-directory"), outside);
+                var linkedFiles = Directory.CreateDirectory(Path.Combine(owned, "linked-files")).FullName;
+                for (var i = 0; i < 10; i++)
+                    File.CreateSymbolicLink(Path.Combine(linkedFiles, $"{i}.sav"), Path.Combine(outside, $"{i}.sav"));
+            }
             const string Target = "synthetic-owned";
             const string Other = "synthetic-other";
             var options = new WorkerOptions

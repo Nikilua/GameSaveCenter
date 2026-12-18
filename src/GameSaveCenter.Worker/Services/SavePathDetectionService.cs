@@ -77,7 +77,7 @@ public sealed class SavePathDetectionService
             if (scanRoot == null) continue;
             foreach (var directory in EnumerateBoundedDirectories(scanRoot, root.Depth, root.Required))
             {
-                var files = ReadDirectoryFiles(directory, 500, root.Required)
+                var files = ReadDirectoryFiles(directory, 500, root.Required, root.SkipReparseFiles)
                     .Where(x => x.Exists && x.LastWriteTimeUtc > DateTime.UtcNow.AddDays(-14))
                     .ToList();
                 if (files.Count == 0) continue;
@@ -304,7 +304,7 @@ public sealed class SavePathDetectionService
                 foreach (var directory in EnumerateBoundedDirectories(root.Path, root.Depth))
                 {
                     token.ThrowIfCancellationRequested();
-                    foreach (var file in ReadDirectoryFiles(directory, 300))
+                    foreach (var file in ReadDirectoryFiles(directory, 300, skipReparseFiles: root.SkipReparseFiles))
                     {
                         if (snapshot.Files.Count >= MaximumSnapshotFiles) return snapshot;
                         if (!IsPotentialSaveFile(file, root.IsInstallRoot, IsXboxWgs(directory))) continue;
@@ -338,7 +338,7 @@ public sealed class SavePathDetectionService
                 if ((ancestor.Attributes & FileAttributes.ReparsePoint) != 0)
                     yield break;
             }
-            yield return new RootSpec(canonical, 4, true, true);
+            yield return new RootSpec(canonical, 4, true, true, SkipReparseFiles: true);
             yield break;
         }
 
@@ -422,9 +422,16 @@ public sealed class SavePathDetectionService
         }
     }
 
-    private static IEnumerable<FileInfo> ReadDirectoryFiles(string directory, int limit, bool failOnAccess = false)
+    private static IEnumerable<FileInfo> ReadDirectoryFiles(
+        string directory, int limit, bool failOnAccess = false, bool skipReparseFiles = false)
     {
-        try { return Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly).Take(limit).Select(x => new FileInfo(x)).Where(x => x.Exists).ToList(); }
+        try
+        {
+            return Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+                .Take(limit).Select(x => new FileInfo(x))
+                .Where(x => (!skipReparseFiles || (x.Attributes & FileAttributes.ReparsePoint) == 0) && x.Exists)
+                .ToList();
+        }
         catch (Exception ex)
         {
             if (failOnAccess) throw new WorkerOperationException("SAVE_PATH_ROOT_UNAVAILABLE", "存档扫描目录不可读取。", directory, ex);
@@ -446,7 +453,7 @@ public sealed class SavePathDetectionService
     private static bool IsXboxWgs(string path) => path.Contains("SystemAppData", StringComparison.OrdinalIgnoreCase) && path.Contains("wgs", StringComparison.OrdinalIgnoreCase);
     private static void TryDelete(string path) { try { File.Delete(path); } catch { } }
 
-    private sealed record RootSpec(string Path, int Depth, bool IsInstallRoot, bool Required = false);
+    private sealed record RootSpec(string Path, int Depth, bool IsInstallRoot, bool Required = false, bool SkipReparseFiles = false);
 
     private sealed class SessionSnapshot
     {
