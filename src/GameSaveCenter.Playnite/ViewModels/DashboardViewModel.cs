@@ -1157,14 +1157,16 @@ namespace GameSaveCenter.Playnite.ViewModels
         internal string GetMediaScrollDiagnosticContext()
             => $"theme={plugin.Settings.ThemeMode},mediaPage={Interlocked.Read(ref mediaPageGeneration)},inboxPage={Interlocked.Read(ref mediaInboxLoadGeneration)},details={Interlocked.Read(ref detailsLoadGeneration)}";
 
-        public bool TaskHasActiveFilters
+        private bool TaskHasNarrowingFilters
             => !string.IsNullOrWhiteSpace(TaskSearchText)
                || !string.Equals(TaskStatusFilter, "全部", StringComparison.Ordinal)
                || !string.Equals(TaskTypeFilter, "全部", StringComparison.Ordinal)
                || !string.Equals(TaskGameFilter, "全部", StringComparison.Ordinal)
                || !string.IsNullOrWhiteSpace(taskNavigationGameName)
-               || !string.Equals(TaskHistoryScope, "最近任务", StringComparison.Ordinal)
                || !string.Equals(TaskHistoryRange, "全部时间", StringComparison.Ordinal);
+
+        public bool TaskHasActiveFilters
+            => TaskHasNarrowingFilters || !string.Equals(TaskHistoryScope, "最近任务", StringComparison.Ordinal);
         public string TaskActiveFiltersSummary
         {
             get
