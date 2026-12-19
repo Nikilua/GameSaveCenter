@@ -324,6 +324,43 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: 第三轮 R4 任务筛选定向回归（受控 WPF）
+        id: r4-task-regressions
+        if: matrix.stage == 'after'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
+              $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
+              $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') { throw '只允许一次性托管 Windows。' }
+          $commit = (& git rev-parse --verify HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$' -or
+              $commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA) { throw '未核实精确 SHA。' }
+          $out = Join-Path $PWD 'artifacts/round3-r4-task-regressions'
+          if (Test-Path -LiteralPath $out) { throw '定向回归证据根必须全新。' }
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $commit | Set-Content -LiteralPath (Join-Path $out 'commit.txt') -Encoding utf8
+          $env:GSC_BUILD_COMMIT = $commit
+          $filter = 'FullyQualifiedName~ReattachingTaskPageDoesNotReapplyTheSameViewFilterWhileLiveEditsAreUnsaved|FullyQualifiedName~Round3TaskPageResultStateTests'
+          & dotnet test tests/GameSaveCenter.Playnite.Tests -c Release -m:1 --filter $filter --logger 'trx;LogFileName=round3-r4.trx' --results-directory $out
+          if ($LASTEXITCODE -ne 0) { throw 'R4 定向回归未通过。' }
+          [xml]$trx = Get-Content -LiteralPath (Join-Path $out 'round3-r4.trx') -Raw
+          $tests = @($trx.TestRun.Results.UnitTestResult)
+          if ($tests.Count -ne 5 -or @($tests | Where-Object outcome -ne 'Passed').Count -ne 0 -or
+              @($tests | Where-Object testName -like '*ReattachingTaskPageDoesNotReapplyTheSameViewFilterWhileLiveEditsAreUnsaved*').Count -ne 2 -or
+              @($tests | Where-Object testName -like '*RemoteZeroPreservesTheNoMatchesStateAndClearingRecoversTheUnfilteredTask').Count -ne 1 -or
+              @($tests | Where-Object testName -like '*EmptyUnfilteredStoreDoesNotUseTheNoMatchesPresenter*').Count -ne 2) {
+            throw '缺少五项实际通过的指定回归。'
+          }
+      - name: 保留第三轮 R4 定向回归证据（包括失败）
+        if: always() && matrix.stage == 'after'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-round3-r4-task-regressions
+          path: artifacts/round3-r4-task-regressions/
+          if-no-files-found: warn
+          retention-days: 7
       - name: 下载并验证官方 Playnite 10.56 便携包
         if: env.GSC_BLUEPRINT_STAGE != 'after-wide' || steps.wide-display.outputs.ready == 'true'
         shell: pwsh
@@ -1063,3 +1100,12 @@ jobs:
             artifacts/last-dev-install.txt
           if-no-files-found: warn
           retention-days: 7
+      - name: 核对第三轮 R4 定向回归门禁
+        if: always() && matrix.stage == 'after'
+        shell: pwsh
+        env:
+          GSC_R4_TASK_REGRESSIONS_OUTCOME: ${{ steps.r4-task-regressions.outcome }}
+        run: |
+          if ($env:GSC_R4_TASK_REGRESSIONS_OUTCOME -ne 'success') {
+            throw 'R4 定向回归失败，或没有完成实际运行。'
+          }
