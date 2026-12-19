@@ -49,6 +49,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
         private readonly DependencyPropertyDescriptor? columnWidthDescriptor;
         private readonly DependencyPropertyDescriptor? columnVisibilityDescriptor;
         private bool applyingSelection;
+        private bool rebuildingOptions;
         private bool disposed;
         private string activeDensityMode;
         private string? baselineFilterStateFingerprint;
@@ -339,16 +340,27 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         private void RebuildOptions()
         {
-            options.Clear();
-            options.Add(ViewConfigurationOption.Default);
-            options.AddRange(ViewConfigurationCatalog.GetForWorkspace(settings, workspaceKey)
-                .Select(configuration => new ViewConfigurationOption(configuration)));
-            selector.Items.Refresh();
+            // The filter ComboBox style initially selects index zero. WPF can raise
+            // SelectionChanged during Refresh before our intended selection is restored.
+            // That temporary default must not reapply filters or overwrite the active view.
+            rebuildingOptions = true;
+            try
+            {
+                options.Clear();
+                options.Add(ViewConfigurationOption.Default);
+                options.AddRange(ViewConfigurationCatalog.GetForWorkspace(settings, workspaceKey)
+                    .Select(configuration => new ViewConfigurationOption(configuration)));
+                selector.Items.Refresh();
+            }
+            finally
+            {
+                rebuildingOptions = false;
+            }
         }
 
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (disposed || applyingSelection || !(selector.SelectedItem is ViewConfigurationOption option)) return;
+            if (disposed || applyingSelection || rebuildingOptions || !(selector.SelectedItem is ViewConfigurationOption option)) return;
             SetSelection(option, apply: true, persistSelection: true);
         }
 

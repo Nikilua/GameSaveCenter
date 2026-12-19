@@ -247,7 +247,13 @@ public sealed class R10FilterPresetBehaviorTests
             var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
             SetField(dashboard, "plugin", plugin);
             var tasks = new BatchObservableCollection<TaskStatusDto>();
+            // Mirror the production VM's initialized empty collections. Restoring even
+            // the default game filter checks Games.Any; no game or Worker is needed.
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.Games), new BatchObservableCollection<GameStatusDto>());
             SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.Tasks), tasks);
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.SelectedTaskTimeline), new BatchObservableCollection<TaskTimelineEntryDto>());
+            SetField(dashboard, "taskSummary", new TaskSummaryDto());
+            SetField(dashboard, "snapshot", new DashboardSnapshotDto());
             SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TasksView), CollectionViewSource.GetDefaultView(tasks));
             SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskStatusFilterOptions), new[] { "全部", "运行中", "等待中", "失败", "已完成" });
             SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskHistoryScopeOptions), new[] { "最近任务", "全部历史" });
@@ -279,6 +285,7 @@ public sealed class R10FilterPresetBehaviorTests
                 page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
                 Assert.Equal(withNamedView ? "preset-term" : "persisted-term", dashboard.TaskSearchText);
                 Assert.Equal(withNamedView ? "失败" : "等待中", dashboard.TaskStatusFilter);
+                Assert.Equal(withNamedView ? configuration.Id : string.Empty, settings.GetActiveViewConfigurationId("tasks"));
 
                 dashboard.TaskSearchText = "live-unsaved-task";
                 dashboard.TaskStatusFilter = "已完成";
@@ -291,17 +298,21 @@ public sealed class R10FilterPresetBehaviorTests
                 Assert.Equal("全部历史", dashboard.TaskHistoryScope);
                 Assert.Equal("persisted-term", settings.TaskSearchTextState);
                 Assert.Equal("等待中", settings.TaskStatusFilterState);
+                Assert.Equal(withNamedView ? configuration.Id : string.Empty, settings.GetActiveViewConfigurationId("tasks"));
 
-                // Drive the controller's actual explicit Apply path without writing to
-                // Playnite (this fixture deliberately has no plugin host or settings store).
+                // Verify the real ComboBox.SelectionChanged path, replacing only the
+                // disk-write sink because this fixture has no Playnite settings store.
                 var selector = Assert.IsType<ComboBox>(page.FindName("TaskViewConfigurationComboBox"));
                 var controller = Assert.IsType<DataGridViewConfigurationController>(GetField(page, "viewConfigurationController"));
-                var selectView = typeof(DataGridViewConfigurationController).GetMethod("SetSelection", BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.NotNull(selectView);
-                selectView!.Invoke(controller, new[] { selector.Items[withNamedView ? 0 : 1], (object)true, false, true });
+                var persistCalls = 0;
+                SetField(controller, "persist", new Action(() => { persistCalls++; }));
+                Assert.Equal(withNamedView ? 1 : 0, selector.SelectedIndex);
+                selector.SelectedIndex = withNamedView ? 0 : 1;
                 // Explicit view changes still apply the named preset or persisted defaults.
                 Assert.Equal(withNamedView ? "persisted-term" : "preset-term", dashboard.TaskSearchText);
                 Assert.Equal(withNamedView ? "等待中" : "失败", dashboard.TaskStatusFilter);
+                Assert.Equal(withNamedView ? string.Empty : configuration.Id, settings.GetActiveViewConfigurationId("tasks"));
+                Assert.Equal(1, persistCalls);
             }
             finally
             {
