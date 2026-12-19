@@ -49,6 +49,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
         private readonly DependencyPropertyDescriptor? columnWidthDescriptor;
         private readonly DependencyPropertyDescriptor? columnVisibilityDescriptor;
         private bool applyingSelection;
+        private bool rebuildingOptions;
         private bool disposed;
         private string activeDensityMode;
         private string? baselineFilterStateFingerprint;
@@ -77,7 +78,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
             Func<string>? captureFilterStateFingerprint,
             Func<string, string?>? filterPresetFingerprint,
             Func<string, string, string, string, bool, Task<bool>> confirm,
-            Action<string> reportStatus)
+            Action<string> reportStatus,
+            bool restoreAssociatedFilterOnAttach = true)
         {
             this.resourceOwner = resourceOwner ?? throw new ArgumentNullException(nameof(resourceOwner));
             this.workspaceKey = string.IsNullOrWhiteSpace(workspaceKey)
@@ -133,7 +135,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             DataGridLayoutResetCoordinator.AllLayoutsReset += OnAllLayoutsReset;
             AutomationProperties.SetName(selector, "表格视图");
             AutomationProperties.SetName(this.resetLayoutButton, "预览表格布局重置范围");
-            RestoreSelection();
+            RestoreSelection(restoreAssociatedFilterOnAttach);
         }
 
         public void Dispose()
@@ -321,7 +323,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             UpdateButtons();
         }
 
-        private void RestoreSelection()
+        private void RestoreSelection(bool restoreAssociatedFilter = true)
         {
             RebuildOptions();
             var activeId = settings.GetActiveViewConfigurationId(workspaceKey);
@@ -331,26 +333,38 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 settings.SetActiveViewConfigurationId(workspaceKey, null);
                 persist();
             }
-            SetSelection(selected ?? options[0], apply: true, persistSelection: false);
+            SetSelection(selected ?? options[0], apply: true, persistSelection: false,
+                applyAssociatedFilter: restoreAssociatedFilter);
             UpdateButtons();
         }
 
         private void RebuildOptions()
         {
-            options.Clear();
-            options.Add(ViewConfigurationOption.Default);
-            options.AddRange(ViewConfigurationCatalog.GetForWorkspace(settings, workspaceKey)
-                .Select(configuration => new ViewConfigurationOption(configuration)));
-            selector.Items.Refresh();
+            // The filter ComboBox style initially selects index zero. WPF can raise
+            // SelectionChanged during Refresh before our intended selection is restored.
+            // That temporary default must not reapply filters or overwrite the active view.
+            rebuildingOptions = true;
+            try
+            {
+                options.Clear();
+                options.Add(ViewConfigurationOption.Default);
+                options.AddRange(ViewConfigurationCatalog.GetForWorkspace(settings, workspaceKey)
+                    .Select(configuration => new ViewConfigurationOption(configuration)));
+                selector.Items.Refresh();
+            }
+            finally
+            {
+                rebuildingOptions = false;
+            }
         }
 
         private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (disposed || applyingSelection || !(selector.SelectedItem is ViewConfigurationOption option)) return;
+            if (disposed || applyingSelection || rebuildingOptions || !(selector.SelectedItem is ViewConfigurationOption option)) return;
             SetSelection(option, apply: true, persistSelection: true);
         }
 
-        private void SetSelection(ViewConfigurationOption option, bool apply, bool persistSelection)
+        private void SetSelection(ViewConfigurationOption option, bool apply, bool persistSelection, bool applyAssociatedFilter = true)
         {
             applyingSelection = true;
             try
@@ -360,7 +374,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 var selected = (ViewConfigurationOption)selector.SelectedItem;
                 nameBox.Text = selected.Configuration?.Name ?? string.Empty;
                 if (apply)
-                    Apply(selected.Configuration);
+                    Apply(selected.Configuration, applyAssociatedFilter);
                 else
                     SetPersistenceMode(selected.Configuration == null);
                 baselineFilterStateFingerprint = selected.Configuration == null
@@ -379,11 +393,11 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
         }
 
-        private void Apply(ViewConfigurationDefinition? configuration)
+        private void Apply(ViewConfigurationDefinition? configuration, bool applyAssociatedFilter = true)
         {
             if (configuration == null)
             {
-                applyFilterPresetId(string.Empty);
+                if (applyAssociatedFilter) applyFilterPresetId(string.Empty);
                 SetPersistenceMode(isDefault: true);
                 layout.ApplyStoredWidthsFromDefault();
                 visibility.ApplyStoredVisibility();
@@ -403,7 +417,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                     : ListSortDirection.Ascending);
             activeDensityMode = TableDensityPolicy.NormalizeMode(configuration.DensityMode);
             TableDensityPolicy.ApplyResources(resourceOwner, activeDensityMode);
-            applyFilterPresetId(configuration.FilterPresetId);
+            if (applyAssociatedFilter) applyFilterPresetId(configuration.FilterPresetId);
         }
 
         private void SetPersistenceMode(bool isDefault)

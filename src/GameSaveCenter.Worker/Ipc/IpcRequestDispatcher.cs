@@ -766,6 +766,7 @@ public sealed class IpcRequestDispatcher
     private WorkerSettingsSnapshotDto SanitizedSettings()=>new()
     {
         DataDirectory=_options.DataDirectory,
+        IsolatedSavePathScanRoot=_options.IsolatedSavePathScanRoot,
         SafeModeEnabled=_options.SafeModeEnabled,
         SafeModeRequested=_options.SafeModeRequested,
         LudusaviExecutable=_options.LudusaviExecutable,

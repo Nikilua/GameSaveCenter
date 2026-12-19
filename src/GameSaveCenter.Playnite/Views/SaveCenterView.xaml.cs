@@ -819,17 +819,28 @@ namespace GameSaveCenter.Playnite.Views
             Grid.SetRow(SaveHistoryInspectorFrame, compact ? 1 : 0);
             SaveHistoryInspectorFrame.Margin = showHistoryInspector && compact ? new Thickness(0, 10, 0, 0) : new Thickness(0);
             var historyInspectorHeight = Math.Min(220, Math.Max(0, pageViewportHeight * 0.30));
+            var historyTableMinimum = tableMinHeight;
+            if (IsShowingHistory && showHistoryInspector && compact && width >= 900 && pageViewportHeight >= 600)
+            {
+                // A desktop-size host with its sidebar open can still stack the detail pane.
+                // Keep one more real row in this spacious stacked mode, using the active table
+                // density, and leave the full detail content reachable in its bounded scroller.
+                var rowHeight = SaveHistoryGrid.RowHeight;
+                historyTableMinimum += rowHeight > 0 && !double.IsInfinity(rowHeight)
+                    ? rowHeight : TableDensityPolicy.DefaultRowHeight;
+                historyInspectorHeight = Math.Min(historyInspectorHeight, 160);
+            }
             var historyInspectorBudget = showHistoryInspector && compact
                 ? historyInspectorHeight + 30 + SaveHistoryInspectorFrame.Margin.Top + SaveHistoryInspectorFrame.Margin.Bottom
                 : 0;
             var historyTableBudget = WorkspaceTableViewportPolicy.CalculateTableHeight(
                 historyPageBudgetHeight,
-                tableMinHeight,
+                historyTableMinimum,
                 historyFrameChromeHeight,
                 historyInspectorBudget);
             // Let the history grid use the complete height left by the current PageHost.
             // A fixed desktop-sized cap left large 4K workspaces with unused vertical space.
-            var tableViewportHeight = Math.Max(tableMinHeight, historyTableBudget);
+            var tableViewportHeight = Math.Max(historyTableMinimum, historyTableBudget);
             SaveHistoryGrid.Height = tableViewportHeight;
             SaveHistoryGrid.MaxHeight = tableViewportHeight;
             SaveHistoryInspectorFrame.MaxHeight = showHistoryInspector

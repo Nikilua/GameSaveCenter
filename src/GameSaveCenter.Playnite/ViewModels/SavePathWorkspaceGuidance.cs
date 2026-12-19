@@ -18,7 +18,20 @@ internal static class SavePathWorkspaceGuidance
         if (game.ProtectionRule == ProtectionRuleState.NoData)
             return "规则已生效，但未找到可备份文件。请检查目录并重新校验。";
         if (game.ProtectionRule == ProtectionRuleState.Ready)
-            return hasHistory ? "当前规则可备份，已有历史版本。" : "已找到可备份文件，尚无历史版本。";
+        {
+            var current = hasHistory ? "当前规则可备份，已有历史版本。" : "已找到可备份文件，尚无历史版本。";
+            if (hasDrafts)
+                current += hasHistory
+                    ? "另有草稿尚未启用；已有历史不代表草稿目录已备份。请展开自定义规则核对。"
+                    : "另有草稿尚未启用，请展开自定义规则核对。";
+            if (candidates?.Review > 0 && candidates.Pending > 0)
+                return current + $"另有 {candidates.Review} 条待复核、{candidates.Pending} 条待确认候选。";
+            if (candidates?.Review > 0)
+                return current + $"另有 {candidates.Review} 条待复核候选。";
+            if (candidates?.Pending > 0)
+                return current + $"另有 {candidates.Pending} 条待确认候选。";
+            return current;
+        }
         if (hasDrafts)
             return "有尚未启用的草稿。请展开自定义规则，核对并确认。";
         if (candidates?.Review > 0)

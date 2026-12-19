@@ -1128,7 +1128,7 @@ namespace GameSaveCenter.Playnite.Settings
         private static string Expand(string value) => string.IsNullOrWhiteSpace(value) ? string.Empty : Environment.ExpandEnvironmentVariables(value);
 
         internal static bool IsWorkerExecutable(string value)
-            => string.Equals(Path.GetFileName(Expand(value)), "GameSaveCenter.Worker.exe", StringComparison.OrdinalIgnoreCase);
+            => SettingsPathEditorService.HasExecutableFileName(Expand(value), SettingsPathEditorCatalog.WorkerExecutableName);
 
         private static bool IsLudusaviExecutable(string value)
             => string.Equals(Path.GetFileName(Expand(value)), "ludusavi.exe", StringComparison.OrdinalIgnoreCase);

@@ -103,7 +103,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                 if (taskPageIsLoading && !TaskPageHasItems) return "Loading";
                 if (taskPageLoadFailed) return TaskPageHasItems ? "ErrorWithData" : "Error";
                 if (!taskPageHasLoaded) return "Loading";
-                if (TasksView.IsEmpty) return TaskPageHasItems ? "FilterEmpty" : "Empty";
+                // A Worker query replaces the backing collection with its filtered rows.
+                // This empty page does not mean there are no tasks without the criteria.
+                if (TasksView.IsEmpty) return TaskPageHasItems || TaskHasNarrowingFilters ? "FilterEmpty" : "Empty";
                 return "Ready";
             }
         }

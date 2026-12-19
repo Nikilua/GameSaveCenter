@@ -207,6 +207,123 @@ public sealed class R10FilterPresetBehaviorTests
         });
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReattachingTaskPageDoesNotReapplyTheSameViewFilterWhileLiveEditsAreUnsaved(bool withNamedView)
+    {
+        RunSta(() =>
+        {
+            var preset = new FilterPresetDefinition
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Name = "预设条件",
+                Workspace = FilterPresetDefinition.TasksWorkspace,
+                TaskSearchText = "preset-term",
+                TaskStatusFilter = "失败"
+            };
+            var configuration = new ViewConfigurationDefinition
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Name = "任务工作表",
+                WorkspaceKey = "tasks",
+                FilterPresetId = preset.Id,
+                SortColumnKey = "local-time",
+                VisibleColumnKeys = new() { "local-time", "task", "state" }
+            };
+            var settings = new GameSaveCenterSettings
+            {
+                TaskSearchTextState = "persisted-term",
+                TaskStatusFilterState = "等待中",
+                FilterPresets = new() { preset },
+                ViewConfigurations = new() { configuration }
+            };
+            if (withNamedView)
+                settings.SetActiveViewConfigurationId("tasks", configuration.Id);
+
+            var plugin = (GameSaveCenterPlugin)FormatterServices.GetUninitializedObject(typeof(GameSaveCenterPlugin));
+            SetAutoPropertyBackingField(plugin, nameof(GameSaveCenterPlugin.Settings), settings);
+            Assert.Same(settings, plugin.Settings);
+            var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+            SetField(dashboard, "plugin", plugin);
+            var tasks = new BatchObservableCollection<TaskStatusDto>();
+            // Mirror the production VM's initialized empty collections. Restoring even
+            // the default game filter checks Games.Any; no game or Worker is needed.
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.Games), new BatchObservableCollection<GameStatusDto>());
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.Tasks), tasks);
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.SelectedTaskTimeline), new BatchObservableCollection<TaskTimelineEntryDto>());
+            SetField(dashboard, "taskSummary", new TaskSummaryDto());
+            SetField(dashboard, "snapshot", new DashboardSnapshotDto());
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TasksView), CollectionViewSource.GetDefaultView(tasks));
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskStatusFilterOptions), new[] { "全部", "运行中", "等待中", "失败", "已完成" });
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskHistoryScopeOptions), new[] { "最近任务", "全部历史" });
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskHistoryRangeOptions), new[] { "全部时间", "今天", "昨天", "近7天", "近30天" });
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskGameFilterOptions), new ObservableCollection<string> { "全部" });
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskTypeFilterOptions), new ObservableCollection<string> { "全部" });
+            SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskFilterPresets), new ObservableCollection<FilterPresetDefinition> { preset });
+            SetField(dashboard, "taskHistoryScope", "最近任务");
+            SetField(dashboard, "taskHistoryRange", "全部时间");
+            SetField(dashboard, "taskGameFilter", "全部");
+            SetField(dashboard, "taskTypeFilter", "全部");
+            SetField(dashboard, "persistTaskFilterState", true);
+            SetField(dashboard, "isBusy", true); // no Worker slot in this controlled test
+            SetField(dashboard, "commandRefreshScheduled", true);
+
+            var searchRefresh = new DebouncedRefresh(() => { }, TimeSpan.FromHours(1));
+            var queryRefresh = new DebouncedRefresh(() => { }, TimeSpan.FromHours(1));
+            using var requests = new LatestRequestCoordinator();
+            SetField(dashboard, "taskSearchRefresh", searchRefresh);
+            SetField(dashboard, "taskHistoryQueryRefresh", queryRefresh);
+            SetField(dashboard, "taskPageRequests", requests);
+            // No persistence timer is injected: the settings snapshot deliberately stays
+            // older than the live model during reattachment without racing a wall clock.
+            var page = new TaskCenterView { DataContext = dashboard };
+            try
+            {
+                // Raise the actual WPF lifecycle handlers used by the same cached page
+                // in the workspace shell rather than creating a second view model.
+                page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+                Assert.Equal(withNamedView ? "preset-term" : "persisted-term", dashboard.TaskSearchText);
+                Assert.Equal(withNamedView ? "失败" : "等待中", dashboard.TaskStatusFilter);
+                Assert.Equal(withNamedView ? configuration.Id : string.Empty, settings.GetActiveViewConfigurationId("tasks"));
+
+                dashboard.TaskSearchText = "live-unsaved-task";
+                dashboard.TaskStatusFilter = "已完成";
+                dashboard.TaskHistoryScope = "全部历史";
+                page.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+                page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+                Assert.Equal("live-unsaved-task", dashboard.TaskSearchText);
+                Assert.Equal("已完成", dashboard.TaskStatusFilter);
+                Assert.Equal("全部历史", dashboard.TaskHistoryScope);
+                Assert.Equal("persisted-term", settings.TaskSearchTextState);
+                Assert.Equal("等待中", settings.TaskStatusFilterState);
+                Assert.Equal(withNamedView ? configuration.Id : string.Empty, settings.GetActiveViewConfigurationId("tasks"));
+
+                // Verify the real ComboBox.SelectionChanged path, replacing only the
+                // disk-write sink because this fixture has no Playnite settings store.
+                var selector = Assert.IsType<ComboBox>(page.FindName("TaskViewConfigurationComboBox"));
+                var controller = Assert.IsType<DataGridViewConfigurationController>(GetField(page, "viewConfigurationController"));
+                var persistCalls = 0;
+                SetField(controller, "persist", new Action(() => { persistCalls++; }));
+                Assert.Equal(withNamedView ? 1 : 0, selector.SelectedIndex);
+                selector.SelectedIndex = withNamedView ? 0 : 1;
+                // Explicit view changes still apply the named preset or persisted defaults.
+                Assert.Equal(withNamedView ? "persisted-term" : "preset-term", dashboard.TaskSearchText);
+                Assert.Equal(withNamedView ? "等待中" : "失败", dashboard.TaskStatusFilter);
+                Assert.Equal(withNamedView ? string.Empty : configuration.Id, settings.GetActiveViewConfigurationId("tasks"));
+                Assert.Equal(1, persistCalls);
+            }
+            finally
+            {
+                page.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+                searchRefresh.Cancel();
+                queryRefresh.Cancel();
+                Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
+        });
+    }
+
     [Fact]
     public async Task CancellingPresetRenameOrDeleteLeavesSelectionAndStoredPresetUntouched()
     {
@@ -275,24 +392,20 @@ public sealed class R10FilterPresetBehaviorTests
     }
 
     private static void SetAutoPropertyBackingField(object target, string propertyName, object value)
-    {
-        var field = typeof(DashboardViewModel).GetField($"<{propertyName}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(field);
-        field!.SetValue(target, value);
-    }
+        => SetField(target, $"<{propertyName}>k__BackingField", value);
 
     private static void SetField(object target, string fieldName, object value)
-    {
-        var field = typeof(DashboardViewModel).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(field);
-        field!.SetValue(target, value);
-    }
+        => FindFixtureField(target, fieldName).SetValue(target, value);
 
     private static object? GetField(object target, string fieldName)
+        => FindFixtureField(target, fieldName).GetValue(target);
+
+    private static FieldInfo FindFixtureField(object target, string fieldName)
     {
-        var field = typeof(DashboardViewModel).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-        Assert.NotNull(field);
-        return field!.GetValue(target);
+        var owner = target.GetType();
+        var field = owner.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.True(field != null, $"Missing fixture field {owner.FullName}.{fieldName}.");
+        return field!;
     }
 
     private sealed class TestPresetBinding

@@ -22,6 +22,7 @@ internal static partial class RealHostUiAuditService
     {
         const string stem = "B7-1280x800-fourth-row-filter";
         var stages = new List<object>();
+        var toastObstructions = new List<object>();
         var status = "not-run";
         string? cleanupError = null;
         string? captureError = null;
@@ -69,6 +70,7 @@ internal static partial class RealHostUiAuditService
             Capture("02-fourth-row-selected");
 
             status = "details-launcher-not-hit-testable-or-focused";
+            await PrepareReplayAsync(open);
             if (!CanReplay(open) || !open.Focus() || Keyboard.Focus(open) != open)
                 return;
             status = "details-open-or-selected-version-unverified";
@@ -79,7 +81,7 @@ internal static partial class RealHostUiAuditService
             Capture("03-fourth-row-details-open");
 
             status = "history-search-not-hit-testable-or-focused";
-            await RevealAsync(search);
+            await PrepareReplayAsync(search);
             if (!CanReplay(search) || !search.Focus() || Keyboard.Focus(search) != search)
                 return;
             status = "history-search-value-provider-unavailable";
@@ -94,7 +96,7 @@ internal static partial class RealHostUiAuditService
             status = "details-disappeared-before-explicit-close";
             if (!inspector.IsVisible)
                 return;
-            await RevealAsync(close);
+            await PrepareReplayAsync(close);
             Capture("04-filter-applied-details-open");
 
             status = "details-close-control-not-hit-testable";
@@ -127,7 +129,7 @@ internal static partial class RealHostUiAuditService
             {
                 if (opened && inspector?.IsVisible == true && close != null)
                 {
-                    await RevealAsync(close);
+                    await PrepareReplayAsync(close);
                     if (CanReplay(close))
                         await ReplayAsync(close, false);
                 }
@@ -167,7 +169,7 @@ internal static partial class RealHostUiAuditService
                 FourthVersionId = fourth?.BackupId,
                 FourthRowFilterCloseVerified = status == "verified-fourth-row-filter-close-and-focus"
                     && operationError == null && captureError == null && cleanupError == null,
-                Stages = stages
+                Stages = stages, ToastObstructions = toastObstructions
             }, Path.Combine(directory, stem + ".json"));
         }
 
@@ -200,6 +202,13 @@ internal static partial class RealHostUiAuditService
                 element.BringIntoView();
                 await WaitForRenderAsync(dashboard.Dispatcher);
             }
+        }
+
+        async Task PrepareReplayAsync(FrameworkElement control)
+        {
+            await RevealAsync(control);
+            if (!CanReplay(control))
+                await ClearHistoryReplayToastAsync(dashboard, control, directory, stem, toastObstructions);
         }
 
         async Task ReplayAsync(ButtonBase control, bool visible)

@@ -38,6 +38,8 @@ public sealed class WorkerOptions
     public int DefaultBackupIntervalMinutes { get; set; } = 30;
     public bool EnableProcessDetection { get; set; } = true;
     public bool EnableSessionSavePathDetection { get; set; } = true;
+    // Startup-only scope for an isolated host, never persisted or set over IPC.
+    public string IsolatedSavePathScanRoot { get; set; } = string.Empty;
     public bool EnableMediaSync { get; set; } = true;
     public bool EnableSteamMedia { get; set; } = true;
     public bool EnableXboxGameBarMedia { get; set; } = true;
