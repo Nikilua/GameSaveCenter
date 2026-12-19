@@ -308,8 +308,24 @@ if ($Round3ColdProcess) {
             }
             if ($sample.Shutdown -ne 'graceful') { throw 'No proven private shutdown; refusing another sample.' }
         }
-        $measured = @($guard.TimingSamples | Where-Object { -not $_.BootstrapOnly } | Select-Object -ExpandProperty StartupToRenderedActionMs | Sort-Object)
-        if ($measured.Count -ne 5) { throw 'Exactly five usable cold-process measurements are required.' }
+        $samples = $guard['TimingSamples']
+        if ($samples.Count -ne 6) { throw 'Expected the bootstrap and exactly five cold-process samples.' }
+        $measurements = [Collections.Generic.List[double]]::new()
+        for ($index = 0; $index -lt $samples.Count; $index++) {
+            $entry = $samples[$index]
+            if ($entry -isnot [Collections.IDictionary] -or $entry['Sample'] -isnot [int] -or $entry['Sample'] -ne $index -or
+                $entry['BootstrapOnly'] -isnot [bool] -or $entry['BootstrapOnly'] -ne ($index -eq 0) -or
+                $entry['Result'] -isnot [string] -or $entry['Result'] -cne 'passed' -or
+                $entry['Shutdown'] -isnot [string] -or $entry['Shutdown'] -cne 'graceful') {
+                throw "Cold-process sample $index has an invalid shape, result or shutdown."
+            }
+            $duration = $entry['StartupToRenderedActionMs']
+            if ($duration -isnot [double] -or [double]::IsNaN($duration) -or [double]::IsInfinity($duration) -or $duration -le 0) {
+                throw "Cold-process sample $index has no finite positive elapsed time."
+            }
+            if ($index -ne 0) { $measurements.Add($duration) }
+        }
+        $measured = @($measurements | Sort-Object)
         $guard['ObservedCount'] = 5
         $guard['MedianMs'] = $measured[2]
         $guard['MaxMs'] = $measured[4]
