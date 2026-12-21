@@ -23,7 +23,16 @@ internal sealed record BackupCloudScope(
     internal const string QueuePaused = "CLOUD_QUEUE_PAUSED";
     internal const string OutsideWindow = "CLOUD_OUTSIDE_ALLOWED_WINDOW";
     private Dictionary<string, Dictionary<string, long?>> ZipMembers { get; init; } = new(StringComparer.Ordinal);
+    private readonly HashSet<string> nativeLocks = new(StringComparer.Ordinal);
+    internal bool IsVersionNativelyLocked(string version) => nativeLocks.Contains(version);
+    private readonly Dictionary<string, IReadOnlyDictionary<string, string>> fileOnlyFullZips = new(StringComparer.Ordinal);
     private const int MaxMappingLength = 8 * 1024 * 1024;
+
+    internal IReadOnlyDictionary<string, string> GetFileOnlyFullZipPaths(string version)
+        => fileOnlyFullZips.TryGetValue(version, out var files) && files.Count > 0
+            ? files.ToDictionary(kv => kv.Key, kv => Path.IsPathFullyQualified(kv.Value)
+                ? ManagedRuleScope.ExactPath(kv.Value) : throw new InvalidDataException("保护档原路径不明确。"), StringComparer.OrdinalIgnoreCase)
+            : throw new InvalidDataException("复用只支持文件清单完整的独立 ZIP；不接受增量、简单目录或注册表。");
 
     private static WorkerOperationException Ambiguous(string detail) =>
         new(Invalid, "无法确认单游戏归档范围，已暂停云端操作。请核对匹配、映射和历史索引。", detail);
@@ -198,6 +207,8 @@ internal sealed record BackupCloudScope(
             var game = Text(Value(map, "name"));
             var versions = new HashSet<string>(StringComparer.Ordinal);
             var members = new Dictionary<string, Dictionary<string, long?>>(StringComparer.Ordinal);
+            var locks = new HashSet<string>(StringComparer.Ordinal);
+            var fileOnly = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
             var files = new List<string> { folder + "/mapping.yaml" };
             var unique = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
             void Add(string path)
@@ -214,9 +225,12 @@ internal sealed record BackupCloudScope(
                 if ((!full && version == ".") || (version != "." && !version.StartsWith("backup-", StringComparison.Ordinal)) ||
                     !versions.Add(version) || Value(entry, "files") is not YamlMappingNode entries)
                     throw Ambiguous("版本或文件清单无效。");
+                if (Value(entry, "locked") is YamlScalarNode { Value: "true" }) locks.Add(version);
                 var zip = version.EndsWith(".zip", StringComparison.Ordinal);
                 var prefix = version == "." ? folder : folder + "/" + version;
                 var expected = new Dictionary<string, long?>(StringComparer.OrdinalIgnoreCase);
+                var originals = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                var completeFileOnly = zip && full;
                 if (zip)
                 {
                     Add(prefix);
@@ -233,7 +247,11 @@ internal sealed record BackupCloudScope(
                 }
                 foreach (var pair in entries.Children)
                 {
-                    if (pair.Value is YamlScalarNode deleted && IsNull(deleted)) continue;
+                    if (pair.Value is YamlScalarNode deleted && IsNull(deleted))
+                    {
+                        completeFileOnly = false;
+                        continue;
+                    }
                     if (pair.Value is not YamlMappingNode metadata ||
                         !long.TryParse(Text(Value(metadata, "size")), System.Globalization.NumberStyles.None,
                             System.Globalization.CultureInfo.InvariantCulture, out var size))
@@ -248,12 +266,29 @@ internal sealed record BackupCloudScope(
                     var driveKey = Text(matches[0].Key);
                     RequireSegment(driveKey);
                     if (!driveKey.StartsWith("drive-", StringComparison.Ordinal)) throw Ambiguous("驱动器映射无效。");
-                    Include(driveKey + "/" + original[(slash + 1)..], size);
+                    var member = driveKey + "/" + original[(slash + 1)..];
+                    Include(member, size);
+                    if (completeFileOnly) originals.Add(member, original);
                 }
                 if (Value(entry, "registry") is YamlMappingNode registry &&
                     Value(registry, "hash") is YamlScalarNode hash && !IsNull(hash))
+                {
                     // Ludusavi v0.31.0 writes registry.reg; never guess an older registry.yaml.
                     Include("registry.reg", null);
+                    completeFileOnly = false;
+                }
+                var registryField = Value(entry, "registry");
+                var isEmptyRegistry = registryField switch
+                {
+                    null => true,
+                    YamlScalarNode empty => IsNull(empty),
+                    YamlMappingNode state => state.Children.Count == 0 || state.Children.Count == 1
+                        && Value(state, "hash") is YamlScalarNode registryHash && IsNull(registryHash),
+                    _ => false
+                };
+                completeFileOnly &= isEmptyRegistry;
+                if (completeFileOnly && originals.Count == expected.Count)
+                    fileOnly.Add(version, originals);
             }
             var largestUnlockedChain = 0;
             foreach (var node in backups.Children)
@@ -271,8 +306,11 @@ internal sealed record BackupCloudScope(
                 largestUnlockedChain = Math.Max(largestUnlockedChain, unlocked);
             }
             if (files.Count < 2) throw Ambiguous("传输清单为空。");
-            return new BackupCloudScope(folder, game, yaml, files, versions) { ZipMembers = members,
+            var result = new BackupCloudScope(folder, game, yaml, files, versions) { ZipMembers = members,
                 FullCount = backups.Children.Count, LargestUnlockedChain = largestUnlockedChain };
+            foreach (var verified in fileOnly) result.fileOnlyFullZips.Add(verified.Key, verified.Value);
+            result.nativeLocks.UnionWith(locks);
+            return result;
         }
         catch (Exception ex) when (ex is YamlException or ArgumentException or InvalidOperationException or FormatException)
         {

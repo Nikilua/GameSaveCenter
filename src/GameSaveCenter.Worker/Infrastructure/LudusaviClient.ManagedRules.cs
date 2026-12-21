@@ -11,14 +11,14 @@ public sealed partial class LudusaviClient
 {
     internal async Task<LudusaviCommandResult> BackupGameAsync(SqliteStateStore store, string gameId, string title,
         bool force, bool preview, CancellationToken token, string? restoreVersion = null, string? restoreRepository = null,
-        IReadOnlySet<string>? beforeIds = null)
+        IReadOnlySet<string>? beforeIds = null, string? verificationRoot = null)
     {
         var set = await store.GetManagedRulesAsync(gameId, token).ConfigureAwait(false);
         try
         {
-            var protection = restoreVersion == null ? null : await PreRestoreRetention.CreateAsync(store, gameId,
+            var protection = restoreVersion == null || verificationRoot != null ? null : await PreRestoreRetention.CreateAsync(store, gameId,
                 _options.LudusaviBackupDirectory, beforeIds ?? throw new InvalidOperationException("缺少保护快照前版本清单。"), token).ConfigureAwait(false);
-            if (set == null) return await BackupCoreAsync(new[] { title }, force, preview, token, protection).ConfigureAwait(false);
+            if (set == null) return await BackupCoreAsync(new[] { title }, force, preview, token, protection, verificationRoot).ConfigureAwait(false);
             if (set.Title != title || (await store.GetGameMatchesAsync(token).ConfigureAwait(false)).Any(x =>
                 !string.Equals(x.Key, gameId, StringComparison.OrdinalIgnoreCase) && string.Equals(x.Value.Name, title, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException("规则归属已变化或存在重名冲突，请重新核对。");
@@ -42,10 +42,22 @@ public sealed partial class LudusaviClient
                     throw new InvalidOperationException("无法核对恢复前快照范围。");
                 IncludeRestoreTargets(scope, target.Json.Value, title, restoreVersion);
             }
-            return await RunManagedBackupAsync(set, scope, force, preview, token, protection).ConfigureAwait(false);
+            return await RunManagedBackupAsync(set, scope, force, preview, token, protection, verificationRoot).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         { return LudusaviCommandResult.Failure("MANAGED_RULE_INVALID", ex.Message); }
+    }
+
+    internal Task<LudusaviCommandResult> BackupGameToVerificationRootAsync(SqliteStateStore store, string gameId, string title,
+        string restoreVersion, string verificationRoot, CancellationToken token)
+    {
+        var root = Path.GetFullPath(verificationRoot);
+        if (!string.Equals(Path.GetDirectoryName(root), Path.GetFullPath(_options.DataDirectory), StringComparison.OrdinalIgnoreCase)
+            || !Path.GetFileName(root).StartsWith("RestoreReuseVerification-", StringComparison.Ordinal)
+            || Directory.EnumerateFileSystemEntries(root).Any())
+            throw new InvalidOperationException("不允许在未知目录生成恢复保护验证备份。");
+        VerifiedExistingRestoreProtection.CheckDirectoryAncestors(root);
+        return BackupGameAsync(store, gameId, title, true, false, token, restoreVersion, verificationRoot: root);
     }
 
     private static void IncludeRestoreTargets(ManagedRuleScope scope, System.Text.Json.JsonElement preview, string title, string version)
@@ -67,7 +79,7 @@ public sealed partial class LudusaviClient
     }
 
     internal async Task<LudusaviCommandResult> RunManagedBackupAsync(ManagedRuleSet set, ManagedRuleScope scope,
-        bool force, bool preview, CancellationToken token, PreRestoreRetention? protection = null)
+        bool force, bool preview, CancellationToken token, PreRestoreRetention? protection = null, string? verificationRoot = null)
     {
         if (!IsAvailable) return LudusaviCommandResult.Failure("LUDUSAVI_NOT_CONFIGURED", "Ludusavi 尚未配置。");
         var folder = Path.Combine(_options.DataDirectory, "RuleSessions", Guid.NewGuid().ToString("N"));
@@ -89,7 +101,7 @@ public sealed partial class LudusaviClient
                 return LudusaviCommandResult.Failure("MANAGED_RULE_SCOPE", "实际预览与已确认文件范围不符，请检查排除项、重定向及规则。");
             if (preview) return probe;
             if (reported.Count == 0) return LudusaviCommandResult.Failure("MANAGED_RULE_EMPTY", "已启用的规则暂无可备份文件。");
-            return await isolated.BackupCoreAsync(target, force, false, token, protection).ConfigureAwait(false);
+            return await isolated.BackupCoreAsync(target, force, false, token, protection, verificationRoot).ConfigureAwait(false);
         }
         finally
         {

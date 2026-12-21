@@ -60,6 +60,8 @@ public sealed class WorkerOptions
     public int HealthInspectionStaleAfterDays { get; set; } = 30;
     public int HealthInspectionMaxDurationSeconds { get; set; } = 300;
 
+    // Tests can simulate a full verification disk without filling a real volume.
+    internal Func<string, long>? RestoreReuseFreeSpace { get; set; }
     public string DatabasePath => Path.Combine(DataDirectory, "gamesavecenter.db");
     public string LogDirectory => Path.Combine(DataDirectory, "Logs");
     public string DetectionSnapshotDirectory => Path.Combine(DataDirectory, "DetectionSnapshots");

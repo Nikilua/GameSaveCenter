@@ -6,8 +6,9 @@ namespace GameSaveCenter.Worker.Tests;
 public sealed partial class ManagedSaveRuleTests
 {
     [RealCli]
-    public async Task UnchangedLatestSaveRefusesOlderRestoreWhenCliCreatesNoNewProtection()
+    public async Task UnchangedLatestSaveRefusesOlderRestoreWhenVerificationDiskIsFull()
     {
+        options.RestoreReuseFreeSpace = _ => 0;
         await StartAsync(true);
         var y = Save("Y", "slot.sav", "old Y");
         var z = Save("Z", "slot.sav", "old Z different");
@@ -32,6 +33,7 @@ public sealed partial class ManagedSaveRuleTests
         Assert.Equal(TaskState.Failed, attempt.State);
         Assert.Equal("RESTORE_PRERESTORE_FAILED", attempt.ErrorCode);
         Assert.Contains("判定当前存档未变化，没有生成独立保护快照", attempt.ErrorMessage, StringComparison.Ordinal);
+        Assert.Contains("空间不足", attempt.ErrorMessage, StringComparison.Ordinal);
         Assert.Equal(liveDigests, sources.Select(Digest));
         Assert.False(attempt.RestoreReport?.PreRestoreCreated == true);
         Assert.DoesNotContain(attempt.RestoreReport?.WriteState, new TaskState?[] { TaskState.Running, TaskState.Succeeded });

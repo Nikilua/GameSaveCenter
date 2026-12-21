@@ -223,6 +223,8 @@ namespace GameSaveCenter.Contracts
         public long TotalBytes { get; set; }
         public string PreRestoreBackupId { get; set; } = string.Empty;
         public bool PreRestoreCreated { get; set; }
+        public bool PreRestoreReused { get; set; }
+        public bool HasVerifiedRestoreProtection => PreRestoreCreated || PreRestoreReused;
         public TaskState? WriteState { get; set; }
         public TaskState? VerificationState { get; set; }
         public string Stage { get; set; } = string.Empty;
@@ -236,7 +238,9 @@ namespace GameSaveCenter.Contracts
             ? $"目标清单：{FileCount} 个文件 · {FormatBytes(TotalBytes)}"
             : "目标文件范围：由执行前预览确认，未返回可计数清单";
 
-        public string ProtectionDisplay => PreRestoreCreated
+        public string ProtectionDisplay => PreRestoreReused
+            ? $"保护备份：已验证并锁定现有版本 {PreRestoreBackupId}（未新建）"
+            : PreRestoreCreated
             ? $"保护备份：已创建并锁定 {PreRestoreBackupId}"
             : "保护备份：尚未确认创建";
 
@@ -276,6 +280,7 @@ namespace GameSaveCenter.Contracts
             TotalBytes = TotalBytes,
             PreRestoreBackupId = PreRestoreBackupId,
             PreRestoreCreated = PreRestoreCreated,
+            PreRestoreReused = PreRestoreReused,
             WriteState = WriteState,
             VerificationState = VerificationState,
             Stage = Stage,

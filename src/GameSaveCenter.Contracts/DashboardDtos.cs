@@ -123,11 +123,12 @@ namespace GameSaveCenter.Contracts
         public string SourceDevice { get; set; } = string.Empty;
         public string OperatingSystem { get; set; } = string.Empty;
         public bool IsPreRestore { get; set; }
+        public bool IsReusedRestoreProtection { get; set; }
         /// <summary>Matches the retention planner's healthy restore-point safety floor.</summary>
         public bool IsHealthProtected => RestoreReadiness?.Status == RestoreReadinessStatus.Ready
             && FileCount > 0
             && TotalBytes > 0;
-        public bool IsRetentionProtected => IsLocked || IsPreRestore || IsHealthProtected;
+        public bool IsRetentionProtected => IsLocked || IsPreRestore || IsReusedRestoreProtection || IsHealthProtected;
         /// <summary>Resolved Ludusavi game backup directory plus this version's file name.</summary>
         public string ArchivePath { get; set; } = string.Empty;
         public RestoreReadinessDto? RestoreReadiness { get; set; }
@@ -136,7 +137,7 @@ namespace GameSaveCenter.Contracts
         public string CreatedFullDisplay => TimeDisplayFormatter.Full(CreatedUtc);
         public string CreatedRawUtcDisplay => TimeDisplayFormatter.RawUtc(CreatedUtc);
         public string SizeDisplay => FormatBytes(TotalBytes);
-        public string BackupTypeDisplay => IsPreRestore ? "恢复前快照" : "普通备份";
+        public string BackupTypeDisplay => IsPreRestore ? "恢复前快照" : IsReusedRestoreProtection ? "复用保护版本" : "普通备份";
         public string ComparisonDisplay => $"{CreatedLocal:yyyy-MM-dd HH:mm} · {BackupTypeDisplay} · {BackupId}";
         public string ComparisonRelativeDisplay => $"{CreatedRelativeDisplay} · {BackupTypeDisplay} · {BackupId}";
         public string ComparisonFullDisplay => $"{CreatedFullDisplay} · {BackupTypeDisplay} · {BackupId}";
@@ -154,7 +155,9 @@ namespace GameSaveCenter.Contracts
                 : IsHealthProtected
                     ? "健康恢复点保护"
                     : "未受保护";
-        public string RetentionProtectionExplanationDisplay => IsLocked
+        public string RetentionProtectionExplanationDisplay => IsReusedRestoreProtection
+            ? "此现有版本已核对字节并锁定用于恢复保护。不会作为新备份计数。"
+            : IsLocked
             ? "用户锁定：保留预览始终跳过；取消锁定并保存后，下一次预览才会按策略重新评估。"
             : IsPreRestore
                 ? "PreRestore 快照：由恢复保护流程保留，保留预览始终跳过。"

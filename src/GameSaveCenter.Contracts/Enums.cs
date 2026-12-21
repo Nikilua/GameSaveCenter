@@ -111,7 +111,8 @@ namespace GameSaveCenter.Contracts
         Failed = 7,
         RollbackAttempted = 8,
         RolledBack = 9,
-        ManualInterventionRequired = 10
+        ManualInterventionRequired = 10,
+        ExistingProtectionVerified = 11
     }
 
     public enum GameToolType

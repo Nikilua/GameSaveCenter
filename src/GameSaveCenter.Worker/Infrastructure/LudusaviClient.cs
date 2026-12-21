@@ -9,6 +9,8 @@ namespace GameSaveCenter.Worker.Infrastructure;
 public sealed partial class LudusaviClient : IRestoreClient
 {
     private readonly WorkerOptions _options;
+    internal WorkerOptions Options => _options;
+    internal void LogVerificationCleanupFailure() => _logger.LogWarning("未能清理恢复保护验证目录；不会将其中的文件用于恢复。");
     private readonly ExternalProcessRunner _runner;
     private readonly ILogger<LudusaviClient> _logger;
 
@@ -31,22 +33,22 @@ public sealed partial class LudusaviClient : IRestoreClient
         => BackupCoreAsync(games, force, preview, token, null);
 
     private async Task<LudusaviCommandResult> BackupCoreAsync(IEnumerable<string> games, bool force, bool preview,
-        CancellationToken token, PreRestoreRetention? protection)
+        CancellationToken token, PreRestoreRetention? protection, string? verificationRoot = null)
     {
-        var root = _options.LudusaviBackupDirectory;
+        var root = verificationRoot ?? _options.LudusaviBackupDirectory;
         if (protection != null) await protection.RecheckAsync(root, token).ConfigureAwait(false);
         var args = new List<string>
         {
             "backup", "--api", "--path", root, "--no-cloud-sync",
-            "--format", _options.BackupFormat == GameSaveCenter.Contracts.BackupStorageFormat.Zip ? "zip" : "simple",
-            "--full-limit", protection == null ? _options.FullBackupLimit.ToString(System.Globalization.CultureInfo.InvariantCulture) : "255",
-            "--differential-limit", (protection?.DifferentialLimit ?? _options.DifferentialBackupLimit).ToString(System.Globalization.CultureInfo.InvariantCulture)
+            "--format", verificationRoot != null || _options.BackupFormat == GameSaveCenter.Contracts.BackupStorageFormat.Zip ? "zip" : "simple",
+            "--full-limit", verificationRoot != null ? "1" : protection == null ? _options.FullBackupLimit.ToString(System.Globalization.CultureInfo.InvariantCulture) : "255",
+            "--differential-limit", (verificationRoot != null ? 0 : protection?.DifferentialLimit ?? _options.DifferentialBackupLimit).ToString(System.Globalization.CultureInfo.InvariantCulture)
         };
-        if (_options.BackupFormat == GameSaveCenter.Contracts.BackupStorageFormat.Zip)
+        if (verificationRoot != null || _options.BackupFormat == GameSaveCenter.Contracts.BackupStorageFormat.Zip)
         {
             args.Add("--compression");
-            args.Add(_options.Compression);
-            if (string.Equals(_options.Compression, "zstd", StringComparison.OrdinalIgnoreCase))
+            args.Add(verificationRoot != null ? "deflate" : _options.Compression);
+            if (verificationRoot == null && string.Equals(_options.Compression, "zstd", StringComparison.OrdinalIgnoreCase))
             {
                 args.Add("--compression-level");
                 args.Add(_options.CompressionLevel.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -55,7 +57,7 @@ public sealed partial class LudusaviClient : IRestoreClient
         if (force) args.Add("--force");
         if (preview) args.Add("--preview");
         args.AddRange(games.Where(x => !string.IsNullOrWhiteSpace(x)));
-        return await ExecuteJsonAsync(args, token, ensureBackupDirectory: !preview).ConfigureAwait(false);
+        return await ExecuteJsonAsync(args, token, ensureBackupDirectory: !preview && verificationRoot == null).ConfigureAwait(false);
     }
 
     public Task<LudusaviCommandResult> ListBackupsAsync(IEnumerable<string> games, CancellationToken token)
