@@ -69,11 +69,20 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
             Directory.CreateDirectory(directory);
             var catalog = SyntheticGameCatalog.Create(count);
             var historyFixture = string.Equals(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"), runId, StringComparison.Ordinal);
-            if (historyFixture)
+            var equalPhase = Environment.GetEnvironmentVariable("GSC_ROUND4_EQUAL_RESTORE_PHASE");
+            var equal = !string.IsNullOrEmpty(equalPhase);
+            if (historyFixture || equal)
             {
                 if (catalog.Count < 2)
-                    throw new InvalidOperationException("The history comparison requires two games.");
+                    throw new InvalidOperationException("The same-name comparison requires two games.");
                 catalog[1].Name = catalog[0].Name;
+                if (equal)
+                {
+                    // Same visible title, different source identity. The pinned blank manifest
+                    // cannot resolve this synthetic Steam ID back to A's native archive.
+                    catalog[1].GameId = "2147483647";
+                    catalog[1].Source = new MetadataNameProperty("Steam (synthetic only)");
+                }
             }
             var before = PlayniteApi.Database.Games.ToList();
             var coldPhase = Environment.GetEnvironmentVariable("GSC_ROUND3_COLD_PHASE");
@@ -85,7 +94,15 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                 || (coldPhase == "0" ? before.Count != 0 : before.Count != 2 || catalog.Any(expected =>
                     before.Count(game => game.GameId == expected.GameId && game.Name == expected.Name) != 1))))
                 throw new InvalidOperationException("The cold-process probe requires the exact two-game private profile and trusted PR.");
-            if (smoke && ((!cold && before.Count != 0) || count != 2 || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"))
+            if (equal && (!smoke || (equalPhase != "before" && equalPhase != "after") || historyFixture || cold
+                || Environment.GetEnvironmentVariable("GSC_ROUND3_DUAL_RESTORE_RUN") != runId
+                || Environment.GetEnvironmentVariable("GITHUB_EVENT_NAME") != "pull_request"
+                || Environment.GetEnvironmentVariable("GITHUB_HEAD_REF") != "dot/ui-blueprint-20261215"
+                || Environment.GetEnvironmentVariable("GITHUB_BASE_REF") != "main"
+                || (equalPhase == "before" ? before.Count != 0 : before.Count != 2 || catalog.Any(expected =>
+                    before.Count(game => game.GameId == expected.GameId && game.Name == expected.Name) != 1))))
+                throw new InvalidOperationException("Equal-current restore requires a trusted PR and exact same-name synthetic game identities.");
+            if (smoke && ((!cold && !equal && before.Count != 0) || count != 2 || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE"))
                 || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true"
                 || Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted"
                 || Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") != "Nikilua/GameSaveCenter"))
@@ -98,7 +115,7 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
 
             foreach (var metadata in catalog)
             {
-                if (knownIds.Contains(metadata.GameId) || (!historyFixture && knownNames.Contains(metadata.Name)))
+                if (knownIds.Contains(metadata.GameId) || (!historyFixture && !equal && knownNames.Contains(metadata.Name)))
                 {
                     continue;
                 }
@@ -113,10 +130,13 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
             var presentIds = new HashSet<string>(after.Select(game => game.GameId).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var presentNames = new HashSet<string>(after.Select(game => game.Name).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var presentCount = catalog.Count(item => presentIds.Contains(item.GameId) || (!historyFixture && presentNames.Contains(item.Name)));
-            var first = historyFixture ? after.Single(game => game.GameId == catalog[0].GameId) : null;
-            var second = historyFixture ? after.Single(game => game.GameId == catalog[1].GameId) : null;
-            if (historyFixture && (first!.Id == second!.Id || first.Name != second.Name))
+            var sameNames = historyFixture || equal;
+            var first = sameNames ? after.Single(game => game.GameId == catalog[0].GameId) : null;
+            var second = sameNames ? after.Single(game => game.GameId == catalog[1].GameId) : null;
+            if (sameNames && (first!.Id == second!.Id || first.Name != second.Name))
                 throw new InvalidOperationException("The history comparison requires same-name games with distinct Playnite IDs.");
+            if (equal && (second?.Source?.Name != "Steam (synthetic only)" || second.GameId != "2147483647"))
+                throw new InvalidOperationException("The same-name B must have its distinct synthetic platform source.");
             WriteManifest(manifestPath, new SeedManifest
             {
                 Status = presentCount == catalog.Count ? "seeded" : "partial",
@@ -132,7 +152,7 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                 HistoryGameB = second?.Id.ToString("D") ?? string.Empty,
                 CompletedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
             });
-            if (smoke && presentCount == 2 && addedCount == (cold && coldPhase != "0" ? 0 : 2) && after.Count == 2)
+            if (smoke && presentCount == 2 && addedCount == ((cold && coldPhase != "0") || (equal && equalPhase == "after") ? 0 : 2) && after.Count == 2)
             {
                 var a = after.Single(game => game.GameId == catalog[0].GameId).Id;
                 var b = after.Single(game => game.GameId == catalog[1].GameId).Id;

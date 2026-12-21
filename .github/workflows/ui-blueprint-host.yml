@@ -999,6 +999,47 @@ jobs:
           path: artifacts/round3-dual-restore-*/**
           if-no-files-found: warn
           retention-days: 7
+      - name: 两目录当前存档等于 v2 时安全恢复 v1，重启后撤销
+        if: ${{ !cancelled() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request' }}
+        timeout-minutes: 9
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifacts = Join-Path $PWD 'artifacts'
+          $package = Join-Path $artifacts 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-blueprint-ludusavi-v0.31.0-win64.zip'
+          if (@(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round4-equal-restore-*').Count -ne 0) {
+            throw '等于 v2 的恢复探针需要全新隔离证据。'
+          }
+          & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -Round4EqualCurrentRestore -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
+          if ($LASTEXITCODE -ne 0) { throw '未实证 v2 相等时的恢复、重启及撤销，见两阶段原始结果。' }
+          $output = @(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round4-equal-restore-*')
+          if ($output.Count -ne 1) { throw '等于 v2 的恢复没有唯一证据。' }
+          $runner = Get-Content -LiteralPath (Join-Path $output[0].FullName 'runner.json') -Raw | ConvertFrom-Json
+          $before = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round4-equal-restore-before.json') -Raw | ConvertFrom-Json
+          $after = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round4-equal-restore-after.json') -Raw | ConvertFrom-Json
+          if ($runner.Commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or $runner.Result -ne 'passed' -or
+              $runner.Phases.before.Shutdown -ne 'graceful' -or $runner.Phases.after.Shutdown -ne 'graceful' -or
+              $runner.Phases.before.Launch.ProcessId -eq $runner.Phases.after.Launch.ProcessId -or
+              $runner.Phases.before.Worker.ProcessId -eq $runner.Phases.after.Worker.ProcessId -or
+              $before.A -ne $after.A -or $before.B -ne $after.B -or $before.A -eq $before.B -or
+              $before.Status -ne 'passed' -or $after.Status -ne 'passed' -or
+              $before.CanonicalZipCountBeforeUndo -ne 2 -or $after.CanonicalZipCountBeforeUndo -ne 2 -or
+              $before.ReusedProtectionId -ne $after.ReusedProtectionId -or
+              $before.BackupSHA256 -ne $after.BackupSHA256 -or $before.SecondBackupSHA256 -ne $after.SecondBackupSHA256 -or
+              $before.RestoredFirstSHA256 -ne $before.OriginalFirstSHA256 -or $before.RestoredSecondSHA256 -ne $before.OriginalSecondSHA256 -or
+              $before.VersionTwoFirstSHA256 -ne $after.UndoneFirstSHA256 -or $before.VersionTwoSecondSHA256 -ne $after.UndoneSecondSHA256 -or
+              $before.OtherGameSHA256 -ne $after.OtherGameFinalSHA256 -or $runner.Images.Count -ne 10) {
+            throw '缺少锁定复用、正常重启、原 ZIP、真实撤销或两个目录的字节证据。'
+          }
+      - name: 保留当前等于 v2 的恢复与重启证据（包括失败）
+        if: always() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-round4-equal-restore
+          path: artifacts/round4-equal-restore-*/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: 第三轮冷进程到首个可用动作（合成馆藏）
         if: ${{ !cancelled() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request' }}
         timeout-minutes: 15

@@ -1,3 +1,8 @@
+## 2026-12-21 顶栏命中诊断修正与同内容恢复宿主探针
+
+PR #8 候选 `417d9acc` 的[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670627/job/156508756697)和[双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670671)通过；未合入 main。[深色](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670627/artifacts/17403324704)与[浅色](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670627/artifacts/17403284971)宿主的 620×500、1280×800、1600×900 均在文字几何预检中止，没有发出鼠标事件。测试错误把 WPF 零宽插入光标当成字符矩形；改用第一个字符两侧的渲染位置，保留所有实际输入、焦点和独立按钮断言。新增同名 A/B 的两阶段隔离 Playnite 探针：真实备份 v1/v2、取消、当前等于 v2 时还原 v1、证明 v2 原 ZIP 被锁定复用、验证独立 Playnite/Worker 重启并经界面撤销到 v2。待候选实际 Windows 运行；此前门禁不能代替本候选。
+
+
 ## 2026-12-21 恢复阻断局部修复与历史样板前置
 
 基线 9ff552e。真实 Ludusavi/Zstd 复现相同当前内容去重后恢复安全中止。符合范围的本地纯文件全量 ZIP 逐字节核验后，锁定并记录真实既有 v2，不生成新历史。受控 Worker 67/67，包含旧版写入、Worker 服务重建后撤销、B 不变、损坏、空间不足及审计失败后的实际回滚。真实 WPF 回归待 Windows，历史页 V1 不以截图缺失判合格。
