@@ -106,22 +106,39 @@ internal static partial class RealHostUiAuditService
             var model = dashboard.ViewModelForAudit;
             RequirePicker(string.Equals(model.SelectedGame?.PlayniteId, game.ToString("D"), StringComparison.OrdinalIgnoreCase),
                 "The synthetic game changed.");
-            Point Glyph(TextBlock label)
+            // WPF returns a zero-width insertion caret, not a glyph box, from GetCharacterRect.
+            // Use opposite sides of the first laid-out character, keeping the sample within visible text.
+            Point SampleText(TextBlock label, string name, out double textRight)
             {
-                var cell = label.ContentStart.GetCharacterRect(LogicalDirection.Forward);
-                RequirePicker(!cell.IsEmpty && cell.Width > 0 && cell.Height > 0, "Text glyph bounds unavailable.");
-                return label.TranslatePoint(new Point(cell.X + cell.Width / 2, cell.Y + cell.Height / 2), button);
+                stage = name + "-geometry";
+                var leading = label.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+                var trailing = leading.GetNextInsertionPosition(LogicalDirection.Forward);
+                RequirePicker(trailing != null, "The rendered label has no next insertion position.");
+                var before = leading.GetCharacterRect(LogicalDirection.Forward);
+                var after = trailing!.GetCharacterRect(LogicalDirection.Backward);
+                var end = label.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
+                rows.Add(new { stage, label.ActualWidth, label.ActualHeight,
+                    LeadingCaret = before.ToString(), TrailingCaret = after.ToString(), EndCaret = end.ToString() });
+                RequirePicker(!before.IsEmpty && !after.IsEmpty && !end.IsEmpty,
+                    "The rendered label's insertion geometry is unavailable.");
+                var left = Math.Max(0, Math.Min(before.X, after.X));
+                var right = Math.Min(label.ActualWidth, Math.Max(before.X, after.X));
+                var top = Math.Max(0, Math.Max(before.Top, after.Top));
+                var bottom = Math.Min(label.ActualHeight, Math.Min(before.Bottom, after.Bottom));
+                RequirePicker(right - left > 1 && bottom - top > 1,
+                    "No visible interval spans the rendered label's first character.");
+                var visibleEnd = Math.Min(label.ActualWidth, Math.Max(right, end.Right));
+                textRight = label.TranslatePoint(new Point(visibleEnd, 0), button).X;
+                return label.TranslatePoint(new Point((left + right) / 2, (top + bottom) / 2), button);
             }
             Point Center(FrameworkElement element)
                 => element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), button);
-            var title = Glyph(labels[0]);
-            var platform = Glyph(labels[1]);
-            var titleEnd = labels[0].ContentEnd.GetCharacterRect(LogicalDirection.Backward);
-            var platformEnd = labels[1].ContentEnd.GetCharacterRect(LogicalDirection.Backward);
-            RequirePicker(!titleEnd.IsEmpty && !platformEnd.IsEmpty, "Text bounds for the blank target are unavailable.");
-            var textRight = Math.Max(labels[0].TranslatePoint(titleEnd.BottomRight, button).X,
-                labels[1].TranslatePoint(platformEnd.BottomRight, button).X);
+            var title = SampleText(labels[0], "title", out var titleRight);
+            var platform = SampleText(labels[1], "platform", out var platformRight);
+            stage = "center-gap-geometry";
+            var textRight = Math.Max(titleRight, platformRight);
             var arrowLeft = arrow.TranslatePoint(new Point(), button).X;
+            rows.Add(new { stage, TextRight = textRight, ArrowLeft = arrowLeft });
             RequirePicker(arrowLeft - textRight > 6, "There is no verified blank gap between text and the arrow.");
             var points = new[]
             {
