@@ -361,7 +361,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             ValidateCommand = new RelayCommand(_ => Run(ValidateAsync), _ => !IsBusy && SelectedGame != null && SelectedGame.LudusaviMatched);
             RestoreCommand = new RelayCommand(_ => Run(RestoreAsync), _ => !IsBusy && SelectedGame != null && SelectedBackup != null && Snapshot.LudusaviAvailable);
             ValidateRestoreReadinessCommand = new RelayCommand(_ => Run(ValidateRestoreReadinessAsync), _ => !IsBusy && SelectedGame != null && SelectedBackup != null);
-            UndoRestoreCommand = new RelayCommand(_ => Run(UndoRestoreAsync), _ => !IsBusy && SelectedGame != null && Backups.Any(x => x.IsPreRestore));
+            UndoRestoreCommand = new RelayCommand(_ => Run(UndoRestoreAsync), _ => !IsBusy
+                && RestoreProtectionUiPolicy.HasUndoCandidate(SelectedGame?.PlayniteId, Backups));
             LoadDetailsCommand = new RelayCommand(_ => Run(() => LoadDetailsAsync(true)), _ => !IsBusy && SelectedGame != null);
             SavePolicyCommand = new RelayCommand(_ => Run(SavePolicyAsync), _ => !IsBusy && SelectedGame != null);
             CancelPolicyDraftCommand = new RelayCommand(_ => CancelPolicyDraft(), _ => !IsBusy && HasSelectedGamePolicyChanges);
@@ -1486,6 +1487,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                     SetDefaultComparisonSelection(value);
                 }
                 SyncBackupEditor(value, sameBackup);
+                OnPropertyChanged(nameof(CanEditSelectedBackupLock));
+                OnPropertyChanged(nameof(BackupProtectionExplanationDisplay));
                 if (!sameBackup) RefreshBackupCover();
                 OnPropertyChanged(nameof(RestoreAvailabilityHint));
                 OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));
@@ -1568,7 +1571,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
         }
         public bool HasBackupMetadataChanges => backupCommentDirty || backupLockDirty;
-        public string BackupProtectionExplanationDisplay => LockSelectedBackup
+        public bool CanEditSelectedBackupLock => SelectedBackup?.IsReusedRestoreProtection != true;
+        public string BackupProtectionExplanationDisplay => SelectedBackup is { IsReusedRestoreProtection: true } protection
+            ? protection.RetentionProtectionExplanationDisplay + " 仍用作恢复保护时不能解锁。"
+            : LockSelectedBackup
             ? "当前草稿已锁定：保留预览会始终跳过此版本；取消锁定并保存后，下一次预览才会按策略重新评估。"
             : "当前草稿未锁定：保留预览会按当前策略评估；如需长期保留，请勾选锁定并保存。";
         public MediaItemDto SelectedMedia
@@ -1617,7 +1623,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void SyncBackupEditor(BackupVersionDto? value, bool preserveDirtyFields)
         {
             var applyComment = !preserveDirtyFields || !backupCommentDirty;
-            var applyLock = !preserveDirtyFields || !backupLockDirty;
+            var applyLock = value?.IsReusedRestoreProtection == true || !preserveDirtyFields || !backupLockDirty;
             applyingEditorSelection = true;
             try
             {
@@ -5478,14 +5484,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             var gameId = SelectedGame?.PlayniteId ?? throw new InvalidOperationException("请先选择游戏。");
             var backupId = SelectedBackup?.BackupId ?? throw new InvalidOperationException("请先选择备份版本。");
             var comment = BackupComment;
-            var locked = LockSelectedBackup;
+            // The currently pinned version allows note changes, not changing its lock state.
+            bool? locked = CanEditSelectedBackupLock ? LockSelectedBackup : (bool?)null;
             await plugin.RequestAsync<object>(MessageTypes.UpdateBackupMetadata, new BackupMetadataUpdateDto { PlayniteId = gameId, BackupId = backupId, Comment = comment, Locked = locked });
             if (CurrentWorkspace == WorkspaceKind.Saves && IsSelectedGame(gameId))
             {
                 if (string.Equals(SelectedBackup?.BackupId, backupId, StringComparison.OrdinalIgnoreCase))
                 {
                     if (string.Equals(BackupComment, comment, StringComparison.Ordinal)) backupCommentDirty = false;
-                    if (LockSelectedBackup == locked) backupLockDirty = false;
+                    if (!locked.HasValue || LockSelectedBackup == locked.Value) backupLockDirty = false;
                 }
                 ApplyOnUi(ResetBackupHistorySearch);
                 await LoadDetailsAsync();
@@ -5730,7 +5737,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             var backupLockState = backup.LockStateDisplay;
             var readinessStatus = backup.RestoreReadinessStatusDisplay;
             var readinessSummary = backup.RestoreReadinessSummaryDisplay;
-            return $"游戏：{gameName}\n版本：{backupCreatedRelative}（{backupCreatedFull}） · {backupType}\n来源：{backupSource} · {backupOperatingSystem}\n状态：{backupLockState} · 可恢复性：{readinessStatus}\n{readinessSummary}\n\n恢复前会先创建并锁定当前存档的 PreRestore 快照。请确认游戏、启动器和 MOD 管理器均已关闭。\n\n继续恢复选中的历史版本？";
+            return $"游戏：{gameName}\n版本：{backupCreatedRelative}（{backupCreatedFull}） · {backupType}\n来源：{backupSource} · {backupOperatingSystem}\n状态：{backupLockState} · 可恢复性：{readinessStatus}\n{readinessSummary}\n\n恢复前会先创建并锁定当前存档的 PreRestore 快照；若现有版本与当前存档一致，只有核验并确认锁定后才可复用。请确认游戏、启动器和 MOD 管理器均已关闭。\n\n继续恢复选中的历史版本？";
         }
 
         private async Task RestoreAsync()
@@ -5811,12 +5818,22 @@ namespace GameSaveCenter.Playnite.ViewModels
             var game = SelectedGame ?? throw new InvalidOperationException("请先选择游戏。");
             var gameId = game.PlayniteId;
             var gameName = game.Name;
+            if (!RestoreProtectionUiPolicy.HasUndoCandidate(gameId, Backups))
+            {
+                StatusMessage = "当前游戏没有已识别的恢复保护版本。";
+                return;
+            }
             if (!await plugin.ConfirmAsync(
                     "撤销恢复",
-                    $"游戏：{gameName}\n撤销将恢复最近的 PreRestore 快照，并且仍会先保存当前状态。确认继续？",
+                    $"游戏：{gameName}\n撤销将使用该游戏最近可用的恢复保护版本，并先保护当前存档。确认继续？",
                     "撤销恢复",
                     "取消",
                     isDangerous: true)) return;
+            if (!IsSelectedGame(gameId) || !RestoreProtectionUiPolicy.HasUndoCandidate(gameId, Backups))
+            {
+                StatusMessage = "确认期间游戏或可用保护版本已变化，未执行撤销；请重新检查。";
+                return;
+            }
             var task = await plugin.RequestAsync<TaskStatusDto>(MessageTypes.UndoRestore, new GameQueryDto { PlayniteId = gameId }, TimeSpan.FromMinutes(30));
             await RefreshCoreAsync(false);
             NotifyTaskResults(new[] { task });

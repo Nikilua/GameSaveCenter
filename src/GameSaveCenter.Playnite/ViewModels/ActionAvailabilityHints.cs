@@ -21,7 +21,7 @@ internal static class ActionAvailabilityHints
         if (!ludusaviAvailable)
             return "当前不能安全恢复：Ludusavi 不可用。请到维护中心运行环境检查；危险恢复命令保持禁用。";
 
-        return "已选中版本；可先验证可恢复性。安全恢复会先创建并锁定当前快照，完成后可撤销。";
+        return "已选中版本；可先验证可恢复性。安全恢复会先创建并锁定当前快照，或核验后锁定并复用同内容版本；完成后可撤销。";
     }
 
     public static bool RestoreNeedsMaintenance(bool hasGame, bool hasBackup, bool ludusaviAvailable, bool isBusy)

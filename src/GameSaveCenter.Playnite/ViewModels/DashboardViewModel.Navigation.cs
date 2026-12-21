@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Settings;
 
 namespace GameSaveCenter.Playnite.ViewModels
@@ -123,10 +124,11 @@ namespace GameSaveCenter.Playnite.ViewModels
                 _ =>
                 {
                     var task = SelectedTask;
-                    if (task?.RestoreReport != null) Run(() => OpenReportedProtectionBackupAsync(task.TaskId, task.RestoreReport));
+                    var report = task?.RestoreReport;
+                    if (!IsBusy && task != null && report != null && RestoreProtectionUiPolicy.HasReportTarget(report))
+                        Run(() => OpenReportedProtectionBackupAsync(task.TaskId, report));
                 },
-                _ => !IsBusy && SelectedTask?.RestoreReport is RestoreReportDto report && report.PreRestoreCreated
-                    && !string.IsNullOrWhiteSpace(report.PlayniteId) && !string.IsNullOrWhiteSpace(report.PreRestoreBackupId));
+                _ => !IsBusy && RestoreProtectionUiPolicy.HasReportTarget(SelectedTask?.RestoreReport));
             ReturnToNavigationSourceCommand = new RelayCommand(
                 _ => ReturnToNavigationSource(),
                 _ => !IsBusy && HasNavigationReturnTarget);
@@ -248,7 +250,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 if (CurrentWorkspace != WorkspaceKind.Tasks || !string.Equals(SelectedTask?.TaskId, taskId, StringComparison.Ordinal)) return;
                 var game = Games.FirstOrDefault(candidate => string.Equals(candidate.PlayniteId, report.PlayniteId, StringComparison.OrdinalIgnoreCase));
-                if (game == null || page.Items.Count == 0)
+                if (game == null || !RestoreProtectionUiPolicy.IsExactReportTarget(report, page))
                 {
                     StatusMessage = "该次恢复的保护版本已不可用，已保留结果报告。";
                     return;
@@ -256,7 +258,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 PushNavigationReturnTarget("返回恢复结果", $"任务中心 · {report.GameName}");
                 CurrentWorkspace = WorkspaceKind.Saves;
                 SelectedGame = game;
-                FocusHistoryVersion(page, "该次恢复创建的保护版本");
+                FocusHistoryVersion(page, report.PreRestoreReused
+                    ? "该次恢复复用的现有保护版本" : "该次恢复创建的保护版本");
                 RequestWorkspaceLoad();
             });
         }

@@ -972,7 +972,7 @@
                                                     <TextBlock Text="{Binding MappingSummary}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                     <TextBlock Text="{Binding ReadinessReferenceDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                     <TextBlock Text="{Binding RevalidationDisplay, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" AutomationProperties.Name="恢复方案需重验状态" AutomationProperties.HelpText="游戏、版本、映射、文件身份或可恢复性检查变化后，旧草稿需要重新预览并保存；恢复仍经过安全确认和最新检查。"/>
-                                                    <TextBlock Text="{Binding ProtectionRequirements}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" AutomationProperties.HelpText="恢复执行仍需关闭游戏、重新检查，并先创建和锁定 PreRestore 快照及明确确认。"/>
+                                                    <TextBlock Text="{Binding ProtectionRequirements}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" AutomationProperties.HelpText="恢复执行仍需关闭游戏、重新检查并明确确认；保护版本经核验并锁定后才会写入。"/>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -1056,19 +1056,19 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </Border>
-                                <TextBlock Text="执行结果会先显示保护备份阶段；只有 PreRestore 创建并锁定后才会写入当前存档目录。保护备份失败会中止危险恢复，失败时当前步骤和任务详情会保留。" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.HelpText="恢复执行会先建立并锁定 PreRestore 保护；保护备份失败会中止危险恢复并保留当前阶段与任务详情。"/>
+                                <TextBlock Text="执行结果会先显示保护备份阶段；只有确认保护版本已锁定（新建 PreRestore，或验证后复用现有版本）才会写入当前存档目录。保护备份失败会中止危险恢复，失败时当前步骤和任务详情会保留。" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.HelpText="恢复执行会先核验及锁定保护版本；保护备份失败会中止危险恢复并保留当前阶段与任务详情。"/>
                                 <Separator Margin="0,16,0,12"/>
                                 <TextBlock Text="版本备注" Style="{StaticResource SaveHistoryDetailSectionTitle}" Margin="0,0,0,6"/>
                                 <TextBox Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding BackupComment, UpdateSourceTrigger=PropertyChanged}" MinHeight="64" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="版本备注"/>
-                                <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="锁定版本" FontWeight="SemiBold"/><TextBlock Text="{Binding BackupProtectionExplanationDisplay, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextWrapping="Wrap"/></StackPanel><CheckBox Grid.Column="1" Style="{DynamicResource GscCheckBox}" Content="锁定" IsChecked="{Binding LockSelectedBackup}" VerticalAlignment="Center" ToolTip="锁定并保存后，保留预览会跳过此版本；取消锁定并保存后才会重新按策略评估。" AutomationProperties.Name="锁定所选版本"/></Grid>
+                                <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="锁定版本" FontWeight="SemiBold"/><TextBlock Text="{Binding BackupProtectionExplanationDisplay, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextWrapping="Wrap"/></StackPanel><CheckBox Grid.Column="1" Style="{DynamicResource GscCheckBox}" Content="锁定" IsEnabled="{Binding CanEditSelectedBackupLock, FallbackValue=True}" IsChecked="{Binding LockSelectedBackup}" VerticalAlignment="Center" ToolTip="锁定并保存后，保留预览会跳过此版本；取消锁定并保存后才会重新按策略评估。" AutomationProperties.Name="锁定所选版本"/></Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                     <ui:Button Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding UpdateBackupMetadataCommand}" Content="保存备注与锁定" AutomationProperties.Name="保存版本备注与锁定"/>
                                     <ui:Button Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding CancelBackupMetadataCommand}" Content="取消修改" AutomationProperties.Name="取消版本备注修改" Margin="8,0,0,0"/>
                                 </StackPanel>
                                 <Separator Margin="0,16,0,12"/>
                                 <TextBlock Text="恢复操作" Style="{StaticResource SaveHistoryDetailSectionTitle}"/>
-                                <TextBlock Text="恢复前会创建并锁定当前快照，完成后可校验并撤销。" Style="{DynamicResource GscCaptionStyle}" Margin="0,5,0,0" TextWrapping="Wrap"/>
-                                <ui:Button Style="{DynamicResource GscWpfUiDangerActionButton}" Command="{Binding RestoreCommand}" ToolTip="恢复前先创建并锁定当前快照；完成后可撤销" AutomationProperties.Name="安全恢复所选版本" Margin="0,12,0,0">
+                                <TextBlock Text="恢复前会先锁定当前存档的保护版本，完成后可校验并撤销。" Style="{DynamicResource GscCaptionStyle}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                <ui:Button Style="{DynamicResource GscWpfUiDangerActionButton}" Command="{Binding RestoreCommand}" ToolTip="恢复前先锁定保护版本；可以新建快照或核验后复用现有版本" AutomationProperties.Name="安全恢复所选版本" Margin="0,12,0,0">
                                     <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionRestore}"/><TextBlock Text="安全恢复" VerticalAlignment="Center"/></StackPanel>
                                 </ui:Button>
                                 <ui:Button Style="{DynamicResource GscWpfUiContextButton}" Command="{Binding UndoRestoreCommand}" Margin="0,8,0,0" AutomationProperties.Name="撤销最近恢复">

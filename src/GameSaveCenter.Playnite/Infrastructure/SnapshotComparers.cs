@@ -63,6 +63,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             && a.RestoreReport?.WriteState == b.RestoreReport?.WriteState
             && a.RestoreReport?.VerificationState == b.RestoreReport?.VerificationState
             && a.RestoreReport?.PreRestoreCreated == b.RestoreReport?.PreRestoreCreated
+            && a.RestoreReport?.PreRestoreReused == b.RestoreReport?.PreRestoreReused
             && string.Equals(a.RestoreReport?.PreRestoreBackupId, b.RestoreReport?.PreRestoreBackupId, StringComparison.Ordinal)
             && string.Equals(a.RestoreReport?.Stage, b.RestoreReport?.Stage, StringComparison.Ordinal)
             && string.Equals(a.RestoreReport?.OutcomeKind, b.RestoreReport?.OutcomeKind, StringComparison.Ordinal)
@@ -107,6 +108,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             && string.Equals(a.SourceDevice, b.SourceDevice, StringComparison.Ordinal)
             && string.Equals(a.OperatingSystem, b.OperatingSystem, StringComparison.Ordinal)
             && a.IsPreRestore == b.IsPreRestore
+            && a.IsReusedRestoreProtection == b.IsReusedRestoreProtection
             && string.Equals(a.ParentBackupId, b.ParentBackupId, StringComparison.Ordinal)
             && string.Equals(a.ContentFingerprint, b.ContentFingerprint, StringComparison.Ordinal)
             && string.Equals(a.ArchivePath, b.ArchivePath, StringComparison.Ordinal)

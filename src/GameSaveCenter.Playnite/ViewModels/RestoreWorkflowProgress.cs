@@ -105,7 +105,7 @@ namespace GameSaveCenter.Playnite.ViewModels
 
             var active = First(steps, RestoreWorkflowStepStatus.Active);
             if (active != null)
-                return $"恢复流程正在“{active.Title}”；执行阶段先完成保护备份并锁定 PreRestore，再写入当前存档目录。";
+                return $"恢复流程正在“{active.Title}”；执行阶段先核验并锁定保护版本（新建 PreRestore 或核验复用），再写入当前存档目录。";
 
             var pending = steps[0].IsCompleted ? FirstPending(steps) : null;
             return pending == null
@@ -175,7 +175,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (task?.State == TaskState.Cancelled)
                 return new RestoreWorkflowStepState("target", "目标核对", RestoreWorkflowStepStatus.Warning, "任务已取消；目标是否已完成核对请查看任务详情。");
             if (confirmed || executing)
-                return new RestoreWorkflowStepState("target", "目标核对", RestoreWorkflowStepStatus.Active, "已确认当前状态可创建快照；Worker 执行前仍会再次确认游戏进程已关闭。");
+                return new RestoreWorkflowStepState("target", "目标核对", RestoreWorkflowStepStatus.Active, "已确认允许保护当前存档；Worker 执行前仍会再次确认游戏进程已关闭。");
             return new RestoreWorkflowStepState("target", "目标核对", RestoreWorkflowStepStatus.Pending, "开始恢复前会要求确认关闭游戏、启动器和 MOD 管理器。");
         }
 
@@ -210,7 +210,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 var stage = task?.RestoreReport?.Stage;
                 return new RestoreWorkflowStepState("execution", "执行结果", RestoreWorkflowStepStatus.Active,
                     string.IsNullOrWhiteSpace(stage)
-                        ? "等待 Worker 报告阶段。恢复会先创建并锁定保护备份（PreRestore）。"
+                        ? "等待 Worker 报告阶段。恢复会先核验并锁定保护版本（新建 PreRestore 或核验复用）。"
                         : $"当前阶段：{stage}");
             }
             return new RestoreWorkflowStepState("execution", "执行结果", RestoreWorkflowStepStatus.Pending, "尚未开始写入当前存档。");

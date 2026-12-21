@@ -13,7 +13,7 @@ namespace GameSaveCenter.Playnite.Settings
     public sealed class RestorePlanDraftDefinition : INotifyPropertyChanged
     {
         public const int MaximumSavedDrafts = 50;
-        public const string FixedProtectionRequirements = "执行前关闭游戏及启动器、MOD 工具；实际恢复时重新检查状态，并先创建和锁定 PreRestore 快照，再经明确确认后写入。";
+        public const string FixedProtectionRequirements = "执行前关闭游戏及启动器、MOD 工具；实际恢复时重新检查状态，明确确认后，先以新建 PreRestore 快照或核验复用锁定版本保护当前存档，再写入。";
         public const string CurrentRevalidationState = "Current";
         public const string NeedsRevalidationState = "NeedsRevalidation";
 

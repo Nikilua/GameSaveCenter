@@ -517,7 +517,7 @@
                             <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding SelectedTask.RestoreReport.PreRestoreCreated}" Value="True">
+                                    <DataTrigger Binding="{Binding SelectedTask.RestoreReport.HasVerifiedRestoreProtection}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
                                 </Style.Triggers>
