@@ -437,6 +437,8 @@ jobs:
             throw '缺少隔离历史数据夹具，不能把空库截图记作历史基线。'
           }
           $fixture = @{ SeedHistoryFixture = $true; SeedMediaFixture = $true }
+          # Only the existing same-repository wide Playnite matrix may arm OS input.
+          if ($env:GSC_BLUEPRINT_STAGE -eq 'after-wide') { $env:GSC_UI_AUDIT_REAL_PICKER_POINTER = '1' }
           & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `
             -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
             -SyntheticLibraryCount 64 -SkipInstallTests @fixture
@@ -541,6 +543,30 @@ jobs:
             throw
           } finally {
             $proof | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $out -Encoding utf8
+          }
+      - name: 核对隔离 Playnite 顶部选框的 Windows 输入
+        if: always() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
+          foreach ($size in '620x500','1280x800','1600x900') {
+            $report = Get-Content -LiteralPath (Join-Path $evidence "picker-native-$size.json") -Raw | ConvertFrom-Json
+            if ($report.Status -ne 'passed' -or $report.Commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or
+                $report.WindowHandle -eq 0 -or $report.Input -ne 'Windows SendInput; not physical hardware') {
+              throw "顶部选框真实 Windows 输入未通过：$size。"
+            }
+            $targets = @($report.Rows | Where-Object { $_.OpenCount -eq 1 -and $_.SearchFocused -and $_.EscapeRestoredFocus })
+            if (($targets.stage -join ',') -ne 'icon,title,platform,center-gap,arrow,left-edge,right-edge' -or
+                -not ($report.Rows | Where-Object CommandSearchFocused)) {
+              throw "真实输入点、Esc 回焦或独立命令搜索证据不足：$size。"
+            }
+            if ($size -eq '1600x900' -and -not ($report.Rows | Where-Object IndependentNavigation)) {
+              throw '宽屏独立通知入口未验。'
+            }
+            if ((Get-Item -LiteralPath (Join-Path $evidence "picker-native-$size-open.png")).Length -le 8) {
+              throw "选框实际绘制证据缺失：$size。"
+            }
           }
       - name: 在全新配置运行仓库根目录一键构建安装入口
         if: matrix.stage == 'root-entry'

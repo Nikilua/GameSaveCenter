@@ -106,6 +106,32 @@ internal static partial class RealHostUiAuditService
                     }
                 }
                 await CaptureHostedP2WorkspaceSamplesAsync(dashboard, window, outputRoot, theme, b);
+                // Run native input after all existing synthetic captures so an obstructed
+                // desktop cannot invalidate the screenshot/history evidence.
+                if (Environment.GetEnvironmentVariable("GSC_UI_AUDIT_REAL_PICKER_POINTER") == "1")
+                {
+                    dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Saves);
+                    model.SaveTabIndex = 0;
+                    if (!await SelectHostedHistoryFixtureAsync(dashboard, b, 7))
+                        throw new InvalidOperationException("The private B7 history was not ready for native pointer verification.");
+                    foreach (var size in new[] { (620, 500), (1280, 800), (1600, 900) })
+                    {
+                        window.WindowState = WindowState.Normal;
+                        window.SizeToContent = SizeToContent.Manual;
+                        await WaitForRenderAsync(dashboard.Dispatcher);
+                        for (var pass = 0; pass < 3; pass++)
+                        {
+                            window.Width = Math.Max(window.MinWidth, window.ActualWidth + size.Item1 - dashboard.ActualWidth);
+                            window.Height = Math.Max(window.MinHeight, window.ActualHeight + size.Item2 - dashboard.ActualHeight);
+                            await WaitForRenderAsync(dashboard.Dispatcher);
+                            dashboard.UpdateLayout();
+                            if (Math.Abs(dashboard.ActualWidth - size.Item1) <= 2 && Math.Abs(dashboard.ActualHeight - size.Item2) <= 2)
+                                break;
+                        }
+                        var exact = Math.Abs(dashboard.ActualWidth - size.Item1) <= 2 && Math.Abs(dashboard.ActualHeight - size.Item2) <= 2;
+                        await CaptureNativePickerAsync(dashboard, window, outputRoot, theme, b, size.Item1, size.Item2, exact);
+                    }
+                }
             }
             finally
             {
