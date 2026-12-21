@@ -239,7 +239,7 @@ public sealed class RestoreOrchestrator
             if (_ludusavi is LudusaviClient real)
                 await real.RecheckManagedRestoreAsync(_store, game.PlayniteId, match, request.BackupId,
                     preview.Json.Value, pre.Json.Value, ct).ConfigureAwait(false);
-            using var protectGuard = reuse != null ? VerifiedExistingRestoreProtection.OpenArchiveReadGuard(preVersion.ArchivePath) : null;
+            using var protectGuard = reuse != null ? VerifiedExistingRestoreProtection.OpenArchiveReadGuard(reuse.ProtectedZip) : null;
             using var targetGuard = reuse != null || targetProtection != null
                 ? VerifiedExistingRestoreProtection.OpenArchiveReadGuard(reuse?.TargetZip ?? targetProtection!.Value.Path) : null;
             using var mappingGuard = reuse != null || targetProtection != null
@@ -253,14 +253,15 @@ public sealed class RestoreOrchestrator
                 if (finalScope.Game != match || !finalScope.Versions.SetEquals(beforeIds)
                     || !reuse.Files.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(finalScope.GetFileOnlyFullZipPaths(preVersion.BackupId).Values)
                     || !reuse.TargetFiles.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase).SetEquals(finalScope.GetFileOnlyFullZipPaths(request.BackupId).Values)
-                    || !string.Equals(BackupCloudScope.SafeFile(finalRoot, finalScope.Folder + "/" + preVersion.BackupId), preVersion.ArchivePath, StringComparison.OrdinalIgnoreCase)
-                    || !string.Equals(BackupCloudScope.SafeFile(finalRoot, finalScope.Folder + "/" + request.BackupId), reuse.TargetZip, StringComparison.OrdinalIgnoreCase))
+                    || !VerifiedExistingRestoreProtection.MatchesArchivePath(BackupCloudScope.SafeFile(finalRoot, finalScope.Folder + "/" + preVersion.BackupId), reuse.ProtectedZip)
+                    || !VerifiedExistingRestoreProtection.MatchesArchivePath(reuse.ProtectedZip, preVersion.ArchivePath)
+                    || !VerifiedExistingRestoreProtection.MatchesArchivePath(BackupCloudScope.SafeFile(finalRoot, finalScope.Folder + "/" + request.BackupId), reuse.TargetZip))
                     throw new WorkerOperationException("RESTORE_PRERESTORE_FAILED", "执行前归档索引或版本归属发生变化，未写入存档。");
                 var finalPreview = await RestoreTargetAsync(null, match, request.BackupId, true, ct).ConfigureAwait(false);
                 var protectionPreview = await RestoreTargetAsync(null, match, preVersion.BackupId, true, ct).ConfigureAwait(false);
                 if (!IsExactFilePreview(finalClient, finalPreview, match, reuse.TargetFiles.Keys)
                     || !IsExactFilePreview(finalClient, protectionPreview, match, reuse.Files.Keys)
-                    || await VerifiedExistingRestoreProtection.ArchiveDigestAsync(preVersion.ArchivePath, ct).ConfigureAwait(false) != reuse.ArchiveSha256
+                    || await VerifiedExistingRestoreProtection.ArchiveDigestAsync(reuse.ProtectedZip, ct).ConfigureAwait(false) != reuse.ArchiveSha256
                     || await VerifiedExistingRestoreProtection.ArchiveDigestAsync(reuse.TargetZip, ct).ConfigureAwait(false) != reuse.TargetSha256
                     || !RestoreProtectionBytes.Match(reuse.Files,
                         await VerifiedExistingRestoreProtection.ReadLiveAsync(finalClient.Options, reuse.Files.Keys, ct).ConfigureAwait(false)))
@@ -327,7 +328,7 @@ public sealed class RestoreOrchestrator
                 catch { /* An audit error must not suppress a mandatory rollback after possible live writes. */ }
                 try
                 {
-                    if (reuse != null && (await VerifiedExistingRestoreProtection.ArchiveDigestAsync(preVersion.ArchivePath, CancellationToken.None).ConfigureAwait(false) != reuse.ArchiveSha256
+                    if (reuse != null && (await VerifiedExistingRestoreProtection.ArchiveDigestAsync(reuse.ProtectedZip, CancellationToken.None).ConfigureAwait(false) != reuse.ArchiveSha256
                         || !(await VerifyProtectionLockAsync(game.PlayniteId, match, prior, preVersion.BackupId, CancellationToken.None, reused: true).ConfigureAwait(false)).IsLocked))
                         throw new InvalidDataException("保护版本在回滚前已变化，不使用其他版本代替。");
                     if (reuse != null && _ludusavi is LudusaviClient preRollbackClient
@@ -438,7 +439,7 @@ public sealed class RestoreOrchestrator
             || !scope.Versions.SetEquals(listed.Select(version => version.BackupId)))
             throw new WorkerOperationException("RESTORE_REUSED_PROTECTION_INVALID", "已使用的现有保护版本缺失、被解锁或索引变化。");
         var file = BackupCloudScope.SafeFile(root, scope.Folder + "/" + row.BackupId);
-        if (!string.Equals(file, row.ArchivePath, StringComparison.OrdinalIgnoreCase)
+        if (!VerifiedExistingRestoreProtection.MatchesArchivePath(file, row.ArchivePath)
             || await VerifiedExistingRestoreProtection.ArchiveDigestAsync(file, token).ConfigureAwait(false) != use.Digest)
             throw new WorkerOperationException("RESTORE_REUSED_PROTECTION_INVALID", "已使用的现有保护档已变动，未使用其他版本替代。");
         return (file, await RestoreProtectionBytes.ReadZipAsync(file, scope.GetFileOnlyFullZipPaths(row.BackupId), token).ConfigureAwait(false));

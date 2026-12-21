@@ -10,7 +10,7 @@ namespace GameSaveCenter.Worker.Services;
 /// <summary>A canonical version proven to contain precisely the current target bytes.
 /// A disposable native ZIP is only evidence; no restore ever reads from it.</summary>
 internal sealed record VerifiedExistingRestoreProtection(
-    BackupVersionDto Version, string ArchiveSha256, Dictionary<string, FileIdentity> Files,
+    BackupVersionDto Version, string ProtectedZip, string ArchiveSha256, Dictionary<string, FileIdentity> Files,
     string TargetZip, string TargetSha256, Dictionary<string, FileIdentity> TargetFiles)
 {
     internal static async Task<VerifiedExistingRestoreProtection> ProveAsync(LudusaviClient client,
@@ -34,7 +34,7 @@ internal sealed record VerifiedExistingRestoreProtection(
             throw new InvalidDataException("恢复范围和已有备份文件不完全一致；不会覆盖或创建未保护的存档。");
 
         var canonical = BackupCloudScope.SafeFile(root, scope.Folder + "/" + newest.BackupId);
-        if (!string.Equals(canonical, newest.ArchivePath, StringComparison.OrdinalIgnoreCase))
+        if (!MatchesArchivePath(canonical, newest.ArchivePath))
             throw new InvalidDataException("保护档不属于核对的已有游戏。");
         var targetZip = BackupCloudScope.SafeFile(root, scope.Folder + "/" + targetId);
         using var protectionRead = OpenArchiveReadGuard(canonical);
@@ -77,6 +77,8 @@ internal sealed record VerifiedExistingRestoreProtection(
                 throw new InvalidDataException("独立验证备份与目标游戏不匹配。");
             freshScope.ValidatePayloads(scratch, token);
             var scratchFile = BackupCloudScope.SafeFile(scratch, folder + "/" + snapshot.BackupId);
+            if (!MatchesArchivePath(scratchFile, snapshot.ArchivePath))
+                throw new InvalidDataException("验证归档与独立备份清单的位置不一致。");
             var verified = await ReadZipAsync(scratchFile, freshScope.GetFileOnlyFullZipPaths(snapshot.BackupId), token).ConfigureAwait(false);
             if (!Match(live, verified)) throw new InvalidDataException("独立验证备份与现有保护档的文件字节不同。");
 
@@ -87,7 +89,7 @@ internal sealed record VerifiedExistingRestoreProtection(
                 throw new InvalidDataException("核对期间保护档或当前存档发生变化。");
             if (await ArchiveDigestAsync(targetZip, token).ConfigureAwait(false) != targetDigest)
                 throw new InvalidDataException("核对期间目标档发生变化。");
-            return new(newest, await ArchiveDigestAsync(canonical, token).ConfigureAwait(false), live,
+            return new(newest, canonical, await ArchiveDigestAsync(canonical, token).ConfigureAwait(false), live,
                 targetZip, targetDigest, exactTarget);
         }
         finally
@@ -109,6 +111,33 @@ internal sealed record VerifiedExistingRestoreProtection(
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             { client.LogVerificationCleanupFailure(); }
+        }
+    }
+
+    // Ludusavi renders Windows directories with '/'; .NET appends a native separator
+    // and SafeFile builds from the configured root. Compare the absolute normalized
+    // spellings, but open only the original SafeFile result. Do not equate different
+    // path components, which can refer to distinct files in case-sensitive directories.
+    internal static bool MatchesArchivePath(string checkedPath, string reportedPath)
+    {
+        if (!Path.IsPathFullyQualified(checkedPath) || !Path.IsPathFullyQualified(reportedPath))
+            return false;
+        try
+        {
+            return string.Equals(Normalize(checkedPath), Normalize(reportedPath), StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            return false;
+        }
+
+        static string Normalize(string path)
+        {
+            var full = Path.GetFullPath(path);
+            // Drive letters are case-insensitive even where directory names are not.
+            if (OperatingSystem.IsWindows() && full.Length >= 3 && full[1] == ':' && char.IsAsciiLetter(full[0]))
+                full = char.ToUpperInvariant(full[0]) + full.Substring(1);
+            return full;
         }
     }
 

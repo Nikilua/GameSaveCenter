@@ -140,7 +140,9 @@ public sealed partial class HostAuditSeederPlugin
                     Require(Hash(data) == hashes[i], "The named ZIP member does not match the owned file bytes.");
                 }
                 Require(files.Sum(file => file.Length) == bytes, "ZIP uncompressed size differs from the total.");
-                return path;
+                // The pinned CLI publishes a display path with '/' separators on Windows.
+                // Keep the already validated path in the filesystem representation for exact set comparisons.
+                return Path.GetFullPath(path);
             }
             long CurrentBytes() => targets.Sum(path => new FileInfo(path).Length);
             bool BytesMatch(string[] two) => targets.Select(Digest).SequenceEqual(two) && Digest(outside) == untouched;
@@ -159,7 +161,9 @@ public sealed partial class HostAuditSeederPlugin
             bool TwoExactZips(string first, string second)
             {
                 var files = ZipPaths();
-                return files.Length == 2 && new HashSet<string>(files, StringComparer.OrdinalIgnoreCase).SetEquals(new[] { first, second });
+                return files.Length == 2 && !Eq(first, second)
+                    && new HashSet<string>(files.Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase)
+                        .SetEquals(new[] { first, second });
             }
 
             async Task ProveReusedRow(string id)
@@ -305,9 +309,14 @@ public sealed partial class HostAuditSeederPlugin
                 evidence["VersionTwoBytes"] = secondBytes;
                 evidence["VersionTwoFirstSHA256"] = versionTwo[0];
                 evidence["VersionTwoSecondSHA256"] = versionTwo[1];
-                Require(firstId != secondId && original.Zip(versionTwo, (x, y) => x != y).All(x => x)
-                    && TwoExactZips(firstZip, secondZip) && Equals(Value(second, "IsLocked"), false)
-                    && Equals(Value(second, "IsReusedRestoreProtection"), false), "The two originals or unlocked v2 are not distinct.");
+                evidence["InitialArchiveCount"] = ZipPaths().Length;
+                evidence["V2InitiallyLocked"] = Value(second, "IsLocked");
+                evidence["V2InitiallyReused"] = Value(second, "IsReusedRestoreProtection");
+                Require(firstId != secondId && original.Zip(versionTwo, (x, y) => x != y).All(x => x),
+                    "The two original backup IDs or payload hashes are not distinct.");
+                Require(TwoExactZips(firstZip, secondZip), "The two checked ZIPs do not equal the owned archive inventory.");
+                Require(Equals(evidence["V2InitiallyLocked"], false) && Equals(evidence["V2InitiallyReused"], false),
+                    "V2 is already locked or marked as reused before the restore.");
             }
             Capture(dashboard, directory, stem + "-02-second-version");
             evidence["Stage"] = "reopen-two-version-history";

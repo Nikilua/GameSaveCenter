@@ -1,3 +1,7 @@
+## 2026-12-21 真宿主和 Windows 路径拒绝的复验
+
+候选 `84185202` 的[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741839885/job/156579176994)和[双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741840015)通过。[真实 Windows CLI](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741839885/job/156579176917)确认本机同一 ZIP 的斜杠表达不同会被误拒；保留同游戏、完整 ZIP 路径及逐字节匹配和锁要求。独立[宿主恢复探针](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741839885/artifacts/17413256601)通过两个原 ZIP 的内容检验后，在 ZIP 集合比较误停，未实际覆盖或撤销。探针也规范化路径，仍严格要求正好两个不同原档。六份选框报告已通过渲染坐标和 WPF 路由预检，系统接收输入提交后，Playnite 与插件均未观察到按键路由或 Click；增加同窗口非客户区判定、按下/松开分开送入及原始消息诊断，不补发应用 Click。新候选待实际验收。
+
 ## 2026-12-21 顶栏命中诊断修正与同内容恢复宿主探针
 
 PR #8 候选 `417d9acc` 的[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670627/job/156508756697)和[双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670671)通过；未合入 main。[深色](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670627/artifacts/17403324704)与[浅色](https://github.com/Nikilua/GameSaveCenter/actions/runs/50719670627/artifacts/17403284971)宿主的 620×500、1280×800、1600×900 均在文字几何预检中止，没有发出鼠标事件。测试错误把 WPF 零宽插入光标当成字符矩形；改用第一个字符两侧的渲染位置，保留所有实际输入、焦点和独立按钮断言。新增同名 A/B 的两阶段隔离 Playnite 探针：真实备份 v1/v2、取消、当前等于 v2 时还原 v1、证明 v2 原 ZIP 被锁定复用、验证独立 Playnite/Worker 重启并经界面撤销到 v2。待候选实际 Windows 运行；此前门禁不能代替本候选。

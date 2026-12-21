@@ -235,6 +235,15 @@ internal static partial class RealHostUiAuditService
 
             var clickCount = 0;
             var trace = new List<object>();
+            var nativeMessages = new List<object>();
+            var source = HwndSource.FromHwnd(hwnd);
+            RequirePicker(source != null, "The Playnite window has no WPF native message source.");
+            HwndSourceHook observeNative = (IntPtr _, int message, IntPtr hit, IntPtr __, ref bool handled) =>
+            {
+                if (message == 0x0201 || message == 0x0202 || message == 0x00A1 || message == 0x00A2)
+                    nativeMessages.Add(new { Message = $"0x{message:X4}", HitOrButtons = hit.ToInt64(), HandledAtHook = handled });
+                return IntPtr.Zero; // Read-only: never handles or redirects a host message.
+            };
             var hostDown = false;
             var hostUp = false;
             var pluginDown = false;
@@ -260,14 +269,27 @@ internal static partial class RealHostUiAuditService
                 dashboard.AddHandler(routedEvent, pointer, true);
             }
             target.AddHandler(ButtonBase.ClickEvent, click, true);
+            source!.AddHook(observeNative);
+            uint downSubmitted = 0, upSubmitted = 0;
+            bool? nativeDownObserved = null;
+            bool? wpfDownObserved = null;
+            long? nativeHit = null;
             try
             {
                 EnsureForeground();
-                var inserted = PickerNative.Send(PickerNative.MouseButton(2), PickerNative.MouseButton(4));
-                // A partially submitted pair is not a pass. Release only if still the same verified window.
-                if (inserted == 1 && PickerNative.GetForegroundWindow() == hwnd && NativeWindowAt(px))
-                    PickerNative.Send(PickerNative.MouseButton(4));
-                RequirePicker(inserted == 2, "Windows rejected or only partially accepted the mouse sequence.");
+                // WindowFromPoint can be correct even if the host chrome classifies the point as caption.
+                // Ask the already verified same-thread window (read-only WM_NCHITTEST) before real input.
+                nativeHit = PickerNative.HitTest(hwnd, px).ToInt64();
+                RequirePicker(nativeHit == 1, "Playnite does not classify the verified sample as client area.");
+                downSubmitted = PickerNative.Send(PickerNative.MouseButton(2));
+                RequirePicker(downSubmitted == 1, "Windows rejected the mouse-down packet.");
+                // Allow the native and WPF message pumps to consume down while the button is still held.
+                await Task.Delay(100);
+                nativeDownObserved = PickerNative.GetAsyncKeyState(1) < 0;
+                wpfDownObserved = Mouse.LeftButton == MouseButtonState.Pressed;
+                RequirePicker(SameNativePoint(), "The verified Playnite pointer target changed while the button was down.");
+                upSubmitted = PickerNative.Send(PickerNative.MouseButton(4));
+                RequirePicker(upSubmitted == 1, "Windows rejected the mouse-up packet.");
                 await AwaitPicker(() => clickCount > 0, "The real button did not receive a click.");
                 await WaitForRenderAsync(dashboard.Dispatcher);
                 RequirePicker(clickCount == 1 && hostDown && hostUp && pluginDown && pluginUp,
@@ -275,14 +297,23 @@ internal static partial class RealHostUiAuditService
             }
             finally
             {
+                // In the isolated lane, never send a recovery packet to a different foreground target.
+                if (downSubmitted == 1 && upSubmitted == 0 && SameNativePoint())
+                    PickerNative.Send(PickerNative.MouseButton(4));
+                source.RemoveHook(observeNative);
                 target.RemoveHandler(ButtonBase.ClickEvent, click);
                 foreach (var routedEvent in events)
                 {
                     window.RemoveHandler(routedEvent, pointer);
                     dashboard.RemoveHandler(routedEvent, pointer);
                 }
-                rows.Add(new { stage, ClickCount = clickCount, Events = trace });
+                rows.Add(new { stage, NativeHit = nativeHit, DownSubmitted = downSubmitted, UpSubmitted = upSubmitted,
+                    NativeDownObserved = nativeDownObserved, WpfDownObserved = wpfDownObserved,
+                    NativeMessages = nativeMessages, ClickCount = clickCount, Events = trace });
             }
+
+            bool SameNativePoint() => window.IsActive && PickerNative.GetForegroundWindow() == hwnd
+                && PickerNative.GetCursorPos(out var held) && held.X == px.X && held.Y == px.Y && NativeWindowAt(px);
         }
 
         void Escape(TextBox field)
@@ -361,8 +392,12 @@ internal static partial class RealHostUiAuditService
         [DllImport("user32.dll")] internal static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] internal static extern bool GetCursorPos(out Point point);
         [DllImport("user32.dll")] internal static extern short GetAsyncKeyState(int key);
+        [DllImport("user32.dll", EntryPoint = "SendMessageW")] private static extern IntPtr SendMessage(
+            IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll")] private static extern uint SendInput(uint count, Input[] input, int size);
 
+        internal static IntPtr HitTest(IntPtr hwnd, Point point)
+            => SendMessage(hwnd, 0x0084, IntPtr.Zero, new IntPtr((point.X & 0xFFFF) | ((point.Y & 0xFFFF) << 16)));
         internal static Input MouseButton(uint flags) => new Input { Data = new InputData { Mouse = new MouseInput { Flags = flags } } };
         internal static Input Escape(uint flags) => new Input { Kind = 1, Data = new InputData { Key = new KeyInput { Key = 0x1B, Flags = flags } } };
         internal static uint Send(params Input[] input)
