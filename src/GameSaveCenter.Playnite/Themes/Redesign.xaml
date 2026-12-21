@@ -481,7 +481,9 @@
                             infra:RoundedClipBehavior.ClipToRoundedCorners="True"
                             Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        <!-- Keep the entire picker on one input surface, including the icon and text. -->
+                        <ContentPresenter IsHitTestVisible="False"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Border>
                     <ControlTemplate.Triggers>

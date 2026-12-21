@@ -17,6 +17,31 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class GamePickerKeyboardBehaviorTests
 {
+    [Theory]
+    [InlineData(620)]
+    [InlineData(1280)]
+    public void GameContextHitSurfaceCoversIconLabelsGapAndChevron(int width)
+    {
+        RunSta(() =>
+        {
+            using var picker = CreatePicker("GameSaveCenter Test", "目标游戏");
+            using var host = CreatePickerHost(picker, out var shell, out _, out _, out _);
+            host.Window.Width = width;
+            shell.DataContext = AttachPickerForInput(shell, picker);
+            host.Window.UpdateLayout();
+            var button = (Button)shell.FindName("GameContextButton")!;
+            var chrome = Assert.IsType<Border>(button.Template.FindName("Chrome", button));
+            Assert.True(button.IsVisible && button.IsEnabled && button.ActualWidth > 80);
+            foreach (var x in new[] { 5, 24, 58, button.ActualWidth / 2, button.ActualWidth - 36, button.ActualWidth - 14 })
+            foreach (var y in new[] { .3, .5, .7 })
+            {
+                var point = button.TranslatePoint(new Point(x, button.ActualHeight * y), host.Window);
+                var hit = host.Window.InputHitTest(point);
+                Assert.True(ReferenceEquals(chrome, hit), $"Picker at {point} hit {hit?.GetType().Name}");
+            }
+        });
+    }
+
     [Fact]
     public void ProductionGamePickerOpensAndSelectsTheExactDuplicateNameById()
     {

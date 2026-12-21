@@ -632,6 +632,17 @@ jobs:
             throw '未核实同一入口进程的源码、实际测试 TRX 与打包。'
           }
 
+          # A synthetic Button.Click bypasses the icon, labels and empty header space.
+          $pickerCases = @(foreach ($file in $trx) {
+            [xml]$suite = Get-Content -LiteralPath $file.FullName -Raw
+            $suite.TestRun.Results.UnitTestResult | Where-Object testName -like '*GameContextHitSurfaceCoversIconLabelsGapAndChevron*'
+          })
+          foreach ($width in 620,1280) {
+            if (-not ($pickerCases | Where-Object { $_.outcome -eq 'Passed' -and $_.testName -match "\b$width\b" })) {
+              throw "一键入口缺少通过的游戏选框命中回归：$width DIP"
+            }
+          }
+
           $published = @($package.artifacts | Where-Object {
             $_.Path -eq $stage -and $_.CreatedByThisRun -and $_.Exists
           })
