@@ -77,6 +77,15 @@ namespace GameSaveCenter.Contracts
         Zip = 1
     }
 
+    /// <summary>Recorded version kind, not how or when a backup was triggered.</summary>
+    public enum BackupHistoryTypeFilter
+    {
+        All = 0,
+        Ordinary = 1,
+        PreRestore = 2,
+        ReusedProtection = 3
+    }
+
     /// <summary>Result of checking whether one indexed backup can be safely read and staged.</summary>
     public enum RestoreReadinessStatus
     {

@@ -1081,7 +1081,8 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         DateTime? createdBeforeUtc = null,
         string? coverMediaId = null,
         string? exactBackupId = null,
-        bool hasCoverOnly = false)
+        bool hasCoverOnly = false,
+        BackupHistoryTypeFilter versionType = BackupHistoryTypeFilter.All)
     {
         var page = new BackupVersionPageDto();
         if (string.IsNullOrWhiteSpace(playniteId)) return page;
@@ -1092,7 +1093,14 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         await using var connection = Open(string.IsNullOrEmpty(search) ? SqliteCacheMode.Shared : SqliteCacheMode.Private);
         await connection.OpenAsync(token).ConfigureAwait(false);
 
-        var filters = "playnite_id=$id";
+        var filters = "playnite_id=$id" + (versionType switch
+        {
+            BackupHistoryTypeFilter.All => string.Empty,
+            BackupHistoryTypeFilter.Ordinary => $" AND is_pre_restore=0 AND NOT {ReusedProtectionPredicate}",
+            BackupHistoryTypeFilter.PreRestore => " AND is_pre_restore=1",
+            BackupHistoryTypeFilter.ReusedProtection => $" AND is_pre_restore=0 AND {ReusedProtectionPredicate}",
+            _ => throw new ArgumentOutOfRangeException(nameof(versionType))
+        });
         if (!string.IsNullOrEmpty(search))
         {
             connection.CreateFunction<string?, string, bool>("history_contains",

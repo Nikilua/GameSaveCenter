@@ -137,7 +137,17 @@ namespace GameSaveCenter.Contracts
         public string CreatedFullDisplay => TimeDisplayFormatter.Full(CreatedUtc);
         public string CreatedRawUtcDisplay => TimeDisplayFormatter.RawUtc(CreatedUtc);
         public string SizeDisplay => FormatBytes(TotalBytes);
-        public string BackupTypeDisplay => IsPreRestore ? "恢复前快照" : IsReusedRestoreProtection ? "复用保护版本" : "普通备份";
+        public BackupHistoryTypeFilter BackupHistoryType => IsPreRestore
+            ? BackupHistoryTypeFilter.PreRestore
+            : IsReusedRestoreProtection ? BackupHistoryTypeFilter.ReusedProtection : BackupHistoryTypeFilter.Ordinary;
+        public string BackupTypeDisplay => BackupHistoryTypeDisplay(BackupHistoryType);
+        public static string BackupHistoryTypeDisplay(BackupHistoryTypeFilter type) => type switch
+        {
+            BackupHistoryTypeFilter.PreRestore => "恢复前快照",
+            BackupHistoryTypeFilter.ReusedProtection => "复用保护版本",
+            BackupHistoryTypeFilter.Ordinary => "普通备份",
+            _ => "全部类型"
+        };
         public string ComparisonDisplay => $"{CreatedLocal:yyyy-MM-dd HH:mm} · {BackupTypeDisplay} · {BackupId}";
         public string ComparisonRelativeDisplay => $"{CreatedRelativeDisplay} · {BackupTypeDisplay} · {BackupId}";
         public string ComparisonFullDisplay => $"{CreatedFullDisplay} · {BackupTypeDisplay} · {BackupId}";
@@ -146,7 +156,14 @@ namespace GameSaveCenter.Contracts
         public string SourceDisplay => string.IsNullOrWhiteSpace(SourceDevice) ? "未知设备" : SourceDevice;
         public string OperatingSystemDisplay => string.IsNullOrWhiteSpace(OperatingSystem) ? "未知系统" : OperatingSystem;
         public string RestoreReadinessStatusDisplay => RestoreReadiness?.StatusDisplay ?? "未验证";
-        public string ProtectionAndReadinessDisplay => $"{LockStateDisplay} · {RestoreReadinessStatusDisplay}";
+        // A proven warning/failure must own the available space instead of being clipped
+        // after the lock state. Locking and restore readiness remain independent.
+        public string ProtectionAndReadinessDisplay => RestoreReadiness?.Status is RestoreReadinessStatus.Warning
+            or RestoreReadinessStatus.Corrupted or RestoreReadinessStatus.Unsupported or RestoreReadinessStatus.Failed
+            ? RestoreReadinessStatusDisplay
+            : $"{LockStateDisplay} · {RestoreReadinessStatusDisplay}";
+        public string ProtectionAndReadinessHelpDisplay =>
+            $"{LockStateDisplay} · {RestoreReadinessStatusDisplay}。{RestoreReadinessSummaryDisplay} {RetentionProtectionExplanationDisplay}";
         public string RetentionProtectionGlyphDisplay => IsRetentionProtected ? "✓" : "⚠";
         public string RetentionProtectionDisplay => IsLocked
             ? "已锁定保护"
@@ -220,6 +237,7 @@ namespace GameSaveCenter.Contracts
     {
         public string PlayniteId { get; set; } = string.Empty;
         public string SearchText { get; set; } = string.Empty;
+        public BackupHistoryTypeFilter VersionType { get; set; } = BackupHistoryTypeFilter.All;
         public string ExactBackupId { get; set; } = string.Empty;
         public DateTime? CreatedFromUtc { get; set; }
         public DateTime? CreatedBeforeUtc { get; set; }

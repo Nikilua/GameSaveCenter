@@ -30,8 +30,10 @@
             <Style x:Key="SaveLongText" TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style>
             <Style x:Key="SavePathText" TargetType="TextBlock" BasedOn="{StaticResource GscPathText}"><Setter Property="ToolTip" Value="{Binding Path}"/></Style>
             <Style x:Key="SaveHistoryTimeText" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyTimeCell}"><Setter Property="ToolTip" Value="{Binding CreatedFullDisplay, Mode=OneWay}"/><Setter Property="AutomationProperties.HelpText" Value="{Binding CreatedFullDisplay, Mode=OneWay}"/></Style>
-            <Style x:Key="SaveCountValue" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyNumericCell}"/>
-            <Style x:Key="SaveSizeValue" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyNumericCell}"><Setter Property="TextTrimming" Value="None"/><Setter Property="Tag" Value="SaveHistorySize"/></Style>
+            <Style x:Key="SaveCountValue" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyNumericCell}"><Setter Property="FontWeight" Value="Normal"/></Style>
+            <Style x:Key="SaveSizeValue" TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"><Setter Property="Tag" Value="SaveHistorySize"/></Style>
+            <Style x:Key="SaveHistorySecondaryText" TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"><Setter Property="FontWeight" Value="Normal"/><Setter Property="AutomationProperties.HelpText" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style>
+            <Style x:Key="SaveHistoryFileCountHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource GscDataGridColumnHeaderStyle}"><Setter Property="Padding" Value="8,0,4,0"/></Style>
             <Style x:Key="SaveHistoryHeaderSurface" TargetType="Border" BasedOn="{StaticResource GscReadingCardStyle}">
                 <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/>
                 <Setter Property="BorderBrush" Value="Transparent"/>
@@ -236,7 +238,121 @@
         <TabControl Grid.Row="1" x:Name="SaveWorkspaceTabs" MinWidth="0" MinHeight="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Style="{StaticResource GscRedesignWorkspaceTabControl}" SelectedIndex="{Binding SaveTabIndex, Mode=TwoWay}"><TabControl.Resources><Style TargetType="TabItem" BasedOn="{StaticResource SaveTabItem}"/></TabControl.Resources>
             <TabItem Header="历史版本">
                 <ScrollViewer x:Name="SaveHistoryPageScrollViewer" Style="{DynamicResource GscPageScrollViewer}" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
-                <Grid x:Name="SaveHistoryLayout" Margin="0,4,0,0">
+                <Grid x:Name="SaveHistoryPageContent" Margin="0,4,0,0">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Border x:Name="SaveHistoryGameIdentity" CornerRadius="7" Padding="10,0"
+                            Background="{DynamicResource GscControlFillBrush}"
+                            SizeChanged="OnSaveHistoryGameIdentitySizeChanged"
+                            infra:RoundedClipBehavior.ClipToRoundedCorners="True">
+                        <Grid>
+                            <!-- The art layers do not supply a natural bitmap size or take pointer/focus.
+                                 Keep text on the existing theme material; only expose the far-right artwork. -->
+                            <views:BlueprintGameArtwork x:Name="SaveHistoryBackgroundArt" Game="{Binding SelectedGame}" Owner="{Binding}"
+                                                        Source="BackgroundOnly" Visibility="{Binding IsHistoryGameArtworkEnabled, Mode=OneWay, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}" IsHitTestVisible="False">
+                                <views:BlueprintGameArtwork.OpacityMask>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="Transparent" Offset="0.47"/>
+                                        <GradientStop Color="#30000000" Offset="0.66"/>
+                                        <GradientStop Color="#90000000" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </views:BlueprintGameArtwork.OpacityMask>
+                            </views:BlueprintGameArtwork>
+                            <Canvas IsHitTestVisible="False">
+                                <Border Canvas.Top="4" Width="32" Height="32" CornerRadius="5"
+                                        infra:RoundedClipBehavior.ClipToRoundedCorners="True">
+                                    <views:BlueprintGameArtwork x:Name="SaveHistoryCoverArt" Game="{Binding SelectedGame}" Owner="{Binding}"
+                                                                Source="CoverOnly" Visibility="{Binding IsHistoryGameArtworkEnabled, Mode=OneWay, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"/>
+                                </Border>
+                            </Canvas>
+                            <Grid MinWidth="0">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasVisibleArtwork, ElementName=SaveHistoryCoverArt}" Value="True">
+                                                <Setter Property="Margin" Value="40,0,0,0"/>
+                                                <Setter Property="MinHeight" Value="36"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="0"/>
+                                    <ColumnDefinition x:Name="SaveHistoryIdentityFactsColumn" Width="0"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DockPanel LastChildFill="True">
+                                    <TextBlock DockPanel.Dock="Left" Text="当前游戏" Style="{DynamicResource GscCaptionStyle}"
+                                               Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="SaveHistoryTargetGame" Margin="0,0,6,0" Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" Style="{StaticResource SaveHistoryGameTitle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="存档历史当前游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}"/>
+                                </DockPanel>
+                                <StackPanel x:Name="SaveHistoryIdentityActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Button x:Name="SaveHistoryPreviewBackupButton" Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding PreviewBackupCommand}" MinWidth="100" Margin="0,0,8,0" ToolTip="只扫描当前游戏本次备份范围，不创建归档" AutomationProperties.Name="预览当前游戏备份范围">
+                                        <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionVerify}"/><TextBlock Text="预览备份" VerticalAlignment="Center"/></StackPanel>
+                                    </ui:Button>
+                                    <ui:Button x:Name="SaveHistoryCompactDetailsButton"
+                                               Style="{DynamicResource GscWpfUiCompactButton}"
+                                               Content="查看版本详情 ›"
+                                               Margin="0"
+                                               VerticalAlignment="Center"
+                                               Visibility="Collapsed"
+                                               Click="OnSaveHistoryCompactDetailsClick"
+                                               ToolTip="{Binding RestoreAvailabilityHint, Mode=OneWay}"
+                                               AutomationProperties.Name="查看或收起所选版本详情"
+                                               AutomationProperties.HelpText="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
+                                    <ui:Button x:Name="SaveHistoryWideDetailsButton"
+                                               Style="{DynamicResource GscWpfUiCompactButton}" VerticalAlignment="Center"
+                                               Content="展开版本详情 ›" Visibility="Collapsed" Click="OnSaveHistoryWideDetailsClick"
+                                               ToolTip="展开所选版本的详情，不更改选中的版本"
+                                               AutomationProperties.Name="展开所选版本详情"/>
+                                </StackPanel>
+                                <WrapPanel x:Name="SaveHistoryIdentityFacts" Grid.Row="1" Grid.ColumnSpan="3" VerticalAlignment="Center" Margin="0,3,0,0">
+                                    <WrapPanel.Style>
+                                        <Style TargetType="WrapPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </WrapPanel.Style>
+                                    <TextBlock ToolTip="{Binding SelectedGame.LastBackupFullDisplay}" Margin="0,0,8,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                                <Setter Property="Text" Value="{Binding SelectedGame.LastBackupRelativeDisplay, StringFormat=上次本地备份 · {0}}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedGame.LastBackupUtc}" Value="{x:Null}"><Setter Property="Text" Value="尚无本地备份记录"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding SelectedGame.CloudStateDisplay, StringFormat=云端 · {0}}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                                <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="CheckFailed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="RetryScheduled"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                <TextBlock Text="{Binding LibrarySnapshotTime, StringFormat=无法刷新 · {0}}" TextWrapping="Wrap" Foreground="{DynamicResource GscWarningBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                    <Border Style="{StaticResource SaveHealthStateBadge}" Padding="8,3" Margin="0,0,8,0" ToolTip="{Binding SelectedGame.HealthReasonDisplay, Mode=OneWay}">
+                                        <TextBlock Text="{Binding SelectedGame.HealthStateDisplay, Mode=OneWay, TargetNullValue=尚未校验}" Style="{StaticResource SaveHealthStateText}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding SelectedGame.MatchStateDisplay, Mode=OneWay, TargetNullValue=当前规则未匹配}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay}"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <Grid x:Name="SaveHistoryLayout" Grid.Row="1" Margin="0,4,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="{StaticResource GscWorkspaceInspectorWidth}"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="0"/></Grid.RowDefinitions>
                     <Border x:Name="SaveHistoryTableFrame" Grid.Column="0" Grid.Row="0" Style="{StaticResource SaveTableFrame}">
@@ -249,107 +365,6 @@
                                     <!-- Keep both groups finite-width so commands cannot squeeze the summary into a zero-width column. -->
                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                     <StackPanel x:Name="SaveHistorySummaryContentStack" Grid.Row="0" MinWidth="0" VerticalAlignment="Top">
-                                        <Border x:Name="SaveHistoryGameIdentity" CornerRadius="7"
-                                                infra:RoundedClipBehavior.ClipToRoundedCorners="True">
-                                            <Grid>
-                                                <!-- The art layers do not supply a natural bitmap size or take pointer/focus.
-                                                     Keep text on the existing theme material; only expose the far-right artwork. -->
-                                                <views:BlueprintGameArtwork x:Name="SaveHistoryBackgroundArt" Game="{Binding SelectedGame}" Owner="{Binding}"
-                                                                            Source="BackgroundOnly" Visibility="{Binding IsHistoryGameArtworkEnabled, Mode=OneWay, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}" IsHitTestVisible="False">
-                                                    <views:BlueprintGameArtwork.OpacityMask>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                            <GradientStop Color="Transparent" Offset="0.47"/>
-                                                            <GradientStop Color="#30000000" Offset="0.66"/>
-                                                            <GradientStop Color="#90000000" Offset="1"/>
-                                                        </LinearGradientBrush>
-                                                    </views:BlueprintGameArtwork.OpacityMask>
-                                                </views:BlueprintGameArtwork>
-                                                <Canvas IsHitTestVisible="False">
-                                                    <Border Canvas.Top="4" Width="32" Height="32" CornerRadius="5"
-                                                            infra:RoundedClipBehavior.ClipToRoundedCorners="True">
-                                                        <views:BlueprintGameArtwork x:Name="SaveHistoryCoverArt" Game="{Binding SelectedGame}" Owner="{Binding}"
-                                                                                    Source="CoverOnly" Visibility="{Binding IsHistoryGameArtworkEnabled, Mode=OneWay, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"/>
-                                                    </Border>
-                                                </Canvas>
-                                                <StackPanel MinWidth="0">
-                                                    <StackPanel.Style>
-                                                        <Style TargetType="StackPanel">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding HasVisibleArtwork, ElementName=SaveHistoryCoverArt}" Value="True">
-                                                                    <Setter Property="Margin" Value="40,0,0,0"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </StackPanel.Style>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <DockPanel Grid.Column="0" LastChildFill="True">
-                                                <TextBlock DockPanel.Dock="Left" Text="当前游戏" Style="{DynamicResource GscCaptionStyle}"
-                                                           Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="SaveHistoryTargetGame" Margin="0,0,6,0" Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" Style="{StaticResource SaveHistoryGameTitle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="存档历史当前游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}"/>
-                                            </DockPanel>
-                                            <ui:Button x:Name="SaveHistoryCompactDetailsButton" Grid.Column="1"
-                                                       Style="{DynamicResource GscWpfUiCompactButton}"
-                                                       Content="查看版本详情 ›"
-                                                       Margin="0"
-                                                       VerticalAlignment="Center"
-                                                       Visibility="Collapsed"
-                                                       Click="OnSaveHistoryCompactDetailsClick"
-                                                       ToolTip="{Binding RestoreAvailabilityHint, Mode=OneWay}"
-                                                       AutomationProperties.Name="查看或收起所选版本详情"
-                                                       AutomationProperties.HelpText="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
-                                            <ui:Button x:Name="SaveHistoryWideDetailsButton" Grid.Column="1"
-                                                       Style="{DynamicResource GscWpfUiCompactButton}" VerticalAlignment="Center"
-                                                       Content="展开版本详情 ›" Visibility="Collapsed" Click="OnSaveHistoryWideDetailsClick"
-                                                       ToolTip="展开所选版本的详情，不更改选中的版本"
-                                                       AutomationProperties.Name="展开所选版本详情"/>
-                                        </Grid>
-                                        <WrapPanel VerticalAlignment="Center" Margin="0,3,0,0">
-                                            <WrapPanel.Style>
-                                                <Style TargetType="WrapPanel">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </WrapPanel.Style>
-                                            <TextBlock ToolTip="{Binding SelectedGame.LastBackupFullDisplay}" Margin="0,0,8,0">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
-                                                        <Setter Property="Text" Value="{Binding SelectedGame.LastBackupRelativeDisplay, StringFormat=上次本地备份 · {0}}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding SelectedGame.LastBackupUtc}" Value="{x:Null}"><Setter Property="Text" Value="尚无本地备份记录"/></DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding SelectedGame.CloudStateDisplay, StringFormat=云端 · {0}}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
-                                                        <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
-                                                            <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="CheckFailed"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger>
-                                                            <DataTrigger Binding="{Binding SelectedGame.CloudState}" Value="RetryScheduled"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        <TextBlock Text="{Binding LibrarySnapshotTime, StringFormat=无法刷新 · {0}}" TextWrapping="Wrap" Foreground="{DynamicResource GscWarningBrush}">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers><DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                            <Border Style="{StaticResource SaveHealthStateBadge}" Padding="8,3" Margin="0,0,8,0" ToolTip="{Binding SelectedGame.HealthReasonDisplay, Mode=OneWay}">
-                                                <TextBlock Text="{Binding SelectedGame.HealthStateDisplay, Mode=OneWay, TargetNullValue=尚未校验}" Style="{StaticResource SaveHealthStateText}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold"/>
-                                            </Border>
-                                            <TextBlock Text="{Binding SelectedGame.MatchStateDisplay, Mode=OneWay, TargetNullValue=当前规则未匹配}" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay}"/>
-                                        </WrapPanel>
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
                                         <StackPanel Margin="0,4,0,0">
                                             <StackPanel.Style>
                                                 <Style TargetType="StackPanel">
@@ -439,9 +454,6 @@
                                         <ui:Button Style="{StaticResource SaveHistoryQuietIcon}" Command="{Binding LoadDetailsCommand}" Margin="0,0,6,0" ToolTip="重新加载存档详情" AutomationProperties.Name="重新加载存档详情">
                                             <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" Width="16" Height="16" IconData="{StaticResource GscIconActionRefresh}"/>
                                         </ui:Button>
-                                        <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding PreviewBackupCommand}" MinWidth="100" Margin="0,0,8,0" ToolTip="只扫描当前游戏本次备份范围，不创建归档" AutomationProperties.Name="预览当前游戏备份范围">
-                                            <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionVerify}"/><TextBlock Text="预览备份" VerticalAlignment="Center"/></StackPanel>
-                                        </ui:Button>
                                         <TextBlock Text="{Binding BackupHistoryRangeSummary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}"
                                                    Margin="8,3,6,3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                    MaxWidth="{Binding ActualWidth, ElementName=SaveHistorySummaryActions}"
@@ -457,13 +469,13 @@
                                             </TextBlock.ToolTip>
                                         </TextBlock>
                                     </WrapPanel>
-                                    <Border x:Name="SaveHistoryToolbarSurface" Grid.Row="2" Background="Transparent" BorderBrush="{DynamicResource GscDividerBrush}" BorderThickness="{StaticResource GscHairlineThickness}" CornerRadius="10" Padding="8" Margin="0,8,0,0">
+                                    <Border x:Name="SaveHistoryToolbarSurface" Grid.Row="2" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,6,0,0" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}">
                                         <StackPanel>
                                         <WrapPanel x:Name="SaveHistoryToolbarActions" VerticalAlignment="Center" HorizontalAlignment="Stretch">
                                             <Grid x:Name="SaveHistorySearchBoxHost" Width="196" MinWidth="150" Margin="0,0,8,6">
                                                 <TextBox x:Name="SaveHistorySearchTextBox" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding BackupHistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Padding="30,4,34,4" ToolTip="输入时筛选已载入版本。点击“搜索全部历史”可搜索当前游戏全部历史的名称、备注、设备、系统或版本 ID。" AutomationProperties.Name="搜索存档历史" PreviewKeyDown="OnSaveHistorySearchPreviewKeyDown"/>
                                                 <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconSearch}" Width="16" Height="16" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
-                                                <TextBlock Text="搜索备注、设备或 ID" VerticalAlignment="Center" Margin="30,0,10,0" IsHitTestVisible="False">
+                                                <TextBlock Text="搜索历史版本…" VerticalAlignment="Center" Margin="30,0,10,0" IsHitTestVisible="False">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -483,19 +495,21 @@
                                                     </Button.Style>
                                                 </Button>
                                             </Grid>
-                                            <ComboBox Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding BackupHistoryRangeOptions}" SelectedItem="{Binding BackupHistoryRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="108" Margin="0,0,8,6" ToolTip="按本地日历日期筛选历史版本；今天/昨天不按固定 24 小时计算。" AutomationProperties.Name="历史版本日期范围"/>
-                                            <ui:Button x:Name="BackupCalendarToggleButton" Style="{DynamicResource GscWpfUiCompactButton}" Content="日历" Command="{Binding ToggleBackupCalendarCommand}" Margin="0,0,8,6" AutomationProperties.Name="按日历查看存档历史"/>
-                                            <ui:Button Style="{StaticResource SaveHistoryQuietAction}" Content="清空范围" Command="{Binding ClearBackupHistoryRangeCommand}" Margin="0,0,8,6" ToolTip="恢复显示全部历史版本" AutomationProperties.Name="清空历史版本日期范围"/>
-                                            <ui:Button Content="搜索全部历史" Command="{Binding SearchAllBackupHistoryCommand}" Margin="0,0,8,6">
-                                                <ui:Button.Style>
-                                                    <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding BackupHistorySearchText}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                            <DataTrigger Binding="{Binding BackupHistorySearchText, FallbackValue={x:Null}}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </ui:Button.Style>
-                                            </ui:Button>
+                                            <ComboBox x:Name="SaveHistoryRangeFilter" Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding BackupHistoryRangeOptions}" SelectedItem="{Binding BackupHistoryRange, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="108" Margin="0,0,8,6" ToolTip="按本地日历日期筛选历史版本；今天/昨天不按固定 24 小时计算。" AutomationProperties.Name="历史版本日期范围"/>
+                                            <ComboBox x:Name="SaveHistoryTypeFilter" Style="{DynamicResource GscWpfUiFilterComboBox}"
+                                                      ItemsSource="{Binding BackupHistoryTypeOptions}" DisplayMemberPath="Value" SelectedValuePath="Key"
+                                                      SelectedValue="{Binding BackupHistoryType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      MinWidth="118" Margin="0,0,8,6" ToolTip="普通备份、恢复前快照或复用保护版本；不表示触发方式。"
+                                                      AutomationProperties.Name="历史版本类型" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}"/>
+                                            <ui:Button x:Name="BackupCalendarToggleButton" Style="{DynamicResource GscWpfUiCompactButton}" Content="日历" Command="{Binding ToggleBackupCalendarCommand}" Margin="0,0,8,6" AutomationProperties.Name="按日历查看存档历史" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}"/>
+                                            <ui:Button Style="{StaticResource SaveHistoryQuietAction}" Content="清空范围" Command="{Binding ClearBackupHistoryRangeCommand}" Click="OnClearBackupHistoryRangeClick" Margin="0,0,8,6"
+                                                       Visibility="{Binding BackupHistoryHasActiveRange, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"
+                                                       ToolTip="只清除日期范围；搜索和类型保持不变" AutomationProperties.Name="清空历史版本日期范围"/>
+                                            <ui:Button Content="搜索全部历史" Command="{Binding SearchAllBackupHistoryCommand}" Margin="0,0,8,6"
+                                                       Style="{DynamicResource GscWpfUiCompactButton}"
+                                                       Visibility="{Binding BackupHistoryCanSearchIndex, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"
+                                                       AutomationProperties.Name="搜索当前游戏全部历史"
+                                                       ToolTip="在当前日期和类型条件下查找全部已索引版本；未点击时只筛选已载入记录。"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="取消查询"
                                                        Command="{Binding BackupSearchWait.CancelCommand}" Margin="0,0,8,6"
                                                        Visibility="{Binding BackupSearchWait.ShowCancel, FallbackValue=Collapsed, Converter={StaticResource SaveCalendarVisibility}}"
@@ -605,7 +619,7 @@
                                     </Border>
                                     </Canvas>
                             <Border x:Name="BackupCalendarScrollExtent" Grid.Row="4" Height="0" IsHitTestVisible="False"/>
-                            <DataGrid x:Name="SaveHistoryGrid" AutomationProperties.Name="存档历史" Grid.Row="2" Style="{StaticResource SaveDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" SelectionMode="Extended" SelectionChanged="OnSaveHistorySelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveHistory" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选存档行；Ctrl+Shift+C 复制当前单元格" PreviewKeyDown="OnSaveHistoryGridPreviewKeyDown">
+                            <DataGrid x:Name="SaveHistoryGrid" AutomationProperties.Name="存档历史" Grid.Row="2" Style="{StaticResource SaveDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" AlternatingRowBackground="{DynamicResource GscTableRowBrush}" ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" SelectionMode="Extended" SelectionChanged="OnSaveHistorySelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveHistory" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选存档行；Ctrl+Shift+C 复制当前单元格" PreviewKeyDown="OnSaveHistoryGridPreviewKeyDown">
                             <DataGrid.Columns>
                                 <DataGridTextColumn x:Name="SaveHistoryTimeColumn" HeaderStyle="{StaticResource SaveFirstHeader}" Header="时间" infra:DataGridColumnHeaderHelpBehavior.Description="相对时间；悬停可查看本地时区、完整秒级时间和原始 UTC 值。" Binding="{Binding CreatedRelativeDisplay, Mode=OneWay}" Width="110" MinWidth="104"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveHistoryTimeText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTemplateColumn x:Name="SaveHistoryTypeColumn" Header="类型" Width="124" MinWidth="104">
@@ -620,25 +634,28 @@
                                                         </MultiBinding>
                                                     </TextBlock.Visibility>
                                                 </TextBlock>
-                                                <Border Style="{DynamicResource GscRedesignTableStatusPill}" BorderBrush="{DynamicResource GscAccentTintStrongBrush}">
-                                                    <TextBlock Text="{Binding BackupTypeDisplay, Mode=OneWay}" Foreground="{DynamicResource GscAccentBrush}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding BackupTypeDisplay}"/>
-                                                </Border>
+                                                <TextBlock Text="{Binding BackupTypeDisplay, Mode=OneWay}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="Normal" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding BackupTypeDisplay}"/>
                                             </DockPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn x:Name="SaveHistoryFileCountColumn" Header="文件数" infra:DataGridColumnHeaderHelpBehavior.Description="文件数量；单位为个。" Binding="{Binding FileCount, Mode=OneWay}" Width="82" MinWidth="56"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+                                <DataGridTextColumn x:Name="SaveHistoryFileCountColumn" Header="文件数" HeaderStyle="{StaticResource SaveHistoryFileCountHeader}" infra:DataGridColumnHeaderHelpBehavior.Description="文件数量；单位为个。" Binding="{Binding FileCount, Mode=OneWay}" Width="82" MinWidth="72"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTextColumn x:Name="SaveHistorySizeColumn" HeaderStyle="{StaticResource SaveLastHeader}" Header="大小" infra:DataGridColumnHeaderHelpBehavior.Description="总大小；按 1024 进制显示 B、KiB、MiB 或 GiB。" Binding="{Binding SizeDisplay, Mode=OneWay}" Width="116" MinWidth="78"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveSizeValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-                                <DataGridTextColumn x:Name="SaveHistoryDeviceColumn" Header="设备" Binding="{Binding SourceDisplay, Mode=OneWay}" Width="120" MinWidth="110"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+                                <DataGridTextColumn x:Name="SaveHistoryDeviceColumn" Header="设备" Binding="{Binding SourceDisplay, Mode=OneWay}" Width="112" MinWidth="92"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveHistorySecondaryText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTextColumn x:Name="SaveHistoryNoteColumn" Header="备注" Binding="{Binding Comment, Mode=OneWay}" Width="*" MinWidth="116">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTemplateColumn x:Name="SaveHistoryStateColumn" Header="状态" infra:DataGridColumnHeaderHelpBehavior.Description="锁定状态与恢复可用性；未验证不表示安全。" Width="106" MinWidth="96">
+                                <DataGridTemplateColumn x:Name="SaveHistoryStateColumn" Header="状态" infra:DataGridColumnHeaderHelpBehavior.Description="优先显示恢复风险；锁定是保留状态，不表示已通过恢复检查。点列标题按锁定状态排序。" Width="150" MinWidth="138">
+                                    <DataGridTemplateColumn.CellStyle>
+                                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        </Style>
+                                    </DataGridTemplateColumn.CellStyle>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border BorderThickness="{StaticResource GscHairlineThickness}">
+                                            <Border BorderThickness="{StaticResource GscHairlineThickness}" HorizontalAlignment="Stretch" ToolTip="{Binding ProtectionAndReadinessHelpDisplay, Mode=OneWay}">
                                                 <Border.Style>
                                                     <Style TargetType="Border" BasedOn="{StaticResource GscRedesignTableStatusPill}">
                                                         <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/>
@@ -649,6 +666,10 @@
                                                                 <Setter Property="BorderBrush" Value="{DynamicResource GscSuccessBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Warning">
+                                                                <Setter Property="Background" Value="{DynamicResource GscWarningIconFillBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource GscWarningBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Unsupported">
                                                                 <Setter Property="Background" Value="{DynamicResource GscWarningIconFillBrush}"/>
                                                                 <Setter Property="BorderBrush" Value="{DynamicResource GscWarningBrush}"/>
                                                             </DataTrigger>
@@ -663,10 +684,13 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                                <DockPanel LastChildFill="True">
-                                                    <TextBlock DockPanel.Dock="Left" Text="{Binding RetentionProtectionGlyphDisplay, Mode=OneWay}" Foreground="{DynamicResource GscPrimaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold" Margin="0,0,4,0" AutomationProperties.Name="版本保护状态"/>
-                                                    <TextBlock Text="{Binding ProtectionAndReadinessDisplay, Mode=OneWay}" Foreground="{DynamicResource GscPrimaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.Name="{Binding ProtectionAndReadinessDisplay, Mode=OneWay}" AutomationProperties.HelpText="{Binding RestoreReadinessSummaryDisplay, Mode=OneWay}" ToolTip="{Binding RetentionProtectionExplanationDisplay, Mode=OneWay}"/>
-                                                </DockPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding RetentionProtectionGlyphDisplay, Mode=OneWay}" Foreground="{DynamicResource GscPrimaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold" Width="14" Margin="0,0,4,0" AutomationProperties.Name="版本保护状态" ToolTip="{Binding ProtectionAndReadinessHelpDisplay, Mode=OneWay}"/>
+                                                    <!-- Bound the label to the actual pill interior minus the 14+4 DIP glyph slot. -->
+                                                    <TextBlock Text="{Binding ProtectionAndReadinessDisplay, Mode=OneWay}"
+                                                               MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType={x:Type StackPanel}}, Converter={StaticResource GscViewportInsetWidthConverter}, ConverterParameter=18}"
+                                                               Foreground="{DynamicResource GscPrimaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.Name="{Binding ProtectionAndReadinessDisplay, Mode=OneWay}" AutomationProperties.HelpText="{Binding ProtectionAndReadinessHelpDisplay, Mode=OneWay}" ToolTip="{Binding RetentionProtectionExplanationDisplay, Mode=OneWay}"/>
+                                                </StackPanel>
                                             </Border>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -714,7 +738,7 @@
                                 <StackPanel HorizontalAlignment="Center">
                                     <TextBlock Text="没有匹配的存档版本" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
                                     <TextBlock Text="清除筛选后，返回当前游戏的历史记录。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
-                                    <ui:Button x:Name="SaveHistoryClearFiltersButton" Content="清除筛选" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ClearBackupHistoryFiltersCommand}" Click="OnClearBackupHistoryFiltersClick" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="清除存档历史筛选" AutomationProperties.HelpText="清除搜索、日期范围和日历日期，恢复当前游戏的历史列表。"/>
+                                    <ui:Button x:Name="SaveHistoryClearFiltersButton" Content="清除筛选" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ClearBackupHistoryFiltersCommand}" Click="OnClearBackupHistoryFiltersClick" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="清除存档历史筛选" AutomationProperties.HelpText="清除搜索、版本类型、日期范围和日历日期，恢复当前游戏的历史列表。"/>
                                 </StackPanel>
                             </Border>
                             <ui:WorkspaceStatePresenter x:Name="SaveHistoryStatePresenter" Grid.Row="2" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试">
@@ -793,8 +817,31 @@
                                     <ui:Button Style="{DynamicResource GscBlueprintSecondaryButton}" Command="{Binding CompareBackupCommand}" Content="比较 A/B 版本" ToolTip="使用比较与保留页选择的 A/B 版本；默认是上一版本与当前版本" AutomationProperties.Name="在历史详情中比较 A 与 B 版本" Margin="0,0,8,4"/>
                                     <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 A" Command="{Binding PinHistoryComparisonACommand}" Margin="0,0,8,4" AutomationProperties.Name="将所选版本设为 A 比较基准"/>
                                     <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="设为 B" Command="{Binding PinHistoryComparisonBCommand}" Margin="0,0,8,4" AutomationProperties.Name="将所选版本设为 B 比较对照"/>
+                                    <ui:Button Style="{StaticResource SaveHistoryQuietAction}" Command="{Binding AddSelectedBackupToWorklistCommand}" Content="加入待办" ToolTip="预览该版本并确认加入当前待办；不会执行恢复或改变版本状态。" AutomationProperties.Name="将所选存档版本加入待办" AutomationProperties.HelpText="仅保存 Playnite ID 和备份版本 ID。" Margin="0,0,8,4"/>
                                 </WrapPanel>
-                                <Border Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,12,0,0">
+                                <Border x:Name="SaveHistoryInspectorAvailabilityHint" Style="{DynamicResource GscActionAvailabilityHintBubble}" Padding="8,6" Margin="0,5,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding RestoreAvailabilityHint, Mode=OneWay}"
+                                               Style="{DynamicResource GscActionAvailabilityHintText}"
+                                               TextWrapping="Wrap"
+                                               AutomationProperties.Name="{Binding RestoreAvailabilityHint, Mode=OneWay}"
+                                               AutomationProperties.HelpText="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
+                                </Border>
+                                <Border x:Name="SaveHistoryVersionCoverGroup" Margin="0,8,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border" BasedOn="{StaticResource GscRedesignSubCard}">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CurrentBackupCover.State}" Value="{x:Static contracts:BackupCoverState.Available}">
+                                                    <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource GscDividerBrush}"/>
+                                                    <Setter Property="BorderThickness" Value="{StaticResource GscHairlineThickness}"/>
+                                                    <Setter Property="Padding" Value="8"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
                                     <StackPanel>
                                         <TextBlock Text="存档封面" Style="{StaticResource SaveHistoryDetailSectionTitle}"/>
                                         <ui:AsyncThumbnailImage SourcePath="{Binding CurrentBackupCover.ArchivePath}"
@@ -811,7 +858,8 @@
                                                 </Style>
                                             </ui:AsyncThumbnailImage.Style>
                                         </ui:AsyncThumbnailImage>
-                                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0">
+                                        <WrapPanel Margin="0,5,0,0">
+                                        <TextBlock TextWrapping="Wrap" MaxWidth="180" Margin="0,0,8,4" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
                                                     <Setter Property="Text" Value="{Binding BackupCoverStatus}"/>
@@ -821,7 +869,6 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <WrapPanel Margin="0,8,0,0">
                                             <ui:Button Command="{Binding RetryBackupArtworkCommand}" Content="重试" AutomationProperties.Name="重新读取所选版本的封面" Margin="0,0,6,6">
                                                 <ui:Button.Style>
                                                     <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
@@ -890,7 +937,44 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <Border x:Name="SaveRestorePlanMappingPreviewCard" Padding="10" Margin="0,8,0,0">
+                                <Border x:Name="SaveHistoryVersionMetadata" BorderBrush="{DynamicResource GscDividerBrush}"
+                                        BorderThickness="0,1,0,1" Padding="0,7,0,2" Margin="0,8,0,0">
+                                    <UniformGrid Columns="2">
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="创建时间" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.CreatedRelativeDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.CreatedFullDisplay, Mode=OneWay}" AutomationProperties.HelpText="{Binding SelectedBackup.CreatedFullDisplay, Mode=OneWay}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="触发方式" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.BackupTypeDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="文件数量" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.FileCount, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="归档大小" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.SizeDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="设备" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.SourceDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.SourceDisplay}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="系统" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.OperatingSystemDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.OperatingSystemDisplay}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="保护" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.LockStateDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.RetentionProtectionExplanationDisplay, Mode=OneWay}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,0,8,5" LastChildFill="True">
+                                            <TextBlock DockPanel.Dock="Left" Text="可恢复性" MinWidth="56" Margin="0,0,5,0" Style="{StaticResource SaveHistoryDetailLabel}"/>
+                                            <TextBlock Text="{Binding SelectedBackup.RestoreReadinessStatusDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.RestoreReadinessSummaryDisplay, Mode=OneWay}"/>
+                                        </DockPanel>
+                                    </UniformGrid>
+                                </Border>
+                                <Border x:Name="SaveRestorePlanMappingPreviewCard" Margin="0,8,0,0">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/>
@@ -904,54 +988,17 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <StackPanel>
-                                        <TextBlock Text="当前映射预览" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding RestorePlanMappingPreview.Summary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" AutomationProperties.HelpText="映射摘要不包含存档文件路径。"/>
+                                    <Expander x:Name="SaveHistoryMappingSummaryExpander" Style="{StaticResource GscDisclosureCard}"
+                                              AutomationProperties.Name="当前映射预览的更多信息"
+                                              AutomationProperties.HelpText="始终显示只读摘要；展开查看预览时间，不会执行恢复。">
+                                        <Expander.Header>
+                                            <StackPanel MinWidth="0">
+                                                <TextBlock Text="当前映射预览" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding RestorePlanMappingPreview.Summary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" AutomationProperties.HelpText="映射摘要不包含存档文件路径。"/>
+                                            </StackPanel>
+                                        </Expander.Header>
                                         <TextBlock Text="{Binding RestorePlanMappingPreview.PreviewedUtc, StringFormat=预览时间：{0:yyyy-MM-dd HH:mm:ss}, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                                <ui:Button Style="{DynamicResource GscWpfUiContextButton}" Command="{Binding AddSelectedBackupToWorklistCommand}" Content="加入待办" ToolTip="预览该版本并确认加入当前待办；不会执行恢复或改变版本状态。" AutomationProperties.Name="将所选存档版本加入待办" AutomationProperties.HelpText="仅保存 Playnite ID 和备份版本 ID。" Margin="0,8,0,0"/>
-                                <Border x:Name="SaveHistoryInspectorAvailabilityHint" Style="{DynamicResource GscActionAvailabilityHintBubble}" Padding="8,6" Margin="0,10,0,0" Visibility="Collapsed">
-                                    <TextBlock Text="{Binding RestoreAvailabilityHint, Mode=OneWay}"
-                                               Style="{DynamicResource GscActionAvailabilityHintText}"
-                                               TextWrapping="Wrap"
-                                               AutomationProperties.Name="{Binding RestoreAvailabilityHint, Mode=OneWay}"
-                                               AutomationProperties.HelpText="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
-                                </Border>
-                                <Border Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,12,0,0">
-                                    <StackPanel>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,10">
-                                                <TextBlock Text="创建时间" Style="{StaticResource SaveHistoryDetailLabel}"/>
-                                                <TextBlock Text="{Binding SelectedBackup.CreatedRelativeDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.CreatedFullDisplay, Mode=OneWay}" AutomationProperties.HelpText="{Binding SelectedBackup.CreatedFullDisplay, Mode=OneWay}"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,10">
-                                                <TextBlock Text="触发方式" Style="{StaticResource SaveHistoryDetailLabel}"/>
-                                                <TextBlock Text="{Binding SelectedBackup.BackupTypeDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
-                                                <TextBlock Text="文件数量" Style="{StaticResource SaveHistoryDetailLabel}"/>
-                                                <TextBlock Text="{Binding SelectedBackup.FileCount, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,0">
-                                                <TextBlock Text="归档大小" Style="{StaticResource SaveHistoryDetailLabel}"/>
-                                                <TextBlock Text="{Binding SelectedBackup.SizeDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}"/>
-                                            </StackPanel>
-                                        </Grid>
-                                        <Separator Margin="0,10,0,8"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                            <TextBlock Text="设备" Style="{StaticResource SaveHistoryDetailLabel}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding SelectedBackup.SourceDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" ToolTip="{Binding SelectedBackup.SourceDisplay}"/>
-                                            <TextBlock Grid.Row="1" Text="系统" Style="{StaticResource SaveHistoryDetailLabel}" Margin="0,6,0,0"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedBackup.OperatingSystemDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" Margin="0,6,0,0" ToolTip="{Binding SelectedBackup.OperatingSystemDisplay}"/>
-                                            <TextBlock Grid.Row="2" Text="保护" Style="{StaticResource SaveHistoryDetailLabel}" Margin="0,6,0,0"/>
-                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedBackup.LockStateDisplay, Mode=OneWay}" Style="{StaticResource SaveHistoryDetailValue}" Margin="0,6,0,0"/>
-                                        </Grid>
-                                    </StackPanel>
+                                    </Expander>
                                 </Border>
                                 <Border Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,12,0,0">
                                     <StackPanel>
@@ -1154,6 +1201,7 @@
                             </StackPanel>
                     </ScrollViewer>
                     </Border>
+                </Grid>
                 </Grid>
                 </ScrollViewer>
             </TabItem>

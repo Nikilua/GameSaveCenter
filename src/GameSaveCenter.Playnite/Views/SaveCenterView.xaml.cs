@@ -656,11 +656,14 @@ namespace GameSaveCenter.Playnite.Views
                     requestedHeight,
                     measuredViewportHeight);
                 responsiveHeight = pageViewportHeight;
+                LayoutHistoryIdentity(width);
                 var tableMinHeight = TableDensityPolicy.CalculateMinimumGridHeight(this);
                 SaveHistoryGrid.MinHeight = tableMinHeight;
                 SaveCandidateGrid.MinHeight = tableMinHeight;
                 var historyPageBudgetHeight = Math.Max(0,
-                    pageViewportHeight - SaveHistoryLayout.Margin.Top - SaveHistoryLayout.Margin.Bottom);
+                    pageViewportHeight - SaveHistoryPageContent.Margin.Top - SaveHistoryPageContent.Margin.Bottom
+                        - SaveHistoryGameIdentity.ActualHeight
+                        - SaveHistoryLayout.Margin.Top - SaveHistoryLayout.Margin.Bottom);
                 var historyFrameChromeHeight = GetTableFrameChromeHeight(
                     SaveHistoryTableLayout,
                     SaveHistoryTableFrame,
@@ -683,7 +686,7 @@ namespace GameSaveCenter.Playnite.Views
                 // two-column desktop while keeping every filter reachable on compact hosts.
                 var shortHistoryToolbar = width < 565;
                 SaveHistorySearchBoxHost.Width = shortHistoryToolbar ? 150d
-                    : !compact && SaveHistoryGrid.SelectedItem != null ? 372d : 196d;
+                    : !compact && SaveHistoryGrid.SelectedItem != null ? 268d : 196d;
                 LayoutHistoryViewConfiguration(shortHistoryToolbar);
                 if (hadDetailBreakpoint && wasCompactDetailLayout != compact)
                 {
@@ -931,9 +934,50 @@ namespace GameSaveCenter.Playnite.Views
             }
         }
 
+        private void LayoutHistoryIdentity(double width)
+        {
+            // Reserve independent space for a readable game name. The short viewport
+            // retains its original preview location and a finite identity column.
+            var inlineFacts = width >= 980;
+            SaveHistoryIdentityFactsColumn.Width = inlineFacts ? new GridLength(1.35, GridUnitType.Star) : new GridLength(0);
+            Grid.SetRow(SaveHistoryIdentityFacts, inlineFacts ? 0 : 1);
+            Grid.SetColumn(SaveHistoryIdentityFacts, inlineFacts ? 1 : 0);
+            Grid.SetColumnSpan(SaveHistoryIdentityFacts, inlineFacts ? 1 : 3);
+            SaveHistoryIdentityFacts.Margin = inlineFacts ? new Thickness(12, 0, 8, 0) : new Thickness(0, 3, 0, 0);
+
+            var shortIdentity = width < 565;
+            // The old top margin separated actions from the game title; that title is now
+            // outside this card. Keep modest spacing at short widths without changing
+            // enabled tools, filters or their interaction targets.
+            SaveHistorySummaryActions.Margin = new Thickness(0, shortIdentity ? 4 : 12, 0, 0);
+            SaveHistorySummaryCard.Margin = new Thickness(0, 0, 0, shortIdentity ? 4 : 8);
+            SaveHistoryLayout.Margin = new Thickness(0, shortIdentity ? 2 : 4, 0, 0);
+
+            Panel previewParent = shortIdentity ? SaveHistorySummaryActions : SaveHistoryIdentityActions;
+            if (SaveHistoryPreviewBackupButton.Parent is not Panel old || ReferenceEquals(old, previewParent))
+                return;
+            var wasFocused = SaveHistoryPreviewBackupButton.IsKeyboardFocusWithin;
+            old.Children.Remove(SaveHistoryPreviewBackupButton);
+            // Keep the compact entry after the three tools and before the range text.
+            previewParent.Children.Insert(ReferenceEquals(previewParent, SaveHistoryIdentityActions) ? 0 : 3,
+                SaveHistoryPreviewBackupButton);
+            if (wasFocused)
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => FocusElement(SaveHistoryPreviewBackupButton)));
+        }
+
+        private void OnSaveHistoryGameIdentitySizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!e.HeightChanged || !IsLoaded || responsiveWidth <= 0 || !IsShowingHistory)
+                return;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (IsLoaded && IsShowingHistory)
+                    ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
+            }));
+        }
+
         private void LayoutHistoryViewConfiguration(bool compactToolbar)
         {
-            SaveHistoryToolbarSurface.Padding = compactToolbar ? new Thickness(8, 6, 8, 6) : new Thickness(8);
             var target = compactToolbar ? SaveHistoryFooterActions : SaveHistoryToolbarActions;
             if (SaveHistoryViewConfigurationExpander.Parent is not Panel oldParent || ReferenceEquals(oldParent, target))
                 return;
@@ -994,6 +1038,16 @@ namespace GameSaveCenter.Playnite.Views
                 Keyboard.Focus(textBox);
             }
             e.Handled = true;
+        }
+
+        private void OnClearBackupHistoryRangeClick(object sender, RoutedEventArgs e)
+        {
+            // The cleared affordance collapses after its command runs. Keep keyboard
+            // users in the active filter group instead of losing focus with the button.
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (IsLoaded && SaveHistoryRangeFilter.IsVisible) FocusElement(SaveHistoryRangeFilter);
+            }));
         }
 
         private void OnClearBackupHistoryFiltersClick(object sender, RoutedEventArgs e)

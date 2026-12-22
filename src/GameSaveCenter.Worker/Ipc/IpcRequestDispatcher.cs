@@ -345,11 +345,12 @@ public sealed class IpcRequestDispatcher
         if (string.IsNullOrWhiteSpace(query.PlayniteId)) return new BackupVersionPageDto();
 
         if (!string.IsNullOrWhiteSpace(query.SearchText) || !string.IsNullOrWhiteSpace(query.ExactBackupId)
-            || query.CreatedFromUtc.HasValue || query.CreatedBeforeUtc.HasValue)
+            || query.CreatedFromUtc.HasValue || query.CreatedBeforeUtc.HasValue
+            || query.VersionType != BackupHistoryTypeFilter.All)
             return await _store.GetBackupVersionPageAsync(
                 query.PlayniteId, query.Limit, query.BeforeCreatedUtcKey, query.BeforeBackupId, token,
                 query.SearchText, query.CreatedFromUtc, query.CreatedBeforeUtc,
-                exactBackupId: query.ExactBackupId).ConfigureAwait(false);
+                exactBackupId: query.ExactBackupId, versionType: query.VersionType).ConfigureAwait(false);
 
         var page = await _store.GetBackupVersionPageAsync(
             query.PlayniteId,

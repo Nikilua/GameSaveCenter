@@ -139,10 +139,7 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void OpenHistoryFromBackupGallery()
         {
-            ClearBackupCalendarSelection();
-            BackupHistorySearchText = string.Empty;
-            BackupHistoryRange = BackupHistoryDateRange.All;
-            ResetBackupHistorySearch();
+            ClearBackupHistoryFilters();
             SaveTabIndex = 0;
             RaiseCommandStates();
             if (Backups.Count == 0) RequestWorkspaceLoad();

@@ -14,6 +14,88 @@ public sealed class BackupHistoryPagingTests : IDisposable
     private readonly string root = Path.Combine(Path.GetTempPath(), "GameSaveCenter.BackupHistoryPaging.Tests", Guid.NewGuid().ToString("N"));
 
     [Fact]
+    public async Task RealVersionTypeAndDateFiltersComposeWithSearchAndStablePaging()
+    {
+        var token = CancellationToken.None;
+        var store = new SqliteStateStore(new WorkerOptions { DataDirectory = root },
+            NullLogger<SqliteStateStore>.Instance);
+        await store.InitializeAsync(token);
+        var day = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Utc);
+        foreach (var (game, id, created, pre, note) in new[]
+                 {
+                     ("a", "ordinary", day, false, "匹配"),
+                     ("a", "pre-a", day, true, "匹配"),
+                     ("a", "pre-b", day, true, "匹配"),
+                     ("a", "wrong-text", day, true, "不同"),
+                     ("a", "next-day", day.AddDays(1), true, "匹配"),
+                     ("a", "reused", day, false, "匹配"),
+                     ("a", "both-markers", day, true, "匹配"),
+                     ("b", "pre-a", day, true, "匹配")
+                 })
+        {
+            await store.AddBackupVersionAsync(new BackupVersionDto
+            {
+                BackupId = id, PlayniteId = game, LudusaviName = "same name",
+                CreatedUtc = created, IsPreRestore = pre, Comment = note
+            }, "[]", token);
+        }
+        foreach (var id in new[] { "reused", "both-markers" })
+        {
+            var protection = await store.ArmRestoreReuseAsync("a", id, new string('A', 64), token);
+            await store.FinishRestoreReuseAsync(protection, applied: true, token);
+        }
+
+        // Old IPC clients omit the field. Omission must still return all types.
+        var legacy = JsonSerializer.Deserialize<BackupHistoryPageQueryDto>("{\"PlayniteId\":\"a\"}")!;
+        Assert.Equal(BackupHistoryTypeFilter.All, legacy.VersionType);
+        var unfiltered = await store.GetBackupVersionPageAsync(legacy.PlayniteId, 20, null, null, token,
+            versionType: legacy.VersionType);
+        Assert.Equal(7, unfiltered.TotalCount);
+        var first = await store.GetBackupVersionPageAsync("a", 1, null, null, token,
+            "匹配", day, day.AddDays(1), versionType: BackupHistoryTypeFilter.PreRestore);
+        Assert.Equal(3, first.TotalCount);
+        Assert.True(first.HasMore);
+        Assert.Equal("both-markers", Assert.Single(first.Items).BackupId);
+        var second = await store.GetBackupVersionPageAsync("a", 2, first.NextCreatedUtcKey, first.NextBackupId, token,
+            "匹配", day, day.AddDays(1), versionType: BackupHistoryTypeFilter.PreRestore);
+        Assert.Equal(3, second.TotalCount);
+        Assert.False(second.HasMore);
+        Assert.Equal(new[] { "pre-a", "pre-b" }, second.Items.Select(row => row.BackupId));
+
+        var reused = await store.GetBackupVersionPageAsync("a", 20, null, null, token,
+            versionType: BackupHistoryTypeFilter.ReusedProtection);
+        Assert.Equal(1, reused.TotalCount);
+        Assert.Equal("reused", Assert.Single(reused.Items).BackupId);
+        var ordinary = await store.GetBackupVersionPageAsync("a", 20, null, null, token,
+            versionType: BackupHistoryTypeFilter.Ordinary);
+        Assert.Equal(1, ordinary.TotalCount);
+        Assert.Equal("ordinary", Assert.Single(ordinary.Items).BackupId);
+        var empty = await store.GetBackupVersionPageAsync("b", 20, null, null, token,
+            versionType: BackupHistoryTypeFilter.Ordinary);
+        Assert.Equal(0, empty.TotalCount);
+        Assert.Empty(empty.Items);
+        Assert.False(empty.HasMore);
+    }
+
+    [Theory]
+    [InlineData(RestoreReadinessStatus.Corrupted, "疑似损坏")]
+    [InlineData(RestoreReadinessStatus.Failed, "检查失败")]
+    [InlineData(RestoreReadinessStatus.Unsupported, "格式不支持")]
+    [InlineData(RestoreReadinessStatus.Warning, "有警告")]
+    public void RiskLabelsDoNotGetTruncatedBehindLockStatus(RestoreReadinessStatus status, string label)
+    {
+        var version = new BackupVersionDto
+        {
+            IsLocked = true,
+            RestoreReadiness = new RestoreReadinessDto { Status = status, Summary = "证据说明" }
+        };
+        Assert.Equal(label, version.ProtectionAndReadinessDisplay);
+        Assert.Contains("已锁定", version.ProtectionAndReadinessHelpDisplay);
+        Assert.Contains(label, version.ProtectionAndReadinessHelpDisplay);
+        Assert.Contains("证据说明", version.ProtectionAndReadinessHelpDisplay);
+    }
+
+    [Fact]
     public async Task PagesUseStableTimeAndIdCursorAndReturnContentFingerprintWithoutManifestPaths()
     {
         Directory.CreateDirectory(root);

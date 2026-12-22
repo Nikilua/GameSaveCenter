@@ -316,7 +316,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             => new DataGridStableSortController(grid, new[]
             {
                 Column<BackupVersionDto>("time", "CreatedUtc", ListSortDirection.Descending, (a, b) => a.CreatedUtc.CompareTo(b.CreatedUtc), a => a.CreatedUtc == DateTime.MinValue, a => a.BackupId),
-                Column<BackupVersionDto>("type", "IsPreRestore", ListSortDirection.Ascending, (a, b) => a.IsPreRestore.CompareTo(b.IsPreRestore), _ => false, a => a.BackupId),
+                Column<BackupVersionDto>("type", "BackupHistoryType", ListSortDirection.Ascending, (a, b) => a.BackupHistoryType.CompareTo(b.BackupHistoryType), _ => false, a => a.BackupId),
                 Column<BackupVersionDto>("file-count", "FileCount", ListSortDirection.Ascending, (a, b) => a.FileCount.CompareTo(b.FileCount), a => a.FileCount < 0, a => a.BackupId),
                 Column<BackupVersionDto>("size", "TotalBytes", ListSortDirection.Ascending, (a, b) => a.TotalBytes.CompareTo(b.TotalBytes), a => a.TotalBytes < 0, a => a.BackupId),
                 Column<BackupVersionDto>("device", "SourceDevice", ListSortDirection.Ascending, (a, b) => CompareText(a.SourceDevice, b.SourceDevice), a => string.IsNullOrWhiteSpace(a.SourceDevice), a => a.BackupId),
