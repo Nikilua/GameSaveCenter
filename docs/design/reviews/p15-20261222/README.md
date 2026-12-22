@@ -17,3 +17,19 @@
 [种子清单](synthetic-library-manifest.json) 为 8/8，审计结束后只读查询专用 Worker 的 games 为 8 条、managed_save_games 为 0 条。两轮 SyntheticGameSelected 均为 false。[七个工作区](shared-picker-embedded-checks.json) 的同一选框可见且可聚焦，但没有起始选择，不能据此判断切页丢失了游戏。审计脚本退出 0 仅证明完成捕获。
 
 下一步在 SelectSyntheticGameForCaptureAsync 分开记录 Playnite 命中、Worker 快照、选框候选、赋值后和切页后的身份匹配。保留首轮未选择结果，避免用刷新后的截图替代首次打开。未验收真实鼠标、跨屏、通知关闭后回焦和有图游戏。
+
+## 86bd1e0f8 新库与再次打开对照
+
+同一个隔离配置、八款合成游戏、150% 缩放，使用默认桌面主题。两次真实宿主审计均退出 0。
+
+|观察点|[首次打开](trace-synthetic-selection.json)|[再次打开](warm-synthetic-selection.json)|
+|---|---|---|
+|Playnite 找到目标|是|是|
+|已加载快照中的游戏数量|0|8|
+|选框条目|0|8|
+|选中检查|70 次检查后仍无候选，未赋值|第 1 次命中，赋值后和渲染后均匹配|
+|跨工作区|[没有起始选择](trace-shared-picker-embedded-checks.json)|[七页均保留](warm-shared-picker-embedded-checks.json)|
+
+首次选择报告写入时间为 12:58:53 UTC。第二次启动前只读核对隔离 Worker 的 games 表，8 行 descriptor_synced_utc 在 12:58:55.2741510 至 12:58:55.2749848 UTC。记录时间晚于首次采样，不能据此认定首次同步完成后页面会自动更新。下一步在同一宿主进程保留初始采样并单独观察同步后的刷新，不代替首次结果。
+
+[再次打开的首页](warm-overview.png) 使用审计主动选择的合成游戏，不能证明自动记住上次选择或真实鼠标命中。中文一键入口调用 GameSaveCenter-Run.cmd，退出 0，2357 通过、78 跳过、0 失败。安装报告 artifacts/p15-86bd1e0f8-report.txt。独立分支未触发双 SDK。

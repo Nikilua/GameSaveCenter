@@ -1,0 +1,65 @@
+[
+  {
+    "Workspace": "Overview",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": false,
+    "SelectedGamePreserved": false
+  },
+  {
+    "Workspace": "Saves",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": false,
+    "SelectedGamePreserved": false
+  },
+  {
+    "Workspace": "Trainers",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": false,
+    "SelectedGamePreserved": false
+  },
+  {
+    "Workspace": "Media",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": false,
+    "SelectedGamePreserved": false
+  },
+  {
+    "Workspace": "Tasks",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": false,
+    "SelectedGamePreserved": false
+  },
+  {
+    "Workspace": "Notifications",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": true,
+    "SelectedGamePreserved": false
+  },
+  {
+    "Workspace": "Maintenance",
+    "PickerVisible": true,
+    "PickerFocusable": true,
+    "SameInstance": true,
+    "HadInitialSelection": false,
+    "HasCurrentSelection": true,
+    "SelectedGamePreserved": false
+  }
+]
