@@ -60,6 +60,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             slide.Completed += (_, __) => CompleteOpen(currentGeneration);
             card.BeginAnimation(UIElement.OpacityProperty, fade);
             translate.BeginAnimation(TranslateTransform.YProperty, slide);
+            StartCompletionWatchdog(currentGeneration, duration);
         }
 
         internal void BeginClose(bool animated, Action completed)
@@ -152,7 +153,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         private void CompleteOpen(int currentGeneration)
         {
-            if (currentGeneration != generation || closing || overlay.Visibility != Visibility.Visible)
+            if (currentGeneration != generation || completion == null || closing || overlay.Visibility != Visibility.Visible)
                 return;
 
             var callback = completion;
@@ -199,10 +200,13 @@ namespace GameSaveCenter.Playnite.Infrastructure
             watchdog.Tick += (_, __) =>
             {
                 watchdog.Stop();
-                if (ReferenceEquals(completionWatchdog, watchdog))
-                    completionWatchdog = null;
-                if (currentGeneration == generation && closing)
+                if (!ReferenceEquals(completionWatchdog, watchdog) || currentGeneration != generation)
+                    return;
+                completionWatchdog = null;
+                if (closing)
                     CompleteClose(currentGeneration);
+                else
+                    CompleteOpen(currentGeneration);
             };
             completionWatchdog = watchdog;
             watchdog.Start();

@@ -126,7 +126,8 @@ public sealed class R08DialogOverlayBehaviorTests
                 var openElapsed = Stopwatch.StartNew();
                 motion.BeginOpen(true, () => opened = true);
                 Assert.Equal(Visibility.Visible, overlay.Visibility);
-                Assert.True(WaitFor(window, () => opened));
+                Assert.True(WaitFor(window, () => opened),
+                    $"open callback timed out; elapsed={openElapsed.Elapsed}; opacity={card.Opacity}; overlay={overlay.Visibility}");
                 Assert.True(openElapsed.Elapsed >= TimeSpan.FromMilliseconds(100),
                     $"open completed early; monotonic={openElapsed.Elapsed.TotalMilliseconds:0.###}ms; wall={(DateTime.UtcNow - openStarted).TotalMilliseconds:0.###}ms; duration={duration.TotalMilliseconds:0.###}ms; opacity={card.Opacity}; overlay={overlay.Visibility}");
 
