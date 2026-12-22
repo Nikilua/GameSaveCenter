@@ -1079,7 +1079,7 @@
                             <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
                                 <ui:ThemeAwareIcon x:Name="StateGlyphText" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="24" Height="24" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <TextBlock x:Name="StateDisplayText" Text="暂无内容" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="StateDisplayText" Text="暂无内容" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                             <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
                             <TextBlock Text="{TemplateBinding Message}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
                             <TextBlock Text="{TemplateBinding Detail}" Foreground="{DynamicResource GscMutedTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
