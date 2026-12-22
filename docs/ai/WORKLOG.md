@@ -1,3 +1,8 @@
+## 2026-12-22 真实历史类型、日期和清除补验
+
+`18e0498269501ac79c2f7b24998dd6c2815d075c` 已经真实远端分支核实；GitHub PR #8 的 `refs/pull/8/head` 仍为 `8c243db` 且本 SHA 无 Actions run，不能重跑旧提交冒充，未改变工作流触发器。追加独立的 1280 DIP 同 B7 私有真宿主探针：只走真实下拉 UIA 展开/选择、搜索输入及清除操作，按现有七条实际 Worker 数据推导类型、日期零结果，普通→恢复前为空→清除、普通与已有 ID 查找→日期组合为空→清空恢复七条、选中 ID 和滚动，输出独立 JSON 及两张空状态截图。该探针不造备份、不改现有四号行或输入门禁、主工作流判定不变；范围是当前页 UI 筛选，不冒充跨页索引实操或物理输入。SDK8.0.423 net462/net472 Release 交叉编译 0 errors/2 原 xUnit warnings，真实 Windows 行为待后续候选；仍保持原根入口和双 SDK 硬门槛。
+
+
 ## 2026-12-22 历史大小列语义和短窗恢复风险
 
 候选 `8c243db4d5c031a7e00668f501cf8b645ab326e3` 在[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50986599497/job/157406968902) 退出 1，1366/1/40（通过/失败/跳过），尚未执行后续 STA/安装；基线/SDK10 [同文件树 PR 合并提交](https://github.com/Nikilua/GameSaveCenter/actions/runs/50986599512) `083359f` 亦同一源码断言失败。`UiLayoutRegressionTests.SaveHistorySizeUsesNoTrimSemanticStyle` 指出数值样式丢失显式 TextTrimming None；真实大小列保留原 116 DIP、Tag 和值，恢复显式设置，既有断言未修改。Worker 81/0/1、备份宿主通过；真实同内容恢复 artifact 17516974876 再核两个目录及重启撤销、B 不变。深色普通真宿主 17517133921、浅色减少动效 17516987373：620 默认首屏完整行从 1→2、首条 y384→352，980 完整4行不变、y377→355；短窗详情打开风险提示仍仅露顶边，因此仅在内容宽 <565 DIP 将现有版本 ID 与标题同行并压缩同一个风险提示内边距，完整风险、长 ID Tooltip/读屏、原预览及比较、安全动作、真正详情焦点和宽窗布局保留。受控 WPF high contrast/普通/减少动效三轮中断测试通过，不能替代物理系统主题或键盘。SDK8.0.423 net462/net472 Release 交叉编译 0 errors/2 既有 warnings；原源码验证通过。新候选须重跑真实 Windows、实图与双 SDK；保持系统高对比及高 DPI 缺口，不冒充已完成。

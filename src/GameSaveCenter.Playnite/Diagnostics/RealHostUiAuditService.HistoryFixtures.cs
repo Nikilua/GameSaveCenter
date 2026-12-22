@@ -132,7 +132,11 @@ internal static partial class RealHostUiAuditService
                             detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png),
                                 target.Id, dimensionMatch, art, artResults, artAfter, followGameArtwork));
                             if (size == (1280d, 800d))
+                            {
                                 await CaptureHostedHistoryFourthRowAsync(dashboard, directory, target.Id, dimensionMatch, theme);
+                                if (art == null && dimensionMatch && Environment.GetEnvironmentVariable("GSC_UI_AUDIT_REAL_PICKER_POINTER") == "1")
+                                    await CaptureHostedHistoryTypeDateAsync(dashboard, directory, target.Id, theme);
+                            }
                         }
                     }
                 }
