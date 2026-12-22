@@ -70,6 +70,22 @@ public sealed class V1HistoryInspectorHierarchyBehaviorTests
                 Settle();
                 Assert.True(Assert.IsType<TextBlock>(mapping.Content).IsVisible);
                 Assert.Same(state.SelectedBackup, ((DataGrid)view.FindName("SaveHistoryGrid")!).SelectedItem);
+
+                var versionId = Assert.IsType<TextBlock>(view.FindName("SaveHistoryInspectorVersionId"));
+                Assert.Equal(1, Grid.GetRow(versionId));
+                Assert.Equal(new Thickness(8, 6, 8, 6), risk.Padding);
+                window.Width = 500;
+                Settle(500);
+                Assert.Equal(0, Grid.GetRow(versionId));
+                Assert.Equal(1, Grid.GetColumn(versionId));
+                Assert.Equal(state.SelectedBackup!.BackupId, versionId.Text);
+                Assert.Equal(state.SelectedBackup.BackupId, Assert.IsType<string>(versionId.ToolTip));
+                Assert.Equal(state.SelectedBackup.BackupId, AutomationProperties.GetHelpText(versionId));
+                Assert.Equal(TextTrimming.CharacterEllipsis, versionId.TextTrimming);
+                Assert.Equal(new Thickness(8, 2, 8, 2), risk.Padding);
+                Assert.Equal(state.RestoreAvailabilityHint, Assert.IsType<TextBlock>(risk.Child).Text);
+                Assert.True(Coordinate(preview) < Coordinate(risk) && Coordinate(compare) < Coordinate(risk));
+                Assert.True(Coordinate(risk) < Coordinate(cover));
             }
             catch (Exception ex) { error = ex; }
             finally { window.Close(); }
@@ -77,9 +93,9 @@ public sealed class V1HistoryInspectorHierarchyBehaviorTests
             double Coordinate(FrameworkElement element)
                 => element.TransformToAncestor(view).Transform(new Point(0, 0)).Y;
 
-            void Settle()
+            void Settle(double width = 620)
             {
-                view.ApplyResponsiveLayout(620, 500);
+                view.ApplyResponsiveLayout(width, 500);
                 window.UpdateLayout();
                 window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
                 window.UpdateLayout();

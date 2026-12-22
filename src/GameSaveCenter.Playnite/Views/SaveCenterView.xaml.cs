@@ -953,6 +953,16 @@ namespace GameSaveCenter.Playnite.Views
             SaveHistorySummaryCard.Margin = new Thickness(0, 0, 0, shortIdentity ? 4 : 8);
             SaveHistoryLayout.Margin = new Thickness(0, shortIdentity ? 2 : 4, 0, 0);
 
+            // The very short stacked inspector has room for the ID beside the title.
+            // Reclaim its separate row for the existing safety note, not another action.
+            Grid.SetRow(SaveHistoryInspectorVersionId, shortIdentity ? 0 : 1);
+            Grid.SetColumn(SaveHistoryInspectorVersionId, shortIdentity ? 1 : 0);
+            Grid.SetColumnSpan(SaveHistoryInspectorVersionId, shortIdentity ? 1 : 2);
+            SaveHistoryInspectorVersionId.Margin = shortIdentity ? new Thickness(8, 0, 0, 0) : new Thickness(0, 2, 0, 0);
+            SaveHistoryInspectorAvailabilityHint.Margin = new Thickness(0, shortIdentity ? 2 : 5, 0, 0);
+            var riskVerticalPadding = shortIdentity ? 2 : 6;
+            SaveHistoryInspectorAvailabilityHint.Padding = new Thickness(8, riskVerticalPadding, 8, riskVerticalPadding);
+
             Panel previewParent = shortIdentity ? SaveHistorySummaryActions : SaveHistoryIdentityActions;
             if (SaveHistoryPreviewBackupButton.Parent is not Panel old || ReferenceEquals(old, previewParent))
                 return;
