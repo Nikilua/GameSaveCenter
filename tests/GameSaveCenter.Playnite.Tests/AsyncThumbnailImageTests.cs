@@ -195,6 +195,59 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public void ClearingPathRejectsAnAlreadyQueuedPreviewFailure()
+        {
+            var path = Path.Combine(root, "late-failure.png");
+            WritePng(path, 96, 96, 73);
+            Exception? exception = null;
+            var thread = new Thread(() =>
+            {
+                var image = new AsyncThumbnailImage();
+                var window = CreateWindow(image);
+                try
+                {
+                    window.Show();
+                    window.UpdateLayout();
+                    var dispatcher = window.Dispatcher;
+                    var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    var ready = new TaskCompletionSource<bool>();
+                    image.BeforePublishAsyncForTest = () =>
+                    {
+                        ready.TrySetResult(true);
+                        return release.Task;
+                    };
+                    image.SourcePath = path;
+                    PumpUntil(dispatcher, () => ready.Task.IsCompleted, TimeSpan.FromSeconds(5));
+                    Assert.True(ready.Task.IsCompleted);
+
+                    // Hold the UI thread until the worker has queued its failure callback.
+                    using var queued = new ManualResetEventSlim();
+                    void Posted(object? sender, DispatcherHookEventArgs args)
+                    {
+                        if (args.Operation.Priority == DispatcherPriority.Background) queued.Set();
+                    }
+                    dispatcher.Hooks.OperationPosted += Posted;
+                    try
+                    {
+                        release.SetException(new IOException("Preview failed"));
+                        Assert.True(queued.Wait(TimeSpan.FromSeconds(5)));
+                    }
+                    finally { dispatcher.Hooks.OperationPosted -= Posted; }
+                    image.SourcePath = string.Empty;
+                    dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    Assert.Equal("NoImage", image.PreviewState);
+                    Assert.False(image.IsLoadingFeedbackReady);
+                }
+                catch (Exception caught) { exception = caught; }
+                finally { window.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(exception);
+        }
+
+        [Fact]
         public void UnloadedImageRejectsACompletedDecodeQueuedForUiAndReleasesItsSource()
         {
             var path = Path.Combine(root, "unloaded.png");

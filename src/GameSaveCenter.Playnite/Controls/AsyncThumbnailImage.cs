@@ -294,6 +294,7 @@ namespace GameSaveCenter.Playnite.Controls
                 if (expected == Volatile.Read(ref generation))
                     await Dispatcher.InvokeAsync(() =>
                     {
+                        if (expected != Volatile.Read(ref generation) || token.IsCancellationRequested) return;
                         PreviewDimensions = string.Empty;
                         SourceDimensions = string.Empty;
                         PreviewState = "Failed";
