@@ -1633,7 +1633,11 @@ namespace GameSaveCenter.Playnite.Views
             }
             layout.Children.Add(textPanel);
 
-            var close = new Button { Content = "×", Width = 28, Height = 28, MinHeight = 28, Padding = new Thickness(0), Margin = new Thickness(2, -3, -2, 0), VerticalAlignment = VerticalAlignment.Top };
+            var closeIcon = new Controls.ThemeAwareIcon { Width = 20, Height = 20, IsHitTestVisible = false, Focusable = false };
+            closeIcon.SetResourceReference(StyleProperty, "GscLineIcon");
+            closeIcon.SetResourceReference(Controls.ThemeAwareIcon.IconDataProperty, "GscIconActionRemove");
+            var close = new Button { Content = closeIcon, Width = 28, Height = 28, MinHeight = 28, Padding = new Thickness(0), Margin = new Thickness(2, -3, -2, 0), VerticalAlignment = VerticalAlignment.Top };
+            closeIcon.SetBinding(ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = close });
             close.Style = (Style)Resources["GscButtonBase"];
             AutomationProperties.SetName(close, "关闭通知提示");
             Grid.SetColumn(close, 2);
@@ -1644,7 +1648,28 @@ namespace GameSaveCenter.Playnite.Views
             toastTimers[card] = timer;
             Action dismiss = () => DismissToast(card, timer);
             timer.Tick += (_, __) => dismiss();
-            close.Click += (_, __) => dismiss();
+            WeakReference<UIElement>? returnFocus = null;
+            card.PreviewGotKeyboardFocus += (_, e) =>
+            {
+                if (e.OldFocus is UIElement prior && IsAncestorOf(prior) && !card.IsAncestorOf(prior))
+                    returnFocus = new WeakReference<UIElement>(prior);
+            };
+            void DismissFromInput()
+            {
+                if (!toastTimers.ContainsKey(card)) return;
+                if (card.IsKeyboardFocusWithin && DialogOverlay.Visibility != Visibility.Visible &&
+                    returnFocus != null && returnFocus.TryGetTarget(out var prior) &&
+                    prior.IsVisible && prior.IsEnabled && prior.Focusable && IsAncestorOf(prior))
+                    prior.Focus();
+                dismiss();
+            }
+            close.Click += (_, __) => DismissFromInput();
+            card.KeyDown += (_, e) =>
+            {
+                if (e.Key != Key.Escape || Keyboard.Modifiers != ModifierKeys.None || !card.IsKeyboardFocusWithin) return;
+                e.Handled = true;
+                DismissFromInput();
+            };
             card.MouseEnter += (_, __) => timer.Stop();
             card.MouseLeave += (_, __) => { if (toastTimers.ContainsKey(card) && !card.IsKeyboardFocusWithin) timer.Start(); };
             card.IsKeyboardFocusWithinChanged += (_, __) =>
