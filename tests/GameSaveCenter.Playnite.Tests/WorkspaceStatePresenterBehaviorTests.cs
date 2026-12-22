@@ -7,6 +7,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using GameSaveCenter.Playnite.Controls;
+using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
 using WpfButton = System.Windows.Controls.Button;
@@ -282,6 +284,48 @@ public sealed class WorkspaceStatePresenterBehaviorTests
             current = VisualTreeHelper.GetParent(current);
         }
         return null;
+    }
+
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Dark, false)]
+    [InlineData(GameSaveCenterThemeMode.Light, false)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite, false)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite, true)]
+    public void StateChangesDistinguishPartialAvailabilityFromOfflineAndEmptyResults(GameSaveCenterThemeMode theme, bool contrast)
+    {
+        RunSta(() =>
+        {
+            var host = new MediaCenterView();
+            var presenter = CreatePresenter(host, "Offline", new CountingCommand(() => { }));
+            presenter.Resources.MergedDictionaries.Add(host.Resources);
+            var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(presenter,
+                glassEnabled: true, strengthPercent: 78, themeMode: theme, highContrastOverride: contrast);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(presenter.Resources, palette, glassEnabled: true, motionEnabled: false);
+            var window = CreateWindow(presenter);
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                var label = Assert.IsType<TextBlock>(presenter.Template!.FindName("StateDisplayText", presenter));
+                var retry = (WpfButton)presenter.Template.FindName("RetryButton", presenter)!;
+                foreach (var pair in new[] { ("Offline", "离线"), ("Degraded", "部分可用"),
+                    ("FilterEmpty", "无结果"), ("Empty", "暂无内容"), ("Error", "错误") })
+                {
+                    presenter.State = pair.Item1;
+                    window.UpdateLayout();
+                    Assert.Equal(pair.Item2, label.Text);
+                    Assert.Equal(label.Text, presenter.StateDisplay);
+                    Assert.True(label.FontSize >= 12);
+                    Assert.True(label.IsVisible);
+                }
+                presenter.RetryCommand = null;
+                presenter.State = "Degraded";
+                window.UpdateLayout();
+                Assert.False(retry.IsVisible);
+                Assert.Equal("部分可用", label.Text);
+            }
+            finally { window.Close(); }
+        });
     }
 
     private static void RunSta(Action action)

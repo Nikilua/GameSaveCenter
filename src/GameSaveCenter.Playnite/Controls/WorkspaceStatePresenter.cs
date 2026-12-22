@@ -141,10 +141,11 @@ namespace GameSaveCenter.Playnite.Controls
         {
             "Loading" => "加载中",
             "Error" => "错误",
-            "Degraded" => "降级",
+            "Degraded" => "部分可用",
+            "FilterEmpty" => "无结果",
             "Offline" => "离线",
             "Disabled" => "已禁用",
-            _ => "空"
+            _ => "暂无内容"
         };
     }
 }
