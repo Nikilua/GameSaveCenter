@@ -20,6 +20,14 @@ public sealed class DiagnosticsEvidenceSourceTests
         Assert.False(trace.Matches(Guid.NewGuid().ToString()));
         Assert.True(trace.Matches(id.ToString("D").ToUpperInvariant()));
         Assert.Null(trace.SelectedAfterRender);
+        Assert.False(trace.NeedsPassiveObservation);
+        trace.LibraryMatch = true;
+        Assert.True(trace.NeedsPassiveObservation);
+        trace.PickerMatch = true;
+        Assert.False(trace.NeedsPassiveObservation);
+        trace.PickerMatch = false;
+        trace.SelectedImmediately = false;
+        Assert.False(trace.NeedsPassiveObservation);
         var report = Newtonsoft.Json.JsonConvert.SerializeObject(trace);
         Assert.DoesNotContain(id.ToString(), report);
         Assert.Contains("SelectedAfterRender", report);

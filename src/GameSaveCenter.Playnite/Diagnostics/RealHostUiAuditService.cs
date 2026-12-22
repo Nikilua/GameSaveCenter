@@ -393,7 +393,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             if (isEmbedded)
             {
                 session.EmbeddedDashboardCaptured = true;
-                await CaptureEmbeddedCurrentAsync(dashboard, outputRoot, metadata, session.EmbeddedDashboard, session);
+                await CaptureEmbeddedCurrentAsync(dashboard, outputRoot, metadata, session.EmbeddedDashboard, session, selection);
             }
             else
             {
@@ -436,6 +436,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
             public bool? SelectedAfterRender { get; set; }
             [JsonIgnore]
             internal Guid? Target { get; set; }
+            internal bool NeedsPassiveObservation => LibraryMatch && Target.HasValue && Target.Value != Guid.Empty
+                && SelectedImmediately == null && !PickerMatch && !DashboardMatch;
             internal bool Matches(string? id) => Target.HasValue && Target.Value != Guid.Empty
                 && Guid.TryParse(id, out var actual) && actual == Target.Value;
         }
@@ -496,7 +498,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
             string outputRoot,
             UiHostMetadata metadata,
             List<CaptureManifestEntry> manifest,
-            AuditCaptureSession session)
+            AuditCaptureSession session,
+            SyntheticSelectionTrace selection)
         {
             // Embedded contract: capture exactly what Playnite hosts right now. Do not resize
             // the Dashboard, do not override the theme, and do not resize any host window.
@@ -553,6 +556,35 @@ namespace GameSaveCenter.Playnite.Diagnostics
                         ["detailsTabHeight"] = dashboard.DetailsTabControlForAudit?.ActualHeight ?? 0
                     },
                     Path.Combine(layoutDir, $"workspace-{safe}.json"));
+                // Keep the first frame and its selection checks intact. While still on
+                // Overview, observe normal synchronization without invoking refresh.
+                if (workspace == WorkspaceKind.Overview && selection.NeedsPassiveObservation)
+                {
+                    var vm = dashboard.ViewModelForAudit;
+                    var watch = Stopwatch.StartNew();
+                    var samples = new List<object>();
+                    do
+                    {
+                        if (dashboard.Dispatcher.HasShutdownStarted) break;
+                        var snapshot = vm.Snapshot.Games.Any(g => selection.Matches(g.PlayniteId));
+                        var pickerMatch = vm.GamePicker.Items.Any(g => selection.Matches(g.PlayniteId));
+                        var dashboardMatch = vm.Games.Any(g => selection.Matches(g.PlayniteId));
+                        samples.Add(new
+                        {
+                            ElapsedMs = watch.ElapsedMilliseconds,
+                            SnapshotGames = vm.Snapshot.Games.Count,
+                            PickerItems = vm.GamePicker.Items.Count,
+                            SnapshotMatch = snapshot,
+                            PickerMatch = pickerMatch,
+                            DashboardMatch = dashboardMatch,
+                            SelectedTarget = selection.Matches(vm.SelectedGame?.PlayniteId),
+                            HasSelection = vm.SelectedGame != null
+                        });
+                        if ((snapshot && pickerMatch && dashboardMatch) || watch.Elapsed >= TimeSpan.FromSeconds(15)) break;
+                        await System.Threading.Tasks.Task.Delay(250);
+                    } while (true);
+                    UiDiagnosticsExporters.WriteJson(samples, Path.Combine(outputRoot, "synthetic-passive-refresh.json"));
+                }
             }
 
             if (verifySyntheticPicker)
@@ -656,6 +688,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                         ["detailsTabHeight"] = dashboard.DetailsTabControlForAudit?.ActualHeight ?? 0
                     },
                     Path.Combine(layoutDir, $"workspace-{safe}.json"));
+
             }
 
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "controlled-" + size.Key + "-" + themeKey, metadata, manifest, null);
