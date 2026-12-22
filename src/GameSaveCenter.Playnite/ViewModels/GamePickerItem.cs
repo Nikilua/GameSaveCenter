@@ -33,7 +33,7 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public string PlayniteId => Game.PlayniteId;
-        public string Name => Game.Name ?? string.Empty;
+        public string Name => string.IsNullOrWhiteSpace(Game.Name) ? "未命名游戏" : Game.Name;
         public string IconPath => Game.IconPath ?? string.Empty;
         public string PlatformDisplay => Game.PlatformDisplay;
         public string IdentityDisplay => Game.IdentityDisplay;
@@ -57,6 +57,11 @@ namespace GameSaveCenter.Playnite.ViewModels
         public string HealthStateDisplay => Game.HealthStateDisplay;
         public string CloudStateDisplay => Game.CloudStateDisplay;
         public string SearchText => string.Join(" ", Name, Game.LudusaviName, PlatformDisplay, HealthStateDisplay, CloudStateDisplay);
+
+        // Match only the complete ID so a short title query never matches arbitrary GUID fragments.
+        internal bool MatchesSearch(string query)
+            => query.Length == 0 || string.Equals(PlayniteId, query, StringComparison.OrdinalIgnoreCase)
+                || SearchText.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0;
 
         public override string ToString() => Name;
 

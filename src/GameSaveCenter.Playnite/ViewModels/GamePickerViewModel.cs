@@ -317,8 +317,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 reasons.Add($"平台筛选为“{PlatformFilter}”，游戏平台为“{game.PlatformDisplay}”。");
 
             var query = normalizedSearchText;
-            if (query.Length > 0 && game.SearchText.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) < 0)
-                reasons.Add($"搜索“{query}”未命中名称、匹配名、平台、健康或云端状态。");
+            if (!game.MatchesSearch(query))
+                reasons.Add($"搜索“{query}”未命中名称、匹配名、平台、健康或云端状态，也不匹配完整 Playnite ID。");
 
             switch (StatusFilter)
             {
@@ -366,8 +366,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (!string.Equals(PlatformFilter, "全部", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(game.PlatformDisplay, PlatformFilter, StringComparison.OrdinalIgnoreCase))
                 return false;
-            if (normalizedSearchText.Length > 0
-                && game.SearchText.IndexOf(normalizedSearchText, StringComparison.CurrentCultureIgnoreCase) < 0)
+            if (!game.MatchesSearch(normalizedSearchText))
                 return false;
 
             switch (StatusFilter)
