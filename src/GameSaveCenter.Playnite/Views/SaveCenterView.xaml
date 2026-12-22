@@ -359,7 +359,7 @@
                         <Grid x:Name="SaveHistoryTableLayout"
                               Loaded="OnSaveHistoryTableLayoutLoaded"
                               SizeChanged="OnSaveHistoryTableLayoutSizeChanged">
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Border x:Name="SaveHistorySummaryCard" Grid.Row="0" Style="{StaticResource SaveHistoryHeaderSurface}" Margin="0,0,0,8">
                                 <Grid x:Name="SaveHistorySummaryGrid">
                                     <!-- Keep both groups finite-width so commands cannot squeeze the summary into a zero-width column. -->
@@ -619,7 +619,8 @@
                                             </Grid>
                                     </Border>
                                     </Canvas>
-                            <Border x:Name="BackupCalendarScrollExtent" Grid.Row="4" Height="0" IsHitTestVisible="False"/>
+                            <!-- Keep the extra scrollable extent additive, not in the same Auto row as the footer. -->
+                            <Border x:Name="BackupCalendarScrollExtent" Grid.Row="5" Height="0" IsHitTestVisible="False"/>
                             <DataGrid x:Name="SaveHistoryGrid" AutomationProperties.Name="存档历史" Grid.Row="2" Style="{StaticResource SaveDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" AlternatingRowBackground="{DynamicResource GscTableRowBrush}" ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" SelectionMode="Extended" SelectionChanged="OnSaveHistorySelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveHistory" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选存档行；Ctrl+Shift+C 复制当前单元格" PreviewKeyDown="OnSaveHistoryGridPreviewKeyDown">
                             <DataGrid.Columns>
                                 <DataGridTextColumn x:Name="SaveHistoryTimeColumn" HeaderStyle="{StaticResource SaveFirstHeader}" Header="时间" infra:DataGridColumnHeaderHelpBehavior.Description="相对时间；悬停可查看本地时区、完整秒级时间和原始 UTC 值。" Binding="{Binding CreatedRelativeDisplay, Mode=OneWay}" Width="110" MinWidth="104"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveHistoryTimeText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
@@ -656,36 +657,36 @@
                                     </DataGridTemplateColumn.CellStyle>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border BorderThickness="{StaticResource GscHairlineThickness}" HorizontalAlignment="Stretch" ToolTip="{Binding ProtectionAndReadinessHelpDisplay, Mode=OneWay}">
-                                                <Border.Style>
-                                                    <Style TargetType="Border" BasedOn="{StaticResource GscRedesignTableStatusPill}">
-                                                        <Setter Property="Padding" Value="3,1"/>
-                                                        <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/>
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource GscDividerBrush}"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Ready">
-                                                                <Setter Property="Background" Value="{DynamicResource GscSuccessIconFillBrush}"/>
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource GscSuccessBrush}"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Warning">
-                                                                <Setter Property="Background" Value="{DynamicResource GscWarningIconFillBrush}"/>
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource GscWarningBrush}"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Unsupported">
-                                                                <Setter Property="Background" Value="{DynamicResource GscWarningIconFillBrush}"/>
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource GscWarningBrush}"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Corrupted">
-                                                                <Setter Property="Background" Value="{DynamicResource GscErrorIconFillBrush}"/>
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource GscErrorBrush}"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Failed">
-                                                                <Setter Property="Background" Value="{DynamicResource GscErrorIconFillBrush}"/>
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource GscErrorBrush}"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
+                                            <DataTemplate.Resources>
+                                                <Style x:Key="GscRedesignTableStatusPillSaveHistory" TargetType="Border" BasedOn="{StaticResource GscRedesignTableStatusPill}">
+                                                    <Setter Property="Padding" Value="3,1"/>
+                                                    <Setter Property="Background" Value="{DynamicResource GscControlFillBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource GscDividerBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Ready">
+                                                            <Setter Property="Background" Value="{DynamicResource GscSuccessIconFillBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource GscSuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Warning">
+                                                            <Setter Property="Background" Value="{DynamicResource GscWarningIconFillBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource GscWarningBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Unsupported">
+                                                            <Setter Property="Background" Value="{DynamicResource GscWarningIconFillBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource GscWarningBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Corrupted">
+                                                            <Setter Property="Background" Value="{DynamicResource GscErrorIconFillBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource GscErrorBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding RestoreReadiness.Status, Mode=OneWay}" Value="Failed">
+                                                            <Setter Property="Background" Value="{DynamicResource GscErrorIconFillBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource GscErrorBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </DataTemplate.Resources>
+                                            <Border Style="{StaticResource GscRedesignTableStatusPillSaveHistory}" BorderThickness="{StaticResource GscHairlineThickness}" HorizontalAlignment="Stretch" ToolTip="{Binding ProtectionAndReadinessHelpDisplay, Mode=OneWay}">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{Binding RetentionProtectionGlyphDisplay, Mode=OneWay}" Foreground="{DynamicResource GscPrimaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" FontWeight="SemiBold" Width="14" Margin="0,0,4,0" AutomationProperties.Name="版本保护状态" ToolTip="{Binding ProtectionAndReadinessHelpDisplay, Mode=OneWay}"/>
                                                     <!-- Bound the label to the actual pill interior minus the 14+4 DIP glyph slot. -->

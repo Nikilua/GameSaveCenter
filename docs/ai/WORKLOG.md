@@ -1,3 +1,13 @@
+## 2026-12-22 历史样板核心实证与日历第二次修复
+
+候选 ed65556 的 [同条件真实宿主样板](../design/ui-blueprint-20261214/evidence/20261222-v1-core-after/README.md) 共 80 原图、64 CI 哈希，四档窗口全达标、40/40 回焦。实际 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50996713930/job/157439826826) 与 [根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50996713943/job/157439827858) 仍为 1872 通过、3 失败、42 跳过；根入口退出 1，未安装。两旧窄日历底部仍 445/408 DIP，spacer51 实际仅新增14 DIP，原因是与常驻约38 DIP 页脚共用第4 Auto 行；第三项可达偏移应230而实际152。生产只分离占位为独立第5 Auto 行、原页脚正常计入预算、扣实际占位、不可同时容纳触发器时使用真实可达偏移。保留原测试，复验尚待；另仅增加真实备份策略页签只读采样，为 V3 改前证据，不改其生产行为或工作流。
+
+## 2026-12-22 SDK10 全量隔离旧契约与新增夹具初始化
+
+`3eede819` [SDK10 全量复核](https://github.com/Nikilua/GameSaveCenter/actions/runs/50990948396/job/157421126810) 原诊断 17521411494：2354通过、4失败、81跳过；除两项真实窄日历裁切外，旧 `WpfUiResourceDictionaryTests.SaveHistoryUsesReadableStatusLabelsAndRoundedStatusTemplates` 要求实际保护状态 Border 使用可识别的圆角状态样式。现有内联 BasedOn 真正继承共享样式，但失去实际 Style 引用；命名一份真实派生资源并直接应用，原 BasedOn、横内边距、两个实际子控件、颜色/状态触发器全等，原断言不改，无虚假元素。另一本轮新增美术开关测试 `V1HistoryArtworkPreferenceBehaviorTests.ExistingPreferenceHidesBothDecorativeHistoryArtSlotsWithoutReservingSummaryHeight` 的夹具未提供真实 History Tab 选择和游戏绑定，未正确初始化可见视图；真实两主题独立 art-off 已证明开关能关闭两个游戏美术而不影响版本图。经用户在本对话明确授权，仅修该新增测试初始化，原22条断言逐字不变，增加明确真实 Tab/游戏/槽位归属和实际跨栏标题高度等检查，不改旧测试或降低验收。整合 SDK8.0.423 net462/net472 Release 交叉编译 0 errors/2 原 xUnit2031 warnings、源码验证通过；旧3e失败与新提交待 Windows 实跑严格分开。
+
+
+
 ## 2026-12-22 窄窗日历完整可见回归修复
 
 候选 `3eede8197ce9b14d74d1d7580e3e3b2e8ae2b0c9` 的[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50990948399/job/157421127621) 与[基线 SDK 同文件树](https://github.com/Nikilua/GameSaveCenter/actions/runs/50990948396/job/157421127203) 已通过前两轮源码语义及紧凑表格旧用例，失败剩 2 项：620×500 Dark 普通/高对比 `R11HistoryTimeNavigationBehaviorTests.CalendarDisplaysTodayAndTheActiveDateWithoutRecreatingTheDayButton`；面板 y131、高314、底445，实际视口408、滚动偏移已达65、spacer51，末行被裁。原根诊断 artifact 17518689303、PR 基线17519023641，1873通过/2失败/42跳过；未输出此失败场景 PNG，不以普通历史截图替代。只修生产现有日历测量：排除临时 Canvas spacer 计入表格预算，在视口/摘要/面板真实几何变化后合并重新定位校正，保留完整 8 DIP 锚定、原日历、日期选择、行高及 Esc，普通滚动不重复安排，关时空间归零。用有符号自然滚动范围推算应补空间并限制偏移，未改既有测试。新提交必须实跑全套 Windows 和真实宿主，不能只靠本地几何推导；SDK10/根/最终主分支门禁保持原样。

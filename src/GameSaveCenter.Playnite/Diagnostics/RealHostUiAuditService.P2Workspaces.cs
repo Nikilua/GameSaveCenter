@@ -46,7 +46,9 @@ internal static partial class RealHostUiAuditService
                 ("maintenance-overview", WorkspaceKind.Maintenance, typeof(MaintenanceView),
                     new[] { ("MaintenanceTabControl", "诊断"), ("MaintenanceDiagnosticsSubTabs", "诊断概览") }),
                 ("maintenance-process", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "进程映射") }),
-                ("maintenance-cloud-queue", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "云端队列") })
+                ("maintenance-cloud-queue", WorkspaceKind.Maintenance, typeof(MaintenanceView), new[] { ("MaintenanceTabControl", "云端队列") }),
+                // V3 baseline only: capture the real existing policy tab, without changing its settings.
+                ("backup-policy", WorkspaceKind.Saves, typeof(SaveCenterView), new[] { ("SaveWorkspaceTabs", "备份策略") })
             };
 
             var mediaFixture = await ReadOptionalHostedMediaFixtureAsync(fixtureGame);

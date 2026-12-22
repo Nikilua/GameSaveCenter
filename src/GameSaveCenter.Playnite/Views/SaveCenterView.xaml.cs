@@ -1232,41 +1232,57 @@ namespace GameSaveCenter.Playnite.Views
 
             try
             {
-                var panelBounds = BackupCalendarPanel
-                    .TransformToAncestor(scrollViewer)
-                    .TransformBounds(new Rect(new Point(0, 0), BackupCalendarPanel.RenderSize));
-                var triggerBounds = BackupCalendarToggleButton
-                    .TransformToAncestor(scrollViewer)
-                    .TransformBounds(new Rect(new Point(0, 0), BackupCalendarToggleButton.RenderSize));
-                var currentOffset = scrollViewer.VerticalOffset;
-                var minimumPanelOffset = Math.Max(0, currentOffset + panelBounds.Bottom - scrollViewer.ViewportHeight);
-                var maximumTriggerOffset = Math.Max(0, currentOffset + triggerBounds.Top);
-                // Keep both the anchor and calendar visible where they fit. In an even
-                // shorter window keep the anchor first and allow scrolling to the last week.
-                var targetOffset = Math.Min(Math.Max(currentOffset, minimumPanelOffset), maximumTriggerOffset);
-                var existingSpacerHeight = BackupCalendarScrollExtent.Height;
-                var baseScrollableHeight = scrollViewer.ExtentHeight - scrollViewer.ViewportHeight - existingSpacerHeight;
-                var requiredSpacerHeight = minimumPanelOffset > 0
-                    ? Math.Max(0, minimumPanelOffset - baseScrollableHeight)
-                    : 0;
-                // The overlay and the scroll extent round independently. Reserve one device
-                // pixel only when the calendar actually needs extra scroll space.
-                if (requiredSpacerHeight > 0)
-                    requiredSpacerHeight += 1 / VisualTreeHelper.GetDpi(scrollViewer).DpiScaleY;
-                if (Math.Abs(requiredSpacerHeight - existingSpacerHeight) > 0.5)
+                for (var pass = 0; pass < 2; pass++)
                 {
-                    BackupCalendarScrollExtent.Height = requiredSpacerHeight;
-                    SaveHistoryTableLayout.UpdateLayout();
-                    scrollViewer.UpdateLayout();
-                }
+                    if (!BackupCalendarPanel.IsVisible || scrollViewer.ViewportHeight <= 0)
+                        return;
 
-                // A rounded extent can still fall short. Scroll as far as possible now;
-                // a real size change already requests a fresh measurement.
-                var reachableOffset = Math.Min(targetOffset, scrollViewer.ScrollableHeight);
-                if (Math.Abs(reachableOffset - scrollViewer.VerticalOffset) > 0.5)
-                {
-                    scrollViewer.ScrollToVerticalOffset(reachableOffset);
-                    scrollViewer.UpdateLayout();
+                    var panelBounds = BackupCalendarPanel
+                        .TransformToAncestor(scrollViewer)
+                        .TransformBounds(new Rect(new Point(0, 0), BackupCalendarPanel.RenderSize));
+                    var triggerBounds = BackupCalendarToggleButton
+                        .TransformToAncestor(scrollViewer)
+                        .TransformBounds(new Rect(new Point(0, 0), BackupCalendarToggleButton.RenderSize));
+                    var currentOffset = scrollViewer.VerticalOffset;
+                    var minimumPanelOffset = Math.Max(0, currentOffset + panelBounds.Bottom - scrollViewer.ViewportHeight);
+                    var maximumTriggerOffset = Math.Max(0, currentOffset + triggerBounds.Top);
+                    // Preserve the trigger when both fit. In a shorter viewport, still make
+                    // the most of the actually reachable range for inspecting the calendar.
+                    var targetOffset = minimumPanelOffset <= maximumTriggerOffset
+                        ? Math.Min(Math.Max(currentOffset, minimumPanelOffset), maximumTriggerOffset)
+                        : minimumPanelOffset;
+                    var baseScrollableHeight = scrollViewer.ExtentHeight - scrollViewer.ViewportHeight
+                        - BackupCalendarScrollExtent.ActualHeight;
+                    var requiredSpacerHeight = minimumPanelOffset > 0
+                        ? Math.Max(0, minimumPanelOffset - baseScrollableHeight)
+                        : 0;
+                    // The overlay and the scroll extent round independently. Reserve one device
+                    // pixel only when the calendar actually needs extra scroll space.
+                    if (requiredSpacerHeight > 0)
+                        requiredSpacerHeight += 1 / VisualTreeHelper.GetDpi(scrollViewer).DpiScaleY;
+                    if (Math.Abs(requiredSpacerHeight - BackupCalendarScrollExtent.Height) > 0.5)
+                    {
+                        BackupCalendarScrollExtent.Height = requiredSpacerHeight;
+                        SaveHistoryTableLayout.UpdateLayout();
+                        scrollViewer.UpdateLayout();
+                        if (pass == 0)
+                        {
+                            // A newly visible scrollbar may wrap the toolbar and move the anchor.
+                            // Settle and remeasure once without deferring the first scroll.
+                            UpdateBackupCalendarPanelPlacement();
+                            SaveHistoryFloatingOverlay.UpdateLayout();
+                            continue;
+                        }
+                    }
+
+                    // A rounded or constrained extent can still fall short.
+                    var reachableOffset = Math.Min(targetOffset, scrollViewer.ScrollableHeight);
+                    if (Math.Abs(reachableOffset - scrollViewer.VerticalOffset) > 0.5)
+                    {
+                        scrollViewer.ScrollToVerticalOffset(reachableOffset);
+                        scrollViewer.UpdateLayout();
+                    }
+                    break;
                 }
             }
             catch (InvalidOperationException)
