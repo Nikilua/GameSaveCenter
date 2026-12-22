@@ -33,3 +33,11 @@
 首次选择报告写入时间为 12:58:53 UTC。第二次启动前只读核对隔离 Worker 的 games 表，8 行 descriptor_synced_utc 在 12:58:55.2741510 至 12:58:55.2749848 UTC。记录时间晚于首次采样，不能据此认定首次同步完成后页面会自动更新。下一步在同一宿主进程保留初始采样并单独观察同步后的刷新，不代替首次结果。
 
 [再次打开的首页](warm-overview.png) 使用审计主动选择的合成游戏，不能证明自动记住上次选择或真实鼠标命中。中文一键入口调用 GameSaveCenter-Run.cmd，退出 0，2357 通过、78 跳过、0 失败。安装报告 artifacts/p15-86bd1e0f8-report.txt。独立分支未触发双 SDK。
+
+## 0cedb91ba 同进程自动刷新
+
+[初始检查](passive-synthetic-selection.json) 共 58 次，Playnite 已找到目标，已加载快照和选框均为 0。采集首帧后停留首页，未手动刷新或赋值选择。[逐次观测](passive-synthetic-passive-refresh.json) 起点没有选择，5393 ms 时快照与选框均为 8 项，目标在快照、列表、选框中均匹配，并已选中。这是首帧采集之后的观察时长，不能换算成应用启动耗时。
+
+[切页记录](passive-shared-picker-embedded-checks.json) 的起点仍是未选择，随后六页均有选择。记录没有对比随后六页的具体 ID，不能替代再次打开时的七页保留验收。
+
+中文一键入口调用 GameSaveCenter-Run.cmd，退出 0，2357 通过、78 跳过、0 失败。隔离安装及启动通过，报告 artifacts/p15-0cedb91ba-report.txt。独立分支未触发双 SDK。
