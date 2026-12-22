@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Controls;
 using GameSaveCenter.Playnite.ViewModels;
 using GameSaveCenter.Playnite.Views;
 using Newtonsoft.Json.Linq;
@@ -31,6 +32,8 @@ internal static partial class RealHostUiAuditService
         Directory.CreateDirectory(directory);
         var results = new List<object>();
         var detailResults = new List<object>();
+        var artResults = new List<object>();
+        var artMode = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_VISUAL_ART");
         try
         {
             var window = Window.GetWindow(dashboard);
@@ -40,7 +43,11 @@ internal static partial class RealHostUiAuditService
                 || !string.Equals(process.ProcessName, "Playnite.DesktopApp", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("The selected window is not the embedded in-process Playnite desktop.");
 
-            var games = await ReadHostedHistoryFixturesAsync(requested);
+            var fixture = await ReadHostedHistoryFixturesAsync(requested);
+            var games = fixture["games"] as JObject ?? throw new InvalidOperationException("The fixture manifest has no games.");
+            var art = fixture["visualArt"] as JObject;
+            if (!string.IsNullOrEmpty(artMode) && !string.Equals((string?)art?["mode"], artMode, StringComparison.Ordinal))
+                throw new InvalidOperationException("The hosted history artwork mode did not match its isolated seed evidence.");
             if (!Guid.TryParse((string?)games["A1"], out var a) || !Guid.TryParse((string?)games["B7"], out var b) || a == Guid.Empty || b == Guid.Empty || a == b)
                 throw new InvalidOperationException("The fixture manifest does not declare two distinct game IDs.");
             var model = dashboard.ViewModelForAudit;
@@ -60,6 +67,22 @@ internal static partial class RealHostUiAuditService
                     {
                         results.Add(new { target.Label, target.Id, target.Count, Status = "history-count-or-selection-not-verified" });
                         continue;
+                    }
+
+                    if (art != null)
+                    {
+                        var withB7 = target.Label == "B7";
+                        var cover = model.GetLibraryArtwork(target.Id.ToString("D"), cover: true);
+                        var background = model.GetLibraryArtwork(target.Id.ToString("D"), cover: false);
+                        var expectBackground = withB7 && artMode == "full";
+                        var expectCover = withB7 && (artMode == "full" || artMode == "cover-only");
+                        var deadline = DateTime.UtcNow.AddSeconds(5);
+                        while (expectBackground && model.SelectedGameBackground == null && DateTime.UtcNow < deadline)
+                            await Task.Delay(50);
+                        if ((model.SelectedGameBackground != null) != expectBackground
+                            || (cover != null && File.Exists(cover)) != expectCover
+                            || (background != null && File.Exists(background)) != expectBackground)
+                            throw new InvalidOperationException("The isolated SDK artwork did not reach the selected game's production data source.");
                     }
 
                     foreach (var size in new[] { (1600d, 900d), (1280d, 800d), (980d, 640d), (620d, 500d) })
@@ -99,7 +122,8 @@ internal static partial class RealHostUiAuditService
                             RequiredWindowHeight = size.Item2 + window.ActualHeight - dashboard.ActualHeight });
                         if (target.Label == "B7")
                         {
-                            detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png), target.Id, dimensionMatch));
+                            detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png),
+                                target.Id, dimensionMatch, art, artResults));
                             if (size == (1280d, 800d))
                                 await CaptureHostedHistoryFourthRowAsync(dashboard, directory, target.Id, dimensionMatch, theme);
                         }
@@ -156,6 +180,8 @@ internal static partial class RealHostUiAuditService
         {
             UiDiagnosticsExporters.WriteJson(results, Path.Combine(directory, "fixture-captures.json"));
             UiDiagnosticsExporters.WriteJson(detailResults, Path.Combine(directory, "detail-captures.json"));
+            if (!string.IsNullOrEmpty(artMode))
+                UiDiagnosticsExporters.WriteJson(artResults, Path.Combine(directory, "v1-art-observations.json"));
         }
     }
 
@@ -164,7 +190,8 @@ internal static partial class RealHostUiAuditService
     // Replay the existing compact UI button on the verified embedded host. These pictures
     // are not initial-screen measurements or evidence of physical input.
     private static async Task<object> CaptureHostedHistoryDetailsAsync(
-        DashboardView dashboard, string directory, string stem, Guid gameId, bool requestedSizeMatched)
+        DashboardView dashboard, string directory, string stem, Guid gameId, bool requestedSizeMatched,
+        JObject? art, List<object> artResults)
     {
         const string input = "verified-host-routed-button-click; not physical input";
         var saves = FindVisualChildren<SaveCenterView>(dashboard).FirstOrDefault(view => view.IsVisible);
@@ -231,7 +258,7 @@ internal static partial class RealHostUiAuditService
                         {
                             closeLabel = Label(genuineClose);
                             closeControl = genuineClose.Name;
-                            opened = SaveVariant("open");
+                            opened = await SaveOpenedVariantAsync();
                         }
                     }
                 }
@@ -293,7 +320,7 @@ internal static partial class RealHostUiAuditService
                             && HasHostedViewportArea(inspector, dashboard) && WideVersionIdInViewport();
                         focusOnClose = close.IsKeyboardFocusWithin;
                         if (reopenedWithSameSelection)
-                            opened = SaveVariant("open");
+                            opened = await SaveOpenedVariantAsync();
                         wideStatus = !reopenedWithSameSelection ? "wide-reopen-or-selection-unverified"
                             : !focusOnReopen || !focusOnClose ? "wide-keyboard-focus-restoration-unverified"
                             : "verified-existing-wide-toggle";
@@ -409,6 +436,48 @@ internal static partial class RealHostUiAuditService
         bool SameSelection() => HostedHistoryMatches(dashboard, gameId, 7)
             && string.Equals((grid?.SelectedItem as BackupVersionDto)?.BackupId, selected, StringComparison.Ordinal);
 
+        async Task<string> SaveOpenedVariantAsync()
+        {
+            if (art == null)
+                return SaveVariant("open");
+
+            var model = dashboard.ViewModelForAudit;
+            var mode = (string?)art["mode"];
+            var full = mode == "full";
+            var image = FindVisualChildren<AsyncThumbnailImage>(inspector).FirstOrDefault(candidate =>
+                AutomationProperties.GetName(candidate) == "存档封面预览");
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (full && (model.CurrentBackupCover.State != BackupCoverState.Available || image?.Source == null)
+                && DateTime.UtcNow < deadline)
+                await Task.Delay(50);
+            await WaitForRenderAsync(dashboard.Dispatcher);
+            var cover = model.CurrentBackupCover;
+            var decoded = image?.Source != null && image.PreviewState == "Ready";
+            var imageInViewport = decoded && HasHostedViewportArea(image!, dashboard);
+            var selectedMatches = SelectedFixtureMatches();
+            var valid = selectedMatches && (model.SelectedGameBackground != null) == full
+                && (full ? cover.State == BackupCoverState.Available && cover.MediaId == "gsc-v1-visual-b7-cover" && decoded
+                    : cover.State == BackupCoverState.None && !decoded);
+            var png = SaveVariant("open");
+            artResults.Add(new
+            {
+                Commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"),
+                Mode = mode, Stem = stem, Image = png, GameId = gameId, GameKey = (string?)art["gameKey"],
+                SelectedBackupId = selected, RequestedSizeMatched = requestedSizeMatched,
+                ActualWidth = dashboard.ActualWidth, ActualHeight = dashboard.ActualHeight,
+                ParentScrollOffset = scroll?.VerticalOffset, InspectorOpen = inspector.IsVisible,
+                ShellBackgroundDecoded = model.SelectedGameBackground != null,
+                // On the unmodified History baseline the cover is a verified SDK source, not a required new view slot.
+                SdkGameCoverAvailable = (string?)art["assets"]?["cover"]?["sdkReference"] is { Length: > 0 },
+                VersionCoverState = cover.State.ToString(), VersionCoverDecoded = decoded,
+                VersionCoverInViewport = imageInViewport, Status = valid ? "verified" : "art-or-selection-unverified"
+            });
+            return png;
+
+            bool SelectedFixtureMatches() => SameSelection() &&
+                string.Equals(selected, (string?)art["selectedVersion"], StringComparison.Ordinal);
+        }
+
         string SaveVariant(string state)
         {
             var png = Path.Combine(directory, stem + "-details-" + state + ".png");
@@ -461,7 +530,7 @@ internal static partial class RealHostUiAuditService
                 if (!Guid.TryParse((string?)document["runId"], out var actual) || actual != run
                     || !string.Equals((string?)document["status"], "seeded", StringComparison.Ordinal))
                     throw new InvalidOperationException("The fixture manifest run was not verified.");
-                return document["games"] as JObject ?? throw new InvalidOperationException("The fixture manifest has no games.");
+                return document;
             }
             await Task.Delay(150);
         } while (DateTime.UtcNow < deadline);

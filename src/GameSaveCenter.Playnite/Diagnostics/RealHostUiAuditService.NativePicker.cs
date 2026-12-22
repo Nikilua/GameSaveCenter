@@ -318,7 +318,8 @@ internal static partial class RealHostUiAuditService
                     HitWindow = heldWindow.ToInt64(), PointerOwner = pointerOwner,
                     NativeCapture = PickerNative.GetCapture().ToInt64(),
                     WpfCapture = PickerRoute(Mouse.Captured as DependencyObject),
-                    DirectlyOver = PickerRoute(Mouse.DirectlyOver as DependencyObject) };
+                    DirectlyOver = PickerRoute(Mouse.DirectlyOver as DependencyObject),
+                    OwnedPlayniteDialog = ObservePlayniteMessageBox(heldForeground, foregroundOwner) };
                 RequirePicker(window.IsActive && heldForeground == hwnd && pointerReady && held.X == px.X
                     && held.Y == px.Y && heldWindow == hwnd,
                     "The verified Playnite pointer target changed while the button was down.");
@@ -360,6 +361,36 @@ internal static partial class RealHostUiAuditService
             if (inserted == 1 && PickerNative.GetForegroundWindow() == hwnd && field.IsKeyboardFocused)
                 PickerNative.Send(PickerNative.Escape(2));
             RequirePicker(inserted == 2, "Windows rejected or only partially accepted Escape.");
+        }
+
+        object? ObservePlayniteMessageBox(IntPtr foreground, uint owner)
+        {
+            // Observe only the actual Playnite SDK host's message box in the guarded
+            // synthetic profile. Never dismiss it or invoke a dialog action.
+            if (foreground == IntPtr.Zero || foreground == hwnd || owner != (uint)process.Id) return null;
+            var modal = Application.Current.Windows.OfType<Window>().FirstOrDefault(candidate =>
+                candidate.IsVisible && candidate.GetType().Name == "MessageBoxWindow"
+                && new WindowInteropHelper(candidate).Handle == foreground);
+            if (modal == null) return null;
+            var stack = (new StackTrace(false).GetFrames() ?? Array.Empty<StackFrame>())
+                .Select(frame => frame.GetMethod()).Where(method =>
+                {
+                    var name = method?.DeclaringType?.Namespace;
+                    return name != null && (name.StartsWith("Playnite", StringComparison.Ordinal)
+                        || name.StartsWith("GameSaveCenter", StringComparison.Ordinal));
+                }).Select(method => method!.DeclaringType!.FullName + "." + method.Name).Take(22).ToArray();
+            return new
+            {
+                Type = modal.GetType().FullName, Title = ShortText(modal.Title),
+                Owner = new WindowInteropHelper(modal).Owner.ToInt64(),
+                Labels = FindVisualChildren<TextBlock>(modal).Select(text => ShortText(text.Text))
+                    .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct().Take(8).ToArray(),
+                Buttons = FindVisualChildren<Button>(modal).Select(button => ShortText(button.Content as string))
+                    .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct().Take(8).ToArray(),
+                HostCallStack = stack
+            };
+
+            static string ShortText(string? value) => (value ?? "").Length > 300 ? value!.Substring(0, 300) : value ?? "";
         }
 
         bool SameInputDesktop()

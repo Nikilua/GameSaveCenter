@@ -109,6 +109,7 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                 throw new InvalidOperationException("The backup smoke requires a fresh two-game library on an ephemeral runner.");
             if (historyFixture && before.Count != 0)
                 throw new InvalidOperationException("The history comparison requires a new synthetic game library.");
+            var artMode = PrepareHistoryArtwork(directory, historyFixture, catalog.Count >= 2 ? catalog[1] : catalog[0]);
             var knownIds = new HashSet<string>(before.Select(game => game.GameId).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var knownNames = new HashSet<string>(before.Select(game => game.Name).Where(value => !string.IsNullOrWhiteSpace(value))!, StringComparer.OrdinalIgnoreCase);
             var addedCount = 0;
@@ -137,6 +138,9 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                 throw new InvalidOperationException("The history comparison requires same-name games with distinct Playnite IDs.");
             if (equal && (second?.Source?.Name != "Steam (synthetic only)" || second.GameId != "2147483647"))
                 throw new InvalidOperationException("The same-name B must have its distinct synthetic platform source.");
+            if (artMode != null)
+                Require(string.IsNullOrEmpty(first!.CoverImage) && string.IsNullOrEmpty(first.BackgroundImage),
+                    "A1 must stay the separate same-name no-art control.");
             WriteManifest(manifestPath, new SeedManifest
             {
                 Status = presentCount == catalog.Count ? "seeded" : "partial",
@@ -150,6 +154,11 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
                     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown",
                 HistoryGameA = first?.Id.ToString("D") ?? string.Empty,
                 HistoryGameB = second?.Id.ToString("D") ?? string.Empty,
+                HistoryArtMode = artMode ?? string.Empty,
+                HistoryGameBCover = artMode != null ? second!.CoverImage ?? string.Empty : string.Empty,
+                HistoryGameBBackground = artMode != null ? second!.BackgroundImage ?? string.Empty : string.Empty,
+                HistoryGameBCoverSha256 = artMode != null ? ConfirmHistoryArtwork(second!.CoverImage, artMode != "none", "v1-game-cover.png", directory) : string.Empty,
+                HistoryGameBBackgroundSha256 = artMode != null ? ConfirmHistoryArtwork(second!.BackgroundImage, artMode == "full", "v1-game-background.png", directory) : string.Empty,
                 CompletedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
             });
             if (smoke && presentCount == 2 && addedCount == ((cold && coldPhase != "0") || (equal && equalPhase == "after") ? 0 : 2) && after.Count == 2)
@@ -191,6 +200,11 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
             .Append("\"runId\":\"").Append(Escape(manifest.RunId)).Append("\",")
             .Append("\"historyGameA\":\"").Append(Escape(manifest.HistoryGameA)).Append("\",")
             .Append("\"historyGameB\":\"").Append(Escape(manifest.HistoryGameB)).Append("\",")
+            .Append("\"historyArtMode\":\"").Append(Escape(manifest.HistoryArtMode)).Append("\",")
+            .Append("\"historyGameBCover\":\"").Append(Escape(manifest.HistoryGameBCover)).Append("\",")
+            .Append("\"historyGameBBackground\":\"").Append(Escape(manifest.HistoryGameBBackground)).Append("\",")
+            .Append("\"historyGameBCoverSha256\":\"").Append(Escape(manifest.HistoryGameBCoverSha256)).Append("\",")
+            .Append("\"historyGameBBackgroundSha256\":\"").Append(Escape(manifest.HistoryGameBBackgroundSha256)).Append("\",")
             .Append("\"requestedCount\":").Append(manifest.RequestedCount).Append(',')
             .Append("\"presentCount\":").Append(manifest.PresentCount).Append(',')
             .Append("\"addedCount\":").Append(manifest.AddedCount).Append(',')
@@ -216,6 +230,11 @@ public sealed partial class HostAuditSeederPlugin : GenericPlugin
         public int AddedCount { get; set; }
         public string HistoryGameA { get; set; } = string.Empty;
         public string HistoryGameB { get; set; } = string.Empty;
+        public string HistoryArtMode { get; set; } = string.Empty;
+        public string HistoryGameBCover { get; set; } = string.Empty;
+        public string HistoryGameBBackground { get; set; } = string.Empty;
+        public string HistoryGameBCoverSha256 { get; set; } = string.Empty;
+        public string HistoryGameBBackgroundSha256 { get; set; } = string.Empty;
         public string[] GameIds { get; set; } = Array.Empty<string>();
         public string AssemblyIdentity { get; set; } = string.Empty;
         public string CompletedUtc { get; set; } = string.Empty;
