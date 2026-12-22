@@ -1,3 +1,9 @@
+## 2026-12-22 同内容恢复通过，继续核对选框 Windows 路由
+
+候选 `685ce33aa1a1b2626b3cc818c77b3a24f87a271e` [真实 Playnite](https://github.com/Nikilua/GameSaveCenter/actions/runs/50838455096/artifacts/17455132429) 重启前恢复 v1，重启后经正式界面撤销到 v2；两处 SHA 与同名 B 哨兵一致。真实 Windows CLI、同提交根入口与双 SDK 均通过。选框深浅两组首次 620 输入按下已送达系统，未收到客户区路由，放开前指针/窗口守卫失败；同进程较大的视口前置失败不当作独立点击结论。只在同隔离输入桌面且焦点或捕获仍归原 Playnite HWND 时清理本探针单独送入的按下，补记录前后台句柄、屏幕坐标、捕获、键位与真实路由。受损归档负测改为断言实际字节差异触发拒绝，保留锁及文件/索引不变校验。进入历史改前样本准备，不以旧通过代替后续候选。
+
+
+
 ## 2026-12-21 真宿主和 Windows 路径拒绝的复验
 
 候选 `84185202` 的[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741839885/job/156579176994)和[双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741840015)通过。[真实 Windows CLI](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741839885/job/156579176917)确认本机同一 ZIP 的斜杠表达不同会被误拒；保留同游戏、完整 ZIP 路径及逐字节匹配和锁要求。独立[宿主恢复探针](https://github.com/Nikilua/GameSaveCenter/actions/runs/50741839885/artifacts/17413256601)通过两个原 ZIP 的内容检验后，在 ZIP 集合比较误停，未实际覆盖或撤销。探针也规范化路径，仍严格要求正好两个不同原档。六份选框报告已通过渲染坐标和 WPF 路由预检，系统接收输入提交后，Playnite 与插件均未观察到按键路由或 Click；增加同窗口非客户区判定、按下/松开分开送入及原始消息诊断，不补发应用 Click。新候选待实际验收。

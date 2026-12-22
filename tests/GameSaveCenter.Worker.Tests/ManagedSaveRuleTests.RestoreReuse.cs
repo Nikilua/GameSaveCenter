@@ -94,26 +94,41 @@ public sealed partial class ManagedSaveRuleTests
         var current = Digest(file);
         await Backup();
         var v2 = Assert.Single(await store.GetBackupVersionsAsync(Id, token), row => row.BackupId != v1.BackupId);
+        string originalMember;
+        long originalLength;
         using (var zip = ZipFile.Open(v2.ArchivePath, ZipArchiveMode.Update))
         {
             var entry = Assert.Single(zip.Entries);
+            originalMember = entry.FullName;
+            originalLength = entry.Length;
             using var stream = entry.Open();
             var firstByte = stream.ReadByte();
             Assert.True(firstByte >= 0);
             stream.Position = 0;
             stream.WriteByte((byte)(firstByte ^ 1)); // Same member name and decompressed size.
         }
+        using (var zip = ZipFile.OpenRead(v2.ArchivePath))
+        {
+            var entry = Assert.Single(zip.Entries);
+            Assert.Equal(originalMember, entry.FullName);
+            Assert.Equal(originalLength, entry.Length);
+            using var stream = entry.Open();
+            Assert.NotEqual(current, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)));
+        }
         var corruptDigest = Digest(v2.ArchivePath);
         var result = await Call<TaskStatusDto>(MessageTypes.RestoreExecute,
             new RestoreRequestDto { PlayniteId = Id, BackupId = v1.BackupId, ConfirmedCurrentSnapshot = true, ConfirmedGameClosed = true });
         Assert.Equal(TaskState.Failed, result.State);
         Assert.Equal("RESTORE_PRERESTORE_FAILED", result.ErrorCode);
+        Assert.Contains("已有保护档内容与当前文件字节不一致", result.ErrorMessage);
         Assert.False(result.RestoreReport!.PreRestoreCreated);
         Assert.False(result.RestoreReport.PreRestoreReused);
         Assert.Equal(current, Digest(file)); Assert.Equal(b, Digest(outside));
         Assert.Equal(corruptDigest, Digest(v2.ArchivePath));
         Assert.Null(await store.GetLatestRestoreReuseAsync(Id, null, token));
-        Assert.Equal(2, (await store.GetBackupVersionsAsync(Id, token)).Count);
+        var unchanged = await store.GetBackupVersionsAsync(Id, token);
+        Assert.Equal(2, unchanged.Count);
+        Assert.False(Assert.Single(unchanged, row => row.BackupId == v2.BackupId).IsLocked);
         output.WriteLine("Same-size corrupt canonical v2 ZIP, protected inventory unchanged: no pin, no recovery record, no live writes.");
     }
 

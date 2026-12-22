@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,6 +35,8 @@ internal static partial class RealHostUiAuditService
         var stage = "preflight";
         var desk = IntPtr.Zero;
         var hwnd = IntPtr.Zero;
+        string? desktopName = null;
+        string? threadDesktopName = null;
         using var process = Process.GetCurrentProcess();
         var commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT");
         var scale = GetRenderScale(dashboard);
@@ -84,7 +87,11 @@ internal static partial class RealHostUiAuditService
                 "Exact requested viewport or interactive Windows session is unavailable.");
             desk = PickerNative.OpenInputDesktop(0, false, 1); // DESKTOP_READOBJECTS, no switching
             hwnd = new WindowInteropHelper(window).Handle;
-            RequirePicker(desk != IntPtr.Zero && hwnd != IntPtr.Zero, "No interactive desktop or actual Playnite HWND.");
+            desktopName = PickerNative.DesktopName(desk);
+            threadDesktopName = PickerNative.DesktopName(PickerNative.GetThreadDesktop(PickerNative.GetCurrentThreadId()));
+            RequirePicker(desk != IntPtr.Zero && hwnd != IntPtr.Zero && desktopName != null
+                && string.Equals(desktopName, threadDesktopName, StringComparison.OrdinalIgnoreCase),
+                "No matching interactive desktop and Playnite HWND.");
             window.Activate(); // No forced focus, session switching, or privilege changes.
             await WaitForRenderAsync(dashboard.Dispatcher);
             EnsureForeground();
@@ -198,7 +205,8 @@ internal static partial class RealHostUiAuditService
             UiDiagnosticsExporters.WriteJson(new
             {
                 Status = status, Stage = stage, Failure = failure, Commit = commit, Process = process.Id,
-                WindowHandle = hwnd.ToInt64(), Input = "Windows SendInput; not physical hardware",
+                WindowHandle = hwnd.ToInt64(), Desktop = desktopName, ThreadDesktop = threadDesktopName,
+                Input = "Windows SendInput; not physical hardware",
                 RequestedWidth = width, RequestedHeight = height, ActualWidth = dashboard.ActualWidth,
                 ActualHeight = dashboard.ActualHeight, theme, scale, photo, Rows = rows
             }, report);
@@ -206,12 +214,21 @@ internal static partial class RealHostUiAuditService
 
         void EnsureForeground()
         {
-            RequirePicker(window.IsVisible && window.IsActive && PickerNative.GetCursorPos(out _)
-                && PickerNative.GetForegroundWindow() == hwnd
-                && PickerNative.GetWindowThreadProcessId(hwnd, out var owner) == PickerNative.GetCurrentThreadId()
-                && owner == (uint)process.Id && Mouse.Captured == null
-                && new[] { 1, 2, 0x10, 0x11, 0x12, 0x5B, 0x5C }.All(k => PickerNative.GetAsyncKeyState(k) >= 0),
-                "The verified Playnite window is no longer the sole foreground input target.");
+            var foreground = PickerNative.GetForegroundWindow();
+            var foregroundThread = PickerNative.GetWindowThreadProcessId(foreground, out var owner);
+            var heldKeys = new[] { 1, 2, 0x10, 0x11, 0x12, 0x5B, 0x5C }
+                .Where(k => PickerNative.GetAsyncKeyState(k) < 0).ToArray();
+            var cursorReady = PickerNative.GetCursorPos(out var cursor);
+            if (!window.IsVisible || !window.IsActive || !cursorReady || foreground != hwnd
+                || foregroundThread != PickerNative.GetCurrentThreadId() || owner != (uint)process.Id
+                || Mouse.Captured != null || heldKeys.Length != 0)
+            {
+                rows.Add(new { stage, Guard = "before-input", window.IsVisible, window.IsActive,
+                    CursorReady = cursorReady, cursor.X, cursor.Y, Foreground = foreground.ToInt64(), Owner = owner,
+                    ForegroundThread = foregroundThread, ExpectedThread = PickerNative.GetCurrentThreadId(),
+                    HeldKeys = heldKeys, Capture = PickerRoute(Mouse.Captured as DependencyObject) });
+                throw new InvalidOperationException("The verified Playnite window is no longer the sole foreground input target.");
+            }
         }
 
         async Task MouseClick(ButtonBase target, Point point)
@@ -240,7 +257,10 @@ internal static partial class RealHostUiAuditService
             RequirePicker(source != null, "The Playnite window has no WPF native message source.");
             HwndSourceHook observeNative = (IntPtr _, int message, IntPtr hit, IntPtr __, ref bool handled) =>
             {
-                if (message == 0x0201 || message == 0x0202 || message == 0x00A1 || message == 0x00A2)
+                // Mouse activation, hit testing, capture/cancel and client/non-client click traffic.
+                if (nativeMessages.Count < 32 && (message == 0x0021 || message == 0x0084 || message == 0x0215
+                    || message == 0x001F || message == 0x0201 || message == 0x0202 || message == 0x0203
+                    || message == 0x00A1 || message == 0x00A2))
                     nativeMessages.Add(new { Message = $"0x{message:X4}", HitOrButtons = hit.ToInt64(), HandledAtHook = handled });
                 return IntPtr.Zero; // Read-only: never handles or redirects a host message.
             };
@@ -270,7 +290,8 @@ internal static partial class RealHostUiAuditService
             }
             target.AddHandler(ButtonBase.ClickEvent, click, true);
             source!.AddHook(observeNative);
-            uint downSubmitted = 0, upSubmitted = 0;
+            uint downSubmitted = 0, upSubmitted = 0, releaseSubmitted = 0;
+            object? heldTarget = null;
             bool? nativeDownObserved = null;
             bool? wpfDownObserved = null;
             long? nativeHit = null;
@@ -287,7 +308,20 @@ internal static partial class RealHostUiAuditService
                 await Task.Delay(100);
                 nativeDownObserved = PickerNative.GetAsyncKeyState(1) < 0;
                 wpfDownObserved = Mouse.LeftButton == MouseButtonState.Pressed;
-                RequirePicker(SameNativePoint(), "The verified Playnite pointer target changed while the button was down.");
+                var pointerReady = PickerNative.GetCursorPos(out var held);
+                var heldWindow = pointerReady ? PickerNative.WindowFromPoint(held) : IntPtr.Zero;
+                var heldForeground = PickerNative.GetForegroundWindow();
+                PickerNative.GetWindowThreadProcessId(heldWindow, out var pointerOwner);
+                PickerNative.GetWindowThreadProcessId(heldForeground, out var foregroundOwner);
+                heldTarget = new { window.IsActive, PointerReady = pointerReady, held.X, held.Y,
+                    Foreground = heldForeground.ToInt64(), ForegroundOwner = foregroundOwner,
+                    HitWindow = heldWindow.ToInt64(), PointerOwner = pointerOwner,
+                    NativeCapture = PickerNative.GetCapture().ToInt64(),
+                    WpfCapture = PickerRoute(Mouse.Captured as DependencyObject),
+                    DirectlyOver = PickerRoute(Mouse.DirectlyOver as DependencyObject) };
+                RequirePicker(window.IsActive && heldForeground == hwnd && pointerReady && held.X == px.X
+                    && held.Y == px.Y && heldWindow == hwnd,
+                    "The verified Playnite pointer target changed while the button was down.");
                 upSubmitted = PickerNative.Send(PickerNative.MouseButton(4));
                 RequirePicker(upSubmitted == 1, "Windows rejected the mouse-up packet.");
                 await AwaitPicker(() => clickCount > 0, "The real button did not receive a click.");
@@ -297,9 +331,12 @@ internal static partial class RealHostUiAuditService
             }
             finally
             {
-                // In the isolated lane, never send a recovery packet to a different foreground target.
-                if (downSubmitted == 1 && upSubmitted == 0 && SameNativePoint())
-                    PickerNative.Send(PickerNative.MouseButton(4));
+                // The trusted ephemeral runner had no held buttons before our packet. Undo only
+                // our held button, even if the pointer moved. No second down, focus forcing or UI click.
+                if (downSubmitted == 1 && upSubmitted == 0 && PickerNative.GetAsyncKeyState(1) < 0
+                    && (PickerNative.GetForegroundWindow() == hwnd || PickerNative.GetCapture() == hwnd)
+                    && SameInputDesktop())
+                    releaseSubmitted = PickerNative.Send(PickerNative.MouseButton(4));
                 source.RemoveHook(observeNative);
                 target.RemoveHandler(ButtonBase.ClickEvent, click);
                 foreach (var routedEvent in events)
@@ -309,11 +346,9 @@ internal static partial class RealHostUiAuditService
                 }
                 rows.Add(new { stage, NativeHit = nativeHit, DownSubmitted = downSubmitted, UpSubmitted = upSubmitted,
                     NativeDownObserved = nativeDownObserved, WpfDownObserved = wpfDownObserved,
+                    HeldTarget = heldTarget, ReleaseSubmitted = releaseSubmitted,
                     NativeMessages = nativeMessages, ClickCount = clickCount, Events = trace });
             }
-
-            bool SameNativePoint() => window.IsActive && PickerNative.GetForegroundWindow() == hwnd
-                && PickerNative.GetCursorPos(out var held) && held.X == px.X && held.Y == px.Y && NativeWindowAt(px);
         }
 
         void Escape(TextBox field)
@@ -325,6 +360,14 @@ internal static partial class RealHostUiAuditService
             if (inserted == 1 && PickerNative.GetForegroundWindow() == hwnd && field.IsKeyboardFocused)
                 PickerNative.Send(PickerNative.Escape(2));
             RequirePicker(inserted == 2, "Windows rejected or only partially accepted Escape.");
+        }
+
+        bool SameInputDesktop()
+        {
+            var current = PickerNative.OpenInputDesktop(0, false, 1);
+            if (current == IntPtr.Zero) return false;
+            try { return string.Equals(desktopName, PickerNative.DesktopName(current), StringComparison.OrdinalIgnoreCase); }
+            finally { PickerNative.CloseDesktop(current); }
         }
 
         bool NativeWindowAt(PickerNative.Point point) => PickerNative.WindowFromPoint(point) == hwnd;
@@ -385,7 +428,11 @@ internal static partial class RealHostUiAuditService
 
         [DllImport("user32.dll")] internal static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
         [DllImport("user32.dll")] internal static extern bool CloseDesktop(IntPtr desktop);
+        [DllImport("user32.dll")] internal static extern IntPtr GetThreadDesktop(uint threadId);
+        [DllImport("user32.dll", EntryPoint = "GetUserObjectInformationW", CharSet = CharSet.Unicode)]
+        private static extern bool GetUserObjectInformation(IntPtr handle, int index, StringBuilder value, uint bytes, out uint needed);
         [DllImport("user32.dll")] internal static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] internal static extern IntPtr GetCapture();
         [DllImport("user32.dll")] internal static extern uint GetWindowThreadProcessId(IntPtr handle, out uint pid);
         [DllImport("kernel32.dll")] internal static extern uint GetCurrentThreadId();
         [DllImport("user32.dll")] internal static extern IntPtr WindowFromPoint(Point point);
@@ -395,6 +442,13 @@ internal static partial class RealHostUiAuditService
         [DllImport("user32.dll", EntryPoint = "SendMessageW")] private static extern IntPtr SendMessage(
             IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll")] private static extern uint SendInput(uint count, Input[] input, int size);
+
+        internal static string? DesktopName(IntPtr desktop)
+        {
+            if (desktop == IntPtr.Zero) return null;
+            var name = new StringBuilder(256);
+            return GetUserObjectInformation(desktop, 2, name, (uint)(name.Capacity * sizeof(char)), out _) ? name.ToString() : null;
+        }
 
         internal static IntPtr HitTest(IntPtr hwnd, Point point)
             => SendMessage(hwnd, 0x0084, IntPtr.Zero, new IntPtr((point.X & 0xFFFF) | ((point.Y & 0xFFFF) << 16)));
