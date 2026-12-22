@@ -80,6 +80,43 @@ public sealed class CommandDirectoryBehaviorTests
     }
 
     [Fact]
+    public void UnnamedGameWithAnIdIsNotReportedAsAnEmptySelection()
+    {
+        var dashboard = CreateDashboard();
+        var game = new GameStatusDto { PlayniteId = "valid-id", Name = "   " };
+        dashboard.Games.Add(game);
+        var picker = (GamePickerViewModel)GetField(dashboard, "gamePicker")!;
+        SetField(picker, "selectedItem", new GamePickerItem(game));
+        var snapshot = CommandDirectoryContextSnapshot.Capture(dashboard);
+        Assert.Equal("游戏：未命名游戏 · valid-id", CommandDirectoryContextSnapshot.GetTargetDisplay(
+            snapshot, "workspace.saves", CommandDirectoryScope.CurrentGame, WorkspaceKind.Saves));
+    }
+
+    [Fact]
+    public void SameNameGamesShowTheCapturedPlatformAndKeepTheOriginalIdGuard()
+    {
+        var dashboard = CreateDashboard();
+        var steam = new GameStatusDto { PlayniteId = "steam-id", Name = "同名游戏", Platform = GamePlatformKind.Steam };
+        var xbox = new GameStatusDto { PlayniteId = "xbox-id", Name = steam.Name, Platform = GamePlatformKind.Xbox };
+        dashboard.Games.Add(steam);
+        dashboard.Games.Add(xbox);
+        var picker = (GamePickerViewModel)GetField(dashboard, "gamePicker")!;
+        SetField(picker, "selectedItem", new GamePickerItem(steam));
+        var snapshot = CommandDirectoryContextSnapshot.Capture(dashboard);
+        SetField(picker, "selectedItem", new GamePickerItem(xbox));
+        const string id = CommandDirectoryCatalog.RestoreReviewId;
+        const CommandDirectoryScope scope = CommandDirectoryScope.CurrentGame;
+        var preview = CommandDirectoryContextSnapshot.GetPreview(snapshot, id, scope, WorkspaceKind.Saves);
+        Assert.Contains("同名游戏 · Steam", preview);
+        Assert.DoesNotContain("Xbox", preview);
+        Assert.Contains("steam-id", CommandDirectoryContextSnapshot.GetTargetDisplay(snapshot, id, scope, WorkspaceKind.Saves));
+        Assert.NotNull(CommandDirectoryContextSnapshot.GetUnavailableReason(snapshot, dashboard, id, scope));
+        var next = CommandDirectoryContextSnapshot.Capture(dashboard);
+        Assert.Contains("同名游戏 · Xbox", CommandDirectoryContextSnapshot.GetTargetDisplay(next, id, scope, WorkspaceKind.Saves));
+        Assert.Null(CommandDirectoryContextSnapshot.GetUnavailableReason(next, dashboard, id, scope));
+    }
+
+    [Fact]
     public void ContextSnapshotShowsCapturedTargetsAndRequiresReselectionWhenTheyChangeOrDisappear()
     {
         var dashboard = CreateDashboard();
