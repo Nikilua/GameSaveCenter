@@ -18,8 +18,11 @@ if ($commit -cnotmatch '^[0-9a-f]{40}$' -or $commit -cne $env:GSC_BLUEPRINT_EXPE
     throw '不是已授权 PR 的精确检出。'
 }
 . (Join-Path $root 'scripts/PlayniteHostIsolation.ps1')
-$evidence = Join-Path $root "artifacts/ui-qa/blueprint-history-art/$Mode"
-New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+$evidenceRoot = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path (Join-Path $root 'artifacts/ui-qa/blueprint-history-art') -ScopeRootName 'artifacts'
+New-Item -ItemType Directory -Path $evidenceRoot -Force | Out-Null
+# The audit helper requires a nonexistent output and creates it itself.
+$evidence = Get-GscHostAuditOutputPath -RepositoryRoot $root -Output (Join-Path $evidenceRoot $Mode)
+$startupFailure = Join-Path $evidenceRoot "$Mode-startup-failure-$([Guid]::NewGuid().ToString('N')).json"
 $proof = [ordered]@{
     Commit = $commit; Mode = $Mode; Theme = $Theme
     Status = 'not-verified'; Scope = '100% DPI; private Playnite library; in-app rendering, not desktop or OS input'
@@ -39,11 +42,24 @@ try {
     $env:TEMP = $temp
     $env:TMP = $temp
     Remove-Item Env:GSC_UI_AUDIT_REAL_PICKER_POINTER -ErrorAction SilentlyContinue
-    @{
+    $isolatedHostConfig = @{
         FirstTimeWizardComplete = $true
         DatabasePath = Join-Path $marker.Path 'library'
         AutoBackupEnabled = $false
-    } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
+    }
+    # The pinned host's known administrator startup modal obscures the fixture.
+    # Only the freshly created private profile uses this preference, never the OS or other profiles.
+    if (-not $IsWindows -or $env:GSC_UI_AUDIT_COMMIT -cne $commit) {
+        throw '管理员提示偏好只适用于通过身份核验的一次性托管 Windows 隔离配置。'
+    }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+        if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            $isolatedHostConfig['ShowElevatedRightsWarning'] = $false
+        }
+    } finally { $identity.Dispose() }
+    $isolatedHostConfig | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
     $pluginConfig = Join-Path $marker.Path 'ExtensionsData/66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
     New-Item -ItemType Directory -Path $pluginConfig | Out-Null
     @{
@@ -143,8 +159,14 @@ catch {
     throw
 }
 finally {
-    $proof | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $evidence 'v1-hosted-art-validation.json') -Encoding utf8
     $env:TEMP = $oldTemp
     $env:TMP = $oldTmp
     $env:GSC_UI_AUDIT_REAL_PICKER_POINTER = $oldInput
+    if (Test-Path -LiteralPath $evidence -PathType Container) {
+        $validationPath = Join-Path $evidence 'v1-hosted-art-validation.json'
+    }
+    else {
+        $validationPath = $startupFailure
+    }
+    $proof | ConvertTo-Json -Depth 8 | Out-File -LiteralPath $validationPath -Encoding utf8 -NoClobber
 }

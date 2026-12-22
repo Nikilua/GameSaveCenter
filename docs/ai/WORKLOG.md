@@ -1,3 +1,7 @@
+## 2026-12-22 真实历史图片和选框隔离前置修正
+
+候选 `4b0331a` [双 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50941180713) 均成功；[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50941180722/job/157257530385) 与 P0 Windows 成功。深浅真实选框原始报告均确认同 PID Playnite 管理员启动提示（`MessageBoxWindow`，官方 adminfaq、OK/Don't Show Again）夺走输入；仅对已验证一次性托管 Windows 宽屏新配置预设该提示偏好，未点击、关闭未知窗口、改变系统权限或改产品。深浅各两种历史图片在真实宿主前因包装脚本提前创建输出叶目录，被防覆写规则拒绝（job 157257530286/475）；仅创建父目录，让原审计自行创建叶目录，早期失败独立留痕，保留所有原图、身份和断言门禁。系统高对比 job 157257530251 的原始状态无预配置方案，尚未切换主题，不作真系统高对比通过结论。本候选不含 V1 产品布局，真实前图仍待此提交复验。
+
 ## 2026-12-22 历史页改前的真宿主带图样本
 
 原界面不变。只在一次性深浅宽屏 Playnite 以 SDK 导入合成背景/封面，Worker 索引同一 B7 的指定版本截图；全图、仅封面分别用新隔离档，分别记录相同 B7/版本的开关详情、PNG、宽度、100% DIP、首屏行数和滚动位移。已有无图样本继续沿用同一采集结构。仅封面在旧版未必可见，不以索引存在冒充显示。候选 `8797b692` [深色原始选框报告](https://github.com/Nikilua/GameSaveCenter/actions/runs/50939869071/artifacts/17498085766) 证明按下后同一 Playnite 进程的 `MessageBoxWindow` 抢占前台；加入只读的对话框标题、按钮和调用栈诊断，不自动关闭。历史真正的改前样本仍待 Windows 运行；样板产品改动不进入此次证据。
