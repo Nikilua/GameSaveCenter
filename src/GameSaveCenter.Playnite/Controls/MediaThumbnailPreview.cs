@@ -48,6 +48,7 @@ namespace GameSaveCenter.Playnite.Controls
                 VerticalAlignment = VerticalAlignment.Stretch
             };
             image.PreviewStateChanged += OnImagePreviewStateChanged;
+            image.LoadingFeedbackChanged += OnImagePreviewStateChanged;
             image.SetBinding(AsyncThumbnailImage.SourcePathProperty, new System.Windows.Data.Binding(nameof(SourcePath)) { Source = this });
             image.SetBinding(AsyncThumbnailImage.PreviewWidthProperty, new System.Windows.Data.Binding(nameof(PreviewWidth)) { Source = this });
 
@@ -164,7 +165,7 @@ namespace GameSaveCenter.Playnite.Controls
             PreviewState = image.PreviewState;
             PlaceholderText = image.PreviewState switch
             {
-                "Loading" => "正在载入缩略图…",
+                "Loading" => image.IsLoadingFeedbackReady ? "正在载入缩略图…" : string.Empty,
                 "Missing" => "媒体文件不存在",
                 "Failed" => "缩略图损坏或无法读取",
                 "Ready" => string.Empty,
