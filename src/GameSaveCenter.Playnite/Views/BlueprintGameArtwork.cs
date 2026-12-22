@@ -126,12 +126,14 @@ namespace GameSaveCenter.Playnite.Views
 
         internal Rect CoverViewport { get; set; } = new Rect(0, 0, 1, 1);
 
+        private Rect GetViewport(bool cover) => cover ? CoverViewport : new Rect(0, 0, 1, 1);
+
         internal ImageBrush CreateBrush(ImageSource image, bool cover)
             => new ImageBrush(image)
             {
                 Stretch = Stretch.UniformToFill,
                 AlignmentX = cover && CoverViewport.Width < 1 ? AlignmentX.Center : AlignmentX.Right,
-                Viewport = cover ? CoverViewport : new Rect(0, 0, 1, 1)
+                Viewport = GetViewport(cover)
             };
 
         private async void UpdateSource(bool refresh)
@@ -176,9 +178,12 @@ namespace GameSaveCenter.Playnite.Views
                     if (request != generation || source.IsCancellationRequested || gameId != id) return;
                     if (image == null) continue;
                     SetValue(ArtworkUnavailablePropertyKey, false);
-                    if ((current.Fill as ImageBrush)?.ImageSource == image) return;
+                    // A library edit can reuse the same cached bitmap in a different crop.
+                    var isCover = index == 1;
+                    if (current.Fill is ImageBrush existing && existing.ImageSource == image &&
+                        existing.Viewport == GetViewport(isCover)) return;
                     previous.Fill = current.Fill;
-                    current.Fill = CreateBrush(image, index == 1);
+                    current.Fill = CreateBrush(image, isCover);
                     if (!CanAnimate) { StopFade(); return; }
                     var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Slow))
                     {

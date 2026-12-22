@@ -364,6 +364,57 @@ namespace GameSaveCenter.Playnite.Tests
         public void ArtworkDecodeTracksPhysicalWidth(double width, double scale, int expected)
             => Assert.Equal(expected, Views.BlueprintGameArtwork.DecodeWidth(width, scale));
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void CachedArtworkUsesTheLatestRoleForTheSameGame(bool motion)
+        {
+            var path = Path.Combine(root, "shared.png");
+            WritePng(path, 64, 96, 42);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                Window? window = null;
+                try
+                {
+                    var coverOnly = true;
+                    var art = new Views.BlueprintGameArtwork((_, cover) => cover == coverOnly ? path : null)
+                    {
+                        CoverViewport = new Rect(.44, 0, .56, 1),
+                        Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" }
+                    };
+                    art.SetValue(Infrastructure.AdaptiveThemePaletteFactory.MotionEnabledActiveProperty, motion);
+                    window = CreateWindow(art);
+                    window.Show();
+                    var layer = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    System.Windows.Media.ImageBrush Expect(Rect viewport)
+                    {
+                        PumpUntil(art.Dispatcher, () => layer.Fill is System.Windows.Media.ImageBrush brush &&
+                            brush.Viewport == viewport, TimeSpan.FromSeconds(3));
+                        var result = Assert.IsType<System.Windows.Media.ImageBrush>(layer.Fill);
+                        Assert.Equal(viewport, result.Viewport);
+                        return result;
+                    }
+                    var bitmap = Expect(art.CoverViewport).ImageSource;
+                    coverOnly = false;
+                    art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    Assert.Same(bitmap, Expect(new Rect(0, 0, 1, 1)).ImageSource);
+                    coverOnly = true;
+                    art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    Assert.Same(bitmap, Expect(art.CoverViewport).ImageSource);
+                    art.SetValue(Infrastructure.AdaptiveThemePaletteFactory.MotionEnabledActiveProperty, false);
+                    Assert.Equal(1d, layer.Opacity);
+                    Assert.Null(((System.Windows.Shapes.Rectangle)art.Children[0]).Fill);
+                }
+                catch (Exception ex) { error = ex; }
+                finally { window?.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(15)));
+            Assert.Null(error);
+        }
+
         public void Dispose()
         {
             try { Directory.Delete(root, true); }
