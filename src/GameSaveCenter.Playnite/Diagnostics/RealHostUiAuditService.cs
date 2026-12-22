@@ -348,7 +348,10 @@ namespace GameSaveCenter.Playnite.Diagnostics
             var isEmbedded = IsGenuinelyEmbeddedDashboard(dashboard);
             if (kind == AuditHostKind.EmbeddedPlaynite && !isEmbedded)
                 Logger.Warn("Audit origin hint is EmbeddedPlaynite but the dashboard is not hosted by Playnite; classified as controlled.");
-            var fixtureGameSelected = isEmbedded && await SelectSyntheticGameForCaptureAsync(dashboard);
+            var selection = new SyntheticSelectionTrace();
+            var fixtureGameSelected = isEmbedded && await SelectSyntheticGameForCaptureAsync(dashboard, selection);
+            if (selection.Attempts > 0)
+                UiDiagnosticsExporters.WriteJson(selection, Path.Combine(outputRoot, "synthetic-selection.json"));
             var mode = isEmbedded ? CaptureModeKind.EmbeddedCurrent : CaptureModeKind.ControlledHostWindow;
             var metadata = new UiHostMetadata
             {
@@ -419,7 +422,25 @@ namespace GameSaveCenter.Playnite.Diagnostics
             TryDeleteSentinel();
         }
 
-        private static async System.Threading.Tasks.Task<bool> SelectSyntheticGameForCaptureAsync(DashboardView dashboard)
+        internal sealed class SyntheticSelectionTrace
+        {
+            public int Attempts { get; set; }
+            public bool LibraryMatch { get; set; }
+            public bool SnapshotLoaded { get; set; }
+            public int SnapshotGames { get; set; }
+            public bool SnapshotMatch { get; set; }
+            public int PickerItems { get; set; }
+            public bool PickerMatch { get; set; }
+            public bool DashboardMatch { get; set; }
+            public bool? SelectedImmediately { get; set; }
+            public bool? SelectedAfterRender { get; set; }
+            [JsonIgnore]
+            internal Guid? Target { get; set; }
+            internal bool Matches(string? id) => Target.HasValue && Target.Value != Guid.Empty
+                && Guid.TryParse(id, out var actual) && actual == Target.Value;
+        }
+
+        private static async System.Threading.Tasks.Task<bool> SelectSyntheticGameForCaptureAsync(DashboardView dashboard, SyntheticSelectionTrace trace)
         {
             // Only the repository's isolated host runner sets an active seeder run ID.
             // Never change a real profile's selection merely because it requested audit output.
@@ -445,19 +466,25 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
                 if (seeded == null && candidates.Length == 1)
                     seeded = candidates[0];
-                if (seeded != null)
+                trace.Attempts++;
+                trace.Target = seeded?.Id;
+                trace.LibraryMatch = seeded != null;
+                trace.SnapshotLoaded = viewModel.IsDashboardSnapshotLoaded;
+                trace.SnapshotGames = viewModel.Snapshot.Games.Count;
+                trace.SnapshotMatch = viewModel.Snapshot.Games.Any(game => trace.Matches(game.PlayniteId));
+                trace.PickerItems = viewModel.GamePicker.Items.Count;
+                var pickerGame = viewModel.GamePicker.Items.FirstOrDefault(item => trace.Matches(item.PlayniteId))?.Game;
+                var dashboardGame = viewModel.Games.FirstOrDefault(item => trace.Matches(item.PlayniteId));
+                trace.PickerMatch = pickerGame != null;
+                trace.DashboardMatch = dashboardGame != null;
+                var game = pickerGame ?? dashboardGame;
+                if (game != null)
                 {
-                    // The Worker summary contains managed games only. The real picker
-                    // also exposes imported Playnite games that have not been managed yet.
-                    var game = viewModel.GamePicker.Items.Select(item => item.Game).Concat(viewModel.Games)
-                        .FirstOrDefault(candidate =>
-                            Guid.TryParse(candidate.PlayniteId, out var identity) && identity == seeded.Id);
-                    if (game != null)
-                    {
-                        viewModel.SelectedGame = game;
-                        await WaitForRenderAsync(dashboard.Dispatcher);
-                        return true;
-                    }
+                    viewModel.SelectedGame = game;
+                    trace.SelectedImmediately = trace.Matches(viewModel.SelectedGame?.PlayniteId);
+                    await WaitForRenderAsync(dashboard.Dispatcher);
+                    trace.SelectedAfterRender = trace.Matches(viewModel.SelectedGame?.PlayniteId);
+                    return trace.SelectedAfterRender == true;
                 }
                 await System.Threading.Tasks.Task.Delay(160);
             } while (DateTime.UtcNow < deadline);
@@ -501,7 +528,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                         PickerVisible = picker.IsVisible,
                         PickerFocusable = picker.Focusable && picker.IsEnabled,
                         SameInstance = ReferenceEquals(picker, dashboard.SharedGamePickerForAudit),
-                        SelectedGamePreserved = !string.IsNullOrEmpty(expectedGameId)
+                        HadInitialSelection = !string.IsNullOrEmpty(expectedGameId),
+                        HasCurrentSelection = !string.IsNullOrEmpty(gameId),
+                        SelectedGamePreserved = metadata.SyntheticGameSelected && !string.IsNullOrEmpty(expectedGameId)
                             && string.Equals(expectedGameId, gameId, StringComparison.OrdinalIgnoreCase)
                     });
                 }

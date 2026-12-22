@@ -8,6 +8,24 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class DiagnosticsEvidenceSourceTests
 {
     [Fact]
+    public void SyntheticSelectionRequiresTheSeededIdentityAndOmitsItFromTheReport()
+    {
+        var trace = new GameSaveCenter.Playnite.Diagnostics.RealHostUiAuditService.SyntheticSelectionTrace();
+        var id = Guid.NewGuid();
+        Assert.False(trace.Matches(null));
+        trace.Target = Guid.Empty;
+        Assert.False(trace.Matches(Guid.Empty.ToString()));
+        trace.Target = id;
+        Assert.False(trace.Matches("invalid"));
+        Assert.False(trace.Matches(Guid.NewGuid().ToString()));
+        Assert.True(trace.Matches(id.ToString("D").ToUpperInvariant()));
+        Assert.Null(trace.SelectedAfterRender);
+        var report = Newtonsoft.Json.JsonConvert.SerializeObject(trace);
+        Assert.DoesNotContain(id.ToString(), report);
+        Assert.Contains("SelectedAfterRender", report);
+    }
+
+    [Fact]
     public void IsolatedHostAuditFailsClosedAndNeverShutsDownTheUserHost()
     {
         var root = FindRepositoryRoot();
