@@ -106,8 +106,10 @@ public sealed class R05FocusBoundaryBehaviorTests
         });
     }
 
-    [Fact]
-    public void DashboardConfirmationKeepsTabFocusInsideAndRestoresItsTriggerAfterClose()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DashboardConfirmationKeepsTabFocusInsideAndRestoresItsTriggerAfterClose(bool browserWasOpen)
     {
         RunSta(() =>
         {
@@ -183,6 +185,9 @@ public sealed class R05FocusBoundaryBehaviorTests
                 typeof(DashboardView).GetField("ProductionShellView", BindingFlags.Instance | BindingFlags.NonPublic)!
                     .SetValue(dashboard, new AcrylicProductionShellView());
                 Assert.True(trigger.Focus());
+                var browserOpen = typeof(DashboardView).GetField("compactGameBrowserOpen",
+                    BindingFlags.Instance | BindingFlags.NonPublic)!;
+                browserOpen.SetValue(dashboard, browserWasOpen);
                 var escapeRequest = new UiConfirmationEventArgs("确认", "合成测试", "继续", "取消", true);
                 RaiseConfirmationRequest(dashboard, plugin, escapeRequest);
                 Assert.True(WaitFor(host, () => ReferenceEquals(Keyboard.FocusedElement, cancel)));
@@ -191,7 +196,10 @@ public sealed class R05FocusBoundaryBehaviorTests
                 typeof(DashboardView).GetMethod("OnPreviewKeyDown", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)!
                     .Invoke(dashboard, new object[] { dashboard, escape });
                 Assert.True(escape.Handled);
+                Assert.True(escapeRequest.Completion.Task.IsCompleted);
                 Assert.False(escapeRequest.Completion.Task.Result);
+                Assert.Equal(browserWasOpen, (bool)browserOpen.GetValue(dashboard)!);
+                browserOpen.SetValue(dashboard, false);
                 Assert.True(WaitFor(host, () => ReferenceEquals(Keyboard.FocusedElement, trigger)));
 
                 animationsEnabled = true;

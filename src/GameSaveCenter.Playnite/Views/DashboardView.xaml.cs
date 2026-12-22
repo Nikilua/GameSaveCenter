@@ -1518,7 +1518,7 @@ namespace GameSaveCenter.Playnite.Views
                     compactGameBrowserOpen,
                     ProductionShellView.FocusWorkspaceSearchCommand))
                 return;
-            if (e.Key == Key.Escape && compactGameBrowserOpen)
+            if (e.Key == Key.Escape && compactGameBrowserOpen && DialogOverlay.Visibility != Visibility.Visible)
             {
                 CloseGameBrowser();
                 e.Handled = true;
