@@ -32,6 +32,8 @@ namespace GameSaveCenter.Playnite.Views
         private int pendingInboxResultIndex;
         private bool mediaComparisonWorkspaceUserOverride;
         private bool mediaDenseFirstScreen;
+        private bool inboxSmallPage;
+        private bool inboxSizeUpdateQueued;
         private bool mediaComparisonWipeMode;
         private bool mediaComparisonWipeDragging;
         private bool mediaSelectionTransitionQueued;
@@ -446,6 +448,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnInboxCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
+            QueueInboxSmallPageLayout();
             if (pendingInboxAnchor == null || attachedViewModel == null) return;
             var mode = pendingInboxAnchorMode;
             if (mode == null) return;
@@ -1118,7 +1121,29 @@ namespace GameSaveCenter.Playnite.Views
                 : double.NaN;
             var wraps = width > 0 && actionWidth > 0
                 && (actionWidth > width || introductionWidth + actionWidth > width);
-            mediaInboxActionRowGap.SetRowGap(wraps ? ResponsiveLayoutCoordinator.CompactActionRowGap : 0d);
+            // Short inbox pages need the same 36-DIP action targets without the
+            // large normal-height breathing space between the wrapped rows.
+            var wrappedGap = IsShortInbox ? 6d : ResponsiveLayoutCoordinator.CompactActionRowGap;
+            mediaInboxActionRowGap.SetRowGap(wraps ? wrappedGap : 0d);
+        }
+
+        private bool IsShortInbox => responsiveHeight > 0 && responsiveHeight <= 520d;
+        private bool IsSmallInboxPage => MediaInboxGrid.Items.Count <= MediaInboxGeometry.MinimumCompleteRows;
+
+        private void QueueInboxSmallPageLayout()
+        {
+            if (inboxSizeUpdateQueued || !IsLoaded || !MediaInboxPageSurface.IsVisible)
+                return;
+            inboxSizeUpdateQueued = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                inboxSizeUpdateQueued = false;
+                // WPF can deliver the collection notification before its Items view has
+                // settled. Reallocate only when crossing the existing readable row floor.
+                if (IsLoaded && MediaInboxPageSurface.IsVisible && responsiveWidth > 0 && responsiveHeight > 0
+                    && IsSmallInboxPage != inboxSmallPage)
+                    ApplyResponsiveLayout(responsiveWidth, responsiveHeight);
+            }));
         }
 
         public void ApplyResponsiveLayout(double width, double height)
@@ -1155,6 +1180,10 @@ namespace GameSaveCenter.Playnite.Views
                 // The available panel width and visible actions determine wrapping.
                 // Restore authored margins automatically when the actions fit on one row.
                 mediaInboxSecondaryActionRowGap.SetRowGap(ResponsiveLayoutCoordinator.CompactActionRowGap);
+                MediaInboxPageSurface.Margin = new Thickness(0, IsShortInbox ? 4d : 12d, 0, 0);
+                MediaInboxBatchActionRow.Margin = new Thickness(0, 0, 0, IsShortInbox ? 4d : 10d);
+                MediaInboxTableFrame.Padding = IsShortInbox
+                    ? new Thickness(14, 6, 14, 12) : new Thickness(14, 12, 14, 12);
                 UpdateMediaInboxBatchIntroduction();
                 // Keep the Demo's four metrics in one continuous strip. The page viewer
                 // carries excess height while each table and inspector keeps a finite
@@ -1165,14 +1194,14 @@ namespace GameSaveCenter.Playnite.Views
                 // four-row reading floor by entering the compact metric treatment before
                 // the table star row has to surrender a row.
                 var compactHeight = height > 0 && height < 800;
-                MediaSummaryPanel.MinHeight = denseFirstScreen ? 38d : compactHeight ? 58d : 70d;
-                MediaSummaryPanel.Padding = compactHeight
+                var compactMetrics = (MediaSummaryPanel.ActualWidth > 0 ? MediaSummaryPanel.ActualWidth : width) >= 420d;
+                MediaSummaryPanel.MinHeight = compactMetrics ? 38d : compactHeight ? 58d : 70d;
+                MediaSummaryPanel.Padding = compactMetrics || compactHeight
                     ? new Thickness(6, 4, 6, 4)
                     : new Thickness(6, 8, 6, 8);
-                MediaSummaryPanel.Margin = new Thickness(0, 0, 0, denseFirstScreen ? 8d : 12d);
-                ApplyMediaMetricDensity(denseFirstScreen);
-                // Only the idle instructional sentence tucked under the comparison
-                // action moves to its accessible help; dynamic feedback stays visible.
+                MediaSummaryPanel.Margin = new Thickness(0, 0, 0, compactMetrics ? 8d : 12d);
+                ApplyMediaMetricDensity(compactMetrics);
+                // Keep the existing short-host fallback for the compare command.
                 MediaComparisonStatusText.Tag = denseFirstScreen;
                 // The page-level metric strip already supplies the inbox count. At the
                 // short heights used by the production shell, the second title/count band
@@ -1186,10 +1215,9 @@ namespace GameSaveCenter.Playnite.Views
                 MediaInboxInfoBand.Visibility = compactInbox ? Visibility.Collapsed : Visibility.Visible;
                 MediaInboxInfoBand.Padding = compactHeight
                     ? new Thickness(10, 6, 10, 6)
-                    : new Thickness(14, 11, 14, 11);
-                MediaInboxInfoDescription.Visibility = compactHeight
-                    ? Visibility.Collapsed
-                    : Visibility.Visible;
+                    : new Thickness(12, 6, 12, 6);
+                // The description's XAML trigger distinguishes empty pending from
+                // populated/ignored; the responsive parent handles the compact case.
                 // The left page carries the toolbar/footer overflow. Wide inspectors
                 // are siblings of this viewer; compact drawers move into its content.
                 MediaInboxPageScrollViewer.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -1321,7 +1349,10 @@ namespace GameSaveCenter.Playnite.Views
                 // visibly expose. Reserve the current non-table chrome budget;
                 // compact/fallback layouts still use the page surface below.
                 const double inboxNonTableHeightBudget = 360d;
-                var finiteInboxHeight = Math.Max(readableGridHeight, height - inboxNonTableHeightBudget);
+                inboxSmallPage = IsSmallInboxPage;
+                var finiteInboxHeight = inboxSmallPage
+                    ? readableGridHeight
+                    : Math.Max(readableGridHeight, height - inboxNonTableHeightBudget);
                 MediaInboxGrid.Height = finiteInboxHeight;
                 MediaInboxGrid.MaxHeight = finiteInboxHeight;
                 MediaCurrentScrollSurface.MinHeight = pageViewportHeight;
@@ -2068,6 +2099,26 @@ namespace GameSaveCenter.Playnite.Views
                 responsiveWidth > 0 ? responsiveWidth : ActualWidth,
                 responsiveHeight > 0 ? responsiveHeight : ActualHeight);
             FocusElement(closedHistory ? MediaInboxHistoryButton : MediaInboxCompactDetailsButton);
+            e.Handled = true;
+        }
+
+        private void OnMediaInboxFooterAccessClick(object sender, RoutedEventArgs e)
+        {
+            // Navigate to the real actions rather than proxying (or invoking) commands.
+            // A partial failure goes straight to the existing failed-only retry control.
+            UIElement target = MediaInboxHistoryButton;
+            if (MediaInboxFailureBand.IsVisible)
+                target = MediaInboxRetryFailedButton.IsEnabled ? (UIElement)MediaInboxRetryFailedButton : MediaInboxFailureBand;
+            else if (MediaInboxRestoreIgnoredButton.IsVisible && MediaInboxRestoreIgnoredButton.IsEnabled)
+                target = MediaInboxRestoreIgnoredButton;
+            else if (MediaInboxPreviewSuggestionsButton.IsVisible && MediaInboxPreviewSuggestionsButton.IsEnabled)
+                target = MediaInboxPreviewSuggestionsButton;
+
+            if (target is FrameworkElement action && action.IsVisible)
+            {
+                action.BringIntoView();
+                FocusElement(action);
+            }
             e.Handled = true;
         }
 

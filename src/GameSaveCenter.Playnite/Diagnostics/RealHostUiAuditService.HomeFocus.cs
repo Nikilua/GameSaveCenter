@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -23,7 +24,8 @@ internal static partial class RealHostUiAuditService
     {
         var vm = dashboard.ViewModelForAudit;
         var page = view.FindName("OverviewStackScrollSurface") as ScrollViewer;
-        var originalFocus = Keyboard.FocusedElement as FrameworkElement;
+        var originalInput = Keyboard.FocusedElement;
+        var originalFocus = originalInput as FrameworkElement;
         var originalWorkspace = vm.CurrentWorkspace;
         var originalOffset = page?.VerticalOffset ?? 0;
         var originalHorizontalOffset = page?.HorizontalOffset ?? 0;
@@ -60,16 +62,51 @@ internal static partial class RealHostUiAuditService
         var firstMetrics = ObserveMetrics();
         var readableMetrics = firstMetrics;
         var metricsScrollAttempted = false;
-        var canRestoreFocus = originalFocus?.IsLoaded == true && originalFocus.IsVisible && originalFocus.IsEnabled
-            && Window.GetWindow(originalFocus) == host;
+        var originalIdentity = DescribeFocus(originalInput);
+        var originalPreservable = IsReplayable(originalFocus);
+        var originalOnVisibleDashboard = originalFocus?.IsLoaded == true && originalFocus.IsVisible
+            && InTree(dashboard, originalFocus);
+        var baseline = originalPreservable ? originalFocus : null;
+        var baselineStrategy = originalPreservable ? "preserved-real-focus" : "no-safe-origin";
+        var fallbackTried = false;
         var focusAttempted = false;
         var focusReached = false;
         var focusRestored = false;
         var offsetsRestored = false;
+        var focusAtPriority = DescribeFocus(null);
+        var restoreAttempts = new List<object>();
+        DependencyObject? baselineScope = null;
         string? failure = null;
         try
         {
-            if (canRestoreFocus && priorityObservation.FirstViewport && priorityObservation.CenterHitsControl
+            // Hosted route selection can leave keyboard focus on the Window or a prior
+            // visual. Never replace a live Home/shell element, even if it cannot be replayed.
+            // When the original is stale and the isolated host owns focus, establish an
+            // explicit, real Home origin; do not invoke its command or modify the first PNG.
+            if (baseline == null && !originalOnVisibleDashboard
+                && (host.IsActive || host.IsKeyboardFocusWithin)
+                && IsReplayable(current) && currentObservation.FirstViewport
+                && currentObservation.CenterHitsControl && currentObservation.HasInvokePattern)
+            {
+                fallbackTried = true;
+                var originPeer = UIElementAutomationPeer.CreatePeerForElement(current!);
+                if (originPeer?.IsKeyboardFocusable() == true)
+                {
+                    originPeer.SetFocus();
+                    await WaitForRenderAsync(dashboard.Dispatcher);
+                    if (ReferenceEquals(Keyboard.FocusedElement, current))
+                    {
+                        baseline = current;
+                        baselineStrategy = "established-on-visible-current-game-action";
+                    }
+                }
+            }
+
+            if (baseline != null)
+                baselineScope = FocusManager.GetFocusScope(baseline);
+
+            if (baseline != null && !ReferenceEquals(baseline, priority) && IsFixtureSelected()
+                && priorityObservation.FirstViewport && priorityObservation.CenterHitsControl
                 && priorityObservation.Focusable && priorityObservation.Enabled)
             {
                 var peer = UIElementAutomationPeer.CreatePeerForElement(priority!);
@@ -78,6 +115,7 @@ internal static partial class RealHostUiAuditService
                     focusAttempted = true;
                     peer.SetFocus();
                     await WaitForRenderAsync(dashboard.Dispatcher);
+                    focusAtPriority = DescribeFocus(Keyboard.FocusedElement);
                     focusReached = ReferenceEquals(Keyboard.FocusedElement, priority);
                 }
             }
@@ -105,18 +143,41 @@ internal static partial class RealHostUiAuditService
         {
             try
             {
-                if (focusAttempted && canRestoreFocus && originalFocus!.IsLoaded && originalFocus.IsVisible
-                    && originalFocus.IsEnabled && Window.GetWindow(originalFocus) == host)
-                    Keyboard.Focus(originalFocus);
-                if (focusAttempted || metricsScrollAttempted)
+                // Refocusing while its original visual is clipped by our temporary
+                // scroll can be refused, or WPF can move the page again after focusing.
+                if (focusAttempted || metricsScrollAttempted || fallbackTried)
+                    await RestoreOffsetsAsync();
+
+                for (var attempt = 0; focusAttempted && baseline != null && attempt < 2; attempt++)
                 {
-                    page?.ScrollToVerticalOffset(originalOffset);
-                    page?.ScrollToHorizontalOffset(originalHorizontalOffset);
+                    if (!IsReplayable(baseline) || !ScopeMatches(baseline) || !IsFixtureSelected()
+                        || vm.CurrentWorkspace != originalWorkspace)
+                        break;
+                    var method = "Keyboard.Focus";
+                    if (attempt != 0 && UIElementAutomationPeer.CreatePeerForElement(baseline) is { } originPeer
+                        && originPeer.IsKeyboardFocusable())
+                    {
+                        method = "UIA.SetFocus";
+                        originPeer.SetFocus();
+                    }
+                    else
+                    {
+                        Keyboard.Focus(baseline);
+                    }
+                    var immediate = DescribeFocus(Keyboard.FocusedElement);
                     await WaitForRenderAsync(dashboard.Dispatcher);
+                    if (!OffsetsMatch())
+                        await RestoreOffsetsAsync();
+                    var settled = DescribeFocus(Keyboard.FocusedElement);
+                    var matchedBaseline = ReferenceEquals(Keyboard.FocusedElement, baseline) && ScopeMatches(baseline);
+                    restoreAttempts.Add(new { Method = method, Immediate = immediate, Settled = settled, MatchedBaseline = matchedBaseline });
+                    if (matchedBaseline && OffsetsMatch())
+                        break;
                 }
-                focusRestored = canRestoreFocus && ReferenceEquals(Keyboard.FocusedElement, originalFocus);
-                offsetsRestored = page != null && Math.Abs(page.VerticalOffset - originalOffset) <= 0.5
-                    && Math.Abs(page.HorizontalOffset - originalHorizontalOffset) <= 0.5;
+
+                offsetsRestored = OffsetsMatch();
+                focusRestored = baseline != null && IsReplayable(baseline) && ScopeMatches(baseline)
+                    && ReferenceEquals(Keyboard.FocusedElement, baseline);
             }
             catch (Exception exception)
             {
@@ -139,13 +200,61 @@ internal static partial class RealHostUiAuditService
             BannerIdentityVerified = bannerIdentity, CurrentGameAction = currentRoute, BackupScopesDistinct = distinctScopes,
             CurrentGameActionObservation = currentObservation, GlobalBackupActionObservation = globalObservation,
             PriorityActionObservation = priorityObservation, PriorityCommandMatches = priorityBound,
-            FocusAttempted = focusAttempted, FocusReached = focusReached, SafeOriginalFocus = canRestoreFocus,
+            FocusAttempted = focusAttempted, FocusReached = focusReached, SafeOriginalFocus = originalPreservable,
+            InitialFocus = originalIdentity, InitialOnVisibleDashboard = originalOnVisibleDashboard,
+            BaselineStrategy = baselineStrategy, FallbackTried = fallbackTried, BaselineFocus = DescribeFocus(baseline),
+            BaselineSameAsInitial = ReferenceEquals(baseline, originalFocus) && baseline != null,
+            PriorityFocus = focusAtPriority, RestoreAttempts = restoreAttempts, FinalFocus = DescribeFocus(Keyboard.FocusedElement),
+            StartOffsets = new { Vertical = originalOffset, Horizontal = originalHorizontalOffset },
+            FinalOffsets = new { Vertical = page?.VerticalOffset, Horizontal = page?.HorizontalOffset },
+            StartWorkspace = originalWorkspace.ToString(), FinalWorkspace = vm.CurrentWorkspace.ToString(),
             FocusRestored = focusRestored, OffsetsRestored = offsetsRestored, WorkspaceAndGameUnchanged = scopeUnchanged,
             MetricsScrollAttempted = metricsScrollAttempted, MetricsFirstViewport = firstMetrics,
             MetricsAfterOptionalScroll = readableMetrics, AllFourMetricsReadable = metricsReadable,
             Viewport = viewportBounds.IsEmpty ? null : new
                 { viewportBounds.X, viewportBounds.Y, viewportBounds.Width, viewportBounds.Height }
         };
+
+        static bool InTree(Visual root, FrameworkElement candidate)
+            => ReferenceEquals(root, candidate) || root.IsAncestorOf(candidate);
+
+        bool IsReplayable(FrameworkElement? candidate)
+            => candidate?.IsLoaded == true && candidate.IsVisible && candidate.IsEnabled && candidate.Focusable
+                && Window.GetWindow(candidate) == host && InTree(dashboard, candidate);
+
+        bool ScopeMatches(FrameworkElement baselineElement)
+            => baselineScope != null && ReferenceEquals(FocusManager.GetFocusScope(baselineElement), baselineScope);
+
+        bool OffsetsMatch()
+            => page != null && Math.Abs(page.VerticalOffset - originalOffset) <= .5
+                && Math.Abs(page.HorizontalOffset - originalHorizontalOffset) <= .5;
+
+        async Task RestoreOffsetsAsync()
+        {
+            if (page == null)
+                return;
+            page.ScrollToVerticalOffset(originalOffset);
+            page.ScrollToHorizontalOffset(originalHorizontalOffset);
+            await WaitForRenderAsync(dashboard.Dispatcher);
+        }
+
+        object DescribeFocus(IInputElement? input)
+        {
+            var element = input as FrameworkElement;
+            var peer = element == null ? null : UIElementAutomationPeer.CreatePeerForElement(element);
+            var scope = input is DependencyObject dependency ? FocusManager.GetFocusScope(dependency) : null;
+            return new
+            {
+                Type = input?.GetType().Name,
+                Name = element?.Name,
+                AutomationId = element == null ? null : peer?.GetAutomationId() ?? AutomationProperties.GetAutomationId(element),
+                IsLoaded = element?.IsLoaded == true, IsVisible = element?.IsVisible == true, Focusable = input?.Focusable == true,
+                InHome = element != null && InTree(view, element), InDashboard = element != null && InTree(dashboard, element),
+                SameHost = element != null && Window.GetWindow(element) == host,
+                FocusScopeType = scope?.GetType().Name, FocusScopeName = (scope as FrameworkElement)?.Name,
+                IsLogicalFocusForOwnScope = scope != null && ReferenceEquals(FocusManager.GetFocusedElement(scope), input)
+            };
+        }
 
         bool IsFixtureSelected()
             => Guid.TryParse(vm.SelectedGame?.PlayniteId, out var selected) && selected == fixtureGame;

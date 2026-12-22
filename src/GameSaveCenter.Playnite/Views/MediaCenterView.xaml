@@ -191,7 +191,7 @@
                      still owns its own bounded, virtualized row viewport. -->
                  <Grid x:Name="MediaInboxPageSurface" Unloaded="OnInboxPageUnloaded" Margin="0,12,0,0" VerticalAlignment="Stretch">
                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Border x:Name="MediaInboxInfoBand" Style="{DynamicResource GscRedesignInfoBand}" Margin="0,0,0,10">
+                    <Border x:Name="MediaInboxInfoBand" Style="{DynamicResource GscRedesignInfoBand}" Margin="0,0,0,6">
                         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock x:Name="MediaInboxTitleText"
@@ -253,7 +253,29 @@
                             </Border>
                             <WrapPanel x:Name="MediaInboxBatchActionRow" Margin="0,0,0,10" VerticalAlignment="Center">
                                 <StackPanel x:Name="MediaInboxBatchIntroduction" Margin="0,0,4,4">
-                                    <TextBlock Text="批量处理" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="批量处理" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                        <TextBlock Margin="7,0,0,0">
+                                            <Hyperlink x:Name="MediaInboxFooterAccessLink" Focusable="True" KeyboardNavigation.IsTabStop="True"
+                                                       Click="OnMediaInboxFooterAccessClick" Foreground="{DynamicResource GscAccentBrush}"
+                                                       AutomationProperties.Name="转到媒体收件箱批量操作"
+                                                       AutomationProperties.HelpText="跳到表格下方的已有操作：清空选择、批次历史、忽略、归类建议或仅重试失败项。不会执行操作。">
+                                                <Run>
+                                                    <Run.Style>
+                                                        <Style TargetType="Run">
+                                                            <Setter Property="Text" Value="更多 ›"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasMediaInboxBatchFailures}" Value="True">
+                                                                    <Setter Property="Text" Value="失败项 ›"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Run.Style>
+                                                </Run>
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
                                     <TextBlock x:Name="MediaInboxBatchSelectionSummary" HorizontalAlignment="Left" Text="未选择媒体 · Ctrl / Shift 多选" Style="{DynamicResource GscCaptionStyle}" Width="128" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.Name="批量选择摘要" AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <ComboBox x:Name="MediaInboxModeCombo" Width="88" Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding MediaInboxModeOptions}" SelectedItem="{Binding MediaInboxMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="OnMediaInboxModeSelectionChanged" ToolTip="切换媒体收件箱视图" AutomationProperties.Name="媒体收件箱视图" VerticalAlignment="Center" Margin="0,0,4,4"/>
@@ -264,11 +286,16 @@
                                             <Style.Triggers><DataTrigger Binding="{Binding MediaInboxMode}" Value="已忽略"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-                                    <Border x:Name="MediaInboxGlobalTargetSummary" Width="160" Height="36" Style="{DynamicResource GscRedesignSubCard}" Padding="8,4" VerticalAlignment="Center" Margin="0,0,4,4" AutomationProperties.Name="媒体收件箱当前全局目标游戏">
+                                    <Border x:Name="MediaInboxGlobalTargetSummary" Width="160" Height="36" Style="{DynamicResource GscRedesignSubCard}" Padding="8,1" VerticalAlignment="Center" Margin="0,0,4,4" AutomationProperties.Name="媒体收件箱当前全局目标游戏">
                                         <Grid VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <TextBlock Text="归类到" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding SelectedGame.PlatformDisplay, Mode=OneWay, FallbackValue={x:Null}}"
+                                                           FontSize="10" Foreground="{DynamicResource GscSecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis" AutomationProperties.Name="目标游戏平台"/>
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
                                     <ui:Button x:Name="MediaInboxAssignSelectedButton" Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding AssignInboxMediaBatchCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaInboxGrid}" Margin="0,0,4,4" VerticalAlignment="Center" AutomationProperties.Name="归类所选媒体">
@@ -426,7 +453,7 @@
                                         </Style>
                                     </ui:Button.Style>
                                 </ui:Button>
-                                <ui:Button Command="{Binding RestoreIgnoredMediaBatchCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaInboxGrid}" AutomationProperties.Name="恢复所选已忽略媒体到待归类" Margin="0,0,8,4">
+                                <ui:Button x:Name="MediaInboxRestoreIgnoredButton" Command="{Binding RestoreIgnoredMediaBatchCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaInboxGrid}" AutomationProperties.Name="恢复所选已忽略媒体到待归类" Margin="0,0,8,4">
                                     <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionRestore}"/><TextBlock Text="恢复到待归类" VerticalAlignment="Center"/></StackPanel>
                                     <ui:Button.Style>
                                         <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiPrimaryActionButton}">
@@ -437,7 +464,8 @@
                                 </ui:Button>
                                 <ui:Button Style="{DynamicResource GscWpfUiSecondaryButton}" Command="{Binding UndoMediaClassificationCommand}" Content="撤销上次建议批次" ToolTip="只撤销未被后续修改的建议项目" Margin="0,0,0,4"/>
                             </WrapPanel>
-                            <Border Grid.Row="4" Padding="10,8" Margin="0,4,0,0">
+                            <Border x:Name="MediaInboxFailureBand" Grid.Row="4" Focusable="True" KeyboardNavigation.IsTabStop="False"
+                                    FocusVisualStyle="{DynamicResource GscSharedFocusVisual}" AutomationProperties.Name="批量失败详情" Padding="10,8" Margin="0,4,0,0">
                                 <Border.Style>
                                     <Style TargetType="Border" BasedOn="{StaticResource GscRedesignInfoBand}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -448,7 +476,7 @@
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding MediaInboxBatchFailureSummary}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.Name="媒体批量失败汇总"/>
-                                        <ui:Button Grid.Column="1" Command="{Binding RetryFailedMediaInboxBatchCommand}" Content="仅重试失败项" Style="{DynamicResource GscWpfUiSecondaryButton}" Margin="8,0,0,0" ToolTip="只提交上次失败的稳定媒体 ID，成功项不会再次执行" AutomationProperties.Name="仅重试媒体失败项"/>
+                                        <ui:Button x:Name="MediaInboxRetryFailedButton" Grid.Column="1" Command="{Binding RetryFailedMediaInboxBatchCommand}" Content="仅重试失败项" Style="{DynamicResource GscWpfUiSecondaryButton}" Margin="8,0,0,0" ToolTip="只提交上次失败的稳定媒体 ID，成功项不会再次执行" AutomationProperties.Name="仅重试媒体失败项"/>
                                     </Grid>
                                     <ListBox Tag="FiniteViewport" ItemsSource="{Binding MediaInboxBatchFailures}" MaxHeight="128" Margin="0,6,0,0" BorderThickness="0" Background="Transparent" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="媒体批量失败逐项原因">
                                         <ListBox.ItemContainerStyle>
@@ -780,8 +808,18 @@
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <WrapPanel VerticalAlignment="Center">
-                                    <TextBlock x:Name="MediaComparisonSummaryText" Text="{Binding MediaComparisonSummary, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="{Binding ActualWidth, ElementName=MediaLibraryHeader, FallbackValue=320}" VerticalAlignment="Center" Margin="0,0,12,4" ToolTip="{Binding MediaComparisonSummary, Mode=OneWay}" AutomationProperties.Name="图片比较对象" AutomationProperties.HelpText="{Binding MediaComparisonSummary, Mode=OneWay}"/>
-                                    <ui:Button x:Name="MediaComparisonAddButton" Style="{DynamicResource GscWpfUiMediaBatchButton}" Command="{Binding AddSelectedMediaToComparisonCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaGrid}" Content="加入图片比较" ToolTip="将当前选择中的有效截图加入比较对象，最多两张；筛选变化不会替换已加入对象" AutomationProperties.Name="将所选截图加入图片比较" AutomationProperties.HelpText="{Binding MediaComparisonStatus, Mode=OneWay}"/>
+                                    <TextBlock x:Name="MediaComparisonSummaryText" Text="{Binding MediaComparisonSummary, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="{Binding ActualWidth, ElementName=MediaLibraryHeader, FallbackValue=320}" VerticalAlignment="Center" Margin="0,0,12,4" ToolTip="{Binding MediaComparisonSummary, Mode=OneWay}" AutomationProperties.Name="图片比较对象" AutomationProperties.HelpText="{Binding MediaComparisonSummary, Mode=OneWay}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding MediaComparisonItems.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ui:Button x:Name="MediaComparisonAddButton" Style="{DynamicResource GscWpfUiMediaBatchButton}" Command="{Binding AddSelectedMediaToComparisonCommand}" CommandParameter="{Binding SelectedItems, ElementName=MediaGrid}" Content="加入比较" ToolTip="将当前选择中的有效截图加入比较对象，最多两张；筛选变化不会替换已加入对象" AutomationProperties.Name="将所选截图加入图片比较" AutomationProperties.HelpText="{Binding MediaComparisonStatus, Mode=OneWay}"/>
                                     <ui:Button x:Name="MediaComparisonHandoffButton" Command="{Binding CreateMediaComparisonClassificationPreviewCommand}" Content="生成归类预览" ToolTip="将本次比较中标记的稳定媒体 ID 送入现有归类预览；按当前待归类状态重新核对，关闭比较不会执行操作" AutomationProperties.Name="将比较标记交给归类预览" AutomationProperties.HelpText="{Binding MediaComparisonHandoffStatus, Mode=OneWay}">
                                         <ui:Button.Style>
                                             <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiSecondaryButton}">
@@ -809,19 +847,15 @@
                                         </ui:Button.Style>
                                     </ui:Button>
                                 </WrapPanel>
-                                <TextBlock x:Name="MediaComparisonStatusText" Grid.Row="1" Text="{Binding MediaComparisonStatus, Mode=OneWay}" TextWrapping="Wrap" Margin="0,0,0,2" AutomationProperties.Name="图片比较状态">
+                                <TextBlock x:Name="MediaComparisonStatusText" Grid.Row="1" Text="{Binding MediaComparisonStatus, Mode=OneWay}" TextWrapping="Wrap" Margin="0,0,0,2" AutomationProperties.Name="图片比较状态" AutomationProperties.HelpText="{Binding MediaComparisonStatus, Mode=OneWay}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                                 <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True"/>
-                                                        <Condition Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="选择截图后加入比较；录像和缺失文件不会加入。"/>
-                                                    </MultiDataTrigger.Conditions>
+                                                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="选择截图后加入比较；录像和缺失文件不会加入。">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
-                                                </MultiDataTrigger>
+                                                </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
