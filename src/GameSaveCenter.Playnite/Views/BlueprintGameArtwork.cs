@@ -42,8 +42,13 @@ namespace GameSaveCenter.Playnite.Views
         private int decodeWidth;
         private int generation;
 
-        public BlueprintGameArtwork()
+        private readonly Func<string, bool, string?>? resolveArtwork;
+
+        public BlueprintGameArtwork() : this(null) { }
+
+        internal BlueprintGameArtwork(Func<string, bool, string?>? resolveArtwork)
         {
+            this.resolveArtwork = resolveArtwork;
             IsHitTestVisible = false;
             Children.Add(previous);
             Children.Add(current);
@@ -114,7 +119,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             var owner = Owner;
             var id = Game?.PlayniteId;
-            if (owner == null || string.IsNullOrWhiteSpace(id) || !IsLoaded || !IsVisible || ActualWidth <= 0 ||
+            if ((owner == null && resolveArtwork == null) || string.IsNullOrWhiteSpace(id) || !IsLoaded || !IsVisible || ActualWidth <= 0 ||
                 host?.WindowState == WindowState.Minimized || SystemParameters.HighContrast ||
                 AdaptiveThemePaletteFactory.GetHighContrastActive(this))
             {
@@ -134,9 +139,19 @@ namespace GameSaveCenter.Playnite.Views
             loading = source;
             try
             {
+                // A game change can arrive on the UI thread outside a dispatcher callback.
+                // Enter its synchronization context before awaiting background decoding.
+                if (!(SynchronizationContext.Current is System.Windows.Threading.DispatcherSynchronizationContext))
+                {
+                    await System.Windows.Threading.Dispatcher.Yield();
+                    if (request != generation || source.IsCancellationRequested) return;
+                }
+
                 for (var index = 0; index < 2; index++)
                 {
-                    var path = owner.GetLibraryArtwork(id!, cover: index == 1);
+                    var path = resolveArtwork != null
+                        ? resolveArtwork(id!, index == 1)
+                        : owner!.GetLibraryArtwork(id!, cover: index == 1);
                     if (path == null) continue;
                     var image = await AsyncThumbnailLoader.LoadAsync(path, pixels, source.Token, preserveSourceSize: true);
                     if (request != generation || source.IsCancellationRequested || gameId != id) return;

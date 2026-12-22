@@ -260,6 +260,52 @@ namespace GameSaveCenter.Playnite.Tests
             Assert.Null(exception);
         }
 
+        [Fact]
+        public void ArtworkFallsBackToCoverAndClearsWhenSwitchingGames()
+        {
+            var broken = Path.Combine(root, "broken.png");
+            File.WriteAllText(broken, "invalid");
+            var cover = Path.Combine(root, "cover.png");
+            WritePng(cover, 64, 96, 42);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                Window? window = null;
+                try
+                {
+                    var game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    var art = new Views.BlueprintGameArtwork((id, isCover) =>
+                        id == "A" ? (isCover ? cover : broken) : null) { Game = game };
+                    window = CreateWindow(art);
+                    window.Show();
+                    var current = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    void ExpectCover()
+                    {
+                        PumpUntil(art.Dispatcher, () => current.Fill != null, TimeSpan.FromSeconds(5));
+                        var brush = Assert.IsType<System.Windows.Media.ImageBrush>(current.Fill);
+                        var bitmap = Assert.IsAssignableFrom<BitmapSource>(brush.ImageSource);
+                        Assert.Equal(bitmap.PixelWidth * 3, bitmap.PixelHeight * 2);
+                    }
+                    ExpectCover();
+                    art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "B" };
+                    foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
+                    art.Game = game;
+                    ExpectCover();
+                    window.Content = null;
+                    PumpUntil(art.Dispatcher, () => current.Fill == null, TimeSpan.FromSeconds(2));
+                    Assert.Null(current.Fill);
+                    window.Content = art;
+                    ExpectCover();
+                }
+                catch (Exception ex) { error = ex; }
+                finally { window?.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(error);
+        }
+
         public void Dispose()
         {
             try { Directory.Delete(root, true); }
