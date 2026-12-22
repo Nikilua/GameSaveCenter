@@ -24,6 +24,11 @@ namespace GameSaveCenter.Playnite.Views
         public GameStatusDto? Game { get => (GameStatusDto?)GetValue(GameProperty); set => SetValue(GameProperty, value); }
         public DashboardViewModel? Owner { get => (DashboardViewModel?)GetValue(OwnerProperty); set => SetValue(OwnerProperty, value); }
 
+        private static readonly DependencyPropertyKey ArtworkUnavailablePropertyKey = DependencyProperty.RegisterReadOnly(
+            nameof(ArtworkUnavailable), typeof(bool), typeof(BlueprintGameArtwork), new PropertyMetadata(false));
+        public static readonly DependencyProperty ArtworkUnavailableProperty = ArtworkUnavailablePropertyKey.DependencyProperty;
+        public bool ArtworkUnavailable => (bool)GetValue(ArtworkUnavailableProperty);
+
         internal event EventHandler? ArtworkContextChanged;
 
         internal bool HasLocalArtworkReference()
@@ -107,6 +112,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ClearArtwork()
         {
+            SetValue(ArtworkUnavailablePropertyKey, false);
             generation++;
             loading?.Cancel();
             loading = null;
@@ -169,6 +175,7 @@ namespace GameSaveCenter.Playnite.Views
                     var image = await AsyncThumbnailLoader.LoadAsync(path, pixels, source.Token, preserveSourceSize: true);
                     if (request != generation || source.IsCancellationRequested || gameId != id) return;
                     if (image == null) continue;
+                    SetValue(ArtworkUnavailablePropertyKey, false);
                     if ((current.Fill as ImageBrush)?.ImageSource == image) return;
                     previous.Fill = current.Fill;
                     current.Fill = CreateBrush(image, index == 1);
@@ -183,6 +190,7 @@ namespace GameSaveCenter.Playnite.Views
                     return;
                 }
                 current.Fill = null;
+                SetValue(ArtworkUnavailablePropertyKey, true);
             }
             catch (OperationCanceledException) when (source.IsCancellationRequested) { }
             finally

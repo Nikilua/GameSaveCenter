@@ -16,6 +16,33 @@
                     </LinearGradientBrush>
                 </views:BlueprintGameArtwork.OpacityMask>
             </views:BlueprintGameArtwork>
+            <Grid x:Name="ArtworkFallback" IsHitTestVisible="False" ClipToBounds="True">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ArtworkUnavailable, ElementName=Art}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+                <Canvas Grid.Column="1" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Canvas.Left="-102" Canvas.Top="-102" Width="204" Height="204"
+                             Stroke="{DynamicResource GscAccentBrush}" Opacity="0.10"/>
+                    <Ellipse Canvas.Left="-72" Canvas.Top="-72" Width="144" Height="144"
+                             Stroke="{DynamicResource GscAccentBrush}" Opacity="0.18"/>
+                    <Ellipse Canvas.Left="-49" Canvas.Top="-49" Width="98" Height="98"
+                             Fill="{DynamicResource GscAccentBrush}" Opacity="0.14"/>
+                    <ui:ThemeAwareIcon Canvas.Left="-32" Canvas.Top="-32" Width="64" Height="64"
+                                       Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconPluginMain}"
+                                       StrokeThickness="1.25" Foreground="{DynamicResource GscAccentBrush}"/>
+                </Canvas>
+            </Grid>
             <Grid x:Name="Summary" Margin="22,16" VerticalAlignment="Center">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>

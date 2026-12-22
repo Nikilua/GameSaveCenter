@@ -58,6 +58,35 @@ public sealed class HomeResponsiveSummaryTests
                     AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: true, motionEnabled: true);
 
                     Layout(950);
+                    var art = Assert.IsType<BlueprintGameArtwork>(banner.FindName("Art"));
+                    var fallback = Assert.IsType<Grid>(banner.FindName("ArtworkFallback"));
+                    Assert.False(fallback.IsVisible);
+                    banner.CompactWithoutArtwork = false;
+                    Layout(950);
+                    var originalHeight = banner.ActualHeight;
+                    var unavailable = (DependencyPropertyKey)typeof(BlueprintGameArtwork)
+                        .GetField("ArtworkUnavailablePropertyKey", System.Reflection.BindingFlags.NonPublic |
+                            System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+                    art.SetValue(unavailable, true);
+                    Layout(950);
+                    Assert.True(fallback.IsVisible);
+                    Assert.False(fallback.IsHitTestVisible);
+                    Assert.Equal(originalHeight, banner.ActualHeight);
+                    var icon = Assert.Single(Descendants<Controls.ThemeAwareIcon>(fallback));
+                    Assert.NotNull(icon.IconData);
+                    Assert.NotNull(icon.Template);
+                    Assert.True(icon.TranslatePoint(new Point(32, 32), banner).X > banner.ActualWidth * .7);
+                    var frame = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                        (int)fallback.ActualWidth, (int)fallback.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                    frame.Render(fallback);
+                    var center = icon.TranslatePoint(new Point(32, 32), fallback);
+                    var sample = new byte[64 * 64 * 4];
+                    frame.CopyPixels(new Int32Rect((int)center.X - 32, (int)center.Y - 32, 64, 64), sample, 256, 0);
+                    Assert.InRange(Enumerable.Range(0, 4096).Count(i => sample[4 * i + 3] > 180), 100, 1800);
+                    art.SetValue(unavailable, false);
+                    banner.CompactWithoutArtwork = true;
+                    Layout(950);
+                    Assert.False(fallback.IsVisible);
                     Assert.InRange(library.ActualWidth, 900, 959);
                     Assert.Equal(4, totals.Columns);
                     Assert.Equal(4, totals.Children.Count);

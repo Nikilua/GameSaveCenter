@@ -282,12 +282,15 @@ namespace GameSaveCenter.Playnite.Tests
                     void ExpectCover()
                     {
                         PumpUntil(art.Dispatcher, () => current.Fill != null, TimeSpan.FromSeconds(5));
+                        Assert.False(art.ArtworkUnavailable);
                         var brush = Assert.IsType<System.Windows.Media.ImageBrush>(current.Fill);
                         var bitmap = Assert.IsAssignableFrom<BitmapSource>(brush.ImageSource);
                         Assert.Equal(bitmap.PixelWidth * 3, bitmap.PixelHeight * 2);
                     }
                     ExpectCover();
                     art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "B" };
+                    PumpUntil(art.Dispatcher, () => art.ArtworkUnavailable, TimeSpan.FromSeconds(2));
+                    Assert.True(art.ArtworkUnavailable);
                     foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
                     art.Game = game;
                     ExpectCover();
