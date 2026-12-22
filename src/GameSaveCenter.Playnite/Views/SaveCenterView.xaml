@@ -1333,7 +1333,7 @@
                                     <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="下一页" AutomationProperties.Name="存档候选下一页" Command="{Binding NextCandidatesCommand}" Margin="0,0,8,8"/>
                                 </StackPanel>
                             </WrapPanel>
-                            <TextBlock Grid.Column="1" MinWidth="0" Text="{Binding CandidatePageSummary}" Style="{DynamicResource GscCaptionStyle}"
+                            <TextBlock Grid.Column="1" MinWidth="0" Text="{Binding CandidatePageSummary, StringFormat=候选 · {0}}" Style="{DynamicResource GscCaptionStyle}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,8"
                                        ToolTip="{Binding CandidatePageSummary}" AutomationProperties.Name="{Binding CandidatePageSummary}"/>
                             <TextBlock Grid.Column="2" Text="正在处理，请稍候…" VerticalAlignment="Center" Margin="0,0,8,8"
@@ -1342,7 +1342,16 @@
                         </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Expander Grid.Column="0" VerticalAlignment="Top" Header="自定义规则与待核对草稿" Style="{StaticResource GscDisclosureCard}" AutomationProperties.Name="管理自定义存档规则">
+                            <Expander Grid.Column="0" VerticalAlignment="Top" Style="{StaticResource GscDisclosureCard}" AutomationProperties.Name="管理自定义存档规则">
+                                <Expander.Header>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="已配置目录与历史草稿" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding SelectedGame.EnabledManagedSaveRuleCount, Mode=OneWay, StringFormat=启用 {0}, TargetNullValue=启用 —, FallbackValue=启用 —}"
+                                                   Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                   ToolTip="配置启用的自定义目录数量，不代表这些目录已经通过校验。"/>
+                                    </Grid>
+                                </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock Text="{Binding ManagedRuleStatus}" TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"/>
                                     <ComboBox Style="{DynamicResource GscWpfUiFilterComboBox}" ItemsSource="{Binding ManagedRules}" SelectedItem="{Binding SelectedManagedRule, Mode=TwoWay}" DisplayMemberPath="Path" AutomationProperties.Name="自定义规则与历史草稿路径" Margin="0,6,0,6" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
@@ -1382,7 +1391,7 @@
                         </Grid>
                     </StackPanel>
                     <Grid x:Name="SaveCandidateLayout" Grid.Row="3" Margin="0,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="{StaticResource GscWorkspaceInspectorWidth}"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="0"/></Grid.RowDefinitions>
-                                <Border x:Name="SaveCandidateTableFrame" Grid.Column="0" Grid.Row="0" Style="{StaticResource SaveTableFrame}"><Grid x:Name="SaveCandidateTableLayout"><Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions><DataGrid x:Name="SaveCandidateGrid" AutomationProperties.Name="存档候选" Style="{StaticResource SaveDataGrid}" ItemsSource="{Binding SaveCandidates}" SelectedItem="{Binding SelectedCandidate}" SelectionMode="Extended" SelectionChanged="OnSaveCandidateSelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveCandidate" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选候选行；Ctrl+Shift+C 复制当前单元格"><DataGrid.Columns><DataGridTemplateColumn HeaderStyle="{StaticResource SaveFirstHeader}" Header="可信度" infra:DataGridColumnHeaderHelpBehavior.Description="候选匹配置信度（规则评分）；用于排序和辅助复核，不是准确率。" Width="130" MinWidth="108"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Margin="0,0,8,0" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="60"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions><ProgressBar Height="8" Minimum="0" Maximum="1" Value="{Binding Score, Mode=OneWay}" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding Score, Mode=OneWay, StringFormat=P0}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource GscSecondaryTextBrush}"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="状态" infra:DataGridColumnHeaderHelpBehavior.Description="候选处理状态；不等同于备份锁定状态。" Binding="{Binding StatusDisplay, Mode=OneWay}" Width="90" MinWidth="82"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn><DataGridTemplateColumn Header="路径" SortMemberPath="Path" ClipboardContentBinding="{Binding Path}"
+                                <Border x:Name="SaveCandidateTableFrame" Grid.Column="0" Grid.Row="0" Style="{StaticResource SaveTableFrame}"><Grid x:Name="SaveCandidateTableLayout"><Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions><DataGrid x:Name="SaveCandidateGrid" AutomationProperties.Name="存档候选" Style="{StaticResource SaveDataGrid}" ItemsSource="{Binding SaveCandidates}" SelectedItem="{Binding SelectedCandidate}" SelectionMode="Extended" SelectionChanged="OnSaveCandidateSelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveCandidate" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选候选行；Ctrl+Shift+C 复制当前单元格"><DataGrid.Columns><DataGridTemplateColumn HeaderStyle="{StaticResource SaveFirstHeader}" Header="可信度" infra:DataGridColumnHeaderHelpBehavior.Description="候选匹配置信度（规则评分）；用于排序和辅助复核，不是准确率。" Width="130" MinWidth="108"><DataGridTemplateColumn.CellTemplate><DataTemplate><Grid Margin="0,0,8,0" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="30"/><ColumnDefinition Width="43"/></Grid.ColumnDefinitions><ProgressBar Height="8" Minimum="0" Maximum="1" Value="{Binding Score, Mode=OneWay}" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding Score, Mode=OneWay, StringFormat=P0}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource GscSecondaryTextBrush}"/></Grid></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="状态" infra:DataGridColumnHeaderHelpBehavior.Description="候选处理状态；不等同于备份锁定状态。" Binding="{Binding StatusDisplay, Mode=OneWay}" Width="90" MinWidth="82"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn><DataGridTemplateColumn Header="路径" SortMemberPath="Path" ClipboardContentBinding="{Binding Path}"
                                     infra:DataGridColumnHeaderHelpBehavior.Description="目录名称；悬停或复制可见完整路径。" Width="*" MinWidth="220">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -1394,7 +1403,7 @@
                                                                FontWeight="SemiBold" AutomationProperties.HelpText="{Binding Path}">
                                                         <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource SavePathText}"/></TextBlock.Style>
                                                     </TextBlock>
-                                                    <TextBlock Text="{Binding Path, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                                                    <TextBlock Text="{Binding Path, Mode=OneWay, Converter={StaticResource GscPathDisplayConverter}}" TextTrimming="CharacterEllipsis"
                                                                Style="{DynamicResource GscCaptionStyle}" AutomationProperties.HelpText="{Binding Path}"/>
                                                 </StackPanel>
                                             </DockPanel>
@@ -1424,13 +1433,12 @@
                                     </Style>
                                 </ScrollViewer.Style>
                                 <StackPanel x:Name="CandidateSelectionContent">
-                                    <TextBlock Text="{Binding SelectedCandidate.Path, TargetNullValue=选择候选路径后查看详情, Converter={StaticResource GscPathDisplayConverter}}" Style="{StaticResource GscPathText}" ToolTip="{Binding SelectedCandidate.Path}" Margin="0,4,0,0"/>
-                                    <Grid Margin="0,6,0,0">
+                                    <Grid Margin="0,2,0,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" MinWidth="0"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox Style="{StaticResource GscWpfUiPathDetailTextBox}" Text="{Binding SelectedCandidate.Path, Mode=OneWay, TargetNullValue=选择候选路径后查看详情}" AutomationProperties.Name="候选路径（可选择完整路径）"/>
+                                        <TextBox Style="{StaticResource GscWpfUiPathDetailTextBox}" Text="{Binding SelectedCandidate.Path, Mode=OneWay, TargetNullValue=选择候选路径后查看详情}" ToolTip="{Binding SelectedCandidate.Path}" AutomationProperties.Name="候选路径（可选择完整路径）"/>
                                         <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding CopyPathCommand}" CommandParameter="{Binding SelectedCandidate.Path}" Content="复制完整路径" ToolTip="复制未省略的候选路径" AutomationProperties.Name="复制候选完整路径" Margin="8,0,0,0"/>
                                     </Grid>
                                     <Separator Margin="0,12,0,10"/>
@@ -1485,33 +1493,57 @@
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="备份策略">
-                <ScrollViewer Style="{DynamicResource GscPageScrollViewer}" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                <ScrollViewer Style="{DynamicResource GscPageScrollViewer}" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,6,0,0">
                     <Grid x:Name="SavePolicyStack" HorizontalAlignment="Stretch">
-                        <Grid x:Name="SavePolicyCardsLayout">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Border x:Name="SavePolicyContext" Style="{DynamicResource GscReadingCardStyle}" Padding="12,8" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <StackPanel MinWidth="0">
+                                    <TextBlock Text="{Binding SavePolicySourceDisplay}" Style="{DynamicResource GscBodyStyle}"
+                                               FontWeight="SemiBold" TextWrapping="Wrap"
+                                               AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay}"/>
+                                    <WrapPanel Margin="0,3,0,0">
+                                        <TextBlock Text="{Binding SavePolicyLastStartedDisplay}" Style="{DynamicResource GscCaptionStyle}"
+                                                   TextWrapping="Wrap" Margin="0,0,12,0"
+                                                   ToolTip="{Binding SavePolicyLastStartedHelp}" AutomationProperties.HelpText="{Binding SavePolicyLastStartedHelp}"/>
+                                        <TextBlock Text="{Binding SavePolicyEffectiveAnomalyDisplay}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                                <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding BackupSelectedCommand}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center" ToolTip="只备份当前选中的游戏" AutomationProperties.Name="立即备份当前游戏">
+                                    <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionBackup}"/><TextBlock Text="立即备份" VerticalAlignment="Center"/></StackPanel>
+                                </ui:Button>
+                                <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5,0,0"
+                                           Visibility="{Binding SavePolicyHasUnreadyAutomaticProtection, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}">
+                                    <TextBlock Text="自动保护已开启，但当前存档范围尚未验证可用。"
+                                               VerticalAlignment="Center" TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"
+                                               Foreground="{DynamicResource GscWarningBrush}" Margin="0,0,8,0"/>
+                                    <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding FindCurrentGamePathsCommand}"
+                                               Content="查看路径与校验" AutomationProperties.Name="查看当前游戏存档路径与校验"/>
+                                </WrapPanel>
+                                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,4,0,0" Text="{Binding LibrarySnapshotTime}" TextWrapping="Wrap"
+                                           Style="{DynamicResource GscCaptionStyle}" Foreground="{DynamicResource GscWarningBrush}"
+                                           Visibility="{Binding IsLibrarySnapshotStale, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"/>
+                            </Grid>
+                        </Border>
+                        <Grid x:Name="SavePolicyCardsLayout" Grid.Row="1">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="0"/><RowDefinition Height="0"/><RowDefinition Height="0"/></Grid.RowDefinitions>
 
-                            <Border x:Name="SaveBackupAutomationCard" Grid.Column="0" Style="{DynamicResource GscReadingCardStyle}" Padding="20,16">
+                            <Border x:Name="SaveBackupAutomationCard" Grid.Column="0" Style="{DynamicResource GscReadingCardStyle}" Padding="14,10" VerticalAlignment="Top">
                                 <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <StackPanel MinWidth="0">
-                                            <TextBlock Text="备份自动化" Style="{DynamicResource GscSectionTitleStyle}"/>
-                                            <TextBlock Text="作用于当前游戏" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding BackupSelectedCommand}" Margin="12,0,0,0" ToolTip="只备份当前选中的游戏" AutomationProperties.Name="立即备份当前游戏">
-                                            <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionBackup}"/><TextBlock Text="立即备份" VerticalAlignment="Center"/></StackPanel>
-                                        </ui:Button>
-                                    </Grid>
-                                    <StackPanel Margin="0,14,0,0">
-                                        <Grid MinHeight="34" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="启用备份策略" Style="{DynamicResource GscBodyStyle}" VerticalAlignment="Center"/><ContentControl Style="{DynamicResource ChipAccent}" Content="重要游戏 · 严格" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel><ui:ToggleSwitch Grid.Column="1" Style="{DynamicResource GscWpfUiToggleSwitch}" IsChecked="{Binding SelectedGame.Policy.Enabled}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="启用备份策略"/></Grid>
-                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,12"/>
+                                    <TextBlock Text="备份自动化" Style="{DynamicResource GscSectionTitleStyle}"/>
+                                    <StackPanel Margin="0,8,0,0">
+                                        <Grid MinHeight="34" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="启用备份策略" Style="{DynamicResource GscBodyStyle}" VerticalAlignment="Center"/><ui:ToggleSwitch Grid.Column="1" Style="{DynamicResource GscWpfUiToggleSwitch}" IsChecked="{Binding SelectedGame.Policy.Enabled}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="启用备份策略"/></Grid>
+                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,4"/>
                                         <Grid MinHeight="34" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="游戏退出后自动备份" Style="{DynamicResource GscBodyStyle}" VerticalAlignment="Center"/><ui:ToggleSwitch Grid.Column="1" Style="{DynamicResource GscWpfUiToggleSwitch}" IsChecked="{Binding SelectedGame.Policy.BackupOnGameStop}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="游戏退出后自动备份"/></Grid>
-                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,12"/>
+                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,4"/>
                                         <Grid MinHeight="34" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="游玩中定期备份" Style="{DynamicResource GscBodyStyle}" VerticalAlignment="Center"/><ui:ToggleSwitch Grid.Column="1" Style="{DynamicResource GscWpfUiToggleSwitch}" IsChecked="{Binding SelectedGame.Policy.BackupDuringPlay}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="游玩中定期备份"/></Grid>
-                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,12"/>
-                                        <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0"><TextBlock Text="备份间隔" Style="{DynamicResource GscBodyStyle}"/><TextBlock Text="游玩中两次备份的最小间隔 · 1–1440 分钟" Style="{DynamicResource GscCaptionStyle}" Margin="0,2,0,0" TextWrapping="Wrap"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBox Style="{StaticResource GscNumericFieldInput}" Width="76" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–1440 分钟；离开输入框后提交。"><TextBox.Text><Binding Path="SelectedGame.Policy.DuringPlayIntervalMinutes" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="1440"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="分钟" Style="{DynamicResource GscCaptionStyle}" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel></Grid>
-                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,12"/>
+                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,4"/>
+                                        <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0"><TextBlock Text="备份间隔" Style="{DynamicResource GscBodyStyle}"/><TextBlock Text="游玩中两次备份的最小间隔 · 1–1440 分钟" Style="{DynamicResource GscCaptionStyle}" Margin="0,2,0,0" TextWrapping="Wrap"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBox Style="{StaticResource GscNumericFieldInput}" Width="76" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–1440 分钟；离开输入框后提交。已启用的游玩中媒体归档沿用同一游戏策略间隔；不会由此开启媒体归档或上传。" AutomationProperties.Name="游玩中周期备份间隔，分钟"><TextBox.Text><Binding Path="SelectedGame.Policy.DuringPlayIntervalMinutes" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="1440"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="分钟" Style="{DynamicResource GscCaptionStyle}" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel></Grid>
+                                        <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,4"/>
                                         <Grid VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0"><TextBlock Text="异常保护等级" Style="{DynamicResource GscBodyStyle}"/><TextBlock Text="大量删除参与异常检测" Style="{DynamicResource GscCaptionStyle}" Margin="0,2,0,0"/></StackPanel><ComboBox Grid.Column="1" Style="{DynamicResource GscWpfUiComboBox}" Width="140" ItemsSource="{Binding BackupAnomalyProtectionOptions}" SelectedValuePath="Value" SelectedValue="{Binding SelectedGame.Policy.AnomalyProtectionLevel}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="异常保护等级"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Display}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></Grid>
                                     </StackPanel>
                                      <Border Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,14,0,0" AutomationProperties.Name="游戏策略保存前差异">
@@ -1545,40 +1577,27 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border x:Name="SavePolicyMediaCard" Grid.Column="2" Style="{DynamicResource GscReadingCardStyle}" Padding="20,16">
+                            <Border x:Name="SavePolicyMediaCard" Grid.Column="2" Style="{DynamicResource GscReadingCardStyle}" Padding="14,10" VerticalAlignment="Top">
                                 <StackPanel>
                                     <TextBlock Text="保留与云端" Style="{DynamicResource GscSectionTitleStyle}"/>
                                     <TextBlock Text="版本留存与云端联动" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0"/>
-                                    <Grid Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                        <StackPanel><TextBlock Text="{Binding LastRetentionPreview.KeepBackupIds.Count, TargetNullValue=—}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="保留版本" Style="{DynamicResource GscCaptionStyle}"/></StackPanel>
-                                        <StackPanel Grid.Column="1"><TextBlock Text="{Binding LastRetentionPreview.DeleteCandidateIds.Count, TargetNullValue=—}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="候选清理" Style="{DynamicResource GscCaptionStyle}"/></StackPanel>
-                                        <StackPanel Grid.Row="1" Margin="0,10,0,0"><TextBlock Text="{Binding RetentionSimulation.EstimatedReleaseDisplay, TargetNullValue=—}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="预计释放" Style="{DynamicResource GscCaptionStyle}"/></StackPanel>
-                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"><TextBlock Text="{Binding SelectedGame.Policy.UploadAfterBackup, StringFormat={}{0}}" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="备份后上传云端" Style="{DynamicResource GscCaptionStyle}"/></StackPanel>
-                                    </Grid>
-                                    <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,12"/>
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding LastRetentionPreview.KeepBackupIds.Count, StringFormat=保留版本：{0}, FallbackValue=保留版本：—, TargetNullValue=保留版本：—}" Style="{DynamicResource GscCaptionStyle}" Margin="0,0,12,4"/>
+                                        <TextBlock Text="{Binding LastRetentionPreview.DeleteCandidateIds.Count, StringFormat=候选清理：{0}, FallbackValue=候选清理：—, TargetNullValue=候选清理：—}" Style="{DynamicResource GscCaptionStyle}" Margin="0,0,12,4"/>
+                                        <TextBlock Text="{Binding SavePolicyLibraryReleaseDisplay, StringFormat=全库预估释放：{0}, FallbackValue=全库预估释放：—}" Style="{DynamicResource GscCaptionStyle}" Margin="0,0,12,4"
+                                                   ToolTip="只显示已生成的全库保留预览；不是当前游戏的预估。"/>
+                                    </WrapPanel>
+                                    <Border Height="1" Background="{DynamicResource GscDividerBrush}" Margin="0,4"/>
                                     <Grid MinHeight="34" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0"><TextBlock Text="备份后自动上传云端" Style="{DynamicResource GscBodyStyle}"/><TextBlock Text="本地成功后增量上传新版本" Style="{DynamicResource GscCaptionStyle}" Margin="0,2,0,0"/></StackPanel><ui:ToggleSwitch Grid.Column="1" Style="{DynamicResource GscWpfUiToggleSwitch}" IsChecked="{Binding SelectedGame.Policy.UploadAfterBackup}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="备份后自动上传云端"/></Grid>
                                     <Border Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,12,0,0">
-                                        <TextBlock TextWrapping="Wrap">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
-                                                    <Setter Property="Text" Value="{Binding RetentionSummary, TargetNullValue=保留策略尚未生成, FallbackValue=保留策略尚未生成}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding RetentionSummary}" Value="">
-                                                            <Setter Property="Text" Value="保留策略尚未生成"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding RetentionSummary}" Value="{x:Null}">
-                                                            <Setter Property="Text" Value="保留策略尚未生成"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                        <TextBlock Text="{Binding RetentionSummary, FallbackValue=尚未预览此游戏的保留策略。}"
+                                                   TextWrapping="Wrap" Style="{DynamicResource GscCaptionStyle}"/>
                                     </Border>
                                     <ui:Button Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding PreviewRetentionCommand}" Content="预览保留策略" Margin="0,10,0,0" HorizontalAlignment="Left" AutomationProperties.Name="预览当前游戏保留策略"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border x:Name="SavePolicyTemplatesCard" Grid.Column="4" Style="{DynamicResource GscReadingCardStyle}" Padding="20,16">
+                            <Border x:Name="SavePolicyTemplatesCard" Grid.Column="4" Style="{DynamicResource GscReadingCardStyle}" Padding="14,10" VerticalAlignment="Top">
                                 <StackPanel>
                                     <TextBlock Text="策略模板" Style="{DynamicResource GscSectionTitleStyle}"/>
                                     <TextBlock Text="一次性复制 · 不建立继承" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0"/>

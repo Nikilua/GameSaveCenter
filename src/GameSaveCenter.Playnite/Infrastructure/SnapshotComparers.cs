@@ -23,6 +23,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
             && a.LudusaviMatched == b.LudusaviMatched
             && string.Equals(a.LudusaviName, b.LudusaviName, StringComparison.Ordinal)
             && a.LastBackupUtc == b.LastBackupUtc
+            && a.LastStartedBackupUtc == b.LastStartedBackupUtc
+            && a.LastStartedBackupState == b.LastStartedBackupState
+            && a.EnabledManagedSaveRuleCount == b.EnabledManagedSaveRuleCount
+            && a.HasExplicitBackupPolicy == b.HasExplicitBackupPolicy
             && a.LastVerifiedBackupUtc == b.LastVerifiedBackupUtc
             && a.ProtectionRule == b.ProtectionRule
             && a.ProtectionSuspended == b.ProtectionSuspended

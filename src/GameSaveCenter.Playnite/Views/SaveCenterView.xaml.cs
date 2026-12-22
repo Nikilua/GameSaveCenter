@@ -888,34 +888,34 @@ namespace GameSaveCenter.Playnite.Views
             SaveCandidateInspectorScrollViewer.MaxHeight = showCandidateInspector
                 ? (compact ? candidateInspectorHeight : Math.Max(0, candidateTableViewportHeight + candidateFrameChromeHeight - 30))
                 : double.PositiveInfinity;
-            var stackPolicy = width < 980;
-            // Keep the three Demo cards in one row when there is room. Below
-            // the compact breakpoint, stack the cards into explicit rows so
-            // the template controls never share measure space with the list.
+            // The first two related settings groups share a row in ordinary
+            // windows; the template group has its own row until three fit.
+            var policyColumns = width >= 980 ? 3 : width >= 710 ? 2 : 1;
+            var twoOrMore = policyColumns >= 2;
+            var three = policyColumns == 3;
             SavePolicyStack.Width = Math.Max(0, width - 4);
-            SavePolicyCardsLayout.ColumnDefinitions[1].Width = stackPolicy ? new GridLength(0) : new GridLength(14);
-            SavePolicyCardsLayout.ColumnDefinitions[2].Width = stackPolicy ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            SavePolicyCardsLayout.ColumnDefinitions[3].Width = stackPolicy ? new GridLength(0) : new GridLength(14);
-            SavePolicyCardsLayout.ColumnDefinitions[4].Width = stackPolicy ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            SavePolicyCardsLayout.RowDefinitions[0].Height = stackPolicy ? new GridLength(1, GridUnitType.Auto) : new GridLength(1, GridUnitType.Star);
-            SavePolicyCardsLayout.RowDefinitions[1].Height = stackPolicy ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);
-            SavePolicyCardsLayout.RowDefinitions[2].Height = stackPolicy ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);
+            SavePolicyCardsLayout.ColumnDefinitions[1].Width = new GridLength(twoOrMore ? 10 : 0);
+            SavePolicyCardsLayout.ColumnDefinitions[2].Width = twoOrMore ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            SavePolicyCardsLayout.ColumnDefinitions[3].Width = new GridLength(three ? 10 : 0);
+            SavePolicyCardsLayout.ColumnDefinitions[4].Width = three ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            SavePolicyCardsLayout.RowDefinitions[0].Height = GridLength.Auto;
+            SavePolicyCardsLayout.RowDefinitions[1].Height = three ? new GridLength(0) : GridLength.Auto;
+            SavePolicyCardsLayout.RowDefinitions[2].Height = twoOrMore ? new GridLength(0) : GridLength.Auto;
             SavePolicyCardsLayout.RowDefinitions[3].Height = new GridLength(0);
 
             Grid.SetColumn(SaveBackupAutomationCard, 0);
-            Grid.SetColumnSpan(SaveBackupAutomationCard, stackPolicy ? 5 : 1);
+            Grid.SetColumnSpan(SaveBackupAutomationCard, twoOrMore ? 1 : 5);
             Grid.SetRow(SaveBackupAutomationCard, 0);
 
-            Grid.SetColumn(SavePolicyMediaCard, stackPolicy ? 0 : 2);
-            Grid.SetColumnSpan(SavePolicyMediaCard, stackPolicy ? 5 : 1);
-            Grid.SetRow(SavePolicyMediaCard, stackPolicy ? 1 : 0);
-            SavePolicyMediaCard.Margin = stackPolicy ? new Thickness(0, 14, 0, 0) : new Thickness(0);
+            Grid.SetColumn(SavePolicyMediaCard, twoOrMore ? 2 : 0);
+            Grid.SetColumnSpan(SavePolicyMediaCard, twoOrMore ? 1 : 5);
+            Grid.SetRow(SavePolicyMediaCard, twoOrMore ? 0 : 1);
+            SavePolicyMediaCard.Margin = twoOrMore ? new Thickness(0) : new Thickness(0, 10, 0, 0);
 
-            Grid.SetColumn(SavePolicyTemplatesCard, stackPolicy ? 0 : 4);
-            Grid.SetColumnSpan(SavePolicyTemplatesCard, stackPolicy ? 5 : 1);
-            Grid.SetRow(SavePolicyTemplatesCard, stackPolicy ? 2 : 0);
-            SavePolicyTemplatesCard.Margin = stackPolicy ? new Thickness(0, 14, 0, 0) : new Thickness(0);
-
+            Grid.SetColumn(SavePolicyTemplatesCard, three ? 4 : 0);
+            Grid.SetColumnSpan(SavePolicyTemplatesCard, three ? 1 : 5);
+            Grid.SetRow(SavePolicyTemplatesCard, three ? 0 : twoOrMore ? 1 : 2);
+            SavePolicyTemplatesCard.Margin = three ? new Thickness(0) : new Thickness(0, 10, 0, 0);
 
             // The Demo keeps comparison and retention as two peer cards inside one
             // horizontally scrollable canvas. Do not stack the cards into the same

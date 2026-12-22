@@ -1086,7 +1086,15 @@ namespace GameSaveCenter.Playnite.ViewModels
         public PathRemapPreviewDto PathRemapPreview { get => pathRemapPreview; private set => SetValue(ref pathRemapPreview, value ?? new PathRemapPreviewDto()); }
         public string TaskReconcileSummary { get => taskReconcileSummary; private set => SetValue(ref taskReconcileSummary, value); }
         public StorageAnalysisDto StorageAnalysis { get => storageAnalysis; private set => SetValue(ref storageAnalysis, value ?? new StorageAnalysisDto()); }
-        public RetentionSimulationPreviewDto RetentionSimulation { get => retentionSimulation; private set => SetValue(ref retentionSimulation, value ?? new RetentionSimulationPreviewDto()); }
+        public RetentionSimulationPreviewDto RetentionSimulation
+        {
+            get => retentionSimulation;
+            private set
+            {
+                SetValue(ref retentionSimulation, value ?? new RetentionSimulationPreviewDto());
+                OnPropertyChanged(nameof(SavePolicyLibraryReleaseDisplay));
+            }
+        }
         public RetentionScenarioDraft RetentionScenarioInput { get; } = new RetentionScenarioDraft();
         public RetentionScenarioComparisonDto RetentionScenarioComparison { get => retentionScenarioComparison; private set => SetValue(ref retentionScenarioComparison, value ?? new RetentionScenarioComparisonDto()); }
         public bool IsRetentionScenarioComparisonRunning
@@ -1790,7 +1798,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         public bool DiffPathHasMore { get => diffPathHasMore; private set => SetValue(ref diffPathHasMore, value); }
         public string DiffPathFilterSummary { get => diffPathFilterSummary; private set => SetValue(ref diffPathFilterSummary, value); }
         public string DiffUnknownSummary { get => diffUnknownSummary; private set => SetValue(ref diffUnknownSummary, value); }
-        public string RetentionSummary { get => retentionSummary; private set => SetValue(ref retentionSummary, value); }
+        public string RetentionSummary
+        {
+            get => RetentionPreviewMatchesSelection && !string.IsNullOrWhiteSpace(retentionSummary)
+                ? retentionSummary : "尚未预览此游戏的保留策略。";
+            private set => SetValue(ref retentionSummary, value);
+        }
         public IReadOnlyList<BackupPolicyDiffEntry> SelectedGamePolicyDiffEntries
             => SelectedGame == null || selectedGamePolicyBaseline == null
                 ? Array.Empty<BackupPolicyDiffEntry>()
@@ -1926,7 +1939,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
         }
         public bool CanCompareSelectedBackups => IsValidComparisonSelection(CompareLeftBackup, CompareRightBackup);
-        public RetentionPreviewDto? LastRetentionPreview { get => lastRetentionPreview; private set => SetValue(ref lastRetentionPreview, value); }
+        public RetentionPreviewDto? LastRetentionPreview
+        {
+            get => RetentionPreviewMatchesSelection ? lastRetentionPreview : null;
+            private set => SetValue(ref lastRetentionPreview, value);
+        }
         public BackupPolicyTemplateDto SelectedPolicyTemplate
         {
             get => selectedPolicyTemplate;
@@ -3130,6 +3147,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     else
                     {
                         SubscribeSelectedGamePolicy(SelectedGame);
+                        NotifyV3SavePolicyContext();
                         OnPropertyChanged(nameof(SelectedGamePolicyDiffEntries));
                         OnPropertyChanged(nameof(HasSelectedGamePolicyChanges));
                         OnPropertyChanged(nameof(SelectedGamePolicyDiffSummary));
@@ -3361,13 +3379,14 @@ namespace GameSaveCenter.Playnite.ViewModels
             RaiseCommandStates();
         }
 
-        private void UpdateSelectedGamePolicyBaseline(GameStatusDto? game)
+        private void UpdateSelectedGamePolicyBaseline(GameStatusDto? game, BackupPolicyDto? savedPolicy = null)
         {
             selectedGamePolicyId = game?.PlayniteId;
             selectedGamePolicyBaseline = game == null
                 ? null
-                : GameSaveCenter.Core.Services.BackupPolicyTemplateCatalog.ClonePolicy(game.Policy);
+                : GameSaveCenter.Core.Services.BackupPolicyTemplateCatalog.ClonePolicy(savedPolicy ?? game.Policy);
             SubscribeSelectedGamePolicy(game);
+            NotifyV3SavePolicyContext();
             OnPropertyChanged(nameof(SelectedGamePolicyDiffEntries));
             OnPropertyChanged(nameof(HasSelectedGamePolicyChanges));
             OnPropertyChanged(nameof(SelectedGamePolicyDiffSummary));
@@ -3390,6 +3409,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                 LudusaviMatched = source.LudusaviMatched,
                 LudusaviName = source.LudusaviName,
                 LastBackupUtc = source.LastBackupUtc,
+                LastStartedBackupUtc = source.LastStartedBackupUtc,
+                LastStartedBackupState = source.LastStartedBackupState,
+                EnabledManagedSaveRuleCount = source.EnabledManagedSaveRuleCount,
+                HasExplicitBackupPolicy = source.HasExplicitBackupPolicy,
                 LastVerifiedBackupUtc = source.LastVerifiedBackupUtc,
                 ProtectionRule = source.ProtectionRule,
                 ProtectionRuleReason = source.ProtectionRuleReason,
@@ -5320,7 +5343,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             var policy = GameSaveCenter.Core.Services.BackupPolicyTemplateCatalog.ClonePolicy(selected.Policy);
             await plugin.RequestAsync<object>(MessageTypes.UpdateGamePolicy, new GamePolicyUpdateDto { PlayniteId = playniteId, Policy = policy });
             if (IsSelectedGame(playniteId))
-                UpdateSelectedGamePolicyBaseline(SelectedGame);
+            {
+                SelectedGame.HasExplicitBackupPolicy = true;
+                UpdateSelectedGamePolicyBaseline(SelectedGame, policy);
+            }
             ConfirmSuccess($"已保存 {gameName} 的游戏策略");
         }
 
@@ -5722,8 +5748,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             var gameId = SelectedGame?.PlayniteId ?? throw new InvalidOperationException("请先选择游戏。");
             var preview = await plugin.RequestAsync<RetentionPreviewDto>(MessageTypes.PreviewRetention, new GameQueryDto { PlayniteId = gameId });
             if (CurrentWorkspace != WorkspaceKind.Saves || !IsSelectedGame(gameId)) return;
+            retentionPreviewGameId = gameId;
             LastRetentionPreview = preview;
             RetentionSummary = preview.Summary;
+            NotifyV3SavePolicyRetention();
         }
 
         private async Task RejectCandidateAsync()
@@ -6550,6 +6578,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (string.Equals(e.PropertyName, nameof(GamePickerViewModel.SelectedGame), StringComparison.Ordinal))
             {
                 OnPropertyChanged(nameof(SelectedGame));
+                NotifyV3SavePolicyContext();
                 NotifySavePathSelectionDisplays();
                 NotifyOverviewSelectedGameDisplaysChanged();
                 OnPropertyChanged(nameof(HasSelectedNotificationScopeGame));

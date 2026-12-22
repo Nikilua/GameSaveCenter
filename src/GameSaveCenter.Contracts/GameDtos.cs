@@ -118,6 +118,13 @@ namespace GameSaveCenter.Contracts
         public bool LudusaviMatched { get; set; }
         public string LudusaviName { get; set; } = string.Empty;
         public DateTime? LastBackupUtc { get; set; }
+        /// <summary>Time of the latest per-game backup task that actually started, not the last indexed archive.</summary>
+        public DateTime? LastStartedBackupUtc { get; set; }
+        public TaskState? LastStartedBackupState { get; set; }
+        /// <summary>Count of configured and enabled custom directories, not proof of readable or verified files.</summary>
+        public int? EnabledManagedSaveRuleCount { get; set; }
+        /// <summary>True for a persisted game override, false for the effective default, null when the source is unknown.</summary>
+        public bool? HasExplicitBackupPolicy { get; set; }
         public int BackupVersionCount { get; set; }
         public DateTime? LastVerifiedBackupUtc { get; set; }
         public ProtectionRuleState ProtectionRule { get; set; }

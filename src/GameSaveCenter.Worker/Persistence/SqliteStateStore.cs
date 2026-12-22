@@ -598,7 +598,17 @@ WHERE playnite_id=$id;",
         command.CommandText = "SELECT policy_json FROM game_policies WHERE playnite_id=$id;";
         command.Parameters.AddWithValue("$id", playniteId);
         var value = await command.ExecuteScalarAsync(token).ConfigureAwait(false) as string;
-        return string.IsNullOrWhiteSpace(value) ? new BackupPolicyDto() : JsonSerializer.Deserialize<BackupPolicyDto>(value, _json) ?? new BackupPolicyDto();
+        return ResolveGamePolicy(value).Policy;
+    }
+
+    private BackupPolicyDto CreateDefaultGamePolicy()
+        => new() { DuringPlayIntervalMinutes = Math.Clamp(_options.DefaultBackupIntervalMinutes, 1, 1440) };
+
+    private (BackupPolicyDto Policy, bool? Explicit) ResolveGamePolicy(string? persisted)
+    {
+        if (persisted == null) return (CreateDefaultGamePolicy(), false);
+        var policy = string.IsNullOrWhiteSpace(persisted) ? null : JsonSerializer.Deserialize<BackupPolicyDto>(persisted, _json);
+        return policy == null ? (CreateDefaultGamePolicy(), null) : (policy, true);
     }
 
     public async Task<Dictionary<string, BackupPolicyDto>> GetAllPoliciesAsync(CancellationToken token)
@@ -645,7 +655,8 @@ SELECT g.descriptor_json,COALESCE(o.title,g.ludusavi_name),CASE WHEN o.title IS 
        g.descriptor_synced_utc,
        EXISTS(SELECT 1 FROM save_candidates s WHERE s.playnite_id=g.playnite_id COLLATE NOCASE
               AND s.status IN ('Pending','Review','Accepted')),
-       b.last_verified_utc
+       b.last_verified_utc,bt.last_started_utc,bt.started_backup_state,
+       (SELECT COUNT(*) FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1)
 FROM games g
 LEFT JOIN managed_save_games o ON o.playnite_id=g.playnite_id AND
  (o.synthetic=0 OR EXISTS(SELECT 1 FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1))
@@ -661,6 +672,9 @@ LEFT JOIN (
     SELECT t.game_id,MAX(t.created_utc) AS last_backup_attempt_utc,
            (SELECT t2.state FROM tasks t2 WHERE t2.game_id=t.game_id AND t2.task_type='Backup'
             ORDER BY t2.created_utc DESC LIMIT 1) AS latest_backup_state,
+           MAX(t.started_utc) AS last_started_utc,
+           (SELECT t3.state FROM tasks t3 WHERE t3.game_id=t.game_id AND t3.task_type='Backup' AND t3.started_utc IS NOT NULL
+            ORDER BY t3.started_utc DESC,t3.created_utc DESC,t3.task_id DESC LIMIT 1) AS started_backup_state,
            SUM(CASE WHEN t.state=3 AND t.created_utc >= $backupFailureCutoff THEN 1 ELSE 0 END) AS recent_backup_failures
     FROM tasks t WHERE t.task_type='Backup' AND COALESCE(t.game_id,'')<>'' GROUP BY t.game_id
 ) bt ON bt.game_id=g.playnite_id
@@ -693,6 +707,7 @@ ORDER BY g.name COLLATE NOCASE;";
         {
             var descriptor = JsonSerializer.Deserialize<GameDescriptorDto>(reader.GetString(0), _json);
             if (descriptor == null) continue;
+            var (policy, hasExplicitPolicy) = ResolveGamePolicy(reader.IsDBNull(12) ? null : reader.GetString(12));
             result.Add(new DashboardGameRecord
             {
                 Descriptor = descriptor,
@@ -707,14 +722,16 @@ ORDER BY g.name COLLATE NOCASE;";
                 LastBackupTaskState = reader.IsDBNull(9) ? null : (TaskState?)reader.GetInt32(9),
                 MediaCount = reader.GetInt32(10),
                 LastMediaUtc = reader.IsDBNull(11) ? null : DateTime.Parse(reader.GetString(11)).ToUniversalTime(),
-                Policy = reader.IsDBNull(12)
-                    ? new BackupPolicyDto()
-                    : JsonSerializer.Deserialize<BackupPolicyDto>(reader.GetString(12), _json) ?? new BackupPolicyDto(),
+                Policy = policy,
+                HasExplicitBackupPolicy = hasExplicitPolicy,
                 OpenFindingWarningCount = reader.IsDBNull(13) ? 0 : reader.GetInt32(13),
                 OpenFindingErrorCount = reader.IsDBNull(14) ? 0 : reader.GetInt32(14),
                 LatestFindingTitle = reader.IsDBNull(15) ? string.Empty : reader.GetString(15),
                 HasSaveClues = reader.GetBoolean(17),
                 LastVerifiedBackupUtc = reader.IsDBNull(18) ? null : DateTime.Parse(reader.GetString(18)).ToUniversalTime(),
+                LastStartedBackupUtc = reader.IsDBNull(19) ? null : DateTime.Parse(reader.GetString(19)).ToUniversalTime(),
+                LastStartedBackupState = reader.IsDBNull(20) ? null : (TaskState?)reader.GetInt32(20),
+                EnabledManagedSaveRuleCount = reader.GetInt32(21),
                 DescriptorSyncedUtc = reader.IsDBNull(16) ? null : DateTime.Parse(reader.GetString(16)).ToUniversalTime()
             });
         }
@@ -1738,6 +1755,10 @@ public sealed class DashboardGameRecord
     public int RecentBackupFailureCount { get; set; }
     public DateTime? LastBackupAttemptUtc { get; set; }
     public TaskState? LastBackupTaskState { get; set; }
+    public DateTime? LastStartedBackupUtc { get; set; }
+    public TaskState? LastStartedBackupState { get; set; }
+    public int EnabledManagedSaveRuleCount { get; set; }
+    public bool? HasExplicitBackupPolicy { get; set; }
     public int MediaCount { get; set; }
     public DateTime? LastMediaUtc { get; set; }
     public BackupPolicyDto Policy { get; set; } = new();

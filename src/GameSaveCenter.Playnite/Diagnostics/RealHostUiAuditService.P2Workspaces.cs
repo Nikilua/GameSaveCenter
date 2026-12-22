@@ -122,6 +122,17 @@ internal static partial class RealHostUiAuditService
 
                         var dpi = VisualTreeHelper.GetDpi(dashboard);
                         var sizeMatched = Math.Abs(dashboard.ActualWidth - size.Width) <= 2 && Math.Abs(dashboard.ActualHeight - size.Height) <= 2;
+                        // Independent from first-screen pixels and unrelated routes.
+                        // Preserve the original PNG before any safe focus attempt.
+                        object? homeFocus = null;
+                        if (settled && sizeMatched && route.Key == "home" && view is OverviewView home)
+                        {
+                            try { homeFocus = await ObserveHostedHomeFocusAsync(dashboard, home, window, fixtureGame); }
+                            catch (Exception exception)
+                            {
+                                homeFocus = new { Status = "probe-failed", Diagnostic = exception.GetType().Name };
+                            }
+                        }
                         evidence.Add(new
                         {
                             Route = route.Key, Workspace = route.Workspace.ToString(), theme,
@@ -136,7 +147,7 @@ internal static partial class RealHostUiAuditService
                                 Header = (item.Control.SelectedItem as TabItem)?.Header?.ToString(),
                                 Matched = item.Control.IsVisible && item.Expected.IsSelected && ReferenceEquals(item.Control.SelectedItem, item.Expected)
                             }).ToArray(),
-                            MediaFixture = mediaEvidence,
+                            MediaFixture = mediaEvidence, HomeFocus = homeFocus,
                             ViewType = view?.GetType().Name, SourceKind = "EmbeddedPlaynite-HostedSyntheticWorkspace",
                             VisibleGridCounts = view == null ? Array.Empty<object>() : FindVisualChildren<DataGrid>(view)
                                 .Where(grid => grid.IsLoaded && grid.IsVisible)
