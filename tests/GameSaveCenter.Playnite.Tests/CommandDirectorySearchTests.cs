@@ -37,6 +37,35 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public void MultipleTermsCanMatchDifferentFieldsOfTheSameCommand()
+        {
+            var items = new[]
+            {
+                Item("media.open", "打开媒体中心", new[] { "截图", "Screenshots" }, "当前游戏"),
+                Item("tasks.open", "查看任务", new[] { "Tasks" }, "页面导航"),
+            };
+
+            Assert.Same(items[0], Assert.Single(CommandDirectorySearch.Filter(items, " 当前游戏　 截图 ")));
+            Assert.Same(items[0], Assert.Single(CommandDirectorySearch.Filter(items, "SCREEN\t媒体")));
+            Assert.Empty(CommandDirectorySearch.Filter(items, "任务 截图"));
+        }
+
+        [Fact]
+        public void PhraseMatchesStayAheadOfAdditionalResultsInPreferenceOrder()
+        {
+            var items = new[]
+            {
+                Item("mixed.1", "Save", new[] { "History" }, "当前游戏"),
+                Item("phrase.1", "存档中心", new[] { "Save history" }, "当前游戏"),
+                Item("mixed.2", "History", new[] { "Save" }, "当前游戏"),
+                Item("phrase.2", "Save history", Array.Empty<string>(), "当前游戏"),
+            };
+
+            Assert.Equal(new[] { "phrase.1", "phrase.2", "mixed.1", "mixed.2" },
+                CommandDirectorySearch.Filter(items, "save HISTORY").Select(item => item.Id));
+        }
+
+        [Fact]
         public void EmptyQueryShowsOnlyTheFirstEightCommonItems()
         {
             var items = Enumerable.Range(0, 12)
