@@ -5,6 +5,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using GameSaveCenter.Playnite.Infrastructure;
 using Xunit;
@@ -29,6 +30,63 @@ public sealed class R08DialogOverlayBehaviorTests
         Assert.True(lifecycle.TryFinishClosing());
         Assert.Equal(DialogLifecycleState.Closed, lifecycle.State);
         Assert.False(lifecycle.TryFinishClosing());
+    }
+
+    [Fact]
+    public void ScaledDialogSettlesOnceAndMaskInterceptsInputUntilClosed()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            Window? window = null;
+            try
+            {
+                var behind = new Border { Background = Brushes.Transparent };
+                var card = new Border { Width = 120, Height = 60, Background = Brushes.White };
+                card.RenderTransform = new ScaleTransform(0.95, 0.95);
+                var mask = new Grid { Background = Brushes.Transparent, Visibility = Visibility.Collapsed };
+                mask.Resources["GscMotionNormal"] = new Duration(TimeSpan.FromMilliseconds(120));
+                mask.Children.Add(card);
+                var root = new Grid();
+                root.Children.Add(behind);
+                root.Children.Add(mask);
+                window = CreateWindow(root);
+                window.Show();
+                FlushLayout(window);
+                var edge = new Point(2, 2);
+                var center = new Point(root.ActualWidth / 2, root.ActualHeight / 2);
+                Assert.Same(behind, root.InputHitTest(edge));
+                var motion = new DialogOverlayMotion(mask, card);
+                var opened = 0;
+                var closed = 0;
+                motion.BeginOpen(true, () => opened++);
+                var group = Assert.IsType<TransformGroup>(card.RenderTransform);
+                var slide = Assert.IsType<TranslateTransform>(group.Children[1]);
+                FlushLayout(window);
+                Assert.Same(mask, root.InputHitTest(edge));
+                Assert.True(WaitFor(window, () => opened == 1));
+                Assert.Equal(1d, card.Opacity);
+                Assert.False(slide.HasAnimatedProperties);
+                Assert.Equal(0d, slide.Y);
+                Assert.Same(card, root.InputHitTest(center));
+                motion.BeginClose(true, () => closed++);
+                Assert.Same(mask, root.InputHitTest(edge));
+                Assert.True(WaitFor(window, () => closed == 1));
+                Assert.False(slide.HasAnimatedProperties);
+                Assert.Equal(0d, slide.Y);
+                Assert.Equal(0.95, Assert.IsType<ScaleTransform>(group.Children[0]).ScaleX);
+                FlushLayout(window);
+                Assert.Same(behind, root.InputHitTest(center));
+                Assert.Same(behind, root.InputHitTest(edge));
+                Assert.Equal(1, opened);
+            }
+            catch (Exception caught) { failure = caught; }
+            finally { window?.Close(); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        Assert.Null(failure);
     }
 
     [Fact]
