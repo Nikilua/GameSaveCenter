@@ -306,6 +306,61 @@ namespace GameSaveCenter.Playnite.Tests
             Assert.Null(error);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void BannerCoverKeepsTheSubjectInTheVisibleHalf(bool isCover)
+        {
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var banner = new Views.BlueprintGameBanner();
+                    var art = Assert.IsType<Views.BlueprintGameArtwork>(banner.FindName("Art"));
+                    art.Visibility = Visibility.Visible;
+                    var pixels = new byte[200 * 300 * 4];
+                    for (int y = 0; y < 300; y++)
+                    for (int x = 0; x < 200; x++)
+                    {
+                        var i = (y * 200 + x) * 4;
+                        pixels[i + 2] = (byte)(x >= 95 && x < 105 ? 255 : 0);
+                        pixels[i + 3] = 255;
+                    }
+                    var cover = BitmapSource.Create(200, 300, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, pixels, 800);
+                    var layer = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    layer.Fill = art.CreateBrush(cover, isCover);
+                    art.Measure(new Size(800, 192));
+                    art.Arrange(new Rect(0, 0, 800, 192));
+                    byte SampleRed()
+                    {
+                        var frame = new RenderTargetBitmap(800, 192, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                        frame.Render(art);
+                        var sample = new byte[4];
+                        frame.CopyPixels(new Int32Rect(576, 96, 1, 1), sample, 4, 0);
+                        return sample[2];
+                    }
+                    if (isCover) Assert.True(SampleRed() > 150, "The red center stripe should be visible at 72% of banner width.");
+                    else Assert.Equal(0, SampleRed());
+                    Assert.Equal(new Rect(0, 0, 1, 1), art.CreateBrush(cover, false).Viewport);
+                    Assert.Equal(new Rect(0, 0, 1, 1), new Views.BlueprintGameArtwork().CreateBrush(cover, true).Viewport);
+                }
+                catch (Exception ex) { error = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(error);
+        }
+
+        [Theory]
+        [InlineData(640, 1, 640)]
+        [InlineData(640, 1.25, 896)]
+        [InlineData(640, 1.5, 1024)]
+        [InlineData(1280, 2, 2048)]
+        public void ArtworkDecodeTracksPhysicalWidth(double width, double scale, int expected)
+            => Assert.Equal(expected, Views.BlueprintGameArtwork.DecodeWidth(width, scale));
+
         public void Dispose()
         {
             try { Directory.Delete(root, true); }

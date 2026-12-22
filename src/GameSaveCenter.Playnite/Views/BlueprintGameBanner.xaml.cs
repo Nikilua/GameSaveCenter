@@ -15,6 +15,8 @@ namespace GameSaveCenter.Playnite.Views
         public BlueprintGameBanner()
         {
             InitializeComponent();
+            // The mask is transparent over the summary. Center fallback covers in the remaining region.
+            Art.CoverViewport = new Rect(0.44, 0, 0.56, 1);
             SizeChanged += (_, __) => ApplyLayout();
             Art.ArtworkContextChanged += (_, __) => UpdateArtworkLayout();
         }

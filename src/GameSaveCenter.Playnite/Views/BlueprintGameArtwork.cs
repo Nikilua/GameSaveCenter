@@ -115,6 +115,19 @@ namespace GameSaveCenter.Playnite.Views
             gameId = null;
         }
 
+        internal static int DecodeWidth(double width, double scale)
+            => (int)Math.Min(AsyncThumbnailLoader.MaximumDecodeDimension, Math.Ceiling(width * scale / 128) * 128);
+
+        internal Rect CoverViewport { get; set; } = new Rect(0, 0, 1, 1);
+
+        internal ImageBrush CreateBrush(ImageSource image, bool cover)
+            => new ImageBrush(image)
+            {
+                Stretch = Stretch.UniformToFill,
+                AlignmentX = cover && CoverViewport.Width < 1 ? AlignmentX.Center : AlignmentX.Right,
+                Viewport = cover ? CoverViewport : new Rect(0, 0, 1, 1)
+            };
+
         private async void UpdateSource(bool refresh)
         {
             var owner = Owner;
@@ -127,7 +140,7 @@ namespace GameSaveCenter.Playnite.Views
                 return;
             }
 
-            var pixels = (int)Math.Min(2048, Math.Ceiling(ActualWidth * VisualTreeHelper.GetDpi(this).DpiScaleX / 128) * 128);
+            var pixels = DecodeWidth(ActualWidth, VisualTreeHelper.GetDpi(this).DpiScaleX);
             if (!refresh && gameId == id && decodeWidth == pixels) return;
             if (gameId != id) ClearArtwork();
             gameId = id;
@@ -158,7 +171,7 @@ namespace GameSaveCenter.Playnite.Views
                     if (image == null) continue;
                     if ((current.Fill as ImageBrush)?.ImageSource == image) return;
                     previous.Fill = current.Fill;
-                    current.Fill = new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Right };
+                    current.Fill = CreateBrush(image, index == 1);
                     if (!CanAnimate) { StopFade(); return; }
                     var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Slow))
                     {
