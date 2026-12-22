@@ -213,6 +213,8 @@ namespace GameSaveCenter.Playnite.Controls
                 PreviewDimensions = string.Empty;
                 SourceDimensions = string.Empty;
                 GscMotion.Normalize(this);
+                if (PreviewState == "Ready" || PreviewState == "Loading")
+                    PreviewState = "Unavailable";
             }
         }
 

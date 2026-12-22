@@ -169,6 +169,7 @@ namespace GameSaveCenter.Playnite.Controls
                 "Missing" => "媒体文件不存在",
                 "Failed" => "缩略图损坏或无法读取",
                 "Ready" => string.Empty,
+                "Unavailable" => string.Empty,
                 "NoImage" => string.IsNullOrWhiteSpace(NoImageText) ? "暂无截图" : NoImageText,
                 _ => "暂无截图"
             };
