@@ -1,5 +1,7 @@
 # 产品体验精修 P01–P15
 
+2026-12-22 最新产品提交 8ad58e180，中文一键入口调用 GameSaveCenter-Run.cmd，隔离启动 exit 0，2355 通过、78 跳过、0 失败。报告 artifacts/p13-8ad58e180-report.txt，诊断 20261222T093830732Z-8093882e。分支推送未触发双 SDK。下一步优先 P11 无图占位与 P15 隔离素材对照，保留并行分支 V1–V8 页面。
+
 P07/P13 命令目标和预览显示已知平台，保留完整 ID。已选择但名称为空时显示未命名游戏，同名跨平台切换后旧目标不可执行。精简无选择提示时保留明确原因，审阅页 4/4、命令目录七组总计 73/73。P06 b2c35e8e6 隔离入口 exit 0，2351 通过、78 跳过，报告 p06-b2c35e8e6-report.txt。
 
 P07 命令搜索支持空格、全角空格和制表符分词，名称、分类与别名须在同一命令内满足所有词。原连续短语结果在前，组内保留固定与最近顺序。SDK 8 七个独立命令目录测试进程 71/71。未改变执行、禁用、确认和游戏匹配规则。P01 e88253000 隔离入口 exit 0，2347 通过、78 跳过，报告 p01-e88253000-report.txt。旧 d6f0b092a 的 build/tests 已核对清除 290711896 字节。
@@ -17,6 +19,36 @@ P01 游戏美术回归在独立 STA 窗口复现解码后跨线程读取 Fill。
 - P15 进行中。[第三轮 R10](ui-blueprint-20261214/ROUND3_RESULTS.md) 的深色宽窗 20 对截图里有 13 对完全相同。标准窗曾出现通知挡住历史按钮，后续未复现遮挡时不能证明关闭可恢复。优先复现有通知和无通知两种输入，记录按钮实际命中、关闭后焦点、操作对象。12 月 21 日离屏图无真实美术，无法判定宿主取图质量。
 - P01 进行中。[BlueprintGameArtwork](../../src/GameSaveCenter.Playnite/Views/BlueprintGameArtwork.cs) 已按背景、封面顺序异步加载，宽度按 128 像素分档，上限 2048。切游戏清空旧图，以请求序号拒绝迟到结果，高对比清图。现有右对齐裁切对居中主体的竖封面是否合适需要样图验证。尺寸变化会重新计算 DPI，跨屏且逻辑宽度不变时需单独验证。
 - 下一步先查现有美术测试与宿主 DPI 通知链，在隔离 WPF 用带中心标记的横图、竖图、损坏背景加有效封面和无图样本，验证 A→B→A、同宽换 DPI、卸载重载。先补可复现缺口，再修组件。隔离 Playnite 使用已授权游戏图复核，合成图不计真实素材验收。
+
+## 现有回归覆盖与剩余实测
+
+9c05017f5 在应用更新时中断于第 32 组，入口退出 1073807364。重新隔离运行退出 0，2353 通过、78 跳过、0 失败。以下逐组核对本机 artifacts/build-diagnostics/20261222T090341133Z-ddde8041/tests 下的 TRX。每个类目录以 wpf. 开头。复用已有回归，避免重复补测。
+
+|编号|已核对的独立 WPF 组|通过|尚需复核|
+|---|---|---|---|
+|P02|R09IconSemantic、R09PixelStroke、R09HighContrast|8/8|实际主题中小图标与按钮的组合|
+|P03|TypographyDiagnostics、NumericCellReadability、Q24FractionalDpiTypography、R03 全五组|34/34|长游戏名与平台在宿主的截断。Q24 的 100/125/150/175/200% 是目标位图比例，未移动实体窗口|
+|P04|R08MotionHotChange、R08MotionReverse、R08SystemMotionHotChange|8/8|已覆盖按钮、侧栏和详情反向操作，仍需实体环境连续切换游戏|
+|P05|R08DialogOverlay、R22ConfirmationStructure|10/10|已核对危险确认默认取消、恢复禁用默认 Enter、长文本换行。真实保护点协议留给并行分支|
+|P08|R06EmptyState、WorkspaceStatePresenter、WorkspaceLoadingFeedback|14/14|已有加载拦截、空表、筛选空、重试命令检查。离线和部分失败仍需同数据复核|
+|P09/P14|R05PopupBoundary、R05PopupLifecycle、R02HitAreaSpacing、R21KeyboardNavigationTrace|9/9|鼠标和键盘右键菜单目标一致性仍需单独验证|
+
+## P02 图标目录
+
+[深浅底图标对照图](ICON_INDEX_20261222.png) 按 [导航与动作](../../src/GameSaveCenter.Playnite/Themes/GscIconPack.xaml) 和 [按钮](../../src/GameSaveCenter.Playnite/Themes/GscIconButtonPack.xaml) 的声明顺序排列。行名补上 GscIcon 前缀即为资源键。四列分别为 16、18、20、24 DIP。使用 WPF DrawingVisual 在 96 DPI 直接绘制 Geometry，24 单位画布、1.8 圆角描边。底色用于比较，未加载 Playnite 主题。
+
+49 个键共 42 种路径。以下六组路径相同，保留各自的绑定键和语义。
+
+|用途|共用图形的键（省略前缀）|使用建议|
+|---|---|---|
+|恢复和重试|ActionRestore、BtnRetry|涉及覆盖时显示“恢复存档”和版本，重试明确失败的任务|
+|错误和取消|StatusError、BtnCancel|错误显示原因，取消操作保留按钮文字与可访问名称|
+|校验和成功|ActionVerify、StatusSuccess|区分“校验存档”和“已校验”|
+|目录|ActionBrowseFolder、SectionGeneralDirectory、BtnFolder|按浏览动作和目录分类保留独立引用|
+|刷新|ActionRefresh、BtnRefresh|保持同形|
+|启动|ActionRun、BtnPlay|保持同形|
+
+对照图中 16 DIP 的 BtnDelete 内部线条较密，SectionBackupRestore 的双箭头在小尺寸下难分辨。下一步先核对实际控件尺寸与 Demo，再决定是否改动共享路径。通知关闭已用 ActionRemove，图形 20 DIP，按钮 28 DIP。
 
 ## 执行顺序与验收
 
