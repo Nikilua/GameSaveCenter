@@ -61,6 +61,7 @@ namespace GameSaveCenter.Playnite.Views
         private PendingProgressRecapOrderRemoval? pendingRecapOrderRemoval;
         private string? restoreStepMotionKey;
         private bool restoreCalendarToggleFocusOnClose;
+        private bool backupCalendarViewportUpdateQueued;
 
         internal Action? PreferencePersistenceOverrideForBehaviorTest { get; set; }
         internal Func<bool>? SystemMotionEnabledProviderForBehaviorTest { get; set; }
@@ -632,6 +633,8 @@ namespace GameSaveCenter.Playnite.Views
                 return;
 
             ApplyResponsiveLayout(responsiveWidth, viewer.ViewportHeight);
+            if (ReferenceEquals(viewer, SaveHistoryPageScrollViewer))
+                ScheduleBackupCalendarViewportUpdate();
         }
 
         public void ApplyResponsiveLayout(double width, double height)
@@ -668,7 +671,8 @@ namespace GameSaveCenter.Playnite.Views
                     SaveHistoryTableLayout,
                     SaveHistoryTableFrame,
                     tableRow: 2,
-                    fallbackHeight: 168d);
+                    fallbackHeight: 168d,
+                    transientExtentRow: Grid.GetRow(BackupCalendarScrollExtent));
                 var candidateFrameChromeHeight = GetTableFrameChromeHeight(
                     SaveCandidateTableLayout,
                     SaveCandidateTableFrame,
@@ -959,6 +963,7 @@ namespace GameSaveCenter.Playnite.Views
             Grid.SetColumn(SaveHistoryInspectorVersionId, shortIdentity ? 1 : 0);
             Grid.SetColumnSpan(SaveHistoryInspectorVersionId, shortIdentity ? 1 : 2);
             SaveHistoryInspectorVersionId.Margin = shortIdentity ? new Thickness(8, 0, 0, 0) : new Thickness(0, 2, 0, 0);
+            SaveHistoryInspectorHeaderRiskSlot.Visibility = shortIdentity ? Visibility.Visible : Visibility.Collapsed;
             SaveHistoryInspectorAvailabilityHint.Margin = new Thickness(0, shortIdentity ? 2 : 5, 0, 0);
             var riskVerticalPadding = shortIdentity ? 2 : 6;
             SaveHistoryInspectorAvailabilityHint.Padding = new Thickness(8, riskVerticalPadding, 8, riskVerticalPadding);
@@ -981,8 +986,10 @@ namespace GameSaveCenter.Playnite.Views
                 return;
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
-                if (IsLoaded && IsShowingHistory)
-                    ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
+                if (!IsLoaded || !IsShowingHistory)
+                    return;
+                ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
+                ScheduleBackupCalendarViewportUpdate();
             }));
         }
 
@@ -1007,12 +1014,15 @@ namespace GameSaveCenter.Playnite.Views
             Grid tableLayout,
             Border tableFrame,
             int tableRow,
-            double fallbackHeight)
+            double fallbackHeight,
+            int transientExtentRow = -1)
         {
             var fixedRowsHeight = 0d;
             for (var index = 0; index < tableLayout.RowDefinitions.Count; index++)
             {
-                if (index != tableRow)
+                // A calendar canvas does not measure its children. The explicit temporary
+                // extent must grow the page rather than take height away from the table.
+                if (index != tableRow && index != transientExtentRow)
                     fixedRowsHeight += tableLayout.RowDefinitions[index].ActualHeight;
             }
 
@@ -1123,25 +1133,48 @@ namespace GameSaveCenter.Playnite.Views
                 if (dayButton == null)
                 {
                     BackupCalendarToggleButton.Focus();
-                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+                    ScheduleBackupCalendarViewportUpdate();
                     return;
                 }
 
                 dayButton.Focus();
-                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+                ScheduleBackupCalendarViewportUpdate();
             }));
         }
 
         private void OnSaveHistoryTableLayoutLoaded(object sender, RoutedEventArgs e)
         {
             UpdateBackupCalendarPanelPlacement();
+            ScheduleBackupCalendarViewportUpdate();
         }
 
         private void OnSaveHistoryTableLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
             UpdateBackupCalendarPanelPlacement();
-            if (BackupCalendarPanel.IsVisible)
-                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+            ScheduleBackupCalendarViewportUpdate();
+        }
+
+        private void OnBackupCalendarPanelSizeChanged(object sender, SizeChangedEventArgs e)
+            => ScheduleBackupCalendarViewportUpdate();
+
+        private void ScheduleBackupCalendarViewportUpdate()
+        {
+            if (backupCalendarViewportUpdateQueued || !IsLoaded || BackupCalendarPanel?.IsVisible != true)
+                return;
+
+            // Coalesce geometry changes from the overlay, the responsive summary and the
+            // scroll extent. Ordinary vertical scrolling does not request another pass.
+            backupCalendarViewportUpdateQueued = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+            {
+                backupCalendarViewportUpdateQueued = false;
+                if (!BackupCalendarPanel.IsVisible)
+                    return;
+                UpdateBackupCalendarPanelPlacement();
+                // Measure the newly arranged canvas position, not its previous anchor.
+                SaveHistoryFloatingOverlay.UpdateLayout();
+                EnsureBackupCalendarPanelVisible();
+            }));
         }
 
         private void OnBackupCalendarDismissPreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -1202,15 +1235,20 @@ namespace GameSaveCenter.Playnite.Views
                 var panelBounds = BackupCalendarPanel
                     .TransformToAncestor(scrollViewer)
                     .TransformBounds(new Rect(new Point(0, 0), BackupCalendarPanel.RenderSize));
-                var correction = panelBounds.Bottom > scrollViewer.ViewportHeight
-                    ? panelBounds.Bottom - scrollViewer.ViewportHeight
-                    : panelBounds.Top < 0
-                        ? panelBounds.Top
-                        : 0;
-                var targetOffset = Math.Max(0, scrollViewer.VerticalOffset + correction);
+                var triggerBounds = BackupCalendarToggleButton
+                    .TransformToAncestor(scrollViewer)
+                    .TransformBounds(new Rect(new Point(0, 0), BackupCalendarToggleButton.RenderSize));
+                var currentOffset = scrollViewer.VerticalOffset;
+                var minimumPanelOffset = Math.Max(0, currentOffset + panelBounds.Bottom - scrollViewer.ViewportHeight);
+                var maximumTriggerOffset = Math.Max(0, currentOffset + triggerBounds.Top);
+                // Keep both the anchor and calendar visible where they fit. In an even
+                // shorter window keep the anchor first and allow scrolling to the last week.
+                var targetOffset = Math.Min(Math.Max(currentOffset, minimumPanelOffset), maximumTriggerOffset);
                 var existingSpacerHeight = BackupCalendarScrollExtent.Height;
-                var baseScrollableHeight = Math.Max(0, scrollViewer.ScrollableHeight - existingSpacerHeight);
-                var requiredSpacerHeight = Math.Max(0, targetOffset - baseScrollableHeight);
+                var baseScrollableHeight = scrollViewer.ExtentHeight - scrollViewer.ViewportHeight - existingSpacerHeight;
+                var requiredSpacerHeight = minimumPanelOffset > 0
+                    ? Math.Max(0, minimumPanelOffset - baseScrollableHeight)
+                    : 0;
                 // The overlay and the scroll extent round independently. Reserve one device
                 // pixel only when the calendar actually needs extra scroll space.
                 if (requiredSpacerHeight > 0)

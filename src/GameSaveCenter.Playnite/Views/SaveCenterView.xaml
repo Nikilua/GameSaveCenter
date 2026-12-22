@@ -554,6 +554,7 @@
                                             Grid.Row="0" Grid.RowSpan="5"
                                             Panel.ZIndex="20" ClipToBounds="False">
                                     <Border x:Name="BackupCalendarPanel"
+                                            SizeChanged="OnBackupCalendarPanelSizeChanged"
                                             Style="{DynamicResource GscRedesignFloatingPickerCard}"
                                             Padding="8" MaxWidth="380" MaxHeight="560"
                                             Visibility="{Binding IsBackupCalendarOpen, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
@@ -809,7 +810,7 @@
                                                ToolTip="关闭版本详情（Esc）"
                                                AutomationProperties.Name="关闭版本详情并返回列表"/>
                                     <Grid Margin="0,0,8,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <TextBlock Text="版本详情" Style="{StaticResource SaveHistoryDetailSectionTitle}" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="SaveHistoryInspectorVersionId" Grid.Row="1" Grid.ColumnSpan="2"
@@ -818,6 +819,56 @@
                                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedBackup.BackupId}"
                                                    AutomationProperties.Name="所选版本编号"
                                                    AutomationProperties.HelpText="{Binding SelectedBackup.BackupId, Mode=OneWay}"/>
+                                        <Border x:Name="SaveHistoryInspectorHeaderRiskSlot" Grid.Column="2" Visibility="Collapsed">
+                                            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                       AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                       AutomationProperties.HelpText="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Setter Property="Text" Value="{Binding SelectedBackup.RestoreReadinessStatusDisplay, Mode=OneWay}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="ToolTip">
+                                                            <Setter.Value>
+                                                                <MultiBinding StringFormat="{}{0} {1}">
+                                                                    <Binding Path="SelectedBackup.ProtectionAndReadinessHelpDisplay"/>
+                                                                    <Binding Path="RestoreAvailabilityHint"/>
+                                                                </MultiBinding>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SelectedBackup.RestoreReadiness.Status}" Value="Warning">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding SelectedBackup.RestoreReadiness.Status}" Value="Unsupported">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding SelectedBackup.RestoreReadiness.Status}" Value="Corrupted">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding SelectedBackup.RestoreReadiness.Status}" Value="Failed">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding RestoreAvailabilityNeedsMaintenance}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Setter Property="Text" Value="Ludusavi 不可用"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
+                                                                <Setter Property="ToolTip" Value="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Setter Property="Text" Value="等待当前操作"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
+                                                                <Setter Property="ToolTip" Value="{Binding RestoreAvailabilityHint, Mode=OneWay}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
                                     </Grid>
                                 </DockPanel>
                                 <WrapPanel Margin="0,4,0,0">

@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Rectangle = System.Windows.Shapes.Rectangle;
@@ -218,7 +219,7 @@ internal static partial class RealHostUiAuditService
         var toastObstructions = new List<object>();
         HistoryGameArtObservation? closedCover = null, closedBackground = null;
         string? closed = null, opened = null;
-        string? openLabel = null, closeLabel = null, closeControl = null;
+        string? openLabel = null, closeLabel = null, closeControl = null, focusBeforeOpen = null;
         var status = "details-toggle-unavailable-in-this-layout";
         if (button == null || inspector == null || string.IsNullOrEmpty(selected))
             return new { stem, requestedSizeMatched, input, status, closed, opened };
@@ -256,6 +257,7 @@ internal static partial class RealHostUiAuditService
             {
                 openLabel = Label(button);
                 closed = await SaveClosedVariantAsync();
+                focusBeforeOpen = DescribeHostedHistoryFocus(Keyboard.FocusedElement);
                 await ToggleAsync(button, true);
                 if (inspector.IsVisible && SameSelection())
                 {
@@ -296,6 +298,7 @@ internal static partial class RealHostUiAuditService
             OpenControl = button.Name, OpenLabel = openLabel, CloseControl = closeControl, CloseLabel = closeLabel,
             InspectorRestoredClosed = !inspector.IsVisible, SelectionRestored = SameSelection(),
             FocusRestoredToOpenControl = button.IsKeyboardFocusWithin,
+            FocusBeforeOpen = focusBeforeOpen, FocusAfterClose = DescribeHostedHistoryFocus(Keyboard.FocusedElement),
             FourthRowAndFilterExercised = false, ToastObstructions = toastObstructions };
 
         bool WideVersionIdInViewport() => FindVisualChildren<TextBlock>(inspector).Any(text =>
@@ -700,6 +703,9 @@ internal static partial class RealHostUiAuditService
         } while (DateTime.UtcNow < deadline);
         return false;
     }
+
+    private static string? DescribeHostedHistoryFocus(IInputElement? element)
+        => element is FrameworkElement control ? control.GetType().Name + "#" + control.Name : element?.GetType().Name;
 
     private static bool HostedHistoryMatches(DashboardView dashboard, Guid id, int expected)
     {

@@ -9,6 +9,8 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Threading;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Views;
@@ -38,6 +40,9 @@ internal static partial class RealHostUiAuditService
         var offset = page?.VerticalOffset ?? 0;
         var gridScroll = grid == null ? null : FindVisualChildren<ScrollViewer>(grid).FirstOrDefault(viewer => viewer.Name == "DG_ScrollViewer");
         var gridOffset = gridScroll?.VerticalOffset ?? 0;
+        var originalFocus = Keyboard.FocusedElement as FrameworkElement;
+        string? focusBeforeCleanup = null;
+        bool? focusRestored = null;
         var vm = dashboard.ViewModelForAudit;
         var baseline = grid?.Items.OfType<BackupVersionDto>().ToArray() ?? Array.Empty<BackupVersionDto>();
         var selected = (grid?.SelectedItem as BackupVersionDto)?.BackupId;
@@ -49,6 +54,7 @@ internal static partial class RealHostUiAuditService
                 && empty != null && emptyClear != null && page != null && !string.IsNullOrEmpty(selected)
                 && HostedHistoryMatches(dashboard, gameId, 7) && ids.Length == 7
                 && ids.Distinct(StringComparer.Ordinal).Count() == 7 && Clean(), "Unfiltered B7 and required controls are not verified.");
+            RequireFilter(CanRestoreFocus(), "The original focus is not a visible, enabled control in the same isolated host.");
             var ordinary = Option(BackupHistoryTypeFilter.Ordinary);
             var snapshot = Option(BackupHistoryTypeFilter.PreRestore);
             RequireFilter(baseline.All(row => row.BackupHistoryType == ordinary.Key)
@@ -112,12 +118,32 @@ internal static partial class RealHostUiAuditService
                     gridScroll?.ScrollToVerticalOffset(gridOffset);
                     await ObserveAsync(() => Clean() && RowsAre(ids) && vm.SelectedBackup?.BackupId == selected
                         && (grid.SelectedItem as BackupVersionDto)?.BackupId == selected);
+
+                    // The real Clear button deliberately puts keyboard focus in the grid.
+                    // Let its queued Input work finish, then restore the actual pre-probe control.
+                    await dashboard.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Input).Task;
+                    focusBeforeCleanup = DescribeHostedHistoryFocus(Keyboard.FocusedElement);
+                    RequireFilter(CanRestoreFocus() && HasHostedViewportArea(originalFocus!, dashboard),
+                        "The original focus target is no longer visible in the isolated B7 viewport.");
+                    if (!ReferenceEquals(Keyboard.FocusedElement, originalFocus))
+                    {
+                        var peer = UIElementAutomationPeer.CreatePeerForElement(originalFocus!);
+                        RequireFilter(peer != null && peer.IsKeyboardFocusable(), "The original focus target has no usable UIA peer.");
+                        peer!.SetFocus();
+                    }
+                    page.ScrollToVerticalOffset(offset);
+                    gridScroll?.ScrollToVerticalOffset(gridOffset);
+                    await ObserveAsync(() => ReferenceEquals(Keyboard.FocusedElement, originalFocus)
+                        && Math.Abs(page.VerticalOffset - offset) <= .1
+                        && Math.Abs((gridScroll?.VerticalOffset ?? 0) - gridOffset) <= .1);
+                    focusRestored = true;
                 }
                 else if (changed)
                     throw new InvalidOperationException("The private B7 filter state was not restored.");
             }
             catch (Exception exception)
             {
+                focusRestored = false;
                 cleanupError = exception.Message;
             }
             UiDiagnosticsExporters.WriteJson(new
@@ -125,6 +151,8 @@ internal static partial class RealHostUiAuditService
                 Status = cleanupError != null ? "cleanup-unverified" : status, Stage = stage, Error = error, CleanupError = cleanupError,
                 Commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"), Theme = theme,
                 GameId = gameId, Scope = "current B7 Worker-loaded page; no all-history indexed query",
+                OriginalFocus = DescribeHostedHistoryFocus(originalFocus), FocusBeforeCleanup = focusBeforeCleanup,
+                FinalFocus = DescribeHostedHistoryFocus(Keyboard.FocusedElement), OriginalFocusRestored = focusRestored,
                 Input = "hosted WPF UI Automation expand/selection/value/invoke; not OS keyboard or physical input",
                 ViewportDip = new { Width = dashboard.ActualWidth, Height = dashboard.ActualHeight }, Stages = stages
             }, Path.Combine(directory, stem + ".json"));
@@ -132,6 +160,9 @@ internal static partial class RealHostUiAuditService
 
         KeyValuePair<BackupHistoryTypeFilter, string> Option(BackupHistoryTypeFilter key) => vm.BackupHistoryTypeOptions.Single(item => item.Key == key);
         bool IsFixtureGame() => Guid.TryParse(vm.SelectedGame?.PlayniteId, out var actual) && actual == gameId;
+        bool CanRestoreFocus() => IsFixtureGame() && originalFocus is { IsLoaded: true, IsVisible: true, IsEnabled: true, Focusable: true }
+            && dashboard.IsAncestorOf(originalFocus) && Window.GetWindow(dashboard) is { IsActive: true } host
+            && ReferenceEquals(Window.GetWindow(originalFocus), host);
         bool Clean() => !vm.BackupHistoryHasActiveFilters && !vm.BackupHistoryHasNoFilterResults
             && vm.BackupHistoryType == BackupHistoryTypeFilter.All && vm.BackupHistoryRange == BackupHistoryDateRange.All
             && search?.Text == string.Empty;
