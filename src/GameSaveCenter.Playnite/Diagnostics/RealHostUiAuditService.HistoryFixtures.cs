@@ -9,6 +9,10 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Rectangle = System.Windows.Shapes.Rectangle;
+using System.Threading;
+using GameSaveCenter.Playnite.Converters;
 using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.Controls;
 using GameSaveCenter.Playnite.ViewModels;
@@ -34,6 +38,8 @@ internal static partial class RealHostUiAuditService
         var detailResults = new List<object>();
         var artResults = new List<object>();
         var artMode = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_VISUAL_ART");
+        var artAfter = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE") == "after";
+        var followGameArtwork = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED") != "1";
         try
         {
             var window = Window.GetWindow(dashboard);
@@ -77,9 +83,10 @@ internal static partial class RealHostUiAuditService
                         var expectBackground = withB7 && artMode == "full";
                         var expectCover = withB7 && (artMode == "full" || artMode == "cover-only");
                         var deadline = DateTime.UtcNow.AddSeconds(5);
-                        while (expectBackground && model.SelectedGameBackground == null && DateTime.UtcNow < deadline)
+                        while (expectBackground && followGameArtwork && model.SelectedGameBackground == null && DateTime.UtcNow < deadline)
                             await Task.Delay(50);
-                        if ((model.SelectedGameBackground != null) != expectBackground
+                        if ((artAfter && model.IsHistoryGameArtworkEnabled != followGameArtwork)
+                            || (model.SelectedGameBackground != null) != (expectBackground && followGameArtwork)
                             || (cover != null && File.Exists(cover)) != expectCover
                             || (background != null && File.Exists(background)) != expectBackground)
                             throw new InvalidOperationException("The isolated SDK artwork did not reach the selected game's production data source.");
@@ -123,7 +130,7 @@ internal static partial class RealHostUiAuditService
                         if (target.Label == "B7")
                         {
                             detailResults.Add(await CaptureHostedHistoryDetailsAsync(dashboard, directory, Path.GetFileNameWithoutExtension(png),
-                                target.Id, dimensionMatch, art, artResults));
+                                target.Id, dimensionMatch, art, artResults, artAfter, followGameArtwork));
                             if (size == (1280d, 800d))
                                 await CaptureHostedHistoryFourthRowAsync(dashboard, directory, target.Id, dimensionMatch, theme);
                         }
@@ -191,7 +198,7 @@ internal static partial class RealHostUiAuditService
     // are not initial-screen measurements or evidence of physical input.
     private static async Task<object> CaptureHostedHistoryDetailsAsync(
         DashboardView dashboard, string directory, string stem, Guid gameId, bool requestedSizeMatched,
-        JObject? art, List<object> artResults)
+        JObject? art, List<object> artResults, bool artAfter, bool followGameArtwork)
     {
         const string input = "verified-host-routed-button-click; not physical input";
         var saves = FindVisualChildren<SaveCenterView>(dashboard).FirstOrDefault(view => view.IsVisible);
@@ -205,6 +212,7 @@ internal static partial class RealHostUiAuditService
         var offset = scroll?.VerticalOffset ?? 0;
         var selected = (grid?.SelectedItem as BackupVersionDto)?.BackupId;
         var toastObstructions = new List<object>();
+        HistoryGameArtObservation? closedCover = null, closedBackground = null;
         string? closed = null, opened = null;
         string? openLabel = null, closeLabel = null, closeControl = null;
         var status = "details-toggle-unavailable-in-this-layout";
@@ -243,7 +251,7 @@ internal static partial class RealHostUiAuditService
             if (!inspector.IsVisible && CanReplay(button) && SameSelection())
             {
                 openLabel = Label(button);
-                closed = SaveVariant("closed");
+                closed = await SaveClosedVariantAsync();
                 await ToggleAsync(button, true);
                 if (inspector.IsVisible && SameSelection())
                 {
@@ -308,7 +316,7 @@ internal static partial class RealHostUiAuditService
                     collapsedWithSameSelection = !inspector.IsVisible && SameSelection();
                     focusOnReopen = reopen.IsKeyboardFocusWithin;
                     if (collapsedWithSameSelection)
-                        closed = SaveVariant("closed");
+                        closed = await SaveClosedVariantAsync();
                     await PrepareReplayAsync(reopen);
                     wideStatus = !collapsedWithSameSelection ? "wide-close-or-selection-unverified" : "wide-reopen-control-not-hit-testable";
                     if (collapsedWithSameSelection && CanReplay(reopen))
@@ -436,6 +444,20 @@ internal static partial class RealHostUiAuditService
         bool SameSelection() => HostedHistoryMatches(dashboard, gameId, 7)
             && string.Equals((grid?.SelectedItem as BackupVersionDto)?.BackupId, selected, StringComparison.Ordinal);
 
+        async Task<string> SaveClosedVariantAsync()
+        {
+            if (artAfter && art != null)
+            {
+                var mode = (string?)art["mode"];
+                var cover = saves?.FindName("SaveHistoryCoverArt") as BlueprintGameArtwork;
+                var background = saves?.FindName("SaveHistoryBackgroundArt") as BlueprintGameArtwork;
+                (closedCover, closedBackground) = await CaptureClosedHistoryGameArtworkAsync(
+                    dashboard, gameId, cover, background, followGameArtwork,
+                    expectCover: mode == "full" || mode == "cover-only", expectBackground: mode == "full");
+            }
+            return SaveVariant("closed");
+        }
+
         async Task<string> SaveOpenedVariantAsync()
         {
             if (art == null)
@@ -455,9 +477,10 @@ internal static partial class RealHostUiAuditService
             var decoded = image?.Source != null && image.PreviewState == "Ready";
             var imageInViewport = decoded && HasHostedViewportArea(image!, dashboard);
             var selectedMatches = SelectedFixtureMatches();
-            var valid = selectedMatches && (model.SelectedGameBackground != null) == full
+            var valid = selectedMatches && (model.SelectedGameBackground != null) == (full && followGameArtwork)
                 && (full ? cover.State == BackupCoverState.Available && cover.MediaId == "gsc-v1-visual-b7-cover" && decoded
-                    : cover.State == BackupCoverState.None && !decoded);
+                    : cover.State == BackupCoverState.None && !decoded)
+                && (!artAfter || (SameSelection() && closedCover?.Verified == true && closedBackground?.Verified == true));
             var png = SaveVariant("open");
             artResults.Add(new
             {
@@ -467,6 +490,9 @@ internal static partial class RealHostUiAuditService
                 ActualWidth = dashboard.ActualWidth, ActualHeight = dashboard.ActualHeight,
                 ParentScrollOffset = scroll?.VerticalOffset, InspectorOpen = inspector.IsVisible,
                 ShellBackgroundDecoded = model.SelectedGameBackground != null,
+                Phase = artAfter ? "after" : "before", FollowGameArtwork = followGameArtwork,
+                // The header can be clipped when open at 1280. Measurements come from the matched CLOSED image.
+                HistoryGameCover = closedCover, HistoryGameBackground = closedBackground,
                 // On the unmodified History baseline the cover is a verified SDK source, not a required new view slot.
                 SdkGameCoverAvailable = (string?)art["assets"]?["cover"]?["sdkReference"] is { Length: > 0 },
                 VersionCoverState = cover.State.ToString(), VersionCoverDecoded = decoded,
@@ -488,6 +514,99 @@ internal static partial class RealHostUiAuditService
                 Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT"));
             return Path.GetFileName(png);
         }
+    }
+
+    private sealed class HistoryGameArtObservation
+    {
+        public bool Verified { get; set; }
+        public string Source { get; set; } = string.Empty;
+        public bool IsVisible { get; set; }
+        public bool HasDecodedImage { get; set; }
+        public bool ActualPixelsMatchSdkSource { get; set; }
+        public bool InViewport { get; set; }
+        public double ActualWidth { get; set; }
+        public double ActualHeight { get; set; }
+        public int PixelWidth { get; set; }
+        public int PixelHeight { get; set; }
+    }
+
+    private static async Task<(HistoryGameArtObservation Cover, HistoryGameArtObservation Background)>
+        CaptureClosedHistoryGameArtworkAsync(DashboardView dashboard, Guid gameId, BlueprintGameArtwork? cover,
+            BlueprintGameArtwork? background, bool follow, bool expectCover, bool expectBackground)
+    {
+        var wantCover = follow && expectCover;
+        var wantBackground = follow && expectBackground;
+        var timer = Stopwatch.StartNew();
+        while (timer.Elapsed < TimeSpan.FromSeconds(5) &&
+               ((wantCover && cover != null && !Ready(cover)) || (wantBackground && background != null && !Ready(background))))
+            await Task.Delay(35);
+        await WaitForRenderAsync(dashboard.Dispatcher);
+        var visibleCover = await ReadAsync(cover, BlueprintArtworkSource.CoverOnly, wantCover);
+        var visibleBackground = await ReadAsync(background, BlueprintArtworkSource.BackgroundOnly, wantBackground);
+        return (visibleCover, visibleBackground);
+
+        bool Ready(BlueprintGameArtwork control) => CurrentRectangle(control) is Rectangle r
+            && r.Fill is ImageBrush && r.Opacity >= 0.99;
+
+        Rectangle? CurrentRectangle(BlueprintGameArtwork element) => element.Children.OfType<Rectangle>().LastOrDefault();
+
+        async Task<HistoryGameArtObservation> ReadAsync(BlueprintGameArtwork? layer, BlueprintArtworkSource source, bool shouldDecode)
+        {
+            var result = new HistoryGameArtObservation { Source = layer?.Source.ToString() ?? "missing" };
+            if (layer == null || !layer.IsLoaded || layer.Source != source
+                || !string.Equals(layer.Game?.PlayniteId, gameId.ToString("D"), StringComparison.OrdinalIgnoreCase)
+                || !ReferenceEquals(layer.Owner, dashboard.ViewModelForAudit) || layer.IsHitTestVisible)
+                return result;
+
+            var current = CurrentRectangle(layer);
+            var image = (current?.Fill as ImageBrush)?.ImageSource as BitmapSource;
+            result.IsVisible = layer.IsVisible;
+            result.HasDecodedImage = layer.HasVisibleArtwork && image != null;
+            result.InViewport = result.HasDecodedImage && current!.Opacity >= 0.99
+                && HasHostedViewportArea(current, dashboard);
+            result.ActualWidth = layer.ActualWidth;
+            result.ActualHeight = layer.ActualHeight;
+            result.PixelWidth = image?.PixelWidth ?? 0;
+            result.PixelHeight = image?.PixelHeight ?? 0;
+            if (!shouldDecode)
+            {
+                // In the preference-off case the seeded bytes still exist, but no decorative
+                // image may be decoded or linger even in the old cross-fade rectangle.
+                result.Verified = !layer.HasVisibleArtwork
+                    && !layer.Children.OfType<Rectangle>().Any(rectangle => rectangle.Fill is ImageBrush)
+                    && layer.Visibility == (follow ? Visibility.Visible : Visibility.Collapsed);
+                return result;
+            }
+
+            var path = dashboard.ViewModelForAudit.GetLibraryArtwork(gameId.ToString("D"),
+                cover: source == BlueprintArtworkSource.CoverOnly);
+            if (path == null || image == null || !result.InViewport)
+                return result;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            try
+            {
+                var requested = (int)Math.Min(2048, Math.Ceiling(layer.ActualWidth * VisualTreeHelper.GetDpi(layer).DpiScaleX / 128) * 128);
+                var expected = await AsyncThumbnailLoader.LoadAsync(path, requested, timeout.Token, preserveSourceSize: true);
+                result.ActualPixelsMatchSdkSource = expected != null
+                    && (ReferenceEquals(image, expected) || HaveSameFixturePixels(image, expected));
+                result.Verified = result.ActualPixelsMatchSdkSource && result.IsVisible && result.HasDecodedImage;
+            }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested) { }
+            return result;
+        }
+    }
+
+    private static bool HaveSameFixturePixels(BitmapSource actual, BitmapSource expected)
+    {
+        if (actual.PixelWidth != expected.PixelWidth || actual.PixelHeight != expected.PixelHeight
+            || actual.PixelWidth <= 0 || actual.PixelHeight <= 0 || actual.PixelWidth > 2048 || actual.PixelHeight > 2048)
+            return false;
+        int stride = checked(actual.PixelWidth * 4);
+        var actualPixels = new byte[checked(stride * actual.PixelHeight)];
+        var expectedPixels = new byte[actualPixels.Length];
+        new FormatConvertedBitmap(actual, PixelFormats.Bgra32, null, 0).CopyPixels(actualPixels, stride, 0);
+        new FormatConvertedBitmap(expected, PixelFormats.Bgra32, null, 0).CopyPixels(expectedPixels, stride, 0);
+        return actualPixels.SequenceEqual(expectedPixels);
     }
 
     private static bool HasHostedViewportArea(FrameworkElement element, FrameworkElement viewport)

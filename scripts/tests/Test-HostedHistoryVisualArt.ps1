@@ -1,10 +1,16 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('cover-only', 'full')][Parameter(Mandatory = $true)][string]$Mode,
-    [ValidateSet('Dark', 'Light')][Parameter(Mandatory = $true)][string]$Theme
+    [ValidateSet('none', 'cover-only', 'full')][Parameter(Mandatory = $true)][string]$Mode,
+    [ValidateSet('Dark', 'Light')][Parameter(Mandatory = $true)][string]$Theme,
+    [ValidateSet('before', 'after')][string]$Phase = 'before',
+    [switch]$DisableHistoryGameArtwork
 )
 
 $ErrorActionPreference = 'Stop'
+$after = $Phase -ceq 'after'
+if ($DisableHistoryGameArtwork -and (-not $after -or $Mode -cne 'full')) {
+    throw '关闭装饰图片的测试须使用完整素材的改后模式。'
+}
 if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
     $env:GITHUB_REPOSITORY -cne 'Nikilua/GameSaveCenter' -or $env:GITHUB_EVENT_NAME -cne 'pull_request' -or
     $env:GITHUB_HEAD_REF -cne 'dot/ui-blueprint-20261215' -or $env:GITHUB_BASE_REF -cne 'main' -or
@@ -21,10 +27,12 @@ if ($commit -cnotmatch '^[0-9a-f]{40}$' -or $commit -cne $env:GSC_BLUEPRINT_EXPE
 $evidenceRoot = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path (Join-Path $root 'artifacts/ui-qa/blueprint-history-art') -ScopeRootName 'artifacts'
 New-Item -ItemType Directory -Path $evidenceRoot -Force | Out-Null
 # The audit helper requires a nonexistent output and creates it itself.
-$evidence = Get-GscHostAuditOutputPath -RepositoryRoot $root -Output (Join-Path $evidenceRoot $Mode)
-$startupFailure = Join-Path $evidenceRoot "$Mode-startup-failure-$([Guid]::NewGuid().ToString('N')).json"
+$variant = if (-not $after) { $Mode } elseif ($DisableHistoryGameArtwork) { "$Mode-after-art-disabled" } else { "$Mode-after" }
+$evidence = Get-GscHostAuditOutputPath -RepositoryRoot $root -Output (Join-Path $evidenceRoot $variant)
+$startupFailure = Join-Path $evidenceRoot "$variant-startup-failure-$([Guid]::NewGuid().ToString('N')).json"
 $proof = [ordered]@{
-    Commit = $commit; Mode = $Mode; Theme = $Theme
+    Commit = $commit; Mode = $Mode; Theme = $Theme; Phase = $Phase
+    FollowGameArtwork = -not $DisableHistoryGameArtwork
     Status = 'not-verified'; Scope = '100% DPI; private Playnite library; in-app rendering, not desktop or OS input'
     ProfileId = $null; Checks = @(); Diagnostic = $null
 }
@@ -72,7 +80,8 @@ try {
         Configuration = 'Release'; Output = $evidence; UserDataDir = $marker.Path
         PlayniteExecutable = $env:GSC_BLUEPRINT_HOST_EXE; TestTempRoot = $temp
         SeedSyntheticLibrary = $true; SyntheticLibraryCount = 64
-        SeedHistoryFixture = $true; HistoryVisualArtMode = $Mode; SkipInstallTests = $true
+        SeedHistoryFixture = $true; HistoryVisualArtMode = $Mode; HistoryVisualArtPhase = $Phase; SkipInstallTests = $true
+        DisableHistoryGameArtwork = [bool]$DisableHistoryGameArtwork
     }
     & (Join-Path $root 'scripts/real-host-audit.ps1') @audit
     if ($LASTEXITCODE -ne 0) { throw "真实历史图片运行未通过（退出码 $LASTEXITCODE）。" }
@@ -84,6 +93,9 @@ try {
     $sdk = Read-Evidence (Join-Path $evidence 'synthetic-library-manifest.json')
     $runner = Read-Evidence (Join-Path $evidence 'runner-metadata.json')
     $full = $Mode -ceq 'full'
+    $expectsSdkCover = $Mode -cne 'none'
+    $expectsHistoryCover = $expectsSdkCover -and -not $DisableHistoryGameArtwork
+    $expectsHistoryBackground = $full -and -not $DisableHistoryGameArtwork
     if (-not $summary.EmbeddedDashboardCaptured -or $summary.EmbeddedDashboardOrigin -cne 'EmbeddedPlaynite' -or
         $summary.CommitSha -cne $commit -or $appearance.CaptureOrigin -cne 'EmbeddedPlaynite' -or
         $appearance.CommitSha -cne $commit -or $appearance.ThemeMode -cne $Theme -or
@@ -98,7 +110,9 @@ try {
         $fixture.rows.A1 -ne 1 -or $fixture.rows.B7 -ne 7 -or $art.mode -cne $Mode -or
         $sdk.historyArtMode -cne $Mode -or $art.gameKey -cne 'gsc-ui-audit-r23-04-0002' -or
         $art.selectedVersion -cne 'backup-20261216T071500Z.zip' -or
-        [string]::IsNullOrWhiteSpace($sdk.historyGameBCover) -or $art.assets.cover.sha256 -ne $sdk.historyGameBCoverSha256 -or
+        $expectsSdkCover -ne [bool]$art.assets.cover -or
+        $expectsSdkCover -ne (-not [string]::IsNullOrWhiteSpace($sdk.historyGameBCover)) -or
+        ($expectsSdkCover -and $art.assets.cover.sha256 -ne $sdk.historyGameBCoverSha256) -or
         $full -ne [bool]$art.assets.background -or $full -ne [bool]$art.assets.version -or
         ($full -and ($art.assets.background.sha256 -ne $sdk.historyGameBBackgroundSha256 -or
                      $art.indexedVersion -cne $art.selectedVersion))) {
@@ -107,7 +121,9 @@ try {
     $detail = Join-Path $evidence 'history-fixture-embedded'
     $observations = @(Read-Evidence (Join-Path $detail 'v1-art-observations.json'))
     $toggles = @(Read-Evidence (Join-Path $detail 'detail-captures.json'))
-    foreach ($case in @(@{ Width = 1280; Height = 800 }, @{ Width = 1600; Height = 900 })) {
+    $cases = @(@{ Width = 1280; Height = 800; closed = 7; open = 5 }, @{ Width = 1600; Height = 900; closed = 7; open = 7 })
+    if ($after) { $cases += @(@{ Width = 980; Height = 640; closed = 3; open = 3 }, @{ Width = 620; Height = 500; closed = 1; open = 1 }) }
+    foreach ($case in $cases) {
         $stem = "B7-$($case.Width)x$($case.Height)-requested"
         $match = @($observations | Where-Object Stem -CEQ $stem)
         $toggle = @($toggles | Where-Object stem -CEQ $stem)
@@ -120,11 +136,26 @@ try {
         if ($actual.Commit -cne $commit -or $actual.Status -cne 'verified' -or $actual.Mode -cne $Mode -or
             $actual.GameId -ne $fixture.games.B7 -or $actual.GameKey -cne $art.gameKey -or
             $actual.SelectedBackupId -cne $art.selectedVersion -or $detailToggle.SelectedBackupId -cne $art.selectedVersion -or
-            -not $actual.InspectorOpen -or -not $actual.SdkGameCoverAvailable -or
-            $full -ne $actual.ShellBackgroundDecoded -or $full -ne $actual.VersionCoverDecoded -or
+            -not $actual.InspectorOpen -or $expectsSdkCover -ne $actual.SdkGameCoverAvailable -or
+            $expectsHistoryBackground -ne $actual.ShellBackgroundDecoded -or $full -ne $actual.VersionCoverDecoded -or
             -not $actual.RequestedSizeMatched -or -not $verifiedToggle -or
             [math]::Abs($actual.ActualWidth - $case.Width) -gt 2 -or [math]::Abs($actual.ActualHeight - $case.Height) -gt 2) {
-            throw "真实宽屏、开合、选中 ID 或艺术状态未核实：$stem。"
+            throw "真实窗口、开合、选中 ID 或艺术状态未核实：$stem。"
+        }
+        if ($after) {
+            if ($actual.Phase -cne 'after' -or $actual.FollowGameArtwork -ne (-not $DisableHistoryGameArtwork) -or
+                $actual.HistoryGameCover.Source -cne 'CoverOnly' -or $actual.HistoryGameBackground.Source -cne 'BackgroundOnly') {
+                throw "改后没有观测到真实的历史封面/背景控件：$stem。"
+            }
+            foreach ($observed in @(
+                @{ Layer = $actual.HistoryGameCover; Decode = $expectsHistoryCover },
+                @{ Layer = $actual.HistoryGameBackground; Decode = $expectsHistoryBackground })) {
+                $layer = $observed.Layer
+                if ($layer.Verified -ne $true -or $observed.Decode -ne $layer.HasDecodedImage -or
+                    ($observed.Decode -and (-not $layer.ActualPixelsMatchSdkSource -or -not $layer.InViewport))) {
+                    throw "关闭详情的截图中，历史内容区域图片与实际 SDK 像素不一致：$stem / $($layer.Source)。"
+                }
+            }
         }
         foreach ($state in 'closed', 'open') {
             $name = "$stem-details-$state"
@@ -143,12 +174,17 @@ try {
                 [math]::Abs($metric.ViewportDip.Width - $w) -gt 2 -or [math]::Abs($metric.ViewportDip.Height - $h) -gt 2) {
                 throw "原始 PNG、真实 DIP、已选版本或七条历史不一致：$name。"
             }
+            if ($after -and $metric.FullyVisibleDataRows -lt $case[$state]) {
+                throw "历史首屏可见行数未达门槛：$name，实际 $($metric.FullyVisibleDataRows)，至少 $($case[$state])。"
+            }
             $proof.Checks += [ordered]@{
                 Image = "$name.png"; Sha256 = (Get-FileHash -LiteralPath $png).Hash; Pixels = @($w, $h)
                 ActualDip = $metric.ViewportDip; VisibleRows = $metric.FullyVisibleDataRows
                 ParentScrollOffset = $metric.PageVerticalOffset; GridScrollOffset = $metric.GridVerticalOffset
                 BackdropDecoded = $actual.ShellBackgroundDecoded; SdkCoverAvailable = $actual.SdkGameCoverAvailable
                 VersionCoverInViewport = ($state -eq 'open' -and $actual.VersionCoverInViewport)
+                HistoryGameCover = if ($after -and $state -eq 'closed') { $actual.HistoryGameCover } else { $null }
+                HistoryGameBackground = if ($after -and $state -eq 'closed') { $actual.HistoryGameBackground } else { $null }
             }
         }
     }

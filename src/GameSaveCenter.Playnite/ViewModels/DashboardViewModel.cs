@@ -1427,6 +1427,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => selectedGameBackground;
             private set => SetValue(ref selectedGameBackground, value);
         }
+        // The History-specific cover and background use independent SDK sources, but
+        // still respect the existing preference that stops decorative artwork decoding.
+        public bool IsHistoryGameArtworkEnabled => selectedGameBackgroundPreferenceApplied;
+
         public Brush? SelectedGameBackgroundAmbientBrush
         {
             get => selectedGameBackgroundAmbientBrush;
@@ -6640,7 +6644,12 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void RefreshSelectedGameBackground()
         {
-            selectedGameBackgroundPreferenceApplied = plugin.Settings.FollowSelectedGameBackground;
+            var followGameBackground = plugin.Settings.FollowSelectedGameBackground;
+            if (selectedGameBackgroundPreferenceApplied != followGameBackground)
+            {
+                selectedGameBackgroundPreferenceApplied = followGameBackground;
+                OnPropertyChanged(nameof(IsHistoryGameArtworkEnabled));
+            }
             if (!selectedGameBackgroundPreferenceApplied)
             {
                 CancelSelectedGameBackgroundLoad();

@@ -8,6 +8,8 @@ param(
     [switch]$SeedSyntheticLibrary,
     [switch]$SeedHistoryFixture,
     [ValidateSet('none', 'cover-only', 'full')][string]$HistoryVisualArtMode = '',
+    [ValidateSet('before', 'after')][string]$HistoryVisualArtPhase = 'before',
+    [switch]$DisableHistoryGameArtwork,
     [switch]$SeedMediaFixture,
     [ValidateRange(1, 512)][int]$SyntheticLibraryCount = 64,
     [switch]$SkipInstallTests
@@ -15,6 +17,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if ($HistoryVisualArtMode -and -not $SeedHistoryFixture) { throw '历史图片模式仅用于显式历史夹具。' }
+if (($HistoryVisualArtPhase -ceq 'after' -and -not $HistoryVisualArtMode) -or
+    ($DisableHistoryGameArtwork -and ($HistoryVisualArtPhase -cne 'after' -or $HistoryVisualArtMode -cne 'full'))) {
+    throw '历史改后模式须有显式夹具；关闭装饰图片的测试须保留完整真实图片源。'
+}
 if ($SeedMediaFixture -and -not $SeedHistoryFixture) { throw '带数据媒体验收必须使用托管历史夹具的同一隔离档。' }
 if ($SeedHistoryFixture -and (-not $SeedSyntheticLibrary -or $SyntheticLibraryCount -lt 2 -or
     $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
@@ -66,6 +72,8 @@ $previousSyntheticSeedRunId = [Environment]::GetEnvironmentVariable('GSC_UI_AUDI
 $previousSyntheticSeedCount = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_COUNT', 'Process')
 $previousHistoryFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_FIXTURE', 'Process')
 $previousHistoryVisualArtMode = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART', 'Process')
+$previousHistoryVisualArtPhase = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE', 'Process')
+$previousHistoryGameArtDisabled = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED', 'Process')
 $previousMediaFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_MEDIA_FIXTURE', 'Process')
 $previousHistoryEnvironment = @{}
 $isolatedWorkerDataDirectory = ''
@@ -480,7 +488,7 @@ try {
                     EnableSessionSavePathDetection = $false
                     HealthInspectionEnabled = $false
                 }
-                if ($HistoryVisualArtMode) { $fixtureSettings.FollowSelectedGameBackground = $true }
+                if ($HistoryVisualArtMode) { $fixtureSettings.FollowSelectedGameBackground = -not $DisableHistoryGameArtwork }
                 if ($SeedMediaFixture) {
                     $fixtureSettings.RcloneExecutable = ''
                     $fixtureSettings.RcloneDestination = ''
@@ -537,6 +545,8 @@ try {
         if ($SeedHistoryFixture) {
             $env:GSC_UI_AUDIT_HISTORY_FIXTURE = $syntheticSeedRunId
             [Environment]::SetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART', $HistoryVisualArtMode, 'Process')
+            [Environment]::SetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE', $HistoryVisualArtPhase, 'Process')
+            [Environment]::SetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED', $(if ($DisableHistoryGameArtwork) { '1' } else { $null }), 'Process')
             if ($HistoryVisualArtMode) {
                 & python (Join-Path $PSScriptRoot 'seed-history-host.py') $UserDataDir --prepare-art $HistoryVisualArtMode
                 if ($LASTEXITCODE -ne 0) { throw "历史图片准备失败：$LASTEXITCODE" }
@@ -649,6 +659,8 @@ finally {
         @{ Name = 'GSC_UI_AUDIT_SEED_COUNT'; Value = $previousSyntheticSeedCount },
         @{ Name = 'GSC_UI_AUDIT_HISTORY_FIXTURE'; Value = $previousHistoryFixture },
         @{ Name = 'GSC_UI_AUDIT_HISTORY_VISUAL_ART'; Value = $previousHistoryVisualArtMode },
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE'; Value = $previousHistoryVisualArtPhase },
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED'; Value = $previousHistoryGameArtDisabled },
         @{ Name = 'GSC_UI_AUDIT_MEDIA_FIXTURE'; Value = $previousMediaFixture }
     )) {
         if ($null -eq $entry.Value) {

@@ -589,20 +589,35 @@ jobs:
               throw "选框实际绘制证据缺失：$size。"
             }
           }
-      - name: 独立 Playnite 历史图片基线（游戏背景、封面及版本截图）
+      # Reuse the two existing parallel theme jobs. Each art mode has one
+      # fresh serial profile; keep root/dual-SDK validation unchanged.
+      - name: 独立 Playnite 历史图片改后（游戏背景、封面及版本截图）
         if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
         shell: pwsh
-        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode full -Theme $env:GSC_BLUEPRINT_WIDE_THEME
-      - name: 独立 Playnite 历史图片基线（只有游戏封面）
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode full -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after
+      - name: 独立 Playnite 历史图片改后（只有游戏封面）
         if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
         shell: pwsh
-        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode cover-only -Theme $env:GSC_BLUEPRINT_WIDE_THEME
-      - name: 单独保留历史图片基线（包括失败；不受选框门禁影响）
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode cover-only -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after
+      - name: 独立 Playnite 历史图片改后（同一游戏无图）
+        if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
+        shell: pwsh
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode none -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after
+      - name: 独立 Playnite 历史图片改后（有图但关闭游戏背景偏好）
+        if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
+        shell: pwsh
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode full -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after -DisableHistoryGameArtwork
+      - name: 单独保留历史图片改后证据（包括失败；不受选框门禁影响）
         if: always() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: GameSaveCenter-blueprint-history-art-${{ matrix.stage }}
-          path: artifacts/ui-qa/blueprint-history-art/
+          name: GameSaveCenter-blueprint-history-v1-after-${{ matrix.stage }}-attempt-${{ github.run_attempt }}
+          path: |
+            artifacts/ui-qa/blueprint-history-art/full-after/
+            artifacts/ui-qa/blueprint-history-art/cover-only-after/
+            artifacts/ui-qa/blueprint-history-art/none-after/
+            artifacts/ui-qa/blueprint-history-art/full-after-art-disabled/
+            artifacts/ui-qa/blueprint-history-art/*-after*-startup-failure-*.json
           if-no-files-found: warn
           retention-days: 7
       - name: 在全新配置运行仓库根目录一键构建安装入口
