@@ -21,6 +21,9 @@ namespace GameSaveCenter.Playnite.Views
         public OverviewView()
         {
             InitializeComponent();
+            // The risk card remains in this view's XAML namescope for focus, commands
+            // and layout. Move that same instance once, before the first layout pass.
+            Library.PlacePriorityAfterGame(OverviewHeroAndGameRow);
             NumericChangeFeedback.SetMotionEnabled(this, true);
         }
 
@@ -164,8 +167,8 @@ namespace GameSaveCenter.Playnite.Views
                     : Math.Max(320d, primaryWidth);
                 var compactHero = heroWidth < 720d;
                 OverviewTodayHeroCard.Padding = heroWidth < 560
-                    ? new Thickness(16, 12, 16, 12)
-                    : new Thickness(18, 14, 18, 12);
+                    ? new Thickness(12, 7, 12, 7)
+                    : new Thickness(14, 8, 14, 8);
                 OverviewPriorityActionButton.MinWidth = heroWidth < 560 ? 112 : 132;
                 Grid.SetRow(OverviewPriorityActionButton, compactHero ? 1 : 0);
                 Grid.SetColumn(OverviewPriorityActionButton, compactHero ? 0 : 1);
@@ -189,9 +192,9 @@ namespace GameSaveCenter.Playnite.Views
             // Keep the compact priority summary actionable while leaving first-screen
             // space for recent tasks and pending work instead of duplicate counters.
             var compactFirstViewport = height > 0 && height < 560;
-            OverviewTodayHeroCard.MinHeight = compactFirstViewport ? 104 : 112;
+            OverviewTodayHeroCard.MinHeight = compactFirstViewport ? 52 : 64;
             OverviewTodayHeroCard.Padding = compactFirstViewport
-                ? new Thickness(16, 9, 16, 9)
+                ? new Thickness(12, 6, 12, 6)
                 : OverviewTodayHeroCard.Padding;
             OverviewTodayHeroEyebrow.Visibility = compactFirstViewport ? Visibility.Collapsed : Visibility.Visible;
             OverviewTodayHeroDescription.Visibility = compactFirstViewport ? Visibility.Collapsed : Visibility.Visible;

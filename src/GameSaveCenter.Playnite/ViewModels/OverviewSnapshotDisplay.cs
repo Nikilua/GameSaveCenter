@@ -3,9 +3,37 @@ using GameSaveCenter.Contracts;
 
 namespace GameSaveCenter.Playnite.ViewModels
 {
+    public enum OverviewTotalsState
+    {
+        Loading,
+        Ready,
+        Stale,
+        Unavailable
+    }
+
     /// <summary>Formats overview scope and numeric state without turning an unloaded snapshot into zero.</summary>
     public static class OverviewSnapshotDisplay
     {
+        // The worker obtains all four index metrics in one SQL snapshot. Do not mix
+        // live-looking defaults into a missing cohort, or discard a real cached zero.
+        public static OverviewTotalsState TotalsState(bool hasTotals, bool snapshotLoaded, bool stale, bool offline)
+        {
+            if (hasTotals) return stale || offline ? OverviewTotalsState.Stale : OverviewTotalsState.Ready;
+            return snapshotLoaded || stale || offline ? OverviewTotalsState.Unavailable : OverviewTotalsState.Loading;
+        }
+
+        // WorkerHealthy defaults to false even when no snapshot has ever arrived.
+        // A failed refresh alone does not distinguish an offline Worker from a timeout.
+        public static bool HasOfflineEvidence(bool snapshotLoaded, bool workerOffline)
+            => snapshotLoaded && workerOffline;
+
+        public static string TotalsUnavailableNotice(bool snapshotLoaded, bool hasOfflineEvidence)
+            => !snapshotLoaded
+                ? "尚未取得快照，无法显示全库统计。"
+                : hasOfflineEvidence
+                    ? "后台服务离线，暂无可显示的全库统计。"
+                    : "未能读取全库统计。最近游玩、任务和活动仍可单独显示。";
+
         public static string Count(bool loaded, int value)
             => loaded ? value.ToString() : "—";
 

@@ -1,3 +1,11 @@
+## 2026-12-22 V1 根入口与 SDK10 核验，V2 首页候选
+
+历史样板 937501b [真实宿主](https://github.com/Nikilua/GameSaveCenter/actions/runs/51001291826) 共 80 原图、64 CI 哈希，四档可见行达标，无行数回退，40 组详情保留选择并回焦；[根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/51001291826/job/157454784013) 和其同包独立 Worker 成功，[SDK10](https://github.com/Nikilua/GameSaveCenter/actions/runs/51001291870/job/157454782900) 完整 Windows 2439 总/2358 通过/0失败/81跳过，175 STA 类，两套原 R11 42/42，先前3个失败和美术初始化、状态样式均过；基线 SDK 编测过，整理时仍在后续 QA。原工件 17524980786、17524636249、17524960954；真实 0.6.73+937 安装及隔离启动。真实 P0 81/81、另一个 Linux-only 跳过，独立真恢复、同名隔离及双文件重启撤销均重跑通过。系统高对比实机探测环境不满足，未冒充受控证据。分别追加 [历史复验](../design/ui-blueprint-20261214/evidence/20261222-v1-calendar-recheck/README.md) 与 [V3 改前真实策略页](../design/ui-blueprint-20261214/evidence/20261222-v3-policy-before/README.md)。
+
+V2 [937 同条件改前 4档双主题](../design/ui-blueprint-20261214/evidence/20261222-v2-before/README.md) 8 原图已逐 SHA 核验，620/980 首屏看不到环境准备。局部重排同一个 Priority 真实控件，不复制业务入口；Healthy 仅合并与顶部重复的 Refresh，保留所有原16类命令、94命名节点、25可访问名称。四项指标团组如实区分缺失/加载/旧缓存/实际0/离线、首读失败不误称 Worker 离线；无统计提供真重试。仅新增 V2 行为测试，不修改旧测试；独立状态源9/9、旧source-only2/2、既有守卫9/9，937 整合 net462/net472 Release 38.62s 0错误/2旧警告，源码校验通过；新 Windows STA、实机改后图、确认范围/实际命令及特殊状态仍待，不以旧截图覆盖。
+
+
+
 ## 2026-12-22 历史样板核心实证与日历第二次修复
 
 候选 ed65556 的 [同条件真实宿主样板](../design/ui-blueprint-20261214/evidence/20261222-v1-core-after/README.md) 共 80 原图、64 CI 哈希，四档窗口全达标、40/40 回焦。实际 [基线 SDK](https://github.com/Nikilua/GameSaveCenter/actions/runs/50996713930/job/157439826826) 与 [根入口](https://github.com/Nikilua/GameSaveCenter/actions/runs/50996713943/job/157439827858) 仍为 1872 通过、3 失败、42 跳过；根入口退出 1，未安装。两旧窄日历底部仍 445/408 DIP，spacer51 实际仅新增14 DIP，原因是与常驻约38 DIP 页脚共用第4 Auto 行；第三项可达偏移应230而实际152。生产只分离占位为独立第5 Auto 行、原页脚正常计入预算、扣实际占位、不可同时容纳触发器时使用真实可达偏移。保留原测试，复验尚待；另仅增加真实备份策略页签只读采样，为 V3 改前证据，不改其生产行为或工作流。
