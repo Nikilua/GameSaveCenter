@@ -64,9 +64,7 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 window.Show();
                 view.ApplyResponsiveLayout(1360, 920);
                 list.SelectedIndex = 0;
-                list.Width = 806;
-                list.Height = 513;
-                Settle(window);
+                ResizeFiniteGalleryHost(window, page, view, list, 513d);
 
                 Assert.True(VirtualizingPanel.GetIsVirtualizing(list));
                 Assert.Equal(VirtualizationMode.Recycling, VirtualizingPanel.GetVirtualizationMode(list));
@@ -85,8 +83,9 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 var extent = panel.ExtentHeight;
                 var original = Assert.IsType<MediaItemDto>(list.SelectedItem);
 
-                list.Height = 440;
-                Settle(window);
+                ResizeFiniteGalleryHost(window, page, view, list, 440d);
+                Assert.Same(panel, Find<VirtualizingWrapPanel>(list));
+                Assert.Same(scroller, panel.ScrollOwner);
                 WriteViewportObservation("after-shrink-440", list, panel, scroller);
                 Assert.InRange(panel.ViewportHeight, 435d, 440.5d);
                 Assert.Equal(extent, panel.ExtentHeight, 2);
@@ -100,12 +99,10 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 Assert.InRange(top, -0.5d, panel.ViewportHeight - lastCard.ActualHeight + 0.5d);
                 Assert.Same(original, list.SelectedItem);
                 scroller.ScrollToTop();
-                list.Height = 620;
-                Settle(window);
+                ResizeFiniteGalleryHost(window, page, view, list, 620d);
                 Assert.InRange(scroller.ScrollableHeight, 0d, .5d);
                 Assert.Equal(geometry, (panel.ItemWidth, panel.ItemHeight, panel.ViewportWidth));
-                list.Height = 513;
-                Settle(window);
+                ResizeFiniteGalleryHost(window, page, view, list, 513d);
                 Assert.Equal(geometry, (panel.ItemWidth, panel.ItemHeight, panel.ViewportWidth));
 
                 listMode.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
@@ -140,11 +137,76 @@ panel actualH={panel.ActualHeight:F2} viewport={panel.ViewportWidth:F2}x{panel.V
 owner same scroll owner={ReferenceEquals(panel.ScrollOwner, scroller)} actualH={scroller.ActualHeight:F2} viewportH={scroller.ViewportHeight:F2} extentH={scroller.ExtentHeight:F2} scrollableH={scroller.ScrollableHeight:F2}"));
     }
 
+    private void ResizeFiniteGalleryHost(Window window, Grid page, MediaCenterView view, ListBox list, double height)
+    {
+        const double width = 806d;
+        const double targetTolerance = .5d;
+        // A fixed ListBox Height can have the requested value while WPF still exposes
+        // the old arranged rectangle. Drive the real mounted parent by the difference
+        // from the actual gallery size; never set the ListBox/panel viewport properties.
+        for (var pass = 0; pass < 8; pass++)
+        {
+            Settle(window);
+            view.ApplyResponsiveLayout(page.ActualWidth, page.ActualHeight);
+            Settle(window);
+
+            var panel = Find<VirtualizingWrapPanel>(list);
+            var owner = panel?.ScrollOwner;
+            var presenter = owner == null ? null : Find<ScrollContentPresenter>(owner);
+            var widthMatched = Math.Abs(list.ActualWidth - width) <= targetTolerance;
+            var heightMatched = Math.Abs(list.ActualHeight - height) <= targetTolerance;
+            if (widthMatched && heightMatched && list.IsLoaded && list.IsVisible && IsArranged(list)
+                && panel != null && IsArranged(panel) && owner != null && IsArranged(owner)
+                && presenter != null && ReferenceEquals(presenter.TemplatedParent, owner) && IsArranged(presenter))
+            {
+                output.WriteLine(FormattableString.Invariant(
+                    $"Finite parent rectangle {page.ActualWidth:F2}x{page.ActualHeight:F2}; arranged target gallery {width:F2}x{height:F2}."));
+                WriteViewportObservation($"finite-parent-{height:F0}", list, panel, owner);
+                // A stale logical viewport must still fail, not cause further host calibration.
+                Assert.InRange(presenter.ActualHeight, height - 5d, height + targetTolerance);
+                Assert.InRange(panel.ViewportHeight, presenter.ActualHeight - targetTolerance,
+                    presenter.ActualHeight + targetTolerance);
+                return;
+            }
+
+            // Do not chase an unarranged child: its Actual* can still belong to the old size.
+            // One idle pass and a fresh parent layout on the next iteration can settle it.
+            if (!IsArranged(list) || list.ActualWidth <= 0 || list.ActualHeight <= 0)
+                continue;
+            if (!widthMatched) page.Width = Math.Max(1d, page.Width + width - list.ActualWidth);
+            if (!heightMatched) page.Height = Math.Max(1d, page.Height + height - list.ActualHeight);
+        }
+
+        var lastPanel = Find<VirtualizingWrapPanel>(list);
+        if (lastPanel?.ScrollOwner is ScrollViewer lastOwner)
+            WriteViewportObservation($"finite-parent-unsettled-{height:F0}", list, lastPanel, lastOwner);
+        throw new Xunit.Sdk.XunitException(FormattableString.Invariant(
+            $"Finite gallery host {page.ActualWidth:F2}x{page.ActualHeight:F2} did not arrange an actual {width:F2}x{height:F2} gallery; observed {list.ActualWidth:F2}x{list.ActualHeight:F2}, list measure/arrange {list.IsMeasureValid}/{list.IsArrangeValid}."));
+    }
+
+    private static bool IsArranged(FrameworkElement element)
+        => element.IsMeasureValid && element.IsArrangeValid;
+
     private static void Settle(Window window)
     {
-        window.UpdateLayout();
-        window.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(window.UpdateLayout));
-        window.UpdateLayout();
+        var page = (Grid)window.Content;
+        void ArrangeFiniteParent()
+        {
+            var size = new Size(page.Width, page.Height);
+            page.Measure(size);
+            page.Arrange(new Rect(new Point(), size));
+        }
+
+        // Real WPF layout on the same loaded, finite Window.Content as the production
+        // page. Commit the parent rectangle after queued WPF work, without a sleep or
+        // calling Measure/Arrange on (or replacing) the scrolling child.
+        ArrangeFiniteParent();
+        window.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() =>
+        {
+            window.UpdateLayout();
+            ArrangeFiniteParent();
+        }));
+        ArrangeFiniteParent();
     }
 
     private static T? Find<T>(DependencyObject root) where T : DependencyObject

@@ -1440,7 +1440,11 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ImageSource? SelectedGameBackground
         {
             get => selectedGameBackground;
-            private set => SetValue(ref selectedGameBackground, value);
+            private set
+            {
+                if (!ReferenceEquals(selectedGameBackground, value))
+                    SetValue(ref selectedGameBackground, value);
+            }
         }
         // The History-specific cover and background use independent SDK sources, but
         // still respect the existing preference that stops decorative artwork decoding.
@@ -1449,12 +1453,20 @@ namespace GameSaveCenter.Playnite.ViewModels
         public Brush? SelectedGameBackgroundAmbientBrush
         {
             get => selectedGameBackgroundAmbientBrush;
-            private set => SetValue(ref selectedGameBackgroundAmbientBrush, value);
+            private set
+            {
+                if (!ReferenceEquals(selectedGameBackgroundAmbientBrush, value))
+                    SetValue(ref selectedGameBackgroundAmbientBrush, value);
+            }
         }
         public bool HasSelectedGameBackgroundAmbientMaterial
         {
             get => hasSelectedGameBackgroundAmbientMaterial;
-            private set => SetValue(ref hasSelectedGameBackgroundAmbientMaterial, value);
+            private set
+            {
+                if (hasSelectedGameBackgroundAmbientMaterial != value)
+                    SetValue(ref hasSelectedGameBackgroundAmbientMaterial, value);
+            }
         }
 
         /// <summary>

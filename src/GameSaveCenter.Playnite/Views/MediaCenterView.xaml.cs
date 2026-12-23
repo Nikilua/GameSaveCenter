@@ -33,6 +33,8 @@ namespace GameSaveCenter.Playnite.Views
         private bool mediaComparisonWorkspaceUserOverride;
         private bool mediaDenseFirstScreen;
         private bool mediaFramesShareViewport;
+        private bool mediaCurrentFooterStacked;
+        private readonly Thickness mediaCurrentFooterMargin;
         private double minimumReadableMediaFrameHeight;
         private bool inboxSmallPage;
         private bool inboxSizeUpdateQueued;
@@ -74,6 +76,11 @@ namespace GameSaveCenter.Playnite.Views
         {
             InitializeComponent();
             mediaTileTemplate = MediaGrid.ItemTemplate;
+            mediaCurrentFooterMargin = MediaCurrentActionRow.Margin;
+            MediaCurrentActionRow.SizeChanged += (_, e) =>
+            {
+                if (e.WidthChanged) ApplyMediaCurrentFooterLayout();
+            };
             MediaGridMode.Checked += OnMediaDisplayModeChanged;
             MediaListMode.Checked += OnMediaDisplayModeChanged;
             MediaLibraryClear.IsVisibleChanged += (_, _) => ApplyMediaLibraryHeaderLayout(MediaLibraryHeader.ActualWidth);
@@ -647,6 +654,36 @@ namespace GameSaveCenter.Playnite.Views
             MediaInspectorFrame.VerticalAlignment = alignment;
             if (mediaFramesShareViewport)
                 MediaInspectorFrame.MaxHeight = maximum;
+        }
+
+        private void ApplyMediaCurrentFooterLayout()
+        {
+            // Measure the left action surface, not the whole workspace including the preview.
+            // The authored inline summary plus three batch buttons cannot fit in this band.
+            const double compactMediaFooterWidth = 540d;
+            var actualWidth = MediaCurrentActionRow.ActualWidth;
+            var narrowBesideInspector = mediaFramesShareViewport && actualWidth > 0 && actualWidth < compactMediaFooterWidth;
+            var summaryHost = narrowBesideInspector ? MediaCurrentActionHint : MediaCurrentBatchActions;
+            if (MediaCurrentBatchSelectionSummary.Parent is Panel previousHost && !ReferenceEquals(previousHost, summaryHost))
+            {
+                // Move only the existing read-only summary, not any controls or commands.
+                previousHost.Children.Remove(MediaCurrentBatchSelectionSummary);
+                summaryHost.Children.Insert(0, MediaCurrentBatchSelectionSummary);
+            }
+
+            var twoRows = mediaCurrentFooterStacked || narrowBesideInspector;
+            MediaCurrentActionRow.RowDefinitions[1].Height = twoRows ? GridLength.Auto : new GridLength(0);
+            Grid.SetRow(MediaCurrentActionHint, 0);
+            Grid.SetColumn(MediaCurrentActionHint, 0);
+            Grid.SetColumnSpan(MediaCurrentActionHint, twoRows ? 2 : 1);
+            Grid.SetRow(MediaCurrentBatchActions, twoRows ? 1 : 0);
+            Grid.SetColumn(MediaCurrentBatchActions, twoRows ? 0 : 1);
+            Grid.SetColumnSpan(MediaCurrentBatchActions, narrowBesideInspector ? 2 : 1);
+            MediaCurrentBatchActions.HorizontalAlignment = twoRows ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+            MediaCurrentActionRow.Margin = narrowBesideInspector
+                ? new Thickness(mediaCurrentFooterMargin.Left, Math.Min(4d, mediaCurrentFooterMargin.Top),
+                    mediaCurrentFooterMargin.Right, mediaCurrentFooterMargin.Bottom)
+                : mediaCurrentFooterMargin;
         }
 
         private void ResizeMediaCards()
@@ -1425,14 +1462,6 @@ namespace GameSaveCenter.Playnite.Views
                 }
                 if (stack)
                 {
-                    MediaCurrentActionRow.RowDefinitions[1].Height = GridLength.Auto;
-                    Grid.SetRow(MediaCurrentActionHint, 0);
-                    Grid.SetColumn(MediaCurrentActionHint, 0);
-                    Grid.SetColumnSpan(MediaCurrentActionHint, 2);
-                    Grid.SetRow(MediaCurrentBatchActions, 1);
-                    Grid.SetColumn(MediaCurrentBatchActions, 0);
-                    Grid.SetColumnSpan(MediaCurrentBatchActions, 1);
-                    MediaCurrentBatchActions.HorizontalAlignment = HorizontalAlignment.Stretch;
                     Grid.SetRow(MediaCompactDetailsButton, 1);
                     Grid.SetColumn(MediaCompactDetailsButton, 1);
                     MediaCompactDetailsButton.HorizontalAlignment = HorizontalAlignment.Right;
@@ -1456,14 +1485,6 @@ namespace GameSaveCenter.Playnite.Views
                 }
                 else
                 {
-                    MediaCurrentActionRow.RowDefinitions[1].Height = new GridLength(0);
-                    Grid.SetRow(MediaCurrentActionHint, 0);
-                    Grid.SetColumn(MediaCurrentActionHint, 0);
-                    Grid.SetColumnSpan(MediaCurrentActionHint, 1);
-                    Grid.SetRow(MediaCurrentBatchActions, 0);
-                    Grid.SetColumn(MediaCurrentBatchActions, 1);
-                    Grid.SetColumnSpan(MediaCurrentBatchActions, 1);
-                    MediaCurrentBatchActions.HorizontalAlignment = HorizontalAlignment.Right;
                     Grid.SetRow(MediaCompactDetailsButton, 0);
                     Grid.SetColumn(MediaCompactDetailsButton, 1);
                     MediaCompactDetailsButton.HorizontalAlignment = HorizontalAlignment.Right;
@@ -1525,6 +1546,8 @@ namespace GameSaveCenter.Playnite.Views
                     ? Math.Max(0, mediaInspectorHeight)
                     : double.PositiveInfinity;
                 mediaFramesShareViewport = showInspector && !stack;
+                mediaCurrentFooterStacked = stack;
+                ApplyMediaCurrentFooterLayout();
                 minimumReadableMediaFrameHeight = mediaTableChromeHeight + galleryMinHeight;
                 ApplyMediaSideBySideFrameBounds();
                 MediaPreviewPanel.Margin = new Thickness(0, 14, 0, 14);
