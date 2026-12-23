@@ -404,7 +404,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
             SetSelection(option, apply: true, persistSelection: true);
         }
 
-        private void SetSelection(ViewConfigurationOption option, bool apply, bool persistSelection, bool applyAssociatedFilter = true)
+        private void SetSelection(ViewConfigurationOption option, bool apply, bool persistSelection,
+            bool applyAssociatedFilter = true, bool preserveFilterBaseline = false)
         {
             applyingSelection = true;
             try
@@ -417,9 +418,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
                     Apply(selected.Configuration, applyAssociatedFilter);
                 else
                     SetPersistenceMode(selected.Configuration == null);
-                baselineFilterStateFingerprint = selected.Configuration == null
-                    ? null
-                    : captureFilterStateFingerprint?.Invoke();
+                if (!preserveFilterBaseline)
+                    baselineFilterStateFingerprint = selected.Configuration == null
+                        ? null
+                        : captureFilterStateFingerprint?.Invoke();
                 if (persistSelection)
                 {
                     settings.SetActiveViewConfigurationId(workspaceKey, selected.Configuration?.Id);
@@ -552,7 +554,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                     return;
                 }
                 var result = ViewConfigurationCatalog.Rename(settings, workspaceKey, selected.Id, name, out var renamed);
-                CompleteMutation(result, renamed, "已重命名视图");
+                CompleteMutation(result, renamed, "已重命名视图", preserveFilterBaseline: true);
             }
             catch (Exception error)
             {
@@ -591,7 +593,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
         }
 
-        private void CompleteMutation(ViewConfigurationMutationResult result, ViewConfigurationDefinition? configuration, string successMessage)
+        private void CompleteMutation(ViewConfigurationMutationResult result, ViewConfigurationDefinition? configuration,
+            string successMessage, bool preserveFilterBaseline = false)
         {
             if (result != ViewConfigurationMutationResult.Success || configuration == null)
             {
@@ -600,7 +603,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
             RebuildOptions();
             var option = options.First(item => item.Configuration?.Id == configuration.Id);
-            SetSelection(option, apply: false, persistSelection: true);
+            SetSelection(option, apply: false, persistSelection: true, preserveFilterBaseline: preserveFilterBaseline);
             reportStatus($"{successMessage}“{configuration.Name}”。");
         }
 

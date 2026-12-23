@@ -202,6 +202,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(Visibility.Collapsed, dirtyStatus.Visibility);
             Assert.Equal(4, persistCount);
 
+            filterState.SetCurrentFingerprint("unsaved-before-rename");
             nameBox.Text = "旧输入";
             duringConfirmation = () => nameBox.Text = "重命名副本";
             rename.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -211,6 +212,13 @@ public sealed class DataGridViewConfigurationBehaviorTests
             duringConfirmation = null;
             rename.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("重命名副本", settings.ViewConfigurations[1].Name);
+            Assert.Equal("unsaved-before-rename", filterState.CurrentFingerprint);
+            Assert.Equal(Visibility.Visible, dirtyStatus.Visibility);
+            Assert.Contains("筛选", dirtyStatus.Text);
+            Assert.True(restore.IsEnabled);
+            restore.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal("manual", filterState.CurrentFingerprint);
+            Assert.Equal(Visibility.Collapsed, dirtyStatus.Visibility);
             Assert.Contains("重命名副本", AutomationProperties.GetHelpText(delete));
             Assert.Contains("不删除表格中的数据", AutomationProperties.GetHelpText(delete));
             Assert.Equal(2, confirmationCount);
@@ -233,6 +241,23 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(string.Empty, settings.GetActiveViewConfigurationId("tasks"));
             Assert.Equal(6, persistCount);
             Assert.True(filterPersistenceEnabled);
+
+            selector.SelectedIndex = 1;
+            grid.Columns[0].Width = new DataGridLength(218);
+            settings.ViewConfigurations.Clear();
+            save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("另存副本", lastStatus);
+            nameBox.Text = "保留的布局";
+            copy.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var recovered = Assert.Single(settings.ViewConfigurations);
+            Assert.Equal("保留的布局", recovered.Name);
+            Assert.NotEqual(configId, recovered.Id);
+            selector.SelectedIndex = 0;
+            selector.SelectedIndex = 1;
+            Assert.Equal(218, grid.Columns[0].Width.Value);
+            Assert.Equal(firstFilterPresetId, filterState.SelectedPresetId);
+            Assert.Equal("detail", sort.ActiveColumnKey);
+            Assert.Equal(44d, owner.Resources["GscTableRowHeight"]);
 
             controller.Dispose();
             visibility.Dispose();
