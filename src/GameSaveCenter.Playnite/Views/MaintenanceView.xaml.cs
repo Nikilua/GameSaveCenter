@@ -464,7 +464,10 @@ namespace GameSaveCenter.Playnite.Views
                 if (!IsLoaded || !EnvironmentCheckDisclosure.IsVisible || !EnvironmentCheckDisclosure.IsExpanded)
                     return;
                 FindVisualChild<ToggleButton>(EnvironmentCheckDisclosure)?.Focus();
-                EnvironmentCheckSummaryText.BringIntoView();
+                var viewer = MaintenanceDiagnosticsOverviewScrollSurface;
+                viewer.UpdateLayout();
+                var top = EnvironmentCheckCard.TranslatePoint(new Point(), viewer).Y;
+                viewer.ScrollToVerticalOffset(Math.Max(0, viewer.VerticalOffset + top - 8));
             }));
         }
 

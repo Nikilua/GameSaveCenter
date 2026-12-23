@@ -857,6 +857,10 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 Assert.True(disclosure.IsExpanded && disclosure.IsVisible);
                 Assert.True(disclosure.IsKeyboardFocusWithin);
                 Assert.True(summary.IsVisible);
+                var viewer = (ScrollViewer)maintenance.FindName("MaintenanceDiagnosticsOverviewScrollSurface");
+                var focused = Assert.IsAssignableFrom<FrameworkElement>(Keyboard.FocusedElement);
+                var top = focused.TranslatePoint(new Point(), viewer).Y;
+                Assert.InRange(top, 0, viewer.ViewportHeight - focused.ActualHeight);
 
                 var secondary = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscSecondaryTextBrush")).Color;
                 var info = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscInfoBrush")).Color;
