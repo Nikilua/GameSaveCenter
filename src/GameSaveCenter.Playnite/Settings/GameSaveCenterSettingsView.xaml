@@ -1,6 +1,7 @@
 <UserControl x:Class="GameSaveCenter.Playnite.Settings.GameSaveCenterSettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:contracts="clr-namespace:GameSaveCenter.Playnite.XamlValues"
              xmlns:settings="clr-namespace:GameSaveCenter.Playnite.Settings"
              xmlns:infra="clr-namespace:GameSaveCenter.Playnite.Infrastructure"
@@ -29,6 +30,14 @@
             <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
             <Setter Property="TextOptions.TextHintingMode" Value="Fixed"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+        <settings:SettingsValidationErrorTextConverter x:Key="SettingsValidationErrorText"/>
+        <Style x:Key="SettingsInlineFieldError" TargetType="TextBlock" BasedOn="{StaticResource GscFormFieldHelper}">
+            <Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/>
+            <Setter Property="Visibility" Value="Visible"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="SettingsCard" TargetType="{x:Type ui:Card}" BasedOn="{StaticResource GscWpfUiCard}">
             <Setter Property="Padding" Value="18"/>
@@ -140,17 +149,25 @@
                         </ListBox>
                     </Border>
                     <ScrollViewer x:Name="SettingsScroller" Grid.Row="0" Grid.Column="2" Style="{DynamicResource GscPageScrollViewer}" Background="Transparent" BorderBrush="{DynamicResource GscGlassStrokeBrush}" BorderThickness="{StaticResource GscHairlineThickness}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="SettingsContentStack" MaxWidth="820" HorizontalAlignment="Left" Margin="0,0,10,0">
+                        <StackPanel x:Name="SettingsContentStack" MaxWidth="820" HorizontalAlignment="Stretch" Margin="0,0,10,0">
                             <Grid x:Name="SettingsGeneralPanel" Visibility="Visible">
                                 <ui:Card Style="{StaticResource SettingsCard}">
                 <StackPanel>
                     <WrapPanel Margin="0,0,0,10"><Border Width="30" Height="30" CornerRadius="10" Background="{DynamicResource GscAccentIconFillBrush}" Margin="0,0,9,0"><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconSectionGeneralDirectory}" Width="20" Height="20" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="核心工具" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/><ui:Button Style="{StaticResource GscWpfUiToolbarButton}" Content="恢复本类默认" Click="OnResetGeneralDefaultsClick" Margin="16,0,0,0" AutomationProperties.Name="恢复常规与目录安全设置默认值"/></WrapPanel>
-                    <TextBlock Text="Worker 执行任务；Playnite 负责设置入口和游戏事件。路径支持环境变量与相对路径，保存后由 Worker 校验。粘贴路径或云端目标时会去除外层空白/引号；包含多个非空行的粘贴会被阻止，Ctrl+Z 可恢复粘贴前的字段值。" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.Name="路径粘贴标准化说明"/>
-                    <TextBlock x:Name="SettingsGeneralEffectHint" Text="生效：保存后同步当前 Worker；工具和目录从下一次新任务读取，正在执行的任务不切换。Worker 可执行文件在下一次 Worker 启动时使用，不要求重启 Playnite。" Foreground="{DynamicResource GscMutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10" AutomationProperties.Name="常规与目录设置生效条件"/>
+                    <TextBlock x:Name="SettingsGeneralEffectHint" Text="下一次新任务使用新路径；Worker 程序路径下次启动时生效。"
+                               ToolTip="保存后同步当前 Worker；正在执行的任务不切换。Worker 可执行文件在下一次 Worker 启动时使用，不要求重启 Playnite。"
+                               Foreground="{DynamicResource GscMutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,6" AutomationProperties.Name="常规与目录设置生效条件"/>
+                    <Expander x:Name="SettingsGeneralDetailsExpander" Style="{StaticResource GscDisclosureCard}" Header="路径输入、校验和生效说明"
+                              AutomationProperties.Name="路径输入、校验和生效说明" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Worker 执行任务；Playnite 负责设置入口和游戏事件。路径支持环境变量与相对路径，保存后由 Worker 校验。粘贴路径或云端目标时会去除外层空白/引号；包含多个非空行的粘贴会被阻止，Ctrl+Z 可恢复粘贴前的字段值。" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,2,0,6" AutomationProperties.Name="路径粘贴标准化说明"/>
+                            <TextBlock Text="保存后同步当前 Worker；工具和目录从下一次新任务读取，正在执行的任务不切换。Worker 可执行文件在下一次 Worker 启动时使用，不要求重启 Playnite。" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="打开只允许当前路径已存在且可读；缺失、网络不可达和无权限路径会保留在字段中并给出明确反馈。云端目标仍按远端文本编辑，不会被当作本地目录打开。" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Expander>
                     <Border x:Name="SettingsPathEditorCard" Style="{DynamicResource GscRedesignSubCard}" Padding="10" Margin="0,0,0,12" AutomationProperties.Name="统一路径编辑">
                         <StackPanel>
-                            <TextBlock Text="统一路径编辑" FontWeight="SemiBold"/>
-                            <TextBlock Text="选择当前字段后，可浏览、单独校验、打开或复制。打开只允许当前路径已存在且可读；缺失、网络不可达和无权限路径会保留在字段中并给出明确反馈。云端目标仍按远端文本编辑，不会被当作本地目录打开。" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,3,0,7"/>
+                            <TextBlock Text="统一路径编辑" FontWeight="SemiBold" Margin="0,0,0,5"/>
                             <WrapPanel>
                                 <ComboBox x:Name="SettingsPathEditorComboBox" Width="260" Style="{StaticResource GscWpfUiComboBox}" DisplayMemberPath="DisplayName" SelectedValuePath="Key" SelectionChanged="OnSettingsPathEditorSelectionChanged" VerticalAlignment="Center" ToolTip="选择要操作的当前本地路径字段" AutomationProperties.Name="选择当前路径字段"/>
                                 <ui:Button Style="{StaticResource GscWpfUiSecondaryButton}" Content="浏览" Click="OnSettingsPathBrowseClick" Margin="8,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="浏览并替换当前路径" ToolTip="目录使用文件夹选择器，可执行文件使用文件选择器"/>
@@ -163,14 +180,42 @@
                     </Border>
                     <TextBlock x:Name="SettingsGeneralValidationHint" Foreground="{DynamicResource GscErrorBrush}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" AutomationProperties.Name="常规与目录校验说明"/>
                     <StackPanel x:Name="CoreToolFields">
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="工具 Worker 可执行文件 路径" Margin="0,0,0,12"><TextBlock Text="Worker" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="WorkerExecutableTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding WorkerExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="Worker 可执行文件路径" AutomationProperties.Name="Worker 可执行文件路径" infra:PasteNormalization.Kind="Path"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="工具 Ludusavi 可执行文件 路径" Margin="0,0,0,12"><TextBlock Text="Ludusavi" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="LudusaviExecutableTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding LudusaviExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如 D:\GameSaveCenterTools\Ludusavi\ludusavi.exe" AutomationProperties.Name="Ludusavi 可执行文件路径" infra:PasteNormalization.Kind="Path"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="存档 备份 目录 路径" Margin="0,0,0,12"><TextBlock Text="存档目录" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="LudusaviBackupDirectoryTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding LudusaviBackupDirectory, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ludusavi 备份目录" AutomationProperties.Name="存档目录" infra:PasteNormalization.Kind="Path"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="Rclone 云端 可执行文件 路径" Margin="0,0,0,12"><TextBlock Text="Rclone" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="RcloneExecutableTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding RcloneExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="Rclone 可执行文件路径" AutomationProperties.Name="Rclone 可执行文件路径" infra:PasteNormalization.Kind="Path"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="云端 目标 Rclone 远端" Margin="0,0,0,12"><TextBlock Text="云端目标" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding RcloneDestination, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如 myremote:GameSaveCenter" AutomationProperties.Name="云端目标" infra:PasteNormalization.Kind="RemoteTarget"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="媒体 目录 归档 路径" Margin="0,0,0,12"><TextBlock Text="媒体目录" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="MediaArchiveDirectoryTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding MediaArchiveDirectory, UpdateSourceTrigger=PropertyChanged}" ToolTip="媒体归档目录" AutomationProperties.Name="媒体目录" infra:PasteNormalization.Kind="Path"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="本地 镜像 启用" Margin="0,0,0,12"><TextBlock Text="本地镜像" Style="{StaticResource GscSettingsFieldLabel}"/><CheckBox Style="{StaticResource GscCheckBox}" Content="启用第二本地镜像" IsChecked="{Binding EnableLocalMirror}" VerticalAlignment="Center" ToolTip="只复制和校验，不会删除主仓库或镜像中多余文件"/></StackPanel>
-                    <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="本地 镜像 目录 路径" Margin="0,0,0,0"><TextBlock Text="镜像目录" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="LocalMirrorPathTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding LocalMirrorPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如 H:\GameSaveCenter-Mirror；外置硬盘未连接时状态为不可用而非错误" AutomationProperties.Name="本地镜像目录" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="工具 Worker 可执行文件 路径" Margin="0,0,0,12">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="Worker" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="WorkerExecutableTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding WorkerExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="Worker 可执行文件路径" AutomationProperties.Name="Worker 可执行文件路径" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding (AutomationProperties.HelpText), ElementName=WorkerExecutableTextBox, FallbackValue={x:Static sys:String.Empty}, TargetNullValue={x:Static sys:String.Empty}}" Style="{StaticResource SettingsInlineFieldError}"/>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="工具 Ludusavi 可执行文件 路径" Margin="0,0,0,12">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="Ludusavi" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="LudusaviExecutableTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding LudusaviExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如 D:\GameSaveCenterTools\Ludusavi\ludusavi.exe" AutomationProperties.Name="Ludusavi 可执行文件路径" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding (AutomationProperties.HelpText), ElementName=LudusaviExecutableTextBox, FallbackValue={x:Static sys:String.Empty}, TargetNullValue={x:Static sys:String.Empty}}" Style="{StaticResource SettingsInlineFieldError}"/>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="存档 备份 目录 路径" Margin="0,0,0,12">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="存档目录" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="LudusaviBackupDirectoryTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding LudusaviBackupDirectory, UpdateSourceTrigger=PropertyChanged}" ToolTip="Ludusavi 备份目录" AutomationProperties.Name="存档目录" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding (AutomationProperties.HelpText), ElementName=LudusaviBackupDirectoryTextBox, FallbackValue={x:Static sys:String.Empty}, TargetNullValue={x:Static sys:String.Empty}}" Style="{StaticResource SettingsInlineFieldError}"/>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="Rclone 云端 可执行文件 路径" Margin="0,0,0,12">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="Rclone" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="RcloneExecutableTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding RcloneExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="Rclone 可执行文件路径" AutomationProperties.Name="Rclone 可执行文件路径" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding (AutomationProperties.HelpText), ElementName=RcloneExecutableTextBox, FallbackValue={x:Static sys:String.Empty}, TargetNullValue={x:Static sys:String.Empty}}" Style="{StaticResource SettingsInlineFieldError}"/>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="云端 目标 Rclone 远端" Margin="0,0,0,12">
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="云端目标" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding RcloneDestination, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如 myremote:GameSaveCenter" AutomationProperties.Name="云端目标" infra:PasteNormalization.Kind="RemoteTarget"/></StackPanel>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="媒体 目录 归档 路径" Margin="0,0,0,12">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="媒体目录" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="MediaArchiveDirectoryTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding MediaArchiveDirectory, UpdateSourceTrigger=PropertyChanged}" ToolTip="媒体归档目录" AutomationProperties.Name="媒体目录" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding (AutomationProperties.HelpText), ElementName=MediaArchiveDirectoryTextBox, FallbackValue={x:Static sys:String.Empty}, TargetNullValue={x:Static sys:String.Empty}}" Style="{StaticResource SettingsInlineFieldError}"/>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="本地 镜像 启用" Margin="0,0,0,12">
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="本地镜像" Style="{StaticResource GscSettingsFieldLabel}"/><CheckBox Style="{StaticResource GscCheckBox}" Content="启用第二本地镜像" IsChecked="{Binding EnableLocalMirror}" VerticalAlignment="Center" ToolTip="只复制和校验，不会删除主仓库或镜像中多余文件"/></StackPanel>
+                    </Grid>
+                    <Grid settings:GameSaveCenterSettingsView.SearchTerms="本地 镜像 目录 路径" Margin="0,0,0,0">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel SizeChanged="OnSettingsPathFieldSizeChanged"><TextBlock Text="镜像目录" Style="{StaticResource GscSettingsFieldLabel}"/><TextBox x:Name="LocalMirrorPathTextBox" Style="{StaticResource GscWpfUiPathTextBox}" Text="{Binding LocalMirrorPath, UpdateSourceTrigger=PropertyChanged}" ToolTip="例如 H:\GameSaveCenter-Mirror；外置硬盘未连接时状态为不可用而非错误" AutomationProperties.Name="本地镜像目录" infra:PasteNormalization.Kind="Path"/></StackPanel>
+                        <TextBlock Grid.Row="1" Text="{Binding (AutomationProperties.HelpText), ElementName=LocalMirrorPathTextBox, FallbackValue={x:Static sys:String.Empty}, TargetNullValue={x:Static sys:String.Empty}}" Style="{StaticResource SettingsInlineFieldError}"/>
+                    </Grid>
                     </StackPanel>
                 </StackPanel>
             </ui:Card>
@@ -182,34 +227,25 @@
                     <TextBlock Text="推荐 ZIP + Zstandard。Simple 模式只维护一个当前副本，不适合作为多版本恢复历史。" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
                     <TextBlock x:Name="SettingsBackupEffectHint" Text="生效：保存后同步 Worker；格式、压缩和保留数量从下一次备份任务读取，已开始的任务继续使用原参数。" Foreground="{DynamicResource GscMutedTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap" AutomationProperties.Name="备份与恢复设置生效条件"/>
                     <UniformGrid x:Name="StorageFormatFields" Columns="2" Margin="0,0,0,12">
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="备份 格式 ZIP Simple 多版本 单副本" Margin="0,0,12,0">
-                        <TextBlock Text="备份格式" VerticalAlignment="Center" Margin="0,0,0,4"/>
-                        <ComboBox Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding BackupFormat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue={x:Static contracts:BackupStorageFormat.Zip}, FallbackValue={x:Static contracts:BackupStorageFormat.Zip}}" SelectedValuePath="Tag" ToolTip="选择多版本 ZIP 或单副本 Simple 格式" AutomationProperties.Name="备份存储格式">
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="备份 格式 ZIP Simple 多版本 单副本" Margin="0,0,12,0">
+                            <TextBlock TextWrapping="Wrap" Text="备份格式"/>
+                            <ComboBox Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding BackupFormat, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue={x:Static contracts:BackupStorageFormat.Zip}, FallbackValue={x:Static contracts:BackupStorageFormat.Zip}}" SelectedValuePath="Tag" ToolTip="选择多版本 ZIP 或单副本 Simple 格式" AutomationProperties.Name="备份存储格式">
                             <ComboBoxItem Content="ZIP（多版本）" Tag="{x:Static contracts:BackupStorageFormat.Zip}"/>
                             <ComboBoxItem Content="Simple（单副本）" Tag="{x:Static contracts:BackupStorageFormat.Simple}"/>
                         </ComboBox>
-                        </StackPanel>
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="压缩 方式 Zstandard Deflate Bzip2" Margin="0,0,0,0">
-                        <TextBlock Text="压缩方式" VerticalAlignment="Center" Margin="0,0,0,4"/>
-                        <ComboBox Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding Compression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=zstd, FallbackValue=zstd}" SelectedValuePath="Tag" ToolTip="选择备份压缩方式" AutomationProperties.Name="备份压缩方式">
+                        </settings:SettingsEditorRow>
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="压缩 方式 Zstandard Deflate Bzip2" Margin="0,0,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="压缩方式"/>
+                            <ComboBox Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding Compression, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=zstd, FallbackValue=zstd}" SelectedValuePath="Tag" ToolTip="选择备份压缩方式" AutomationProperties.Name="备份压缩方式">
                             <ComboBoxItem Content="Zstandard" Tag="zstd"/><ComboBoxItem Content="Deflate" Tag="deflate"/>
                             <ComboBoxItem Content="Bzip2" Tag="bzip2"/><ComboBoxItem Content="不压缩" Tag="none"/>
                         </ComboBox>
-                        </StackPanel>
+                        </settings:SettingsEditorRow>
                      </UniformGrid>
                     <UniformGrid x:Name="StorageNumericFields" Columns="3">
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="完整 版本 保留 数量 备份" Margin="0,0,12,0">
-                        <TextBlock Text="完整版本数" VerticalAlignment="Center" Margin="0,0,0,4"/>
-                         <TextBox x:Name="FullBackupLimitTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–255；离开输入框后提交。" AutomationProperties.Name="完整备份保留数量"><TextBox.Text><Binding Path="FullBackupLimit" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="255"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox>
-                        </StackPanel>
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="差异 每组 版本 保留 数量" Margin="0,0,12,0">
-                        <TextBlock Text="每组差异版本数" VerticalAlignment="Center" Margin="0,0,0,4"/>
-                         <TextBox x:Name="DifferentialBackupLimitTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 0–255；离开输入框后提交。" AutomationProperties.Name="差异备份保留数量"><TextBox.Text><Binding Path="DifferentialBackupLimit" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="0" Maximum="255"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox>
-                        </StackPanel>
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="压缩 等级 zstd" Margin="0,0,0,0">
-                        <TextBlock Text="压缩等级" VerticalAlignment="Center" Margin="0,0,0,4"/>
-                         <TextBox x:Name="CompressionLevelTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="zstd 推荐 3；允许 -7 到 22；离开输入框后提交。" AutomationProperties.Name="压缩等级"><TextBox.Text><Binding Path="CompressionLevel" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="-7" Maximum="22"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox>
-                        </StackPanel>
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="完整 版本 保留 数量 备份" Margin="0,0,12,0"><TextBlock TextWrapping="Wrap" Text="完整版本数" /><StackPanel><TextBox x:Name="FullBackupLimitTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–255；离开输入框后提交。" AutomationProperties.Name="完整备份保留数量"><TextBox.Text><Binding Path="FullBackupLimit" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="255"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=FullBackupLimitTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="差异 每组 版本 保留 数量" Margin="0,0,12,0"><TextBlock TextWrapping="Wrap" Text="每组差异版本数" /><StackPanel><TextBox x:Name="DifferentialBackupLimitTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 0–255；离开输入框后提交。" AutomationProperties.Name="差异备份保留数量"><TextBox.Text><Binding Path="DifferentialBackupLimit" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="0" Maximum="255"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=DifferentialBackupLimitTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="压缩 等级 zstd" Margin="0,0,0,0"><TextBlock TextWrapping="Wrap" Text="压缩等级" /><StackPanel><TextBox x:Name="CompressionLevelTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="zstd 推荐 3；允许 -7 到 22；离开输入框后提交。" AutomationProperties.Name="压缩等级"><TextBox.Text><Binding Path="CompressionLevel" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="-7" Maximum="22"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=CompressionLevelTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
                     </UniformGrid>
                 </StackPanel>
             </ui:Card>
@@ -224,17 +260,17 @@
                     <TextBlock Text="毛玻璃采用主题自适应的半透明表面和模糊环境光，不会修改 Playnite 外层窗口。系统高对比度或关闭动画时会自动降级。" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
                     <TextBlock x:Name="SettingsAppearanceEffectHint" Text="生效：当前设置页即时预览；保存后已打开的 GameSaveCenter 页面立即应用主题、表格密度、动画和背景偏好，不需要重启 Playnite。" Foreground="{DynamicResource GscMutedTextBrush}" TextWrapping="Wrap" Margin="0,0,0,10" AutomationProperties.Name="外观设置生效条件"/>
                     <UniformGrid x:Name="AppearanceFields" Columns="2" Margin="0,0,0,12">
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="外观 主题 浅色 深色 Playnite" Margin="0,0,12,10">
-                        <TextBlock Text="界面主题" Margin="0,0,0,4"/>
-                        <ComboBox x:Name="ThemeModeSelector" Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding ThemeMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag" SelectionChanged="OnThemeModeChanged" ToolTip="选择跟随 Playnite、浅色或深色主题" AutomationProperties.Name="界面主题">
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="外观 主题 浅色 深色 Playnite" Margin="0,0,12,10">
+                            <StackPanel><TextBlock TextWrapping="Wrap" Text="界面主题"/><TextBlock Text="第三方主题可读性不佳时，可固定为浅色或深色。" Foreground="{DynamicResource GscMutedTextBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/></StackPanel>
+                            <ComboBox x:Name="ThemeModeSelector" Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding ThemeMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag" SelectionChanged="OnThemeModeChanged" ToolTip="选择跟随 Playnite、浅色或深色主题" AutomationProperties.Name="界面主题">
                             <ComboBoxItem Content="跟随 Playnite" Tag="{x:Static settings:GameSaveCenterThemeMode.FollowPlaynite}"/>
                             <ComboBoxItem Content="浅色" Tag="{x:Static settings:GameSaveCenterThemeMode.Light}"/>
                             <ComboBoxItem Content="深色" Tag="{x:Static settings:GameSaveCenterThemeMode.Dark}"/>
                         </ComboBox>
-                        <TextBlock Text="第三方主题可读性不佳时，可固定为浅色或深色。" Foreground="{DynamicResource GscMutedTextBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/>
-                        </StackPanel>
-                        <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="外观 表格 行高 密度 舒适 紧凑" Margin="0,0,12,10">
-                            <TextBlock Text="数据表密度" Margin="0,0,0,4"/>
+                        </settings:SettingsEditorRow>
+                        <settings:SettingsEditorRow settings:GameSaveCenterSettingsView.SearchTerms="外观 表格 行高 密度 舒适 紧凑" Margin="0,0,12,10">
+                            <StackPanel><TextBlock TextWrapping="Wrap" Text="数据表密度"/><TextBlock Text="紧凑模式只减少行高与单元格横向留白，正文字号不变；长内容仍可通过省略提示查看完整文本。"
+                                       Foreground="{DynamicResource GscMutedTextBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/></StackPanel>
                             <ComboBox x:Name="TableDensitySelector" Style="{StaticResource GscWpfUiComboBox}"
                                       SelectedValue="{Binding DefaultTableDensityMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, TargetNullValue=Comfortable, FallbackValue=Comfortable}"
                                       SelectedValuePath="Tag" SelectionChanged="OnVisualSettingChanged"
@@ -244,9 +280,7 @@
                                 <ComboBoxItem Content="舒适" Tag="Comfortable"/>
                                 <ComboBoxItem Content="紧凑" Tag="Compact"/>
                             </ComboBox>
-                            <TextBlock Text="紧凑模式只减少行高与单元格横向留白，正文字号不变；长内容仍可通过省略提示查看完整文本。"
-                                       Foreground="{DynamicResource GscMutedTextBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/>
-                        </StackPanel>
+                        </settings:SettingsEditorRow>
                         <StackPanel settings:GameSaveCenterSettingsView.SearchTerms="外观 毛玻璃 强度 环境光" Margin="0,0,12,10">
                             <TextBlock Text="毛玻璃强度" Margin="0,0,0,4"/>
                             <DockPanel>
@@ -308,7 +342,7 @@
                             <TextBlock Text="源文件删除不会删除归档" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                     </ui:ToggleSwitch>
-                    <WrapPanel settings:GameSaveCenterSettingsView.SearchTerms="媒体 Steam Xbox Windows 截图 游戏 相邻目录 自定义来源" Margin="22,1,0,5" IsEnabled="{Binding EnableMediaSync}">
+                    <WrapPanel settings:GameSaveCenterSettingsView.SearchTerms="媒体 Steam Xbox Windows 截图 游戏 相邻目录 自定义来源" Margin="22,1,0,5" IsEnabled="{Binding EnableMediaSync}" ToolTipService.ShowOnDisabled="True" ToolTip="开启“同步新增截图和录像”后可调整来源；停用时保留原设置。" AutomationProperties.HelpText="开启“同步新增截图和录像”后可调整来源；停用时保留原设置。">
                         <ui:ToggleSwitch Style="{StaticResource GscWpfUiToggleSwitch}" Content="Steam 截图" OnContent="开" OffContent="关" IsChecked="{Binding EnableSteamMedia}" Margin="0,4,14,4"/>
                         <ui:ToggleSwitch Style="{StaticResource GscWpfUiToggleSwitch}" Content="Xbox Game Bar" OnContent="开" OffContent="关" IsChecked="{Binding EnableXboxGameBarMedia}" Margin="0,4,14,4"/>
                         <ui:ToggleSwitch Style="{StaticResource GscWpfUiToggleSwitch}" Content="Windows 截图" OnContent="开" OffContent="关" IsChecked="{Binding EnableWindowsScreenshotMedia}" Margin="0,4,14,4"/>
@@ -316,7 +350,7 @@
                         <ui:ToggleSwitch Style="{StaticResource GscWpfUiToggleSwitch}" Content="自定义来源" OnContent="开" OffContent="关" IsChecked="{Binding EnableCustomMedia}" Margin="0,4,14,4"/>
                     </WrapPanel>
                     <ui:ToggleSwitch settings:GameSaveCenterSettingsView.SearchTerms="自动化 云端 上传 复制" Style="{StaticResource GscWpfUiToggleSwitch}" Content="完成本地任务后允许单向云端复制" OnContent="开" OffContent="关" IsChecked="{Binding EnableCloudUpload}" Margin="0,5"/>
-                    <Border settings:GameSaveCenterSettingsView.SearchTerms="自动化 云端 上传 重试 队列 允许时段 起始分钟 结束分钟" Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,3,0,4" IsEnabled="{Binding EnableCloudUpload}">
+                    <Border settings:GameSaveCenterSettingsView.SearchTerms="自动化 云端 上传 重试 队列 允许时段 起始分钟 结束分钟" Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,3,0,4" IsEnabled="{Binding EnableCloudUpload}" ToolTipService.ShowOnDisabled="True" ToolTip="需先允许单向云端复制，才能调整重试队列和时段；停用期间不自动上传。" AutomationProperties.HelpText="需先允许单向云端复制，才能调整重试队列和时段；停用期间不自动上传。">
                         <StackPanel>
                             <ui:ToggleSwitch Style="{StaticResource GscWpfUiToggleSwitch}" OnContent="开" OffContent="关" IsChecked="{Binding CloudUploadQueuePaused}" AutomationProperties.Name="暂停云端自动重试">
                                 <StackPanel>
@@ -328,11 +362,11 @@
                             <TextBlock Text="填写当天分钟数（0–1439 / 1–1440）；起始晚于结束表示跨午夜，默认 0–1440 为全天。更改后在下一轮 Worker 检查时生效；已开始的上传不会被取消。" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,3,0,7"/>
                             <UniformGrid Columns="2">
                                 <StackPanel Margin="0,0,10,0">
-                                    <TextBlock Text="起始分钟" Margin="0,0,0,4"/>
+                                    <TextBlock Text="起始分钟" TextWrapping="Wrap" Margin="0,0,0,4"/>
                                     <TextBox Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 0–1439；例如 1320 表示 22:00"><TextBox.Text><Binding Path="CloudUploadAllowedStartMinute" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="0" Maximum="1439"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox>
                                 </StackPanel>
                                 <StackPanel>
-                                    <TextBlock Text="结束分钟（不含）" Margin="0,0,0,4"/>
+                                    <TextBlock Text="结束分钟（不含）" TextWrapping="Wrap" Margin="0,0,0,4"/>
                                     <TextBox Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–1440；例如 120 表示 02:00"><TextBox.Text><Binding Path="CloudUploadAllowedEndMinute" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="1440"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox>
                                 </StackPanel>
                             </UniformGrid>
@@ -345,7 +379,7 @@
                             <TextBlock Text="管理面板关闭时也会监测" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                     </ui:ToggleSwitch>
-                    <Border settings:GameSaveCenterSettingsView.SearchTerms="自动化 通知 级别 重要 摘要 详细" Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,2,0,0" IsEnabled="{Binding EnableTaskNotifications}">
+                    <Border settings:GameSaveCenterSettingsView.SearchTerms="自动化 通知 级别 重要 摘要 详细" Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,2,0,0" IsEnabled="{Binding EnableTaskNotifications}" ToolTipService.ShowOnDisabled="True" ToolTip="开启任务通知后可调整级别；停用时保留原设置。" AutomationProperties.HelpText="开启任务通知后可调整级别；停用时保留原设置。">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel Margin="0,0,14,0">
@@ -376,19 +410,13 @@
                                     <TextBlock Text="起始晚于结束表示跨午夜；每次通知到达时按当前系统时间重新判断。" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </ui:ToggleSwitch>
-                            <UniformGrid x:Name="NotificationQuietHoursFields" Columns="2" Margin="0,6,0,0" IsEnabled="{Binding NotificationQuietHoursEnabled}">
-                                <StackPanel Margin="0,0,12,8">
-                                    <TextBlock Text="安静时段开始分钟（0–1439）" Margin="0,0,0,4"/>
-                                    <TextBox x:Name="NotificationQuietHoursStartMinuteTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="使用本地 24 小时制分钟数；1320 表示 22:00。" AutomationProperties.Name="安静时段开始分钟">
+                            <UniformGrid x:Name="NotificationQuietHoursFields" Columns="2" Margin="0,6,0,0" IsEnabled="{Binding NotificationQuietHoursEnabled}" ToolTipService.ShowOnDisabled="True" ToolTip="启用每日安静时段后可编辑起止分钟，关闭时保留数值。" AutomationProperties.HelpText="启用每日安静时段后可编辑起止分钟，关闭时保留数值。">
+                                <settings:SettingsEditorRow Margin="0,0,12,8"><TextBlock TextWrapping="Wrap" Text="安静时段开始分钟（0–1439）" /><StackPanel><TextBox x:Name="NotificationQuietHoursStartMinuteTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="使用本地 24 小时制分钟数；1320 表示 22:00。" AutomationProperties.Name="安静时段开始分钟">
                                         <TextBox.Text><Binding Path="NotificationQuietHoursStartMinute" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="0" Maximum="1439"/></Binding.ValidationRules></Binding></TextBox.Text>
-                                    </TextBox>
-                                </StackPanel>
-                                <StackPanel Margin="0,0,0,8">
-                                    <TextBlock Text="安静时段结束分钟（0–1439）" Margin="0,0,0,4"/>
-                                    <TextBox x:Name="NotificationQuietHoursEndMinuteTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="使用本地 24 小时制分钟数；420 表示 07:00。" AutomationProperties.Name="安静时段结束分钟">
+                                    </TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=NotificationQuietHoursStartMinuteTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
+                                <settings:SettingsEditorRow Margin="0,0,0,8"><TextBlock TextWrapping="Wrap" Text="安静时段结束分钟（0–1439）" /><StackPanel><TextBox x:Name="NotificationQuietHoursEndMinuteTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="使用本地 24 小时制分钟数；420 表示 07:00。" AutomationProperties.Name="安静时段结束分钟">
                                         <TextBox.Text><Binding Path="NotificationQuietHoursEndMinute" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="0" Maximum="1439"/></Binding.ValidationRules></Binding></TextBox.Text>
-                                    </TextBox>
-                                </StackPanel>
+                                    </TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=NotificationQuietHoursEndMinuteTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
                             </UniformGrid>
                             <TextBlock Text="相同起止分钟不会静音；安静时段随系统本地时钟和时区变化，重启后仍按配置生效。" Foreground="{DynamicResource GscMutedTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,1,0,0"/>
                         </StackPanel>
@@ -406,9 +434,9 @@
                         </StackPanel>
                     </ui:ToggleSwitch>
                     <UniformGrid x:Name="AutomationIntervalFields" settings:GameSaveCenterSettingsView.SearchTerms="自动化 间隔 默认 游玩 进程 检测 管理面板 刷新" Columns="3" Margin="0,10,0,0">
-                         <StackPanel Margin="0,0,12,10"><TextBlock Text="默认游玩中备份间隔（分钟）" Margin="0,0,0,4"/><TextBox x:Name="DefaultBackupIntervalMinutesTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–1440 分钟；离开输入框后提交。" AutomationProperties.Name="默认游玩中备份间隔"><TextBox.Text><Binding Path="DefaultBackupIntervalMinutes" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="1440"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox></StackPanel>
-                         <StackPanel Margin="0,0,12,10"><TextBlock Text="进程检测间隔（秒）" Margin="0,0,0,4"/><TextBox x:Name="ProcessPollingSecondsTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 2–60 秒；离开输入框后提交。" AutomationProperties.Name="进程检测间隔"><TextBox.Text><Binding Path="ProcessPollingSeconds" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="2" Maximum="60"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox></StackPanel>
-                         <StackPanel Margin="0,0,12,10"><TextBlock Text="管理面板刷新间隔（秒）" Margin="0,0,0,4"/><TextBox x:Name="DashboardRefreshSecondsTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 5–300 秒；离开输入框后提交。" AutomationProperties.Name="管理面板刷新间隔"><TextBox.Text><Binding Path="DashboardRefreshSeconds" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="5" Maximum="300"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox></StackPanel>
+                         <settings:SettingsEditorRow Margin="0,0,12,10"><TextBlock TextWrapping="Wrap" Text="默认游玩中备份间隔（分钟）" /><StackPanel><TextBox x:Name="DefaultBackupIntervalMinutesTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 1–1440 分钟；离开输入框后提交。" AutomationProperties.Name="默认游玩中备份间隔"><TextBox.Text><Binding Path="DefaultBackupIntervalMinutes" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="1440"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=DefaultBackupIntervalMinutesTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
+                         <settings:SettingsEditorRow Margin="0,0,12,10"><TextBlock TextWrapping="Wrap" Text="进程检测间隔（秒）" /><StackPanel><TextBox x:Name="ProcessPollingSecondsTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 2–60 秒；离开输入框后提交。" AutomationProperties.Name="进程检测间隔"><TextBox.Text><Binding Path="ProcessPollingSeconds" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="2" Maximum="60"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=ProcessPollingSecondsTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
+                         <settings:SettingsEditorRow Margin="0,0,12,10"><TextBlock TextWrapping="Wrap" Text="管理面板刷新间隔（秒）" /><StackPanel><TextBox x:Name="DashboardRefreshSecondsTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 5–300 秒；离开输入框后提交。" AutomationProperties.Name="管理面板刷新间隔"><TextBox.Text><Binding Path="DashboardRefreshSeconds" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="5" Maximum="300"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=DashboardRefreshSecondsTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
                      </UniformGrid>
                     <ui:ToggleSwitch settings:GameSaveCenterSettingsView.SearchTerms="自动化 恢复 巡检 可用性 备份" Style="{StaticResource GscWpfUiToggleSwitch}" OnContent="开" OffContent="关" IsChecked="{Binding HealthInspectionEnabled}" Margin="0,2,0,5" AutomationProperties.Name="启用恢复可用性巡检">
                         <StackPanel>
@@ -418,22 +446,21 @@
                     </ui:ToggleSwitch>
                     <TextBlock x:Name="HealthInspectionDependencyHint" Text="开启自动巡检后，可调整巡检间隔和重新验证有效期；关闭时保留当前数值。" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.Name="巡检间隔生效条件"/>
                     <UniformGrid x:Name="HealthInspectionIntervalFields" settings:GameSaveCenterSettingsView.SearchTerms="自动化 恢复 巡检 间隔 重新验证 有效期 天" Columns="2" Margin="0,8,0,0" IsEnabled="{Binding HealthInspectionEnabled}">
-                          <StackPanel Margin="0,0,12,10"><TextBlock Text="恢复巡检间隔（分钟）" Margin="0,0,0,4"/><TextBox x:Name="HealthInspectionIntervalMinutesTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 15–10080 分钟；离开输入框后提交。" AutomationProperties.Name="恢复巡检间隔"><TextBox.Text><Binding Path="HealthInspectionIntervalMinutes" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="15" Maximum="10080"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox></StackPanel>
-                           <StackPanel Margin="0,0,0,10"><TextBlock Text="重新验证有效期（天）" Margin="0,0,0,4"/><TextBox x:Name="HealthInspectionStaleAfterDaysTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="超过此天数的备份会进入优先巡检队列。允许 1–3650 天。" AutomationProperties.Name="重新验证有效期"><TextBox.Text><Binding Path="HealthInspectionStaleAfterDays" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="3650"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox></StackPanel>
+                          <settings:SettingsEditorRow Margin="0,0,12,10"><TextBlock TextWrapping="Wrap" Text="恢复巡检间隔（分钟）" /><StackPanel><TextBox x:Name="HealthInspectionIntervalMinutesTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="允许 15–10080 分钟；离开输入框后提交。" AutomationProperties.Name="恢复巡检间隔"><TextBox.Text><Binding Path="HealthInspectionIntervalMinutes" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="15" Maximum="10080"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=HealthInspectionIntervalMinutesTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
+                           <settings:SettingsEditorRow Margin="0,0,0,10"><TextBlock TextWrapping="Wrap" Text="重新验证有效期（天）" /><StackPanel><TextBox x:Name="HealthInspectionStaleAfterDaysTextBox" Style="{StaticResource GscNumericTextBox}" infra:SelectAllOnKeyboardFocus.Enabled="True" ToolTip="超过此天数的备份会进入优先巡检队列。允许 1–3650 天。" AutomationProperties.Name="重新验证有效期"><TextBox.Text><Binding Path="HealthInspectionStaleAfterDays" UpdateSourceTrigger="LostFocus" ValidatesOnExceptions="True" NotifyOnValidationError="True"><Binding.ValidationRules><infra:IntegerRangeValidationRule Minimum="1" Maximum="3650"/></Binding.ValidationRules></Binding></TextBox.Text></TextBox><TextBlock Text="{Binding (Validation.Errors), ElementName=HealthInspectionStaleAfterDaysTextBox, Converter={StaticResource SettingsValidationErrorText}}" Style="{StaticResource SettingsInlineFieldError}"/></StackPanel></settings:SettingsEditorRow>
                     </UniformGrid>
                      <Border settings:GameSaveCenterSettingsView.SearchTerms="自动化 最近 保护 统计 窗口 游玩" Style="{DynamicResource GscRedesignSubCard}" Padding="12" Margin="0,2,0,0">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <StackPanel Margin="0,0,14,0">
+                        <settings:SettingsEditorRow>
+                            <StackPanel>
                                 <TextBlock Text="最近保护统计窗口" FontWeight="SemiBold"/>
                                 <TextBlock Text="首页按最近游玩记录统计需要处理的游戏" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                             </StackPanel>
-                             <ComboBox x:Name="RecentProtectionWindowComboBox" Grid.Column="1" MinWidth="160" Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding RecentProtectionWindowDays, Mode=TwoWay}" SelectedValuePath="Tag" ToolTip="选择首页保护摘要的最近游玩时间范围。" AutomationProperties.Name="最近保护统计窗口">
+                             <ComboBox x:Name="RecentProtectionWindowComboBox" MinWidth="160" Style="{StaticResource GscWpfUiComboBox}" SelectedValue="{Binding RecentProtectionWindowDays, Mode=TwoWay}" SelectedValuePath="Tag" ToolTip="选择首页保护摘要的最近游玩时间范围。" AutomationProperties.Name="最近保护统计窗口">
                                 <ComboBoxItem Content="最近 7 天" Tag="7"/>
                                 <ComboBoxItem Content="最近 30 天" Tag="30"/>
                                 <ComboBoxItem Content="最近 90 天" Tag="90"/>
                             </ComboBox>
-                        </Grid>
+                        </settings:SettingsEditorRow>
                     </Border>
                      <Border settings:GameSaveCenterSettingsView.SearchTerms="自动化 恢复 默认 安全 快照" Background="{DynamicResource GscSafetyFillBrush}" BorderBrush="{DynamicResource GscSafetyStrokeBrush}" BorderThickness="{StaticResource GscHairlineThickness}" CornerRadius="10" Padding="12" Margin="0,12,0,0">
                         <TextBlock Text="自动恢复始终关闭。恢复必须经过当前快照、游戏关闭确认、预览、恢复后校验和可撤销快照。" TextWrapping="Wrap"/>
