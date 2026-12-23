@@ -88,12 +88,17 @@ public sealed class R06EmptyStateBehaviorTests
                 PumpLayout(window);
                 Assert.True(historyScanButton.IsVisible);
                 Assert.Contains("暂无存档历史", historyEmpty.Text);
-                AssertBelowHeaders(history, historyEmptySurface);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                window.Width = 760;
+                window.Height = 540;
+                view.ApplyResponsiveLayout(760, 540);
+                PumpLayout(window);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
                 window.Width = 1440;
                 window.Height = 900;
                 view.ApplyResponsiveLayout(1440, 900);
                 PumpLayout(window);
-                AssertBelowHeaders(history, historyEmptySurface);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
                 var count = history.Columns.Single(column => Equals(column.Header, "文件数"));
                 count.Width = new DataGridLength(64);
                 PumpLayout(window);
@@ -160,7 +165,7 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Visible, historyNoResults.Visibility);
                 Assert.All(jumps, button => Assert.Equal(Visibility.Collapsed, button.Visibility));
-                AssertBelowHeaders(history, historyNoResults);
+                AssertBelowHeaders(history, historyNoResults, clearHistoryFilters);
                 Assert.Equal(Visibility.Visible, clearHistoryFilters.Visibility);
                 Assert.Same(state.ClearBackupHistoryFiltersCommand, clearHistoryFilters.Command);
                 Assert.Equal("清除存档历史筛选", AutomationProperties.GetName(clearHistoryFilters));
@@ -349,7 +354,7 @@ public sealed class R06EmptyStateBehaviorTests
     private static string FindRepositoryRoot()
         => TestRepositoryContext.Root;
 
-    private static void AssertBelowHeaders(DataGrid grid, Border surface)
+    private static void AssertBelowHeaders(DataGrid grid, Border surface, ButtonBase? action = null)
     {
         var scroll = FindScroll(grid);
         var headers = Assert.IsType<DataGridColumnHeadersPresenter>(
@@ -358,6 +363,15 @@ public sealed class R06EmptyStateBehaviorTests
         var bottom = headers.TranslatePoint(new Point(0, headers.ActualHeight), grid).Y;
         var top = surface.TranslatePoint(new Point(), grid).Y;
         Assert.True(top >= bottom + 8, $"{surface.Name}: top={top}, header bottom={bottom}");
+        if (action != null)
+        {
+            Assert.True(action.IsVisible);
+            var center = action.TranslatePoint(new Point(action.ActualWidth / 2, action.ActualHeight / 2), grid);
+            Assert.InRange(center.Y, bottom, grid.ActualHeight);
+            var root = Window.GetWindow(grid);
+            var hit = root.InputHitTest(grid.TranslatePoint(center, root)) as DependencyObject;
+            Assert.True(hit != null && (hit == action || action.IsAncestorOf(hit)), action.Name);
+        }
     }
 
     private static TextBlock? FindCountLabel(DependencyObject root)

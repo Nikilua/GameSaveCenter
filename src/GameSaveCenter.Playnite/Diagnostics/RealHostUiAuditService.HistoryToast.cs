@@ -62,7 +62,13 @@ internal static partial class RealHostUiAuditService
             ? history.SaveHistoryEmptyStateSurface : history.SaveHistoryNoResultsEmptyState;
         var columnBounds = columns == null ? Rect.Empty : Bounds(columns);
         var emptyBounds = empty.IsVisible ? Bounds(empty) : Rect.Empty;
+        double? headerGap = columns != null && empty.IsVisible
+            ? emptyBounds.Top - columnBounds.Bottom : (double?)null;
+        var emptyAction = FindVisualChildren<ButtonBase>(empty).FirstOrDefault(button => button.IsVisible);
+        bool? actionHit = emptyAction == null ? (bool?)null : Hits(emptyAction,
+            new Point(emptyAction.ActualWidth / 2, emptyAction.ActualHeight / 2));
         var clear = target.IsEnabled && toast.IsVisible && close != null && hits.All(hit => hit)
+            && (!empty.IsVisible || headerGap >= 8) && actionHit != false
             && columns != null && !card.IntersectsWith(columnBounds) && !card.IntersectsWith(emptyBounds)
             && !card.IntersectsWith(bounds) && !card.IntersectsWith(toolbar);
         UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "history-toast.png"), GetRenderScale(dashboard));
@@ -75,6 +81,7 @@ internal static partial class RealHostUiAuditService
             Target = string.IsNullOrEmpty(target.Name) ? AutomationProperties.GetName(target) : target.Name,
             ToolbarBounds = toolbar.ToString(), TargetBounds = bounds.ToString(),
             ColumnBounds = columnBounds.ToString(), EmptyBounds = emptyBounds.ToString(),
+            HeaderToEmptyGap = headerGap, EmptyAction = emptyAction?.Name, EmptyActionHit = actionHit,
             ToastBounds = card.ToString(), CenterLeftRightTopBottom = hits, CloseHit = close != null,
             Closed = !toast.IsLoaded
         }, report);
