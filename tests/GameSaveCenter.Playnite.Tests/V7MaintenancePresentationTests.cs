@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.Serialization;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -24,18 +25,21 @@ using GscButton = GameSaveCenter.Playnite.Controls.Button;
 
 namespace GameSaveCenter.Playnite.Tests;
 
-[Collection("R23ProductionResourcesWpf")]
+[Collection("ReportedWorkspaceLayoutWpf")]
 public sealed class V7MaintenancePresentationTests
 {
+    private readonly ReportedWorkspaceLayoutWpfFixture wpfFixture;
+    public V7MaintenancePresentationTests(ReportedWorkspaceLayoutWpfFixture wpfFixture)
+        => this.wpfFixture = wpfFixture;
+
     [Fact]
     public void ShortQueueUsesItsFiniteTableAndExplicitDetailsReplacesTheTableUntilClosed()
     {
-        RunSta(() =>
+        RunMountedSta(() =>
         {
             var fixture = new QueueFixture();
             var view = new MaintenanceView { DataContext = fixture };
             var tabs = Assert.IsType<TabControl>(view.FindName("MaintenanceTabControl"));
-            tabs.SelectedIndex = 1;
 
             // Match the narrow shell's net page region without claiming a Playnite HWND:
             // a 620×500 client with 110 DIP reserved horizontally and 158 vertically.
@@ -52,11 +56,14 @@ public sealed class V7MaintenancePresentationTests
             {
                 window.Show();
                 Pump(window);
+                Assert.Equal(1, tabs.SelectedIndex);
+                Assert.Equal("云端队列", Assert.IsType<TabItem>(tabs.SelectedItem).Header);
                 Assert.InRange(view.ActualWidth, 509, 511);
                 Assert.InRange(view.ActualHeight, 341, 343);
                 var frame = Assert.IsType<Border>(view.FindName("CloudTransferTableFrame"));
                 var footer = Assert.IsType<Border>(view.FindName("CloudTransferPageFooter"));
                 var table = Assert.IsType<DataGrid>(view.FindName("CloudTransferGrid"));
+                Assert.True(table.IsVisible);
                 var inspector = Assert.IsType<ScrollViewer>(view.FindName("CloudTransferInspector"));
                 var details = Assert.IsType<GscButton>(view.FindName("CloudTransferCompactDetailsButton"));
                 foreach (var theme in new[] { GameSaveCenterThemeMode.Dark, GameSaveCenterThemeMode.Light })
@@ -121,7 +128,7 @@ public sealed class V7MaintenancePresentationTests
     [Fact]
     public void RoutineInspectionIsOneLineButFailureAndFullHistoryRemainDistinctAndScheduleStaysHiddenWhenOff()
     {
-        RunSta(() =>
+        RunMountedSta(() =>
         {
             var never = new HealthInspectionStateDto { Enabled = false, NextDueUtc = new DateTime(2045, 1, 21, 12, 0, 0, DateTimeKind.Utc) };
             var failed = new HealthInspectionStateDto
@@ -140,17 +147,23 @@ public sealed class V7MaintenancePresentationTests
             Assert.False(DashboardViewModel.BuildHealthInspectionAction(running).IsRoutineHealthSummaryCompact);
 
             var view = new MaintenanceView { DataContext = new HealthFixture(never) };
-            Assert.IsType<TabControl>(view.FindName("MaintenanceTabControl")).SelectedIndex = 0;
+            var tabs = Assert.IsType<TabControl>(view.FindName("MaintenanceTabControl"));
             var diagnostics = Assert.IsType<TabControl>(view.FindName("MaintenanceDiagnosticsSubTabs"));
-            diagnostics.SelectedIndex = 1;
             var window = CreateWindow(view, 530, 650);
             try
             {
                 window.Show();
                 Pump(window);
+                Assert.Equal(0, tabs.SelectedIndex);
+                Assert.Equal("诊断", Assert.IsType<TabItem>(tabs.SelectedItem).Header);
+                diagnostics.SetCurrentValue(TabControl.SelectedIndexProperty, 1);
                 view.ApplyResponsiveLayout(view.ActualWidth, view.ActualHeight);
                 Pump(window);
+                Assert.Equal(1, diagnostics.SelectedIndex);
+                Assert.Equal("诊断概览", Assert.IsType<TabItem>(diagnostics.SelectedItem).Header);
+                Assert.True(Assert.IsType<ScrollViewer>(view.FindName("MaintenanceDiagnosticsOverviewScrollSurface")).IsVisible);
                 var row = Descendants<Border>(view).Single(element => element.Name == "MaintenanceActionRow");
+                Assert.True(row.IsVisible);
                 Assert.InRange(row.ActualHeight, 20, 45);
                 Assert.Contains(Descendants<TextBlock>(row), text => text.IsVisible && text.Text == "尚未运行");
                 var run = Descendants<GscButton>(row).Single(button => Equals(button.Content, "立即巡检"));
@@ -278,6 +291,22 @@ public sealed class V7MaintenancePresentationTests
         }
     }
 
+    private void RunMountedSta(Action action)
+    {
+        var operation = wpfFixture.Dispatcher.InvokeAsync(() =>
+        {
+            var application = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            wpfFixture.RegisterApplicationForShutdown(application);
+            // Same host bootstrap as the existing mounted workspace and queue tests.
+            if (!application.Resources.Contains("BaseTextBlockStyle"))
+                application.Resources.Add("BaseTextBlockStyle", new Style(typeof(TextBlock)));
+            action();
+        });
+        var completed = Task.WhenAny(operation.Task, Task.Delay(TimeSpan.FromSeconds(45))).GetAwaiter().GetResult();
+        Assert.True(ReferenceEquals(completed, operation.Task), "The controlled Maintenance WPF test did not complete.");
+        operation.Task.GetAwaiter().GetResult();
+    }
+
     private static void RunSta(Action action)
     {
         ExceptionDispatchInfo? failure = null;
@@ -296,6 +325,7 @@ public sealed class V7MaintenancePresentationTests
     private sealed class QueueFixture : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
+        public int MaintenanceTabIndex { get; set; } = 1;
         public IReadOnlyList<CloudTransferStatusDto> CloudTransferItems { get; } = new[] {
             new CloudTransferStatusDto { TransferKey = "Backup:fixture-v7", Kind = CloudTransferKind.Backup, State = "Pending", GameName = "合成游戏" }
         };
@@ -322,6 +352,7 @@ public sealed class V7MaintenancePresentationTests
             MaintenanceActionSections = new[] { new MaintenanceActionSection(MaintenanceActionGroup.Routine, "日常检查", "",
                 new[] { DashboardViewModel.BuildHealthInspectionAction(health) }) };
         }
+        public int MaintenanceTabIndex { get; set; }
         public DashboardSnapshotDto Snapshot { get; }
         public IReadOnlyList<MaintenanceActionSection> MaintenanceActionSections { get; }
         public IReadOnlyList<RetentionQuarantineEntryDto> PendingQuarantineEntries { get; } = Array.Empty<RetentionQuarantineEntryDto>();
