@@ -174,6 +174,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private string taskReconcileSummary = "尚未协调中断任务。";
         private StorageAnalysisDto storageAnalysis = new StorageAnalysisDto { Summary = "尚未分析备份存储。" };
         private RetentionSimulationPreviewDto retentionSimulation = new RetentionSimulationPreviewDto { Summary = "尚未生成全局保留预览。" };
+        private bool retentionSimulationRefreshFailed;
         private RetentionScenarioComparisonDto retentionScenarioComparison = new RetentionScenarioComparisonDto();
         private RetentionScenarioGameSummaryDto? selectedRetentionScenarioGame;
         private CancellationTokenSource? retentionScenarioComparisonCancellation;
@@ -381,7 +382,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             SwapCompareBackupCommand = new RelayCommand(_ => Run(SwapAndCompareBackupAsync), _ => !IsBusy && SelectedGame != null && CanCompareSelectedBackups && LastBackupDiff != null);
             LoadMoreDiffPathsCommand = new RelayCommand(_ => LoadMoreDiffPaths(), _ => !IsBusy && DiffPathHasMore);
             ClearDiffPathFiltersCommand = new RelayCommand(_ => ClearDiffPathFilters(), _ => !IsBusy && (!string.IsNullOrWhiteSpace(DiffPathSearchText) || !string.Equals(DiffPathKindFilter, "全部", StringComparison.Ordinal)));
-            PreviewRetentionCommand = new RelayCommand(_ => Run(PreviewRetentionAsync), _ => !IsBusy && SelectedGame != null && Backups.Count > 0);
+            PreviewRetentionCommand = new RelayCommand(_ => Run(PreviewRetentionAsync), _ => CanRequestRetentionPreview());
             AddMediaSourceCommand = new RelayCommand(_ => Run(AddMediaSourceAsync), _ => !IsBusy && SelectedGame != null);
             PreviewMediaSourceCommand = new RelayCommand(_ => Run(PreviewMediaSourceAsync), _ => !IsBusy && !string.IsNullOrWhiteSpace(CustomMediaSourcePath));
             UpdateMediaSourceCommand = new RelayCommand(value => Run(() => UpdateMediaSourceAsync(value as MediaSourceRuleDto)), _ => !IsBusy);
@@ -1091,10 +1092,23 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => retentionSimulation;
             private set
             {
-                SetValue(ref retentionSimulation, value ?? new RetentionSimulationPreviewDto());
+                var next = value ?? new RetentionSimulationPreviewDto();
+                if (ReferenceEquals(retentionSimulation, next)) return;
+                SetValue(ref retentionSimulation, next);
                 OnPropertyChanged(nameof(SavePolicyLibraryReleaseDisplay));
+                OnPropertyChanged(nameof(HasMaintenanceRetentionSimulation));
+                OnPropertyChanged(nameof(MaintenanceRetentionSimulationStatus));
             }
         }
+
+        public bool HasMaintenanceRetentionSimulation => !string.IsNullOrWhiteSpace(RetentionSimulation.PreviewId);
+        public string MaintenanceRetentionSimulationStatus => retentionSimulationRefreshFailed
+            ? HasMaintenanceRetentionSimulation
+                ? "重新计算失败；下方仍是上次的全库预览，不是本次结果。"
+                : "全库清理预览读取失败。请重新计算。"
+            : HasMaintenanceRetentionSimulation
+                ? "全库估算 · 预览不清理归档。"
+                : "尚未生成全库清理预览。";
         public RetentionScenarioDraft RetentionScenarioInput { get; } = new RetentionScenarioDraft();
         public RetentionScenarioComparisonDto RetentionScenarioComparison { get => retentionScenarioComparison; private set => SetValue(ref retentionScenarioComparison, value ?? new RetentionScenarioComparisonDto()); }
         public bool IsRetentionScenarioComparisonRunning
@@ -3696,13 +3710,33 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private async Task RefreshRetentionSimulationAsync()
         {
-            var result = await plugin.RequestAsync<RetentionSimulationPreviewDto>(MessageTypes.PreviewRetentionSimulation, new { }, TimeSpan.FromMinutes(3));
+            RetentionSimulationPreviewDto result;
+            try
+            {
+                result = await plugin.RequestAsync<RetentionSimulationPreviewDto>(MessageTypes.PreviewRetentionSimulation, new { }, TimeSpan.FromMinutes(3));
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                ApplyOnUi(NoteRetentionSimulationRefreshFailure);
+                throw;
+            }
+
             ApplyOnUi(() =>
             {
+                var hadFailure = retentionSimulationRefreshFailed;
+                retentionSimulationRefreshFailed = false;
                 RetentionSimulation = result;
+                if (hadFailure) OnPropertyChanged(nameof(MaintenanceRetentionSimulationStatus));
                 StatusMessage = result.Summary;
                 RaiseCommandStates();
             });
+        }
+
+        private void NoteRetentionSimulationRefreshFailure()
+        {
+            if (retentionSimulationRefreshFailed) return;
+            retentionSimulationRefreshFailed = true;
+            OnPropertyChanged(nameof(MaintenanceRetentionSimulationStatus));
         }
 
         private async Task CompareRetentionScenarioAsync()
@@ -5757,11 +5791,26 @@ namespace GameSaveCenter.Playnite.ViewModels
             DiffComparedSummary = "尚未选择可比较的版本。";
         }
 
+        // Maintenance does not load the history page's Backups collection, and
+        // asking the Worker for an actual empty preview is valid and read-only.
+        internal bool CanRequestRetentionPreview()
+            => !IsBusy && !string.IsNullOrWhiteSpace(SelectedGame?.PlayniteId)
+                && (CurrentWorkspace == WorkspaceKind.Maintenance
+                    || (CurrentWorkspace == WorkspaceKind.Saves && Backups.Count > 0));
+
+        internal bool CanPublishRetentionPreview(WorkspaceKind requestedWorkspace, string gameId)
+            => !string.IsNullOrWhiteSpace(gameId)
+                && (requestedWorkspace == WorkspaceKind.Saves || requestedWorkspace == WorkspaceKind.Maintenance)
+                && CurrentWorkspace == requestedWorkspace
+                && IsSelectedGame(gameId);
+
         private async Task PreviewRetentionAsync()
         {
+            var requestedWorkspace = CurrentWorkspace;
             var gameId = SelectedGame?.PlayniteId ?? throw new InvalidOperationException("请先选择游戏。");
+            if (!CanPublishRetentionPreview(requestedWorkspace, gameId)) return;
             var preview = await plugin.RequestAsync<RetentionPreviewDto>(MessageTypes.PreviewRetention, new GameQueryDto { PlayniteId = gameId });
-            if (CurrentWorkspace != WorkspaceKind.Saves || !IsSelectedGame(gameId)) return;
+            if (!CanPublishRetentionPreview(requestedWorkspace, gameId)) return;
             retentionPreviewGameId = gameId;
             LastRetentionPreview = preview;
             RetentionSummary = preview.Summary;

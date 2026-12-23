@@ -225,6 +225,7 @@ internal static partial class RealHostUiAuditService
                 await CaptureRound3MediaInboxActionsAsync(dashboard, outputRoot, fixtureGame, mediaFixture);
                 // Independent optional evidence, after the original empty Trainer and all P2/R6 captures.
                 await CaptureHostedV6TrainerSampleAsync(dashboard, window, outputRoot, theme, fixtureGame, mediaFixture, sizes);
+                await CaptureHostedV7RetentionPreviewAsync(dashboard, window, outputRoot, theme, fixtureGame, mediaFixture);
             }
         }
         catch (Exception exception)

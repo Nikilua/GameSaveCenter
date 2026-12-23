@@ -60,6 +60,11 @@ internal static partial class RealHostUiAuditService
         FrameworkElement? overlay = null;
         ListBox? picker = null;
         Button? open = null;
+        ComboBox? statusFilter = null;
+        string? originalPickerStatus = null, pickerCleanupFailure = null;
+        bool pickerOpenedByProbe = false, pickerStatusRestored = false;
+        int? lastPickerItems = null, lastTargetItems = null;
+        Stopwatch? cleanupClock = null;
         TrainerCenterView? view = null;
         using var process = Process.GetCurrentProcess();
 
@@ -184,9 +189,19 @@ internal static partial class RealHostUiAuditService
             }, "real-trainer-workspace-unavailable");
             var shell = FindVisualChildren<AcrylicProductionShellView>(dashboard).Single(x => x.IsVisible);
             open = (Button)shell.FindName("GameContextButton");
-            overlay = (FrameworkElement)shell.FindName("PickerOverlay");
+            var pickerOverlay = (FrameworkElement?)shell.FindName("PickerOverlay")
+                ?? throw new InvalidOperationException("production-picker-overlay-not-mounted");
+            overlay = pickerOverlay;
             picker = (ListBox)shell.FindName("PickerList");
+            statusFilter = (ComboBox)shell.FindName("GamePickerStatusComboBox");
 
+            stage = "verify-synthetic-picker-filter-context";
+            Require(model.GamePicker.SearchText == string.Empty && model.GamePicker.PlatformFilter == "全部"
+                && (model.GamePicker.StatusFilter is "已安装" or "全部") && pickerOverlay.IsVisible == false
+                && model.GamePicker.Items.Count(x => PickerGameId(x) == a && !x.IsInstalled) == 1
+                && model.GamePicker.Items.Count(x => PickerGameId(x) == b && !x.IsInstalled) == 1,
+                "picker-search-platform-or-private-uninstalled-fixture-mismatch");
+            originalPickerStatus = model.GamePicker.StatusFilter;
             stage = "select-B-in-real-game-picker";
             if (On(a))
             {
@@ -194,7 +209,7 @@ internal static partial class RealHostUiAuditService
                 await SelectAsync(b);
                 selectedBThroughPicker = true;
             }
-            Require(On(b) && !overlay.IsVisible, "real-B-picker-selection-not-committed");
+            Require(On(b) && !pickerOverlay.IsVisible, "real-B-picker-selection-not-committed");
             await UntilAsync(() => SameTool(model.SelectedGameTool, initialName) && On(b),
                 "real-trainer-original-tool-unavailable");
             await VerifyWorkerAsync(initialName);
@@ -220,7 +235,7 @@ internal static partial class RealHostUiAuditService
             var canceledName = "GSC Audit draft cancel " + suffix;
             var cancelBox = await DraftAsync(canceledName, initialName);
             var cancelModal = await SelectAsync(a, cancel, canceledName);
-            await UntilAsync(() => On(b) && overlay.IsVisible == false && SameTool(model.SelectedGameTool, canceledName)
+            await UntilAsync(() => On(b) && pickerOverlay.IsVisible == false && SameTool(model.SelectedGameTool, canceledName)
                 && ReferenceEquals(Keyboard.FocusedElement, cancelBox), "cancel-did-not-retain-original-draft-focus-and-game");
             await VerifyWorkerAsync(initialName);
             rows.Add(new { stage, Modal = cancelModal, DraftRetained = true, OriginalEditorFocus = true,
@@ -230,18 +245,18 @@ internal static partial class RealHostUiAuditService
             var discardedName = "GSC Audit draft discard " + suffix;
             await DraftAsync(discardedName, canceledName);
             var discardModal = await SelectAsync(a, discard, discardedName);
-            await UntilAsync(() => On(a) && overlay.IsVisible == false && model.GameTools.Count == 0, "discard-did-not-select-empty-A");
+            await UntilAsync(() => On(a) && pickerOverlay.IsVisible == false && model.GameTools.Count == 0, "discard-did-not-select-empty-A");
             await VerifyWorkerAsync(initialName);
             rows.Add(new { stage, Modal = discardModal, SelectedGame = a, StoredName = initialName, AEmpty = true,
                 After = Capture(dashboard, "02-discard-selected-A") });
             await SelectAsync(b);
-            await UntilAsync(() => On(b) && overlay.IsVisible == false && SameTool(model.SelectedGameTool, initialName),
+            await UntilAsync(() => On(b) && pickerOverlay.IsVisible == false && SameTool(model.SelectedGameTool, initialName),
                 "discard-draft-reappeared-or-B-not-read");
 
             stage = "save";
             await DraftAsync(expectedSaved, initialName);
             var saveModal = await SelectAsync(a, save, expectedSaved);
-            await UntilAsync(() => On(a) && overlay.IsVisible == false && model.GameTools.Count == 0,
+            await UntilAsync(() => On(a) && pickerOverlay.IsVisible == false && model.GameTools.Count == 0,
                 "save-did-not-commit-switch-after-production-ack");
             await VerifyWorkerAsync(expectedSaved);
             rows.Add(new { stage, Modal = saveModal, SelectedGame = a, StoredName = expectedSaved, AEmpty = true,
@@ -257,19 +272,44 @@ internal static partial class RealHostUiAuditService
         {
             if (started)
             {
+                cleanupClock = Stopwatch.StartNew();
                 try
                 {
                     Require(OnlyHostVisible(), "not-safe-to-restore-with-another-window-active");
-                    if (!On(originalGame) && (On(a) || On(b)) && overlay?.IsVisible == false)
+                    await CloseOwnedPickerAsync();
+                    if (!On(originalGame) && (On(a) || On(b)))
+                    {
+                        Require(view?.CapturePendingGameSwitch() == null, "cleanup-game-change-would-enter-unsupervised-modal");
                         await SelectAsync(originalGame, cleanup: true);
-                    Require(On(originalGame) && overlay?.IsVisible != true, "original-isolated-game-not-restored");
+                    }
+                    Require(On(originalGame), "original-isolated-game-not-restored");
+                    if (originalPickerStatus != null && model.GamePicker.StatusFilter != originalPickerStatus)
+                    {
+                        var restore = Stopwatch.StartNew();
+                        var remaining = CleanupRemaining();
+                        await OpenOwnedPickerAsync(restore, remaining);
+                        await SetPickerStatusAsync(originalPickerStatus, restore, remaining);
+                        await CloseOwnedPickerAsync();
+                    }
+                    pickerStatusRestored = originalPickerStatus != null && model.GamePicker.StatusFilter == originalPickerStatus
+                        && model.GamePicker.SearchText == string.Empty && model.GamePicker.PlatformFilter == "全部";
+                    Require(overlay?.IsVisible != true && (originalPickerStatus == null || pickerStatusRestored),
+                        "original-picker-not-restored");
                     dashboard.ApplyWorkspaceForAudit(originalWorkspace);
-                    restored = model.CurrentWorkspace == originalWorkspace;
+                    restored = model.CurrentWorkspace == originalWorkspace && On(originalGame);
+                    Require(restored, "original-isolated-workspace-not-restored");
                 }
                 catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
                 {
-                    if (status == "verified") failure = "original-host-not-restored:" + ex.GetType().Name;
+                    pickerCleanupFailure = ex is InvalidOperationException or TimeoutException ? ex.Message : ex.GetType().Name;
+                    if (status == "verified") failure = "original-host-not-restored:" + pickerCleanupFailure;
                     status = "not-verified";
+                    if (OwnPickerOpen())
+                    {
+                        try { await CloseOwnedPickerAsync(); }
+                        catch (Exception close) when (!(close is OutOfMemoryException) && !(close is StackOverflowException))
+                        { pickerCleanupFailure += ";owned-picker-close:" + close.GetType().Name; }
+                    }
                 }
             }
             if (evidence != null)
@@ -280,6 +320,9 @@ internal static partial class RealHostUiAuditService
                         A = a, B = b, ToolId = toolId, VersionId = versionId, FileSha256 = fileHash, Theme = theme,
                         Input = "Embedded Playnite WPF UI Automation, not physical input", LaunchInvoked = false,
                         OriginalGame = originalGame, SelectedBThroughPicker = selectedBThroughPicker,
+                        OriginalPickerStatus = originalPickerStatus, FinalPickerStatus = originalPickerStatus != null ? model.GamePicker.StatusFilter : null,
+                        PickerStatusRestored = pickerStatusRestored, PickerCleanupFailure = pickerCleanupFailure,
+                        LastPickerItems = lastPickerItems, LastTargetItems = lastTargetItems,
                         OriginalHostRestored = restored, ElapsedMs = clock.ElapsedMilliseconds, Rows = rows },
                         Path.Combine(evidence, "draft-transitions.json"));
                 }
@@ -366,26 +409,129 @@ internal static partial class RealHostUiAuditService
             return new { Image = file, PngSha256 = Hash(target) };
         }
 
+        static Guid PickerGameId(GamePickerItem item) =>
+            Guid.TryParse(item.Game.PlayniteId, out var game) ? game : Guid.Empty;
+
+        bool OwnPickerOpen() => pickerOpenedByProbe && OnlyHostVisible() && host?.IsActive == true
+            && open is { IsVisible: true, IsEnabled: true } && picker?.IsVisible == true && overlay?.IsVisible == true
+            && ReferenceEquals(Window.GetWindow(overlay), host) && model.CurrentWorkspace == WorkspaceKind.Trainers;
+
+        TimeSpan CleanupRemaining()
+        {
+            var left = cleanupBudget - cleanupClock!.Elapsed;
+            if (left <= TimeSpan.Zero) throw new TimeoutException("v6-draft-picker-cleanup-budget");
+            return left;
+        }
+
+        IInvokeProvider PickerHeaderInvoke()
+        {
+            var invoke = open == null ? null :
+                UIElementAutomationPeer.CreatePeerForElement(open)?.GetPattern(PatternInterface.Invoke) as IInvokeProvider;
+            Require(invoke != null, "production-picker-header-invoke-unavailable");
+            return invoke!;
+        }
+
+        async Task OpenOwnedPickerAsync(Stopwatch phase, TimeSpan limit)
+        {
+            Require(phase.Elapsed < limit && OnlyHostVisible() && host?.IsActive == true
+                && open is { IsVisible: true, IsEnabled: true } && picker != null && overlay?.IsVisible == false
+                && ReferenceEquals(Window.GetWindow(open), host) && ReferenceEquals(Window.GetWindow(overlay), host)
+                && (On(a) || On(b)) && model.CurrentWorkspace == WorkspaceKind.Trainers,
+                "production-picker-not-safe-to-open");
+            pickerOpenedByProbe = true;
+            PickerHeaderInvoke().Invoke();
+            await UntilAsync(OwnPickerOpen, "production-picker-not-open", phase, limit);
+        }
+
+        async Task CloseOwnedPickerAsync()
+        {
+            if (overlay?.IsVisible != true) return;
+            Require(OwnPickerOpen(), "production-picker-cleanup-not-own-mounted-overlay");
+            var phase = Stopwatch.StartNew();
+            var limit = CleanupRemaining();
+            if (statusFilter?.IsDropDownOpen == true)
+            {
+                var drop = UIElementAutomationPeer.CreatePeerForElement(statusFilter)
+                    ?.GetPattern(PatternInterface.ExpandCollapse) as IExpandCollapseProvider;
+                Require(drop != null, "production-picker-status-popup-cleanup-unavailable");
+                drop!.Collapse();
+            }
+            if (overlay.IsVisible)
+                PickerHeaderInvoke().Invoke();
+            await UntilAsync(() => !overlay.IsVisible, "production-picker-did-not-close-in-cleanup", phase, limit);
+        }
+
+        async Task SetPickerStatusAsync(string desired, Stopwatch phase, TimeSpan limit)
+        {
+            var combo = statusFilter ?? throw new InvalidOperationException("production-picker-status-not-mounted");
+            Require((desired is "已安装" or "全部") && OwnPickerOpen()
+                && model.GamePicker.SearchText == string.Empty && model.GamePicker.PlatformFilter == "全部"
+                && combo is { IsVisible: true, IsEnabled: true, IsLoaded: true } && combo.Items.Contains(desired),
+                "production-picker-status-context-not-verified");
+            await UntilAsync(() => OwnPickerOpen() && Equals(combo.SelectedItem, model.GamePicker.StatusFilter),
+                "production-picker-status-control-not-bound", phase, limit);
+            if (model.GamePicker.StatusFilter == desired) return;
+            Require(view?.CapturePendingGameSwitch() == null, "production-picker-status-change-would-touch-live-draft");
+
+            var drop = UIElementAutomationPeer.CreatePeerForElement(combo)
+                ?.GetPattern(PatternInterface.ExpandCollapse) as IExpandCollapseProvider;
+            Require(drop != null && !combo.IsDropDownOpen, "production-picker-status-expand-unavailable");
+            drop!.Expand();
+            try
+            {
+                ComboBoxItem? option = null;
+                await UntilAsync(() =>
+                {
+                    option = combo.ItemContainerGenerator.ContainerFromItem(desired) as ComboBoxItem;
+                    return OwnPickerOpen() && combo.IsDropDownOpen && option is { IsLoaded: true, IsVisible: true, IsEnabled: true }
+                        && Equals(option.Content, desired) && ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(option), combo);
+                }, "production-picker-status-item-not-realized", phase, limit);
+                var select = UIElementAutomationPeer.CreatePeerForElement(option!)?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
+                Require(select != null, "production-picker-status-selection-unavailable");
+                select!.Select();
+            }
+            finally
+            {
+                // OneWay ComboBox commits the real user choice in DropDownClosed.
+                if (OnlyHostVisible() && combo.IsDropDownOpen) drop.Collapse();
+            }
+            await UntilAsync(() => (On(a) || On(b)) && OnlyHostVisible() && !combo.IsDropDownOpen
+                && Equals(combo.SelectedItem, desired) && model.GamePicker.StatusFilter == desired,
+                "production-picker-status-did-not-commit", phase, limit);
+        }
+
         async Task<object?> SelectAsync(Guid target, string? action = null, string? draft = null, bool cleanup = false)
         {
-            Require(OnlyHostVisible() && host?.IsActive == true && open is { IsVisible: true, IsEnabled: true }
-                && picker != null && overlay?.IsVisible == false && (On(a) || On(b)) && !On(target)
-                && model.CurrentWorkspace == WorkspaceKind.Trainers, "production-picker-not-safe-to-open");
+            Require((target == a || target == b) && (On(a) || On(b)) && !On(target),
+                "production-picker-target-outside-original-a-b-pair");
+            var from = On(a) ? a : b;
             var phase = Stopwatch.StartNew();
-            var limit = cleanup ? cleanupBudget : Remaining(TimeSpan.FromSeconds(2.8));
-            var opener = UIElementAutomationPeer.CreatePeerForElement(open!)?.GetPattern(PatternInterface.Invoke) as IInvokeProvider;
-            Require(opener != null, "production-picker-invoke-unavailable");
-            opener!.Invoke();
-            await UntilAsync(() => overlay!.IsVisible && picker!.IsVisible && OnlyHostVisible(), "production-picker-not-open", phase, limit);
-            var item = picker!.Items.OfType<GamePickerItem>().Single(x =>
-                Guid.TryParse(x.Game.PlayniteId, out var id) && id == target);
-            picker.ScrollIntoView(item);
+            var limit = cleanup ? CleanupRemaining() : Remaining(TimeSpan.FromSeconds(2.8));
+            await OpenOwnedPickerAsync(phase, limit);
+            await SetPickerStatusAsync("全部", phase, limit);
+            // Revealing the previously filtered current game may close the picker.
+            if (overlay!.IsVisible == false) await OpenOwnedPickerAsync(phase, limit);
+            Require(On(from), "picker-filter-changed-original-game-before-explicit-selection");
+            GamePickerItem? targetItem = null;
+            await UntilAsync(() =>
+            {
+                if (!OwnPickerOpen() || model.GamePicker.StatusFilter != "全部") return false;
+                lastPickerItems = picker!.Items.Count;
+                var candidates = picker.Items.OfType<GamePickerItem>().Where(x => PickerGameId(x) == target).ToArray();
+                lastTargetItems = candidates.Length;
+                Require(candidates.Length <= 1, "production-picker-target-stable-id-duplicated");
+                targetItem = candidates.SingleOrDefault();
+                return targetItem != null;
+            }, "exact-private-game-not-in-real-picker-results", phase, limit);
+            var item = targetItem!;
+            picker!.ScrollIntoView(item);
             ListBoxItem? row = null;
             await UntilAsync(() =>
             {
                 row = picker.ItemContainerGenerator.ContainerFromItem(item) as ListBoxItem;
-                return row is { IsVisible: true, IsLoaded: true, IsEnabled: true } && ReferenceEquals(row.Content, item)
-                    && !row.IsSelected && HasHostedViewportArea(row, dashboard) && OnlyHostVisible();
+                return OwnPickerOpen() && picker.Items.Contains(item) && row is { IsVisible: true, IsLoaded: true, IsEnabled: true }
+                    && ReferenceEquals(row.Content, item) && PickerGameId(item) == target
+                    && !row.IsSelected && HasHostedViewportArea(row, dashboard);
             }, "exact-production-picker-row-not-realized", phase, limit);
             var selection = UIElementAutomationPeer.CreatePeerForElement(row!)?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
             Require(selection != null, "production-picker-row-selection-unavailable");
