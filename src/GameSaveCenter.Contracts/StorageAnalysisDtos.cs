@@ -28,11 +28,13 @@ namespace GameSaveCenter.Contracts
         public string PredictionSummary { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
 
-        public string VolumeTotalDisplay => FormatBytes(VolumeTotalBytes);
-        public string VolumeFreeDisplay => FormatBytes(VolumeFreeBytes);
-        public string VolumeUsedDisplay => FormatBytes(VolumeUsedBytes);
+        private bool HasAnalysis => CheckedUtc != default;
+        private bool HasVolumeMeasurement => HasAnalysis && VolumeTotalBytes > 0;
+        public string VolumeTotalDisplay => HasVolumeMeasurement ? FormatBytes(VolumeTotalBytes) : "未知";
+        public string VolumeFreeDisplay => HasVolumeMeasurement ? FormatBytes(VolumeFreeBytes) : "未知";
+        public string VolumeUsedDisplay => HasVolumeMeasurement ? FormatBytes(VolumeUsedBytes) : "未知";
         public string RepositoryBytesDisplay => RepositoryMeasurementComplete ? FormatBytes(RepositoryBytes) : "未知";
-        public string IndexedBackupBytesDisplay => FormatBytes(IndexedBackupBytes);
+        public string IndexedBackupBytesDisplay => HasAnalysis ? FormatBytes(IndexedBackupBytes) : "未知";
         public string MissingIndexedBytesDisplay => FormatBytes(MissingIndexedBytes);
         public bool HasHistoricalGrowthRange => HistoricalGrowthMinimumBytesPer30Days.HasValue
             && HistoricalGrowthMaximumBytesPer30Days.HasValue;
@@ -43,16 +45,20 @@ namespace GameSaveCenter.Contracts
         public string HistoricalGrowthMaximumDisplay => HistoricalGrowthMaximumBytesPer30Days.HasValue
             ? FormatBytes(HistoricalGrowthMaximumBytesPer30Days.Value)
             : "未知";
-        public string HistoricalGrowthRangeDisplay => HasHistoricalGrowthRange
-            ? $"近 90 天样本覆盖 {GrowthObservationSpanDays} 天、{GrowthObservationDayCount} 个有新增日期；7/30/90 天滚动窗口折算的逻辑新增观察范围为 {HistoricalGrowthMinimumDisplay}–{HistoricalGrowthMaximumDisplay} / 30 天（不是置信区间）。"
-            : $"历史样本不足，逻辑新增范围未知：近 90 天样本覆盖 {GrowthObservationSpanDays} 天、{GrowthObservationDayCount} 个有新增日期；至少需要覆盖 30 天且包含 3 个日期。";
+        public string HistoricalGrowthRangeDisplay => !HasAnalysis
+            ? "尚未分析，历史逻辑新增范围未知。"
+            : HasHistoricalGrowthRange
+                ? $"近 90 天样本覆盖 {GrowthObservationSpanDays} 天、{GrowthObservationDayCount} 个有新增日期；7/30/90 天滚动窗口折算的逻辑新增观察范围为 {HistoricalGrowthMinimumDisplay}–{HistoricalGrowthMaximumDisplay} / 30 天（不是置信区间）。"
+                : $"历史样本不足，逻辑新增范围未知：近 90 天样本覆盖 {GrowthObservationSpanDays} 天、{GrowthObservationDayCount} 个有新增日期；至少需要覆盖 30 天且包含 3 个日期。";
         public string RemoteCapacitySummary => "远端可用容量未知：当前没有读取服务端配额或总容量；不纳入本地卷统计。";
         public string BudgetBreakdownSummary => "各项独立展示，不生成合计；镜像通常是存档副本，目录包含关系也可能造成重复。文件长度合计不等于磁盘簇实占，不能把分项相加。";
-        public string MissingIndexedPathSummary => !BackupDirectoryAvailable
-            ? "备份目录不可用，路径状态未知，不能按 0 解释。"
-            : MissingIndexedPathCount <= 0
-                ? "已索引版本的归档路径均可核查。"
-                : $"{MissingIndexedPathCount} 个索引版本的归档路径失联；逻辑体积 {MissingIndexedBytesDisplay} 未计入磁盘实测，不代表占用为 0，请到存档中心核对。";
+        public string MissingIndexedPathSummary => !HasAnalysis
+            ? "尚未检查已索引版本的归档路径。"
+            : !BackupDirectoryAvailable
+                ? "备份目录不可用，路径状态未知，不能按 0 解释。"
+                : MissingIndexedPathCount <= 0
+                    ? "已索引版本的归档路径均可核查。"
+                    : $"{MissingIndexedPathCount} 个索引版本的归档路径失联；逻辑体积 {MissingIndexedBytesDisplay} 未计入磁盘实测，不代表占用为 0，请到存档中心核对。";
 
         private static string FormatBytes(long bytes) => ByteSizeFormatter.Format(bytes);
     }

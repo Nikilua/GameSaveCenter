@@ -172,7 +172,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private string pathRemapSummary = "尚未执行路径迁移。";
         private PathRemapPreviewDto pathRemapPreview = new PathRemapPreviewDto();
         private string taskReconcileSummary = "尚未协调中断任务。";
-        private StorageAnalysisDto storageAnalysis = new StorageAnalysisDto { Summary = "尚未分析备份存储。" };
+        private StorageAnalysisDto storageAnalysis = CreatePendingStorageAnalysis();
         private RetentionSimulationPreviewDto retentionSimulation = new RetentionSimulationPreviewDto { Summary = "尚未生成全局保留预览。" };
         private bool retentionSimulationRefreshFailed;
         private RetentionScenarioComparisonDto retentionScenarioComparison = new RetentionScenarioComparisonDto();
@@ -1086,7 +1086,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         public string PathRemapSummary { get => pathRemapSummary; private set => SetValue(ref pathRemapSummary, value); }
         public PathRemapPreviewDto PathRemapPreview { get => pathRemapPreview; private set => SetValue(ref pathRemapPreview, value ?? new PathRemapPreviewDto()); }
         public string TaskReconcileSummary { get => taskReconcileSummary; private set => SetValue(ref taskReconcileSummary, value); }
-        public StorageAnalysisDto StorageAnalysis { get => storageAnalysis; private set => SetValue(ref storageAnalysis, value ?? new StorageAnalysisDto()); }
+        public StorageAnalysisDto StorageAnalysis { get => storageAnalysis; private set => SetValue(ref storageAnalysis, value ?? CreatePendingStorageAnalysis()); }
+        private static StorageAnalysisDto CreatePendingStorageAnalysis() => new StorageAnalysisDto
+        {
+            CheckedUtc = default,
+            Summary = "尚未分析备份存储。"
+        };
         public RetentionSimulationPreviewDto RetentionSimulation
         {
             get => retentionSimulation;

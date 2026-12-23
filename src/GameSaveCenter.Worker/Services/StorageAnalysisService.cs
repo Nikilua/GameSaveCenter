@@ -123,8 +123,10 @@ public sealed class StorageAnalysisService
         try
         {
             var drive = new DriveInfo(result.VolumeRoot);
-            result.VolumeTotalBytes = Math.Max(0, drive.TotalSize);
-            result.VolumeFreeBytes = Math.Max(0, drive.AvailableFreeSpace);
+            var totalBytes = Math.Max(0, drive.TotalSize);
+            var freeBytes = Math.Max(0, drive.AvailableFreeSpace);
+            result.VolumeTotalBytes = totalBytes;
+            result.VolumeFreeBytes = freeBytes;
         }
         catch (Exception ex)
         {
@@ -286,7 +288,7 @@ public sealed class StorageAnalysisService
     {
         if (!result.BackupDirectoryAvailable)
             return $"存档目录不可用，存档目录体积未知；其余本地镜像、暂存和媒体分项仍分别显示。{result.MissingIndexedPathSummary}";
-        var volume = string.IsNullOrWhiteSpace(result.VolumeRoot)
+        var volume = string.IsNullOrWhiteSpace(result.VolumeRoot) || result.VolumeTotalBytes <= 0
             ? "卷信息不可用"
             : $"卷 {result.VolumeRoot} 剩余 {result.VolumeFreeDisplay} / 共 {result.VolumeTotalDisplay}";
         var directorySize = result.RepositoryMeasurementComplete ? result.RepositoryBytesDisplay : "未知（目录读取不完整）";
