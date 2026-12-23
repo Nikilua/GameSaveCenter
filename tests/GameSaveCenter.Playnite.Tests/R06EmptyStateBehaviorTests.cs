@@ -72,6 +72,16 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.Equal(Visibility.Collapsed, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Visible, historyEmptySurface.Visibility);
                 Assert.Contains("暂无存档历史", historyEmpty.Text);
+                AssertBelowHeaders(history, historyEmptySurface);
+                window.Width = 1440;
+                window.Height = 900;
+                view.ApplyResponsiveLayout(1440, 900);
+                PumpLayout(window);
+                AssertBelowHeaders(history, historyEmptySurface);
+                window.Width = 1040;
+                window.Height = 700;
+                view.ApplyResponsiveLayout(1040, 700);
+                PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyScanButton.Visibility);
                 Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
                 Assert.Contains("不创建备份", AutomationProperties.GetHelpText(historyScanButton));
@@ -121,6 +131,7 @@ public sealed class R06EmptyStateBehaviorTests
                 PumpLayout(window);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Visible, historyNoResults.Visibility);
+                AssertBelowHeaders(history, historyNoResults);
                 Assert.Equal(Visibility.Visible, clearHistoryFilters.Visibility);
                 Assert.Same(state.ClearBackupHistoryFiltersCommand, clearHistoryFilters.Command);
                 Assert.Equal("清除存档历史筛选", AutomationProperties.GetName(clearHistoryFilters));
@@ -301,6 +312,17 @@ public sealed class R06EmptyStateBehaviorTests
 
     private static string FindRepositoryRoot()
         => TestRepositoryContext.Root;
+
+    private static void AssertBelowHeaders(DataGrid grid, Border surface)
+    {
+        var scroll = FindScroll(grid);
+        var headers = Assert.IsType<DataGridColumnHeadersPresenter>(
+            scroll.Template.FindName("PART_ColumnHeadersPresenter", scroll));
+        Assert.True(headers.ActualHeight > 0);
+        var bottom = headers.TranslatePoint(new Point(0, headers.ActualHeight), grid).Y;
+        var top = surface.TranslatePoint(new Point(), grid).Y;
+        Assert.True(top >= bottom + 8, $"{surface.Name}: top={top}, header bottom={bottom}");
+    }
 
     private static ScrollViewer FindScroll(DependencyObject root)
     {
