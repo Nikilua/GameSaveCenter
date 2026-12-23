@@ -52,6 +52,69 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public async Task ConcurrentArtworkRequestsDecodeOncePerPhysicalSize()
+        {
+            AsyncThumbnailLoader.ClearCache();
+            AsyncThumbnailLoader.ResetDiagnostics();
+            var path = Path.Combine(root, "shared.png");
+            WritePng(path, 1536, 864, 90);
+
+            var images = await Task.WhenAll(Enumerable.Range(0, 24).Select(index =>
+                AsyncThumbnailLoader.LoadAsync(path, index % 2 == 0 ? 1024 : 512,
+                    CancellationToken.None, preserveSourceSize: true)));
+
+            Assert.Equal(1024, images[0]!.PixelWidth);
+            Assert.Equal(512, images[1]!.PixelWidth);
+            for (int i = 2; i < images.Length; i++)
+                Assert.Same(images[i % 2], images[i]);
+            var diagnostics = AsyncThumbnailLoader.CaptureDiagnostics();
+            Assert.Equal(2, diagnostics.DecodeStartCount);
+            Assert.Equal(22, diagnostics.CacheHitCount);
+            Assert.InRange(diagnostics.CachedBytes, 1, diagnostics.CacheByteLimit);
+        }
+
+        [Fact]
+        public async Task CancellingOwnerAndWaiterKeepsRemainingArtworkRequestAlive()
+        {
+            var path = Path.Combine(root, "handoff.png");
+            WritePng(path, 320, 180, 91);
+            using var owner = new CancellationTokenSource();
+            using var waiter = new CancellationTokenSource();
+            var gate = (SemaphoreSlim)typeof(AsyncThumbnailLoader).GetField("Gate",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+            var held = 0;
+            Task<BitmapSource?> remaining;
+            try
+            {
+                while (gate.Wait(0)) held++;
+                var first = AsyncThumbnailLoader.LoadAsync(path, 256, owner.Token);
+                await WaitForQueue(1);
+                var second = AsyncThumbnailLoader.LoadAsync(path, 256, waiter.Token);
+                remaining = AsyncThumbnailLoader.LoadAsync(path, 256, CancellationToken.None);
+                await WaitForQueue(3);
+                waiter.Cancel();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second);
+                owner.Cancel();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+                Assert.Equal(1, AsyncThumbnailLoader.PendingDecodeRequests);
+            }
+            finally
+            {
+                if (held > 0) gate.Release(held);
+            }
+            Assert.NotNull(await remaining);
+            Assert.Equal(0, AsyncThumbnailLoader.PendingDecodeRequests);
+            Assert.Same(await remaining, await AsyncThumbnailLoader.LoadAsync(path, 256, CancellationToken.None));
+
+            static async Task WaitForQueue(int count)
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                while (AsyncThumbnailLoader.PendingDecodeRequests != count)
+                    await Task.Delay(10, timeout.Token);
+            }
+        }
+
+        [Fact]
         public async Task LoadAsync_InvalidImageReturnsNullAndDoesNotKeepTheFileOpen()
         {
             var path = Path.Combine(root, "invalid.png");

@@ -81,6 +81,26 @@ namespace GameSaveCenter.Playnite.Converters
         private const long CacheByteLimit = 64L * 1024 * 1024;
         private static readonly SemaphoreSlim Gate = new SemaphoreSlim(MaxConcurrency, MaxConcurrency);
         private static readonly object CacheLock = new object();
+        private static readonly Dictionary<string, DecodeQueue> Pending = new Dictionary<string, DecodeQueue>(StringComparer.OrdinalIgnoreCase);
+
+        private sealed class DecodeQueue
+        {
+            public readonly SemaphoreSlim Turn = new SemaphoreSlim(1, 1);
+            public int Users;
+        }
+
+        internal static int PendingDecodeRequests
+        {
+            get
+            {
+                lock (CacheLock)
+                {
+                    var count = 0;
+                    foreach (var queue in Pending.Values) count += queue.Users;
+                    return count;
+                }
+            }
+        }
         private static readonly Dictionary<string, BitmapSource> Cache = new Dictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, long> CacheEntryBytes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         private static readonly LinkedList<string> Recency = new LinkedList<string>();
@@ -106,6 +126,7 @@ namespace GameSaveCenter.Playnite.Converters
                 // thread (normally the WPF Dispatcher), even when the semaphore is
                 // immediately available.
                 var request = await Task.Run(() => PrepareRequest(path, width, preserveSourceSize), token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
                 if (request == null)
                 {
                     Interlocked.Increment(ref failureCount);
@@ -118,42 +139,41 @@ namespace GameSaveCenter.Playnite.Converters
                     return request.Cached;
                 }
 
-                await Gate.WaitAsync(token).ConfigureAwait(false);
+                // Wait outside the global decode budget. A cancelled owner hands the
+                // next caller its turn without cancelling that caller's request.
+                DecodeQueue queue;
+                lock (CacheLock)
+                {
+                    if (!Pending.TryGetValue(request.Key, out queue))
+                        Pending.Add(request.Key, queue = new DecodeQueue());
+                    queue.Users++;
+                }
                 try
                 {
-                    var cached = await Task.Run(() => TryGetCached(request.Key), token).ConfigureAwait(false);
-                    if (cached != null)
-                    {
-                        Interlocked.Increment(ref cacheHitCount);
-                        return cached;
-                    }
-
-                    Interlocked.Increment(ref decodeStartCount);
-                    var active = Interlocked.Increment(ref activeDecodes);
-                    UpdatePeak(active);
+                    await queue.Turn.WaitAsync(token).ConfigureAwait(false);
                     try
                     {
-                        var image = await Task.Run(() => Decode(request.Path, request.DecodePixelWidth, request.DecodePixelHeight, request.Key, token), token).ConfigureAwait(false);
-                        Interlocked.Increment(ref decodeSuccessCount);
-                        return image;
+                        token.ThrowIfCancellationRequested();
+                        var cached = TryGetCached(request.Key);
+                        if (cached != null)
+                        {
+                            Interlocked.Increment(ref cacheHitCount);
+                            return cached;
+                        }
+                        return await DecodeAsync(request, token).ConfigureAwait(false);
                     }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (Exception ex) when (IsExpectedLoadFailure(ex))
-                    {
-                        Interlocked.Increment(ref failureCount);
-                        return null;
-                    }
-                    finally
-                    {
-                        Interlocked.Decrement(ref activeDecodes);
-                    }
+                    finally { queue.Turn.Release(); }
                 }
                 finally
                 {
-                    Gate.Release();
+                    lock (CacheLock)
+                    {
+                        if (--queue.Users == 0)
+                        {
+                            Pending.Remove(request.Key);
+                            queue.Turn.Dispose();
+                        }
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -291,6 +311,25 @@ namespace GameSaveCenter.Playnite.Converters
             }
         }
 
+        private static async Task<BitmapSource> DecodeAsync(LoadRequest request, CancellationToken token)
+        {
+            await Gate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                Interlocked.Increment(ref decodeStartCount);
+                UpdatePeak(Interlocked.Increment(ref activeDecodes));
+                var image = await Task.Run(() => Decode(request.Path, request.DecodePixelWidth,
+                    request.DecodePixelHeight, request.Key, token), token).ConfigureAwait(false);
+                Interlocked.Increment(ref decodeSuccessCount);
+                return image;
+            }
+            finally
+            {
+                Interlocked.Decrement(ref activeDecodes);
+                Gate.Release();
+            }
+        }
+
         private static BitmapSource Decode(string path, int decodeWidth, int decodeHeight, string key, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
@@ -305,6 +344,7 @@ namespace GameSaveCenter.Playnite.Converters
                 image.DecodePixelHeight = decodeHeight;
             image.StreamSource = stream;
             image.EndInit();
+            token.ThrowIfCancellationRequested();
             timer.Stop();
             Logger.Debug($"[PERF] Thumbnail decode={timer.ElapsedMilliseconds}ms bound={decodeWidth}x{decodeHeight} path={path}");
             image.Freeze();
