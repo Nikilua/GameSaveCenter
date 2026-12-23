@@ -4957,19 +4957,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             var tool=SelectedGameTool;
             var closeWasUnsafe=tool.CloseOnGameExit&&!tool.CanTrackProcess;
             var adminWasUnsupported=tool.RequiresAdmin&&tool.LaunchKind==GameToolLaunchKind.ShellDocument;
-            var closeOnExit=tool.CanTrackProcess&&tool.CloseOnGameExit;
-            var requiresAdmin=tool.LaunchKind==GameToolLaunchKind.ShellDocument?false:tool.RequiresAdmin;
-            await plugin.RequestAsync<object>(MessageTypes.UpdateGameTool,new UpdateGameToolRequestDto
-            {
-                ToolId=tool.ToolId,Enabled=tool.Enabled,AutoStart=tool.AutoStart,LaunchTiming=tool.LaunchTiming,
-                LaunchDelaySeconds=Math.Max(0,Math.Min(300,tool.LaunchDelaySeconds)),CloseOnGameExit=closeOnExit,
-                RequiresAdmin=requiresAdmin,ActiveVersionId=tool.ActiveVersionId,
-                IfAlreadyRunning=tool.IfAlreadyRunning,RiskCategory=tool.RiskCategory,
-                AllowUnknownToolWithAntiCheat=tool.AllowUnknownToolWithAntiCheat,
-                DisplayName=tool.DisplayName?.Trim()??string.Empty,
-                WorkingDirectory=tool.ActiveVersion.WorkingDirectory??string.Empty,
-                Arguments=tool.ActiveVersion.Arguments??string.Empty
-            });
+            await plugin.RequestAsync<object>(MessageTypes.UpdateGameTool,CreateGameToolSettingsUpdate(tool));
             await LoadDetailsAsync();
             ConfirmSuccess(closeWasUnsafe
                 ? "设置已保存；该类型无法可靠跟踪进程，已自动关闭“随游戏退出关闭”"

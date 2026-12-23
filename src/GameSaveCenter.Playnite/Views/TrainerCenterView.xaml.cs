@@ -85,6 +85,26 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnTrainerSourceUpdated(object sender, DataTransferEventArgs e) => UpdateSaveIndicator();
 
+        internal TrainerToolSwitchDraft? CapturePendingGameSwitch()
+        {
+            if (TrainerToolsList.SelectedItem is not GameToolDto tool) return null;
+            // This field commits on LostFocus; the picker can be opened by a keyboard
+            // shortcut before that happens. Apply the same binding validation now, not a save.
+            if (TrainerLaunchDelayBox.IsKeyboardFocusWithin)
+                TrainerLaunchDelayBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+            var values = ToolValues(tool);
+            var hasValidationError = Validation.GetHasError(TrainerLaunchDelayBox);
+            return hasValidationError || !Equals(originalToolValues.GetValue(tool, ToolValues), values)
+                ? new TrainerToolSwitchDraft(tool, values, TrainerLaunchDelayBox.Text, hasValidationError)
+                : null;
+        }
+
+        internal bool HasSameDraft(TrainerToolSwitchDraft draft)
+            => ReferenceEquals(TrainerToolsList.SelectedItem, draft.Tool)
+                && Equals(ToolValues(draft.Tool), draft.Values)
+                && string.Equals(TrainerLaunchDelayBox.Text, draft.DelayText, StringComparison.Ordinal)
+                && Validation.GetHasError(TrainerLaunchDelayBox) == draft.HasValidationError;
+
         private void UpdateSaveIndicator()
         {
             if (TrainerSaveSettings == null || TrainerToolsList == null) return;
@@ -188,21 +208,11 @@ namespace GameSaveCenter.Playnite.Views
                 // Keep the vertical breathing room whenever the pending strip exists.
                 trainerPendingImportActionRowGap.SetRowGap(ResponsiveLayoutCoordinator.CompactActionRowGap);
 
-                // The four real import commands must remain reachable in the same narrow
-                // host that stacks the inspector. Keeping them in the title row makes the
-                // auto-sized action column extend beyond the viewport and clips the last
-                // button instead of giving it a usable hit target. Move the toolbar below
-                // the title on compact widths; the drop hint follows it so neither row is
-                // covered or made visually invisible.
+                // The shell picker already identifies the game. Keep imports leading and
+                // let the compact toolbar span the full width so all actions can wrap
+                // without clipping; any introductory drop hint follows the action row.
                 Grid.SetRow(TrainerToolsToolbar, stackInstalled ? 1 : 0);
-                Grid.SetColumn(TrainerToolsToolbar, stackInstalled ? 1 : 2);
                 Grid.SetColumnSpan(TrainerToolsToolbar, stackInstalled ? 2 : 1);
-                TrainerToolsToolbar.HorizontalAlignment = stackInstalled
-                    ? HorizontalAlignment.Left
-                    : HorizontalAlignment.Right;
-                TrainerToolsToolbar.Margin = stackInstalled
-                    ? new Thickness(0, 6, 0, 0)
-                    : new Thickness(0);
                 Grid.SetRow(TrainerToolsDropHint, stackInstalled ? 2 : 1);
 
                 var hasSelection = TrainerToolsList.SelectedItem != null;

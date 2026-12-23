@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
@@ -55,7 +58,7 @@ internal static partial class RealHostUiAuditService
         var status = "not-verified";
         string? failure = null, taskId = null, notificationId = null;
         Guid? profileId = null, runId = null;
-        int? hostPid = null, workerPid = null;
+        int? hostPid = null, workerPid = null, candidateWorkerPid = null, nativeErrorCode = null;
         var frames = new List<object>();
         var model = dashboard.ViewModelForAudit;
         var initialWorkspace = model.CurrentWorkspace;
@@ -137,18 +140,24 @@ internal static partial class RealHostUiAuditService
 
             var expectedWorker = Path.Combine(profile, "Extensions", "GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec",
                 "Worker", "GameSaveCenter.Worker.exe");
+            stage = "verify-private-worker-process-list";
             var workers = Process.GetProcessesByName("GameSaveCenter.Worker");
             try
             {
-                Require(workers.Length == 1 && PickerEqualPath(workers[0].MainModule?.FileName, expectedWorker)
-                    && V5NotificationRegularPath(expectedWorker, checkout!), "The exact isolated Worker process was not verified.");
-                workerPid = workers[0].Id;
+                Require(workers.Length == 1 && V5NotificationRegularPath(expectedWorker, checkout!),
+                    "Expected one live Worker and the scoped regular Worker executable.");
+                candidateWorkerPid = workers[0].Id;
+                stage = "verify-private-worker-image";
+                Require(PickerEqualPath(ReadV5NotificationWorkerImage(candidateWorkerPid.Value), expectedWorker),
+                    "The live Worker image does not match the exact isolated executable.");
+                workerPid = candidateWorkerPid;
             }
             finally
             {
                 foreach (var worker in workers) worker.Dispose();
             }
 
+            stage = "verify-private-worker-handshake-and-settings";
             var handshake = await Read<WorkerHandshakeDto>(MessageTypes.Handshake, new { });
             var settings = await Read<WorkerSettingsSnapshotDto>(MessageTypes.GetSettings, new { });
             Require(handshake.BuildIdentity == (string?)receipt["WorkerBuild"]
@@ -258,7 +267,8 @@ internal static partial class RealHostUiAuditService
         }
         catch (Exception ex)
         {
-            failure = ex is InvalidOperationException || ex is TimeoutException
+            if (ex is Win32Exception native) nativeErrorCode = native.NativeErrorCode;
+            failure = ex is InvalidOperationException || ex is TimeoutException || ex is Win32Exception
                 ? ex.GetType().Name + ": " + ex.Message : ex.GetType().Name;
             Logger.Warn("Hosted notification evidence stopped at " + stage + ": " + ex.GetType().Name);
         }
@@ -300,7 +310,9 @@ internal static partial class RealHostUiAuditService
             UiDiagnosticsExporters.WriteJson(new
             {
                 Status = status, Stage = stage, Failure = failure, Commit = commit, RunId = runId, ProfileId = profileId,
-                HostPid = hostPid, WorkerPid = workerPid, SelectedGame = selectedGame, TaskId = taskId, NotificationId = notificationId,
+                HostPid = hostPid, WorkerPid = workerPid, CandidateWorkerPid = candidateWorkerPid, NativeErrorCode = nativeErrorCode,
+                WorkerImageQuery = "QueryFullProcessImageNameW/PROCESS_QUERY_LIMITED_INFORMATION",
+                SelectedGame = selectedGame, TaskId = taskId, NotificationId = notificationId,
                 MarkVisibleInvoked = markInvoked, ExactWorkerReadChange = markVerified, ExactTaskLink = linkedTaskVerified,
                 ReturnedToSameFilteredNotification = returned, CleanupRestored = cleanupRestored, FocusRestored = focusRestored,
                 ReadStateRestored = false, Before = priorReadFlags, CurrentScope = currentScopeReadFlags, After = finalReadFlags,
@@ -396,6 +408,51 @@ internal static partial class RealHostUiAuditService
         {
             if (!observed) throw new InvalidOperationException(expectation);
         }
+    }
+
+    // Never enumerate the other process's modules or request memory/read-write
+    // rights. Match its full Win32 image using a least-privilege process handle.
+    private static string ReadV5NotificationWorkerImage(int processId)
+    {
+        const uint processQueryLimitedInformation = 0x1000;
+        const uint stillActive = 259;
+        var handle = V5NotificationImageNative.OpenProcess(processQueryLimitedInformation, false, checked((uint)processId));
+        if (handle == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION) failed.");
+        try
+        {
+            var image = new StringBuilder(32768);
+            var length = (uint)image.Capacity;
+            if (!V5NotificationImageNative.QueryFullProcessImageName(handle, 0, image, ref length))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "QueryFullProcessImageNameW failed.");
+            if (!V5NotificationImageNative.GetExitCodeProcess(handle, out var exitCode))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "GetExitCodeProcess failed.");
+            if (length == 0 || exitCode != stillActive)
+                throw new InvalidOperationException("The queried Worker image is empty or the Worker already exited.");
+            return image.ToString();
+        }
+        finally
+        {
+            V5NotificationImageNative.CloseHandle(handle);
+        }
+    }
+
+    private static class V5NotificationImageNative
+    {
+        [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+        internal static extern IntPtr OpenProcess(uint desiredAccess, [MarshalAs(UnmanagedType.Bool)] bool inheritHandle, uint processId);
+
+        [DllImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder image, ref uint length);
+
+        [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+
+        [DllImport("kernel32.dll", ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool CloseHandle(IntPtr handle);
     }
 
     private static bool V5NotificationRegularPath(string path, string checkout)

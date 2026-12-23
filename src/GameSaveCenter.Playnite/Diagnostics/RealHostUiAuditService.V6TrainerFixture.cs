@@ -51,6 +51,7 @@ internal static partial class RealHostUiAuditService
         var resized = false;
         var restored = false;
         var workerScopeVerified = false;
+        var productionReloadInvoked = false;
         bool? beforeBothEmpty = null, afterAEmpty = null;
         var clock = Stopwatch.StartNew();
         var commit = Environment.GetEnvironmentVariable("GSC_UI_AUDIT_COMMIT") ?? "";
@@ -195,9 +196,24 @@ internal static partial class RealHostUiAuditService
             stage = "production-trainer-frames";
             resized = true;
             dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Trainers);
-            await LayoutUntilAsync(() => OnTarget() && model.CurrentWorkspace == WorkspaceKind.Trainers
-                && model.GameTools.Count == 1 && MatchesTool(model.GameTools[0]), "production-trainer-data-not-loaded");
-            var view = FindVisualChildren<TrainerCenterView>(dashboard).SingleOrDefault(x => x.IsLoaded && x.IsVisible);
+            TrainerCenterView? view = null;
+            await LayoutUntilAsync(() =>
+            {
+                if (!OnTarget() || model.CurrentWorkspace != WorkspaceKind.Trainers) return false;
+                view = FindVisualChildren<TrainerCenterView>(dashboard).SingleOrDefault(x => x.IsLoaded && x.IsVisible);
+                if (view == null) return false;
+                if (model.GameTools.Count == 1 && MatchesTool(model.GameTools[0])) return true;
+
+                // The plain Worker import does not take the production VM's post-import
+                // reload path. A recent empty visit can suppress the navigational read.
+                // Run the existing current-game read once, without touching its cache.
+                if (!productionReloadInvoked && model.LoadDetailsCommand.CanExecute(null))
+                {
+                    productionReloadInvoked = true;
+                    model.LoadDetailsCommand.Execute(null);
+                }
+                return false;
+            }, "production-trainer-data-not-loaded");
             var tabs = view?.FindName("TrainerWorkspaceTabs") as TabControl;
             var list = view?.FindName("TrainerToolsList") as ListBox;
             Require(view != null && tabs != null && list != null, "production-trainer-controls-not-found");
@@ -289,7 +305,8 @@ internal static partial class RealHostUiAuditService
                     UiDiagnosticsExporters.WriteJson(new { Status = status, Stage = stage, Failure = failure, Commit = commit, Run = run,
                         Theme = theme, A = a, B = fixtureGame, ToolId = toolId, VersionId = versionId, FileSha256 = digest,
                         Source = "EmbeddedPlaynite-ProductionControls-RealPrivateWorkerInspectImportList", WorkerScopeVerified = workerScopeVerified,
-                        BeforeBothEmpty = beforeBothEmpty, AfterAEmpty = afterAEmpty, LaunchInvoked = false, OriginalHostRestored = restored, ElapsedMs = clock.ElapsedMilliseconds, Frames = frames },
+                        BeforeBothEmpty = beforeBothEmpty, AfterAEmpty = afterAEmpty, ProductionReloadInvoked = productionReloadInvoked,
+                        LaunchInvoked = false, OriginalHostRestored = restored, ElapsedMs = clock.ElapsedMilliseconds, Frames = frames },
                         Path.Combine(evidence, "trainer-bound-host.json"));
                 }
                 catch (Exception exception)
