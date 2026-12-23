@@ -550,7 +550,7 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn x:Name="SaveHistoryFileCountColumn" Header="文件数" infra:DataGridColumnHeaderHelpBehavior.Description="文件数量；单位为个。" Binding="{Binding FileCount, Mode=OneWay}" Width="82" MinWidth="56"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+                                <DataGridTextColumn x:Name="SaveHistoryFileCountColumn" Header="文件数" infra:DataGridColumnHeaderHelpBehavior.Description="文件数量；单位为个。" Binding="{Binding FileCount, Mode=OneWay}" Width="104" MinWidth="56"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTextColumn x:Name="SaveHistorySizeColumn" HeaderStyle="{StaticResource SaveLastHeader}" Header="大小" infra:DataGridColumnHeaderHelpBehavior.Description="总大小；按 1024 进制显示 B、KiB、MiB 或 GiB。" Binding="{Binding SizeDisplay, Mode=OneWay}" Width="116" MinWidth="78"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveSizeValue}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTextColumn x:Name="SaveHistoryDeviceColumn" Header="设备" Binding="{Binding SourceDisplay, Mode=OneWay}" Width="120" MinWidth="110"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>
                                 <DataGridTextColumn x:Name="SaveHistoryNoteColumn" Header="备注" Binding="{Binding Comment, Mode=OneWay}" Width="*" MinWidth="116">
@@ -644,7 +644,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </StackPanel.Style>
-                                            <TextBlock Text="扫描存档路径可查看可用位置，不会创建备份。首次备份后，版本会显示在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            <TextBlock Text="扫描只查找存档路径。首次备份后，版本会显示在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
                                             <ui:Button x:Name="SaveHistoryEmptyStateScanButton" Content="立即扫描存档路径" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding DetectPathsCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="扫描当前游戏的存档路径" AutomationProperties.HelpText="读取当前游戏的存档路径候选，不创建备份，也不会改动已有版本。"/>
                                         </StackPanel>
                                     </StackPanel>
