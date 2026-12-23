@@ -114,6 +114,10 @@ public sealed class DiagnosticsEvidenceSourceTests
         Assert.Contains("playnite-process-without-top-level-window", hostScript);
         Assert.Contains("top-level-window-observed-ui-automation-not-confirmed", hostScript);
         Assert.Contains("SidebarAutomationFound", hostScript);
+        Assert.Contains("$playniteConfig.AccessibilityInterface = 1", hostScript);
+        Assert.Contains("::HelpTextProperty, 'GameSaveCenter'", hostScript);
+        Assert.Contains("::IsOffscreenProperty, $false", hostScript);
+        Assert.Contains("SidebarElementHelpText", hostScript);
         Assert.Contains("SkipInstallTests", hostScript);
         Assert.Contains("skipped-by-explicit-audit-switch", hostScript);
         Assert.Contains("Initialize-IsolatedPlayniteConfig", hostScript);

@@ -422,6 +422,10 @@ try {
         $playniteConfig = Get-Content -LiteralPath $playniteConfigPath -Encoding UTF8 -Raw | ConvertFrom-Json
         $playniteConfig.DatabasePath = Join-Path $UserDataDir 'library'
         $playniteConfig.AutoBackupEnabled = $false
+        # Auto can expose only EmptyWindowAutomationPeer without a screen reader.
+        if ($playniteConfig.PSObject.Properties['AccessibilityInterface']) {
+            $playniteConfig.AccessibilityInterface = 1 # Playnite AccessibilityInterfaceOptions.AlwaysOn
+        }
         $playniteConfig | ConvertTo-Json -Depth 32 | Set-Content -LiteralPath $playniteConfigPath -Encoding UTF8
 
         # Resolve a desktop theme only from the Playnite installation, never from
@@ -938,7 +942,7 @@ function Invoke-GameSaveCenterSidebar {
         $windowResults = New-Object 'System.Collections.Generic.List[object]'
         $matchedWindows = New-Object 'System.Collections.Generic.List[object]'
         foreach ($candidate in @($candidateSnapshot.Candidates)) {
-            if ($SeedHistoryFixture -and ($null -eq $startedPlayniteProcess -or
+            if (($SeedHistoryFixture -or $null -ne $startedPlayniteProcess) -and ($null -eq $startedPlayniteProcess -or
                 $candidate.ProcessId -ne $runnerMetadata.PlayniteLaunch.ProcessId -or
                 -not $candidate.IsVisible)) { continue }
             $windowResult = [ordered]@{
@@ -973,6 +977,18 @@ function Invoke-GameSaveCenterSidebar {
             $condition = New-Object System.Windows.Automation.PropertyCondition(
                 [System.Windows.Automation.AutomationElement]::NameProperty,
                 'GameSaveCenter')
+            # Playnite's icon-only sidebar button exposes its title as HelpText.
+            if ($null -ne $startedPlayniteProcess) {
+                $condition = [System.Windows.Automation.AndCondition]::new(
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                        [System.Windows.Automation.ControlType]::Button),
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::IsOffscreenProperty, $false),
+                    [System.Windows.Automation.OrCondition]::new($condition,
+                        [System.Windows.Automation.PropertyCondition]::new(
+                            [System.Windows.Automation.AutomationElement]::HelpTextProperty, 'GameSaveCenter')))
+            }
             $item = $null
             try {
                 $item = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
@@ -984,6 +1000,7 @@ function Invoke-GameSaveCenterSidebar {
                 $windowResult.SidebarElementFound = $true
                 $windowResult.SidebarElementControlType = [string]$item.Current.ControlType.ProgrammaticName
                 $windowResult.SidebarElementName = [string]$item.Current.Name
+                $windowResult.SidebarElementHelpText = [string]$item.Current.HelpText
                 $matchedWindows.Add($windowResult)
                 $invoke = $null
                 try { $invoke = $item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern) } catch { }
@@ -1021,7 +1038,7 @@ function Invoke-GameSaveCenterSidebar {
                         TopLevelWindows = @($candidateSnapshot.TopLevelWindows)
                     }
                 }
-                if ($SeedHistoryFixture) {
+                if ($SeedHistoryFixture -or $null -ne $startedPlayniteProcess) {
                     $windowResult.Action = 'no-safe-automation-pattern'
                     $windowResults.Add($windowResult)
                     continue
