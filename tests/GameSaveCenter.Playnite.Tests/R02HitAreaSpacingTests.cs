@@ -7,6 +7,8 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
+using GameSaveCenter.Playnite.Infrastructure;
+using GameSaveCenter.Playnite.Settings;
 using Xunit;
 
 using GscButton = GameSaveCenter.Playnite.Controls.Button;
@@ -16,8 +18,12 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R02HitAreaSpacingTests
 {
-    [Fact]
-    public void AdjacentCopyAndDeleteButtonsHaveIndependentHitTargets()
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light, false)]
+    [InlineData(GameSaveCenterThemeMode.Dark, false)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite, false)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite, true)]
+    public void AdjacentCopyAndDeleteButtonsHaveIndependentHitTargets(GameSaveCenterThemeMode mode, bool contrast)
     {
         TestRepositoryContext.AssertAssemblyMatchesSource();
         Exception? exception = null;
@@ -51,10 +57,18 @@ public sealed class R02HitAreaSpacingTests
                 row.Children.Add(copyButton);
                 row.Children.Add(deleteButton);
                 var host = new Border { Resources = resources, Child = row };
+                var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(host, true, 78, mode, contrast);
+                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(resources, palette, true, true);
                 window = CreateWindow(host, 120, 60);
                 window.Show();
                 window.UpdateLayout();
 
+                var icon = Assert.IsType<ThemeAwareIcon>(deleteButton.Content);
+                var pen = new Pen(icon.Foreground, icon.StrokeThickness);
+                // The two internal strokes must remain separated at the compact button size.
+                Assert.False(icon.IconData.StrokeContains(pen, new Point(12, 13)));
+                Assert.True(icon.IconData.StrokeContains(pen, new Point(10, 13)));
+                Assert.True(icon.IconData.StrokeContains(pen, new Point(14, 13)));
                 copyBounds = BoundsRelativeTo(copyButton, row);
                 deleteBounds = BoundsRelativeTo(deleteButton, row);
                 copyWidthRoundingTolerance = HalfPhysicalPixelInDip(copyButton, horizontal: true);

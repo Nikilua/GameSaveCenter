@@ -2465,6 +2465,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
     [Theory]
     [InlineData(GameSaveCenterThemeMode.Light)]
     [InlineData(GameSaveCenterThemeMode.Dark)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite)]
     public void SettingsSectionHeadersUseThemeAccentWithoutChangingTheirActions(GameSaveCenterThemeMode theme)
     {
         Exception? exception = null;
