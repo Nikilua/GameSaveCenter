@@ -40,11 +40,15 @@ public sealed class MediaGalleryScrollbarConvergenceTests
             var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78,
                 GameSaveCenterThemeMode.Dark, false);
             AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: true, motionEnabled: false);
-            var page = new Grid { Width = 1360, Height = 920 };
+            var page = new Grid { Width = 1360, Height = 920,
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
             page.Children.Add(view);
+            var windowRoot = new Grid();
+            windowRoot.Children.Add(page);
             var window = new Window
             {
-                Content = page, Width = 1360, Height = 920, WindowStyle = WindowStyle.None,
+                Content = windowRoot, Width = 1360, Height = 920, WindowStyle = WindowStyle.None,
+                SizeToContent = SizeToContent.Manual,
                 ShowInTaskbar = false, Opacity = 0.01
             };
             try
@@ -62,9 +66,9 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 list.ItemsSource = rows;
                 tabs.SelectedIndex = 1;
                 window.Show();
-                view.ApplyResponsiveLayout(1360, 920);
                 list.SelectedIndex = 0;
-                ResizeFiniteGalleryHost(window, page, view, list, 513d);
+                var appliedParentSize = Size.Empty;
+                ResizeFiniteGalleryHost(window, page, view, list, 513d, ref appliedParentSize);
 
                 Assert.True(VirtualizingPanel.GetIsVirtualizing(list));
                 Assert.Equal(VirtualizationMode.Recycling, VirtualizingPanel.GetVirtualizationMode(list));
@@ -83,7 +87,7 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 var extent = panel.ExtentHeight;
                 var original = Assert.IsType<MediaItemDto>(list.SelectedItem);
 
-                ResizeFiniteGalleryHost(window, page, view, list, 440d);
+                ResizeFiniteGalleryHost(window, page, view, list, 440d, ref appliedParentSize);
                 Assert.Same(panel, Find<VirtualizingWrapPanel>(list));
                 Assert.Same(scroller, panel.ScrollOwner);
                 WriteViewportObservation("after-shrink-440", list, panel, scroller);
@@ -99,10 +103,10 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 Assert.InRange(top, -0.5d, panel.ViewportHeight - lastCard.ActualHeight + 0.5d);
                 Assert.Same(original, list.SelectedItem);
                 scroller.ScrollToTop();
-                ResizeFiniteGalleryHost(window, page, view, list, 620d);
+                ResizeFiniteGalleryHost(window, page, view, list, 620d, ref appliedParentSize);
                 Assert.InRange(scroller.ScrollableHeight, 0d, .5d);
                 Assert.Equal(geometry, (panel.ItemWidth, panel.ItemHeight, panel.ViewportWidth));
-                ResizeFiniteGalleryHost(window, page, view, list, 513d);
+                ResizeFiniteGalleryHost(window, page, view, list, 513d, ref appliedParentSize);
                 Assert.Equal(geometry, (panel.ItemWidth, panel.ItemHeight, panel.ViewportWidth));
 
                 listMode.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
@@ -137,76 +141,106 @@ panel actualH={panel.ActualHeight:F2} viewport={panel.ViewportWidth:F2}x{panel.V
 owner same scroll owner={ReferenceEquals(panel.ScrollOwner, scroller)} actualH={scroller.ActualHeight:F2} viewportH={scroller.ViewportHeight:F2} extentH={scroller.ExtentHeight:F2} scrollableH={scroller.ScrollableHeight:F2}"));
     }
 
-    private void ResizeFiniteGalleryHost(Window window, Grid page, MediaCenterView view, ListBox list, double height)
+    private void ResizeFiniteGalleryHost(
+        Window window, Grid page, MediaCenterView view, ListBox list, double height, ref Size appliedParentSize)
     {
         const double width = 806d;
         const double targetTolerance = .5d;
-        // A fixed ListBox Height can have the requested value while WPF still exposes
-        // the old arranged rectangle. Drive the real mounted parent by the difference
-        // from the actual gallery size; never set the ListBox/panel viewport properties.
+        double? widthBeforeResize = null, heightBeforeResize = null;
+        (double ListWidth, double ListHeight, double ClipWidth, double ClipHeight)? previousMatch = null;
+        // A requested ListBox Height is not the arranged viewport. Drive only
+        // the mounted finite parent using the measured dimensions of its child.
         for (var pass = 0; pass < 8; pass++)
         {
             Settle(window);
-            view.ApplyResponsiveLayout(page.ActualWidth, page.ActualHeight);
-            Settle(window);
+            var parentSize = new Size(page.ActualWidth, page.ActualHeight);
+            if (parentSize.Width <= 0 || parentSize.Height <= 0)
+                continue;
+            if (appliedParentSize != parentSize)
+            {
+                view.ApplyResponsiveLayout(parentSize.Width, parentSize.Height);
+                appliedParentSize = parentSize;
+                Settle(window);
+            }
 
             var panel = Find<VirtualizingWrapPanel>(list);
             var owner = panel?.ScrollOwner;
             var presenter = owner == null ? null : Find<ScrollContentPresenter>(owner);
-            var widthMatched = Math.Abs(list.ActualWidth - width) <= targetTolerance;
-            var heightMatched = Math.Abs(list.ActualHeight - height) <= targetTolerance;
-            if (widthMatched && heightMatched && list.IsLoaded && list.IsVisible && IsArranged(list)
-                && panel != null && IsArranged(panel) && owner != null && IsArranged(owner)
-                && presenter != null && ReferenceEquals(presenter.TemplatedParent, owner) && IsArranged(presenter))
+            var actualWidth = list.ActualWidth;
+            var actualHeight = list.ActualHeight;
+            var widthMatched = Math.Abs(actualWidth - width) <= targetTolerance;
+            var heightMatched = Math.Abs(actualHeight - height) <= targetTolerance;
+            if (widthMatched && heightMatched
+                && Math.Abs(page.Width - page.ActualWidth) <= targetTolerance
+                && Math.Abs(page.Height - page.ActualHeight) <= targetTolerance
+                && list.IsLoaded && list.IsVisible && ReferenceEquals(Window.GetWindow(list), window)
+                && panel?.IsLoaded == true
+                && owner?.IsLoaded == true && presenter?.IsVisible == true
+                && ReferenceEquals(presenter.TemplatedParent, owner))
             {
-                output.WriteLine(FormattableString.Invariant(
-                    $"Finite parent rectangle {page.ActualWidth:F2}x{page.ActualHeight:F2}; arranged target gallery {width:F2}x{height:F2}."));
-                WriteViewportObservation($"finite-parent-{height:F0}", list, panel, owner);
-                // A stale logical viewport must still fail, not cause further host calibration.
-                Assert.InRange(presenter.ActualHeight, height - 5d, height + targetTolerance);
-                Assert.InRange(panel.ViewportHeight, presenter.ActualHeight - targetTolerance,
-                    presenter.ActualHeight + targetTolerance);
-                return;
+                var physical = (actualWidth, actualHeight, presenter.ActualWidth, presenter.ActualHeight);
+                if (previousMatch.HasValue && previousMatch.Value.Equals(physical))
+                {
+                    output.WriteLine(FormattableString.Invariant(
+                        $"Finite parent rectangle {page.ActualWidth:F2}x{page.ActualHeight:F2}; arranged target gallery {width:F2}x{height:F2}, two stable physical samples."));
+                    WriteViewportObservation($"finite-parent-{height:F0}", list, panel, owner);
+                    // Pending layout flags are diagnostic only. The physical clip
+                    // and both living scroll measurements must agree without widening.
+                    Assert.InRange(presenter.ActualHeight, height - 5d, height + targetTolerance);
+                    Assert.InRange(panel.ViewportHeight, presenter.ActualHeight - targetTolerance,
+                        presenter.ActualHeight + targetTolerance);
+                    Assert.InRange(owner.ViewportHeight, presenter.ActualHeight - targetTolerance,
+                        presenter.ActualHeight + targetTolerance);
+                    return;
+                }
+                previousMatch = physical;
+                continue;
             }
 
-            // Do not chase an unarranged child: its Actual* can still belong to the old size.
-            // One idle pass and a fresh parent layout on the next iteration can settle it.
-            if (!IsArranged(list) || list.ActualWidth <= 0 || list.ActualHeight <= 0)
+            previousMatch = null;
+            // Only the intermediate calibration can use a previous measured
+            // result. Do not accumulate the same delta while a resize is pending.
+            if (!list.IsLoaded || !list.IsVisible || actualWidth <= 0 || actualHeight <= 0)
                 continue;
-            if (!widthMatched) page.Width = Math.Max(1d, page.Width + width - list.ActualWidth);
-            if (!heightMatched) page.Height = Math.Max(1d, page.Height + height - list.ActualHeight);
+            var adjusted = false;
+            if (!widthMatched && Math.Abs(page.Width - page.ActualWidth) <= targetTolerance
+                && (!widthBeforeResize.HasValue || Math.Abs(actualWidth - widthBeforeResize.Value) > targetTolerance))
+            {
+                widthBeforeResize = actualWidth;
+                page.Width = Math.Max(1d, page.Width + width - actualWidth);
+                adjusted = true;
+            }
+            if (!heightMatched && Math.Abs(page.Height - page.ActualHeight) <= targetTolerance
+                && (!heightBeforeResize.HasValue || Math.Abs(actualHeight - heightBeforeResize.Value) > targetTolerance))
+            {
+                heightBeforeResize = actualHeight;
+                page.Height = Math.Max(1d, page.Height + height - actualHeight);
+                adjusted = true;
+            }
+            if (adjusted)
+            {
+                output.WriteLine(FormattableString.Invariant(
+                    $"Requested finite parent {page.Width:F2}x{page.Height:F2} from measured gallery {actualWidth:F2}x{actualHeight:F2} for target {width:F2}x{height:F2}."));
+                page.InvalidateMeasure();
+                page.InvalidateArrange();
+            }
         }
 
         var lastPanel = Find<VirtualizingWrapPanel>(list);
         if (lastPanel?.ScrollOwner is ScrollViewer lastOwner)
             WriteViewportObservation($"finite-parent-unsettled-{height:F0}", list, lastPanel, lastOwner);
         throw new Xunit.Sdk.XunitException(FormattableString.Invariant(
-            $"Finite gallery host {page.ActualWidth:F2}x{page.ActualHeight:F2} did not arrange an actual {width:F2}x{height:F2} gallery; observed {list.ActualWidth:F2}x{list.ActualHeight:F2}, list measure/arrange {list.IsMeasureValid}/{list.IsArrangeValid}."));
+            $"Finite gallery host requested {page.Width:F2}x{page.Height:F2}, actual {page.ActualWidth:F2}x{page.ActualHeight:F2}, did not arrange an actual {width:F2}x{height:F2} gallery; observed {list.ActualWidth:F2}x{list.ActualHeight:F2}, list measure/arrange {list.IsMeasureValid}/{list.IsArrangeValid}."));
     }
-
-    private static bool IsArranged(FrameworkElement element)
-        => element.IsMeasureValid && element.IsArrangeValid;
 
     private static void Settle(Window window)
     {
-        var page = (Grid)window.Content;
-        void ArrangeFiniteParent()
-        {
-            var size = new Size(page.Width, page.Height);
-            page.Measure(size);
-            page.Arrange(new Rect(new Point(), size));
-        }
-
-        // Real WPF layout on the same loaded, finite Window.Content as the production
-        // page. Commit the parent rectangle after queued WPF work, without a sleep or
-        // calling Measure/Arrange on (or replacing) the scrolling child.
-        ArrangeFiniteParent();
-        window.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(() =>
-        {
-            window.UpdateLayout();
-            ArrangeFiniteParent();
-        }));
-        ArrangeFiniteParent();
+        // WPF's actual window owns both the outer and finite content Grid layout.
+        // Drain higher-priority layout/render work without manually arranging an
+        // already mounted child and invalidating it again after the idle barrier.
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(window.UpdateLayout));
+        window.Dispatcher.Invoke(DispatcherPriority.ContextIdle, new Action(window.UpdateLayout));
     }
 
     private static T? Find<T>(DependencyObject root) where T : DependencyObject

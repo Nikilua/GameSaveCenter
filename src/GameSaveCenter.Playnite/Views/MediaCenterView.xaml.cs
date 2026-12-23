@@ -77,10 +77,11 @@ namespace GameSaveCenter.Playnite.Views
             InitializeComponent();
             mediaTileTemplate = MediaGrid.ItemTemplate;
             mediaCurrentFooterMargin = MediaCurrentActionRow.Margin;
-            MediaCurrentActionRow.SizeChanged += (_, e) =>
+            MediaCurrentTableFrame.SizeChanged += (_, e) =>
             {
                 if (e.WidthChanged) ApplyMediaCurrentFooterLayout();
             };
+            MediaCompactComparisonAddButton.IsVisibleChanged += (_, _) => ApplyMediaCurrentFooterLayout();
             MediaGridMode.Checked += OnMediaDisplayModeChanged;
             MediaListMode.Checked += OnMediaDisplayModeChanged;
             MediaLibraryClear.IsVisibleChanged += (_, _) => ApplyMediaLibraryHeaderLayout(MediaLibraryHeader.ActualWidth);
@@ -658,11 +659,19 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ApplyMediaCurrentFooterLayout()
         {
-            // Measure the left action surface, not the whole workspace including the preview.
-            // The authored inline summary plus three batch buttons cannot fit in this band.
-            const double compactMediaFooterWidth = 540d;
-            var actualWidth = MediaCurrentActionRow.ActualWidth;
-            var narrowBesideInspector = mediaFramesShareViewport && actualWidth > 0 && actualWidth < compactMediaFooterWidth;
+            // The Auto batch column can make the footer arrange wider than its clipping slot.
+            // Use the independent left cell allocated by the outer media layout instead.
+            var padding = MediaCurrentTableFrame.Padding;
+            var border = MediaCurrentTableFrame.BorderThickness;
+            var availableWidth = MediaCurrentLayout.ColumnDefinitions[0].ActualWidth
+                - padding.Left - padding.Right - border.Left - border.Right
+                - mediaCurrentFooterMargin.Left - mediaCurrentFooterMargin.Right;
+            // Keep the full authored summary (250 + 10 margin) and 120-DIP buttons
+            // with their 8-DIP spacing, including the optional compact comparison action.
+            const double summaryWidth = 250d + 10d;
+            const double buttonWidth = 120d + 8d;
+            var inlineWidth = summaryWidth + buttonWidth * (MediaCompactComparisonAddButton.Visibility == Visibility.Visible ? 4 : 3);
+            var narrowBesideInspector = mediaFramesShareViewport && availableWidth > 0 && availableWidth < inlineWidth;
             var summaryHost = narrowBesideInspector ? MediaCurrentActionHint : MediaCurrentBatchActions;
             if (MediaCurrentBatchSelectionSummary.Parent is Panel previousHost && !ReferenceEquals(previousHost, summaryHost))
             {
