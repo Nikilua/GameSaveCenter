@@ -18,9 +18,9 @@ internal static partial class RealHostUiAuditService
 {
     private static async Task ProbeHistoryToastAsync(DashboardView dashboard, string outputRoot)
     {
-        var header = FindVisualChildren<SaveCenterView>(dashboard)
-            .Select(view => view.SaveHistorySummaryCard)
-            .FirstOrDefault(card => HasHostedViewportArea(card, dashboard));
+        var history = FindVisualChildren<SaveCenterView>(dashboard)
+            .FirstOrDefault(view => HasHostedViewportArea(view.SaveHistorySummaryCard, dashboard));
+        var header = history?.SaveHistorySummaryCard;
         var target = header == null ? null : FindVisualChildren<ButtonBase>(header)
             .Where(button => button.IsEnabled && HasHostedViewportArea(button, dashboard))
             .OrderByDescending(button => button.Name == "SaveHistoryCompactDetailsButton" ||
@@ -28,7 +28,7 @@ internal static partial class RealHostUiAuditService
             .ThenByDescending(button => Bounds(button).Right)
             .FirstOrDefault();
         var report = Path.Combine(outputRoot, "history-toast.json");
-        if (target == null || header == null)
+        if (target == null || header == null || history == null)
         {
             UiDiagnosticsExporters.WriteJson(new { Status = "no-enabled-history-action" }, report);
             return;
@@ -56,7 +56,14 @@ internal static partial class RealHostUiAuditService
         var bounds = Bounds(target);
         var card = Bounds(toast);
         var toolbar = Bounds(header);
+        var columns = FindVisualChildren<DataGridColumnHeadersPresenter>(history.SaveHistoryGrid)
+            .FirstOrDefault(item => HasHostedViewportArea(item, dashboard));
+        var empty = history.SaveHistoryEmptyStateSurface.IsVisible
+            ? history.SaveHistoryEmptyStateSurface : history.SaveHistoryNoResultsEmptyState;
+        var columnBounds = columns == null ? Rect.Empty : Bounds(columns);
+        var emptyBounds = empty.IsVisible ? Bounds(empty) : Rect.Empty;
         var clear = target.IsEnabled && toast.IsVisible && close != null && hits.All(hit => hit)
+            && columns != null && !card.IntersectsWith(columnBounds) && !card.IntersectsWith(emptyBounds)
             && !card.IntersectsWith(bounds) && !card.IntersectsWith(toolbar);
         UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "history-toast.png"), GetRenderScale(dashboard));
         close?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -67,6 +74,7 @@ internal static partial class RealHostUiAuditService
             Status = clear && !toast.IsLoaded ? "clear" : "review",
             Target = string.IsNullOrEmpty(target.Name) ? AutomationProperties.GetName(target) : target.Name,
             ToolbarBounds = toolbar.ToString(), TargetBounds = bounds.ToString(),
+            ColumnBounds = columnBounds.ToString(), EmptyBounds = emptyBounds.ToString(),
             ToastBounds = card.ToString(), CenterLeftRightTopBottom = hits, CloseHit = close != null,
             Closed = !toast.IsLoaded
         }, report);

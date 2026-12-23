@@ -1600,6 +1600,13 @@ namespace GameSaveCenter.Playnite.Views
             if (history != null && header != null && header.IsVisible && IsAncestorOf(header))
             {
                 var bounds = header.TransformToAncestor(this).TransformBounds(new Rect(header.RenderSize));
+                var table = history.SaveHistoryGrid;
+                if (table.IsVisible && table.TryFindResource("GscTableHeaderHeight") is double rowHeight)
+                    bounds.Union(table.TransformToAncestor(this).TransformBounds(new Rect(0, 0, table.ActualWidth, rowHeight)));
+                var empty = history.SaveHistoryEmptyStateSurface.IsVisible
+                    ? history.SaveHistoryEmptyStateSurface : history.SaveHistoryNoResultsEmptyState;
+                if (empty.IsVisible)
+                    bounds.Union(empty.TransformToAncestor(this).TransformBounds(new Rect(empty.RenderSize)));
                 var height = ToastHost.Children.OfType<Border>().Sum(card => card.DesiredSize.Height);
                 var details = history.SaveHistoryCompactDetailsButton.IsVisible
                     ? history.SaveHistoryCompactDetailsButton : history.SaveHistoryWideDetailsButton;
