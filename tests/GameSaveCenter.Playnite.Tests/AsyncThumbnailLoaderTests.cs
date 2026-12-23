@@ -52,6 +52,36 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public void CacheAccountsForHighBitDepthAndRowPadding()
+        {
+            long Estimate(PixelFormat format, int stride) => AsyncThumbnailLoader.EstimateCacheBytes(
+                BitmapSource.Create(3, 2, 96, 96, format, null, new byte[stride * 2], stride));
+            Assert.Equal(24L, Estimate(PixelFormats.Gray8, 4));
+            Assert.Equal(24L, Estimate(PixelFormats.Bgra32, 12));
+            Assert.Equal(40L, Estimate(PixelFormats.Rgb48, 20));
+            Assert.Equal(48L, Estimate(PixelFormats.Rgba64, 24));
+        }
+
+        [Fact]
+        public async Task CaseOnlyPathChangeRefreshesTheSameEvictionEntry()
+        {
+            AsyncThumbnailLoader.ClearCache();
+            var path = Path.Combine(root, "artwork.png");
+            var alias = Path.Combine(root, "ARTWORK.PNG");
+            WritePng(path, 90);
+            var first = await AsyncThumbnailLoader.LoadAsync(path, 48, CancellationToken.None);
+            Assert.NotNull(first);
+            var limit = AsyncThumbnailLoader.CaptureDiagnostics().CacheLimit;
+            for (var i = 1; i < limit; i++)
+                await AsyncThumbnailLoader.LoadAsync(path, 48 + i, CancellationToken.None);
+
+            Assert.Same(first, await AsyncThumbnailLoader.LoadAsync(alias, 48, CancellationToken.None));
+            await AsyncThumbnailLoader.LoadAsync(path, 48 + limit, CancellationToken.None);
+            Assert.Same(first, await AsyncThumbnailLoader.LoadAsync(path, 48, CancellationToken.None));
+            Assert.Equal(limit, AsyncThumbnailLoader.CaptureDiagnostics().CacheCount);
+        }
+
+        [Fact]
         public async Task ConcurrentArtworkRequestsDecodeOncePerPhysicalSize()
         {
             AsyncThumbnailLoader.ClearCache();

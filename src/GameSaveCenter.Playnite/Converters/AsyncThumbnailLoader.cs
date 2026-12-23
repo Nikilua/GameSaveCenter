@@ -101,9 +101,23 @@ namespace GameSaveCenter.Playnite.Converters
                 }
             }
         }
-        private static readonly Dictionary<string, BitmapSource> Cache = new Dictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);
-        private static readonly Dictionary<string, long> CacheEntryBytes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        private static readonly LinkedList<string> Recency = new LinkedList<string>();
+        private sealed class CacheEntry
+        {
+            public CacheEntry(string key, BitmapSource image)
+            {
+                Key = key;
+                Image = image;
+                Bytes = EstimateCacheBytes(image);
+            }
+
+            public string Key { get; }
+            public BitmapSource Image { get; }
+            public long Bytes { get; }
+        }
+
+        private static readonly Dictionary<string, LinkedListNode<CacheEntry>> Cache =
+            new Dictionary<string, LinkedListNode<CacheEntry>>(StringComparer.OrdinalIgnoreCase);
+        private static readonly LinkedList<CacheEntry> Recency = new LinkedList<CacheEntry>();
         private static long cachedBytes;
         private static long requestCount;
         private static long cacheHitCount;
@@ -305,9 +319,12 @@ namespace GameSaveCenter.Playnite.Converters
             lock (CacheLock)
             {
                 if (!Cache.TryGetValue(key, out var cached)) return null;
-                Recency.Remove(key);
-                Recency.AddFirst(key);
-                return cached;
+                if (cached != Recency.First)
+                {
+                    Recency.Remove(cached);
+                    Recency.AddFirst(cached);
+                }
+                return cached.Value.Image;
             }
         }
 
@@ -357,7 +374,6 @@ namespace GameSaveCenter.Playnite.Converters
             lock (CacheLock)
             {
                 Cache.Clear();
-                CacheEntryBytes.Clear();
                 Recency.Clear();
                 cachedBytes = 0;
             }
@@ -381,27 +397,28 @@ namespace GameSaveCenter.Playnite.Converters
                 || exception is NotSupportedException
                 || exception is InvalidOperationException;
 
+        internal static long EstimateCacheBytes(BitmapSource image)
+        {
+            // Budget at least a 32-bit display surface and align each scanline to a DWORD.
+            var bits = Math.Max(32, image.Format.BitsPerPixel);
+            return ((long)image.PixelWidth * bits + 31) / 32 * 4 * image.PixelHeight;
+        }
+
         private static void AddToCache(string key, BitmapSource image)
         {
             lock (CacheLock)
             {
                 if (Cache.ContainsKey(key)) return;
-                var imageBytes = Math.Max(1L, (long)image.PixelWidth * image.PixelHeight * 4L);
-                if (imageBytes > CacheByteLimit) return;
-                Recency.AddFirst(key);
-                Cache[key] = image;
-                CacheEntryBytes[key] = imageBytes;
-                cachedBytes += imageBytes;
+                var entry = new CacheEntry(key, image);
+                if (entry.Bytes > CacheByteLimit) return;
+                Cache.Add(key, Recency.AddFirst(entry));
+                cachedBytes += entry.Bytes;
                 while ((Cache.Count > CacheLimit || cachedBytes > CacheByteLimit) && Recency.Last != null)
                 {
-                    var expired = Recency.Last;
+                    var expired = Recency.Last.Value;
                     Recency.RemoveLast();
-                    Cache.Remove(expired.Value);
-                    if (CacheEntryBytes.TryGetValue(expired.Value, out var expiredBytes))
-                    {
-                        cachedBytes = Math.Max(0, cachedBytes - expiredBytes);
-                        CacheEntryBytes.Remove(expired.Value);
-                    }
+                    Cache.Remove(expired.Key);
+                    cachedBytes -= expired.Bytes;
                 }
             }
         }
