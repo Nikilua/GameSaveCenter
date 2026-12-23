@@ -68,9 +68,11 @@ public sealed class Round5ToolMaintenanceHelpTests
                 MenuItem Open(Button button, string header)
                 {
                     var menu = button.ContextMenu;
+                    Assert.Equal(System.Windows.Controls.Primitives.PlacementMode.Bottom, ContextMenuService.GetPlacement(button));
                     menu.PlacementTarget = button;
                     menu.IsOpen = true;
                     Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    Assert.Equal(ContextMenuService.GetPlacement(button), menu.Placement);
                     Assert.Same(button.DataContext, menu.DataContext);
                     return menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
                 }

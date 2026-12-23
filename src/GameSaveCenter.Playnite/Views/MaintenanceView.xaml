@@ -202,7 +202,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <ui:Button x:Name="MaintenanceDiagnosticsCompactDetailsButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="查看详情 ›" Visibility="Collapsed" Click="OnMaintenanceDiagnosticsCompactDetailsClick" AutomationProperties.Name="查看或收起所选诊断详情" Margin="0,0,8,0"/>
-                                                <ui:Button x:Name="DiagnosticsQuickMenu" Style="{DynamicResource GscIconOnlyToolbarButton}" Click="OnDiagnosticsQuickMenuClick" ToolTip="常用维护操作" AutomationProperties.Name="常用维护操作" Margin="0,0,6,0">
+                                                <ui:Button x:Name="DiagnosticsQuickMenu" ContextMenuService.Placement="Bottom" Style="{DynamicResource GscIconOnlyToolbarButton}" Click="OnDiagnosticsQuickMenuClick" ToolTip="常用维护操作" AutomationProperties.Name="常用维护操作" Margin="0,0,6,0">
                                                     <ui:Button.ContextMenu>
                                                         <ContextMenu Style="{StaticResource GscActionMenu}" AutomationProperties.Name="常用维护操作" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                                             <MenuItem Header="检查环境" Command="{Binding RunEnvironmentCheckCommand}"/>
