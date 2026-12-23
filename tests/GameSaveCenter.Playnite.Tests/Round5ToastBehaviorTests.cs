@@ -20,6 +20,34 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("NotificationInboxWpf")]
 public sealed class Round5ToastBehaviorTests
 {
+    [Theory]
+    [InlineData(980, 720, 100, 88, 106, 870, 120, 234, 12)]
+    [InlineData(620, 600, 240, 82, 132, 520, 154, 294, 12)]
+    [InlineData(1600, 900, 110, 228, 106, 940, 120, 78, 22)]
+    [InlineData(980, 720, 88, 88, 180, 870, 120, 66, 12)]
+    [InlineData(980, 520, 410, 88, 106, 870, 120, 110, 12)]
+    [InlineData(1280, 520, 410, 400, 106, 850, 120, 66, 888)]
+    public void VisibleToastStackAvoidsHistoryActionsWhenSpaceAllows(
+        double width, double height, double stackHeight, double x, double y, double w, double h,
+        double top, double right)
+    {
+        var layout = new ResponsiveLayoutState(width, height);
+        var margin = new Thickness(0, layout.ToastTopMargin, layout.ToastRightMargin, 0);
+        var result = DashboardView.AvoidToastOverlap(margin, new Size(width, height),
+            new Size(360, stackHeight), new Rect(x, y, w, h), x);
+        Assert.Equal(new Thickness(0, top, right, 0), result);
+        Assert.True(result.Top + stackHeight <= height);
+    }
+
+    [Fact]
+    public void ShortWindowLeavesDetailsClickableBesideFourNotifications()
+    {
+        var result = DashboardView.AvoidToastOverlap(new Thickness(0, 66, 12, 0), new Size(620, 520),
+            new Size(360, 410), new Rect(82, 106, 520, 120), 450);
+        Assert.Equal(442, 620 - result.Right);
+        Assert.Equal(66, result.Top);
+    }
+
     [Fact]
     public void ToastBurstReflowsTheVisibleStackWithoutTakingKeyboardFocus()
     {

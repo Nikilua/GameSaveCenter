@@ -529,7 +529,8 @@ namespace GameSaveCenter.Playnite.Views
             SidebarColumn.Width = new GridLength(layout.SidebarWidth);
             SidebarGutterColumn.Width = new GridLength(layout.SidebarGutterWidth);
             TopChromeSafetyColumn.Width = new GridLength(0);
-            ToastHost.Margin = new Thickness(0, layout.ToastTopMargin, layout.ToastRightMargin, 0);
+            defaultToastMargin = new Thickness(0, layout.ToastTopMargin, layout.ToastRightMargin, 0);
+            ToastHost.Margin = defaultToastMargin;
             SetSidebarLabelsVisible(!iconSidebar);
             SetToolbarLabelsVisible(layout.IsToolbarLabelsVisible);
 
@@ -1583,6 +1584,41 @@ namespace GameSaveCenter.Playnite.Views
             if (target is TextBox textBox) textBox.SelectAll();
         }
 
+        private Thickness defaultToastMargin = new Thickness(0, 78, 22, 0);
+
+        private void PositionVisibleToasts(object? sender, EventArgs e)
+        {
+            var history = ProductionShellView.GetWorkspaceView<SaveCenterView>(WorkspaceKind.Saves);
+            var header = history?.SaveHistorySummaryCard;
+            var margin = defaultToastMargin;
+            if (history != null && header != null && header.IsVisible && IsAncestorOf(header))
+            {
+                var bounds = header.TransformToAncestor(this).TransformBounds(new Rect(header.RenderSize));
+                var height = ToastHost.Children.OfType<Border>().Sum(card => card.DesiredSize.Height);
+                var details = history.SaveHistoryCompactDetailsButton.IsVisible
+                    ? history.SaveHistoryCompactDetailsButton : history.SaveHistoryWideDetailsButton;
+                var actionLeft = details.IsVisible && IsAncestorOf(details)
+                    ? details.TranslatePoint(new Point(), this).X : bounds.Left;
+                margin = AvoidToastOverlap(margin, RenderSize, new Size(ToastHost.ActualWidth, height), bounds, actionLeft);
+            }
+            if (ToastHost.Margin != margin) ToastHost.Margin = margin;
+        }
+
+        internal static Thickness AvoidToastOverlap(Thickness margin, Size viewport, Size stack, Rect header, double actionLeft)
+        {
+            var left = viewport.Width - margin.Right - stack.Width;
+            if (!header.IntersectsWith(new Rect(new Point(left, margin.Top), stack))) return margin;
+
+            var below = Math.Ceiling(header.Bottom) + 8;
+            if (below + stack.Height <= viewport.Height)
+                margin.Top = below;
+            else if (actionLeft >= stack.Width + 16)
+                margin.Right = Math.Max(margin.Right, Math.Ceiling(viewport.Width - actionLeft) + 8);
+            else
+                margin.Top = Math.Max(margin.Top, Math.Floor(viewport.Height - stack.Height));
+            return margin;
+        }
+
         private void ShowToast(string title, string message, UiNotificationKind kind, string detailMessage, bool isCopyFeedback)
         {
             if (isCopyFeedback)
@@ -1682,6 +1718,8 @@ namespace GameSaveCenter.Playnite.Views
             card.Measure(new Size(availableWidth, double.PositiveInfinity));
             var insertedHeight = card.DesiredSize.Height + card.Margin.Top + card.Margin.Bottom;
             ToastHost.Children.Insert(0, card);
+            if (ToastHost.Children.Count == 1 && ProductionShellView != null)
+                ToastHost.LayoutUpdated += PositionVisibleToasts;
             if (MotionEnabled && insertedHeight > 0)
             {
                 foreach (var existingCard in existingCards)
@@ -1805,6 +1843,11 @@ namespace GameSaveCenter.Playnite.Views
                 translate.Y = 0;
             }
             ToastHost.Children.Remove(card);
+            if (ToastHost.Children.Count == 0 && ProductionShellView != null)
+            {
+                ToastHost.LayoutUpdated -= PositionVisibleToasts;
+                ToastHost.Margin = defaultToastMargin;
+            }
             toastReflowGenerations.Remove(card);
 
             if (!animateStackReflow || !MotionEnabled || reflowDistance <= 0)
