@@ -6,7 +6,6 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -35,6 +34,10 @@ public sealed class V4MediaFirstScreenBehaviorTests
             {
                 view.ApplyResponsiveLayout(620, 500);
                 Settle(window);
+                var tabs = Assert.IsType<TabControl>(view.FindName("MediaTabControl"));
+                Assert.Equal(0, tabs.SelectedIndex);
+                Assert.Equal("待归类", Assert.IsType<TabItem>(tabs.SelectedItem).Header);
+                Assert.True(Assert.IsType<DataGrid>(view.FindName("MediaInboxGrid")).IsVisible);
                 var target = Assert.IsType<Border>(view.FindName("MediaInboxGlobalTargetSummary"));
                 var identity = Children<TextBlock>(target).Single(text => AutomationProperties.GetName(text) == "当前全局目标游戏");
                 var platform = Children<TextBlock>(target).Single(text => AutomationProperties.GetName(text) == "目标游戏平台");
@@ -42,8 +45,8 @@ public sealed class V4MediaFirstScreenBehaviorTests
                 Assert.Equal(data.SelectedGame.IdentityDisplay, AutomationProperties.GetHelpText(identity));
                 Assert.Equal(data.SelectedGame.PlatformDisplay, platform.Text);
                 Assert.True(platform.IsVisible);
-                var link = Assert.IsType<Hyperlink>(view.FindName("MediaInboxFooterAccessLink"));
-                Assert.Equal("失败项 ›", Assert.Single(link.Inlines.OfType<Run>()).Text);
+                var link = Assert.IsAssignableFrom<Button>(view.FindName("MediaInboxFooterAccessLink"));
+                Assert.Equal("失败项 ›", Assert.IsType<string>(link.Content));
                 var group = Assert.IsType<StackPanel>(view.FindName("MediaInboxBatchIntroduction"));
                 Assert.Contains(Children<TextBlock>(group), text => text.IsVisible && text.Text == "批量处理");
                 var retry = Assert.IsAssignableFrom<System.Windows.Controls.Primitives.ButtonBase>(view.FindName("MediaInboxRetryFailedButton"));
@@ -51,8 +54,8 @@ public sealed class V4MediaFirstScreenBehaviorTests
                 Assert.Same(data.MediaInboxItems[0], data.SelectedInboxMedia);
                 Assert.True(link.Focus());
                 Assert.Same(link, Keyboard.FocusedElement);
-                var invoke = Assert.IsAssignableFrom<IInvokeProvider>(
-                    new HyperlinkAutomationPeer(link).GetPattern(PatternInterface.Invoke));
+                var peer = Assert.IsAssignableFrom<ButtonAutomationPeer>(UIElementAutomationPeer.CreatePeerForElement(link));
+                var invoke = Assert.IsAssignableFrom<IInvokeProvider>(peer.GetPattern(PatternInterface.Invoke));
                 invoke.Invoke();
                 Settle(window);
                 Assert.Same(retry, Keyboard.FocusedElement);
@@ -146,6 +149,7 @@ public sealed class V4MediaFirstScreenBehaviorTests
     {
         public ObservableCollection<MediaItemDto> MediaInboxItems { get; } = new() { Row(0), Row(1) };
         public MediaItemDto SelectedInboxMedia { get; set; }
+        public int MediaTabIndex { get; set; }
         public string[] MediaInboxModeOptions { get; } = new[] { "待归类", "已忽略" };
         public string MediaInboxMode { get; set; } = "待归类";
         public string MediaInboxTitle => "待归类媒体";

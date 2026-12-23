@@ -254,27 +254,32 @@
                             <WrapPanel x:Name="MediaInboxBatchActionRow" Margin="0,0,0,10" VerticalAlignment="Center">
                                 <StackPanel x:Name="MediaInboxBatchIntroduction" Margin="0,0,4,4">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="批量处理" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
-                                        <TextBlock Margin="7,0,0,0">
-                                            <Hyperlink x:Name="MediaInboxFooterAccessLink" Focusable="True" KeyboardNavigation.IsTabStop="True"
-                                                       Click="OnMediaInboxFooterAccessClick" Foreground="{DynamicResource GscAccentBrush}"
-                                                       AutomationProperties.Name="转到媒体收件箱批量操作"
-                                                       AutomationProperties.HelpText="跳到表格下方的已有操作：清空选择、批次历史、忽略、归类建议或仅重试失败项。不会执行操作。">
-                                                <Run>
-                                                    <Run.Style>
-                                                        <Style TargetType="Run">
-                                                            <Setter Property="Text" Value="更多 ›"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding HasMediaInboxBatchFailures}" Value="True">
-                                                                    <Setter Property="Text" Value="失败项 ›"/>
-                                                                    <Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Run.Style>
-                                                </Run>
-                                            </Hyperlink>
-                                        </TextBlock>
+                                        <TextBlock Text="批量处理" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}"/>
+                                        <ui:Button x:Name="MediaInboxFooterAccessLink" Margin="5,0,0,0" VerticalAlignment="Center"
+                                                   Click="OnMediaInboxFooterAccessClick" Focusable="True" IsTabStop="True"
+                                                   AutomationProperties.Name="转到媒体收件箱批量操作"
+                                                   AutomationProperties.HelpText="跳到表格下方的已有操作：清空选择、批次历史、忽略、归类建议或仅重试失败项。不会执行操作。">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource GscAccentBrush}"/>
+                                                    <Setter Property="FontSize" Value="{DynamicResource GscCaptionFontSize}"/>
+                                                    <Setter Property="Padding" Value="4,1"/>
+                                                    <Setter Property="Content" Value="更多 ›"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasMediaInboxBatchFailures}" Value="True">
+                                                            <Setter Property="Content" Value="失败项 ›"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="infra:AdaptiveThemePaletteFactory.HighContrastActive" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource GscControlStrokeBrush}"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource GscPrimaryTextBrush}"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
                                     </StackPanel>
                                     <TextBlock x:Name="MediaInboxBatchSelectionSummary" HorizontalAlignment="Left" Text="未选择媒体 · Ctrl / Shift 多选" Style="{DynamicResource GscCaptionStyle}" Width="128" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.Name="批量选择摘要" AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,3,0,0"/>
                                 </StackPanel>
@@ -286,14 +291,14 @@
                                             <Style.Triggers><DataTrigger Binding="{Binding MediaInboxMode}" Value="已忽略"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-                                    <Border x:Name="MediaInboxGlobalTargetSummary" Width="160" Height="36" Style="{DynamicResource GscRedesignSubCard}" Padding="8,1" VerticalAlignment="Center" Margin="0,0,4,4" AutomationProperties.Name="媒体收件箱当前全局目标游戏">
+                                    <Border x:Name="MediaInboxGlobalTargetSummary" Width="160" MinHeight="36" Style="{DynamicResource GscRedesignSubCard}" Padding="8,1" VerticalAlignment="Center" Margin="0,0,4,4" AutomationProperties.Name="媒体收件箱当前全局目标游戏">
                                         <Grid VerticalAlignment="Center">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                             <TextBlock Text="归类到" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center" Margin="0,0,7,0"/>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" FontWeight="SemiBold" Foreground="{DynamicResource GscPrimaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="当前全局目标游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding SelectedGame.PlatformDisplay, Mode=OneWay, FallbackValue={x:Null}}"
-                                                           FontSize="10" Foreground="{DynamicResource GscSecondaryTextBrush}"
+                                                           FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}"
                                                            TextTrimming="CharacterEllipsis" AutomationProperties.Name="目标游戏平台"/>
                                             </StackPanel>
                                         </Grid>
@@ -963,7 +968,7 @@
                                 </Border>
                             </Grid>
                         </Border>
-                        <ListBox Grid.Row="3" x:Name="MediaGrid" Tag="FiniteViewport" ItemsSource="{Binding MediaView}" SelectedItem="{Binding SelectedMedia}" SelectionChanged="OnMediaSelectionChanged" SelectionMode="Extended" AutomationProperties.Name="当前游戏媒体列表" BorderThickness="0" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" ScrollViewer.CanContentScroll="True" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox Grid.Row="3" x:Name="MediaGrid" Tag="FiniteViewport" ItemsSource="{Binding MediaView}" SelectedItem="{Binding SelectedMedia}" SelectionChanged="OnMediaSelectionChanged" SelectionMode="Extended" AutomationProperties.Name="当前游戏媒体列表" BorderThickness="0" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" ScrollViewer.CanContentScroll="True" ScrollViewer.VerticalScrollBarVisibility="Visible" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                             <!-- The bootstrap dimensions also provide a finite fallback while the
                                  viewport is being measured. Both modes reuse this recycling panel. -->
                             <ListBox.Resources>

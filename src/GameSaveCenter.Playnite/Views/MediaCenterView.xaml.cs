@@ -601,8 +601,15 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnMediaDisplayModeChanged(object sender, RoutedEventArgs e)
         {
+            // Gallery card height depends on viewport width. An auto scrollbar can
+            // make a nearly full last row fit, disappear, then make that row too tall
+            // again. Keep the existing gallery gutter stable even when it cannot scroll.
+            // Fixed-height list rows have no such feedback and retain automatic scrolling.
+            var list = MediaListMode.IsChecked == true;
+            MediaGrid.SetCurrentValue(ScrollViewer.VerticalScrollBarVisibilityProperty,
+                list ? ScrollBarVisibility.Auto : ScrollBarVisibility.Visible);
             // No requery, collection swap or selection reset: both layouts use the same generator.
-            MediaGrid.ItemTemplate = MediaListMode.IsChecked == true
+            MediaGrid.ItemTemplate = list
                 ? (DataTemplate)MediaGrid.FindResource("MediaLibraryListTemplate")
                 : mediaTileTemplate;
             ResizeMediaCards();
@@ -1350,9 +1357,9 @@ namespace GameSaveCenter.Playnite.Views
                 // compact/fallback layouts still use the page surface below.
                 const double inboxNonTableHeightBudget = 360d;
                 inboxSmallPage = IsSmallInboxPage;
-                var finiteInboxHeight = inboxSmallPage
-                    ? readableGridHeight
-                    : Math.Max(readableGridHeight, height - inboxNonTableHeightBudget);
+                var finiteInboxHeight = Math.Max(readableGridHeight, height - inboxNonTableHeightBudget);
+                if (inboxSmallPage)
+                    finiteInboxHeight = readableGridHeight;
                 MediaInboxGrid.Height = finiteInboxHeight;
                 MediaInboxGrid.MaxHeight = finiteInboxHeight;
                 MediaCurrentScrollSurface.MinHeight = pageViewportHeight;

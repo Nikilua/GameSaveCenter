@@ -1219,6 +1219,9 @@ if ($HistoryVisualArtMode -and $summaryJson.EmbeddedDashboardCaptured) {
 }
 if ($SeedMediaFixture -and $summaryJson.EmbeddedDashboardCaptured) {
     $observed = @()
+    $wideMediaInteractionVerified = $true
+    $requiresWideMediaInteraction = $env:GSC_BLUEPRINT_STAGE -ceq 'after-wide'
+    if ($requiresWideMediaInteraction) { $wideMediaInteractionVerified = $false }
     try {
         $routeEvidence = Join-Path $Output 'workspaces-p2-embedded/workspace-captures.json'
         $routeRows = Get-Content -LiteralPath $routeEvidence -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -1229,12 +1232,33 @@ if ($SeedMediaFixture -and $summaryJson.EmbeddedDashboardCaptured) {
                     (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $routeEvidence) $_.Image) -PathType Leaf)
             }).Count -gt 0) { $observed += $route }
         }
+        if ($requiresWideMediaInteraction) {
+            $wideMediaInteractionVerified = $true
+            foreach ($target in @(@{ Width = 1600; Height = 900 }, @{ Width = 1280; Height = 800 })) {
+                $probe = @($routeRows | Where-Object {
+                    $_.Route -ceq 'media' -and $_.Commit -eq $commit -and
+                    $_.Requested.Width -eq $target.Width -and $_.Requested.Height -eq $target.Height -and
+                    $_.Status -ceq 'captured-exact-content-size' -and $_.FixtureGameSelected -eq $true -and
+                    $_.MediaFixture.Status -ceq 'verified' -and $_.MediaFixture.Interaction.Status -ceq 'verified' -and
+                    $_.Image -ceq "media-$($target.Width)x$($target.Height)-requested.png" -and
+                    (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $routeEvidence) $_.Image) -PathType Leaf)
+                })
+                if ($probe.Count -ne 1) {
+                    $wideMediaInteractionVerified = $false
+                    Write-Warning "实际宽窗媒体交互未通过：$($target.Width)x$($target.Height)；独立原图或只读阶段证据不能替代交互。"
+                }
+            }
+        }
     }
-    catch { Write-Warning "Hosted media route evidence unavailable: $($_.Exception.Message)" }
+    catch {
+        if ($requiresWideMediaInteraction) { $wideMediaInteractionVerified = $false }
+        Write-Warning "Hosted media route evidence unavailable: $($_.Exception.Message)"
+    }
     $runnerMetadata.SyntheticLibrary.MediaVerifiedRoutes = $observed
+    if ($requiresWideMediaInteraction) { $runnerMetadata.SyntheticLibrary.WideMediaInteractionVerified = $wideMediaInteractionVerified }
     $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
     if ($runnerMetadata.SyntheticLibrary.MediaFixture -cne 'verified-private-worker-ipc' -or
-        $observed.Count -ne 2 -or $runnerMetadata.HistoryFixtureShutdown -cne 'graceful') {
+        $observed.Count -ne 2 -or -not $wideMediaInteractionVerified -or $runnerMetadata.HistoryFixtureShutdown -cne 'graceful') {
         Save-HostedHistoryFailureLogTails
         Write-Warning '带数据媒体补验未完成；请检查 Worker、实际媒体行及可见缩略证据。'
         exit 2
