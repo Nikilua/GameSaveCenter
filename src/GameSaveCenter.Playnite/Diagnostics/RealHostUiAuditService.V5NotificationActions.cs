@@ -73,6 +73,8 @@ internal static partial class RealHostUiAuditService
         var opened = false;
         var markInvoked = false;
         var markVerified = false;
+        var uiReadVerified = false;
+        long? markInvokedAtMs = null, workerReadObservedAtMs = null, uiReadObservedAtMs = null;
         var linkedTaskVerified = false;
         var returned = false;
         var cleanupRestored = false;
@@ -211,11 +213,32 @@ internal static partial class RealHostUiAuditService
                 "The precise filtered scope or real bulk-read command changed.");
             Invoke(mark, "将当前筛选结果中的未读通知全部标为已读");
             markInvoked = true;
+            markInvokedAtMs = clock.ElapsedMilliseconds;
+
+            // Observe the actual Worker independently of a possibly stale grid or
+            // delayed ViewModel reload, without invoking or mutating anything again.
+            stage = "observe-exact-worker-read";
+            while (true)
+            {
+                finalReadFlags = ReadFlags(await ReadRecords());
+                if (FlagsMatch(finalReadFlags, true))
+                {
+                    markVerified = true;
+                    workerReadObservedAtMs = clock.ElapsedMilliseconds;
+                    break;
+                }
+                Require(FlagsMatch(finalReadFlags, false), "The private Worker did not preserve all other record statuses.");
+                var remaining = deadline - clock.Elapsed;
+                if (remaining <= TimeSpan.Zero)
+                    throw new TimeoutException("The private Worker never reported the required read change within the audit budget.");
+                await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(remaining.TotalMilliseconds, 120)));
+            }
+
+            stage = "verify-production-read-row";
             await Wait("The exact notification did not become read in the production view.",
                 () => Ready() && InScope(NotificationInboxFilter.AllGames) && SoleSelected(true));
-            finalReadFlags = ReadFlags(await ReadRecords());
-            Require(FlagsMatch(finalReadFlags, true), "The private Worker did not preserve all other record statuses.");
-            markVerified = true;
+            uiReadVerified = true;
+            uiReadObservedAtMs = clock.ElapsedMilliseconds;
             Capture("03-all-after-read");
 
             stage = "open-exact-linked-task";
@@ -313,7 +336,10 @@ internal static partial class RealHostUiAuditService
                 HostPid = hostPid, WorkerPid = workerPid, CandidateWorkerPid = candidateWorkerPid, NativeErrorCode = nativeErrorCode,
                 WorkerImageQuery = "QueryFullProcessImageNameW/PROCESS_QUERY_LIMITED_INFORMATION",
                 SelectedGame = selectedGame, TaskId = taskId, NotificationId = notificationId,
-                MarkVisibleInvoked = markInvoked, ExactWorkerReadChange = markVerified, ExactTaskLink = linkedTaskVerified,
+                MarkVisibleInvoked = markInvoked, MarkVisibleInvokedAtMs = markInvokedAtMs,
+                ExactWorkerReadChange = markVerified, WorkerReadObservedAtMs = workerReadObservedAtMs,
+                ExactProductionReadRow = uiReadVerified, ProductionReadRowObservedAtMs = uiReadObservedAtMs,
+                ExactTaskLink = linkedTaskVerified,
                 ReturnedToSameFilteredNotification = returned, CleanupRestored = cleanupRestored, FocusRestored = focusRestored,
                 ReadStateRestored = false, Before = priorReadFlags, CurrentScope = currentScopeReadFlags, After = finalReadFlags,
                 ElapsedMs = clock.ElapsedMilliseconds, Frames = frames,
@@ -376,7 +402,8 @@ internal static partial class RealHostUiAuditService
         {
             do
             {
-                await Render();
+                try { await Render(); }
+                catch (TimeoutException) { throw new TimeoutException(expectation); }
                 if (test()) return;
             } while (clock.Elapsed < deadline);
             throw new TimeoutException(expectation);

@@ -213,6 +213,9 @@ namespace GameSaveCenter.Playnite.Views
                 // without clipping; any introductory drop hint follows the action row.
                 Grid.SetRow(TrainerToolsToolbar, stackInstalled ? 1 : 0);
                 Grid.SetColumnSpan(TrainerToolsToolbar, stackInstalled ? 2 : 1);
+                TrainerToolsToolbar.HorizontalAlignment = stackInstalled
+                    ? HorizontalAlignment.Stretch
+                    : HorizontalAlignment.Left;
                 Grid.SetRow(TrainerToolsDropHint, stackInstalled ? 2 : 1);
 
                 var hasSelection = TrainerToolsList.SelectedItem != null;

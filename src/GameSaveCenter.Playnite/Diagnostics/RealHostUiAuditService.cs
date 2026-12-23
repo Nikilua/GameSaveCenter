@@ -539,6 +539,14 @@ namespace GameSaveCenter.Playnite.Diagnostics
             {
                 Logger.Warn("Optional notification audit evidence was not available: " + ex.GetType().Name);
             }
+            try
+            {
+                await CaptureV6TrainerDraftTransitionsAsync(dashboard, outputRoot, metadata.ThemeMode);
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
+            {
+                Logger.Warn("Optional V6 draft action evidence was not available: " + ex.GetType().Name);
+            }
         }
 
         private static async System.Threading.Tasks.Task CaptureControlledAtSizeAsync(

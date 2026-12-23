@@ -470,8 +470,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                     || ContainsNotificationSearchValue(item.GameId, search)
                     || ContainsNotificationSearchValue(item.TaskId, search);
             }).ToList();
-            NotificationInboxItems.ReplaceAll(filtered, (left, right) =>
-                string.Equals(left.NotificationId, right.NotificationId, StringComparison.Ordinal));
+            // The same record ID can carry new read state, text, or occurrence metadata.
+            // Keep selection by ID, but publish the current snapshot item to the grid.
+            NotificationInboxItems.ReplaceAll(filtered);
             SelectedNotification = filtered.FirstOrDefault(item =>
                 !string.IsNullOrWhiteSpace(selectedId)
                     && string.Equals(item.NotificationId, selectedId, StringComparison.Ordinal))

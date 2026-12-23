@@ -103,7 +103,7 @@
                             </ui:Button.ContextMenu>
                         </ui:Button>
                     </WrapPanel>
-                    <TextBlock x:Name="TrainerToolsDropHint" Grid.Row="1" Grid.ColumnSpan="2" Text="也可将工具文件或目录拖到此页" VerticalAlignment="Center" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"
+                    <TextBlock x:Name="TrainerToolsDropHint" Grid.Row="1" Grid.ColumnSpan="2" Text="拖入 EXE / CT / LNK / BAT / CMD / PS1 / ZIP 到此页导入（也支持目录）" VerticalAlignment="Center" Margin="0,4,0,0" TextWrapping="Wrap"
                                ToolTip="支持 EXE、CT、LNK、BAT、CMD、PS1、ZIP 或目录。" AutomationProperties.Name="也可将工具文件或目录拖到此页" AutomationProperties.HelpText="支持 EXE、CT、LNK、BAT、CMD、PS1、ZIP 或目录。">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
@@ -226,7 +226,20 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding FileStateDisplay}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding AutoStartDisplay, Mode=OneWay}" HorizontalAlignment="Right" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}"/>
+                                                <TextBlock x:Name="TrainerRowRunMode" HorizontalAlignment="Right" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="{Binding AutoStartDisplay, Mode=OneWay}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Enabled, Mode=OneWay}" Value="False">
+                                                                    <Setter Property="Text" Value="未启用"/>
+                                                                    <Setter Property="ToolTip" Value="此工具不会随游戏自动启动。文件可用时仍可手动启动。"/>
+                                                                    <Setter Property="AutomationProperties.HelpText" Value="此工具不会随游戏自动启动。文件可用时仍可手动启动。"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>
