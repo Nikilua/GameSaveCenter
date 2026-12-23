@@ -64,13 +64,30 @@ namespace GameSaveCenter.Playnite.Settings
         internal static double CaptionWidth(double width) => Math.Min(220, Math.Max(0, width * .38));
     }
 
-    /// <summary>Reads actual WPF rule feedback without indexing an empty validation collection.</summary>
-    public sealed class SettingsValidationErrorTextConverter : IValueConverter
+    /// <summary>Takes the left-aligned header's measured star slot, capped by its XAML MaxWidth.</summary>
+    public sealed class SettingsSearchFieldLayout : Grid
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-            => (value as IEnumerable<ValidationError>)?.FirstOrDefault()?.ErrorContent?.ToString() ?? string.Empty;
+        protected override Size MeasureOverride(Size constraint)
+        {
+            var desired = base.MeasureOverride(constraint);
+            // Do not infer the available column from sibling DesiredSize: those
+            // values do not include the full slot budget and change with save state.
+            return new Size(double.IsInfinity(constraint.Width) ? desired.Width : constraint.Width, desired.Height);
+        }
+    }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-            => Binding.DoNothing;
+    /// <summary>Reads actual WPF rule feedback without indexing an empty validation collection.</summary>
+    public sealed class SettingsValidationErrorTextConverter : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            // The second binding observes Count: WPF can swap errors inside the same collection
+            // by adding the new one before removing the old. Keep the existing first-error priority.
+            var errors = values.Length > 0 ? values[0] as IEnumerable<ValidationError> : null;
+            return errors?.FirstOrDefault()?.ErrorContent?.ToString() ?? string.Empty;
+        }
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
+            => targetTypes.Select(_ => Binding.DoNothing).ToArray();
     }
 }

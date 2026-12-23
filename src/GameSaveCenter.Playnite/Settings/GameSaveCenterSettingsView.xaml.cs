@@ -1680,13 +1680,15 @@ namespace GameSaveCenter.Playnite.Settings
 
         private void OnSettingsPathFieldSizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (!e.WidthChanged || sender is not StackPanel row || row.Children.Count != 2
-                || row.Children[0] is not TextBlock caption || row.Children[1] is not FrameworkElement editor)
+            if (!e.WidthChanged || sender is not Grid field
+                || field.Children.Count == 0 || field.Children[0] is not StackPanel row
+                || row.Children.Count != 2 || row.Children[0] is not TextBlock caption
+                || row.Children[1] is not FrameworkElement editor)
                 return;
 
-            // These eight established path fields remain one native panel with a
-            // real caption and editor. Size the horizontal slots explicitly so
-            // the StackPanel cannot give an editable path unbounded width.
+            // The outer Grid follows the finite form viewport. A horizontal
+            // StackPanel can report the total width of its previously sized
+            // children instead, feeding a wider layout back after a shrink.
             var width = e.NewSize.Width;
             var horizontal = SettingsEditorRow.CanArrangeHorizontally(width);
             row.Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical;
@@ -1705,7 +1707,7 @@ namespace GameSaveCenter.Playnite.Settings
                 editor.ClearValue(WidthProperty);
                 editor.ClearValue(MarginProperty);
             }
-            if (row.Parent is Grid grid && grid.Children.Count == 2 && grid.Children[1] is TextBlock error)
+            if (field.Children.Count == 2 && field.Children[1] is TextBlock error)
                 error.Margin = new Thickness(horizontal ? SettingsEditorRow.CaptionWidth(width) + SettingsEditorRow.SideBySideGap : 0, 4, 0, 0);
         }
 
@@ -1799,23 +1801,6 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsSaveHint.Margin = stackHeaderHint
                 ? new Thickness(0, 12, 0, 0)
                 : new Thickness(14, 0, 0, 0);
-            // Keep the search and reset affordance in a single toolbar row. The
-            // status pill (when it occupies the right column) and the reset button
-            // both participate in that column's measured width, so reserve whichever
-            // is wider before sizing the TextBox. This keeps it inside its star column
-            // at compact widths instead of painting underneath the adjacent action.
-            var resetButtonWidth = Math.Max(SettingsResetDefaultsToggleButton.MinWidth,
-                SettingsResetDefaultsToggleButton.DesiredSize.Width);
-            var saveHintWidth = compact
-                ? 0
-                : SettingsSaveHint.DesiredSize.Width > 0
-                    ? SettingsSaveHint.DesiredSize.Width + SettingsSaveHint.Margin.Left
-                    : SettingsSaveHint.MaxWidth + SettingsSaveHint.Margin.Left;
-            var rightColumnWidth = Math.Max(resetButtonWidth + SettingsResetDefaultsToggleButton.Margin.Left, saveHintWidth);
-            var availableSearchWidth = Math.Max(140, layoutWidth - SettingsHeader.Padding.Left - SettingsHeader.Padding.Right
-                - headerIconSize - SettingsHeaderIcon.Margin.Right - rightColumnWidth - 4);
-            SettingsSearchTextBox.Width = Math.Min(520, availableSearchWidth);
-            SettingsSearchTextBox.MinWidth = Math.Min(260, SettingsSearchTextBox.Width);
             if (compact)
             {
                 Grid.SetRow(SettingsCategoryRail, 0);
