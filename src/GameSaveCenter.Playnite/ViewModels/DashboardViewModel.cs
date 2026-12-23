@@ -1171,7 +1171,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                || !string.Equals(TaskStatusFilter, "全部", StringComparison.Ordinal)
                || !string.Equals(TaskTypeFilter, "全部", StringComparison.Ordinal)
                || !string.Equals(TaskGameFilter, "全部", StringComparison.Ordinal)
-               || !string.IsNullOrWhiteSpace(taskNavigationGameName)
+               || HasTaskNavigationTarget
                || !string.Equals(TaskHistoryRange, "全部时间", StringComparison.Ordinal);
 
         public bool TaskHasActiveFilters
@@ -1185,7 +1185,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 if (!string.Equals(TaskStatusFilter, "全部", StringComparison.Ordinal)) active.Add($"状态：{TaskStatusFilter}");
                 if (!string.Equals(TaskTypeFilter, "全部", StringComparison.Ordinal)) active.Add($"类型：{TaskTypeFilter}");
                 if (!string.Equals(TaskGameFilter, "全部", StringComparison.Ordinal)) active.Add($"游戏：{TaskGameFilter}");
-                if (!string.IsNullOrWhiteSpace(taskNavigationGameName)) active.Add($"诊断目标：{taskNavigationGameName}");
+                if (HasTaskNavigationTarget) active.Add($"诊断目标：{TaskNavigationDisplayName}");
                 if (!string.Equals(TaskHistoryScope, "最近任务", StringComparison.Ordinal)) active.Add(TaskHistoryScope);
                 if (!string.Equals(TaskHistoryRange, "全部时间", StringComparison.Ordinal)) active.Add(TaskHistoryRange);
                 return TaskHasActiveFilters ? "当前：" + string.Join(" · ", active) : "当前未设置额外条件";
@@ -1286,12 +1286,17 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
         }
 
-        public bool HasTaskNavigationTarget => !string.IsNullOrWhiteSpace(taskNavigationGameName);
+        public bool HasTaskNavigationTarget => TaskNavigationScope.IsActive(taskNavigationGameId, taskNavigationGameName);
+
+        private string TaskNavigationDisplayName
+            => string.IsNullOrWhiteSpace(taskNavigationGameName) ? taskNavigationGameId : taskNavigationGameName;
 
         public string TaskNavigationSourceSummary
-            => HasTaskNavigationTarget
-                ? $"已带入游戏“{taskNavigationGameName}”的诊断条件。清除后仅移除该条件，保留搜索、状态、类型和时间筛选。"
-                : string.Empty;
+            => !HasTaskNavigationTarget
+                ? string.Empty
+                : $"诊断目标：“{TaskNavigationDisplayName}”"
+                    + (string.IsNullOrWhiteSpace(taskNavigationGameId) ? " · 仅按诊断名称浏览，未核定游戏 ID。" : " · 仅匹配已核定的游戏 ID。")
+                    + "清除只移除此条件，保留其他筛选。";
 
         private void ClearTaskNavigationTargetIfUserChangedFilter()
         {
@@ -3941,12 +3946,6 @@ namespace GameSaveCenter.Playnite.ViewModels
                 Cursor = cursor ?? string.Empty,
                 Search = TaskSearchText,
                 ExactTaskId = restoringNavigationTaskSelection ? pendingNavigationTaskId : string.Empty,
-                // A finding route is an additional, transient target. Keep the user's
-                // visible game/search/type/time filters intact while narrowing the server
-                // query to the diagnostic game when its name is available.
-                GameName = !string.IsNullOrWhiteSpace(taskNavigationGameName)
-                    ? taskNavigationGameName
-                    : TaskGameFilter == "全部" ? string.Empty : TaskGameFilter,
                 TaskType = TaskTypeFilter == "全部" ? string.Empty : TaskTypeFilter switch
                 {
                     "存档备份" => "Backup",
@@ -3968,6 +3967,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                     _ => new List<TaskState>()
                 }
             };
+            // Match both pages and counts in the Worker, without constraining a
+            // verified game's historic rows to its current display name.
+            TaskNavigationScope.ApplyToQuery(query, taskNavigationGameId, taskNavigationGameName, TaskGameFilter);
             var today = DateTime.Today;
             DateTime? start = taskHistoryRange switch
             {
@@ -5946,9 +5948,13 @@ namespace GameSaveCenter.Playnite.ViewModels
                 };
         }
 
-        private async Task RetryAllTasksAsync()
+        // The confirmation and execution consume one snapshot derived from
+        // exactly the current query result, including any verified navigation scope.
+        private static List<RetryBatchCandidate> CaptureRetryBatchCandidates(
+            IReadOnlyList<TaskStatusDto> currentResult,
+            out int duplicateCount,
+            out int notEligibleCount)
         {
-            var currentResult = TasksView.Cast<TaskStatusDto>().ToList();
             var retryable = currentResult
                 .Where(CanRetryTask)
                 .ToList();
@@ -5961,9 +5967,16 @@ namespace GameSaveCenter.Playnite.ViewModels
                 .Select(x => new RetryBatchCandidate(x))
                 .OrderByDescending(x => x.CreatedUtc)
                 .ToList();
-            var duplicateCount = retryableWithStableId.Count - candidates.Count;
+            duplicateCount = retryableWithStableId.Count - candidates.Count;
             var missingStableIdCount = retryable.Count - retryableWithStableId.Count;
-            var notEligibleCount = currentResult.Count - retryable.Count + missingStableIdCount;
+            notEligibleCount = currentResult.Count - retryable.Count + missingStableIdCount;
+            return candidates;
+        }
+
+        private async Task RetryAllTasksAsync()
+        {
+            var currentResult = TasksView.Cast<TaskStatusDto>().ToList();
+            var candidates = CaptureRetryBatchCandidates(currentResult, out var duplicateCount, out var notEligibleCount);
             if (candidates.Count == 0)
             {
                 StatusMessage = currentResult.Count == 0
@@ -6397,9 +6410,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 && !ContainsTaskSearchValue(task.DetailMessage, search)
                 && !ContainsTaskSearchValue(task.ErrorMessage, search)) return false;
             if (TaskGameFilter != "全部" && !string.Equals(task.GameName, TaskGameFilter, StringComparison.OrdinalIgnoreCase)) return false;
-            if (!string.IsNullOrWhiteSpace(taskNavigationGameName)
-                && !string.Equals(task.GameId, taskNavigationGameId, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(task.GameName, taskNavigationGameName, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!MatchesTaskNavigationTarget(task)) return false;
             if (TaskTypeFilter != "全部" && !string.Equals(task.TaskTypeDisplay, TaskTypeFilter, StringComparison.OrdinalIgnoreCase)) return false;
             return TaskStatusFilter switch
             {
@@ -6419,20 +6430,22 @@ namespace GameSaveCenter.Playnite.ViewModels
             var restored = !string.IsNullOrWhiteSpace(selectedTaskId)
                 ? Tasks.FirstOrDefault(item => string.Equals(item.TaskId, selectedTaskId, StringComparison.OrdinalIgnoreCase))
                 : null;
+            if (restored != null && !MatchesTaskNavigationTarget(restored))
+                restored = null;
             if (restoringNavigationTaskSelection && !string.IsNullOrWhiteSpace(selectedTaskId) && restored == null)
             {
                 SelectedTask = null!;
                 StatusMessage = "返回任务时原任务已不在当前结果中，未替换为其他任务。筛选条件已恢复。";
                 return;
             }
-            if (restored == null && !string.IsNullOrWhiteSpace(taskNavigationGameName))
-                restored = Tasks.FirstOrDefault(MatchesTaskNavigationTarget);
             if (restored == null)
-                restored = SelectionAnchorResolver.Restore(Tasks, null, previousIndex, item => item.TaskId);
+                restored = HasTaskNavigationTarget
+                    ? Tasks.FirstOrDefault(MatchesTaskNavigationTarget)
+                    : SelectionAnchorResolver.Restore(Tasks, null, previousIndex, item => item.TaskId);
 
             SelectedTask = restored!;
-            if (!string.IsNullOrWhiteSpace(taskNavigationGameName) && restored == null)
-                StatusMessage = $"未找到“{taskNavigationGameName}”的失败任务记录；已保留当前筛选条件。";
+            if (HasTaskNavigationTarget && restored == null)
+                StatusMessage = "未找到诊断目标的失败任务记录；已保留当前筛选条件。";
         }
 
         private static string? BuildFindingSelectionKey(ValidationFindingDto? finding)
@@ -6449,9 +6462,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         }
 
         private bool MatchesTaskNavigationTarget(TaskStatusDto task)
-            => !string.IsNullOrWhiteSpace(taskNavigationGameName)
-               && (string.Equals(task.GameId, taskNavigationGameId, StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(task.GameName, taskNavigationGameName, StringComparison.OrdinalIgnoreCase));
+            => TaskNavigationScope.Includes(task, taskNavigationGameId, taskNavigationGameName);
 
         private static bool ContainsTaskSearchValue(string? value, string search)
         {

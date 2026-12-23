@@ -48,12 +48,18 @@ namespace GameSaveCenter.Playnite.Views
                 if (uiAnimationsEnabled == value) return;
                 uiAnimationsEnabled = value;
                 foreach (var bar in liveProgressBars)
-                    UpdateProgressFill(bar, null, bar.DataContext as TaskStatusDto);
+                    UpdateProgressFill(bar, null, ReadProgressTask(bar));
             }
         }
 
         private bool uiAnimationsEnabled;
         private readonly HashSet<ProgressBar> liveProgressBars = new HashSet<ProgressBar>();
+        private static readonly DependencyPropertyDescriptor ProgressTaskInput =
+            DependencyPropertyDescriptor.FromProperty(FrameworkElement.TagProperty, typeof(ProgressBar));
+        private TaskStatusDto? lastInspectorProgressTask;
+
+        private static TaskStatusDto? ReadProgressTask(ProgressBar bar)
+            => bar.Tag as TaskStatusDto ?? bar.DataContext as TaskStatusDto;
 
         private bool CanAnimateCell(FrameworkElement cell)
             => cell.IsLoaded && cell.IsVisible && IsInspectorMotionEnabled
@@ -76,15 +82,33 @@ namespace GameSaveCenter.Playnite.Views
         private void OnTaskProgressLoaded(object sender, RoutedEventArgs e)
         {
             var bar = (ProgressBar)sender;
-            liveProgressBars.Add(bar);
-            UpdateProgressFill(bar, null, bar.DataContext as TaskStatusDto);
+            var added = liveProgressBars.Add(bar);
+            if (added && ReferenceEquals(bar, TaskInspectorLiveProgress))
+            {
+                lastInspectorProgressTask = ReadProgressTask(bar);
+                ProgressTaskInput.AddValueChanged(bar, OnInspectorProgressTaskChanged);
+            }
+            UpdateProgressFill(bar, null, ReadProgressTask(bar));
         }
 
         private void OnTaskProgressUnloaded(object sender, RoutedEventArgs e)
         {
             var bar = (ProgressBar)sender;
-            liveProgressBars.Remove(bar);
+            var removed = liveProgressBars.Remove(bar);
+            if (removed && ReferenceEquals(bar, TaskInspectorLiveProgress))
+            {
+                ProgressTaskInput.RemoveValueChanged(bar, OnInspectorProgressTaskChanged);
+                lastInspectorProgressTask = null;
+            }
             UpdateProgressFill(bar, null, null);
+        }
+
+        private void OnInspectorProgressTaskChanged(object? sender, EventArgs e)
+        {
+            if (sender is not ProgressBar bar) return;
+            var prior = lastInspectorProgressTask;
+            lastInspectorProgressTask = ReadProgressTask(bar);
+            UpdateProgressFill(bar, prior, lastInspectorProgressTask);
         }
 
         private void OnTaskProgressChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -95,7 +119,7 @@ namespace GameSaveCenter.Playnite.Views
             // The track's inner clip owns only the fill. Keep Value, the automation
             // peer and label synchronous; never animate the indeterminate sweep.
             bar.IsIndeterminate = after?.State == TaskState.Running && after.ProgressDisplay == "—"
-                && bar.IsLoaded && IsInspectorMotionEnabled;
+                && !after.IsCancellationPending && bar.IsLoaded && IsInspectorMotionEnabled;
             if (VisualTreeHelper.GetChildrenCount(bar) == 0 || !(bar.Template?.FindName("PART_Indicator", bar) is FrameworkElement indicator)
                 || !(indicator.Parent is Grid clip) || clip.Children.Count != 1) return;
             var scale = clip.RenderTransform as ScaleTransform;

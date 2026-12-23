@@ -13,6 +13,18 @@ namespace GameSaveCenter.Playnite.ViewModels
         public const string AllGames = "全部游戏";
         public const string CurrentGame = "当前游戏";
 
+        public static string DescribeScope(string? scope, GameStatusDto? selectedGame)
+        {
+            // The currently selected shell game is not a filter in AllGames.
+            if (!string.Equals(scope, CurrentGame, StringComparison.Ordinal))
+                return "全部游戏 · 包含未关联游戏的通知";
+            if (string.IsNullOrWhiteSpace(selectedGame?.PlayniteId))
+                return "当前没有已选游戏；此范围暂时为空。";
+            var game = selectedGame!;
+            var name = string.IsNullOrWhiteSpace(game.Name) ? "未命名游戏" : game.Name;
+            return $"当前游戏：{name} · {game.PlatformDisplay} · 按 Playnite 游戏 ID 匹配";
+        }
+
         public static bool Matches(
             NotificationRecordDto record,
             string? severity,

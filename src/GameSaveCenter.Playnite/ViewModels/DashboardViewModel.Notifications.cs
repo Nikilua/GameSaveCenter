@@ -213,11 +213,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         public bool HasSelectedNotificationScopeGame => !string.IsNullOrWhiteSpace(SelectedGame?.PlayniteId);
         public bool CanShowAllGamesFromNotificationEmptyState
             => string.Equals(NotificationGameScopeFilter, NotificationInboxFilter.CurrentGame, StringComparison.Ordinal);
-        public string NotificationGameScopeDescription => HasSelectedNotificationScopeGame
-            ? $"当前游戏：{SelectedGame.Name} · 使用 Playnite 游戏 ID 匹配"
-            : string.Equals(NotificationGameScopeFilter, NotificationInboxFilter.CurrentGame, StringComparison.Ordinal)
-                ? "当前没有已选游戏；此范围暂时为空。"
-                : "选择游戏后可以按稳定 ID 查看对应通知。";
+        public string NotificationGameScopeDescription
+            => NotificationInboxFilter.DescribeScope(NotificationGameScopeFilter, SelectedGame);
 
         partial void OnNotificationInboxInitialize()
         {
