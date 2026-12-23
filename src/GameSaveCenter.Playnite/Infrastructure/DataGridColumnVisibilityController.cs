@@ -174,19 +174,21 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 result.Style = menuStyle;
 
             var itemStyle = button.TryFindResource("GscColumnPickerMenuItemStyle") as Style;
+            var requiredLabels = new List<string>();
             foreach (var entry in entries.OrderBy(item => item.Column.DisplayIndex))
             {
                 var label = GetHeaderText(entry.Column, entry.Key);
+                var header = entry.IsRequired ? label + "（必要列）" : label;
                 var item = new MenuItem
                 {
-                    Header = label,
+                    Header = header,
                     IsCheckable = true,
                     IsEnabled = !entry.IsRequired,
                     StaysOpenOnClick = true,
                     Tag = entry,
                     Style = itemStyle
                 };
-                AutomationProperties.SetName(item, entry.IsRequired ? label + "（必要列）" : label);
+                AutomationProperties.SetName(item, header);
                 AutomationProperties.SetHelpText(
                     item,
                     entry.IsRequired
@@ -194,6 +196,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                         : "勾选显示此列，取消勾选隐藏此列。新版本增加的列默认显示。");
                 if (entry.IsRequired)
                 {
+                    requiredLabels.Add(label);
                     item.ToolTip = "用于识别对象或状态，始终保持显示。";
                     ToolTipService.SetShowOnDisabled(item, true);
                 }
@@ -202,6 +205,9 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 result.Items.Add(item);
             }
 
+            AutomationProperties.SetName(result, "选择显示的列");
+            AutomationProperties.SetHelpText(result,
+                $"{string.Join("、", requiredLabels)}始终显示。勾选或取消勾选其他列可调整显示内容。");
             result.Items.Add(new Separator());
             resetMenuItem = new MenuItem
             {
