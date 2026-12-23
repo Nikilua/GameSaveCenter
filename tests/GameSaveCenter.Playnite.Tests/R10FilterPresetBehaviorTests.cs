@@ -345,6 +345,42 @@ public sealed class R10FilterPresetBehaviorTests
         Assert.Contains("MediaInboxMode = preset.MediaInboxMode", implementation, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Task", "Delete")]
+    [InlineData("Task", "Rename")]
+    [InlineData("Media", "Delete")]
+    [InlineData("Media", "Rename")]
+    public async Task ChangingPresetWhileConfirmingKeepsTheNewSelection(string workspace, string action)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var original = new FilterPresetDefinition { Name = "原预设" };
+        var other = new FilterPresetDefinition { Name = "另一预设" };
+        var items = new ObservableCollection<FilterPresetDefinition> { original, other };
+        SetAutoPropertyBackingField(dashboard, workspace + "FilterPresets", items);
+        var selection = "selected" + workspace + "FilterPreset";
+        SetField(dashboard, selection, original);
+        SetField(dashboard, workspace.ToLowerInvariant() + "FilterPresetNameDraft", "新名称");
+        var confirmation = new TaskCompletionSource<bool>();
+        var prompt = string.Empty;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, message, _, _, _) =>
+        {
+            prompt = message;
+            return confirmation.Task;
+        };
+        var mutation = typeof(DashboardViewModel).GetMethod(action + workspace + "FilterPresetAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        var pending = (Task)mutation!.Invoke(dashboard, null)!;
+        Assert.False(pending.IsCompleted);
+        Assert.Equal(workspace == "Task" && action == "Delete", prompt.Contains("默认视图的筛选条件"));
+        SetField(dashboard, selection, other);
+        confirmation.SetResult(true);
+        await pending;
+        Assert.Same(other, GetField(dashboard, selection));
+        Assert.Equal(2, items.Count);
+        Assert.Same(original, items[0]);
+        Assert.Contains(action == "Delete" ? "未删除" : "未重命名", dashboard.StatusMessage);
+    }
+
     private static async Task AssertCancelledPresetMutationIsUnchanged(string methodName, string expectedTitle, string expectedConfirmText, bool expectedDangerous, string draft)
     {
         var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));

@@ -187,8 +187,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             var preset = TaskFilterPresets.FirstOrDefault(item => string.Equals(item.Id, presetId, StringComparison.Ordinal));
             if (preset == null)
             {
-                StatusMessage = "视图关联的任务筛选预设已不存在，保留当前筛选条件。";
                 RestoreDefaultTaskFiltersForView();
+                StatusMessage = "关联的任务筛选预设已不存在，已使用默认视图的筛选条件。可选择其他预设后保存视图。";
                 return;
             }
             SelectedTaskFilterPreset = preset;
@@ -360,8 +360,20 @@ namespace GameSaveCenter.Playnite.ViewModels
                     StatusMessage = $"已有同名{workspaceName}筛选预设，请使用其他名称。";
                     return;
                 }
-                if (!await ConfirmFilterPresetMutationAsync("重命名筛选预设", $"是否将“{selected.Name}”重命名为“{name}”？", "重命名", "取消").ConfigureAwait(true))
+                var originalName = selected.Name;
+                if (!await ConfirmFilterPresetMutationAsync("重命名筛选预设", $"是否将“{originalName}”重命名为“{name}”？", "重命名", "取消").ConfigureAwait(true))
                     return;
+                var currentDraft = ReferenceEquals(presets, TaskFilterPresets) ? TaskFilterPresetNameDraft : MediaFilterPresetNameDraft;
+                if (!IsCurrentPreset(presets, selected, originalName) || NormalizePresetName(currentDraft) != name)
+                {
+                    StatusMessage = "所选预设或输入的名称已更改，未重命名。请核对后重试。";
+                    return;
+                }
+                if (presets.Any(x => !ReferenceEquals(x, selected) && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    StatusMessage = $"已有同名{workspaceName}筛选预设，请使用其他名称。";
+                    return;
+                }
 
                 var renamed = selected.Clone();
                 renamed.Name = name;
@@ -395,8 +407,17 @@ namespace GameSaveCenter.Playnite.ViewModels
             try
             {
                 if (selected == null) return;
-                if (!await ConfirmFilterPresetMutationAsync("删除筛选预设", $"是否删除{workspaceName}筛选预设“{selected.Name}”？此操作不可自动恢复。", "删除", "取消", true).ConfigureAwait(true))
+                var originalName = selected.Name;
+                var impact = ReferenceEquals(presets, TaskFilterPresets)
+                    ? "再次打开关联视图时，将使用默认视图的筛选条件。"
+                    : string.Empty;
+                if (!await ConfirmFilterPresetMutationAsync("删除筛选预设", $"是否删除{workspaceName}筛选预设“{originalName}”？{impact}此操作不可自动恢复。", "删除", "取消", true).ConfigureAwait(true))
                     return;
+                if (!IsCurrentPreset(presets, selected, originalName))
+                {
+                    StatusMessage = "所选筛选预设已更改，未删除。请核对后重试。";
+                    return;
+                }
 
                 var index = presets.IndexOf(selected);
                 presets.Remove(selected);
@@ -409,6 +430,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ReportDashboardFailure(error, true);
             }
         }
+
+        private bool IsCurrentPreset(ObservableCollection<FilterPresetDefinition> presets, FilterPresetDefinition selected, string originalName)
+            => ReferenceEquals(selected, ReferenceEquals(presets, TaskFilterPresets) ? SelectedTaskFilterPreset : SelectedMediaFilterPreset)
+                && presets.Contains(selected) && selected.Name == originalName;
 
         private void PersistFilterPresets()
         {
