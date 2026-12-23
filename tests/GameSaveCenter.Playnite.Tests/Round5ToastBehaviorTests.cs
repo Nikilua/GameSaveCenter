@@ -310,10 +310,23 @@ public sealed class Round5ToastBehaviorTests
                 }
                 else close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, close));
                 Assert.Same(action, Keyboard.FocusedElement);
+                Assert.True(Hits(action, center));
+                Assert.False(close.IsEnabled);
                 PumpDispatcherFor(TimeSpan.FromMilliseconds(450));
                 Assert.True(Hits(action, center));
                 Assert.Empty(host.Children);
                 Assert.Same(action, Keyboard.FocusedElement);
+
+                var show = typeof(DashboardView).GetMethod("ShowToast", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                void Notify(int i) => show.Invoke(dashboard, new object[] { $"通知 {i}", "测试", UiNotificationKind.Information, "", false });
+                Notify(1);
+                host.UpdateLayout();
+                var first = Assert.Single(host.Children.OfType<Border>());
+                var firstClose = Assert.Single(((Grid)first.Child).Children.OfType<Button>());
+                Assert.True(firstClose.Focus());
+                for (int i = 2; i <= 5; i++) Notify(i);
+                Assert.Equal(new[] { "通知 5", "通知 4", "通知 3", "通知 1" }, host.Children.OfType<Border>().Select(GetToastTitle));
+                Assert.Same(firstClose, Keyboard.FocusedElement);
             }
             catch (Exception ex) { failure = ex; }
             finally { window?.Close(); }

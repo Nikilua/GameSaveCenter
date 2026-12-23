@@ -1687,8 +1687,10 @@ namespace GameSaveCenter.Playnite.Views
                 foreach (var existingCard in existingCards)
                     AnimateToastReflow(existingCard, -insertedHeight);
             }
-            while (ToastHost.Children.Count > 4 && ToastHost.Children[ToastHost.Children.Count - 1] is Border expired)
+            while (ToastHost.Children.Count > 4)
             {
+                var expired = ToastHost.Children.OfType<Border>().LastOrDefault(item => !item.IsKeyboardFocusWithin);
+                if (expired == null) break;
                 RemoveToast(expired);
             }
             timer.Start();
@@ -1733,6 +1735,8 @@ namespace GameSaveCenter.Playnite.Views
         {
             StopToastTimer(card, timer);
             if (!ToastHost.Children.Contains(card)) return;
+            card.IsHitTestVisible = false;
+            card.IsEnabled = false;
             if (!MotionEnabled)
             {
                 RemoveToast(card);
