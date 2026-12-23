@@ -612,7 +612,7 @@
                             </ui:Button>
                             <StackPanel Grid.Row="2" VerticalAlignment="Top">
                                 <Border Height="{DynamicResource GscTableHeaderHeight}" IsHitTestVisible="False"/>
-                                <Border x:Name="SaveHistoryEmptyStateSurface" HorizontalAlignment="Center" Margin="8,14,8,0" MaxWidth="480" AutomationProperties.Name="暂无存档历史">
+                                <Border x:Name="SaveHistoryEmptyStateSurface" HorizontalAlignment="Center" Margin="8,14,8,0" MaxWidth="480" AutomationProperties.LabeledBy="{Binding ElementName=SaveHistoryEmptyStateText}">
                                     <Border.Style>
                                         <Style TargetType="Border" BasedOn="{StaticResource GscRedesignEmptyStateSurface}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -622,9 +622,31 @@
                                         </Style>
                                     </Border.Style>
                                     <StackPanel HorizontalAlignment="Center">
-                                        <TextBlock x:Name="SaveHistoryEmptyStateText" Text="暂无存档历史" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
-                                        <TextBlock Text="先扫描当前游戏的存档路径，查看可用位置。扫描不会创建备份或改动已有版本。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
-                                        <ui:Button x:Name="SaveHistoryEmptyStateScanButton" Content="立即扫描存档路径" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding DetectPathsCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="扫描当前游戏的存档路径" AutomationProperties.HelpText="读取当前游戏的存档路径候选，不创建备份，也不会改动已有版本。"/>
+                                        <TextBlock x:Name="SaveHistoryEmptyStateText" TextAlignment="Center" TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource GscSectionTitleStyle}">
+                                                    <Setter Property="Text" Value="暂无存档历史"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                            <Setter Property="Text" Value="请先在页面顶部选择游戏"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel>
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <TextBlock Text="扫描存档路径可查看可用位置，不会创建备份。首次备份后，版本会显示在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            <ui:Button x:Name="SaveHistoryEmptyStateScanButton" Content="立即扫描存档路径" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding DetectPathsCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="扫描当前游戏的存档路径" AutomationProperties.HelpText="读取当前游戏的存档路径候选，不创建备份，也不会改动已有版本。"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </Border>
                                 <Border x:Name="SaveHistoryNoResultsEmptyState" HorizontalAlignment="Center" Margin="8,14,8,0" MaxWidth="480" AutomationProperties.Name="没有匹配的存档版本">
@@ -656,6 +678,15 @@
                                 </ui:WorkspaceStatePresenter.Style>
                             </ui:WorkspaceStatePresenter>
                             <Grid x:Name="SaveHistoryFooterGrid" Grid.Row="3" Margin="0,8,8,0">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SaveHistoryHasNoRecords}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding BackupHistoryHasNoFilterResults}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding SaveHistoryStateOverlayVisible}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <Border x:Name="SaveHistoryRestoreAvailabilityHint" Grid.Column="0" Style="{DynamicResource GscActionAvailabilityHintBubble}" Padding="10,8" Margin="0,0,8,0">
                                     <Grid>
@@ -676,8 +707,8 @@
                                 </Border>
                             </Grid>
                             <WrapPanel x:Name="SaveHistoryFooterActions" Grid.Row="4" Margin="0,4,0,0" AutomationProperties.Name="历史版本定位与分页">
-                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="最近版本" Command="{Binding JumpToRecentBackupCommand}" Margin="0,0,8,4" ToolTip="选择当前日期范围内最新的版本" AutomationProperties.Name="跳到最近历史版本"/>
-                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="较早版本" Command="{Binding JumpToEarlierBackupCommand}" Margin="0,0,8,4" ToolTip="选择当前已载入日期范围内最早的版本" AutomationProperties.Name="跳到较早历史版本"/>
+                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="最近版本" Command="{Binding JumpToRecentBackupCommand}" Visibility="{Binding Visibility, ElementName=SaveHistoryFooterGrid}" Margin="0,0,8,4" ToolTip="选择当前日期范围内最新的版本" AutomationProperties.Name="跳到最近历史版本"/>
+                                <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="较早版本" Command="{Binding JumpToEarlierBackupCommand}" Visibility="{Binding Visibility, ElementName=SaveHistoryFooterGrid}" Margin="0,0,8,4" ToolTip="选择当前已载入日期范围内最早的版本" AutomationProperties.Name="跳到较早历史版本"/>
                                 <ui:Button x:Name="SaveHistoryPageMoreButton" Margin="0,0,8,4" Content="加载更早版本" Command="{Binding LoadMoreBackupHistoryCommand}" ToolTip="按创建时间继续载入下一段历史；已选版本会保持不变。" AutomationProperties.Name="加载更早的备份历史" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}">
                                     <ui:Button.Style>
                                         <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">

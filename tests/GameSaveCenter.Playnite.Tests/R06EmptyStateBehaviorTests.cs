@@ -48,6 +48,10 @@ public sealed class R06EmptyStateBehaviorTests
                 var historyEmptySurface = (Border)view.FindName("SaveHistoryEmptyStateSurface")!;
                 var historyEmpty = (TextBlock)view.FindName("SaveHistoryEmptyStateText")!;
                 var historyScanButton = (Button)view.FindName("SaveHistoryEmptyStateScanButton")!;
+                var footer = (Grid)view.FindName("SaveHistoryFooterGrid")!;
+                var jumps = ((WrapPanel)view.FindName("SaveHistoryFooterActions")!).Children.OfType<Button>()
+                    .Where(button => button.Content is "最近版本" or "较早版本").ToArray();
+                Assert.Equal(2, jumps.Length);
                 var historyNoResults = (Border)view.FindName("SaveHistoryNoResultsEmptyState")!;
                 var clearHistoryFilters = (Button)view.FindName("SaveHistoryClearFiltersButton")!;
                 var candidateEmpty = (TextBlock)view.FindName("SaveCandidateEmptyStateText")!;
@@ -71,6 +75,18 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.Equal(Visibility.Collapsed, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Visible, historyEmptySurface.Visibility);
+                Assert.Equal(Visibility.Collapsed, footer.Visibility);
+                state.SelectGame(null);
+                PumpLayout(window);
+                Assert.Contains("选择游戏", historyEmpty.Text);
+                Assert.Same(historyEmpty, AutomationProperties.GetLabeledBy(historyEmptySurface));
+                Assert.False(historyScanButton.IsVisible);
+                Assert.All(jumps, button => Assert.Equal(Visibility.Collapsed, button.Visibility));
+                Assert.False(historyScanButton.Focus());
+                AssertBelowHeaders(history, historyEmptySurface);
+                state.SelectGame(new { Name = "测试游戏" });
+                PumpLayout(window);
+                Assert.True(historyScanButton.IsVisible);
                 Assert.Contains("暂无存档历史", historyEmpty.Text);
                 AssertBelowHeaders(history, historyEmptySurface);
                 window.Width = 1440;
@@ -96,6 +112,7 @@ public sealed class R06EmptyStateBehaviorTests
                 state.SetState("Error", historyOverlay: true, candidateOverlay: true);
                 PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
+                Assert.Equal(Visibility.Collapsed, footer.Visibility);
                 Assert.Equal(Visibility.Visible, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidateEmpty.Visibility);
@@ -129,8 +146,10 @@ public sealed class R06EmptyStateBehaviorTests
 
                 state.SetHistoryFilterEmpty(true);
                 PumpLayout(window);
+                Assert.Equal(Visibility.Collapsed, footer.Visibility);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Visible, historyNoResults.Visibility);
+                Assert.All(jumps, button => Assert.Equal(Visibility.Collapsed, button.Visibility));
                 AssertBelowHeaders(history, historyNoResults);
                 Assert.Equal(Visibility.Visible, clearHistoryFilters.Visibility);
                 Assert.Same(state.ClearBackupHistoryFiltersCommand, clearHistoryFilters.Command);
@@ -149,6 +168,8 @@ public sealed class R06EmptyStateBehaviorTests
                 clearHistoryFilters.Command!.Execute(null);
                 PumpLayout(window);
                 Assert.Equal(1, state.ClearHistoryFiltersCount);
+                Assert.Equal(Visibility.Visible, footer.Visibility);
+                Assert.All(jumps, button => Assert.Equal(Visibility.Visible, button.Visibility));
                 Assert.Equal(Visibility.Collapsed, historyNoResults.Visibility);
                 Assert.True(history.IsKeyboardFocusWithin);
             }
@@ -235,7 +256,12 @@ public sealed class R06EmptyStateBehaviorTests
         public int SaveTabIndex { get; set; }
         public ObservableCollection<BackupVersionDto> Backups { get; } = new ObservableCollection<BackupVersionDto>();
         public ObservableCollection<SavePathCandidateDto> SaveCandidates { get; } = new ObservableCollection<SavePathCandidateDto>();
-        public object? SelectedGame => null;
+        public object? SelectedGame { get; private set; } = new { Name = "测试游戏" };
+        public void SelectGame(object? game)
+        {
+            SelectedGame = game;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedGame)));
+        }
         public object? SelectedBackup { get; set; }
         public object? SelectedCandidate { get; set; }
         public ICommand LoadDetailsCommand { get; }
