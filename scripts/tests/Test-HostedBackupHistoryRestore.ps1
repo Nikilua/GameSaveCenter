@@ -63,6 +63,34 @@ $profile = Join-Path $temp "backup-smoke-$runKey"
 $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
 if (-not $marker.Created) { throw 'Not a fresh profile.' }
 $profile = $marker.Path
+if ($Round4EqualCurrentRestore -or $Round3ColdProcess) {
+    # These probes inspect the empty archive before Worker startup is guaranteed.
+    # Seed only the archive directory of this one disposable, already marked run.
+    $expectedProfile = [IO.Path]::GetFullPath((Join-Path $root ".tmp/backup-smoke-$runKey"))
+    $expectedMarker = [IO.Path]::GetFullPath((Join-Path $expectedProfile '.gsc-playnite-audit-profile.json'))
+    if (-not [string]::Equals($profile, $expectedProfile, [StringComparison]::OrdinalIgnoreCase) -or
+        -not [string]::Equals($marker.MarkerPath, $expectedMarker, [StringComparison]::OrdinalIgnoreCase) -or
+        [System.Management.Automation.WildcardPattern]::ContainsWildcardCharacters($profile)) {
+        throw 'Refusing to seed an unverified fixture archive profile.'
+    }
+    $verifiedMarker = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $expectedMarker -ScopeRootName '.tmp'
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+    $profileProof = Get-Content -LiteralPath $verifiedMarker -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($profileProof.SchemaVersion -ne 2 -or $profileProof.CreatedBy -cne 'backup-smoke-ci' -or
+        $profileProof.ProfileId -ne $marker.ProfileId -or $profileProof.ProfilePath -ne $expectedProfile -or
+        $profileProof.RepositoryRoot -ne $root) {
+        throw 'Refusing to seed an unverified fixture archive profile.'
+    }
+    $fixtureArchives = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path (Join-Path $profile 'fixture-saves') -ScopeRootName '.tmp'
+    if (@([IO.Directory]::GetFileSystemEntries($profile) | Where-Object { [IO.Path]::GetFileName($_) -ieq 'fixture-saves' }).Count -ne 0) {
+        throw 'Refusing to reuse a pre-existing fixture archive path.'
+    }
+    $createdArchive = New-Item -ItemType Directory -Path $profile -Name 'fixture-saves'
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+    if ($createdArchive.FullName -ne $fixtureArchives -or [IO.Directory]::GetFileSystemEntries($fixtureArchives).Length -ne 0) {
+        throw 'The verified fixture archive directory must be new and empty.'
+    }
+}
 $artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } elseif ($Round4EqualCurrentRestore) { 'round4-equal-restore' } elseif ($Round3DualRestore) { 'round3-dual-restore' } elseif ($Round3ColdProcess) { 'round3-cold-process' } else { 'backup-smoke' }
 $evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/$artifactPrefix-$runKey")).FullName
 $evidence = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $evidence -ScopeRootName 'artifacts'

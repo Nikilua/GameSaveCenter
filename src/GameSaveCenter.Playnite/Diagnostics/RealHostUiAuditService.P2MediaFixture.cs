@@ -92,7 +92,7 @@ internal static partial class RealHostUiAuditService
 
     private static async Task<object> ObserveHostedMediaRowsAsync(
         DashboardView dashboard, UserControl view, string route, Guid game, JObject fixture,
-        Action<string> record, Func<bool> captureBeforeWideInteraction)
+        Action<string> record, Action<string, object> recordViewport, Func<bool> captureBeforeWideInteraction)
     {
         var inbox = route == "inbox";
         var controlName = inbox ? "MediaInboxGrid" : "MediaGrid";
@@ -146,13 +146,21 @@ internal static partial class RealHostUiAuditService
                 && summary.TotalBytes == (long?)expectedSummary?["totalBytes"];
             var visibleThumbnails = rows.Count(row => row.VisibleDecodedThumbnail);
             var verified = selected && matches && summaryMatches && visibleThumbnails > 0;
+            if (verified && !inbox && control is ListBox observedGallery)
+                recordViewport("gallery-viewport-in-resized-host", DescribeHostedGalleryViewport(observedGallery));
             // Run real bound controls only on wide captures. Narrow capture must remain at
             // the first viewport even though most fixture rows are intentionally virtualized.
             if (verified && !inbox && dashboard.ActualWidth >= 1200 && control is ListBox list)
             {
                 record("wide-rows-verified-before-interaction");
                 imageCapturedBeforeInteraction = captureBeforeWideInteraction();
-                (probePassed, interaction) = await ProbeHostedMediaControlsAsync(dashboard, view, list, expected, fixture, record);
+                (probePassed, interaction) = await ProbeHostedMediaControlsAsync(dashboard, view, list, expected, fixture, record, recordViewport);
+                if (probePassed && imageCapturedBeforeInteraction
+                    && Math.Abs(dashboard.ActualWidth - 1600d) <= 2d && Math.Abs(dashboard.ActualHeight - 900d) <= 2d)
+                {
+                    try { await ObserveHostedGalleryHeightChangeAsync(dashboard, list, game, record, recordViewport); }
+                    catch (InvalidOperationException) { record("gallery-height-bracket-window-unavailable"); }
+                }
             }
             evidence = new { Status = verified && probePassed ? "verified" : "row-summary-thumbnail-or-interaction-unverified",
                 Control = controlName, ExpectedRows = expected.Count, Rows = rows, SelectedGameMatches = selected,
@@ -169,8 +177,103 @@ internal static partial class RealHostUiAuditService
         return evidence;
     }
 
+    private static object DescribeHostedGalleryViewport(ListBox list)
+    {
+        try { return DescribeHostedGalleryViewportCore(list); }
+        catch (InvalidOperationException) { return new { Status = "viewport-no-longer-mounted" }; }
+    }
+
+    private static object DescribeHostedGalleryViewportCore(ListBox list)
+    {
+        static double? Finite(double value) => double.IsNaN(value) || double.IsInfinity(value) ? (double?)null : value;
+        var panel = FindVisualChildren<VirtualizingWrapPanel>(list).FirstOrDefault(candidate => candidate.IsLoaded && candidate.IsVisible);
+        var owner = panel?.ScrollOwner;
+        var presenter = owner?.Template?.FindName("PART_ScrollContentPresenter", owner) as ScrollContentPresenter;
+        if (owner != null && presenter == null)
+        {
+            var candidates = FindVisualChildren<ScrollContentPresenter>(owner)
+                .Where(candidate => ReferenceEquals(candidate.TemplatedParent, owner)).Take(2).ToArray();
+            if (candidates.Length == 1) presenter = candidates[0];
+        }
+        var lastIndex = list.Items.Count - 1;
+        var last = lastIndex >= 0 ? list.ItemContainerGenerator.ContainerFromIndex(lastIndex) as FrameworkElement : null;
+        double? lastTop = null, lastBottom = null;
+        if (last?.IsVisible == true && presenter?.IsVisible == true)
+        {
+            try
+            {
+                var clip = last.TransformToAncestor(presenter);
+                lastTop = Finite(clip.Transform(new Point(0, 0)).Y);
+                lastBottom = Finite(clip.Transform(new Point(0, last.ActualHeight)).Y);
+            }
+            catch (InvalidOperationException) { /* detached by the ordinary virtualizing generator */ }
+        }
+        return new
+        {
+            List = new { Height = Finite(list.Height), list.ActualHeight, list.ActualWidth, list.MinHeight,
+                MaxHeight = Finite(list.MaxHeight), list.IsMeasureValid, list.IsArrangeValid, Rows = list.Items.Count },
+            Panel = panel == null ? null : new { panel.ActualHeight, panel.ViewportWidth, panel.ViewportHeight,
+                panel.ExtentHeight, panel.ItemWidth, panel.ItemHeight, panel.VerticalSpacing, panel.VerticalOffset },
+            Owner = owner == null ? null : new { owner.ActualHeight, owner.ViewportHeight, owner.ExtentHeight,
+                owner.ScrollableHeight, owner.VerticalOffset, VerticalBar = owner.VerticalScrollBarVisibility.ToString() },
+            Presenter = presenter == null ? null : new { presenter.IsVisible, presenter.ActualWidth, presenter.ActualHeight },
+            LastCard = new { Realized = last != null, Selected = lastIndex >= 0 && list.SelectedIndex == lastIndex,
+                Visible = last?.IsVisible, TopInPresenter = lastTop, BottomInPresenter = lastBottom,
+                EntireHeightInPresenter = presenter?.IsVisible == true && lastTop.HasValue && lastBottom.HasValue
+                    && lastBottom.Value > lastTop.Value && lastTop.Value >= -.5 && lastBottom.Value <= presenter.ActualHeight + .5 }
+        };
+    }
+
+    // Only the already verified 1600×900 synthetic embedded sample reaches this.
+    // Resize the same real Playnite window, not the ListBox's controlled height.
+    // Diagnostics are independent of all existing screenshot and action gates.
+    private static async Task ObserveHostedGalleryHeightChangeAsync(
+        DashboardView dashboard, ListBox list, Guid fixtureGame, Action<string> record, Action<string, object> recordViewport)
+    {
+        var window = Window.GetWindow(dashboard);
+        const double delta = 72d;
+        bool InVerifiedMediaRoute() =>
+            list.IsLoaded && list.IsVisible && ReferenceEquals(Window.GetWindow(list), window)
+            && dashboard.ViewModelForAudit.CurrentWorkspace == GameSaveCenter.Playnite.ViewModels.WorkspaceKind.Media
+            && Guid.TryParse(dashboard.ViewModelForAudit.SelectedGame?.PlayniteId, out var selected) && selected == fixtureGame;
+        if (window?.IsLoaded != true || window.SizeToContent != SizeToContent.Manual || window.WindowState != WindowState.Normal
+            || double.IsNaN(window.Height) || double.IsInfinity(window.Height) || window.Height - delta < window.MinHeight
+            || !InVerifiedMediaRoute())
+        {
+            record("gallery-height-bracket-preflight-unverified");
+            return;
+        }
+
+        var elapsed = Stopwatch.StartNew();
+        var originalWindowHeight = window.Height;
+        var originalWidth = dashboard.ActualWidth;
+        var originalHeight = dashboard.ActualHeight;
+        recordViewport("gallery-height-bracket-before", DescribeHostedGalleryViewport(list));
+        try
+        {
+            window.SetCurrentValue(FrameworkElement.HeightProperty, originalWindowHeight - delta);
+            var settled = await WaitForHostedMediaRenderAsync(dashboard.Dispatcher, elapsed, TimeSpan.FromSeconds(1),
+                record, "gallery-height-bracket-shrink");
+            var matched = settled && InVerifiedMediaRoute() && Math.Abs(dashboard.ActualWidth - originalWidth) <= 2d
+                && Math.Abs(dashboard.ActualHeight - (originalHeight - delta)) <= 2d;
+            recordViewport(matched ? "gallery-height-bracket-shrunk" : "gallery-height-bracket-shrink-unverified",
+                DescribeHostedGalleryViewport(list));
+        }
+        finally
+        {
+            window.SetCurrentValue(FrameworkElement.HeightProperty, originalWindowHeight);
+            var settled = await WaitForHostedMediaRenderAsync(dashboard.Dispatcher, elapsed, TimeSpan.FromSeconds(2),
+                record, "gallery-height-bracket-restore");
+            var matched = settled && InVerifiedMediaRoute() && Math.Abs(dashboard.ActualWidth - originalWidth) <= 2d
+                && Math.Abs(dashboard.ActualHeight - originalHeight) <= 2d;
+            recordViewport(matched ? "gallery-height-bracket-restored" : "gallery-height-bracket-restore-unverified",
+                DescribeHostedGalleryViewport(list));
+        }
+    }
+
     private static async Task<(bool Passed, object Evidence)> ProbeHostedMediaControlsAsync(
-        DashboardView dashboard, UserControl view, ListBox list, JArray expected, JObject fixture, Action<string> record)
+        DashboardView dashboard, UserControl view, ListBox list, JArray expected, JObject fixture,
+        Action<string> record, Action<string, object> recordViewport)
     {
         var model = dashboard.ViewModelForAudit;
         var gridMode = view.FindName("MediaGridMode") as RadioButton;
@@ -205,6 +308,39 @@ internal static partial class RealHostUiAuditService
             phase = value;
             record(phase);
         }
+        void ChangeFixtureSelection(GameStatusDto target)
+        {
+            // The product callback is null outside these two synchronous fixture
+            // switches. Snapshot using a monotonic timer and flush once after return.
+            if (model.HostedGameSelectionPhaseForAudit != null)
+            {
+                model.SelectedGame = target;
+                return;
+            }
+            var traceTime = Stopwatch.StartNew();
+            var samples = new System.Collections.Generic.List<(string Stage, long Microseconds, bool OnProbeDispatcher)>(32);
+            model.HostedGameSelectionPhaseForAudit = stage =>
+            {
+                lock (samples)
+                    if (samples.Count < 32)
+                        samples.Add((stage, traceTime.ElapsedTicks * 1000000L / Stopwatch.Frequency, dashboard.Dispatcher.CheckAccess()));
+            };
+            try { model.SelectedGame = target; }
+            finally
+            {
+                model.HostedGameSelectionPhaseForAudit = null;
+                traceTime.Stop();
+                object[] steps;
+                lock (samples)
+                    steps = samples.Select(sample => (object)new { sample.Stage, sample.Microseconds, sample.OnProbeDispatcher }).ToArray();
+                recordViewport(phase + ":synchronous-selection-timing", new
+                {
+                    Kind = "synchronous-production-selection-timing", TotalMicroseconds = traceTime.ElapsedTicks * 1000000L / Stopwatch.Frequency,
+                    Samples = steps
+                });
+            }
+        }
+
         async Task<bool> WaitAsync(Func<bool> ready)
         {
             var end = elapsed.Elapsed + TimeSpan.FromSeconds(3);
@@ -233,6 +369,8 @@ internal static partial class RealHostUiAuditService
                 return preview?.PreviewState == want && HasHostedViewportArea(preview, dashboard)
                     && (want == "Ready" || preview.IsPlaceholderVisible);
             });
+            if (displayed.Length > 0 && ReferenceEquals(item, displayed[displayed.Length - 1]))
+                recordViewport("gallery-viewport-after-existing-last-row-selection", DescribeHostedGalleryViewport(list));
             return preview?.PreviewState == want && HasHostedViewportArea(preview, dashboard)
                 && (want == "Ready" || preview.IsPlaceholderVisible) ? want : null;
         }
@@ -287,10 +425,12 @@ internal static partial class RealHostUiAuditService
                     anchor = await WaitAsync(() => listMode.IsChecked == true
                         && model.SelectedMedia?.MediaId == eighthCapture.MediaId
                         && (list.SelectedItem as MediaItemDto)?.MediaId == eighthCapture.MediaId);
+                    recordViewport("gallery-viewport-after-existing-switch-to-list", DescribeHostedGalleryViewport(list));
                     EnterPhase("switch-list-to-grid");
                     gridMode.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
                     anchor = anchor && await WaitAsync(() => gridMode.IsChecked == true
                         && (list.SelectedItem as MediaItemDto)?.MediaId == eighthCapture.MediaId);
+                    recordViewport("gallery-viewport-after-existing-switch-to-grid", DescribeHostedGalleryViewport(list));
                 }
 
                 EnterPhase("compare-two-decoded-screenshots");
@@ -301,12 +441,12 @@ internal static partial class RealHostUiAuditService
                 if (model.MediaComparisonItems.Count > 0) Execute(clear);
 
                 EnterPhase("switch-to-empty-same-name-game");
-                model.SelectedGame = gameA;
+                ChangeFixtureSelection(gameA);
                 switchedToEmpty = await WaitAsync(() => model.SelectedGame?.PlayniteId == gameA.PlayniteId
                     && model.MediaDetailsState == "Empty" && model.MediaSummary.TotalCount == 0
                     && list.Items.Count == 0 && model.SelectedMedia == null);
                 EnterPhase("return-to-original-game");
-                model.SelectedGame = gameB;
+                ChangeFixtureSelection(gameB);
                 switchedBack = await WaitAsync(() => model.SelectedGame?.PlayniteId == gameB.PlayniteId
                     && list.Items.OfType<MediaItemDto>().Select(item => item.MediaId).OrderBy(id => id).SequenceEqual(expectedIds.OrderBy(id => id)));
             }

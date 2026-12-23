@@ -12,6 +12,7 @@ using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Settings;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace GameSaveCenter.Playnite.Tests;
 
@@ -19,7 +20,13 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class MediaGalleryScrollbarConvergenceTests
 {
     private readonly ReportedWorkspaceLayoutWpfFixture fixture;
-    public MediaGalleryScrollbarConvergenceTests(ReportedWorkspaceLayoutWpfFixture fixture) => this.fixture = fixture;
+    private readonly ITestOutputHelper output;
+
+    public MediaGalleryScrollbarConvergenceTests(ReportedWorkspaceLayoutWpfFixture fixture, ITestOutputHelper output)
+    {
+        this.fixture = fixture;
+        this.output = output;
+    }
 
     [Fact]
     public void GalleryKeepsItsGutterAcrossTheThreeRowFitBoundaryAndListModeStillAutoScrolls()
@@ -67,6 +74,7 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 Assert.InRange(list.ActualHeight, 512.5d, 513.5d);
                 var panel = Assert.IsType<VirtualizingWrapPanel>(Find<VirtualizingWrapPanel>(list));
                 var scroller = Assert.IsAssignableFrom<ScrollViewer>(panel.ScrollOwner);
+                WriteViewportObservation("initial-513", list, panel, scroller);
                 Assert.Equal(ScrollBarVisibility.Visible, scroller.VerticalScrollBarVisibility);
                 // The exact DIP gutter is the host/theme's real vertical scrollbar,
                 // not an assumed 12 pixels on high DPI or another platform theme.
@@ -79,6 +87,7 @@ public sealed class MediaGalleryScrollbarConvergenceTests
 
                 list.Height = 440;
                 Settle(window);
+                WriteViewportObservation("after-shrink-440", list, panel, scroller);
                 Assert.InRange(panel.ViewportHeight, 435d, 440.5d);
                 Assert.Equal(extent, panel.ExtentHeight, 2);
                 Assert.True(scroller.ScrollableHeight > 30d);
@@ -118,6 +127,18 @@ public sealed class MediaGalleryScrollbarConvergenceTests
             }
             finally { window.Close(); }
         });
+
+    private void WriteViewportObservation(string phase, ListBox list, VirtualizingWrapPanel panel, ScrollViewer scroller)
+    {
+        var presenter = Find<ScrollContentPresenter>(scroller);
+        var presenterOwned = presenter != null && ReferenceEquals(presenter.TemplatedParent, scroller);
+        var presenterHeight = presenterOwned ? presenter!.ActualHeight : (double?)null;
+        var presenterWidth = presenterOwned ? presenter!.ActualWidth : (double?)null;
+        output.WriteLine(FormattableString.Invariant($@"Gallery viewport {phase}: list height={list.Height} actual={list.ActualWidth:F2}x{list.ActualHeight:F2} desiredH={list.DesiredSize.Height:F2} min/max={list.MinHeight}/{list.MaxHeight} measure/arrange={list.IsMeasureValid}/{list.IsArrangeValid};
+presenter same templated owner={presenterOwned} actual={presenterWidth:F2}x{presenterHeight:F2};
+panel actualH={panel.ActualHeight:F2} viewport={panel.ViewportWidth:F2}x{panel.ViewportHeight:F2} extentH={panel.ExtentHeight:F2};
+owner same scroll owner={ReferenceEquals(panel.ScrollOwner, scroller)} actualH={scroller.ActualHeight:F2} viewportH={scroller.ViewportHeight:F2} extentH={scroller.ExtentHeight:F2} scrollableH={scroller.ScrollableHeight:F2}"));
+    }
 
     private static void Settle(Window window)
     {

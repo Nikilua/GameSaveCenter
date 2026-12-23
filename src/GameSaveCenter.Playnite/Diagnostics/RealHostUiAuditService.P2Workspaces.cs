@@ -31,7 +31,7 @@ internal static partial class RealHostUiAuditService
         var progressPath = Path.Combine(dir, "workspace-progress.jsonl");
         var journalFailed = false;
         var journalEntries = 0;
-        void Record(string route, int width, int height, string phase, FrameworkElement? view = null)
+        void Record(string route, int width, int height, string phase, FrameworkElement? view = null, object? mediaViewport = null)
         {
             // The one-shot synthetic run receives small, bounded progress breadcrumbs.
             if (journalFailed || journalEntries++ >= 1024) return;
@@ -43,7 +43,7 @@ internal static partial class RealHostUiAuditService
                     ObservedUtc = DateTime.UtcNow, ElapsedMs = elapsed.ElapsedMilliseconds, Theme = theme,
                     Workspace = dashboard.ViewModelForAudit.CurrentWorkspace.ToString(), FixtureGameSelected = HasFixtureGame(),
                     ActualWidth = dashboard.ActualWidth, ActualHeight = dashboard.ActualHeight,
-                    ViewLoaded = view?.IsLoaded, ViewVisible = view?.IsVisible
+                    ViewLoaded = view?.IsLoaded, ViewVisible = view?.IsVisible, MediaViewport = mediaViewport
                 }) + Environment.NewLine);
             }
             catch (Exception exception)
@@ -151,7 +151,7 @@ internal static partial class RealHostUiAuditService
                         Stage(settled ? "route-selected" : "route-not-verified", view);
                         var mediaEvidence = settled && mediaFixture != null && (route.Key == "media" || route.Key == "inbox")
                             ? await ObserveHostedMediaRowsAsync(dashboard, view!, route.Key, fixtureGame, mediaFixture,
-                                phase => Stage(phase, view), () =>
+                                phase => Stage(phase, view), (phase, viewport) => Record(route.Key, size.Width, size.Height, phase, view, viewport), () =>
                                 {
                                     if (!MatchedSize() || !MatchedRoute()) return false;
                                     SaveVerifiedViewport();

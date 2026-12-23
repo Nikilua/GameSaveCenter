@@ -32,6 +32,8 @@ namespace GameSaveCenter.Playnite.Views
         private int pendingInboxResultIndex;
         private bool mediaComparisonWorkspaceUserOverride;
         private bool mediaDenseFirstScreen;
+        private bool mediaFramesShareViewport;
+        private double minimumReadableMediaFrameHeight;
         private bool inboxSmallPage;
         private bool inboxSizeUpdateQueued;
         private bool mediaComparisonWipeMode;
@@ -77,6 +79,7 @@ namespace GameSaveCenter.Playnite.Views
             MediaLibraryClear.IsVisibleChanged += (_, _) => ApplyMediaLibraryHeaderLayout(MediaLibraryHeader.ActualWidth);
             MediaGrid.Loaded += (_, _) => ResizeMediaCards();
             MediaGrid.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnLibraryScrollChanged));
+            MediaCurrentPageScrollViewer.ScrollChanged += OnMediaCurrentPageScrollChanged;
             MediaComparisonWorkspace.IsVisibleChanged += (_, _) => Reveal(MediaComparisonWorkspace, GscMotion.Transition);
             MediaComparisonStrip.IsVisibleChanged += OnMediaInspectorIsVisibleChanged;
             MediaComparisonFirstImage.PreviewStateChanged += OnMediaComparisonPreviewStateChanged;
@@ -618,6 +621,32 @@ namespace GameSaveCenter.Playnite.Views
         private void OnLibraryScrollChanged(object sender, ScrollChangedEventArgs e)
         {
             if (e.ViewportWidthChange != 0) ResizeMediaCards();
+        }
+
+        private void OnMediaCurrentPageScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            // Use the outer page's measured reflow, not an item viewport report or a wheel step.
+            if (ReferenceEquals(e.OriginalSource, MediaCurrentPageScrollViewer) && e.ViewportHeightChange != 0)
+                ApplyMediaSideBySideFrameBounds();
+        }
+
+        private void ApplyMediaSideBySideFrameBounds()
+        {
+            var viewportHeight = MediaCurrentPageScrollViewer.ViewportHeight;
+            var fits = mediaFramesShareViewport && viewportHeight > 0 && !double.IsInfinity(viewportHeight)
+                && viewportHeight >= minimumReadableMediaFrameHeight;
+            var alignment = fits ? VerticalAlignment.Top : VerticalAlignment.Stretch;
+            var maximum = fits ? viewportHeight : double.PositiveInfinity;
+
+            // Both current-game frames start at the outer page's leading edge and have
+            // their own Auto action row. Constrain the frames, not MediaGrid/card geometry:
+            // excess data then scrolls in the existing middle surfaces, above real actions.
+            // If the measured viewport cannot fit the readable floor, keep the page fallback.
+            MediaCurrentTableFrame.MaxHeight = maximum;
+            MediaCurrentTableFrame.VerticalAlignment = alignment;
+            MediaInspectorFrame.VerticalAlignment = alignment;
+            if (mediaFramesShareViewport)
+                MediaInspectorFrame.MaxHeight = maximum;
         }
 
         private void ResizeMediaCards()
@@ -1495,6 +1524,9 @@ namespace GameSaveCenter.Playnite.Views
                 MediaInspectorScrollViewer.MaxHeight = showInspector && stack
                     ? Math.Max(0, mediaInspectorHeight)
                     : double.PositiveInfinity;
+                mediaFramesShareViewport = showInspector && !stack;
+                minimumReadableMediaFrameHeight = mediaTableChromeHeight + galleryMinHeight;
+                ApplyMediaSideBySideFrameBounds();
                 MediaPreviewPanel.Margin = new Thickness(0, 14, 0, 14);
             }
             finally

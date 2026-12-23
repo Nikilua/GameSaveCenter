@@ -1415,6 +1415,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => selectedTrainerRelease;
             set { SetValue(ref selectedTrainerRelease,value); RaiseCommandStates(); }
         }
+        // Populated only by the verified hosted synthetic media probe and removed
+        // synchronously in its finally. Nothing is retained or logged in normal use.
+        internal Action<string>? HostedGameSelectionPhaseForAudit { get; set; }
+        private void TraceHostedGameSelectionPhase(string phase) => HostedGameSelectionPhaseForAudit?.Invoke(phase);
+
         public GameStatusDto SelectedGame
         {
             get => gamePicker.SelectedGame!;
@@ -1422,7 +1427,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 if (!string.Equals(gamePicker.SelectedGame?.PlayniteId, value?.PlayniteId, StringComparison.OrdinalIgnoreCase))
                     ResetRestorePlanMappingPreview();
+                TraceHostedGameSelectionPhase("setter-restore-plan-invalidated");
                 gamePicker.SelectGame(value);
+                TraceHostedGameSelectionPhase("setter-game-picker-returned");
             }
         }
         public ImageSource SelectedGameIcon
@@ -4442,11 +4449,16 @@ namespace GameSaveCenter.Playnite.ViewModels
                     });
                     try
                     {
+                        TraceHostedGameSelectionPhase("start-media-first-ipc-call");
                         var mediaLoadTimer = Stopwatch.StartNew();
                         var mediaTask = plugin.RequestAsync<MediaPageDto>(MessageTypes.ListMediaPage, BuildMediaQuery(id, string.Empty), cancellationToken: cancellationToken);
+                        TraceHostedGameSelectionPhase("media-page-request-returned");
                         var sourcesTask = plugin.RequestAsync<MediaSourceRuleDto[]>(MessageTypes.ListMediaSources, new GameQueryDto { PlayniteId = id }, cancellationToken: cancellationToken);
+                        TraceHostedGameSelectionPhase("media-sources-request-returned");
                         var summaryTask = plugin.RequestAsync<MediaStorageSummaryDto>(MessageTypes.GetMediaSummary, new GameQueryDto { PlayniteId = id }, cancellationToken: cancellationToken);
+                        TraceHostedGameSelectionPhase("media-summary-request-returned");
                         var duplicateTask = LoadMediaDuplicateGroupsAsync(id, cancellationToken);
+                        TraceHostedGameSelectionPhase("media-all-requests-started-before-await");
                         await Task.WhenAll(mediaTask, sourcesTask, summaryTask, duplicateTask);
                         mediaLoadTimer.Stop();
                         if (!IsCurrentDetailsLoad(id, cancellationToken, requestGeneration, requestWorkspace)) return;
@@ -6571,12 +6583,14 @@ namespace GameSaveCenter.Playnite.ViewModels
             gamePickerPersistenceCancellation = new CancellationTokenSource();
             var token = gamePickerPersistenceCancellation.Token;
             _ = PersistGamePickerStateAsync(token);
+            TraceHostedGameSelectionPhase("picker-persistence-scheduled");
         }
 
         private void OnGamePickerPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (string.Equals(e.PropertyName, nameof(GamePickerViewModel.SelectedGame), StringComparison.Ordinal))
             {
+                TraceHostedGameSelectionPhase("picker-selected-game-notification-start");
                 OnPropertyChanged(nameof(SelectedGame));
                 NotifyV3SavePolicyContext();
                 NotifySavePathSelectionDisplays();
@@ -6584,6 +6598,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 OnPropertyChanged(nameof(HasSelectedNotificationScopeGame));
                 OnPropertyChanged(nameof(NotificationGameScopeDescription));
                 ApplyNotificationInboxFilters();
+                TraceHostedGameSelectionPhase("picker-notification-inbox-filtered");
                 OnPropertyChanged(nameof(RestoreAvailabilityHint));
                 OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));
                 OnPropertyChanged(nameof(MediaInboxAvailabilityHint));
@@ -6594,6 +6609,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             // to the source notification so a rapid keyboard/mouse selection does not enqueue
             // duplicate IPC requests for the same game.
             if (!string.Equals(e.PropertyName, nameof(GamePickerViewModel.SelectedItem), StringComparison.Ordinal)) return;
+            TraceHostedGameSelectionPhase("picker-selected-item-notification-start");
             var selected = gamePicker.SelectedGame;
             if (pinnedHistoryGameId != null && !string.Equals(pinnedHistoryGameId, selected?.PlayniteId, StringComparison.OrdinalIgnoreCase))
                 ClearHistoryComparisonPins(restoreDefault: false);
@@ -6603,6 +6619,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ResetBackupGallery();
                 ResetPlaySessionHistory();
             RecordRecentAccess();
+            TraceHostedGameSelectionPhase("picker-history-and-recent-access-updated");
             if (selected != null && !string.Equals(GameDiagnosticPlayniteId, selected.PlayniteId, StringComparison.OrdinalIgnoreCase))
                 GameDiagnosticPlayniteId = selected.PlayniteId;
             UpdateSelectedGamePolicyBaseline(selected);
@@ -6612,17 +6629,23 @@ namespace GameSaveCenter.Playnite.ViewModels
             OnPropertyChanged(nameof(RestoreAvailabilityHint));
             OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));
             OnPropertyChanged(nameof(MediaInboxAvailabilityHint));
+            TraceHostedGameSelectionPhase("picker-selection-bindings-notified");
             if (!suppressSelectionLoad)
             {
                 RefreshSelectedGameIcon();
+                TraceHostedGameSelectionPhase("picker-icon-updated");
                 RefreshSelectedGameBackground();
+                TraceHostedGameSelectionPhase("picker-background-request-returned");
             }
             RaiseCommandStates();
             if (suppressSelectionLoad) return;
             ClearSelectedGameDetails();
+            TraceHostedGameSelectionPhase("picker-clear-details-returned");
             CancelDetailsLoad();
+            TraceHostedGameSelectionPhase("picker-cancel-old-load-returned");
             if (selected != null && IsGameScopedWorkspace(CurrentWorkspace))
                 Observe(LoadSelectionDetailsAsync(selected.PlayniteId));
+            TraceHostedGameSelectionPhase("picker-start-new-load-returned");
         }
 
         private void OnPlayniteGameStarted(Guid playniteId)
@@ -6942,6 +6965,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             ApplyOnUi(() =>
             {
+                TraceHostedGameSelectionPhase("clear-details-ui-enter");
                 InvalidateMediaDetailsContext();
                 ResetBackupHistorySearch();
                 ResetBackupCalendar();
@@ -6951,7 +6975,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ResetBackupArrivals();
                 ResetSaveDetailsState();
                 Backups.Clear();
+                TraceHostedGameSelectionPhase("clear-details-save-reset");
                 Media.Clear();
+                TraceHostedGameSelectionPhase("clear-details-media-collection-cleared");
                 mediaPageAccumulator.Clear();
                 MediaSources.Clear();
                 SaveCandidates.Clear();
@@ -6970,6 +6996,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 MediaDuplicateInspection = new MediaDuplicateInspectionDto();
                 SelectedMediaDuplicateGroup = null;
                 ResetMediaPageState();
+                TraceHostedGameSelectionPhase("clear-details-selection-and-collections-reset");
             });
         }
 
