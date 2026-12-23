@@ -1056,15 +1056,9 @@ namespace GameSaveCenter.Playnite.Views
                     ? null
                     : FindVisualChildren<ButtonBase>(container).FirstOrDefault(button => button.IsVisible && button.IsEnabled);
 
-                if (dayButton == null)
-                {
-                    BackupCalendarToggleButton.Focus();
-                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
-                    return;
-                }
-
-                dayButton.Focus();
-                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+                if (dayButton == null) BackupCalendarToggleButton.Focus();
+                else dayButton.Focus();
+                EnsureBackupCalendarPanelVisible();
             }));
         }
 
@@ -1127,6 +1121,15 @@ namespace GameSaveCenter.Playnite.Views
 
         private void EnsureBackupCalendarPanelVisible()
         {
+            // A new vertical scrollbar can wrap the toolbar and move the calendar.
+            var width = SaveHistoryTableLayout.ActualWidth;
+            FitBackupCalendarToViewport();
+            if (Math.Abs(width - SaveHistoryTableLayout.ActualWidth) > 0.5)
+                FitBackupCalendarToViewport();
+        }
+
+        private void FitBackupCalendarToViewport()
+        {
             var scrollViewer = SaveHistoryPageScrollViewer;
             if (!BackupCalendarPanel.IsVisible
                 || scrollViewer.ViewportHeight <= 0
@@ -1145,8 +1148,10 @@ namespace GameSaveCenter.Playnite.Views
                         : 0;
                 var targetOffset = Math.Max(0, scrollViewer.VerticalOffset + correction);
                 var existingSpacerHeight = BackupCalendarScrollExtent.Height;
-                var baseScrollableHeight = Math.Max(0, scrollViewer.ScrollableHeight - existingSpacerHeight);
-                var requiredSpacerHeight = Math.Max(0, targetOffset - baseScrollableHeight);
+                // The spacer shares its row with the footer. Its height must cover the
+                // distance from that row's top, including any space the footer already uses.
+                var rowTop = BackupCalendarScrollExtent.TranslatePoint(new Point(), scrollViewer).Y;
+                var requiredSpacerHeight = targetOffset > 0 ? Math.Max(0, panelBounds.Bottom - rowTop) : 0;
                 // The overlay and the scroll extent round independently. Reserve one device
                 // pixel only when the calendar actually needs extra scroll space.
                 if (requiredSpacerHeight > 0)

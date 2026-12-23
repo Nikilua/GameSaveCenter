@@ -127,27 +127,38 @@ namespace GameSaveCenter.Playnite.ViewModels
                 var statusPrefix = calendarRange == null ? string.Empty : calendarRange + " · ";
                 if (backupSearchWait is { Text.Length: > 0 }) return statusPrefix + backupSearchWait.Text;
                 if (!string.IsNullOrEmpty(backupSearchStatus)) return statusPrefix + backupSearchStatus;
-                if (calendarRange != null && backupSearchPage != null)
-                    return $"{calendarRange} · 显示 {backupSearchResults.Count}/{backupSearchPage.TotalCount} 个版本";
-                if (backupSearchPage != null)
-                    return $"全部历史搜索“{TruncateSearchSummary(BackupHistorySearchText.Trim())}” · 显示 {backupSearchResults.Count}/{backupSearchPage.TotalCount} 个匹配版本";
-
-                var total = BackupHistoryTotalCount;
-                var loaded = Backups.Count;
-                var visible = BackupHistoryView == null
-                    ? loaded
-                    : BackupHistoryView.Cast<BackupVersionDto>().Count();
                 var range = calendarRange ?? BackupHistoryDateRange.Describe(BackupHistoryRange, DateTime.Now);
+                if (backupSearchPage != null && backupSearchBounds.FromUtc is DateTime from &&
+                    backupSearchBounds.BeforeUtc is DateTime before)
+                {
+                    // Paging retains the original date window even across local midnight.
+                    var first = from.ToLocalTime().Date;
+                    var last = before.ToLocalTime().Date.AddDays(-1);
+                    range = first == last ? $"本地日期 {first:yyyy-MM-dd}" : $"本地日期 {first:yyyy-MM-dd} 至 {last:yyyy-MM-dd}";
+                }
                 var search = BackupHistorySearchText.Trim();
-                var searchSummary = string.IsNullOrWhiteSpace(search)
-                    ? string.Empty
-                    : $" · 搜索“{TruncateSearchSummary(search)}”";
-                return string.Equals(range, BackupHistoryDateRange.All, StringComparison.Ordinal)
-                    ? loaded == total
-                        ? $"{range}{searchSummary} · 显示 {visible}/{loaded} · 共 {total} 个版本"
-                        : $"{range}{searchSummary} · 显示 {visible}/{loaded} · 已载入 {loaded}/{total} 个版本"
-                    : $"{range}{searchSummary} · 显示 {visible}/{loaded} · 已载入 {loaded}/{total}";
+                if (backupSearchPage != null)
+                    return FormatHistorySummary(range, search, backupSearchResults.Count, backupSearchResults.Count,
+                        backupSearchPage.TotalCount, true);
+
+                var loaded = Backups.Count;
+                var visible = BackupHistoryView is CollectionView view ? view.Count
+                    : BackupHistoryView?.Cast<BackupVersionDto>().Count() ?? loaded;
+                return FormatHistorySummary(range, search, visible, loaded, BackupHistoryTotalCount, false);
             }
+        }
+
+        internal static string FormatHistorySummary(string range, string search, int visible, int loaded, int total, bool remote)
+        {
+            var scope = search.Length == 0 ? range : $"{range} · 搜索“{TruncateSearchSummary(search)}”";
+            if (remote)
+                return loaded < total ? $"{scope} · 匹配 {total} 个版本，已载入 {loaded} 个"
+                    : $"{scope} · 匹配 {total} 个版本";
+            var filtered = search.Length > 0 || range != BackupHistoryDateRange.All;
+            if (loaded < total)
+                return filtered ? $"{scope} · 已载入 {loaded}/{total} 个版本，其中匹配 {visible} 个"
+                    : $"{scope} · 已载入 {loaded}/{total} 个版本";
+            return filtered ? $"{scope} · 匹配 {visible}/{loaded} 个版本" : $"{scope} · 共 {total} 个版本";
         }
 
         public ICommand ClearBackupHistoryRangeCommand { get; private set; } = null!;
@@ -229,7 +240,11 @@ namespace GameSaveCenter.Playnite.ViewModels
                && value.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
 
         private static string TruncateSearchSummary(string value)
-            => value.Length <= 28 ? value : value.Substring(0, 27) + "…";
+        {
+            if (value.Length <= 28) return value;
+            var starts = System.Globalization.StringInfo.ParseCombiningCharacters(value);
+            return starts.Length <= 28 ? value : value.Substring(0, starts[27]) + "…";
+        }
 
         private void OnBackupHistoryCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {

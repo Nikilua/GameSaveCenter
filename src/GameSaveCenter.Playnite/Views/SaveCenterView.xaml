@@ -368,17 +368,8 @@
                                         <TextBlock Text="{Binding BackupHistoryRangeSummary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}"
                                                    Margin="8,3,6,3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                    MaxWidth="{Binding ActualWidth, ElementName=SaveHistorySummaryActions}"
-                                                   AutomationProperties.HelpText="历史版本日期范围和可见数量">
-                                            <TextBlock.ToolTip>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding BackupHistoryRangeSummary, Mode=OneWay}"/>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="已载入："/>
-                                                        <TextBlock Text="{Binding Backups.Count, Mode=OneWay, StringFormat={}{0} 个版本}"/>
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </TextBlock.ToolTip>
-                                        </TextBlock>
+                                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                   AutomationProperties.HelpText="历史版本日期范围和可见数量"/>
                                     </WrapPanel>
                                     <Border x:Name="SaveHistoryToolbarSurface" Grid.Row="2" Background="{DynamicResource GscControlFillBrush}" BorderBrush="{DynamicResource GscDividerBrush}" BorderThickness="{StaticResource GscHairlineThickness}" CornerRadius="10" Padding="8" Margin="0,8,0,0">
                                         <StackPanel>
@@ -527,7 +518,7 @@
                                             </Grid>
                                     </Border>
                                     </Canvas>
-                            <Border x:Name="BackupCalendarScrollExtent" Grid.Row="4" Height="0" IsHitTestVisible="False"/>
+                            <Border x:Name="BackupCalendarScrollExtent" Grid.Row="4" VerticalAlignment="Top" Height="0" IsHitTestVisible="False"/>
                             <DataGrid x:Name="SaveHistoryGrid" AutomationProperties.Name="存档历史" Grid.Row="2" Style="{StaticResource SaveDataGrid}" RowStyle="{StaticResource GscStableDataGridRow}" ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" SelectionMode="Extended" SelectionChanged="OnSaveHistorySelectionChanged" infra:DataGridClipboardBehavior.Enabled="True" infra:DataGridClipboardBehavior.Profile="SaveHistory" ToolTip="Ctrl+C 复制所选行；Ctrl+Shift+C 复制当前单元格" AutomationProperties.HelpText="Ctrl+C 复制所选存档行；Ctrl+Shift+C 复制当前单元格" PreviewKeyDown="OnSaveHistoryGridPreviewKeyDown">
                             <DataGrid.Columns>
                                 <DataGridTextColumn x:Name="SaveHistoryTimeColumn" HeaderStyle="{StaticResource SaveFirstHeader}" Header="时间" infra:DataGridColumnHeaderHelpBehavior.Description="相对时间；悬停可查看本地时区、完整秒级时间和原始 UTC 值。" Binding="{Binding CreatedRelativeDisplay, Mode=OneWay}" Width="110" MinWidth="104"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveHistoryTimeText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn>

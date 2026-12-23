@@ -1444,6 +1444,27 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void HistoryCountsDistinguishLoadedRowsFromFullSearchAndKeepOriginalDates()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel();
+            Assert.Equal("全部时间 · 共 0 个版本", model.BackupHistoryRangeSummary);
+            SetField(model, "backupHistoryTotalCount", 200);
+            model.Backups.Add(Backup("first", DateTime.UtcNow));
+            Assert.Equal("全部时间 · 已载入 1/200 个版本", model.BackupHistoryRangeSummary);
+            model.BackupHistorySearchText = "不存在";
+            Assert.Equal("全部时间 · 搜索“不存在” · 已载入 1/200 个版本，其中匹配 0 个", model.BackupHistoryRangeSummary);
+            var day = DateTime.Today.AddDays(-2);
+            SetField(model, "backupSearchBounds", ((DateTime?)day.ToUniversalTime(), (DateTime?)day.AddDays(1).ToUniversalTime()));
+            SetField(model, "backupSearchPage", new BackupVersionPageDto { TotalCount = 0 });
+            Assert.Equal($"本地日期 {day:yyyy-MM-dd} · 搜索“不存在” · 匹配 0 个版本", model.BackupHistoryRangeSummary);
+            SetField(model, "backupHistorySearchText", new string('甲', 26) + "🎮长标题");
+            Assert.Contains("🎮…", model.BackupHistoryRangeSummary);
+        });
+    }
+
+    [Fact]
     public void ProductionSaveHistoryRangeAndNavigationControlsFilterRestoreAndSelectVersions()
     {
         RunSta(() =>
@@ -1519,7 +1540,10 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(BackupHistoryDateRange.All, viewModel.BackupHistoryRange);
                 Assert.Equal(3, history.Items.Count);
                 Assert.False(clearRange.IsEnabled);
-                Assert.Contains("共 3 个版本", viewModel.BackupHistoryRangeSummary);
+                Assert.Equal("全部时间 · 共 3 个版本", viewModel.BackupHistoryRangeSummary);
+                var summary = FindVisualChildren<TextBlock>(view)
+                    .Single(text => text.Text == viewModel.BackupHistoryRangeSummary);
+                Assert.Equal(summary.Text, summary.ToolTip);
 
                 InvokeClick(jumpRecent);
                 PumpLayout(window);
