@@ -94,6 +94,16 @@ public sealed class R06EmptyStateBehaviorTests
                 view.ApplyResponsiveLayout(1440, 900);
                 PumpLayout(window);
                 AssertBelowHeaders(history, historyEmptySurface);
+                var count = history.Columns.Single(column => Equals(column.Header, "文件数"));
+                count.Width = new DataGridLength(64);
+                PumpLayout(window);
+                var label = FindCountLabel(history);
+                Assert.NotNull(label);
+                var measure = new TextBlock { Text = label!.Text, FontFamily = label.FontFamily,
+                    FontWeight = label.FontWeight, FontSize = label.FontSize };
+                measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.True(label.ActualWidth + 0.5 >= measure.DesiredSize.Width,
+                    $"文件数 header: available={label.ActualWidth}, required={measure.DesiredSize.Width}");
                 window.Width = 1040;
                 window.Height = 700;
                 view.ApplyResponsiveLayout(1040, 700);
@@ -348,6 +358,17 @@ public sealed class R06EmptyStateBehaviorTests
         var bottom = headers.TranslatePoint(new Point(0, headers.ActualHeight), grid).Y;
         var top = surface.TranslatePoint(new Point(), grid).Y;
         Assert.True(top >= bottom + 8, $"{surface.Name}: top={top}, header bottom={bottom}");
+    }
+
+    private static TextBlock? FindCountLabel(DependencyObject root)
+    {
+        if (root is TextBlock text && text.Text == "文件数") return text;
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var label = FindCountLabel(System.Windows.Media.VisualTreeHelper.GetChild(root, index));
+            if (label != null) return label;
+        }
+        return null;
     }
 
     private static ScrollViewer FindScroll(DependencyObject root)
