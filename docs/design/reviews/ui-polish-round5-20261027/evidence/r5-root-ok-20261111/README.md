@@ -8,6 +8,6 @@ Playnite Desktop PID 2092 与 Worker PID 40784 存在且 responding；脚本完�
 
 完整原始构建/测试诊断与160份TRX保存在 [`diagnostics.zip`](diagnostics.zip)；`diagnostics-sha256.json` 对应压缩包内每个条目，并已逐条比对长度与SHA-256。入口日志和安装身份报告为本目录单独文件。顶层清单见 `sha256-manifest.json`。
 
-GitHub `windows-build.yml` run #1536 对同一冻结提交 completed/success，基线和SDK10作业及artifact身份见 [`../U08-01-03-responsive-20261111/ci-run-42967026905.json`](../U08-01-03-responsive-20261111/ci-run-42967026905.json)。
+GitHub `windows-build.yml` run #1536 对同一冻结提交 completed/success，基线和SDK10作业及artifact身份见 [`../U08-01-03-responsive-20261111/ci-run-42967026905.json`](https://github.com/Nikilua/GameSaveCenter/blob/9d2108cecc6f927e31009803920ce4811ffbad62/docs/design/reviews/ui-polish-round5-20261027/evidence/U08-01-03-responsive-20261111/ci-run-42967026905.json)。
 
 此前同一冻结提交的一次沙箱安装拒绝保存在 `../root-chain-denied-20261111T054504865Z/`，该次编译、测试、发布、打包均成功，唯安装目录写入被拒绝；受控提升权限后本目录所记完整入口 exit 0。SHA-256 清单见本目录。

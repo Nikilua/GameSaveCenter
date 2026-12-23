@@ -1,5 +1,7 @@
 ## 2026-12-22 产品体验精修独立分支
 
+9d2108cec 隔离验收通过。历史 UI 资料清理前版本见 Git 9d2108cec，保留第五轮进度、待验性能与协作记录。后续只在有跨会话事项时更新交接。
+
 P05 单个视图删除、重命名和重置共用确认后校验。名称输入变化或原视图已更新时保留新内容，页面已释放则停止操作。SDK 8 视图组 3/3，含拦截后重试及写入次数。32a915f22 一键入口 exit 0，2371 通过、78 跳过，报告 p05-guard-20261223-report.txt。下一步核对视图保存失败时的反馈。
 
 P05/P09 重置确认后复核命名视图标识、所属表格、名称和布局，目标变化时保留新内容并提示重新预览。SDK 8 视图组 3/3，含等待期间改名、新增和同名替换。16a6636bd 一键入口 exit 0，2371 通过、78 跳过，报告 p13-result-20261223-report.txt。下一步核对删除单个视图的确认时效。
@@ -14560,7 +14562,7 @@ GitHub已确认commit，但当前combined-status返回空、可用workflow-run�
 ## 2026-10-30 Round5 U09-01补U05-05/06历史配对
 
 只读快照 `bca60704cc9eaffdc78b1154e4dfe5873cef10b8`→`969bfc203dc66ec21fe1718b9eae5a7cdfd1fb7c`，SDK8.0.423下RenderHarness Release构建/采样两侧均exit0，分别有4条保留的NU1900警告、0错误。短Loading起始由Visible变Hidden，槽位660×220 DIP固定；慢加载在后续采样可见，Error不延迟。进度未知/0/73/取消73/成功100共10个主题/状态点匹配DTO，52 DIP条宽与100 DIP标签右界稳定。只改临时探针，无生产源码或资源差异。精选PNG、两版CSV、源快照ZIP身份及首次探针失败/修正记录已归档：`docs/design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/historical-render-pair-20261030/`。真实Playnite、外部UIA/IME/物理DPI保持待验；U09-01还有其他历史视觉配对待盘点。
-纯文档源码校验exit0；六份变更Markdown本地相对链接707 checked/0 missing；配对清单19个文件SHA-256/长度复核一致。文档批次不重复运行完整产品链。阶段`.tmp`仅清理本批路径：2252文件/72,113,511字节，C盘可用空间净增77,299,712字节；未发现reparse、引用、占用或运行中的RenderHarness，详见[清理记录](../design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/cleanup-historical-pair-20261030.json)。
+纯文档源码校验exit0；六份变更Markdown本地相对链接707 checked/0 missing；配对清单19个文件SHA-256/长度复核一致。文档批次不重复运行完整产品链。阶段`.tmp`仅清理本批路径：2252文件/72,113,511字节，C盘可用空间净增77,299,712字节；未发现reparse、引用、占用或运行中的RenderHarness，详见[清理记录](https://github.com/Nikilua/GameSaveCenter/blob/9d2108cecc6f927e31009803920ce4811ffbad62/docs/design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/cleanup-historical-pair-20261030.json)。
 
 ## 2026-10-30 Round5 U09-01补U07-07/08历史配对
 

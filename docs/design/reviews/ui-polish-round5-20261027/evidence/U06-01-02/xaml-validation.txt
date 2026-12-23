@@ -1,1 +1,0 @@
-XAML structural validation passed for 26 files.
