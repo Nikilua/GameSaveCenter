@@ -933,6 +933,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 SetValue(ref environmentCheck, value ?? new EnvironmentCheckReportDto());
                 OnPropertyChanged(nameof(EnvironmentCheckTone));
+                OnPropertyChanged(nameof(OnboardingDescription));
                 NotifyOverviewPriorityChanged();
                 RaiseCommandStates();
             }
@@ -946,9 +947,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         internal void PersistUiPreference() => plugin.SavePluginSettings(plugin.Settings);
 
         public string OnboardingTitle => IsOnboardingPending ? "首次使用：准备环境" : "环境检查";
-        public string OnboardingDescription => IsOnboardingPending
-            ? "先确认 Worker、目录、SQLite 与备份工具可用。所有检查都是非破坏性的；你可以跳过，之后随时在维护中心重新运行。"
-            : "重新运行非破坏性环境检查，确认备份链路仍然可用。";
+        public string OnboardingDescription => OverviewPriorityResolver.DescribeEnvironmentCheck(EnvironmentCheck, IsOnboardingPending);
         private OverviewPriorityState OverviewPriority => libraryRefreshFailed
             ? new OverviewPriorityState("Worker", "Refresh", "本次刷新未完成", LibrarySnapshotTime, "重新读取")
             : !IsDashboardSnapshotLoaded

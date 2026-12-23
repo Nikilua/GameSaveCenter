@@ -9,6 +9,29 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class OverviewPriorityResolverTests
 {
+    [Fact]
+    public void EnvironmentGuidanceFollowsActualFailuresAndSetupCompletion()
+    {
+        var report = new EnvironmentCheckReportDto();
+        string Hint(bool pending = true) => OverviewPriorityResolver.DescribeEnvironmentCheck(report, pending);
+        Assert.Contains("跳过", Hint());
+        report.CheckedUtc = System.DateTime.UtcNow;
+        report.FailedCount = 1;
+        var item = new EnvironmentCheckItemDto { Key = "ludusavi", State = EnvironmentCheckState.Passed };
+        report.Items.Add(item);
+        Assert.DoesNotContain("Ludusavi", Hint());
+        item.State = EnvironmentCheckState.Failed;
+        Assert.Contains("可执行文件路径", Hint());
+        Assert.Contains("运行检查", Hint(false));
+        report.FailedCount = 0;
+        item.State = EnvironmentCheckState.Passed;
+        report.WarningCount = 1;
+        Assert.Contains("提醒", Hint());
+        report.WarningCount = 0;
+        Assert.Contains("完成设置", Hint());
+        Assert.DoesNotContain("完成设置", Hint(false));
+    }
+
     [Theory]
     [InlineData(false, 0, 0, "前往环境检查", "不会创建游戏备份")]
     [InlineData(true, 2, 1, "查看检查结果", "失败原因")]

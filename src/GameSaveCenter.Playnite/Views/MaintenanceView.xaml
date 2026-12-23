@@ -4,6 +4,7 @@
              xmlns:infra="clr-namespace:GameSaveCenter.Playnite.Infrastructure"
              xmlns:ui="clr-namespace:GameSaveCenter.Playnite.Controls"
              xmlns:vm="clr-namespace:GameSaveCenter.Playnite.ViewModels"
+             xmlns:converters="clr-namespace:GameSaveCenter.Playnite.Converters"
              xmlns:contracts="clr-namespace:GameSaveCenter.Contracts;assembly=GameSaveCenter.Contracts"
              FontFamily="{DynamicResource GscUiFontFamily}"
              Foreground="{DynamicResource GscPrimaryTextBrush}"
@@ -17,6 +18,7 @@
                 <ResourceDictionary Source="/GameSaveCenter.Playnite;component/Themes/Redesign.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="DiagnosticsBooleanVisibility"/>
+            <converters:EnvironmentCheckOrderConverter x:Key="EnvironmentCheckOrder"/>
             <Style x:Key="MaintenanceRetentionFieldError" TargetType="TextBlock" BasedOn="{StaticResource GscFormFieldHelper}">
                 <Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/>
                 <Setter Property="Margin" Value="0,4,0,0"/>
@@ -521,7 +523,7 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" MinWidth="0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding OnboardingTitle}" Style="{DynamicResource GscSectionTitleStyle}"/>
-                                                <TextBlock Text="{Binding OnboardingDescription}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding OnboardingDescription}"/>
+                                                <TextBlock Text="{Binding OnboardingDescription}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextWrapping="Wrap" ToolTip="{Binding OnboardingDescription}"/>
                                             </StackPanel>
                                             <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiToolbarPrimaryButton}" Command="{Binding RunEnvironmentCheckCommand}" Content="运行检查" Margin="12,0,0,0" VerticalAlignment="Center"/>
                                             <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0">
@@ -529,9 +531,9 @@
                                                 <TextBlock x:Name="EnvironmentCheckSummaryText" Text="{Binding EnvironmentCheck.Summary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding EnvironmentCheck.Summary}" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/><Style.Triggers><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Info"><Setter Property="Foreground" Value="{DynamicResource GscInfoBrush}"/></DataTrigger><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Success"><Setter Property="Foreground" Value="{DynamicResource GscSuccessBrush}"/></DataTrigger><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Warning"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Error"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                                                 <TextBlock Grid.Column="1" Text="{Binding EnvironmentCheck.CheckedRelativeDisplay, StringFormat=最近检查：{0}}" ToolTip="{Binding EnvironmentCheck.CheckedFullDisplay, StringFormat=最近检查：{0}}" AutomationProperties.HelpText="{Binding EnvironmentCheck.CheckedFullDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </Grid>
-                                            <Expander x:Name="EnvironmentCheckDisclosure" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource GscDisclosureCard}" Header="首次环境检查" Margin="0,10,0,0">
+                                            <Expander x:Name="EnvironmentCheckDisclosure" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource GscDisclosureCard}" Header="检查明细" Margin="0,10,0,0">
                                                 <StackPanel Margin="0,6,0,0">
-                                                    <ItemsControl x:Name="EnvironmentCheckItems" ItemsSource="{Binding EnvironmentCheck.Items}" HorizontalContentAlignment="Stretch">
+                                                    <ItemsControl x:Name="EnvironmentCheckItems" ItemsSource="{Binding EnvironmentCheck.Items, Converter={StaticResource EnvironmentCheckOrder}}" HorizontalContentAlignment="Stretch">
                                                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
@@ -540,22 +542,22 @@
                                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                                         <TextBlock Text="{Binding StateGlyph}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Top" HorizontalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource GscMutedStatusBrush}"/><Style.Triggers><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Checking}"><Setter Property="Foreground" Value="{DynamicResource GscInfoBrush}"/></DataTrigger><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Passed}"><Setter Property="Foreground" Value="{DynamicResource GscSuccessBrush}"/></DataTrigger><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Warning}"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Failed}"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                                                                         <StackPanel Grid.Column="1" Margin="8,0,8,0">
-                                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                                                            <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,3,0,0"/>
+                                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                                            <TextBlock Text="{Binding Summary}" FontWeight="Normal" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                                            <TextBlock Text="{Binding Detail}" FontWeight="Normal" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,3,0,0"/>
                                                                         </StackPanel>
-                                                                        <TextBlock Grid.Column="2" Text="{Binding StateDisplay, Converter={StaticResource GscStatusGlyphConverter}}" Foreground="{DynamicResource GscSecondaryTextBrush}" VerticalAlignment="Top"/>
+                                                                        <TextBlock Grid.Column="2" Text="{Binding StateDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" VerticalAlignment="Top"/>
                                                                     </Grid>
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                <WrapPanel x:Name="MaintenanceOnboardingActions" Margin="0,2,0,0">
+                                                    <WrapPanel x:Name="MaintenanceOnboardingActions" Margin="0,2,0,0" Visibility="{Binding IsOnboardingPending, Converter={StaticResource DiagnosticsBooleanVisibility}}">
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding OnboardingTestBackupCommand}" Content="对当前游戏做测试备份" Margin="0,0,8,8"/>
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding CompleteOnboardingCommand}" Content="完成设置" Margin="0,0,8,8"/>
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding SkipOnboardingCommand}" Content="跳过首次检查" Margin="0,0,0,8"/>
                                                     </WrapPanel>
-                                                    <TextBlock Text="测试备份不会自动执行；请先选择一个已匹配的当前游戏。若当前没有可用于测试的已识别存档游戏，可稍后在存档中心手动执行备份。" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="测试备份会创建一个版本。请先选择已匹配的游戏，也可以稍后在存档中心备份。" Visibility="{Binding Visibility, ElementName=MaintenanceOnboardingActions}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                             </Expander>
                                         </Grid>

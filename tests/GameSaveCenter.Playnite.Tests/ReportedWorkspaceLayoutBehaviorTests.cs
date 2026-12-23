@@ -861,6 +861,24 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var focused = Assert.IsAssignableFrom<FrameworkElement>(Keyboard.FocusedElement);
                 var top = focused.TranslatePoint(new Point(), viewer).Y;
                 Assert.InRange(top, 0, viewer.ViewportHeight - focused.ActualHeight);
+                var onboarding = (WrapPanel)maintenance.FindName("MaintenanceOnboardingActions");
+                Assert.True(onboarding.IsVisible);
+                maintenanceProbe.FinishSetup();
+                FlushLayout(maintenanceWindow);
+                Assert.Equal(Visibility.Collapsed, onboarding.Visibility);
+                Assert.True(disclosure.IsExpanded && summary.IsVisible);
+                var checks = new List<EnvironmentCheckItemDto>
+                {
+                    new() { Key = "first", State = EnvironmentCheckState.Passed },
+                    new() { Key = "warning", State = EnvironmentCheckState.Warning },
+                    new() { Key = "failed", State = EnvironmentCheckState.Failed },
+                    new() { Key = "second", State = EnvironmentCheckState.Passed }
+                };
+                maintenanceProbe.EnvironmentCheck = new EnvironmentCheckReportDto { Items = checks };
+                FlushLayout(maintenanceWindow);
+                Assert.Equal(new[] { "failed", "warning", "first", "second" },
+                    items.Items.Cast<EnvironmentCheckItemDto>().Select(item => item.Key));
+                Assert.Equal("first", checks[0].Key);
 
                 var secondary = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscSecondaryTextBrush")).Color;
                 var info = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscInfoBrush")).Color;
@@ -897,6 +915,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                     checkStatePresenter.Content = item;
                     FlushLayout(checkStateWindow);
                     var glyph = FindVisualChildren<TextBlock>(checkStatePresenter).Single(text => text.Text == item.StateGlyph);
+                    Assert.Contains(FindVisualChildren<TextBlock>(checkStatePresenter), text => text.Text == item.StateDisplay);
                     itemStateTones.Add(ReadForeground(glyph));
                     Assert.Equal(expectedColor, itemStateTones[itemStateTones.Count - 1]);
                 }
@@ -3296,6 +3315,13 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
 
     private sealed class SemanticStatusProbe : INotifyPropertyChanged
     {
+        public bool IsOnboardingPending { get; private set; } = true;
+        public void FinishSetup()
+        {
+            IsOnboardingPending = false;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOnboardingPending)));
+        }
+
         private EnvironmentCheckReportDto environmentCheck = new();
         private BackupDiffDto? lastBackupDiff;
 

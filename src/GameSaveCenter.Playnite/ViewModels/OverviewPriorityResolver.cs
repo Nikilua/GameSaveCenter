@@ -30,6 +30,22 @@ namespace GameSaveCenter.Playnite.ViewModels
     /// </summary>
     public static class OverviewPriorityResolver
     {
+        internal static string DescribeEnvironmentCheck(EnvironmentCheckReportDto report, bool pending)
+        {
+            if (report.CheckedUtc != default(DateTime) && !report.IsReady)
+            {
+                if (report.Items?.Any(item => item.Key == "ludusavi" && item.State == EnvironmentCheckState.Failed) == true)
+                    return "请在设置中搜索“Ludusavi”，核对可执行文件路径，保存后再点“运行检查”。";
+                return "展开检查明细，处理未通过的项目后再点“运行检查”。";
+            }
+            if (!pending) return "可随时重新检查备份工具和目录。检查不会创建游戏备份。";
+            if (report.CheckedUtc == default(DateTime))
+                return "先检查备份工具和目录。也可以跳过，稍后在维护中心检查。";
+            return report.WarningCount > 0
+                ? "请先查看检查明细中的提醒，确认后可点“完成设置”。"
+                : "检查已通过。展开检查明细，点击“完成设置”即可结束首次设置。";
+        }
+
         public static OverviewPriorityState Resolve(DashboardSnapshotDto snapshot, bool isOnboardingPending)
             => Resolve(snapshot, isOnboardingPending, null);
 
