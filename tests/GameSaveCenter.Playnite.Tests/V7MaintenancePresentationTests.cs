@@ -41,9 +41,15 @@ public sealed class V7MaintenancePresentationTests
             var view = new MaintenanceView { DataContext = fixture };
             var tabs = Assert.IsType<TabControl>(view.FindName("MaintenanceTabControl"));
 
-            // Match the narrow shell's net page region without claiming a Playnite HWND:
-            // a 620×500 client with 110 DIP reserved horizontally and 158 vertically.
-            var bounds = new Grid();
+            // Fix the real client surface independently of the resizable native window frame.
+            // Match a 620×500 logical client with 110 DIP and 158 DIP reserved for the shell.
+            var bounds = new Grid
+            {
+                Width = 620,
+                Height = 500,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Top
+            };
             bounds.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
             bounds.ColumnDefinitions.Add(new ColumnDefinition());
             bounds.RowDefinitions.Add(new RowDefinition { Height = new GridLength(158) });
@@ -52,12 +58,18 @@ public sealed class V7MaintenancePresentationTests
             Grid.SetColumn(view, 1);
             bounds.Children.Add(view);
             var window = CreateWindow(bounds, 620, 500);
+            window.SizeToContent = SizeToContent.WidthAndHeight;
             try
             {
                 window.Show();
                 Pump(window);
                 Assert.Equal(1, tabs.SelectedIndex);
                 Assert.Equal("云端队列", Assert.IsType<TabItem>(tabs.SelectedItem).Header);
+                Assert.InRange(bounds.ActualWidth, 619, 621);
+                Assert.InRange(bounds.ActualHeight, 499, 501);
+                var clientSlot = System.Windows.Controls.Primitives.LayoutInformation.GetLayoutSlot(bounds);
+                Assert.True(clientSlot.Width + .5d >= bounds.ActualWidth && clientSlot.Height + .5d >= bounds.ActualHeight,
+                    $"Mounted client slot {clientSlot.Width}×{clientSlot.Height} must contain the {bounds.ActualWidth}×{bounds.ActualHeight} DIP parent; outer window {window.ActualWidth}×{window.ActualHeight} DIP.");
                 Assert.InRange(view.ActualWidth, 509, 511);
                 Assert.InRange(view.ActualHeight, 341, 343);
                 var frame = Assert.IsType<Border>(view.FindName("CloudTransferTableFrame"));
