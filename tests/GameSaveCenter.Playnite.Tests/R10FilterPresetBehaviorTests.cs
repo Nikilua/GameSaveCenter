@@ -348,6 +348,48 @@ public sealed class R10FilterPresetBehaviorTests
     [Theory]
     [InlineData("Task")]
     [InlineData("Media")]
+    public async Task SharedLimitRejectsOnlyNewPresetsAndKeepsBothLists(string workspace)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var tasks = new ObservableCollection<FilterPresetDefinition>();
+        var media = new ObservableCollection<FilterPresetDefinition>();
+        SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskFilterPresets), tasks);
+        SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.MediaFilterPresets), media);
+        for (var i = 0; i < 32; i++)
+        {
+            var list = i < 12 ? tasks : media;
+            list.Add(new FilterPresetDefinition
+            {
+                Name = $"预设{i}",
+                Workspace = i < 12 ? FilterPresetDefinition.TasksWorkspace : FilterPresetDefinition.MediaWorkspace
+            });
+        }
+        var before = tasks.Concat(media).ToArray();
+        var draft = workspace.ToLowerInvariant() + "FilterPresetNameDraft";
+        var save = typeof(DashboardViewModel).GetMethod("Save" + workspace + "FilterPresetAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var confirmations = 0;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, _, _, _, _) =>
+        {
+            confirmations++;
+            return Task.FromResult(false);
+        };
+        SetField(dashboard, draft, "新筛选");
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Contains("合计最多保存 32 个", dashboard.StatusMessage);
+        Assert.Equal("新筛选", GetField(dashboard, draft));
+        Assert.Equal(0, confirmations);
+        Assert.Equal(before, tasks.Concat(media));
+
+        SetField(dashboard, draft, workspace == "Task" ? tasks.First().Name : media.Last().Name);
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Equal(1, confirmations);
+        Assert.Equal(before, tasks.Concat(media));
+    }
+
+    [Theory]
+    [InlineData("Task")]
+    [InlineData("Media")]
     public async Task LongPresetNamesNeverOverwriteTheMatchingPrefix(string workspace)
     {
         var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));

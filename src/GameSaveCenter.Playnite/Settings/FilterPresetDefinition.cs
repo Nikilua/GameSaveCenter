@@ -12,6 +12,7 @@ namespace GameSaveCenter.Playnite.Settings
         public const string TasksWorkspace = "Tasks";
         public const string MediaWorkspace = "Media";
         internal const int MaximumNameLength = 48;
+        internal const int MaximumPresetCount = 32;
 
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string Name { get; set; } = string.Empty;
@@ -89,7 +90,7 @@ namespace GameSaveCenter.Playnite.Settings
 
             foreach (var item in source)
             {
-                if (result.Count >= 32) break;
+                if (result.Count >= MaximumPresetCount) break;
                 var normalized = Normalize(item);
                 if (normalized == null || !ids.Add(normalized.Id)) continue;
                 result.Add(normalized);

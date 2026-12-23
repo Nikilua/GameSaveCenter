@@ -273,6 +273,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 }
                 else
                 {
+                    if (!CanAddFilterPreset()) return;
                     TaskFilterPresets.Add(snapshot);
                 }
 
@@ -306,6 +307,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 }
                 else
                 {
+                    if (!CanAddFilterPreset()) return;
                     MediaFilterPresets.Add(snapshot);
                 }
 
@@ -421,6 +423,16 @@ namespace GameSaveCenter.Playnite.ViewModels
         private bool IsCurrentPreset(ObservableCollection<FilterPresetDefinition> presets, FilterPresetDefinition selected, string originalName)
             => ReferenceEquals(selected, ReferenceEquals(presets, TaskFilterPresets) ? SelectedTaskFilterPreset : SelectedMediaFilterPreset)
                 && presets.Contains(selected) && selected.Name == originalName;
+
+        private bool CanAddFilterPreset()
+        {
+            // Both collections share one settings list. Overflow would drop the last media preset.
+            if (TaskFilterPresets.Count + MediaFilterPresets.Count < FilterPresetDefinition.MaximumPresetCount)
+                return true;
+
+            StatusMessage = $"任务和媒体合计最多保存 {FilterPresetDefinition.MaximumPresetCount} 个筛选预设。请删除不用的预设，或使用已有名称覆盖。";
+            return false;
+        }
 
         private void PersistFilterPresets()
         {
