@@ -161,6 +161,12 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(2, persistCount);
             Assert.True(filterPersistenceEnabled);
 
+            nameBox.Text = "紧凑失败任务";
+            copy.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("同名", lastStatus);
+            Assert.Equal("紧凑失败任务", nameBox.SelectedText);
+            Assert.Single(settings.ViewConfigurations);
+            Assert.Equal(2, persistCount);
             nameBox.Text = "默认副本";
             copy.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(2, settings.ViewConfigurations.Count);
@@ -183,6 +189,14 @@ public sealed class DataGridViewConfigurationBehaviorTests
             filterState.SelectPreset(secondFilterPresetId);
             filterState.SetCurrentFingerprint("manual");
             Assert.Equal(Visibility.Visible, dirtyStatus.Visibility);
+            settings.ViewConfigurations[1].Name = "其他窗口已更新";
+            save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("另存副本", lastStatus);
+            Assert.Equal("其他窗口已更新", settings.ViewConfigurations[1].Name);
+            Assert.Equal(string.Empty, settings.ViewConfigurations[1].FilterPresetId);
+            Assert.Equal(3, persistCount);
+            Assert.Equal(Visibility.Visible, dirtyStatus.Visibility);
+            settings.ViewConfigurations[1].Name = "默认副本";
             save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal(secondFilterPresetId, settings.ViewConfigurations[1].FilterPresetId);
             Assert.Equal(Visibility.Collapsed, dirtyStatus.Visibility);

@@ -488,6 +488,11 @@ namespace GameSaveCenter.Playnite.Infrastructure
             {
                 if (!CanSaveCurrentFilterState()) return;
                 var selected = SelectedConfiguration;
+                if (!SelectionMatchesPreview(selected))
+                {
+                    reportStatus("原视图已更改或删除，未覆盖保存。当前布局已保留，请输入新名称另存副本。");
+                    return;
+                }
                 var result = ViewConfigurationCatalog.SaveCurrent(
                     settings,
                     workspaceKey,
@@ -601,6 +606,12 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         private void ReportMutationResult(ViewConfigurationMutationResult result)
         {
+            if (result == ViewConfigurationMutationResult.InvalidName ||
+                result == ViewConfigurationMutationResult.DuplicateName)
+            {
+                nameBox.Focus();
+                nameBox.SelectAll();
+            }
             reportStatus(result switch
             {
                 ViewConfigurationMutationResult.InvalidName => $"请输入 1 至 {ViewConfigurationCatalog.MaximumNameLength} 个字符的视图名称。",
