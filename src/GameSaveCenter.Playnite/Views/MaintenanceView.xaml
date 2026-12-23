@@ -557,7 +557,7 @@
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding CompleteOnboardingCommand}" Content="完成设置" Margin="0,0,8,8"/>
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding SkipOnboardingCommand}" Content="跳过首次检查" Margin="0,0,0,8"/>
                                                     </WrapPanel>
-                                                    <TextBlock Text="测试备份会创建一个版本。请先选择已匹配的游戏，也可以稍后在存档中心备份。" Visibility="{Binding Visibility, ElementName=MaintenanceOnboardingActions}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="测试备份会为当前游戏创建一个版本。没有已匹配的游戏时，可稍后在存档中心备份。" Visibility="{Binding Visibility, ElementName=MaintenanceOnboardingActions}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                             </Expander>
                                         </Grid>
