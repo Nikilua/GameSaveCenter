@@ -348,6 +348,45 @@ public sealed class R10FilterPresetBehaviorTests
     [Theory]
     [InlineData("Task")]
     [InlineData("Media")]
+    public async Task SavingNeverTruncatesSearchBeforeOverwrite(string workspace)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var original = new FilterPresetDefinition { Name = "常用" };
+        var items = new ObservableCollection<FilterPresetDefinition> { original };
+        SetAutoPropertyBackingField(dashboard, workspace + "FilterPresets", items);
+        var prefix = workspace.ToLowerInvariant();
+        SetField(dashboard, prefix + "FilterPresetNameDraft", original.Name);
+        var search = new string('甲', 200);
+        SetField(dashboard, prefix + "SearchText", search + "乙");
+        var confirmations = 0;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, _, _, _, _) =>
+        {
+            confirmations++;
+            return Task.FromResult(false);
+        };
+        var save = typeof(DashboardViewModel).GetMethod("Save" + workspace + "FilterPresetAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Contains("200", dashboard.StatusMessage);
+        Assert.Equal(search + "乙", GetField(dashboard, prefix + "SearchText"));
+        Assert.Equal(0, confirmations);
+        SetField(dashboard, prefix + "SearchText", " " + search + " ");
+        if (workspace == "Task")
+        {
+            SetField(dashboard, "taskGameFilter", new string('游', 129));
+            await (Task)save.Invoke(dashboard, null)!;
+            Assert.Contains("128", dashboard.StatusMessage);
+            Assert.Equal(0, confirmations);
+            SetField(dashboard, "taskGameFilter", new string('游', 128));
+        }
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Equal(1, confirmations);
+        Assert.Same(original, Assert.Single(items));
+    }
+
+    [Theory]
+    [InlineData("Task")]
+    [InlineData("Media")]
     public async Task SharedLimitRejectsOnlyNewPresetsAndKeepsBothLists(string workspace)
     {
         var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));

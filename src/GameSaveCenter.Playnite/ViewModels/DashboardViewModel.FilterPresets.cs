@@ -259,6 +259,13 @@ namespace GameSaveCenter.Playnite.ViewModels
             try
             {
                 if (!TryReadPresetName(TaskFilterPresetNameDraft, "任务", out var name)) return;
+                if (!CanStoreSearchText(TaskSearchText)) return;
+                if (TaskGameFilter?.Trim().Length > FilterPresetDefinition.MaximumTaskOptionLength ||
+                    TaskTypeFilter?.Trim().Length > FilterPresetDefinition.MaximumTaskOptionLength)
+                {
+                    StatusMessage = $"游戏或任务类型名称超过 {FilterPresetDefinition.MaximumTaskOptionLength} 个字符，未保存预设。请更换筛选项后重试。";
+                    return;
+                }
 
                 var snapshot = FilterPresetDefinition.Normalize(CreateTaskFilterPreset(name));
                 if (snapshot == null) throw new InvalidOperationException("任务筛选预设内容无效。");
@@ -293,6 +300,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             try
             {
                 if (!TryReadPresetName(MediaFilterPresetNameDraft, "媒体", out var name)) return;
+                if (!CanStoreSearchText(MediaSearchText)) return;
 
                 var snapshot = FilterPresetDefinition.Normalize(CreateMediaFilterPreset(name));
                 if (snapshot == null) throw new InvalidOperationException("媒体筛选预设内容无效。");
@@ -423,6 +431,13 @@ namespace GameSaveCenter.Playnite.ViewModels
         private bool IsCurrentPreset(ObservableCollection<FilterPresetDefinition> presets, FilterPresetDefinition selected, string originalName)
             => ReferenceEquals(selected, ReferenceEquals(presets, TaskFilterPresets) ? SelectedTaskFilterPreset : SelectedMediaFilterPreset)
                 && presets.Contains(selected) && selected.Name == originalName;
+
+        private bool CanStoreSearchText(string? text)
+        {
+            if (text == null || text.Trim().Length <= FilterPresetDefinition.MaximumSearchLength) return true;
+            StatusMessage = $"筛选预设最多保存 {FilterPresetDefinition.MaximumSearchLength} 个搜索字符。请缩短搜索内容后重试。";
+            return false;
+        }
 
         private bool CanAddFilterPreset()
         {
