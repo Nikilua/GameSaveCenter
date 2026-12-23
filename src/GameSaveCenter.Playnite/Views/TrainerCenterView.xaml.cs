@@ -57,11 +57,13 @@ namespace GameSaveCenter.Playnite.Views
         private void OnMoreToolsClick(object sender, RoutedEventArgs e)
         {
             if (sender is not FrameworkElement source || source.ContextMenu == null) return;
-            importOrigin = source;
             source.ContextMenu.PlacementTarget = source;
             source.ContextMenu.Placement = PlacementMode.Bottom;
             source.ContextMenu.IsOpen = true;
         }
+
+        private void OnCustomImportClick(object sender, RoutedEventArgs e)
+            => importOrigin = MoreImportsButton;
 
         private void OnCancelImportClick(object sender, RoutedEventArgs e)
         {

@@ -88,10 +88,20 @@
                         <ui:Button Click="OnTrainerImportOrigin" Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding ImportTrainerCommand}" Content="导入修改器" AutomationProperties.Name="导入修改器" Margin="0,0,8,0"/>
                         <ui:Button Click="OnTrainerImportOrigin" Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding ImportToolFolderCommand}" Content="导入目录" AutomationProperties.Name="导入工具目录" Margin="0,0,8,0"/>
                         <ui:Button Click="OnTrainerImportOrigin" Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding ImportCheatTableCommand}" Content="导入 CT" AutomationProperties.Name="导入 Cheat Table" Margin="0,0,8,0"/>
-                        <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Click="OnMoreToolsClick" Content="更多导入" ToolTip="添加自定义启动项" AutomationProperties.Name="更多工具导入选项" AutomationProperties.HelpText="包含添加自定义启动项。">
+                        <ui:Button x:Name="MoreImportsButton" Style="{DynamicResource GscWpfUiToolbarButton}" Click="OnMoreToolsClick" Content="更多导入" ToolTip="添加自定义启动项" AutomationProperties.Name="更多工具导入选项" AutomationProperties.HelpText="包含添加自定义启动项。">
                             <ui:Button.ContextMenu>
-                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                                    <MenuItem Header="添加启动项" Command="{Binding ImportCustomLaunchItemCommand}" AutomationProperties.Name="添加工具启动项"/>
+                                <ContextMenu Style="{StaticResource GscActionMenu}" AutomationProperties.Name="更多工具导入选项" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                    <MenuItem Header="添加启动项" Click="OnCustomImportClick" Command="{Binding ImportCustomLaunchItemCommand}" AutomationProperties.Name="添加工具启动项">
+                                        <MenuItem.Style>
+                                            <Style TargetType="MenuItem" BasedOn="{StaticResource GscActionMenuItem}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                        <Setter Property="ToolTip" Value="请先选择游戏，再添加启动项。"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </MenuItem.Style>
+                                    </MenuItem>
                                 </ContextMenu>
                             </ui:Button.ContextMenu>
                         </ui:Button>

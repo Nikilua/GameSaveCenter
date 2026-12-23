@@ -204,12 +204,26 @@
                                                 <ui:Button x:Name="MaintenanceDiagnosticsCompactDetailsButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="查看详情 ›" Visibility="Collapsed" Click="OnMaintenanceDiagnosticsCompactDetailsClick" AutomationProperties.Name="查看或收起所选诊断详情" Margin="0,0,8,0"/>
                                                 <ui:Button x:Name="DiagnosticsQuickMenu" Style="{DynamicResource GscIconOnlyToolbarButton}" Click="OnDiagnosticsQuickMenuClick" ToolTip="常用维护操作" AutomationProperties.Name="常用维护操作" Margin="0,0,6,0">
                                                     <ui:Button.ContextMenu>
-                                                        <ContextMenu Placement="Bottom" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                        <ContextMenu Style="{StaticResource GscActionMenu}" AutomationProperties.Name="常用维护操作" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                                             <MenuItem Header="检查环境" Command="{Binding RunEnvironmentCheckCommand}"/>
                                                             <MenuItem Header="完整性自检" Command="{Binding RunIntegrityCheckCommand}"/>
-                                                            <MenuItem Header="运行恢复巡检" Command="{Binding RunHealthInspectionCommand}" ToolTip="只在隔离目录解包并核对，不会覆盖真实存档"/>
+                                                            <MenuItem Header="运行恢复巡检" Command="{Binding RunHealthInspectionCommand}" Tag="只在隔离目录解包并核对，不会覆盖真实存档"/>
                                                             <MenuItem Header="复制健康报告" Command="{Binding CopyMaintenanceReportCommand}"/>
-                                                            <MenuItem Header="导出诊断包…" Command="{Binding CreateDiagnosticsPackageCommand}" ToolTip="先预览类别和脱敏范围，确认后生成"/>
+                                                            <MenuItem Header="导出诊断包…" Command="{Binding CreateDiagnosticsPackageCommand}" Tag="先预览类别和脱敏范围，确认后生成">
+                                                                <MenuItem.Style>
+                                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource GscActionMenuItem}">
+                                                                        <Style.Triggers>
+                                                                            <MultiDataTrigger>
+                                                                                <MultiDataTrigger.Conditions>
+                                                                                    <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/>
+                                                                                    <Condition Binding="{Binding IsBusy}" Value="False"/>
+                                                                                </MultiDataTrigger.Conditions>
+                                                                                <Setter Property="ToolTip" Value="请先在设置中指定数据目录。"/>
+                                                                            </MultiDataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </MenuItem.Style>
+                                                            </MenuItem>
                                                         </ContextMenu>
                                                     </ui:Button.ContextMenu>
                                                     <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnMore}" Width="18" Height="18"/>
