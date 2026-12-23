@@ -370,6 +370,9 @@ public sealed class DataGridViewConfigurationBehaviorTests
                 message => lastStatus = message);
 
             var resetCurrent = (MenuItem)resetButton.ContextMenu!.Items[0];
+            Assert.Equal("仅重置所选视图布局…", resetCurrent.Header);
+            Assert.Contains("紧凑失败任务", AutomationProperties.GetHelpText(resetCurrent));
+            Assert.Equal(resetCurrent.ToolTip, AutomationProperties.GetHelpText(resetCurrent));
             resetCurrent.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Assert.Equal(1, confirmationCount);
             Assert.Equal("确认重置当前表格布局", lastConfirmationTitle);
@@ -396,6 +399,9 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(1, persistCount);
 
             var resetAll = (MenuItem)resetButton.ContextMenu.Items[2];
+            Assert.Equal("重置全部布局并删除 2 个已保存视图…", resetAll.Header);
+            Assert.Equal(resetAll.Header, AutomationProperties.GetName(resetAll));
+            Assert.Contains("保留筛选预设", AutomationProperties.GetHelpText(resetAll));
             resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Assert.Equal(3, confirmationCount);
             Assert.Equal("确认重置全部工作视图", lastConfirmationTitle);
@@ -403,6 +409,25 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Contains("存档候选路径：备份候选", lastConfirmationMessage, StringComparison.Ordinal);
             Assert.Contains("保留全部 1 个筛选预设", lastConfirmationMessage, StringComparison.Ordinal);
             Assert.Empty(settings.ViewConfigurations);
+            var host = new Window { Content = resetButton, Width = 320, Height = 140, ShowInTaskbar = false };
+            try
+            {
+                host.Show();
+                host.Activate();
+                Assert.True(resetButton.Focus());
+                resetButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                host.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                Assert.True(resetButton.ContextMenu.IsOpen);
+                Assert.Equal("重置全部表格布局…", resetAll.Header);
+                Assert.Equal("仅重置当前表格布局…", resetCurrent.Header);
+                Assert.Contains("任务队列", AutomationProperties.GetHelpText(resetCurrent));
+                Assert.Equal(resetAll.Header, AutomationProperties.GetName(resetAll));
+                resetButton.ContextMenu.IsOpen = false;
+                host.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                Assert.Same(resetButton, System.Windows.Input.Keyboard.FocusedElement);
+                Assert.Equal(3, confirmationCount);
+            }
+            finally { host.Close(); }
             Assert.Empty(settings.ActiveViewConfigurationIds);
             Assert.Empty(settings.DataGridColumnWidths);
             Assert.Empty(settings.DataGridHiddenColumnKeys);

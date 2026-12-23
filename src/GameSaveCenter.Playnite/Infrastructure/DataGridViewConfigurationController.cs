@@ -130,6 +130,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             deleteButton.Click += OnDeleteClick;
             restoreButton.Click += OnRestoreClick;
             this.resetLayoutButton.Click += OnResetMenuButtonClick;
+            resetMenu.Opened += OnResetMenuOpened;
             resetCurrentMenuItem.Click += OnResetCurrentLayoutClick;
             resetAllMenuItem.Click += OnResetAllLayoutsClick;
             DataGridLayoutResetCoordinator.AllLayoutsReset += OnAllLayoutsReset;
@@ -137,6 +138,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 AutomationProperties.SetName(selector, "表格视图");
             AutomationProperties.SetName(this.resetLayoutButton, "预览表格布局重置范围");
             RestoreSelection(restoreAssociatedFilterOnAttach);
+            RefreshResetScope();
         }
 
         public void Dispose()
@@ -159,6 +161,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             restoreButton.Click -= OnRestoreClick;
             resetLayoutButton.Click -= OnResetMenuButtonClick;
             resetCurrentMenuItem.Click -= OnResetCurrentLayoutClick;
+            resetMenu.Opened -= OnResetMenuOpened;
             resetAllMenuItem.Click -= OnResetAllLayoutsClick;
             DataGridLayoutResetCoordinator.AllLayoutsReset -= OnAllLayoutsReset;
             resetMenu.IsOpen = false;
@@ -179,24 +182,42 @@ namespace GameSaveCenter.Playnite.Infrastructure
             var itemStyle = resetLayoutButton.TryFindResource("GscColumnPickerMenuItemStyle") as Style;
             resetCurrent = new MenuItem
             {
-                Header = "重置当前表格布局…",
                 Style = itemStyle,
                 StaysOpenOnClick = false
             };
-            AutomationProperties.SetName(resetCurrent, "预览并重置当前表格布局");
-            AutomationProperties.SetHelpText(resetCurrent, "只影响当前表格或当前选中的已保存视图。");
             resetAll = new MenuItem
             {
-                Header = "重置全部工作视图…",
                 Style = itemStyle,
                 StaysOpenOnClick = false
             };
-            AutomationProperties.SetName(resetAll, "预览并重置全部工作视图布局");
-            AutomationProperties.SetHelpText(resetAll, "重置所有表格布局，保留筛选预设和业务设置。");
+            AutomationProperties.SetName(result, "预览表格布局重置范围");
             result.Items.Add(resetCurrent);
             result.Items.Add(new Separator());
             result.Items.Add(resetAll);
             return result;
+        }
+
+        // Other tables can add or remove named views while this menu is closed.
+        private void OnResetMenuOpened(object sender, RoutedEventArgs e) => RefreshResetScope();
+
+        private void RefreshResetScope()
+        {
+            var selected = SelectedConfiguration;
+            var count = settings.ViewConfigurations.Count;
+            SetResetScope(resetCurrentMenuItem,
+                selected == null ? "仅重置当前表格布局…" : "仅重置所选视图布局…",
+                ViewConfigurationCatalog.BuildCurrentLayoutResetImpact(settings, workspaceKey, selected));
+            SetResetScope(resetAllMenuItem,
+                count == 0 ? "重置全部表格布局…" : $"重置全部布局并删除 {count} 个已保存视图…",
+                "确认后清除所有表格的自定义列宽和列显示设置，恢复舒适密度。保留筛选预设和业务设置。");
+        }
+
+        private static void SetResetScope(MenuItem item, string title, string help)
+        {
+            item.Header = title;
+            item.ToolTip = help;
+            AutomationProperties.SetName(item, title);
+            AutomationProperties.SetHelpText(item, help);
         }
 
         private void OnResetMenuButtonClick(object sender, RoutedEventArgs e)
