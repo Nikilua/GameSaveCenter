@@ -318,6 +318,7 @@ namespace GameSaveCenter.Playnite.Views
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
             viewModel.UiNotificationRequested += OnUiNotificationRequested;
             viewModel.AttentionCenterRequested += OnAttentionCenterRequested;
+            viewModel.EnvironmentCheckRequested += OnEnvironmentCheckRequested;
             viewModel.GamePickerRequested += OnGamePickerRequested;
             viewModel.GamePicker.PlatformFilterOptions.CollectionChanged += OnGamePickerPlatformOptionsChanged;
             viewModelSubscribed = true;
@@ -329,6 +330,7 @@ namespace GameSaveCenter.Playnite.Views
             viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             viewModel.UiNotificationRequested -= OnUiNotificationRequested;
             viewModel.AttentionCenterRequested -= OnAttentionCenterRequested;
+            viewModel.EnvironmentCheckRequested -= OnEnvironmentCheckRequested;
             viewModel.GamePickerRequested -= OnGamePickerRequested;
             viewModel.GamePicker.PlatformFilterOptions.CollectionChanged -= OnGamePickerPlatformOptionsChanged;
             viewModelSubscribed = false;
@@ -365,6 +367,17 @@ namespace GameSaveCenter.Playnite.Views
                 viewModel.GamePicker.PlatformFilter = value;
             else if (ReferenceEquals(combo, GamePickerSortComboBox))
                 viewModel.GamePicker.SortMode = value;
+        }
+
+        private void OnEnvironmentCheckRequested(object? sender, EventArgs e)
+        {
+            BeginUiSafely(() =>
+            {
+                if (!IsLoaded || viewModel.CurrentWorkspace != WorkspaceKind.Maintenance ||
+                    viewModel.MaintenanceTabIndex != 0) return;
+                UpdateWorkspacePresentation();
+                ProductionShellView.GetWorkspaceView<MaintenanceView>(WorkspaceKind.Maintenance)?.ShowEnvironmentCheck();
+            }, DispatcherPriority.Loaded);
         }
 
         private void OnAttentionCenterRequested(object? sender, EventArgs e)

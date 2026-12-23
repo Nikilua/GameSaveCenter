@@ -455,6 +455,19 @@ namespace GameSaveCenter.Playnite.Views
         public UniformGrid DiagnosticHealthPanelElement => DiagnosticHealthPanel;
         public DataGrid FindingsGridElement => FindingsGrid;
 
+        internal void ShowEnvironmentCheck()
+        {
+            DiagnosticsOverviewTab.IsSelected = true;
+            EnvironmentCheckDisclosure.IsExpanded = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (!IsLoaded || !EnvironmentCheckDisclosure.IsVisible || !EnvironmentCheckDisclosure.IsExpanded)
+                    return;
+                FindVisualChild<ToggleButton>(EnvironmentCheckDisclosure)?.Focus();
+                EnvironmentCheckSummaryText.BringIntoView();
+            }));
+        }
+
         public void ApplyResponsiveLayout(double width, double height)
         {
             if (isApplyingLayout) return;

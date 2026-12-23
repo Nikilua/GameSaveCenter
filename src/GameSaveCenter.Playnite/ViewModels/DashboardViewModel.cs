@@ -462,6 +462,12 @@ namespace GameSaveCenter.Playnite.ViewModels
                 value => !IsBusy && value is string path && !string.IsNullOrWhiteSpace(path));
             OpenAttentionCenterCommand = new RelayCommand(_ => OpenAttentionCenter());
             OpenMaintenanceCommand = new RelayCommand(_ => OpenMaintenance());
+            OpenEnvironmentCheckCommand = new RelayCommand(_ =>
+            {
+                MaintenanceTabIndex = 0;
+                CurrentWorkspace = WorkspaceKind.Maintenance;
+                EnvironmentCheckRequested?.Invoke(this, EventArgs.Empty);
+            });
             OpenCloudQueueCommand = new RelayCommand(_ => OpenCloudQueue());
             OpenMediaWorkspaceCommand = new RelayCommand(_ => OpenMediaWorkspace());
             OpenFailedTasksCommand = new RelayCommand(_ => OpenFailedTasks());
@@ -927,6 +933,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 SetValue(ref environmentCheck, value ?? new EnvironmentCheckReportDto());
                 OnPropertyChanged(nameof(EnvironmentCheckTone));
+                NotifyOverviewPriorityChanged();
                 RaiseCommandStates();
             }
         }
@@ -946,7 +953,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             ? new OverviewPriorityState("Worker", "Refresh", "本次刷新未完成", LibrarySnapshotTime, "重新读取")
             : !IsDashboardSnapshotLoaded
             ? new OverviewPriorityState("Loading", "Refresh", "正在读取概览数据", "全库快照尚未成功返回；数字显示为 —，不把未加载当成 0。", "重新读取")
-            : OverviewPriorityResolver.Resolve(Snapshot, IsOnboardingPending);
+            : OverviewPriorityResolver.Resolve(Snapshot, IsOnboardingPending, EnvironmentCheck);
         public string OverviewPriorityKind => OverviewPriority.Kind;
         public string OverviewPriorityTitle => OverviewPriority.Title;
         public string OverviewPriorityDescription => OverviewPriority.Description;
@@ -955,6 +962,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand OverviewPriorityActionCommand => OverviewPriority.ActionKind switch
         {
             "Maintenance" => OpenMaintenanceCommand,
+            "EnvironmentCheck" => OpenEnvironmentCheckCommand,
             "CloudQueue" => OpenCloudQueueCommand,
             "Media" => OpenMediaWorkspaceCommand,
             "Tasks" => OpenFailedTasksCommand,
@@ -2054,6 +2062,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand CopyPathCommand { get; }
         public ICommand OpenAttentionCenterCommand { get; }
         public ICommand OpenMaintenanceCommand { get; }
+        private ICommand OpenEnvironmentCheckCommand { get; }
         public ICommand OpenCloudQueueCommand { get; }
         public ICommand OpenMediaWorkspaceCommand { get; }
         public ICommand OpenFailedTasksCommand { get; }
@@ -2547,6 +2556,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         }
 
         public event EventHandler? AttentionCenterRequested;
+        internal event EventHandler? EnvironmentCheckRequested;
         public event EventHandler? GamePickerRequested;
 
         /// <summary>Starts the Playnite game-started subscription once for the visible Dashboard.</summary>

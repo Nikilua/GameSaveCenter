@@ -31,6 +31,10 @@ namespace GameSaveCenter.Playnite.ViewModels
     public static class OverviewPriorityResolver
     {
         public static OverviewPriorityState Resolve(DashboardSnapshotDto snapshot, bool isOnboardingPending)
+            => Resolve(snapshot, isOnboardingPending, null);
+
+        internal static OverviewPriorityState Resolve(DashboardSnapshotDto snapshot, bool isOnboardingPending,
+            EnvironmentCheckReportDto? check)
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
 
@@ -46,12 +50,25 @@ namespace GameSaveCenter.Playnite.ViewModels
 
             if (isOnboardingPending)
             {
+                if (check != null && check.CheckedUtc != default(DateTime))
+                {
+                    if (!check.IsReady)
+                        return new OverviewPriorityState("Onboarding", "EnvironmentCheck",
+                            $"{check.FailedCount} 项环境检查未通过",
+                            "在维护中心查看失败原因，处理后再点“运行检查”。", "查看检查结果");
+                    return new OverviewPriorityState("Onboarding", "EnvironmentCheck",
+                        "首次设置待确认",
+                        check.WarningCount > 0
+                            ? $"检查中有 {check.WarningCount} 项提醒。查看后可点“完成设置”。"
+                            : "请核对检查结果，再点“完成设置”。测试备份需单独启动。",
+                        "继续设置");
+                }
                 return new OverviewPriorityState(
                     "Onboarding",
-                    "Maintenance",
-                    "先完成环境准备",
-                    "首次使用先完成非破坏性环境检查，完成后再执行备份。",
-                    "开始环境检查");
+                    "EnvironmentCheck",
+                    "首次备份前检查环境",
+                    "在维护中心检查备份工具和存储目录。检查不会创建游戏备份。",
+                    "前往环境检查");
             }
 
             var cloud = snapshot.CloudTransfers ?? new CloudTransferSummaryDto();

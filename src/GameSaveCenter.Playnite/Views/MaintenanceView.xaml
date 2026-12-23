@@ -397,7 +397,7 @@
                             </Grid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="诊断概览">
+                        <TabItem Header="诊断概览" x:Name="DiagnosticsOverviewTab">
                             <ScrollViewer x:Name="MaintenanceDiagnosticsOverviewScrollSurface" Style="{DynamicResource GscPageScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,6,0,12">
                                     <Border x:Name="MaintenanceNextStepsCard" Style="{DynamicResource GscReadingCardStyle}" Padding="12,10" Margin="0,0,0,10">

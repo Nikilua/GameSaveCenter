@@ -9,6 +9,30 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class OverviewPriorityResolverTests
 {
+    [Theory]
+    [InlineData(false, 0, 0, "前往环境检查", "不会创建游戏备份")]
+    [InlineData(true, 2, 1, "查看检查结果", "失败原因")]
+    [InlineData(true, 0, 1, "继续设置", "1 项提醒")]
+    [InlineData(true, 0, 0, "继续设置", "完成设置")]
+    public void OnboardingResumesFromLastCheckUntilExplicitCompletion(
+        bool ran, int failures, int warnings, string action, string next)
+    {
+        var snapshot = new DashboardSnapshotDto { WorkerHealthy = true };
+        var check = new EnvironmentCheckReportDto
+        {
+            CheckedUtc = ran ? System.DateTime.UtcNow : default,
+            FailedCount = failures,
+            WarningCount = warnings
+        };
+        var state = OverviewPriorityResolver.Resolve(snapshot, true, check);
+        Assert.Equal("EnvironmentCheck", state.ActionKind);
+        Assert.Equal(action, state.ActionText);
+        Assert.Contains(next, state.Description);
+        Assert.Equal("Empty", OverviewPriorityResolver.Resolve(snapshot, false, check).Kind);
+        snapshot.WorkerHealthy = false;
+        Assert.Equal("Worker", OverviewPriorityResolver.Resolve(snapshot, true, check).Kind);
+    }
+
     [Fact]
     public void WorkerFailureWinsOverOtherPendingWork()
     {

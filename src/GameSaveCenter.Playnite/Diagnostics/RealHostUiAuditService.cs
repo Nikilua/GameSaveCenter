@@ -595,6 +595,46 @@ namespace GameSaveCenter.Playnite.Diagnostics
 
             await CaptureHostedHistoryFixturesAsync(dashboard, outputRoot, metadata.ThemeMode);
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
+            if (verifySyntheticPicker && dashboard.ViewModelForAudit.IsOnboardingPending &&
+                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE")))
+                await ProbeOnboardingRouteAsync(dashboard, outputRoot);
+        }
+
+        private static async System.Threading.Tasks.Task ProbeOnboardingRouteAsync(DashboardView dashboard, string outputRoot)
+        {
+            var model = dashboard.ViewModelForAudit;
+            var previousTab = model.MaintenanceTabIndex;
+            dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Overview);
+            await WaitForRenderAsync(dashboard.Dispatcher);
+            var button = FindVisualChildren<ButtonBase>(dashboard).FirstOrDefault(item =>
+                item.Name == "OverviewPriorityActionButton" && item.IsVisible);
+            var report = Path.Combine(outputRoot, "onboarding-route.json");
+            if (model.OverviewPriorityKind != "Onboarding" || button == null || !button.IsEnabled ||
+                !ReferenceEquals(button.Command, model.OverviewPriorityActionCommand) ||
+                UIElementAutomationPeer.CreatePeerForElement(button)?.GetPattern(PatternInterface.Invoke) is not IInvokeProvider invoke)
+            {
+                UiDiagnosticsExporters.WriteJson(new { Status = "not-invoked", model.OverviewPriorityKind }, report);
+                return;
+            }
+
+            var action = model.OverviewPriorityActionText;
+            invoke.Invoke();
+            await WaitForRenderAsync(dashboard.Dispatcher);
+            await dashboard.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var disclosure = FindVisualChildren<Expander>(dashboard).FirstOrDefault(item =>
+                item.Name == "EnvironmentCheckDisclosure" && item.IsVisible);
+            var expanded = disclosure?.IsExpanded == true;
+            var focused = disclosure?.IsKeyboardFocusWithin == true;
+            var toggle = disclosure == null ? null : FindVisualChildren<ToggleButton>(disclosure).FirstOrDefault();
+            var inView = toggle != null && HasHostedViewportArea(toggle, dashboard);
+            UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "onboarding-route.png"), GetRenderScale(dashboard));
+            UiDiagnosticsExporters.WriteJson(new
+            {
+                Status = model.CurrentWorkspace == WorkspaceKind.Maintenance && model.MaintenanceTabIndex == 0 &&
+                    expanded && focused && inView && model.IsOnboardingPending ? "ready" : "review",
+                Action = action, PreviousTab = previousTab, model.MaintenanceTabIndex, Expanded = expanded,
+                Focused = focused, InView = inView, model.IsOnboardingPending
+            }, report);
         }
 
         private static async System.Threading.Tasks.Task CaptureControlledAtSizeAsync(

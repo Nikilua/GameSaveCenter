@@ -843,7 +843,6 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var summary = (TextBlock)maintenanceType.GetField("EnvironmentCheckSummaryText", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(maintenance)!;
                 var items = (ItemsControl)maintenanceType.GetField("EnvironmentCheckItems", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(maintenance)!;
                 var disclosure = (Expander)maintenanceType.GetField("EnvironmentCheckDisclosure", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(maintenance)!;
-                disclosure.IsExpanded = true;
                 var checkStatePresenter = new ContentPresenter { ContentTemplate = items.ItemTemplate };
                 foreach (var dictionary in maintenance.Resources.MergedDictionaries)
                     checkStatePresenter.Resources.MergedDictionaries.Add(dictionary);
@@ -853,6 +852,11 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 maintenanceWindow = CreateWindow(maintenance, 1280, 760);
                 maintenanceWindow.Show();
                 FlushLayout(maintenanceWindow);
+                maintenance.ShowEnvironmentCheck();
+                FlushLayout(maintenanceWindow);
+                Assert.True(disclosure.IsExpanded && disclosure.IsVisible);
+                Assert.True(disclosure.IsKeyboardFocusWithin);
+                Assert.True(summary.IsVisible);
 
                 var secondary = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscSecondaryTextBrush")).Color;
                 var info = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscInfoBrush")).Color;
