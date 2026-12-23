@@ -80,6 +80,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             filterState.AddPreset(secondFilterPresetId, "manual");
             var confirmationCount = 0;
             var lastConfirmationWasDangerous = false;
+            Action? duringConfirmation = null;
             var lastStatus = string.Empty;
             var filterPersistenceEnabled = true;
             using var controller = new DataGridViewConfigurationController(
@@ -93,6 +94,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
                 {
                     confirmationCount++;
                     lastConfirmationWasDangerous = isDangerous;
+                    duringConfirmation?.Invoke();
                     return Task.FromResult(true);
                 },
                 message => lastStatus = message);
@@ -186,18 +188,31 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(Visibility.Collapsed, dirtyStatus.Visibility);
             Assert.Equal(4, persistCount);
 
-            nameBox.Text = "重命名副本";
+            nameBox.Text = "旧输入";
+            duringConfirmation = () => nameBox.Text = "重命名副本";
+            rename.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("未重命名", lastStatus);
+            Assert.NotEqual("旧输入", settings.ViewConfigurations[1].Name);
+            Assert.Equal(4, persistCount);
+            duringConfirmation = null;
             rename.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("重命名副本", settings.ViewConfigurations[1].Name);
             Assert.Contains("重命名副本", AutomationProperties.GetHelpText(delete));
             Assert.Contains("不删除表格中的数据", AutomationProperties.GetHelpText(delete));
-            Assert.Equal(1, confirmationCount);
+            Assert.Equal(2, confirmationCount);
             Assert.False(lastConfirmationWasDangerous);
             Assert.Equal(5, persistCount);
 
+            duringConfirmation = () => settings.ViewConfigurations[1].Name = "新名称";
+            delete.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Contains("未删除", lastStatus);
+            Assert.Equal("新名称", settings.ViewConfigurations[1].Name);
+            Assert.Equal(5, persistCount);
+            settings.ViewConfigurations[1].Name = "重命名副本";
+            duringConfirmation = null;
             delete.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Single(settings.ViewConfigurations);
-            Assert.Equal(2, confirmationCount);
+            Assert.Equal(4, confirmationCount);
             Assert.True(lastConfirmationWasDangerous);
             Assert.Equal(0, selector.SelectedIndex);
             Assert.Contains("默认视图不能删除", AutomationProperties.GetHelpText(delete));

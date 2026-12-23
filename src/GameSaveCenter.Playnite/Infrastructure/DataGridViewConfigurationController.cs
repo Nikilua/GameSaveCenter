@@ -239,8 +239,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 if (!await confirm("确认重置当前表格布局", impact, "重置当前表格", "取消", true).ConfigureAwait(true))
                     return;
                 if (disposed) return;
-                if (selected?.Id != SelectedConfiguration?.Id ||
-                    (selected != null && !settings.ViewConfigurations.Any(view => MatchesPreview(selected, view))))
+                if (!SelectionMatchesPreview(selected))
                 {
                     reportStatus("当前视图已更改，未重置布局。请检查所选视图后重试。");
                     return;
@@ -541,6 +540,12 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 if (string.Equals(name, selected.Name, StringComparison.Ordinal)) return;
                 if (!await confirm("重命名视图", $"是否将“{selected.Name}”重命名为“{name}”？", "重命名", "取消", false).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (!SelectionMatchesPreview(selected) || ViewConfigurationCatalog.NormalizeName(nameBox.Text) != name)
+                {
+                    reportStatus("所选视图或输入的名称已更改，未重命名。请核对后重试。");
+                    return;
+                }
                 var result = ViewConfigurationCatalog.Rename(settings, workspaceKey, selected.Id, name, out var renamed);
                 CompleteMutation(result, renamed, "已重命名视图");
             }
@@ -558,6 +563,12 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 if (selected == null) return;
                 if (!await confirm("删除已保存视图", $"是否删除视图“{selected.Name}”？此操作不可自动恢复。", "删除", "取消", true).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (!SelectionMatchesPreview(selected))
+                {
+                    reportStatus("所选视图已更改，未删除。请核对后重试。");
+                    return;
+                }
                 var result = ViewConfigurationCatalog.Delete(settings, workspaceKey, selected.Id, out var deleted);
                 if (result != ViewConfigurationMutationResult.Success)
                 {
@@ -685,6 +696,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 || e.PropertyName.StartsWith("Task", StringComparison.Ordinal))
                 UpdateButtons();
         }
+
+        private bool SelectionMatchesPreview(ViewConfigurationDefinition? selected)
+            => selected?.Id == SelectedConfiguration?.Id &&
+                (selected == null || settings.ViewConfigurations.Any(view => MatchesPreview(selected, view)));
 
         private static bool MatchesPreview(ViewConfigurationDefinition saved, ViewConfigurationDefinition current)
             => saved.Id == current.Id && saved.WorkspaceKey == current.WorkspaceKey &&
