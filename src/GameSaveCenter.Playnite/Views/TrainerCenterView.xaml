@@ -325,7 +325,7 @@
                             <StackPanel x:Name="TrainerEditorContent" Binding.SourceUpdated="OnTrainerSourceUpdated">
                                 <WrapPanel Margin="0,0,0,8" AutomationProperties.Name="所选工具的来源和启动条件">
                                     <TextBlock Text="{Binding SelectedGameTool.SourceDisplay, StringFormat=来源：{0}}" Style="{StaticResource TrainerDiagnosticSecondary}" Margin="0,0,12,4"/>
-                                    <TextBlock Text="{Binding SelectedGameTool.AutoStartDisplay, Mode=OneWay}" Style="{StaticResource TrainerDiagnosticSecondary}" Margin="0,0,0,4"/>
+                                    <TextBlock DataContext="{Binding SelectedGameTool, Mode=OneWay}" Text="{Binding AutoStartDisplay, Mode=OneWay}" Style="{StaticResource TrainerDiagnosticSecondary}" Margin="0,0,0,4"/>
                                 </WrapPanel>
                                 <TextBlock x:Name="TrainerVersionAvailability" Margin="0,0,0,8" AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}">
                                     <TextBlock.Style>

@@ -143,6 +143,8 @@ public sealed class V6TrainerWorkspaceBehaviorTests
                 list.SelectedItem = fixture.MissingExternalTool;
                 Layout(view, window, 1280, 800);
                 Assert.Same(fixture.MissingExternalTool, fixture.SelectedGameTool);
+                Assert.Same(fixture.MissingExternalTool.ActiveVersion, fixture.SelectedGameToolVersion);
+                Assert.True(availability.IsVisible && fixture.SelectedGameToolVersion?.IsAvailable == false);
                 Assert.True(repair.IsVisible && repair.IsEnabled);
                 Assert.Same(fixture.RelocateGameToolCommand, repair.Command);
                 Assert.Equal("文件缺失。可在下方重新定位外部启动项。", availability.Text);
@@ -312,8 +314,8 @@ public sealed class V6TrainerWorkspaceBehaviorTests
             {
                 if (ReferenceEquals(selectedTool, value)) return;
                 selectedTool = value;
-                selectedVersion = value?.ActiveVersion;
                 Changed(nameof(SelectedGameTool));
+                selectedVersion = value?.ActiveVersion;
                 Changed(nameof(SelectedGameToolVersion));
                 CommandManager.InvalidateRequerySuggested();
             }

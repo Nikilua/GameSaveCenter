@@ -263,6 +263,11 @@ internal static partial class RealHostUiAuditService
                     EnabledSwitchVisible = enable != null, EnabledSwitchChecked = enable?.IsChecked });
             }
             status = frames.Count == sizes.Distinct().Count() ? "verified" : "not-verified";
+            if (status == "verified" && theme == "Light"
+                && Environment.GetEnvironmentVariable("GSC_BLUEPRINT_STAGE") == "after-wide"
+                && Environment.GetEnvironmentVariable("GSC_BLUEPRINT_WIDE_THEME") == "Light")
+                await CaptureV6MissingInertFileAsync(dashboard, view!, tabs!, bound, list!, expectedOutput,
+                    profile, source, commit, run, a, fixtureGame, toolId!, versionId!, digest!, process);
 
             bool MatchesTool(GameToolDto item) => item.ToolId == toolId && item.PlayniteId == fixtureGame.ToString("D")
                 && item.ToolType == GameToolType.CheatTable && item.SourceType == GameToolSourceType.Manual

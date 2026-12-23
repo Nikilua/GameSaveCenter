@@ -50,7 +50,8 @@ internal static partial class RealHostUiAuditService
         var status = "not-verified";
         var stage = "verify-scope";
         string? failure = null, evidence = null, toolId = null, versionId = null, path = null;
-        Guid a = Guid.Empty, b = Guid.Empty, run = Guid.Empty;
+        Guid a = Guid.Empty, b = Guid.Empty, run = Guid.Empty, originalGame = Guid.Empty;
+        var selectedBThroughPicker = false;
         Window? host = null;
         var model = dashboard.ViewModelForAudit;
         var originalWorkspace = model.CurrentWorkspace;
@@ -116,25 +117,34 @@ internal static partial class RealHostUiAuditService
             toolId = (string?)previous["ToolId"];
             versionId = (string?)previous["VersionId"];
             var frames = previous["Frames"] as JArray;
+            stage = "verify-original-capture-receipt";
             Require((string?)previous["Status"] == "verified" && (string?)previous["Commit"] == commit && (string?)previous["Theme"] == theme
                 && (string?)previous["Source"] == "EmbeddedPlaynite-ProductionControls-RealPrivateWorkerInspectImportList"
                 && (bool?)previous["WorkerScopeVerified"] == true && (bool?)previous["BeforeBothEmpty"] == true
                 && (bool?)previous["AfterAEmpty"] == true && (bool?)previous["OriginalHostRestored"] == true
-                && (bool?)previous["LaunchInvoked"] == false
-                && Guid.TryParse((string?)previous["A"], out a) && a != Guid.Empty
+                && (bool?)previous["LaunchInvoked"] == false && frames?.Count == 2,
+                "original-capture-source-status-or-frame-count-mismatch");
+            Require(Guid.TryParse((string?)previous["A"], out a) && a != Guid.Empty
                 && Guid.TryParse((string?)previous["B"], out b) && b != Guid.Empty && b != a
                 && Guid.TryParse((string?)previous["Run"], out run) && run != Guid.Empty
-                && Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out var seedRun) && run == seedRun
-                && Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_MEDIA_FIXTURE"), out var mediaRun) && run == mediaRun
-                && Guid.TryParse((string?)seedReceipt["ProfileId"], out var seedProfileId) && seedProfileId == Guid.Parse((string)marker["ProfileId"]!)
+                && Guid.TryParseExact(toolId, "N", out _) && Guid.TryParseExact(versionId, "N", out _),
+                "original-capture-stable-id-mismatch");
+
+            stage = "verify-current-seeder-receipt";
+            Require(Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_SEED_RUN_ID"), out var seedRun) && run == seedRun
+                && Guid.TryParse(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_MEDIA_FIXTURE"), out var mediaRun) && run == mediaRun,
+                "original-capture-live-run-mismatch");
+            Require(Guid.TryParse((string?)seedReceipt["ProfileId"], out var seedProfileId) && seedProfileId == Guid.Parse((string)marker["ProfileId"]!)
                 && Guid.TryParse((string?)seedReceipt["RunId"], out var receiptRun) && receiptRun == run
                 && Guid.TryParse((string?)seedReceipt["A"], out var receiptA) && receiptA == a
                 && Guid.TryParse((string?)seedReceipt["B"], out var receiptB) && receiptB == b
                 && (string?)seedReceipt["Commit"] == commit && (string?)seedReceipt["Source"] == "IsolatedRealWorkerPrivateIpc"
-                && (bool?)seedReceipt["LocalOnly"] == true && (bool?)seedReceipt["ExternalTransferEnabled"] == false
-                && Guid.TryParseExact(toolId, "N", out _) && Guid.TryParseExact(versionId, "N", out _)
-                && string.Equals((string?)previous["FileSha256"], fileHash, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(Hash(path), fileHash, StringComparison.OrdinalIgnoreCase) && On(b) && frames?.Count == 2, "unverified-original-trainer-capture");
+                && (bool?)seedReceipt["LocalOnly"] == true && (bool?)seedReceipt["ExternalTransferEnabled"] == false,
+                "private-seeder-profile-run-or-game-mismatch");
+
+            stage = "verify-original-inert-file-and-frames";
+            Require(string.Equals((string?)previous["FileSha256"], fileHash, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(Hash(path), fileHash, StringComparison.OrdinalIgnoreCase), "inert-tool-file-or-receipt-hash-mismatch");
             foreach (var name in new[] { "trainer-bound-1600x900.png", "trainer-bound-1280x800.png" })
             {
                 var frame = frames!.Single(f => (string?)f["Image"] == name);
@@ -158,18 +168,51 @@ internal static partial class RealHostUiAuditService
             await VerifyWorkerAsync(initialName);
             Require(host!.IsVisible && host.IsActive && dashboard.ActualWidth >= 1200 && OnlyHostVisible(), "host-not-sole-active-window");
 
+            stage = "remember-original-isolated-game";
+            // The history fixture deliberately restores its original A after giving P2 B.
+            // Re-enter B via the real clean Picker only after proving both Worker records.
+            Require(On(a) || On(b), "current-game-is-outside-proven-A-B-pair");
+            originalGame = On(a) ? a : b;
+
             stage = "activate-real-trainer";
             started = true;
             dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Trainers);
             await UntilAsync(() =>
             {
                 view = FindVisualChildren<TrainerCenterView>(dashboard).SingleOrDefault(x => x.IsLoaded && x.IsVisible);
-                return view != null && model.CurrentWorkspace == WorkspaceKind.Trainers && On(b) && SameTool(model.SelectedGameTool, initialName);
-            }, "real-trainer-original-tool-unavailable");
+                return view != null && model.CurrentWorkspace == WorkspaceKind.Trainers && On(originalGame);
+            }, "real-trainer-workspace-unavailable");
             var shell = FindVisualChildren<AcrylicProductionShellView>(dashboard).Single(x => x.IsVisible);
             open = (Button)shell.FindName("GameContextButton");
             overlay = (FrameworkElement)shell.FindName("PickerOverlay");
             picker = (ListBox)shell.FindName("PickerList");
+
+            stage = "select-B-in-real-game-picker";
+            if (On(a))
+            {
+                Require(model.GameTools.Count == 0 && model.SelectedGameTool == null, "original-A-has-unexpected-tool-selection");
+                await SelectAsync(b);
+                selectedBThroughPicker = true;
+            }
+            Require(On(b) && !overlay.IsVisible, "real-B-picker-selection-not-committed");
+            await UntilAsync(() => SameTool(model.SelectedGameTool, initialName) && On(b),
+                "real-trainer-original-tool-unavailable");
+            await VerifyWorkerAsync(initialName);
+
+            stage = "select-real-bound-tools-tab";
+            var tabs = (TabControl)view!.FindName("TrainerWorkspaceTabs");
+            var bound = tabs.Items.OfType<TabItem>().Single(t => t.Header as string == "已绑定工具");
+            Require(bound.IsVisible && bound.IsEnabled && bound.IsLoaded, "real-bound-tools-tab-not-available");
+            if (!bound.IsSelected)
+            {
+                var tabSelection =
+                    UIElementAutomationPeer.CreatePeerForElement(bound)?.GetPattern(PatternInterface.SelectionItem) as ISelectionItemProvider;
+                Require(tabSelection != null, "real-bound-tools-tab-selection-unavailable");
+                tabSelection!.Select();
+            }
+            await UntilAsync(() => bound.IsSelected && ReferenceEquals(tabs.SelectedItem, bound)
+                && view.FindName("TrainerToolsList") is ListBox list && list.IsVisible && SameTool(list.SelectedItem as GameToolDto, initialName)
+                && On(b), "real-bound-tools-tab-or-B-row-not-mounted");
             var suffix = run.ToString("N").Substring(0, 8);
             var expectedSaved = "GSC Audit draft save " + suffix;
 
@@ -217,9 +260,9 @@ internal static partial class RealHostUiAuditService
                 try
                 {
                     Require(OnlyHostVisible(), "not-safe-to-restore-with-another-window-active");
-                    if (On(a) && overlay?.IsVisible == false)
-                        await SelectAsync(b, cleanup: true);
-                    Require(On(b) && overlay?.IsVisible != true, "original-B-not-restored");
+                    if (!On(originalGame) && (On(a) || On(b)) && overlay?.IsVisible == false)
+                        await SelectAsync(originalGame, cleanup: true);
+                    Require(On(originalGame) && overlay?.IsVisible != true, "original-isolated-game-not-restored");
                     dashboard.ApplyWorkspaceForAudit(originalWorkspace);
                     restored = model.CurrentWorkspace == originalWorkspace;
                 }
@@ -236,6 +279,7 @@ internal static partial class RealHostUiAuditService
                     UiDiagnosticsExporters.WriteJson(new { Status = status, Stage = stage, Failure = failure, Commit = commit, Run = run,
                         A = a, B = b, ToolId = toolId, VersionId = versionId, FileSha256 = fileHash, Theme = theme,
                         Input = "Embedded Playnite WPF UI Automation, not physical input", LaunchInvoked = false,
+                        OriginalGame = originalGame, SelectedBThroughPicker = selectedBThroughPicker,
                         OriginalHostRestored = restored, ElapsedMs = clock.ElapsedMilliseconds, Rows = rows },
                         Path.Combine(evidence, "draft-transitions.json"));
                 }
