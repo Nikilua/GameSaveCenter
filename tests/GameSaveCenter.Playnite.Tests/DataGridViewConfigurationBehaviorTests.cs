@@ -351,6 +351,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             var filterState = new TestFilterState(presetId, "preset-state");
             var selector = new ComboBox();
             var acceptConfirmation = false;
+            Action? duringConfirmation = null;
             var confirmationCount = 0;
             var lastConfirmationTitle = string.Empty;
             var lastConfirmationMessage = string.Empty;
@@ -365,6 +366,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
                     confirmationCount++;
                     lastConfirmationTitle = title;
                     lastConfirmationMessage = message;
+                    duringConfirmation?.Invoke();
                     return Task.FromResult(acceptConfirmation);
                 },
                 message => lastStatus = message);
@@ -383,6 +385,14 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(0, persistCount);
 
             acceptConfirmation = true;
+            duringConfirmation = () => settings.ViewConfigurations[0].Name = "刚改过名";
+            resetCurrent.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Contains("未重置", lastStatus);
+            Assert.Equal("刚改过名", settings.ViewConfigurations[0].Name);
+            Assert.Equal(180, grid.Columns[0].Width.Value);
+            Assert.Equal(0, persistCount);
+            settings.ViewConfigurations[0].Name = "紧凑失败任务";
+            duringConfirmation = null;
             resetCurrent.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             var resetConfiguration = settings.ViewConfigurations.Single(item => item.Id == configurationId);
             Assert.Contains("已重置视图“紧凑失败任务”", lastStatus);
@@ -404,7 +414,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(resetAll.Header, AutomationProperties.GetName(resetAll));
             Assert.Contains("保留筛选预设", AutomationProperties.GetHelpText(resetAll));
             resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            Assert.Equal(3, confirmationCount);
+            Assert.Equal(4, confirmationCount);
             Assert.Equal("确认重置全部工作视图", lastConfirmationTitle);
             Assert.Contains("任务队列：紧凑失败任务", lastConfirmationMessage, StringComparison.Ordinal);
             Assert.Contains("存档候选路径：备份候选", lastConfirmationMessage, StringComparison.Ordinal);
@@ -426,7 +436,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
                 resetButton.ContextMenu.IsOpen = false;
                 host.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => { }));
                 Assert.Same(resetButton, System.Windows.Input.Keyboard.FocusedElement);
-                Assert.Equal(3, confirmationCount);
+                Assert.Equal(4, confirmationCount);
             }
             finally { host.Close(); }
             Assert.Empty(settings.ActiveViewConfigurationIds);
@@ -456,7 +466,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
                 ["v1/save-history"] = new() { "detail" }
             };
             resetCurrent.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            Assert.Equal(4, confirmationCount);
+            Assert.Equal(5, confirmationCount);
             Assert.Contains("仅重置“任务队列”表格", lastConfirmationMessage, StringComparison.Ordinal);
             Assert.Contains("“任务队列”的默认表格布局", lastStatus);
             Assert.False(settings.DataGridColumnWidths.ContainsKey("v1/tasks/state"));
@@ -471,6 +481,17 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(4, persistCount);
             resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Assert.Contains("已是默认状态", lastStatus);
+            Assert.Equal(4, persistCount);
+
+            var added = new ViewConfigurationDefinition { WorkspaceKey = "tasks", Name = "新布局", Id = configurationId };
+            duringConfirmation = () => settings.ViewConfigurations.Add(added);
+            resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Same(added, Assert.Single(settings.ViewConfigurations));
+            Assert.Contains("未重置", lastStatus);
+            // Same count and name, but the original view was replaced during confirmation.
+            duringConfirmation = () => added.Id = otherConfigurationId;
+            resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Equal(otherConfigurationId, Assert.Single(settings.ViewConfigurations).Id);
             Assert.Equal(4, persistCount);
 
             controller.Dispose();

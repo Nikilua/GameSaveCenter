@@ -238,6 +238,13 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 var impact = ViewConfigurationCatalog.BuildCurrentLayoutResetImpact(settings, workspaceKey, selected);
                 if (!await confirm("确认重置当前表格布局", impact, "重置当前表格", "取消", true).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (selected?.Id != SelectedConfiguration?.Id ||
+                    (selected != null && !settings.ViewConfigurations.Any(view => MatchesPreview(selected, view))))
+                {
+                    reportStatus("当前视图已更改，未重置布局。请检查所选视图后重试。");
+                    return;
+                }
 
                 if (selected == null)
                     ResetDefaultTableLayout();
@@ -304,9 +311,17 @@ namespace GameSaveCenter.Playnite.Infrastructure
             if (disposed) return;
             try
             {
+                var preview = settings.ViewConfigurations.Select(view => view.Clone()).ToArray();
                 var impact = ViewConfigurationCatalog.BuildAllLayoutsResetImpact(settings);
                 if (!await confirm("确认重置全部工作视图", impact, "重置全部视图", "取消", true).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (preview.Length != settings.ViewConfigurations.Count ||
+                    preview.Any(saved => !settings.ViewConfigurations.Any(view => MatchesPreview(saved, view))))
+                {
+                    reportStatus("已保存的视图有变化，未重置布局或删除视图。请重新查看重置范围。");
+                    return;
+                }
                 var removedCount = settings.ViewConfigurations.Count;
                 if (!ViewConfigurationCatalog.ResetAllLayouts(settings))
                 {
@@ -670,6 +685,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 || e.PropertyName.StartsWith("Task", StringComparison.Ordinal))
                 UpdateButtons();
         }
+
+        private static bool MatchesPreview(ViewConfigurationDefinition saved, ViewConfigurationDefinition current)
+            => saved.Id == current.Id && saved.WorkspaceKey == current.WorkspaceKey &&
+                saved.Name == current.Name && AreEquivalent(saved, current);
 
         private static bool AreEquivalent(ViewConfigurationDefinition saved, ViewConfigurationDefinition current)
         {
