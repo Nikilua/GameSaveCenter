@@ -178,6 +178,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             filterState.SetCurrentFingerprint("manual");
             Assert.Equal(Visibility.Visible, dirtyStatus.Visibility);
             Assert.Contains("筛选", dirtyStatus.Text, StringComparison.Ordinal);
+            Assert.Contains("请先保存并应用筛选预设", AutomationProperties.GetHelpText(dirtyStatus));
             save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Contains("请先保存并应用筛选预设", lastStatus, StringComparison.Ordinal);
             Assert.Equal(string.Empty, settings.ViewConfigurations[1].FilterPresetId);
@@ -189,6 +190,8 @@ public sealed class DataGridViewConfigurationBehaviorTests
             filterState.SelectPreset(secondFilterPresetId);
             filterState.SetCurrentFingerprint("manual");
             Assert.Equal(Visibility.Visible, dirtyStatus.Visibility);
+            Assert.Contains("无需另存筛选预设", AutomationProperties.GetHelpText(dirtyStatus));
+            Assert.Equal(dirtyStatus.ToolTip, AutomationProperties.GetHelpText(dirtyStatus));
             settings.ViewConfigurations[1].Name = "其他窗口已更新";
             save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Contains("另存副本", lastStatus);

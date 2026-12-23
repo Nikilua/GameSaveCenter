@@ -641,12 +641,17 @@ namespace GameSaveCenter.Playnite.Infrastructure
             saveButton.ToolTip = hasSavedView ? "将当前布局更新到已选视图" : "将当前默认布局保存为命名视图";
             copyButton.ToolTip = hasSavedView ? "以新名称另存当前布局" : "以新名称保存当前默认布局副本";
             var isDirty = IsSelectedViewDirty(out var filterChanged);
-            dirtyStatus.Text = filterChanged
+            var needsPreset = filterChanged && RequiresFilterPresetSave();
+            dirtyStatus.Text = needsPreset
                 ? "筛选条件有未保存更改"
-                : "视图有未保存更改";
-            dirtyStatus.ToolTip = filterChanged
-                ? "先保存并应用此筛选为筛选预设，再保存视图；也可以恢复已保存视图。"
-                : "当前排列与已保存视图不同。恢复会放弃这些临时改动。";
+                : filterChanged ? "视图的筛选设置已更改" : "视图有未保存更改";
+            var help = needsPreset
+                ? "请先保存并应用筛选预设，再保存视图。"
+                : filterChanged
+                    ? "保存视图即可记住当前筛选设置，无需另存筛选预设。"
+                    : "当前排列与已保存视图不同。恢复会放弃这些临时改动。";
+            dirtyStatus.ToolTip = help;
+            AutomationProperties.SetHelpText(dirtyStatus, help);
             dirtyStatus.Visibility = isDirty ? Visibility.Visible : Visibility.Collapsed;
             restoreButton.Visibility = isDirty ? Visibility.Visible : Visibility.Collapsed;
             restoreButton.IsEnabled = isDirty;
@@ -675,14 +680,17 @@ namespace GameSaveCenter.Playnite.Infrastructure
             return viewChanged || filterChanged;
         }
 
-        private bool CanSaveCurrentFilterState()
+        private bool RequiresFilterPresetSave()
         {
-            if (captureFilterStateFingerprint == null || filterPresetFingerprint == null) return true;
+            if (captureFilterStateFingerprint == null || filterPresetFingerprint == null) return false;
             var current = captureFilterStateFingerprint();
             var preset = filterPresetFingerprint(captureFilterPresetId());
-            if (current == null || preset == null || string.Equals(current, preset, StringComparison.Ordinal))
-                return true;
+            return current != null && preset != null && !string.Equals(current, preset, StringComparison.Ordinal);
+        }
 
+        private bool CanSaveCurrentFilterState()
+        {
+            if (!RequiresFilterPresetSave()) return true;
             reportStatus("当前筛选尚未保存在所选筛选预设中。请先保存并应用筛选预设，或恢复已保存视图。");
             return false;
         }
