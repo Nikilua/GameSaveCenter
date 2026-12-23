@@ -346,6 +346,44 @@ public sealed class R10FilterPresetBehaviorTests
     }
 
     [Theory]
+    [InlineData("Task")]
+    [InlineData("Media")]
+    public async Task LongPresetNamesNeverOverwriteTheMatchingPrefix(string workspace)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var original = new FilterPresetDefinition { Name = new string('甲', 48) };
+        var items = new ObservableCollection<FilterPresetDefinition> { original };
+        SetAutoPropertyBackingField(dashboard, workspace + "FilterPresets", items);
+        SetField(dashboard, "selected" + workspace + "FilterPreset", original);
+        var draft = workspace.ToLowerInvariant() + "FilterPresetNameDraft";
+        var longName = original.Name + "乙";
+        SetField(dashboard, draft, longName);
+        var confirmations = 0;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, _, _, _, _) =>
+        {
+            confirmations++;
+            SetField(dashboard, draft, "新输入");
+            return Task.FromResult(true);
+        };
+        Task Invoke(string action) => (Task)typeof(DashboardViewModel)
+            .GetMethod(action + workspace + "FilterPresetAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(dashboard, null)!;
+        await Invoke("Save");
+        Assert.Contains("最多 48", dashboard.StatusMessage);
+        await Invoke("Rename");
+        Assert.Contains("最多 48", dashboard.StatusMessage);
+        Assert.Equal(longName, GetField(dashboard, draft));
+        Assert.Equal(0, confirmations);
+
+        SetField(dashboard, draft, original.Name);
+        await Invoke("Save");
+        Assert.Equal(1, confirmations);
+        Assert.Contains("未覆盖", dashboard.StatusMessage);
+        Assert.Equal("新输入", GetField(dashboard, draft));
+        Assert.Same(original, Assert.Single(items));
+    }
+
+    [Theory]
     [InlineData("Task", "Delete")]
     [InlineData("Task", "Rename")]
     [InlineData("Media", "Delete")]

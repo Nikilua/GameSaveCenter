@@ -11,6 +11,7 @@ namespace GameSaveCenter.Playnite.Settings
     {
         public const string TasksWorkspace = "Tasks";
         public const string MediaWorkspace = "Media";
+        internal const int MaximumNameLength = 48;
 
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
         public string Name { get; set; } = string.Empty;
@@ -50,7 +51,7 @@ namespace GameSaveCenter.Playnite.Settings
         {
             if (source == null) return null;
 
-            var name = NormalizeText(source.Name, 48);
+            var name = NormalizeText(source.Name, MaximumNameLength);
             if (string.IsNullOrWhiteSpace(name)) return null;
 
             var workspace = IsSupportedWorkspace(source.Workspace) ? source.Workspace : string.Empty;

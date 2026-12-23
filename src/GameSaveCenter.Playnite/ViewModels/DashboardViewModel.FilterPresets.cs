@@ -258,12 +258,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             try
             {
-                var name = NormalizePresetName(TaskFilterPresetNameDraft);
-                if (name.Length == 0)
-                {
-                    StatusMessage = "请输入任务筛选预设名称。";
-                    return;
-                }
+                if (!TryReadPresetName(TaskFilterPresetNameDraft, "任务", out var name)) return;
 
                 var snapshot = FilterPresetDefinition.Normalize(CreateTaskFilterPreset(name));
                 if (snapshot == null) throw new InvalidOperationException("任务筛选预设内容无效。");
@@ -272,6 +267,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 {
                     if (!await ConfirmFilterPresetMutationAsync("覆盖筛选预设", $"已存在同名任务筛选预设“{name}”。是否覆盖？", "覆盖", "取消").ConfigureAwait(true))
                         return;
+                    if (!CanOverwritePreset(TaskFilterPresets, existing, TaskFilterPresetNameDraft, name)) return;
                     snapshot.Id = existing.Id;
                     ReplacePreset(TaskFilterPresets, existing, snapshot);
                 }
@@ -295,12 +291,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             try
             {
-                var name = NormalizePresetName(MediaFilterPresetNameDraft);
-                if (name.Length == 0)
-                {
-                    StatusMessage = "请输入媒体筛选预设名称。";
-                    return;
-                }
+                if (!TryReadPresetName(MediaFilterPresetNameDraft, "媒体", out var name)) return;
 
                 var snapshot = FilterPresetDefinition.Normalize(CreateMediaFilterPreset(name));
                 if (snapshot == null) throw new InvalidOperationException("媒体筛选预设内容无效。");
@@ -309,6 +300,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 {
                     if (!await ConfirmFilterPresetMutationAsync("覆盖筛选预设", $"已存在同名媒体筛选预设“{name}”。是否覆盖？", "覆盖", "取消").ConfigureAwait(true))
                         return;
+                    if (!CanOverwritePreset(MediaFilterPresets, existing, MediaFilterPresetNameDraft, name)) return;
                     snapshot.Id = existing.Id;
                     ReplacePreset(MediaFilterPresets, existing, snapshot);
                 }
@@ -348,12 +340,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             try
             {
                 if (selected == null) return;
-                var name = NormalizePresetName(draft);
-                if (name.Length == 0)
-                {
-                    StatusMessage = $"请输入{workspaceName}筛选预设名称。";
-                    return;
-                }
+                if (!TryReadPresetName(draft, workspaceName, out var name)) return;
                 if (string.Equals(name, selected.Name, StringComparison.Ordinal)) return;
                 if (presets.Any(x => !ReferenceEquals(x, selected) && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)))
                 {
@@ -364,7 +351,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 if (!await ConfirmFilterPresetMutationAsync("重命名筛选预设", $"是否将“{originalName}”重命名为“{name}”？", "重命名", "取消").ConfigureAwait(true))
                     return;
                 var currentDraft = ReferenceEquals(presets, TaskFilterPresets) ? TaskFilterPresetNameDraft : MediaFilterPresetNameDraft;
-                if (!IsCurrentPreset(presets, selected, originalName) || NormalizePresetName(currentDraft) != name)
+                if (!IsCurrentPreset(presets, selected, originalName) || currentDraft.Trim() != name)
                 {
                     StatusMessage = "所选预设或输入的名称已更改，未重命名。请核对后重试。";
                     return;
@@ -455,10 +442,23 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (index >= 0) presets[index] = newValue;
         }
 
-        private static string NormalizePresetName(string? value)
+        private bool CanOverwritePreset(ObservableCollection<FilterPresetDefinition> presets,
+            FilterPresetDefinition existing, string draft, string name)
         {
-            var normalized = (value ?? string.Empty).Trim();
-            return normalized.Length <= 48 ? normalized : normalized.Substring(0, 48);
+            if (draft.Trim() == name && presets.Contains(existing) &&
+                string.Equals(existing.Name, name, StringComparison.OrdinalIgnoreCase)) return true;
+            StatusMessage = "预设或输入的名称已更改，未覆盖。请核对后重试。";
+            return false;
+        }
+
+        private bool TryReadPresetName(string? value, string workspaceName, out string name)
+        {
+            name = (value ?? string.Empty).Trim();
+            if (name.Length > 0 && name.Length <= FilterPresetDefinition.MaximumNameLength) return true;
+            StatusMessage = name.Length == 0
+                ? $"请输入{workspaceName}筛选预设名称。"
+                : $"{workspaceName}筛选预设名称最多 {FilterPresetDefinition.MaximumNameLength} 个字符，请缩短后重试。";
+            return false;
         }
     }
 }
