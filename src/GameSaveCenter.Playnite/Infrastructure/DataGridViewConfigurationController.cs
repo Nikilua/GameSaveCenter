@@ -246,8 +246,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
                 resetMenu.IsOpen = false;
                 reportStatus(selected == null
-                    ? $"已重置“{workspaceKey}”表格布局；筛选预设和业务设置未更改。"
-                    : $"已重置视图“{selected.Name}”的表格布局；名称和筛选预设已保留。");
+                    ? $"已重置“{ViewConfigurationCatalog.GetWorkspaceDisplayName(workspaceKey)}”的默认表格布局。已保存的视图和筛选预设未更改。"
+                    : $"已重置视图“{selected.Name}”的表格布局。已保留视图名称和筛选预设。");
             }
             catch (Exception error)
             {
@@ -307,6 +307,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 var impact = ViewConfigurationCatalog.BuildAllLayoutsResetImpact(settings);
                 if (!await confirm("确认重置全部工作视图", impact, "重置全部视图", "取消", true).ConfigureAwait(true))
                     return;
+                var removedCount = settings.ViewConfigurations.Count;
                 if (!ViewConfigurationCatalog.ResetAllLayouts(settings))
                 {
                     resetMenu.IsOpen = false;
@@ -317,7 +318,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 persist();
                 resetMenu.IsOpen = false;
                 DataGridLayoutResetCoordinator.NotifyAllLayoutsReset();
-                reportStatus("已重置全部工作视图；所有筛选预设和业务设置均已保留。");
+                var result = removedCount == 0
+                    ? "已重置全部表格布局。"
+                    : $"已重置全部表格布局，并删除 {removedCount} 个已保存视图。";
+                reportStatus(result + "筛选预设和业务设置均已保留。");
             }
             catch (Exception error)
             {

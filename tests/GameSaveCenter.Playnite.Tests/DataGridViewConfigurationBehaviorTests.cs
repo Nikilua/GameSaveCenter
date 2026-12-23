@@ -385,6 +385,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             acceptConfirmation = true;
             resetCurrent.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             var resetConfiguration = settings.ViewConfigurations.Single(item => item.Id == configurationId);
+            Assert.Contains("已重置视图“紧凑失败任务”", lastStatus);
             Assert.Equal("紧凑失败任务", resetConfiguration.Name);
             Assert.Equal(presetId, resetConfiguration.FilterPresetId);
             Assert.Empty(resetConfiguration.ColumnWidths);
@@ -442,6 +443,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal("state", sort.ActiveColumnKey);
             Assert.Equal(2, persistCount);
             Assert.Contains("业务设置均已保留", lastStatus, StringComparison.Ordinal);
+            Assert.Contains("删除 2 个已保存视图", lastStatus);
 
             settings.DataGridColumnWidths = new()
             {
@@ -456,11 +458,20 @@ public sealed class DataGridViewConfigurationBehaviorTests
             resetCurrent.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Assert.Equal(4, confirmationCount);
             Assert.Contains("仅重置“任务队列”表格", lastConfirmationMessage, StringComparison.Ordinal);
+            Assert.Contains("“任务队列”的默认表格布局", lastStatus);
             Assert.False(settings.DataGridColumnWidths.ContainsKey("v1/tasks/state"));
             Assert.False(settings.DataGridHiddenColumnKeys.ContainsKey("v1/tasks"));
             Assert.Equal(210, settings.DataGridColumnWidths["v1/save-history/state"]);
             Assert.Contains("v1/save-history", settings.DataGridHiddenColumnKeys.Keys);
             Assert.Equal(3, persistCount);
+
+            resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Contains("已重置全部表格布局", lastStatus);
+            Assert.DoesNotContain("删除", lastStatus);
+            Assert.Equal(4, persistCount);
+            resetAll.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Contains("已是默认状态", lastStatus);
+            Assert.Equal(4, persistCount);
 
             controller.Dispose();
             visibility.Dispose();
