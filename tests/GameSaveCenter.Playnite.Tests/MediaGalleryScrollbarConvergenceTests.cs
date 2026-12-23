@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -36,7 +37,12 @@ public sealed class MediaGalleryScrollbarConvergenceTests
             fixture.RegisterApplicationForShutdown(app);
             if (!app.Resources.Contains("BaseTextBlockStyle"))
                 app.Resources.Add("BaseTextBlockStyle", new Style(typeof(TextBlock)));
-            var view = new MediaCenterView();
+            var rows = Enumerable.Range(1, 11).Select(i => new MediaItemDto
+            {
+                MediaId = "gallery-fit-" + i, OriginalPath = "gallery-" + i + ".png"
+            }).ToArray();
+            var data = new GalleryData(rows);
+            var view = new MediaCenterView { DataContext = data };
             var palette = AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78,
                 GameSaveCenterThemeMode.Dark, false);
             AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources, palette, glassEnabled: true, motionEnabled: false);
@@ -57,16 +63,23 @@ public sealed class MediaGalleryScrollbarConvergenceTests
                 var list = Assert.IsType<ListBox>(view.FindName("MediaGrid"));
                 var galleryMode = Assert.IsType<RadioButton>(view.FindName("MediaGridMode"));
                 var listMode = Assert.IsType<RadioButton>(view.FindName("MediaListMode"));
-                var rows = Enumerable.Range(1, 11).Select(i => new MediaItemDto
-                {
-                    MediaId = "gallery-fit-" + i, OriginalPath = "gallery-" + i + ".png"
-                }).ToArray();
-                BindingOperations.ClearBinding(list, ItemsControl.ItemsSourceProperty);
-                BindingOperations.ClearBinding(list, Selector.SelectedItemProperty);
-                list.ItemsSource = rows;
-                tabs.SelectedIndex = 1;
                 window.Show();
-                list.SelectedIndex = 0;
+                window.Activate();
+                Settle(window);
+                WriteGalleryRouteObservation("initial-loaded-route", window, tabs, view, list);
+                Assert.Equal(1, tabs.SelectedIndex);
+                Assert.Equal("当前游戏媒体", Assert.IsType<TabItem>(tabs.SelectedItem).Header);
+                var selectedSurface = Assert.IsType<ScrollViewer>(tabs.SelectedContent);
+                Assert.Same(view.FindName("MediaCurrentPageScrollViewer"), selectedSurface);
+                Assert.True(selectedSurface.IsAncestorOf(list));
+                Assert.True(view.IsLoaded && view.IsVisible && list.IsLoaded && list.IsVisible);
+                Assert.Same(window, Window.GetWindow(list));
+                Assert.Same(data.MediaView, list.ItemsSource);
+                Assert.NotNull(BindingOperations.GetBindingExpression(list, Selector.SelectedItemProperty));
+                list.SetCurrentValue(Selector.SelectedItemProperty, rows[0]);
+                Settle(window);
+                Assert.Same(rows[0], list.SelectedItem);
+                Assert.Same(rows[0], data.SelectedMedia);
                 var appliedParentSize = Size.Empty;
                 ResizeFiniteGalleryHost(window, page, view, list, 513d, ref appliedParentSize);
 
@@ -128,6 +141,21 @@ public sealed class MediaGalleryScrollbarConvergenceTests
             }
             finally { window.Close(); }
         });
+
+    private void WriteGalleryRouteObservation(string phase, Window window, TabControl tabs, MediaCenterView view, ListBox list)
+    {
+        output.WriteLine(FormattableString.Invariant(
+            $"Gallery route {phase}: tab index={tabs.SelectedIndex}, header={(tabs.SelectedItem as TabItem)?.Header}; window loaded/visible={window.IsLoaded}/{window.IsVisible}; tabs loaded/visible={tabs.IsLoaded}/{tabs.IsVisible}; page loaded/visible={view.IsLoaded}/{view.IsVisible}; list loaded/visible={list.IsLoaded}/{list.IsVisible}; list same Window={ReferenceEquals(Window.GetWindow(list), window)}; items={list.Items.Count}; selected index={list.SelectedIndex}."));
+    }
+
+    private sealed class GalleryData
+    {
+        public GalleryData(MediaItemDto[] rows) => MediaView = CollectionViewSource.GetDefaultView(rows);
+
+        public int MediaTabIndex { get; set; } = 1;
+        public ICollectionView MediaView { get; }
+        public MediaItemDto? SelectedMedia { get; set; }
+    }
 
     private void WriteViewportObservation(string phase, ListBox list, VirtualizingWrapPanel panel, ScrollViewer scroller)
     {
@@ -226,6 +254,8 @@ owner same scroll owner={ReferenceEquals(panel.ScrollOwner, scroller)} actualH={
             }
         }
 
+        if (view.FindName("MediaTabControl") is TabControl tabs)
+            WriteGalleryRouteObservation($"finite-parent-unsettled-{height:F0}", window, tabs, view, list);
         var lastPanel = Find<VirtualizingWrapPanel>(list);
         if (lastPanel?.ScrollOwner is ScrollViewer lastOwner)
             WriteViewportObservation($"finite-parent-unsettled-{height:F0}", list, lastPanel, lastOwner);
