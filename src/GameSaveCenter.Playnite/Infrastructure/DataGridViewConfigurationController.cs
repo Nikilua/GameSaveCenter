@@ -133,7 +133,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
             resetCurrentMenuItem.Click += OnResetCurrentLayoutClick;
             resetAllMenuItem.Click += OnResetAllLayoutsClick;
             DataGridLayoutResetCoordinator.AllLayoutsReset += OnAllLayoutsReset;
-            AutomationProperties.SetName(selector, "表格视图");
+            if (string.IsNullOrWhiteSpace(AutomationProperties.GetName(selector)))
+                AutomationProperties.SetName(selector, "表格视图");
             AutomationProperties.SetName(this.resetLayoutButton, "预览表格布局重置范围");
             RestoreSelection(restoreAssociatedFilterOnAttach);
         }
@@ -561,9 +562,17 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         private void UpdateButtons()
         {
-            var hasSavedView = SelectedConfiguration != null;
-            renameButton.IsEnabled = hasSavedView;
-            deleteButton.IsEnabled = hasSavedView;
+            var selected = SelectedConfiguration;
+            var hasSavedView = selected != null;
+            AutomationProperties.SetHelpText(selector, hasSavedView
+                ? "可重命名或删除当前视图。"
+                : "默认视图不能重命名或删除。请先保存为命名视图，或选择已保存的视图。");
+            SetViewAction(renameButton, hasSavedView, selected == null
+                ? "默认视图不能重命名。请先保存为命名视图，或选择已保存的视图。"
+                : $"输入新名称后，确认重命名视图“{selected.Name}”。");
+            SetViewAction(deleteButton, hasSavedView, selected == null
+                ? "默认视图不能删除。请选择要删除的已保存视图。"
+                : $"确认后删除视图“{selected.Name}”并切回默认视图，不删除表格中的数据。");
             saveButton.ToolTip = hasSavedView ? "将当前布局更新到已选视图" : "将当前默认布局保存为命名视图";
             copyButton.ToolTip = hasSavedView ? "以新名称另存当前布局" : "以新名称保存当前默认布局副本";
             var isDirty = IsSelectedViewDirty(out var filterChanged);
@@ -576,6 +585,14 @@ namespace GameSaveCenter.Playnite.Infrastructure
             dirtyStatus.Visibility = isDirty ? Visibility.Visible : Visibility.Collapsed;
             restoreButton.Visibility = isDirty ? Visibility.Visible : Visibility.Collapsed;
             restoreButton.IsEnabled = isDirty;
+        }
+
+        private static void SetViewAction(Button button, bool enabled, string help)
+        {
+            button.IsEnabled = enabled;
+            ToolTipService.SetShowOnDisabled(button, true);
+            button.ToolTip = help;
+            AutomationProperties.SetHelpText(button, help);
         }
 
         private bool IsSelectedViewDirty(out bool filterChanged)

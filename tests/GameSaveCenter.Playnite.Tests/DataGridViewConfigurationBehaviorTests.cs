@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 using GameSaveCenter.Playnite.Infrastructure;
@@ -66,6 +67,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
                     (left, right) => string.Compare(left.Name, right.Name, StringComparison.Ordinal), _ => false, row => row.Id)
             }, 0);
             var selector = new ComboBox();
+            AutomationProperties.SetName(selector, "任务表格视图");
             var nameBox = new TextBox();
             var save = new Button();
             var copy = new Button();
@@ -97,6 +99,14 @@ public sealed class DataGridViewConfigurationBehaviorTests
 
             Assert.Equal(configId, ((ViewConfigurationDefinition)settings.ViewConfigurations[0]).Id);
             Assert.Equal("紧凑失败任务", selector.SelectedItem?.ToString());
+            Assert.Equal("任务表格视图", AutomationProperties.GetName(selector));
+            Assert.Contains("可重命名", AutomationProperties.GetHelpText(selector));
+            foreach (var action in new[] { rename, delete })
+            {
+                Assert.True(action.IsEnabled);
+                Assert.Contains("紧凑失败任务", AutomationProperties.GetHelpText(action));
+                Assert.Equal(action.ToolTip, AutomationProperties.GetHelpText(action));
+            }
             Assert.Equal(180, grid.Columns[0].Width.Value);
             Assert.Equal(Visibility.Collapsed, grid.Columns[1].Visibility);
             Assert.Equal("detail", sort.ActiveColumnKey);
@@ -130,6 +140,16 @@ public sealed class DataGridViewConfigurationBehaviorTests
 
             selector.SelectedIndex = 0;
             Assert.Equal("默认视图", selector.SelectedItem?.ToString());
+            Assert.Contains("默认视图不能重命名或删除", AutomationProperties.GetHelpText(selector));
+            foreach (var action in new[] { rename, delete })
+            {
+                Assert.False(action.IsEnabled);
+                Assert.True(ToolTipService.GetShowOnDisabled(action));
+                Assert.Equal(action.ToolTip, AutomationProperties.GetHelpText(action));
+                Assert.Contains("已保存", AutomationProperties.GetHelpText(action));
+            }
+            Assert.Contains("默认视图不能重命名", AutomationProperties.GetHelpText(rename));
+            Assert.Contains("默认视图不能删除", AutomationProperties.GetHelpText(delete));
             Assert.Equal(140, grid.Columns[0].Width.Value);
             Assert.Equal(Visibility.Collapsed, grid.Columns[1].Visibility);
             Assert.Equal("state", sort.ActiveColumnKey);
@@ -169,6 +189,8 @@ public sealed class DataGridViewConfigurationBehaviorTests
             nameBox.Text = "重命名副本";
             rename.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.Equal("重命名副本", settings.ViewConfigurations[1].Name);
+            Assert.Contains("重命名副本", AutomationProperties.GetHelpText(delete));
+            Assert.Contains("不删除表格中的数据", AutomationProperties.GetHelpText(delete));
             Assert.Equal(1, confirmationCount);
             Assert.False(lastConfirmationWasDangerous);
             Assert.Equal(5, persistCount);
@@ -178,6 +200,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
             Assert.Equal(2, confirmationCount);
             Assert.True(lastConfirmationWasDangerous);
             Assert.Equal(0, selector.SelectedIndex);
+            Assert.Contains("默认视图不能删除", AutomationProperties.GetHelpText(delete));
             Assert.Equal(string.Empty, settings.GetActiveViewConfigurationId("tasks"));
             Assert.Equal(6, persistCount);
             Assert.True(filterPersistenceEnabled);
