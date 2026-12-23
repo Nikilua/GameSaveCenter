@@ -158,8 +158,14 @@ public sealed class DataGridColumnVisibilityBehaviorTests
                         Assert.True(item.Focusable);
                         Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(item)));
                     });
-                    Assert.True(menuItems[2].Focus());
-                    Assert.Same(menuItems[2], Keyboard.FocusedElement);
+                    // A popup on a non-input desktop cannot always acquire native keyboard
+                    // focus. Verify its own focus scope as well as the owning window's focus.
+                    FocusManager.SetFocusedElement(controller.Menu, menuItems[2]);
+                    Assert.Same(menuItems[2], FocusManager.GetFocusedElement(controller.Menu));
+                    if (controller.Menu.IsKeyboardFocusWithin)
+                        Assert.Same(menuItems[2], Keyboard.FocusedElement);
+                    else
+                        Assert.Same(button, Keyboard.FocusedElement);
                     controller.Menu.IsOpen = false;
                     window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
                     Assert.Same(button, Keyboard.FocusedElement);
