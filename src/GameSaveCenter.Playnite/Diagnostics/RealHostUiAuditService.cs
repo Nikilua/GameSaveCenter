@@ -547,6 +547,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     metadata,
                     manifest);
                 CaptureScrollSurfaces(dashboard, scrollDir, outputRoot, "workspace-" + safe, workspace.ToString(), string.Empty, metadata.CaptureOrigin, manifest, "Dashboard");
+                if (verifySyntheticPicker && workspace == WorkspaceKind.Saves &&
+                    string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE")))
+                    await ProbeHistoryToastAsync(dashboard, outputRoot);
                 UiDiagnosticsExporters.WriteJson(
                     new Dictionary<string, double>
                     {

@@ -296,6 +296,12 @@ namespace GameSaveCenter.Playnite.Views
         internal TabControl? DetailsTabControlForAudit => DetailsTabControl;
         internal FrameworkElement SharedGamePickerForAudit => ProductionShellView.GameContextButtonForAudit;
 
+        internal Controls.FeedbackToast ShowHistoryToastForAudit()
+        {
+            ShowToast("存档中心", "正在检查通知与版本详情按钮的间距。", UiNotificationKind.Information, "", false);
+            return (Controls.FeedbackToast)ToastHost.Children[0];
+        }
+
         internal void ApplyWorkspaceForAudit(WorkspaceKind workspace)
         {
             if (viewModel == null)

@@ -16,6 +16,53 @@ namespace GameSaveCenter.Playnite.Diagnostics;
 
 internal static partial class RealHostUiAuditService
 {
+    private static async Task ProbeHistoryToastAsync(DashboardView dashboard, string outputRoot)
+    {
+        var target = FindVisualChildren<ButtonBase>(dashboard).FirstOrDefault(button =>
+            (button.Name == "SaveHistoryCompactDetailsButton" || button.Name == "SaveHistoryWideDetailsButton")
+            && button.IsVisible && HasHostedViewportArea(button, dashboard));
+        var report = Path.Combine(outputRoot, "history-toast.json");
+        if (target == null)
+        {
+            UiDiagnosticsExporters.WriteJson(new { Status = "details-not-visible" }, report);
+            return;
+        }
+
+        bool Hits(FrameworkElement element, Point point)
+        {
+            var hit = dashboard.InputHitTest(element.TranslatePoint(point, dashboard)) as DependencyObject;
+            return hit != null && (hit == element || element.IsAncestorOf(hit));
+        }
+
+        Rect Bounds(FrameworkElement element) =>
+            element.TransformToAncestor(dashboard).TransformBounds(new Rect(element.RenderSize));
+
+        var toast = dashboard.ShowHistoryToastForAudit();
+        await Task.Delay(400);
+        await WaitForRenderAsync(dashboard.Dispatcher);
+        var close = FindVisualChildren<ButtonBase>(toast).FirstOrDefault(button =>
+            AutomationProperties.GetName(button) == "关闭通知提示" &&
+            Hits(button, new Point(button.ActualWidth / 2, button.ActualHeight / 2)));
+        var x = target.ActualWidth / 2;
+        var y = target.ActualHeight / 2;
+        var hits = new[] { new Point(x, y), new Point(2, y), new Point(x * 2 - 2, y),
+            new Point(x, 2), new Point(x, y * 2 - 2) }.Select(point => Hits(target, point)).ToArray();
+        var bounds = Bounds(target);
+        var card = Bounds(toast);
+        var clear = toast.IsVisible && close != null && hits.All(hit => hit) && !card.IntersectsWith(bounds);
+        UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "history-toast.png"), GetRenderScale(dashboard));
+        close?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        await Task.Delay(400);
+        await WaitForRenderAsync(dashboard.Dispatcher);
+        UiDiagnosticsExporters.WriteJson(new
+        {
+            Status = clear && !toast.IsLoaded ? "clear" : "review",
+            Target = target.Name, Enabled = target.IsEnabled, TargetBounds = bounds.ToString(),
+            ToastBounds = card.ToString(), CenterLeftRightTopBottom = hits, CloseHit = close != null,
+            Closed = !toast.IsLoaded
+        }, report);
+    }
+
     // An isolated media fixture can create a real notification while this audit
     // captures history. Preserve it, then use its normal close affordance. Never
     // invoke the history control through the notification (or any other overlay).
