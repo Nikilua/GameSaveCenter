@@ -5126,7 +5126,7 @@ public sealed class WpfUiResourceDictionaryTests
         var views = new[]
         {
             ("TaskCenterView.xaml", "TaskPageState"),
-            ("SaveCenterView.xaml", "Backups.Count"),
+            ("SaveCenterView.xaml", "SaveHistoryHasNoRecords"),
             ("SaveCenterView.xaml", "SaveCandidates.Count"),
             ("MediaCenterView.xaml", "MediaView.IsEmpty"),
             ("MediaCenterView.xaml", "MediaInboxItems.Count"),
