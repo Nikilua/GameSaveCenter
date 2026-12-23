@@ -104,6 +104,7 @@ public sealed class OverviewPriorityResolverTests
         var media = OverviewPriorityResolver.Resolve(new DashboardSnapshotDto
         {
             WorkerHealthy = true,
+            LudusaviAvailable = true,
             ManagedGames = 10,
             UnassignedMediaCount = 5,
             WarningGames = 2
@@ -112,6 +113,7 @@ public sealed class OverviewPriorityResolverTests
         var attention = OverviewPriorityResolver.Resolve(new DashboardSnapshotDto
         {
             WorkerHealthy = true,
+            LudusaviAvailable = true,
             ManagedGames = 10,
             WarningGames = 2
         }, false);
@@ -124,12 +126,34 @@ public sealed class OverviewPriorityResolverTests
         Assert.Equal("查看关注项", attention.ActionText);
     }
 
+    [Theory]
+    [InlineData(true, "Healthy")]
+    [InlineData(false, "Unmatched")]
+    public void MissingBackupToolAfterSetupDismissalOffersDiagnostics(bool matched, string recovered)
+    {
+        var snapshot = new DashboardSnapshotDto
+        {
+            WorkerHealthy = true,
+            ManagedGames = 1,
+            Games = new List<GameStatusDto> { new GameStatusDto { LudusaviMatched = matched, BackupVersionCount = 1 } }
+        };
+
+        var state = OverviewPriorityResolver.Resolve(snapshot, false);
+        Assert.Equal("BackupTool", state.Kind);
+        Assert.Equal("EnvironmentCheck", state.ActionKind);
+        Assert.Contains("Ludusavi", state.Description);
+
+        snapshot.LudusaviAvailable = true;
+        Assert.Equal(recovered, OverviewPriorityResolver.Resolve(snapshot, false).Kind);
+    }
+
     [Fact]
     public void HealthyStateUsesRefreshInsteadOfAWarningAction()
     {
         var state = OverviewPriorityResolver.Resolve(new DashboardSnapshotDto
         {
             WorkerHealthy = true,
+            LudusaviAvailable = true,
             ManagedGames = 10
         }, false);
 
@@ -175,9 +199,9 @@ public sealed class OverviewPriorityResolverTests
                 TaskSummary = new TaskSummaryDto { FailedCount = 1 }
             }, false),
             OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, ManagedGames = 0 }, false),
-            OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, ManagedGames = 4, UnassignedMediaCount = 1 }, false),
-            OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, ManagedGames = 4, WarningGames = 1 }, false),
-            OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, ManagedGames = 4 }, false)
+            OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, LudusaviAvailable = true, ManagedGames = 4, UnassignedMediaCount = 1 }, false),
+            OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, LudusaviAvailable = true, ManagedGames = 4, WarningGames = 1 }, false),
+            OverviewPriorityResolver.Resolve(new DashboardSnapshotDto { WorkerHealthy = true, LudusaviAvailable = true, ManagedGames = 4 }, false)
         };
 
         foreach (var state in states)

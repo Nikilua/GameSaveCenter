@@ -2061,7 +2061,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand CopyPathCommand { get; }
         public ICommand OpenAttentionCenterCommand { get; }
         public ICommand OpenMaintenanceCommand { get; }
-        private ICommand OpenEnvironmentCheckCommand { get; }
+        public ICommand OpenEnvironmentCheckCommand { get; }
         public ICommand OpenCloudQueueCommand { get; }
         public ICommand OpenMediaWorkspaceCommand { get; }
         public ICommand OpenFailedTasksCommand { get; }

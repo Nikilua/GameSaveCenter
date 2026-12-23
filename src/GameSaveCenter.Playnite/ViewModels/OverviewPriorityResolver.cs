@@ -118,6 +118,14 @@ namespace GameSaveCenter.Playnite.ViewModels
                     "刷新游戏库");
             }
 
+            if (!snapshot.LudusaviAvailable)
+            {
+                return new OverviewPriorityState(
+                    "BackupTool", "EnvironmentCheck", "备份工具暂不可用",
+                    "当前无法备份或恢复存档。请在设置中核对 Ludusavi 路径，再运行环境检查。",
+                    "前往环境检查");
+            }
+
             var games = snapshot.Games ?? new System.Collections.Generic.List<GameStatusDto>();
             var unmatchedCount = games.Count(game => game != null && !game.LudusaviMatched);
             if (unmatchedCount > 0)
@@ -130,12 +138,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                     "查看未匹配游戏");
             }
 
-            var backupableCount = snapshot.LudusaviAvailable
-                ? games.Count(game => game != null
-                    && game.LudusaviMatched
-                    && game.BackupVersionCount <= 0
-                    && !game.LastBackupUtc.HasValue)
-                : 0;
+            var backupableCount = games.Count(game => game != null
+                && game.LudusaviMatched
+                && game.BackupVersionCount <= 0
+                && !game.LastBackupUtc.HasValue);
             if (backupableCount > 0)
             {
                 return new OverviewPriorityState(

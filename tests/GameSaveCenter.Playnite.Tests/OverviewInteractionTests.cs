@@ -42,7 +42,7 @@ public sealed class OverviewInteractionTests
                 {
                     WorkerHealthy = true,
                     ManagedGames = 1,
-                    LudusaviAvailable = matched,
+                    LudusaviAvailable = true,
                     Games = new List<GameStatusDto>
                     {
                         new GameStatusDto { LudusaviMatched = matched }

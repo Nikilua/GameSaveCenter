@@ -108,6 +108,7 @@
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding SelectedGame.LudusaviMatched}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Visibility, ElementName=CheckBackupTool}" Value="Visible"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                     <DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -124,6 +125,28 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Resources>
+                        <Border x:Name="CheckBackupTool">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding SelectedGame.LudusaviMatched}" Value="True"/>
+                                                <Condition Binding="{Binding IsDashboardSnapshotLoaded}" Value="True"/>
+                                                <Condition Binding="{Binding Snapshot.WorkerHealthy}" Value="True"/>
+                                                <Condition Binding="{Binding Snapshot.LudusaviAvailable}" Value="False"/>
+                                                <Condition Binding="{Binding IsLibrarySnapshotStale}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ui:Button Style="{DynamicResource GscBlueprintPrimaryButton}" Content="检查备份工具" Command="{Binding OpenEnvironmentCheckCommand}"
+                                   ToolTip="Ludusavi 不可用，前往维护中心检查备份环境。"
+                                   AutomationProperties.HelpText="Ludusavi 不可用，打开环境检查，不会启动备份。"/>
+                        </Border>
                         <Border Style="{StaticResource ForBackup}">
                             <ui:Button Style="{DynamicResource GscBlueprintPrimaryButton}" MinWidth="112" Command="{Binding BackupSelectedCommand}" Content="立即备份"
                                        AutomationProperties.Name="备份当前游戏" ToolTip="{Binding SelectedGame.HealthReasonDisplay}" ToolTipService.ShowOnDisabled="True"/>

@@ -47,6 +47,7 @@ public sealed class FakeDashboardData
     public bool IsOnboardingPending => false;
     public ICommand OpenAttentionCenterCommand { get; } = new NoopCommand();
     public ICommand OpenMaintenanceCommand { get; } = new NoopCommand();
+    public ICommand OpenEnvironmentCheckCommand { get; } = new NoopCommand();
     public ICommand OpenCloudQueueCommand { get; } = new NoopCommand();
     public ICommand OpenActivityCommand { get; } = new NoopCommand();
     public ICommand OpenMediaWorkspaceCommand { get; } = new NoopCommand();
@@ -1163,6 +1164,7 @@ public sealed class FakeDashboardData
     public ICommand OverviewPriorityActionCommand => OverviewPriority.ActionKind switch
     {
         "Maintenance" => OpenMaintenanceCommand,
+        "EnvironmentCheck" => OpenEnvironmentCheckCommand,
         "CloudQueue" => OpenCloudQueueCommand,
         "Media" => OpenMediaWorkspaceCommand,
         "Attention" => OpenAttentionCenterCommand,
