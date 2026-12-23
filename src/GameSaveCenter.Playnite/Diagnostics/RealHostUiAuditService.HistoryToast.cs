@@ -18,13 +18,19 @@ internal static partial class RealHostUiAuditService
 {
     private static async Task ProbeHistoryToastAsync(DashboardView dashboard, string outputRoot)
     {
-        var target = FindVisualChildren<ButtonBase>(dashboard).FirstOrDefault(button =>
-            (button.Name == "SaveHistoryCompactDetailsButton" || button.Name == "SaveHistoryWideDetailsButton")
-            && button.IsVisible && HasHostedViewportArea(button, dashboard));
+        var header = FindVisualChildren<SaveCenterView>(dashboard)
+            .Select(view => view.SaveHistorySummaryCard)
+            .FirstOrDefault(card => HasHostedViewportArea(card, dashboard));
+        var target = header == null ? null : FindVisualChildren<ButtonBase>(header)
+            .Where(button => button.IsEnabled && HasHostedViewportArea(button, dashboard))
+            .OrderByDescending(button => button.Name == "SaveHistoryCompactDetailsButton" ||
+                                         button.Name == "SaveHistoryWideDetailsButton")
+            .ThenByDescending(button => Bounds(button).Right)
+            .FirstOrDefault();
         var report = Path.Combine(outputRoot, "history-toast.json");
-        if (target == null)
+        if (target == null || header == null)
         {
-            UiDiagnosticsExporters.WriteJson(new { Status = "details-not-visible" }, report);
+            UiDiagnosticsExporters.WriteJson(new { Status = "no-enabled-history-action" }, report);
             return;
         }
 
@@ -49,7 +55,9 @@ internal static partial class RealHostUiAuditService
             new Point(x, 2), new Point(x, y * 2 - 2) }.Select(point => Hits(target, point)).ToArray();
         var bounds = Bounds(target);
         var card = Bounds(toast);
-        var clear = toast.IsVisible && close != null && hits.All(hit => hit) && !card.IntersectsWith(bounds);
+        var toolbar = Bounds(header);
+        var clear = target.IsEnabled && toast.IsVisible && close != null && hits.All(hit => hit)
+            && !card.IntersectsWith(bounds) && !card.IntersectsWith(toolbar);
         UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "history-toast.png"), GetRenderScale(dashboard));
         close?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         await Task.Delay(400);
@@ -57,7 +65,8 @@ internal static partial class RealHostUiAuditService
         UiDiagnosticsExporters.WriteJson(new
         {
             Status = clear && !toast.IsLoaded ? "clear" : "review",
-            Target = target.Name, Enabled = target.IsEnabled, TargetBounds = bounds.ToString(),
+            Target = string.IsNullOrEmpty(target.Name) ? AutomationProperties.GetName(target) : target.Name,
+            ToolbarBounds = toolbar.ToString(), TargetBounds = bounds.ToString(),
             ToastBounds = card.ToString(), CenterLeftRightTopBottom = hits, CloseHit = close != null,
             Closed = !toast.IsLoaded
         }, report);
