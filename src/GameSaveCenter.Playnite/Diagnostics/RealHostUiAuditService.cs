@@ -531,6 +531,14 @@ namespace GameSaveCenter.Playnite.Diagnostics
 
             await CaptureHostedHistoryFixturesAsync(dashboard, outputRoot, metadata.ThemeMode);
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
+            try
+            {
+                await CaptureV5NotificationActionsAsync(dashboard, outputRoot, metadata.ThemeMode);
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
+            {
+                Logger.Warn("Optional notification audit evidence was not available: " + ex.GetType().Name);
+            }
         }
 
         private static async System.Threading.Tasks.Task CaptureControlledAtSizeAsync(

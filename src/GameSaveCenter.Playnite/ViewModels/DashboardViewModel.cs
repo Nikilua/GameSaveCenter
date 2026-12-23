@@ -5917,6 +5917,8 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private sealed class RetryBatchCandidate
         {
+            private readonly List<TaskSourceReferenceDto> sourceReferences;
+
             public RetryBatchCandidate(TaskStatusDto task)
             {
                 TaskId = task.TaskId;
@@ -5926,6 +5928,13 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ErrorCode = task.ErrorCode;
                 CreatedUtc = task.CreatedUtc;
                 TaskTypeDisplay = task.TaskTypeDisplay;
+                NotificationIssueId = task.NotificationIssueId;
+                // The live row, its source list and its elements can all change
+                // while confirmation is open. Capture the typed routing metadata.
+                sourceReferences = task.SourceReferences?
+                    .Where(reference => reference != null)
+                    .Select(reference => reference!.Clone())
+                    .ToList() ?? new List<TaskSourceReferenceDto>();
             }
 
             public string TaskId { get; }
@@ -5935,6 +5944,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             public string ErrorCode { get; }
             public DateTime CreatedUtc { get; }
             public string TaskTypeDisplay { get; }
+            public string NotificationIssueId { get; }
+
+            public string DisplayOperation => IsCloudRetryType(TaskType, ErrorCode)
+                ? (HasMediaCloudSource(sourceReferences) ? "媒体云端上传" : "存档云端上传")
+                : TaskTypeDisplay;
 
             public TaskStatusDto ToTaskSnapshot()
                 => new TaskStatusDto
@@ -5944,7 +5958,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                     GameId = GameId,
                     GameName = GameName,
                     ErrorCode = ErrorCode,
-                    CreatedUtc = CreatedUtc
+                    CreatedUtc = CreatedUtc,
+                    NotificationIssueId = NotificationIssueId,
+                    SourceReferences = sourceReferences.Select(reference => reference.Clone()).ToList()
                 };
         }
 
@@ -5986,12 +6002,12 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
 
             var preview = string.Join("\n", candidates.Take(8).Select(x =>
-                string.IsNullOrWhiteSpace(x.GameName) ? x.TaskTypeDisplay : $"{x.GameName} · {x.TaskTypeDisplay}"));
+                string.IsNullOrWhiteSpace(x.GameName) ? x.DisplayOperation : $"{x.GameName} · {x.DisplayOperation}"));
             if (candidates.Count > 8) preview += $"\n……以及另外 {candidates.Count - 8} 项";
             var skipped = $"当前结果 {currentResult.Count} 项：实际计划 {candidates.Count} 项；去重 {duplicateCount} 项；未纳入 {notEligibleCount} 项（状态/任务类型不支持，或缺少稳定任务 ID）。\n已捕获 {candidates.Count} 个稳定任务 ID；确认后按这批任务快照执行，列表随后变化不会改写计划。";
             if (!await plugin.ConfirmAsync(
                     "批量安全重试",
-                    $"{skipped}\n\n将按游戏和任务类型各重试一次。\n\n{preview}",
+                    $"{skipped}\n\n将按游戏和任务类型各重试一次，存档与媒体云端上传分别处理。\n\n{preview}",
                     "全部重试",
                     "取消"))
             {
@@ -6019,7 +6035,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     failed++;
                     var detail = failedResult?.ErrorMessage;
                     if (string.IsNullOrWhiteSpace(detail)) detail = failedResult?.DetailMessage;
-                    failures.Add($"{candidate.GameName} · {candidate.TaskTypeDisplay}（任务 {candidate.TaskId}）：{(string.IsNullOrWhiteSpace(detail) ? "未完成" : detail)}");
+                    failures.Add($"{candidate.GameName} · {candidate.DisplayOperation}（任务 {candidate.TaskId}）：{(string.IsNullOrWhiteSpace(detail) ? "未完成" : detail)}");
                 }
                 catch (OperationCanceledException)
                 {
@@ -6028,7 +6044,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 catch (Exception ex)
                 {
                     failed++;
-                    failures.Add($"{candidate.GameName} · {candidate.TaskTypeDisplay}（任务 {candidate.TaskId}）：{ex.Message}");
+                    failures.Add($"{candidate.GameName} · {candidate.DisplayOperation}（任务 {candidate.TaskId}）：{ex.Message}");
                 }
             }
 
@@ -6047,6 +6063,10 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private static string GetRetryGroupKey(TaskStatusDto task)
         {
+            // Save and media transfers may have the same Worker task type and GameId
+            // but are separate user operations and use distinct IPC endpoints.
+            if (IsCloudRetryType(task.TaskType, task.ErrorCode) && HasMediaCloudSource(task.SourceReferences))
+                return $"MediaCloudRetry:{task.TaskType}:{task.GameId}";
             if (string.Equals(task.TaskType, "BackupAll", StringComparison.OrdinalIgnoreCase)) return "BackupAll";
             if (string.Equals(task.TaskType, "MediaInbox", StringComparison.OrdinalIgnoreCase)) return "MediaInbox";
             return $"{task.TaskType}:{task.GameId}";
@@ -6062,14 +6082,20 @@ namespace GameSaveCenter.Playnite.ViewModels
             StatusMessage = "重试任务已完成";
         }
 
+        private static bool IsCloudRetryType(string? taskType, string? errorCode)
+            => string.Equals(taskType, "CloudUpload", StringComparison.OrdinalIgnoreCase)
+               || errorCode?.StartsWith("RCLONE_", StringComparison.OrdinalIgnoreCase) == true;
+
+        private static bool HasMediaCloudSource(IEnumerable<TaskSourceReferenceDto>? references)
+            => references?.Any(reference =>
+                reference?.Kind == TaskSourceReferenceKind.CloudTransfer
+                && reference.StableId?.StartsWith("Media:", StringComparison.OrdinalIgnoreCase) == true) == true;
+
         private async Task<List<TaskStatusDto>> RetryTaskCoreAsync(TaskStatusDto task)
         {
-            if (string.Equals(task.TaskType, "CloudUpload", StringComparison.OrdinalIgnoreCase)
-                || task.ErrorCode?.StartsWith("RCLONE_", StringComparison.OrdinalIgnoreCase) == true)
+            if (IsCloudRetryType(task.TaskType, task.ErrorCode))
             {
-                if (task.SourceReferences?.Any(reference =>
-                        reference?.Kind == TaskSourceReferenceKind.CloudTransfer
-                        && reference.StableId?.StartsWith("Media:", StringComparison.OrdinalIgnoreCase) == true) == true)
+                if (HasMediaCloudSource(task.SourceReferences))
                 {
                     var mediaRetry = await plugin.RequestAsync<MediaCloudRetryResultDto>(
                         MessageTypes.RetryMediaCloudUpload,
