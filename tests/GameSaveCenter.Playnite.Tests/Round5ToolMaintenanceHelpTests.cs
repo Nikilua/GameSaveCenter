@@ -46,7 +46,9 @@ public sealed class Round5ToolMaintenanceHelpTests
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(trainer));
                 more.ContextMenu.IsOpen = false;
 
-                var quick = Show(new MaintenanceView(), "DiagnosticsQuickMenu");
+                var maintenance = new MaintenanceView();
+                var quick = Show(maintenance, "DiagnosticsQuickMenu");
+                Assert.Equal(nameof(DashboardViewModel.IsCheckingEnvironment), ((GameSaveCenter.Playnite.Controls.Button)maintenance.FindName("EnvironmentCheckToolbarButton")).GetBindingExpression(GameSaveCenter.Playnite.Controls.Button.IsBusyProperty)!.ParentBinding.Path.Path);
                 quick.DataContext = new { IsBusy = false, CreateDiagnosticsPackageCommand = disabled };
                 CheckReason(Open(quick, "导出诊断包…"), "数据目录");
                 quick.ContextMenu.IsOpen = false;
@@ -252,6 +254,24 @@ public sealed class Round5ToolMaintenanceHelpTests
                 window.UpdateLayout();
                 Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
                 scrollsToBottom = overviewScroll.ScrollableHeight > 0;
+                var run = (GameSaveCenter.Playnite.Controls.Button)view.FindName("EnvironmentCheckRunButton");
+                Assert.True(run.IsLoaded);
+                var idle = new { IsBusy = true, IsCheckingEnvironment = false };
+                var running = new { IsBusy = true, IsCheckingEnvironment = true };
+                run.DataContext = idle;
+                Assert.False(run.IsBusy);
+                run.DataContext = running;
+                Assert.True(run.IsBusy);
+                Assert.False(run.IsBusyIndicatorVisible);
+                var frame = new DispatcherFrame();
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+                timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+                timer.Start();
+                Dispatcher.PushFrame(frame);
+                Assert.True(run.IsBusyIndicatorVisible);
+                run.DataContext = idle;
+                Assert.False(run.IsBusyIndicatorVisible);
+                run.ClearValue(FrameworkElement.DataContextProperty);
 
                 overviewScroll.ScrollToHome();
                 window.UpdateLayout();

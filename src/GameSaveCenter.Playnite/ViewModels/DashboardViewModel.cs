@@ -51,6 +51,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private readonly BusyOperationCoordinator busyOperationCoordinator = new BusyOperationCoordinator();
         private readonly DateTime dashboardOpenedUtc = DateTime.UtcNow;
         private bool isBusy;
+        private bool isCheckingEnvironment;
         private bool isBackgroundRefreshing;
         private bool isCancellingTask;
         private bool taskSnapshotInitialized;
@@ -516,7 +517,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             CopyMaintenanceReportCommand = new RelayCommand(_ => Run(CopyMaintenanceReportAsync), _ => !IsBusy);
             ExportMaintenanceReportCommand = new RelayCommand(_ => Run(ExportMaintenanceReportAsync), _ => !IsBusy);
             ExitSafeModeCommand = new RelayCommand(_ => Run(ExitSafeModeAsync), _ => !IsBusy);
-            RunEnvironmentCheckCommand = new RelayCommand(_ => Run(() => RunEnvironmentCheckAsync(true)), _ => !IsBusy);
+            RunEnvironmentCheckCommand = new RelayCommand(_ => Observe(RunManualEnvironmentCheckAsync()), _ => !IsBusy);
             SkipOnboardingCommand = new RelayCommand(_ => SkipOnboarding(), _ => !IsBusy && IsOnboardingPending);
             CompleteOnboardingCommand = new RelayCommand(_ => CompleteOnboarding(), _ => !IsBusy && IsOnboardingPending && EnvironmentCheck.IsReady && EnvironmentCheck.CheckedUtc != default(DateTime));
             OnboardingTestBackupCommand = new RelayCommand(_ => Run(BackupSelectedAsync), _ => !IsBusy && IsOnboardingPending && SelectedGame != null && SelectedGame.LudusaviMatched && Snapshot.LudusaviAvailable);
@@ -3490,6 +3491,26 @@ namespace GameSaveCenter.Playnite.ViewModels
             await plugin.RequestAsync<object>(MessageTypes.UpdateSettings, plugin.Settings.ToWorkerSettings());
             await LoadDiagnosticsAsync();
             StatusMessage = "已恢复正常模式";
+        }
+
+        public bool IsCheckingEnvironment
+        {
+            get => isCheckingEnvironment;
+            private set => SetValue(ref isCheckingEnvironment, value);
+        }
+
+        private async Task RunManualEnvironmentCheckAsync()
+        {
+            if (IsBusy || IsCheckingEnvironment) return;
+            IsCheckingEnvironment = true;
+            try
+            {
+                await RunAsync(() => RunEnvironmentCheckAsync(true));
+            }
+            finally
+            {
+                IsCheckingEnvironment = false;
+            }
         }
 
         private async Task RunEnvironmentCheckAsync(bool includeFullProbes)
