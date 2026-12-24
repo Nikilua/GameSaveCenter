@@ -74,6 +74,16 @@ public sealed class CommandDirectoryKeyboardBehaviorTests
             Assert.Equal(-1, host.Results.SelectedIndex);
             host.Search.Text = "查看";
             Assert.Equal(1, host.Results.SelectedIndex);
+            PumpDispatcher(host.Window.Dispatcher);
+            var summary = (TextBlock)host.Shell.FindName("CommandDirectoryResultsSummaryText")!;
+            Assert.Equal(summary.Text, AutomationProperties.GetName(summary));
+            for (var index = 0; index < 2; index++)
+            {
+                var item = Assert.IsType<CommandDirectoryItem>(host.Results.Items[index]);
+                var row = Assert.IsType<ListBoxItem>(host.Results.ItemContainerGenerator.ContainerFromIndex(index));
+                Assert.Equal(item.AutomationDisplayName, AutomationProperties.GetName(row));
+                Assert.Equal(item.FullDescription, AutomationProperties.GetHelpText(row));
+            }
             RaisePreviewKey(host.Search, host.Window, Key.Up);
             RaisePreviewKey(host.Search, host.Window, Key.Enter);
             Assert.Equal(0, host.Results.SelectedIndex);
