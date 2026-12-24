@@ -35,6 +35,7 @@ public sealed class WorkspaceStatePresenterBehaviorTests
                 var resourceHost = new MediaCenterView();
                 var retryCommand = new CountingCommand(() => { });
                 var presenter = CreatePresenter(resourceHost, state, retryCommand);
+                presenter.Detail = new string('路', 1400) + "诊断结束";
                 var root = new Grid();
                 root.Children.Add(new WpfButton { Content = "底层操作" });
                 root.Children.Add(presenter);
@@ -49,6 +50,17 @@ public sealed class WorkspaceStatePresenterBehaviorTests
                     new Point(retryButton.ActualWidth / 2, retryButton.ActualHeight / 2));
                 var hit = VisualTreeHelper.HitTest(window, point)?.VisualHit;
                 hitButton = ReferenceEquals(FindAncestor<WpfButton>(hit), retryButton);
+                var scroll = (ScrollViewer)presenter.Template.FindName("StateScroll", presenter)!;
+                Assert.True(scroll.ScrollableHeight > 0);
+                Assert.True(scroll.Focusable);
+                ScrollBar.ScrollToBottomCommand.Execute(null, scroll);
+                window.UpdateLayout();
+                Assert.Equal(scroll.ScrollableHeight, scroll.VerticalOffset, 1);
+                presenter.Visibility = Visibility.Collapsed;
+                window.UpdateLayout();
+                presenter.Visibility = Visibility.Visible;
+                window.UpdateLayout();
+                Assert.Equal(0, scroll.VerticalOffset);
             }
             catch (Exception caught)
             {

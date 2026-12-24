@@ -1075,18 +1075,25 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ui:WorkspaceStatePresenter">
                     <Border x:Name="StateSurface" Style="{DynamicResource GscRedesignSubCard}" Padding="18" MinHeight="96">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
-                            <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
-                                <ui:ThemeAwareIcon x:Name="StateGlyphText" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="24" Height="24" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock x:Name="StateDisplayText" Text="暂无内容" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
-                            <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
-                            <TextBlock Text="{TemplateBinding Message}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
-                            <TextBlock Text="{TemplateBinding Detail}" Foreground="{DynamicResource GscMutedTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
-                            <ui:Button x:Name="RetryButton" Content="{TemplateBinding RetryText}" AutomationProperties.Name="{TemplateBinding RetryText}" Command="{TemplateBinding RetryCommand}" Style="{DynamicResource GscWpfUiActionButton}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                        </StackPanel>
+                        <ScrollViewer x:Name="StateScroll" Style="{DynamicResource GscPageScrollViewer}"
+                                      Padding="0" VerticalContentAlignment="Center"
+                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                                <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
+                                    <ui:ThemeAwareIcon x:Name="StateGlyphText" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="24" Height="24" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock x:Name="StateDisplayText" Text="暂无内容" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                                <TextBlock Text="{TemplateBinding Message}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                                <ui:Button x:Name="RetryButton" Content="{TemplateBinding RetryText}" AutomationProperties.Name="{TemplateBinding RetryText}" Command="{TemplateBinding RetryCommand}" Style="{DynamicResource GscWpfUiActionButton}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="{TemplateBinding Detail}" Foreground="{DynamicResource GscMutedTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger SourceName="StateScroll" Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+                            <Setter TargetName="StateScroll" Property="Focusable" Value="True"/>
+                        </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="State" Value="Loading"/>

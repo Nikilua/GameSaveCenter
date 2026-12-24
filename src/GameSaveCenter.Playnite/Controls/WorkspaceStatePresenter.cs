@@ -21,7 +21,7 @@ namespace GameSaveCenter.Playnite.Controls
 
         public static readonly DependencyProperty StateProperty = DependencyProperty.Register(
             nameof(State), typeof(string), typeof(WorkspaceStatePresenter),
-            new PropertyMetadata("Empty", (owner, _) => ((WorkspaceStatePresenter)owner).UpdateLoadingFeedback()));
+            new PropertyMetadata("Empty", (owner, _) => ((WorkspaceStatePresenter)owner).ShowCurrentState()));
 
         public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
             nameof(Title), typeof(string), typeof(WorkspaceStatePresenter), new PropertyMetadata(string.Empty));
@@ -49,7 +49,14 @@ namespace GameSaveCenter.Playnite.Controls
         {
             Loaded += (_, __) => UpdateLoadingFeedback();
             Unloaded += (_, __) => StopLoadingFeedback();
-            IsVisibleChanged += (_, __) => UpdateLoadingFeedback();
+            IsVisibleChanged += (_, __) => ShowCurrentState();
+        }
+
+        private void ShowCurrentState()
+        {
+            if (IsVisible && GetTemplateChild("StateScroll") is ScrollViewer scroll && scroll.VerticalOffset > 0)
+                scroll.ScrollToTop();
+            UpdateLoadingFeedback();
         }
 
         private void UpdateLoadingFeedback()
