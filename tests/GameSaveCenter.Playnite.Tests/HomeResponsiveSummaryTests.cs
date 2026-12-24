@@ -62,6 +62,8 @@ public sealed class HomeResponsiveSummaryTests
                     var fallback = Assert.IsType<Grid>(banner.FindName("ArtworkFallback"));
                     Assert.False(fallback.IsVisible);
                     banner.CompactWithoutArtwork = false;
+                    Assert.Equal(Visibility.Visible, art.Visibility);
+                    Assert.Equal(1, Grid.GetRow(actions));
                     Layout(950);
                     var originalHeight = banner.ActualHeight;
                     var unavailable = (DependencyPropertyKey)typeof(BlueprintGameArtwork)
@@ -85,6 +87,8 @@ public sealed class HomeResponsiveSummaryTests
                     Assert.InRange(Enumerable.Range(0, 4096).Count(i => sample[4 * i + 3] > 180), 100, 1800);
                     art.SetValue(unavailable, false);
                     banner.CompactWithoutArtwork = true;
+                    Assert.Equal(Visibility.Collapsed, art.Visibility);
+                    Assert.Equal(0, Grid.GetRow(actions));
                     Layout(950);
                     Assert.False(fallback.IsVisible);
                     Assert.InRange(library.ActualWidth, 900, 959);

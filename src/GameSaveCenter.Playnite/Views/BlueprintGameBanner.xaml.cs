@@ -34,7 +34,8 @@ namespace GameSaveCenter.Playnite.Views
             set
             {
                 compactWithoutArtwork = value;
-                UpdateArtworkLayout();
+                if (value) UpdateArtworkLayout();
+                else ApplyLayout();
             }
         }
 

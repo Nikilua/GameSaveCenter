@@ -336,10 +336,26 @@ namespace GameSaveCenter.Playnite.Tests
                     {
                         PumpUntil(art.Dispatcher, () => current.Fill != null, TimeSpan.FromSeconds(5));
                         Assert.False(art.ArtworkUnavailable);
+                        Assert.True(art.HasVisibleArtwork);
                         var brush = Assert.IsType<System.Windows.Media.ImageBrush>(current.Fill);
                         var bitmap = Assert.IsAssignableFrom<BitmapSource>(brush.ImageSource);
                         Assert.Equal(bitmap.PixelWidth * 3, bitmap.PixelHeight * 2);
                     }
+                    ExpectCover();
+                    Infrastructure.AdaptiveThemePaletteFactory.SetHighContrastActive(art, true);
+                    Assert.False(art.HasVisibleArtwork);
+                    Assert.False(art.ArtworkUnavailable);
+                    foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
+                    Infrastructure.AdaptiveThemePaletteFactory.SetHighContrastActive(art, false);
+                    ExpectCover();
+                    art.Source = Views.BlueprintArtworkSource.BackgroundOnly;
+                    PumpUntil(art.Dispatcher, () => art.ArtworkUnavailable, TimeSpan.FromSeconds(2));
+                    Assert.True(art.ArtworkUnavailable);
+                    Assert.False(art.HasVisibleArtwork);
+                    foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
+                    art.Source = Views.BlueprintArtworkSource.CoverOnly;
+                    ExpectCover();
+                    art.Source = Views.BlueprintArtworkSource.BackgroundThenCover;
                     ExpectCover();
                     art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "B" };
                     PumpUntil(art.Dispatcher, () => art.ArtworkUnavailable, TimeSpan.FromSeconds(2));
