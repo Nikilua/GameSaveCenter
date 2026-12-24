@@ -625,6 +625,19 @@ namespace GameSaveCenter.Playnite.Views
 
         private void PageScrollViewerChanged(object sender, ScrollChangedEventArgs e)
         {
+            if (ReferenceEquals(sender, e.OriginalSource) && sender is ScrollViewer page
+                && (e.ViewportHeightChange != 0 || e.ViewportWidthChange != 0 || e.ExtentHeightChange != 0)
+                && Keyboard.FocusedElement is ButtonBase action
+                && (action == SaveHistoryChooseGameButton || action == SaveHistoryEmptyStateScanButton
+                    || action == SaveHistoryClearFiltersButton || SaveHistoryStatePresenter.IsAncestorOf(action)
+                    || SaveCandidateStatePresenter.IsAncestorOf(action))
+                && page.IsAncestorOf(action))
+            {
+                var top = action.TranslatePoint(new Point(), page).Y;
+                if (page.ViewportHeight >= action.ActualHeight && (top < 0 || top + action.ActualHeight > page.ViewportHeight))
+                    action.BringIntoView();
+            }
+
             if (isApplyingLayout || !IsLoaded || responsiveWidth <= 0
                 || !(sender is ScrollViewer viewer) || !viewer.IsVisible || viewer.ViewportHeight <= 0)
                 return;

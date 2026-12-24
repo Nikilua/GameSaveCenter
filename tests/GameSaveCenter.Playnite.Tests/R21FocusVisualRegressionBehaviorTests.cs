@@ -145,6 +145,22 @@ public sealed class R21FocusVisualRegressionBehaviorTests
                     FlushLayout(window);
                     Assert.False(shell.IsGamePickerOpen, "Escape should return to save history");
                     Assert.Same(choose, Keyboard.FocusedElement);
+                    window.Width = 680;
+                    window.Height = 430;
+                    saves.ApplyResponsiveLayout(680, 430);
+                    FlushLayout(window);
+                    var page = (ScrollViewer)saves.FindName("SaveHistoryPageScrollViewer")!;
+                    var top = choose.TranslatePoint(new Point(), page).Y;
+                    Assert.True(top >= 0 && top + choose.ActualHeight <= page.ViewportHeight + 1,
+                        $"focused button: top={top}, height={choose.ActualHeight}, viewport={page.ViewportHeight}");
+                    Assert.Same(choose, Keyboard.FocusedElement);
+                    page.ScrollToTop();
+                    FlushLayout(window);
+                    Assert.Equal(0, page.VerticalOffset);
+                    window.Width = 900;
+                    window.Height = 640;
+                    saves.ApplyResponsiveLayout(900, 640);
+                    FlushLayout(window);
                     saves.DataContext = new HistoryState { SelectedGame = new object() };
                     FlushLayout(window);
                     Assert.False(choose.IsVisible);
