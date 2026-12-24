@@ -1335,9 +1335,15 @@ namespace GameSaveCenter.Playnite.Views
             // still use the existing selection-and-close behavior.
             pickerKeyboardNavigationActive = false;
             pickerKeyboardNavigationGeneration++;
-            if (trainerPickerDraft != null && e.OriginalSource is DependencyObject source
-                && ItemsControl.ContainerFromElement(PickerList, source) is ListBoxItem
-                    { IsSelected: true, Content: GamePickerItem candidate })
+            if (e.OriginalSource is not DependencyObject source
+                || ItemsControl.ContainerFromElement(PickerList, source) is not ListBoxItem
+                    { Content: GamePickerItem candidate } row) return;
+            if (gameSearchCompositionActive || viewModel?.GamePicker.MatchesCurrentFilter(candidate) != true)
+            {
+                e.Handled = true;
+                return;
+            }
+            if (trainerPickerDraft != null && row.IsSelected)
             {
                 // Clicking a candidate already previewed with the arrow keys would not
                 // raise SelectionChanged, but is still an explicit activation.
@@ -1445,6 +1451,10 @@ namespace GameSaveCenter.Playnite.Views
             if (gameSearchCompositionActive || e.Key == Key.ImeProcessed || e.ImeProcessedKey != Key.None)
                 return;
 
+            if (PickerFilterRow.IsKeyboardFocusWithin && (GamePickerStatusComboBox.IsDropDownOpen
+                || GamePickerPlatformComboBox.IsDropDownOpen || GamePickerSortComboBox.IsDropDownOpen))
+                return;
+
             if (IsPickerKeyboardNavigationKey(e.Key))
             {
                 BeginPickerKeyboardNavigationGuard();
@@ -1458,14 +1468,16 @@ namespace GameSaveCenter.Playnite.Views
                 return;
             }
 
-            if (e.Key != Key.Enter)
+            if (e.Key != Key.Enter || (!GameSearchTextBox.IsKeyboardFocusWithin && !PickerList.IsKeyboardFocusWithin))
                 return;
 
             var candidate = PickerList.SelectedItem as GamePickerItem;
             if (candidate == null || viewModel?.GamePicker == null || !viewModel.GamePicker.ItemsView.Contains(candidate))
                 return;
 
+            // ItemsView can still contain the old selection until the search debounce expires.
             e.Handled = true;
+            if (!viewModel.GamePicker.MatchesCurrentFilter(candidate)) return;
             CommitPickerCandidate(candidate);
         }
 

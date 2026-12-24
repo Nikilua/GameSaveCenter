@@ -54,6 +54,10 @@ public sealed class R21FocusVisualRegressionBehaviorTests
                     Height = 640,
                     ShowInTaskbar = false,
                     ShowActivated = true,
+                    // Keep the physical cursor from opening a tooltip that consumes Escape.
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    Left = SystemParameters.VirtualScreenLeft - 1100,
+                    Top = SystemParameters.VirtualScreenTop,
                     WindowStyle = WindowStyle.None,
                     Opacity = 0.01
                 };
@@ -135,10 +139,11 @@ public sealed class R21FocusVisualRegressionBehaviorTests
                     ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
                     Assert.True(WaitFor(window, () => shell.IsGamePickerOpen && search.IsKeyboardFocusWithin),
                         $"open={shell.IsGamePickerOpen}, focus={Keyboard.FocusedElement}");
+                    FlushLayout(window);
                     search.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(search), 0, Key.Escape)
                         { RoutedEvent = Keyboard.PreviewKeyDownEvent });
                     FlushLayout(window);
-                    Assert.False(shell.IsGamePickerOpen);
+                    Assert.False(shell.IsGamePickerOpen, "Escape should return to save history");
                     Assert.Same(choose, Keyboard.FocusedElement);
                     saves.DataContext = new HistoryState { SelectedGame = new object() };
                     FlushLayout(window);
@@ -148,6 +153,50 @@ public sealed class R21FocusVisualRegressionBehaviorTests
                 host.Content = null;
                 FlushLayout(window);
                 Assert.Null(choose.Command);
+
+                shell.OpenGamePicker();
+                FlushLayout(window);
+                var previous = picker.SelectedItem!;
+                list.ScrollIntoView(previous);
+                FlushLayout(window);
+                void Press(FrameworkElement source, Key key) =>
+                    source.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(source), 0, key)
+                        { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                Assert.True(list.Focus());
+                Press(list, Key.Home);
+                list.SelectedItem = previous;
+                FlushLayout(window);
+                Assert.Same(previous, list.SelectedItem);
+                var filter = (ComboBox)shell.FindName("GamePickerStatusComboBox")!;
+                Assert.True(filter.Focus());
+                Press(filter, Key.Enter);
+                Assert.True(shell.IsGamePickerOpen);
+                filter.IsDropDownOpen = true;
+                Press(filter, Key.Escape);
+                Assert.True(shell.IsGamePickerOpen);
+                filter.IsDropDownOpen = false;
+                Assert.True(search.Focus());
+                Press(search, Key.ImeProcessed);
+                Assert.True(shell.IsGamePickerOpen);
+                var row = (ListBoxItem)list.ItemContainerGenerator.ContainerFromItem(previous)!;
+                picker.SearchText = "没有匹配的游戏";
+                // Deliberately do not pump the dispatcher until both input paths have run.
+                Assert.True(picker.ItemsView.Contains(previous));
+                Press(search, Key.Enter);
+                Assert.True(shell.IsGamePickerOpen);
+                var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    { RoutedEvent = Mouse.PreviewMouseDownEvent };
+                row.RaiseEvent(click);
+                Assert.True(click.Handled);
+                Assert.Same(previous, picker.SelectedItem);
+                Assert.True(shell.IsGamePickerOpen);
+                picker.SearchText = previous.Name;
+                Assert.True(picker.MatchesCurrentFilter(previous), previous.Name);
+                Assert.Same(previous, list.SelectedItem);
+                Assert.True(search.IsKeyboardFocusWithin);
+                Press(search, Key.Enter);
+                Assert.False(shell.IsGamePickerOpen, "Enter should accept a matching game");
+                Assert.Same(previous, picker.SelectedItem);
             }
             catch (Exception caught)
             {
