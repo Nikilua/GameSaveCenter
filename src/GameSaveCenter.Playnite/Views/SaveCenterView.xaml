@@ -470,7 +470,7 @@
                                         <StackPanel>
                                         <WrapPanel x:Name="SaveHistoryToolbarActions" VerticalAlignment="Center" HorizontalAlignment="Stretch">
                                             <Grid x:Name="SaveHistorySearchBoxHost" Width="196" MinWidth="150" Margin="0,0,8,6">
-                                                <TextBox x:Name="SaveHistorySearchTextBox" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding BackupHistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Padding="30,4,34,4" ToolTip="输入时筛选已载入版本。点击“搜索全部历史”可搜索当前游戏全部历史的名称、备注、设备、系统或版本 ID。" AutomationProperties.Name="搜索存档历史" PreviewKeyDown="OnSaveHistorySearchPreviewKeyDown"/>
+                                                <TextBox x:Name="SaveHistorySearchTextBox" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding BackupHistorySearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Padding="30,4,34,4" ToolTip="输入时筛选已载入版本。选中日历日期后，输入时会自动查询当天的版本。点击“搜索全部历史”可按名称、备注、设备、系统或版本 ID 查询。" AutomationProperties.Name="搜索存档历史" PreviewKeyDown="OnSaveHistorySearchPreviewKeyDown"/>
                                                 <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconSearch}" Width="16" Height="16" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
                                                 <TextBlock Text="搜索历史版本…" VerticalAlignment="Center" Margin="30,0,10,0" IsHitTestVisible="False">
                                                     <TextBlock.Style>
@@ -506,7 +506,7 @@
                                                        Style="{DynamicResource GscWpfUiCompactButton}"
                                                        Visibility="{Binding BackupHistoryCanSearchIndex, Converter={StaticResource SaveCalendarVisibility}, FallbackValue=Collapsed}"
                                                        AutomationProperties.Name="搜索当前游戏全部历史"
-                                                       ToolTip="在当前日期和类型条件下查找全部已索引版本；未点击时只筛选已载入记录。"/>
+                                                       ToolTip="按当前日期、类型和搜索词查询全部已索引版本。选中日历日期后会自动查询，取消或失败后可在这里重试。"/>
                                             <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Content="取消查询"
                                                        Command="{Binding BackupSearchWait.CancelCommand}" Margin="0,0,8,6"
                                                        Visibility="{Binding BackupSearchWait.ShowCancel, FallbackValue=Collapsed, Converter={StaticResource SaveCalendarVisibility}}"

@@ -48,7 +48,8 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         public IReadOnlyList<string> BackupHistoryRangeOptions => BackupHistoryDateRange.Options;
         public IReadOnlyList<KeyValuePair<BackupHistoryTypeFilter, string>> BackupHistoryTypeOptions => HistoryTypes;
-        public bool BackupHistoryCanSearchIndex => !string.IsNullOrWhiteSpace(BackupHistorySearchText)
+        public bool BackupHistoryCanSearchIndex => backupHistoryCalendarDay.HasValue
+            || !string.IsNullOrWhiteSpace(BackupHistorySearchText)
             || BackupHistoryType != BackupHistoryTypeFilter.All;
 
         public BackupHistoryTypeFilter BackupHistoryType
@@ -143,6 +144,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 if (!BackupHistoryHasActiveFilters
                     || backupSearchRequest != null
+                    || backupSearchWait is { Text.Length: > 0 }
                     || !string.IsNullOrEmpty(backupSearchStatus)
                     || saveDetailsState is not (WorkspaceDataState.Ready or WorkspaceDataState.Stale))
                     return false;
@@ -326,7 +328,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             var gameId = SelectedGame?.PlayniteId;
             var term = BackupHistorySearchText.Trim();
             var type = BackupHistoryType;
-            if (string.IsNullOrWhiteSpace(gameId) || (!BackupHistoryCanSearchIndex && !backupHistoryCalendarDay.HasValue)) return;
+            if (string.IsNullOrWhiteSpace(gameId) || !BackupHistoryCanSearchIndex) return;
 
             backupSearchRequest?.Cancel();
             using var request = new CancellationTokenSource();
@@ -338,7 +340,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 : BackupHistoryDateRange.GetUtcBounds(BackupHistoryRange, DateTime.Now);
             backupSearchStatus = string.Empty;
             BackupSearchWait.Begin(loadMore ? "正在加载更多匹配版本…" : "正在读取匹配的历史版本…",
-                "已停止等待历史查询，当前结果仍可使用。", request.Cancel);
+                "已停止等待历史查询。点击“搜索全部历史”可按原条件重试。", request.Cancel);
             OnPropertyChanged(nameof(BackupHistoryRangeSummary));
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
             RaiseCommandStates();
@@ -389,7 +391,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ApplyOnUi(() =>
                 {
                     if (!ReferenceEquals(backupSearchRequest, request) || request.IsCancellationRequested) return;
-                    backupSearchStatus = "历史搜索失败，可重新搜索。";
+                    backupSearchStatus = "历史查询失败。点击“搜索全部历史”可按原条件重试。";
                     OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
                     ReportDashboardFailure(ex, true);
                 });
@@ -454,7 +456,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (hadText) OnPropertyChanged(nameof(BackupHistorySearchText));
             if (hadType) OnPropertyChanged(nameof(BackupHistoryType));
             if (hadDay || hadRange) OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
-            if (hadText || hadType) OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
+            if (hadDay || hadText || hadType) OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
             OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
             RaiseCommandStates();
         }

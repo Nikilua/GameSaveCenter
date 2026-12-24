@@ -1165,6 +1165,47 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void CancelledCalendarSearchKeepsDayAvailableForRetryWithoutReportingNoMatches()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel(new BackupVersionDto { BackupId = "older", CreatedUtc = DateTime.UtcNow.AddDays(-5) });
+            using var picker = new GamePickerViewModel();
+            SetField(model, "gamePicker", picker);
+            SetField(model, "currentWorkspace", WorkspaceKind.Saves);
+            SetField(model, "saveDetailsState", WorkspaceDataState.Ready);
+            var day = DateTime.Today;
+            Invoke(model, "SelectBackupCalendarDay", day);
+            picker.SetItems(new[] { new GameStatusDto { PlayniteId = "calendar-game" } }, "calendar-game");
+            Assert.True(model.BackupHistoryCanSearchIndex);
+            Assert.True(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            Assert.True(model.BackupHistoryHasNoFilterResults);
+
+            var wait = new ReadWaitFeedback(() => { }, TimeSpan.FromMilliseconds(10));
+            SetField(model, "backupSearchWait", wait);
+            using var request = new CancellationTokenSource();
+            wait.Begin("正在查询", "已停止等待", request.Cancel);
+            var frame = new DispatcherFrame();
+            var guard = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            guard.Tick += (_, _) => frame.Continue = false;
+            wait.PropertyChanged += (_, _) => { if (wait.ShowCancel) frame.Continue = false; };
+            try { guard.Start(); Dispatcher.PushFrame(frame); }
+            finally { guard.Stop(); }
+            wait.CancelCommand.Execute(null);
+            Assert.True(request.IsCancellationRequested);
+            wait.End();
+            Assert.Contains("已停止等待", model.BackupHistoryRangeSummary);
+            Assert.False(model.BackupHistoryHasNoFilterResults);
+            Assert.Equal(day, GetField<DateTime?>(model, "backupHistoryCalendarDay"));
+            Assert.True(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            model.ClearBackupHistoryRangeCommand.Execute(null);
+            Assert.False(model.BackupHistoryCanSearchIndex);
+            Assert.False(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            Assert.Single(model.BackupHistoryView.Cast<BackupVersionDto>());
+        });
+    }
+
+    [Fact]
     public void ClearingNoMatchHistoryFiltersRestoresTheCurrentGameListAndSuppressesTransientStates()
     {
         RunSta(() =>

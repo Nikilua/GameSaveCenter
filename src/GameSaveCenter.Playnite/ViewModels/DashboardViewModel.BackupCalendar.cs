@@ -155,6 +155,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             BackupHistoryRange = BackupHistoryDateRange.All;
             backupHistoryCalendarDay = day.Date;
             UpdateBackupCalendarDayStates();
+            OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
             OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
@@ -168,6 +169,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (!backupHistoryCalendarDay.HasValue) return;
             backupHistoryCalendarDay = null;
             UpdateBackupCalendarDayStates();
+            OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
             ResetBackupHistorySearch();
             RefreshBackupHistoryView();
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
