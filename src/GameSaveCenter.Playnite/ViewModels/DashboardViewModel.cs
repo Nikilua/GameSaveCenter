@@ -1288,11 +1288,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     pendingTaskDynamicFilterRestore = false;
                 ClearTaskNavigationTargetIfUserChangedFilter();
                 SetValue(ref taskGameFilter, string.IsNullOrWhiteSpace(value) ? "全部" : value);
-                RefreshTasksView();
-                RequestTaskHistoryRefresh(immediate: false, force: false);
-                uiStateSave?.Schedule();
-                OnPropertyChanged(nameof(TaskHasActiveFilters));
-                OnPropertyChanged(nameof(TaskActiveFiltersSummary));
+                if (!synchronizingTaskFilterOptions) ApplyDynamicTaskFilters();
             }
         }
         public string TaskTypeFilter
@@ -1304,12 +1300,17 @@ namespace GameSaveCenter.Playnite.ViewModels
                     pendingTaskDynamicFilterRestore = false;
                 ClearTaskNavigationTargetIfUserChangedFilter();
                 SetValue(ref taskTypeFilter, string.IsNullOrWhiteSpace(value) ? "全部" : value);
-                RefreshTasksView();
-                RequestTaskHistoryRefresh(immediate: false, force: false);
-                uiStateSave?.Schedule();
-                OnPropertyChanged(nameof(TaskHasActiveFilters));
-                OnPropertyChanged(nameof(TaskActiveFiltersSummary));
+                if (!synchronizingTaskFilterOptions) ApplyDynamicTaskFilters();
             }
+        }
+
+        private void ApplyDynamicTaskFilters()
+        {
+            RefreshTasksView();
+            RequestTaskHistoryRefresh(immediate: false, force: false);
+            uiStateSave?.Schedule();
+            OnPropertyChanged(nameof(TaskHasActiveFilters));
+            OnPropertyChanged(nameof(TaskActiveFiltersSummary));
         }
 
         public bool HasTaskNavigationTarget => TaskNavigationScope.IsActive(taskNavigationGameId, taskNavigationGameName);
@@ -6586,7 +6587,6 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 taskGameNames = taskGameNames.Concat(new[] { selectedGame });
             }
-            TaskFilterOptionsSync.Sync(TaskGameFilterOptions, taskGameNames);
             var taskTypeNames = Tasks.Select(x => x.TaskTypeDisplay);
             if (restoringDynamicFilters
                 && !string.IsNullOrWhiteSpace(selectedType)
@@ -6594,13 +6594,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 taskTypeNames = taskTypeNames.Concat(new[] { selectedType });
             }
-            TaskFilterOptionsSync.Sync(TaskTypeFilterOptions, taskTypeNames);
 
             // Restore saved dynamic values only after the options are rebuilt. If a game or
             // task type disappeared since the last run, the safe default is "全部".
             synchronizingTaskFilterOptions = true;
             try
             {
+                // ComboBox can write a temporary empty selection while options change.
+                TaskFilterOptionsSync.Sync(TaskGameFilterOptions, taskGameNames);
+                TaskFilterOptionsSync.Sync(TaskTypeFilterOptions, taskTypeNames);
                 TaskGameFilter = !string.IsNullOrEmpty(selectedGame)
                     && Games.Any(x => string.Equals(x.Name, selectedGame, StringComparison.OrdinalIgnoreCase))
                     && TaskGameFilterOptions.Contains(selectedGame)
@@ -6615,7 +6617,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 synchronizingTaskFilterOptions = false;
                 pendingTaskDynamicFilterRestore = false;
             }
-            RefreshTasksView();
+            ApplyDynamicTaskFilters();
         }
 
         private long lastTaskFilterFingerprint;

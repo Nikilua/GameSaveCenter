@@ -287,6 +287,19 @@ public sealed class R10FilterPresetBehaviorTests
                 Assert.Equal(withNamedView ? "失败" : "等待中", dashboard.TaskStatusFilter);
                 Assert.Equal(withNamedView ? configuration.Id : string.Empty, settings.GetActiveViewConfigurationId("tasks"));
 
+                var resets = 0;
+                dashboard.TasksView.CollectionChanged += (_, change) =>
+                {
+                    if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset) resets++;
+                };
+                SetField(dashboard, "pendingTaskDynamicFilterRestore", true);
+                typeof(DashboardViewModel).GetMethod("RebuildTaskFilters", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .Invoke(dashboard, null);
+                Assert.Equal(1, resets);
+                dashboard.TaskGameFilter = "星界边境";
+                Assert.Equal(2, resets);
+                dashboard.TaskGameFilter = "全部";
+
                 dashboard.TaskSearchText = "live-unsaved-task";
                 dashboard.TaskStatusFilter = "已完成";
                 dashboard.TaskHistoryScope = "全部历史";
