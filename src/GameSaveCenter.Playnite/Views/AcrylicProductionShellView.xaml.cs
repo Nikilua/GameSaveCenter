@@ -235,9 +235,18 @@ namespace GameSaveCenter.Playnite.Views
                     break;
                 }
             }
-            CommandDirectoryResultsListBox.SelectedIndex = selectedIndex >= 0
-                ? selectedIndex
-                : results.Count == 0 ? -1 : 0;
+            if (selectedIndex < 0 && results.Count > 0)
+            {
+                // Keep the first explanation visible if nothing can run.
+                selectedIndex = 0;
+                for (var index = 0; index < results.Count; index++)
+                {
+                    if (!results[index].IsAvailable) continue;
+                    selectedIndex = index;
+                    break;
+                }
+            }
+            CommandDirectoryResultsListBox.SelectedIndex = selectedIndex;
             if (CommandDirectoryResultsListBox.SelectedItem != null)
                 CommandDirectoryResultsListBox.ScrollIntoView(CommandDirectoryResultsListBox.SelectedItem);
             CommandDirectoryResultsSummaryText.Text = string.IsNullOrWhiteSpace(query)

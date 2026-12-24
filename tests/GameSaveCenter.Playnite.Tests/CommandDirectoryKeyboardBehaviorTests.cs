@@ -57,6 +57,37 @@ public sealed class CommandDirectoryKeyboardBehaviorTests
     }
 
     [Fact]
+    public void SearchSelectsFirstAvailableMatchWithoutRedirectingManualSelection()
+    {
+        RunSta(() =>
+        {
+            var blocked = new RecordingCommand();
+            var ready = new RecordingCommand();
+            using var host = CreateHost(
+                Item("workspace.locked", "查看存档", blocked, false),
+                Item("workspace.ready", "查看任务", ready));
+            host.OpenSearch();
+            Assert.Equal(1, host.Results.SelectedIndex);
+            host.Search.Text = "存档";
+            Assert.Equal(0, host.Results.SelectedIndex);
+            host.Search.Text = "不存在的命令";
+            Assert.Equal(-1, host.Results.SelectedIndex);
+            host.Search.Text = "查看";
+            Assert.Equal(1, host.Results.SelectedIndex);
+            RaisePreviewKey(host.Search, host.Window, Key.Up);
+            RaisePreviewKey(host.Search, host.Window, Key.Enter);
+            Assert.Equal(0, host.Results.SelectedIndex);
+            Assert.Equal(0, ready.ExecutionCount);
+            Assert.Equal(Visibility.Visible, host.Overlay.Visibility);
+            RaisePreviewKey(host.Search, host.Window, Key.Down);
+            RaisePreviewKey(host.Search, host.Window, Key.Enter);
+            PumpDispatcher(host.Window.Dispatcher);
+            Assert.Equal(0, blocked.ExecutionCount);
+            Assert.Equal(1, ready.ExecutionCount);
+        });
+    }
+
+    [Fact]
     public void ImeCompositionKeepsEnterAndEscapeOutOfCommandRoutingUntilCommit()
     {
         RunSta(() =>
