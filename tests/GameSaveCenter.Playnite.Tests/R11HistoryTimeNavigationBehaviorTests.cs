@@ -1179,13 +1179,26 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
             Assert.Empty(viewModel.BackupHistoryView.Cast<BackupVersionDto>());
 
             viewModel.BackupHistoryRange = BackupHistoryDateRange.Last30Days;
+            viewModel.BackupHistoryType = viewModel.BackupHistoryTypeOptions.First(option => option.Key != BackupHistoryTypeFilter.All).Key;
             SetField(viewModel, "backupHistoryCalendarDay", DateTime.Now.Date.AddDays(-10));
             Invoke(viewModel, "RefreshBackupHistoryView");
             Assert.True(viewModel.BackupHistoryHasNoFilterResults);
             Assert.True(viewModel.ClearBackupHistoryFiltersCommand.CanExecute(null));
 
+            var resets = 0;
+            void CountReset(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs change)
+            {
+                if (change.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Reset) return;
+                Assert.False(viewModel.BackupHistoryHasActiveFilters);
+                resets++;
+            }
+            viewModel.BackupHistoryView.CollectionChanged += CountReset;
             viewModel.ClearBackupHistoryFiltersCommand.Execute(null);
+            viewModel.BackupHistoryView.CollectionChanged -= CountReset;
 
+            Assert.Equal(1, resets);
+            Assert.False(viewModel.ClearBackupHistoryFiltersCommand.CanExecute(null));
+            Assert.Equal(BackupHistoryTypeFilter.All, viewModel.BackupHistoryType);
             Assert.Equal(string.Empty, viewModel.BackupHistorySearchText);
             Assert.Equal(BackupHistoryDateRange.All, viewModel.BackupHistoryRange);
             Assert.Null(GetField<DateTime?>(viewModel, "backupHistoryCalendarDay"));

@@ -432,11 +432,31 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void ClearBackupHistoryFilters()
         {
+            var hadDay = backupHistoryCalendarDay.HasValue;
+            var hadRange = backupHistoryRange != BackupHistoryDateRange.All;
+            var hadText = !string.IsNullOrEmpty(backupHistorySearchText);
+            var hadType = backupHistoryType != BackupHistoryTypeFilter.All;
+            if (!hadDay && !hadRange && !hadText && !hadType)
+            {
+                ResetBackupHistorySearch();
+                return;
+            }
+
+            // Apply the complete predicate before switching back from indexed results.
+            backupHistoryCalendarDay = null;
+            backupHistoryRange = BackupHistoryDateRange.All;
+            backupHistorySearchText = string.Empty;
+            backupHistoryType = BackupHistoryTypeFilter.All;
+            RefreshBackupHistoryView();
             ResetBackupHistorySearch();
-            ClearBackupCalendarSelection();
-            BackupHistoryRange = BackupHistoryDateRange.All;
-            BackupHistorySearchText = string.Empty;
-            BackupHistoryType = BackupHistoryTypeFilter.All;
+            if (hadDay) UpdateBackupCalendarDayStates();
+            if (hadRange) OnPropertyChanged(nameof(BackupHistoryRange));
+            if (hadText) OnPropertyChanged(nameof(BackupHistorySearchText));
+            if (hadType) OnPropertyChanged(nameof(BackupHistoryType));
+            if (hadDay || hadRange) OnPropertyChanged(nameof(BackupHistoryHasActiveRange));
+            if (hadText || hadType) OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
+            OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
+            RaiseCommandStates();
         }
 
         private void SetBackupHistoryPageState(BackupVersionPageDto page)
