@@ -45,6 +45,8 @@ public sealed class R21FocusVisualRegressionBehaviorTests
                 var contextButton = (Button)shell.FindName("GameContextButton")!;
                 var overlay = (Grid)shell.FindName("PickerOverlay")!;
                 var search = (TextBox)shell.FindName("GameSearchTextBox")!;
+                Assert.Null(search.ToolTip);
+                Assert.Equal("搜索游戏、平台或状态", System.Windows.Automation.AutomationProperties.GetHelpText(search));
                 var list = (ListBox)shell.FindName("PickerList")!;
                 list.ItemsSource = picker.ItemsView;
                 window = new Window

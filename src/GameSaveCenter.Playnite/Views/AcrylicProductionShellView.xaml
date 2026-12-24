@@ -638,8 +638,9 @@
                                 <TextBox x:Name="GameSearchTextBox" Style="{DynamicResource GscWpfUiTextBox}"
                                          Text="{Binding GamePicker.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          Padding="12,3,38,3"
-                                         AutomationProperties.Name="搜索游戏" ToolTip="搜索游戏、平台或状态"/>
-                                <TextBlock Text="搜索游戏" Foreground="{DynamicResource GscMutedTextBrush}"
+                                         AutomationProperties.Name="搜索游戏" AutomationProperties.HelpText="搜索游戏、平台或状态"/>
+                                <TextBlock Text="搜索游戏、平台或状态" Foreground="{DynamicResource GscMutedTextBrush}"
+                                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Stretch"
                                            IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=GameSearchTextBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                  </TextBlock>
