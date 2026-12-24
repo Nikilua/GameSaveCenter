@@ -56,7 +56,7 @@ namespace GameSaveCenter.Playnite.Views
         private TrainerToolSwitchDraft? trainerPickerDraft;
         private BindingBase? originalTrainerPickerSelectionBinding;
         private bool? originalTrainerPickerSynchronization;
-        private IInputElement? trainerPickerReturnFocus;
+        private FrameworkElement? pickerReturnFocus;
         private bool updatingTrainerPickerSelection;
         private Action? settingsRequested;
         private Action? focusWorkspaceSearchRequested;
@@ -88,7 +88,7 @@ namespace GameSaveCenter.Playnite.Views
                 _ => SettingsRequested?.Invoke(),
                 _ => viewModel != null && SettingsRequested != null);
             OpenGamePickerCommand = new RelayCommand(
-                _ => OpenGamePicker(),
+                origin => OpenGamePickerFrom(origin as FrameworkElement),
                 _ => viewModel != null && GameContextButton.IsVisible);
             TextCompositionManager.AddPreviewTextInputStartHandler(GameSearchTextBox, OnGameSearchCompositionStarted);
             TextCompositionManager.AddPreviewTextInputUpdateHandler(GameSearchTextBox, OnGameSearchCompositionUpdated);
@@ -143,7 +143,9 @@ namespace GameSaveCenter.Playnite.Views
 
         public TextBox GameSearchBoxForFocus => GameSearchTextBox;
 
-        public void OpenGamePicker()
+        public void OpenGamePicker() => OpenGamePickerFrom(null);
+
+        private void OpenGamePickerFrom(FrameworkElement? origin)
         {
             if (viewModel == null || !GameContextButton.IsVisible || trainerDraftSwitchGuard.IsPending)
                 return;
@@ -159,7 +161,7 @@ namespace GameSaveCenter.Playnite.Views
                 trainerPickerDraft = draft;
                 originalTrainerPickerSelectionBinding = existing;
                 originalTrainerPickerSynchronization = PickerList.IsSynchronizedWithCurrentItem;
-                trainerPickerReturnFocus = Keyboard.FocusedElement;
+                origin = Keyboard.FocusedElement as FrameworkElement;
                 updatingTrainerPickerSelection = true;
                 try
                 {
@@ -172,6 +174,7 @@ namespace GameSaveCenter.Playnite.Views
                 finally { updatingTrainerPickerSelection = false; }
             }
 
+            if (!IsGamePickerOpen) pickerReturnFocus = origin;
             CloseCommandDirectory(restoreFocus: false);
             PickerOverlay.Visibility = Visibility.Visible;
             QueueGamePickerFilterDefaults();
@@ -1482,7 +1485,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             gameSearchCompositionActive = false;
             PickerOverlay.Visibility = Visibility.Collapsed;
-            var origin = trainerPickerReturnFocus as FrameworkElement;
+            var origin = pickerReturnFocus;
             RestoreTrainerPickerSelectionBinding();
             if (origin != null && origin.IsLoaded && origin.IsVisible && origin.IsEnabled && origin.Focusable
                 && ReferenceEquals(Window.GetWindow(origin), Window.GetWindow(this))
@@ -1498,7 +1501,7 @@ namespace GameSaveCenter.Playnite.Views
             trainerPickerDraft = null;
             originalTrainerPickerSelectionBinding = null;
             originalTrainerPickerSynchronization = null;
-            trainerPickerReturnFocus = null;
+            pickerReturnFocus = null;
             if (original == null) return;
             updatingTrainerPickerSelection = true;
             try

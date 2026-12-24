@@ -110,6 +110,44 @@ public sealed class R21FocusVisualRegressionBehaviorTests
                 Assert.True(contextButton.IsVisible && contextButton.Focusable && contextButton.IsKeyboardFocusWithin);
                 Assert.NotNull(contextButton.FocusVisualStyle);
                 trace.Add($"close: overlay={overlay.Visibility}; returned={contextButton.IsKeyboardFocusWithin}; visible={contextButton.IsVisible}");
+
+                var host = (ContentControl)shell.FindName("PageHost")!;
+                var saves = new SaveCenterView();
+                var choose = (Button)saves.FindName("SaveHistoryChooseGameButton")!;
+                var scan = (Button)saves.FindName("SaveHistoryEmptyStateScanButton")!;
+                var tabs = (TabControl)saves.FindName("SaveWorkspaceTabs")!;
+                host.Content = saves;
+                foreach (var palette in new[] { dark, light })
+                {
+                    AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(shell.Resources, palette, true, true);
+                    saves.DataContext = new HistoryState();
+                    FlushLayout(window);
+                    Assert.Same(shell.OpenGamePickerCommand, choose.Command);
+                    Assert.True(choose.IsVisible, $"button={choose.Visibility}, tab={tabs.SelectedIndex}, page={saves.IsVisible}, host={host.IsVisible}");
+                    Assert.True(choose.IsEnabled, "picker command disabled");
+                    Assert.True(choose.Focus(), $"focusable={choose.Focusable}, size={choose.RenderSize}");
+                    FlushLayout(window);
+                    var center = choose.TranslatePoint(new Point(choose.ActualWidth / 2, choose.ActualHeight / 2), window);
+                    var hit = window.InputHitTest(center) as DependencyObject;
+                    Assert.True(hit == choose || (hit != null && choose.IsAncestorOf(hit)), $"button center={center}, hit={hit}");
+                    Assert.False(scan.IsVisible);
+                    var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(choose);
+                    ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
+                    Assert.True(WaitFor(window, () => shell.IsGamePickerOpen && search.IsKeyboardFocusWithin),
+                        $"open={shell.IsGamePickerOpen}, focus={Keyboard.FocusedElement}");
+                    search.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(search), 0, Key.Escape)
+                        { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                    FlushLayout(window);
+                    Assert.False(shell.IsGamePickerOpen);
+                    Assert.Same(choose, Keyboard.FocusedElement);
+                    saves.DataContext = new HistoryState { SelectedGame = new object() };
+                    FlushLayout(window);
+                    Assert.False(choose.IsVisible);
+                    Assert.True(scan.IsVisible);
+                }
+                host.Content = null;
+                FlushLayout(window);
+                Assert.Null(choose.Command);
             }
             catch (Exception caught)
             {
@@ -171,6 +209,13 @@ public sealed class R21FocusVisualRegressionBehaviorTests
 
     private static Color ReadBrushColor(object value)
         => Assert.IsType<SolidColorBrush>(value).Color;
+
+    private sealed class HistoryState
+    {
+        public int SaveTabIndex { get; set; }
+        public object? SelectedGame { get; set; }
+        public bool SaveHistoryHasNoRecords => true;
+    }
 
     private static void FlushLayout(Window window)
     {

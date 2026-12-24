@@ -119,6 +119,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
+            SaveHistoryChooseGameButton.Command = FindVisualParent<AcrylicProductionShellView>(this)?.OpenGamePickerCommand;
             GscMotion.Normalize(SaveHistoryInspectorFrame);
             GscMotion.Normalize(SaveCandidateInspectorFrame);
             AttachColumnLayouts();
@@ -182,6 +183,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            SaveHistoryChooseGameButton.Command = null;
             StopSelectionFades();
             CancelHistoryInspectorTransition();
             CancelCandidateInspectorTransition();

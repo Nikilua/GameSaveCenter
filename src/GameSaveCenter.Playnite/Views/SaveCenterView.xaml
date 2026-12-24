@@ -729,12 +729,30 @@
                                                     <Setter Property="Text" Value="暂无存档历史"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
-                                                            <Setter Property="Text" Value="请先在页面顶部选择游戏"/>
+                                                            <Setter Property="Text" Value="选择游戏以查看存档历史"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
+                                        <ui:Button x:Name="SaveHistoryChooseGameButton" Content="选择游戏"
+                                                   CommandParameter="{Binding RelativeSource={RelativeSource Self}}"
+                                                   HorizontalAlignment="Center" Margin="0,12,0,0"
+                                                   AutomationProperties.HelpText="打开游戏选择器，选择后查看该游戏的存档历史。">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiActionButton}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelectedGame}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                        <Trigger Property="Command" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
                                         <StackPanel>
                                             <StackPanel.Style>
                                                 <Style TargetType="StackPanel">
