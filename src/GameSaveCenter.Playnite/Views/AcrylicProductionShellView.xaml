@@ -717,6 +717,61 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                            <ScrollViewer Grid.Row="2" Margin="0,10,0,0" VerticalContentAlignment="Center"
+                                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer" BasedOn="{StaticResource GscPageScrollViewer}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasItems, ElementName=PickerList}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ScrollViewer.Style>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock x:Name="PickerEmptyMessage" TextWrapping="Wrap" TextAlignment="Center"
+                                               Foreground="{DynamicResource GscSecondaryTextBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="没有符合当前筛选条件的游戏"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GamePicker.Items.Count}" Value="0">
+                                                        <Setter Property="Text" Value="暂无可选游戏。请先在 Playnite 中添加游戏，再刷新游戏列表。"/>
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
+                                                            <Condition Binding="{Binding IsWorkerOffline}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Text" Value="后台服务未连接。请关闭选择器，刷新后再试。"/>
+                                                    </MultiDataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
+                                                            <Condition Binding="{Binding IsBusy}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Text" Value="正在读取游戏列表…"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ui:Button x:Name="PickerClearFiltersButton" Content="清除筛选" Margin="0,8,0,0"
+                                               HorizontalAlignment="Center" Command="{Binding GamePicker.ClearFiltersCommand}"
+                                               Click="OnPickerClearFiltersClick" AutomationProperties.Name="清除游戏搜索、状态和平台筛选">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GamePicker.Items.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                </StackPanel>
+                            </ScrollViewer>
                         </Grid>
                     </Border>
                 </Grid>

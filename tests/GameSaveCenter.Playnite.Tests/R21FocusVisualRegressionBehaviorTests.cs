@@ -167,6 +167,73 @@ public sealed class R21FocusVisualRegressionBehaviorTests
         Assert.NotEmpty(trace);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PickerDistinguishesUnavailableAndFilteredGamesAndRestoresSearchFocus(bool dark)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            Window? window = null;
+            try
+            {
+                using var picker = CreatePicker(0);
+                var shell = new AcrylicProductionShellView();
+                var mode = dark ? GameSaveCenterThemeMode.Dark : GameSaveCenterThemeMode.Light;
+                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(shell.Resources,
+                    AdaptiveThemePaletteFactory.Create(shell, true, 78, mode), true, true);
+                var overlay = (Grid)shell.FindName("PickerOverlay")!;
+                var message = (TextBlock)shell.FindName("PickerEmptyMessage")!;
+                var clear = (Button)shell.FindName("PickerClearFiltersButton")!;
+                var search = (TextBox)shell.FindName("GameSearchTextBox")!;
+                var list = (ListBox)shell.FindName("PickerList")!;
+                overlay.DataContext = new { GamePicker = picker, IsBusy = true, IsWorkerOffline = true };
+                overlay.Visibility = Visibility.Visible;
+                window = new Window { Content = shell, Width = 900, Height = 640, ShowInTaskbar = false, Opacity = 0.01 };
+                window.Show();
+                window.Activate();
+                FlushLayout(window);
+                Assert.True(message.IsVisible);
+                Assert.Contains("正在读取", message.Text);
+                Assert.False(clear.IsVisible);
+                overlay.DataContext = new { GamePicker = picker, IsBusy = false, IsWorkerOffline = true };
+                FlushLayout(window);
+                Assert.Contains("未连接", message.Text);
+                overlay.DataContext = new { GamePicker = picker, IsBusy = false, IsWorkerOffline = false };
+                FlushLayout(window);
+                Assert.Contains("Playnite", message.Text);
+                Assert.False(clear.IsVisible);
+
+                picker.SetItems(new[] { new GameStatusDto { PlayniteId = "test", Name = "当前游戏" } });
+                picker.SearchText = "没有匹配";
+                picker.RefreshNow();
+                FlushLayout(window);
+                Assert.Contains("筛选", message.Text);
+                Assert.True(clear.IsVisible && clear.Focus());
+                FlushLayout(window);
+                var center = clear.TranslatePoint(new Point(clear.ActualWidth / 2, clear.ActualHeight / 2), window);
+                var hit = window.InputHitTest(center) as DependencyObject;
+                Assert.True(hit == clear || (hit != null && clear.IsAncestorOf(hit)), $"button center={center}, hit={hit}");
+                Assert.Same(picker.ClearFiltersCommand, clear.Command);
+                var sort = picker.SortMode;
+                var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(clear);
+                ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
+                Assert.True(WaitFor(window, () => search.IsKeyboardFocusWithin && list.HasItems));
+                Assert.False(picker.HasActiveFilters);
+                Assert.Equal(sort, picker.SortMode);
+                Assert.False(message.IsVisible);
+                Assert.True(overlay.IsVisible);
+            }
+            catch (Exception caught) { failure = caught; }
+            finally { window?.Close(); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        Assert.Null(failure);
+    }
+
     private static GamePickerViewModel CreatePicker(int count)
     {
         var picker = new GamePickerViewModel();

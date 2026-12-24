@@ -126,8 +126,13 @@ namespace GameSaveCenter.Playnite.Tests
             picker.PlatformFilter = "Steam";
             picker.SearchText = "ring";
 
+            var before = picker.PerformanceDiagnostics.RefreshCount;
+            var changes = 0;
+            picker.StateChanged += (_, _) => changes++;
             picker.ClearFiltersCommand.Execute(null);
 
+            Assert.Equal(before + 1, picker.PerformanceDiagnostics.RefreshCount);
+            Assert.Equal(1, changes);
             Assert.Equal(string.Empty, picker.SearchText);
             Assert.Equal("全部", picker.StatusFilter);
             Assert.Equal("全部", picker.PlatformFilter);

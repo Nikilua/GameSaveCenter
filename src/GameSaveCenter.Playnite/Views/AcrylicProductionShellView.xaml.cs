@@ -1297,6 +1297,11 @@ namespace GameSaveCenter.Playnite.Views
                 OpenGamePickerCommand.Execute(null);
         }
 
+        private void OnPickerClearFiltersClick(object sender, RoutedEventArgs e)
+        {
+            GameSearchTextBox.Focus();
+        }
+
         private void OnPickerScrimMouseDown(object sender, MouseButtonEventArgs e)
         {
             if (!trainerDraftSwitchGuard.IsPending)

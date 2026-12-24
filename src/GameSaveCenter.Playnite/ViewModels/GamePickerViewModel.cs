@@ -265,10 +265,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void ShowSelectedGame()
         {
             if (SelectedItem == null) return;
-            SearchText = string.Empty;
-            StatusFilter = "全部";
-            PlatformFilter = "全部";
-            RefreshNow();
+            ClearFilters();
         }
 
         public void RefreshNow()
@@ -384,10 +381,16 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void ClearFilters()
         {
-            SearchText = string.Empty;
-            StatusFilter = "全部";
-            PlatformFilter = "全部";
+            if (searchText.Length == 0 && !HasActiveFilters) return;
+            searchText = normalizedSearchText = string.Empty;
+            statusFilter = platformFilter = "全部";
+            OnPropertyChanged(nameof(SearchText));
+            OnPropertyChanged(nameof(StatusFilter));
+            OnPropertyChanged(nameof(PlatformFilter));
+            OnPropertyChanged(nameof(HasActiveFilters));
+            OnPropertyChanged(nameof(ActiveFiltersSummary));
             RefreshNow();
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void RebuildSortDescriptions()
