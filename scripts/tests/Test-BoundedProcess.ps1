@@ -17,6 +17,14 @@ try {
     if ($unrelated.HasExited) { throw 'Unrelated process was terminated' }
     $success = Invoke-GscRecordedCommand $context 'retry' $engine @('-NoProfile','-Command','Write-Output ''retry completed''; exit 0') -TimeoutSeconds 10
     if ($success.ExitCode -ne 0) { throw 'Retry inherited timeout' }
+    Push-Location -LiteralPath $root
+    try {
+        $location = Invoke-GscBoundedProcess $engine @('-NoProfile','-Command','[Environment]::CurrentDirectory') 10
+        if ($location.ExitCode -ne 0 -or $location.Output.Trim() -ne $root) {
+            throw "Child did not start in the active verification directory: $($location.Output)"
+        }
+    }
+    finally { Pop-Location }
     $unicode = Invoke-GscRecordedCommand $context 'unicode' $engine @('-NoProfile','-Command','[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); Write-Output ([char]0x4e2d+[string][char]0x6587); exit 0') -TimeoutSeconds 10
     if (($unicode.Output -join '') -notmatch ([string][char]0x4e2d+[string][char]0x6587)) { throw 'Unicode output corrupted' }
     # Both PowerShell editions must stop an owned descendant, not only its parent.

@@ -33,6 +33,9 @@ function Invoke-GscBoundedProcess {
     }
     $info = New-Object Diagnostics.ProcessStartInfo
     $info.FileName = $FilePath
+    # Push-Location changes PowerShell's path but not the process-wide directory.
+    # Match native invocation so dotnet resolves global.json in the active worktree.
+    $info.WorkingDirectory = $ExecutionContext.SessionState.Path.CurrentFileSystemLocation.ProviderPath
     $info.Arguments = $quoted -join ' '
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
