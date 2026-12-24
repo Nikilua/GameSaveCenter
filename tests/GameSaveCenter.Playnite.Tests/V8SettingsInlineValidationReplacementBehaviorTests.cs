@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Threading;
@@ -59,13 +61,14 @@ public sealed class V8SettingsInlineValidationReplacementBehaviorTests
                 Assert.True(editor.IsLoaded && editor.IsVisible);
                 var wrapper = Assert.IsType<StackPanel>(editor.Parent);
                 var inline = Assert.IsType<TextBlock>(wrapper.Children[1]);
+                var disclosure = Assert.IsType<Expander>(view.FindName("SettingsValidationDetails"));
                 var summaryDetails = Assert.IsType<TextBlock>(view.FindName("SettingsValidationDetailsText"));
                 var binding = editor.GetBindingExpression(TextBox.TextProperty);
                 Assert.NotNull(binding);
                 Assert.False(Validation.GetHasError(editor));
                 Assert.Equal(Visibility.Collapsed, inline.Visibility);
 
-                string CheckInvalid(string content, string expectedPart)
+                string CheckInvalid(string content, string expectedPart, string? previousError = null)
                 {
                     editor.SetCurrentValue(TextBox.TextProperty, content);
                     binding!.UpdateSource();
@@ -74,14 +77,29 @@ public sealed class V8SettingsInlineValidationReplacementBehaviorTests
                     Assert.Equal(20, settings.DefaultBackupIntervalMinutes);
                     var currentError = Assert.IsType<string>(Assert.Single(Validation.GetErrors(editor)).ErrorContent);
                     Assert.Contains(expectedPart, currentError);
-                    Assert.Contains(currentError, new TextRange(summaryDetails.ContentStart, summaryDetails.ContentEnd).Text);
+                    Assert.True(disclosure.IsVisible);
+                    disclosure.IsExpanded = true;
+                    Pump(window);
+                    Assert.True(summaryDetails.IsVisible);
+                    // TextRange normalizes its trailing endpoint to a caret position
+                    // and can omit the terminal Hyperlink; read the actual WPF text
+                    // container and its visible, navigable child instead.
+                    Assert.Contains(currentError, summaryDetails.Text);
+                    var link = Assert.Single(summaryDetails.Inlines.OfType<Hyperlink>(), candidate =>
+                        candidate.Inlines.OfType<Run>().Any(run => string.Equals(run.Text, currentError, StringComparison.Ordinal)));
+                    Assert.Equal(currentError, Assert.Single(link.Inlines.OfType<Run>()).Text);
+                    Assert.NotNull(link.Tag);
+                    Assert.Equal("定位错误：" + currentError, AutomationProperties.GetName(link));
+                    Assert.Contains("默认游玩中备份间隔", AutomationProperties.GetHelpText(link));
+                    if (previousError != null)
+                        Assert.DoesNotContain(previousError, summaryDetails.Text);
                     Assert.Equal(Visibility.Visible, inline.Visibility);
                     Assert.Equal(currentError, inline.Text);
                     return currentError;
                 }
 
                 var parse = CheckInvalid("abc", "请输入整数");
-                var range = CheckInvalid("0", "1440");
+                var range = CheckInvalid("0", "1440", parse);
                 Assert.NotEqual(parse, range);
 
                 editor.SetCurrentValue(TextBox.TextProperty, "47");

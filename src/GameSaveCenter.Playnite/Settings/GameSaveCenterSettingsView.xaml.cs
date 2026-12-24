@@ -477,6 +477,15 @@ namespace GameSaveCenter.Playnite.Settings
         private void OnSettingsFieldChanged(object sender, RoutedEventArgs e)
         {
             if (ReferenceEquals(sender, SettingsPathEditorComboBox)) return;
+
+            // The picker is initialized before settings bindings supply their values.
+            // Keep its passive feedback tied to the selected editor, without probing
+            // paths or discarding an explicit result when a different field changes.
+            if (e is TextChangedEventArgs
+                && TryGetCurrentPathEditor(out _, out var selectedField)
+                && ReferenceEquals(e.OriginalSource, selectedField))
+                RefreshSettingsPathEditorStatus(false);
+
             QueueValidationSummaryUpdate();
         }
 
