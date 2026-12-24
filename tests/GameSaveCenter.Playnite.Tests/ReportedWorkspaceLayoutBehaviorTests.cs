@@ -1232,11 +1232,14 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var saveActions = (WrapPanel)typeof(SaveCenterView)
                     .GetField("SaveHistoryToolbarActions", BindingFlags.Instance | BindingFlags.NonPublic)!
                     .GetValue(saveView)!;
-                saveWindow = CreateWindow(saveView, 1100, 720);
+                // Compact mode moves view management into the footer. Constrain the
+                // remaining actions so this test always exercises a real line break.
+                saveActions.MaxWidth = 320;
+                saveWindow = CreateWindow(saveView, 520, 720);
                 saveWindow.Show();
-                saveView.ApplyResponsiveLayout(1100, 720);
+                saveView.ApplyResponsiveLayout(520, 720);
                 FlushLayout(saveWindow);
-                saveView.ApplyResponsiveLayout(1100, 720);
+                saveView.ApplyResponsiveLayout(520, 720);
                 FlushLayout(saveWindow);
                 (saveCompactRows, saveCompactGap) = MeasureWrapRows(saveActions, saveView);
 
@@ -1247,6 +1250,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 // Hosted Windows runners may clamp the HWND to their desktop work area.
                 // Pin the page's logical layout width so this assertion exercises a wide
                 // page even when the test window itself extends beyond the visible desktop.
+                saveActions.ClearValue(FrameworkElement.MaxWidthProperty);
                 saveView.Width = 1800;
                 saveWindow.Width = 1800;
                 saveView.ApplyResponsiveLayout(1800, 720);
