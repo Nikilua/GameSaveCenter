@@ -817,9 +817,8 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsPathEditorStatus.Text = fullMessage;
             AutomationProperties.SetHelpText(SettingsPathEditorStatus, fullMessage);
             AutomationProperties.SetName(SettingsPathEditorStatus, "当前路径编辑反馈：" + option.DisplayName);
-            SettingsPathEditorStatus.Foreground = isError
-                ? (Brush)FindResource("GscErrorBrush")
-                : (Brush)FindResource("GscSecondaryTextBrush");
+            SettingsPathEditorStatus.SetResourceReference(TextBlock.ForegroundProperty,
+                isError ? "GscErrorBrush" : "GscSecondaryTextBrush");
         }
 
         private static string GetPathDialogInitialDirectory(string value, bool allowDirectory)

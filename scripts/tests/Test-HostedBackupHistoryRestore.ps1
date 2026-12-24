@@ -63,8 +63,8 @@ $profile = Join-Path $temp "backup-smoke-$runKey"
 $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
 if (-not $marker.Created) { throw 'Not a fresh profile.' }
 $profile = $marker.Path
-if ($Round4EqualCurrentRestore -or $Round3ColdProcess) {
-    # These probes inspect the empty archive before Worker startup is guaranteed.
+if ($Round4EqualCurrentRestore -or $Round3ColdProcess -or (-not ($round3Phases -or $dualNative -or $Round3ColdProcess))) {
+    # Ordinary, equal-current and cold probes inspect the empty archive before Worker startup is guaranteed.
     # Seed only the archive directory of this one disposable, already marked run.
     $expectedProfile = [IO.Path]::GetFullPath((Join-Path $root ".tmp/backup-smoke-$runKey"))
     $expectedMarker = [IO.Path]::GetFullPath((Join-Path $expectedProfile '.gsc-playnite-audit-profile.json'))
