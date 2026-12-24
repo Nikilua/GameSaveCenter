@@ -16,6 +16,7 @@ namespace GameSaveCenter.Playnite.ViewModels
     public sealed partial class DashboardViewModel
     {
         private const int BackupHistoryPageSize = 100;
+        private const string BackupSearchCancelled = "已停止等待历史查询。点击“搜索全部历史”可按原条件重试。";
         private static readonly IReadOnlyList<KeyValuePair<BackupHistoryTypeFilter, string>> HistoryTypes =
             Enum.GetValues(typeof(BackupHistoryTypeFilter)).Cast<BackupHistoryTypeFilter>()
                 .Select(type => new KeyValuePair<BackupHistoryTypeFilter, string>(type, BackupVersionDto.BackupHistoryTypeDisplay(type)))
@@ -101,7 +102,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
                 OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
                 RaiseCommandStates();
-                if (backupHistoryCalendarDay.HasValue) Observe(SearchBackupHistoryAsync(loadMore: false));
+                if (backupHistoryCalendarDay.HasValue)
+                    Observe(SearchBackupHistoryAsync(loadMore: false, fromTyping: !string.IsNullOrWhiteSpace(normalized)));
             }
         }
 
@@ -323,7 +325,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
         }
 
-        private async Task SearchBackupHistoryAsync(bool loadMore)
+        private async Task SearchBackupHistoryAsync(bool loadMore, bool fromTyping = false)
         {
             var gameId = SelectedGame?.PlayniteId;
             var term = BackupHistorySearchText.Trim();
@@ -339,8 +341,17 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ? ((DateTime?)backupHistoryCalendarDay.Value.ToUniversalTime(), (DateTime?)backupHistoryCalendarDay.Value.AddDays(1).ToUniversalTime())
                 : BackupHistoryDateRange.GetUtcBounds(BackupHistoryRange, DateTime.Now);
             backupSearchStatus = string.Empty;
+            if (fromTyping)
+            {
+                // Keep filtering loaded rows immediately. Only the indexed day query waits.
+                OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
+                RaiseCommandStates();
+                try { await Task.Delay(240, request.Token); }
+                catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
+                if (request.IsCancellationRequested || !ReferenceEquals(backupSearchRequest, request)) return;
+            }
             BackupSearchWait.Begin(loadMore ? "正在加载更多匹配版本…" : "正在读取匹配的历史版本…",
-                "已停止等待历史查询。点击“搜索全部历史”可按原条件重试。", request.Cancel);
+                BackupSearchCancelled, request.Cancel);
             OnPropertyChanged(nameof(BackupHistoryRangeSummary));
             OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
             RaiseCommandStates();
@@ -413,9 +424,13 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void CancelBackupSearchForNavigation()
         {
             var request = backupSearchRequest;
+            if (request == null) return;
             backupSearchRequest = null;
+            backupSearchStatus = BackupSearchCancelled;
             backupSearchWait?.Reset();
-            request?.Cancel();
+            request.Cancel();
+            OnPropertyChanged(nameof(BackupHistoryRangeSummary));
+            OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
             RaiseCommandStates();
         }
 

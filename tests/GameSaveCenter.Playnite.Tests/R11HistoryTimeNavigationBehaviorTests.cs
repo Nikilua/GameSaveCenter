@@ -1165,6 +1165,49 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void CalendarTypingFiltersImmediatelyAndCancelsPendingIndexReadsOnResetOrNavigation()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel(
+                new BackupVersionDto { BackupId = "alpha", CreatedUtc = DateTime.UtcNow },
+                new BackupVersionDto { BackupId = "beta", CreatedUtc = DateTime.UtcNow });
+            using var picker = new GamePickerViewModel();
+            picker.SetItems(new[] { new GameStatusDto { PlayniteId = "calendar-game" } }, "calendar-game");
+            SetField(model, "gamePicker", picker);
+            SetField(model, "currentWorkspace", WorkspaceKind.Saves);
+            SetField(model, "saveDetailsState", WorkspaceDataState.Ready);
+            SetField(model, "backupHistoryCalendarDay", DateTime.Today);
+
+            model.BackupHistorySearchText = "alp";
+            var first = GetField<CancellationTokenSource>(model, "backupSearchRequest").Token;
+            Assert.Equal("alpha", model.BackupHistoryView.Cast<BackupVersionDto>().Single().BackupId);
+            model.BackupHistorySearchText = "alpine";
+            Assert.True(first.IsCancellationRequested);
+            var second = GetField<CancellationTokenSource>(model, "backupSearchRequest").Token;
+            Assert.False(second.IsCancellationRequested);
+            Assert.Empty(model.BackupHistoryView.Cast<BackupVersionDto>());
+            Assert.False(model.BackupHistoryHasNoFilterResults);
+            Assert.Null(GetField<ReadWaitFeedback?>(model, "backupSearchWait"));
+
+            model.ClearBackupHistoryFiltersCommand.Execute(null);
+            Assert.True(second.IsCancellationRequested);
+            Assert.Equal(2, model.BackupHistoryView.Cast<BackupVersionDto>().Count());
+            SetField(model, "backupHistoryCalendarDay", DateTime.Today);
+            model.BackupHistorySearchText = "missing";
+            var third = GetField<CancellationTokenSource>(model, "backupSearchRequest").Token;
+            model.SaveTabIndex = 1;
+            Assert.True(third.IsCancellationRequested);
+            model.SaveTabIndex = 0;
+            Assert.Contains("按原条件重试", model.BackupHistoryRangeSummary);
+            Assert.False(model.BackupHistoryHasNoFilterResults);
+            Assert.True(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            Assert.Null(GetField<CancellationTokenSource?>(model, "backupSearchRequest"));
+            Assert.Null(GetField<ReadWaitFeedback?>(model, "backupSearchWait"));
+        });
+    }
+
+    [Fact]
     public void CancelledCalendarSearchKeepsDayAvailableForRetryWithoutReportingNoMatches()
     {
         RunSta(() =>
