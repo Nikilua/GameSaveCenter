@@ -26,6 +26,12 @@
                 <Setter Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="True"/>
             </Style>
             <views:CandidateFolderConverter x:Key="CandidateFolder"/>
+            <Style x:Key="SaveStateHeaderSpace" TargetType="Border">
+                <Setter Property="DockPanel.Dock" Value="Top"/>
+                <Setter Property="Height" Value="{DynamicResource GscTableHeaderHeight}"/>
+                <Setter Property="Margin" Value="0,0,0,14"/>
+                <Setter Property="IsHitTestVisible" Value="False"/>
+            </Style>
             <Style x:Key="SaveTableFrame" TargetType="Border" BasedOn="{StaticResource GscRedesignTableFrame}"/>
             <Style x:Key="SaveLongText" TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style>
             <Style x:Key="SavePathText" TargetType="TextBlock" BasedOn="{StaticResource GscPathText}"><Setter Property="ToolTip" Value="{Binding Path}"/></Style>
@@ -760,18 +766,23 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <ui:WorkspaceStatePresenter x:Name="SaveHistoryStatePresenter" Grid.Row="2" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试">
-                                <ui:WorkspaceStatePresenter.Style>
-                                    <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SaveHistoryStateOverlayVisible}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ui:WorkspaceStatePresenter.Style>
-                            </ui:WorkspaceStatePresenter>
+                            <DockPanel Grid.Row="2" Visibility="{Binding Visibility, ElementName=SaveHistoryStatePresenter}">
+                                <Border Style="{StaticResource SaveStateHeaderSpace}"/>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <ui:WorkspaceStatePresenter x:Name="SaveHistoryStatePresenter" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试">
+                                        <ui:WorkspaceStatePresenter.Style>
+                                            <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SaveHistoryStateOverlayVisible}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:WorkspaceStatePresenter.Style>
+                                    </ui:WorkspaceStatePresenter>
+                                </ScrollViewer>
+                            </DockPanel>
                             <Grid x:Name="SaveHistoryFooterGrid" Grid.Row="3" Margin="0,8,8,0">
                                 <Grid.Style>
                                     <Style TargetType="Grid">
@@ -1434,7 +1445,23 @@
                                             </DockPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn><DataGridTextColumn HeaderStyle="{StaticResource SaveLastHeader}" Header="依据" infra:DataGridColumnHeaderHelpBehavior.Description="生成候选的匹配依据；长内容在详情中查看。" Binding="{Binding ReasonsDisplay, Mode=OneWay}" Width="1.2*" MinWidth="250"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn></DataGrid.Columns></DataGrid><TextBlock x:Name="SaveCandidateEmptyStateText" Text="{Binding SaveCandidateEmptyText, Mode=OneWay}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="12,64,12,12"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveDetailsState}" Value="Empty"><Setter Property="Visibility" Value="Visible"/></DataTrigger><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding SaveDetailsState}" Value="Ready"/><Condition Binding="{Binding SaveCandidates.Count}" Value="0"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><ui:WorkspaceStatePresenter x:Name="SaveCandidateStatePresenter" Grid.Row="0" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试"><ui:WorkspaceStatePresenter.Style><Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveCandidateStateOverlayVisible}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ui:WorkspaceStatePresenter.Style></ui:WorkspaceStatePresenter></Grid></Border>
+                                </DataGridTemplateColumn><DataGridTextColumn HeaderStyle="{StaticResource SaveLastHeader}" Header="依据" infra:DataGridColumnHeaderHelpBehavior.Description="生成候选的匹配依据；长内容在详情中查看。" Binding="{Binding ReasonsDisplay, Mode=OneWay}" Width="1.2*" MinWidth="250"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource SaveLongText}"/></DataGridTextColumn.ElementStyle></DataGridTextColumn></DataGrid.Columns></DataGrid><TextBlock x:Name="SaveCandidateEmptyStateText" Text="{Binding SaveCandidateEmptyText, Mode=OneWay}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="12,64,12,12"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource GscEmptyStateText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SaveDetailsState}" Value="Empty"><Setter Property="Visibility" Value="Visible"/></DataTrigger><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding SaveDetailsState}" Value="Ready"/><Condition Binding="{Binding SaveCandidates.Count}" Value="0"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><DockPanel Grid.Row="0" Visibility="{Binding Visibility, ElementName=SaveCandidateStatePresenter}">
+                                <Border Style="{StaticResource SaveStateHeaderSpace}"/>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <ui:WorkspaceStatePresenter x:Name="SaveCandidateStatePresenter" State="{Binding SaveDetailsPresenterState}" Title="{Binding SaveDetailsStateTitle}" Message="{Binding SaveDetailsStateMessage}" Detail="{Binding SaveDetailsStateDetail}" RetryCommand="{Binding LoadDetailsCommand}" RetryText="重试">
+                                        <ui:WorkspaceStatePresenter.Style>
+                                            <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SaveCandidateStateOverlayVisible}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:WorkspaceStatePresenter.Style>
+                                    </ui:WorkspaceStatePresenter>
+                                </ScrollViewer>
+                            </DockPanel></Grid></Border>
                 <Border x:Name="SaveCandidateInspectorFrame" Grid.Column="2" Grid.Row="0" Style="{DynamicResource GscReadingCardStyle}" Padding="14" ClipToBounds="True" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

@@ -65,6 +65,7 @@ public sealed class R06EmptyStateBehaviorTests
 
                 state.SetState("Loading", historyOverlay: true, candidateOverlay: true);
                 PumpLayout(window);
+                AssertBelowHeaders(history, historyPresenter);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Visible, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
@@ -125,6 +126,13 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.Contains("候选处理完成", candidateEmpty.Text);
 
                 state.SetState("Error", historyOverlay: true, candidateOverlay: true);
+                PumpLayout(window);
+                AssertBelowHeaders(history, historyPresenter, RetryButton(historyPresenter));
+                var tabs = (TabControl)view.FindName("SaveWorkspaceTabs")!;
+                tabs.SelectedIndex = 1;
+                PumpLayout(window);
+                AssertBelowHeaders(candidates, candidatePresenter, RetryButton(candidatePresenter));
+                tabs.SelectedIndex = 0;
                 PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, footer.Visibility);
@@ -354,8 +362,12 @@ public sealed class R06EmptyStateBehaviorTests
     private static string FindRepositoryRoot()
         => TestRepositoryContext.Root;
 
-    private static void AssertBelowHeaders(DataGrid grid, Border surface, ButtonBase? action = null)
+    private static ButtonBase RetryButton(WorkspaceStatePresenter presenter) =>
+        Assert.IsAssignableFrom<ButtonBase>(presenter.Template.FindName("RetryButton", presenter));
+
+    private static void AssertBelowHeaders(DataGrid grid, FrameworkElement surface, ButtonBase? action = null)
     {
+        Assert.True(surface.IsVisible, surface.Name);
         var scroll = FindScroll(grid);
         var headers = Assert.IsType<DataGridColumnHeadersPresenter>(
             scroll.Template.FindName("PART_ColumnHeadersPresenter", scroll));
