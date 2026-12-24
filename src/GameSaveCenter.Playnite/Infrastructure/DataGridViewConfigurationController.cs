@@ -109,6 +109,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             this.confirm = confirm ?? throw new ArgumentNullException(nameof(confirm));
             this.reportStatus = reportStatus ?? throw new ArgumentNullException(nameof(reportStatus));
             resetMenu = CreateResetMenu(out resetCurrentMenuItem, out resetAllMenuItem);
+            ContextMenuService.SetPlacement(this.resetLayoutButton, resetMenu.Placement);
             this.resetLayoutButton.ContextMenu = resetMenu;
             activeDensityMode = settings.DefaultTableDensityMode;
             columnWidthDescriptor = DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn));
@@ -166,7 +167,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
             DataGridLayoutResetCoordinator.AllLayoutsReset -= OnAllLayoutsReset;
             resetMenu.IsOpen = false;
             if (ReferenceEquals(resetLayoutButton.ContextMenu, resetMenu))
+            {
                 resetLayoutButton.ContextMenu = null;
+                resetLayoutButton.ClearValue(ContextMenuService.PlacementProperty);
+            }
         }
 
         private ContextMenu CreateResetMenu(out MenuItem resetCurrent, out MenuItem resetAll)

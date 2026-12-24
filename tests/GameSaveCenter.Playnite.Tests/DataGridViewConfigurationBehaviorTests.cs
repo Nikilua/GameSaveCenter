@@ -428,6 +428,7 @@ public sealed class DataGridViewConfigurationBehaviorTests
                 },
                 message => lastStatus = message);
 
+            Assert.Equal(System.Windows.Controls.Primitives.PlacementMode.Bottom, ContextMenuService.GetPlacement(resetButton));
             var resetCurrent = (MenuItem)resetButton.ContextMenu!.Items[0];
             Assert.Equal("仅重置所选视图布局…", resetCurrent.Header);
             Assert.Contains("紧凑失败任务", AutomationProperties.GetHelpText(resetCurrent));

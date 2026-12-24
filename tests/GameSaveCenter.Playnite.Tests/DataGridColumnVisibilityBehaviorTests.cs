@@ -133,6 +133,7 @@ public sealed class DataGridColumnVisibilityBehaviorTests
                     Assert.True(button.Focus());
                     Assert.Same(button, Keyboard.FocusedElement);
                     window.UpdateLayout();
+                    Assert.Equal(System.Windows.Controls.Primitives.PlacementMode.Bottom, ContextMenuService.GetPlacement(button));
                     controller.Menu.IsOpen = true;
                     window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
 

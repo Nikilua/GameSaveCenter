@@ -67,6 +67,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 .Select((column, index) => new ColumnEntry(keys[index], column, requiredKeys.Contains(keys[index])))
                 .ToList();
             menu = CreateMenu();
+            // WPF positions keyboard and right-click menus from the owner.
+            ContextMenuService.SetPlacement(button, menu.Placement);
             button.ContextMenu = menu;
             button.Click += OnButtonClick;
             menu.Opened += OnMenuOpened;
@@ -154,7 +156,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
             button.Click -= OnButtonClick;
             DataGridLayoutResetCoordinator.AllLayoutsReset -= OnAllLayoutsReset;
             if (ReferenceEquals(button.ContextMenu, menu))
+            {
                 button.ContextMenu = null;
+                button.ClearValue(ContextMenuService.PlacementProperty);
+            }
             foreach (var item in columnMenuItems)
                 item.Click -= OnColumnMenuItemClick;
             resetMenuItem.Click -= OnResetMenuItemClick;
