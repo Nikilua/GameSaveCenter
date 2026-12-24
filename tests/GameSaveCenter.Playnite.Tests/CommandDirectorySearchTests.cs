@@ -51,6 +51,25 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public void TargetTermsDisambiguateNamesWithoutDisplacingDirectCommandMatches()
+        {
+            CommandDirectoryItem Target(string id, CommandDirectoryScope scope, string label)
+                => new CommandDirectoryItem(id, "查看详情", new[] { "details" }, "导航", scope,
+                    new RelayCommand(_ => { }), targetDisplay: () => label);
+            var steam = Target("steam", CommandDirectoryScope.CurrentGame, "游戏：星空 · Steam · ABC123");
+            var other = Target("other", CommandDirectoryScope.CurrentGame, "游戏：星空 · Xbox · ABC456");
+            var task = Target("task", CommandDirectoryScope.SelectedTask, "任务：备份 · job-42");
+            var direct = Item("direct", "星空", Array.Empty<string>(), "导航");
+            var items = new[] { steam, other, task, direct };
+
+            Assert.Equal(new[] { direct, steam, other }, CommandDirectorySearch.Filter(items, "星空"));
+            Assert.Same(steam, Assert.Single(CommandDirectorySearch.Filter(items, "详情　星空 steam")));
+            Assert.Same(other, Assert.Single(CommandDirectorySearch.Filter(items, "abc456 DETAILS")));
+            Assert.Same(task, Assert.Single(CommandDirectorySearch.Filter(items, "备份 JOB-42")));
+            Assert.Empty(CommandDirectorySearch.Filter(items, "steam abc456"));
+        }
+
+        [Fact]
         public void PhraseMatchesStayAheadOfAdditionalResultsInPreferenceOrder()
         {
             var items = new[]

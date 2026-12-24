@@ -412,7 +412,7 @@
                             <StackPanel>
                                 <TextBlock Text="命令搜索" FontSize="{DynamicResource GscBodyFontSize}" FontWeight="SemiBold"
                                            Margin="0,0,0,12" TextWrapping="Wrap"
-                                           ToolTip="按名称、别名或分类查找工作区操作。"
+                                           ToolTip="按命令、当前游戏或所选任务查找操作。"
                                            AutomationProperties.Name="命令搜索标题"/>
                             </StackPanel>
                             <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiContextButton}"
@@ -423,9 +423,9 @@
                         <TextBox x:Name="CommandDirectorySearchTextBox" Grid.Row="1"
                                  Style="{DynamicResource GscWpfUiTextBox}"
                                  TextChanged="OnCommandDirectorySearchTextChanged"
-                                 ToolTip="按命令名称、别名或分类搜索"
+                                 ToolTip="按命令名称、别名、分类、当前游戏或所选任务搜索"
                                  AutomationProperties.Name="搜索命令"
-                                 AutomationProperties.HelpText="输入中文或英文名称、别名或分类。按向上或向下选择命令，按 Enter 执行，按 Escape 关闭命令搜索。"
+                                 AutomationProperties.HelpText="输入中文或英文名称、别名或分类，也可以加上当前游戏名、平台或所选任务 ID。按向上或向下选择命令，按 Enter 执行，按 Escape 关闭命令搜索。"
                                  Margin="0,0,0,10"/>
                         <StackPanel Grid.Row="2">
                         <TextBlock x:Name="CommandDirectoryResultsSummaryText"

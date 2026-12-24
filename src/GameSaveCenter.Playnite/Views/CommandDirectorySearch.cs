@@ -19,20 +19,28 @@ namespace GameSaveCenter.Playnite.Views
 
             var term = query!.Trim();
             var terms = term.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (terms.Length == 1)
-                return items.Where(item => Matches(item, term)).ToArray();
 
             // The first result is selected for Enter. Keep existing phrase matches first
             // and preserve pinned/recent order within each group.
             var phrases = new List<CommandDirectoryItem>();
             var additional = new List<CommandDirectoryItem>();
+            var contextual = new List<CommandDirectoryItem>();
             foreach (var item in items)
             {
                 if (Matches(item, term)) phrases.Add(item);
-                else if (terms.All(word => Matches(item, word))) additional.Add(item);
+                else if (terms.Length > 1 && terms.All(word => Matches(item, word))) additional.Add(item);
+                else if (item.Scope == CommandDirectoryScope.CurrentGame ||
+                         item.Scope == CommandDirectoryScope.SelectedTask)
+                {
+                    var target = item.TargetDisplay;
+                    if (terms.All(word => target.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                          Matches(item, word)))
+                        contextual.Add(item);
+                }
             }
 
             phrases.AddRange(additional);
+            phrases.AddRange(contextual);
             return phrases;
         }
 
