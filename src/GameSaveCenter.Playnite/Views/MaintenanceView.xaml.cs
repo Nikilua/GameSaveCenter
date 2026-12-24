@@ -191,6 +191,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             var menu = DiagnosticsQuickMenu.ContextMenu;
             menu.PlacementTarget = DiagnosticsQuickMenu;
+            menu.Placement = ContextMenuService.GetPlacement(DiagnosticsQuickMenu);
             menu.IsOpen = true;
         }
 

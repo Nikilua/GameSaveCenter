@@ -53,6 +53,13 @@ public sealed class Round5ToolMaintenanceHelpTests
                 quick.DataContext = new { IsBusy = true, RunEnvironmentCheckCommand = disabled };
                 CheckReason(Open(quick, "检查环境"), "等待");
                 quick.ContextMenu.IsOpen = false;
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                quick.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+                quick.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, quick));
+                Assert.True(quick.ContextMenu.IsOpen);
+                Assert.Same(quick, quick.ContextMenu.PlacementTarget);
+                Assert.Equal(ContextMenuService.GetPlacement(quick), quick.ContextMenu.Placement);
+                quick.ContextMenu.IsOpen = false;
 
                 Button Show(UserControl view, string name)
                 {
