@@ -99,10 +99,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void FocusHistoryVersion(BackupVersionPageDto page, string summary)
         {
             SaveTabIndex = 0;
-            ClearBackupCalendarSelection();
-            BackupHistorySearchText = string.Empty;
-            BackupHistoryRange = BackupHistoryDateRange.All;
-            ResetBackupHistorySearch();
+            ClearBackupHistoryFilters();
             backupSearchResults.ReplaceAll(page.Items);
             backupSearchPage = page;
             backupSearchStatus = summary;

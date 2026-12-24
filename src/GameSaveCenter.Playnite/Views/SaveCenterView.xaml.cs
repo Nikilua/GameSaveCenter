@@ -61,6 +61,7 @@ namespace GameSaveCenter.Playnite.Views
         private PendingProgressRecapOrderRemoval? pendingRecapOrderRemoval;
         private string? restoreStepMotionKey;
         private bool restoreCalendarToggleFocusOnClose;
+        private bool backupCalendarViewportUpdateQueued;
 
         internal Action? PreferencePersistenceOverrideForBehaviorTest { get; set; }
         internal Func<bool>? SystemMotionEnabledProviderForBehaviorTest { get; set; }
@@ -632,6 +633,8 @@ namespace GameSaveCenter.Playnite.Views
                 return;
 
             ApplyResponsiveLayout(responsiveWidth, viewer.ViewportHeight);
+            if (ReferenceEquals(viewer, SaveHistoryPageScrollViewer))
+                ScheduleBackupCalendarViewportUpdate();
         }
 
         public void ApplyResponsiveLayout(double width, double height)
@@ -656,16 +659,20 @@ namespace GameSaveCenter.Playnite.Views
                     requestedHeight,
                     measuredViewportHeight);
                 responsiveHeight = pageViewportHeight;
+                LayoutHistoryIdentity(width);
                 var tableMinHeight = TableDensityPolicy.CalculateMinimumGridHeight(this);
                 SaveHistoryGrid.MinHeight = tableMinHeight;
                 SaveCandidateGrid.MinHeight = tableMinHeight;
                 var historyPageBudgetHeight = Math.Max(0,
-                    pageViewportHeight - SaveHistoryLayout.Margin.Top - SaveHistoryLayout.Margin.Bottom);
+                    pageViewportHeight - SaveHistoryPageContent.Margin.Top - SaveHistoryPageContent.Margin.Bottom
+                        - SaveHistoryGameIdentity.ActualHeight
+                        - SaveHistoryLayout.Margin.Top - SaveHistoryLayout.Margin.Bottom);
                 var historyFrameChromeHeight = GetTableFrameChromeHeight(
                     SaveHistoryTableLayout,
                     SaveHistoryTableFrame,
                     tableRow: 2,
-                    fallbackHeight: 168d);
+                    fallbackHeight: 168d,
+                    transientExtentRow: Grid.GetRow(BackupCalendarScrollExtent));
                 var candidateFrameChromeHeight = GetTableFrameChromeHeight(
                     SaveCandidateTableLayout,
                     SaveCandidateTableFrame,
@@ -683,7 +690,7 @@ namespace GameSaveCenter.Playnite.Views
                 // two-column desktop while keeping every filter reachable on compact hosts.
                 var shortHistoryToolbar = width < 565;
                 SaveHistorySearchBoxHost.Width = shortHistoryToolbar ? 150d
-                    : !compact && SaveHistoryGrid.SelectedItem != null ? 372d : 196d;
+                    : !compact && SaveHistoryGrid.SelectedItem != null ? 268d : 196d;
                 LayoutHistoryViewConfiguration(shortHistoryToolbar);
                 if (hadDetailBreakpoint && wasCompactDetailLayout != compact)
                 {
@@ -881,34 +888,34 @@ namespace GameSaveCenter.Playnite.Views
             SaveCandidateInspectorScrollViewer.MaxHeight = showCandidateInspector
                 ? (compact ? candidateInspectorHeight : Math.Max(0, candidateTableViewportHeight + candidateFrameChromeHeight - 30))
                 : double.PositiveInfinity;
-            var stackPolicy = width < 980;
-            // Keep the three Demo cards in one row when there is room. Below
-            // the compact breakpoint, stack the cards into explicit rows so
-            // the template controls never share measure space with the list.
+            // The first two related settings groups share a row in ordinary
+            // windows; the template group has its own row until three fit.
+            var policyColumns = width >= 980 ? 3 : width >= 710 ? 2 : 1;
+            var twoOrMore = policyColumns >= 2;
+            var three = policyColumns == 3;
             SavePolicyStack.Width = Math.Max(0, width - 4);
-            SavePolicyCardsLayout.ColumnDefinitions[1].Width = stackPolicy ? new GridLength(0) : new GridLength(14);
-            SavePolicyCardsLayout.ColumnDefinitions[2].Width = stackPolicy ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            SavePolicyCardsLayout.ColumnDefinitions[3].Width = stackPolicy ? new GridLength(0) : new GridLength(14);
-            SavePolicyCardsLayout.ColumnDefinitions[4].Width = stackPolicy ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            SavePolicyCardsLayout.RowDefinitions[0].Height = stackPolicy ? new GridLength(1, GridUnitType.Auto) : new GridLength(1, GridUnitType.Star);
-            SavePolicyCardsLayout.RowDefinitions[1].Height = stackPolicy ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);
-            SavePolicyCardsLayout.RowDefinitions[2].Height = stackPolicy ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);
+            SavePolicyCardsLayout.ColumnDefinitions[1].Width = new GridLength(twoOrMore ? 10 : 0);
+            SavePolicyCardsLayout.ColumnDefinitions[2].Width = twoOrMore ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            SavePolicyCardsLayout.ColumnDefinitions[3].Width = new GridLength(three ? 10 : 0);
+            SavePolicyCardsLayout.ColumnDefinitions[4].Width = three ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            SavePolicyCardsLayout.RowDefinitions[0].Height = GridLength.Auto;
+            SavePolicyCardsLayout.RowDefinitions[1].Height = three ? new GridLength(0) : GridLength.Auto;
+            SavePolicyCardsLayout.RowDefinitions[2].Height = twoOrMore ? new GridLength(0) : GridLength.Auto;
             SavePolicyCardsLayout.RowDefinitions[3].Height = new GridLength(0);
 
             Grid.SetColumn(SaveBackupAutomationCard, 0);
-            Grid.SetColumnSpan(SaveBackupAutomationCard, stackPolicy ? 5 : 1);
+            Grid.SetColumnSpan(SaveBackupAutomationCard, twoOrMore ? 1 : 5);
             Grid.SetRow(SaveBackupAutomationCard, 0);
 
-            Grid.SetColumn(SavePolicyMediaCard, stackPolicy ? 0 : 2);
-            Grid.SetColumnSpan(SavePolicyMediaCard, stackPolicy ? 5 : 1);
-            Grid.SetRow(SavePolicyMediaCard, stackPolicy ? 1 : 0);
-            SavePolicyMediaCard.Margin = stackPolicy ? new Thickness(0, 14, 0, 0) : new Thickness(0);
+            Grid.SetColumn(SavePolicyMediaCard, twoOrMore ? 2 : 0);
+            Grid.SetColumnSpan(SavePolicyMediaCard, twoOrMore ? 1 : 5);
+            Grid.SetRow(SavePolicyMediaCard, twoOrMore ? 0 : 1);
+            SavePolicyMediaCard.Margin = twoOrMore ? new Thickness(0) : new Thickness(0, 10, 0, 0);
 
-            Grid.SetColumn(SavePolicyTemplatesCard, stackPolicy ? 0 : 4);
-            Grid.SetColumnSpan(SavePolicyTemplatesCard, stackPolicy ? 5 : 1);
-            Grid.SetRow(SavePolicyTemplatesCard, stackPolicy ? 2 : 0);
-            SavePolicyTemplatesCard.Margin = stackPolicy ? new Thickness(0, 14, 0, 0) : new Thickness(0);
-
+            Grid.SetColumn(SavePolicyTemplatesCard, three ? 4 : 0);
+            Grid.SetColumnSpan(SavePolicyTemplatesCard, three ? 1 : 5);
+            Grid.SetRow(SavePolicyTemplatesCard, three ? 0 : twoOrMore ? 1 : 2);
+            SavePolicyTemplatesCard.Margin = three ? new Thickness(0) : new Thickness(0, 10, 0, 0);
 
             // The Demo keeps comparison and retention as two peer cards inside one
             // horizontally scrollable canvas. Do not stack the cards into the same
@@ -931,9 +938,63 @@ namespace GameSaveCenter.Playnite.Views
             }
         }
 
+        private void LayoutHistoryIdentity(double width)
+        {
+            // Reserve independent space for a readable game name. The short viewport
+            // retains its original preview location and a finite identity column.
+            var inlineFacts = width >= 980;
+            SaveHistoryIdentityFactsColumn.Width = inlineFacts ? new GridLength(1.35, GridUnitType.Star) : new GridLength(0);
+            Grid.SetRow(SaveHistoryIdentityFacts, inlineFacts ? 0 : 1);
+            Grid.SetColumn(SaveHistoryIdentityFacts, inlineFacts ? 1 : 0);
+            Grid.SetColumnSpan(SaveHistoryIdentityFacts, inlineFacts ? 1 : 3);
+            SaveHistoryIdentityFacts.Margin = inlineFacts ? new Thickness(12, 0, 8, 0) : new Thickness(0, 3, 0, 0);
+
+            var shortIdentity = width < 565;
+            // The old top margin separated actions from the game title; that title is now
+            // outside this card. Keep modest spacing at short widths without changing
+            // enabled tools, filters or their interaction targets.
+            SaveHistorySummaryActions.Margin = new Thickness(0, shortIdentity ? 4 : 12, 0, 0);
+            SaveHistorySummaryCard.Margin = new Thickness(0, 0, 0, shortIdentity ? 4 : 8);
+            SaveHistoryLayout.Margin = new Thickness(0, shortIdentity ? 2 : 4, 0, 0);
+
+            // The very short stacked inspector has room for the ID beside the title.
+            // Reclaim its separate row for the existing safety note, not another action.
+            Grid.SetRow(SaveHistoryInspectorVersionId, shortIdentity ? 0 : 1);
+            Grid.SetColumn(SaveHistoryInspectorVersionId, shortIdentity ? 1 : 0);
+            Grid.SetColumnSpan(SaveHistoryInspectorVersionId, shortIdentity ? 1 : 2);
+            SaveHistoryInspectorVersionId.Margin = shortIdentity ? new Thickness(8, 0, 0, 0) : new Thickness(0, 2, 0, 0);
+            SaveHistoryInspectorHeaderRiskSlot.Visibility = shortIdentity ? Visibility.Visible : Visibility.Collapsed;
+            SaveHistoryInspectorAvailabilityHint.Margin = new Thickness(0, shortIdentity ? 2 : 5, 0, 0);
+            var riskVerticalPadding = shortIdentity ? 2 : 6;
+            SaveHistoryInspectorAvailabilityHint.Padding = new Thickness(8, riskVerticalPadding, 8, riskVerticalPadding);
+
+            Panel previewParent = shortIdentity ? SaveHistorySummaryActions : SaveHistoryIdentityActions;
+            if (SaveHistoryPreviewBackupButton.Parent is not Panel old || ReferenceEquals(old, previewParent))
+                return;
+            var wasFocused = SaveHistoryPreviewBackupButton.IsKeyboardFocusWithin;
+            old.Children.Remove(SaveHistoryPreviewBackupButton);
+            // Keep the compact entry after the three tools and before the range text.
+            previewParent.Children.Insert(ReferenceEquals(previewParent, SaveHistoryIdentityActions) ? 0 : 3,
+                SaveHistoryPreviewBackupButton);
+            if (wasFocused)
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => FocusElement(SaveHistoryPreviewBackupButton)));
+        }
+
+        private void OnSaveHistoryGameIdentitySizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!e.HeightChanged || !IsLoaded || responsiveWidth <= 0 || !IsShowingHistory)
+                return;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                if (!IsLoaded || !IsShowingHistory)
+                    return;
+                ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
+                ScheduleBackupCalendarViewportUpdate();
+            }));
+        }
+
         private void LayoutHistoryViewConfiguration(bool compactToolbar)
         {
-            SaveHistoryToolbarSurface.Padding = compactToolbar ? new Thickness(8, 6, 8, 6) : new Thickness(8);
             var target = compactToolbar ? SaveHistoryFooterActions : SaveHistoryToolbarActions;
             if (SaveHistoryViewConfigurationExpander.Parent is not Panel oldParent || ReferenceEquals(oldParent, target))
                 return;
@@ -953,12 +1014,15 @@ namespace GameSaveCenter.Playnite.Views
             Grid tableLayout,
             Border tableFrame,
             int tableRow,
-            double fallbackHeight)
+            double fallbackHeight,
+            int transientExtentRow = -1)
         {
             var fixedRowsHeight = 0d;
             for (var index = 0; index < tableLayout.RowDefinitions.Count; index++)
             {
-                if (index != tableRow)
+                // A calendar canvas does not measure its children. The explicit temporary
+                // extent must grow the page rather than take height away from the table.
+                if (index != tableRow && index != transientExtentRow)
                     fixedRowsHeight += tableLayout.RowDefinitions[index].ActualHeight;
             }
 
@@ -994,6 +1058,16 @@ namespace GameSaveCenter.Playnite.Views
                 Keyboard.Focus(textBox);
             }
             e.Handled = true;
+        }
+
+        private void OnClearBackupHistoryRangeClick(object sender, RoutedEventArgs e)
+        {
+            // The cleared affordance collapses after its command runs. Keep keyboard
+            // users in the active filter group instead of losing focus with the button.
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                if (IsLoaded && SaveHistoryRangeFilter.IsVisible) FocusElement(SaveHistoryRangeFilter);
+            }));
         }
 
         private void OnClearBackupHistoryFiltersClick(object sender, RoutedEventArgs e)
@@ -1056,22 +1130,51 @@ namespace GameSaveCenter.Playnite.Views
                     ? null
                     : FindVisualChildren<ButtonBase>(container).FirstOrDefault(button => button.IsVisible && button.IsEnabled);
 
-                if (dayButton == null) BackupCalendarToggleButton.Focus();
-                else dayButton.Focus();
-                EnsureBackupCalendarPanelVisible();
+                if (dayButton == null)
+                {
+                    BackupCalendarToggleButton.Focus();
+                    ScheduleBackupCalendarViewportUpdate();
+                    return;
+                }
+
+                dayButton.Focus();
+                ScheduleBackupCalendarViewportUpdate();
             }));
         }
 
         private void OnSaveHistoryTableLayoutLoaded(object sender, RoutedEventArgs e)
         {
             UpdateBackupCalendarPanelPlacement();
+            ScheduleBackupCalendarViewportUpdate();
         }
 
         private void OnSaveHistoryTableLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
             UpdateBackupCalendarPanelPlacement();
-            if (BackupCalendarPanel.IsVisible)
-                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(EnsureBackupCalendarPanelVisible));
+            ScheduleBackupCalendarViewportUpdate();
+        }
+
+        private void OnBackupCalendarPanelSizeChanged(object sender, SizeChangedEventArgs e)
+            => ScheduleBackupCalendarViewportUpdate();
+
+        private void ScheduleBackupCalendarViewportUpdate()
+        {
+            if (backupCalendarViewportUpdateQueued || !IsLoaded || BackupCalendarPanel?.IsVisible != true)
+                return;
+
+            // Coalesce geometry changes from the overlay, the responsive summary and the
+            // scroll extent. Ordinary vertical scrolling does not request another pass.
+            backupCalendarViewportUpdateQueued = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+            {
+                backupCalendarViewportUpdateQueued = false;
+                if (!BackupCalendarPanel.IsVisible)
+                    return;
+                UpdateBackupCalendarPanelPlacement();
+                // Measure the newly arranged canvas position, not its previous anchor.
+                SaveHistoryFloatingOverlay.UpdateLayout();
+                EnsureBackupCalendarPanelVisible();
+            }));
         }
 
         private void OnBackupCalendarDismissPreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -1138,38 +1241,57 @@ namespace GameSaveCenter.Playnite.Views
 
             try
             {
-                var panelBounds = BackupCalendarPanel
-                    .TransformToAncestor(scrollViewer)
-                    .TransformBounds(new Rect(new Point(0, 0), BackupCalendarPanel.RenderSize));
-                var correction = panelBounds.Bottom > scrollViewer.ViewportHeight
-                    ? panelBounds.Bottom - scrollViewer.ViewportHeight
-                    : panelBounds.Top < 0
-                        ? panelBounds.Top
-                        : 0;
-                var targetOffset = Math.Max(0, scrollViewer.VerticalOffset + correction);
-                var existingSpacerHeight = BackupCalendarScrollExtent.Height;
-                // The spacer shares its row with the footer. Its height must cover the
-                // distance from that row's top, including any space the footer already uses.
-                var rowTop = BackupCalendarScrollExtent.TranslatePoint(new Point(), scrollViewer).Y;
-                var requiredSpacerHeight = targetOffset > 0 ? Math.Max(0, panelBounds.Bottom - rowTop) : 0;
-                // The overlay and the scroll extent round independently. Reserve one device
-                // pixel only when the calendar actually needs extra scroll space.
-                if (requiredSpacerHeight > 0)
-                    requiredSpacerHeight += 1 / VisualTreeHelper.GetDpi(scrollViewer).DpiScaleY;
-                if (Math.Abs(requiredSpacerHeight - existingSpacerHeight) > 0.5)
+                for (var pass = 0; pass < 2; pass++)
                 {
-                    BackupCalendarScrollExtent.Height = requiredSpacerHeight;
-                    SaveHistoryTableLayout.UpdateLayout();
-                    scrollViewer.UpdateLayout();
-                }
+                    if (!BackupCalendarPanel.IsVisible || scrollViewer.ViewportHeight <= 0)
+                        return;
 
-                // A rounded extent can still fall short. Scroll as far as possible now;
-                // a real size change already requests a fresh measurement.
-                var reachableOffset = Math.Min(targetOffset, scrollViewer.ScrollableHeight);
-                if (Math.Abs(reachableOffset - scrollViewer.VerticalOffset) > 0.5)
-                {
-                    scrollViewer.ScrollToVerticalOffset(reachableOffset);
-                    scrollViewer.UpdateLayout();
+                    var panelBounds = BackupCalendarPanel
+                        .TransformToAncestor(scrollViewer)
+                        .TransformBounds(new Rect(new Point(0, 0), BackupCalendarPanel.RenderSize));
+                    var triggerBounds = BackupCalendarToggleButton
+                        .TransformToAncestor(scrollViewer)
+                        .TransformBounds(new Rect(new Point(0, 0), BackupCalendarToggleButton.RenderSize));
+                    var currentOffset = scrollViewer.VerticalOffset;
+                    var minimumPanelOffset = Math.Max(0, currentOffset + panelBounds.Bottom - scrollViewer.ViewportHeight);
+                    var maximumTriggerOffset = Math.Max(0, currentOffset + triggerBounds.Top);
+                    // Preserve the trigger when both fit. In a shorter viewport, still make
+                    // the most of the actually reachable range for inspecting the calendar.
+                    var targetOffset = minimumPanelOffset <= maximumTriggerOffset
+                        ? Math.Min(Math.Max(currentOffset, minimumPanelOffset), maximumTriggerOffset)
+                        : minimumPanelOffset;
+                    var baseScrollableHeight = scrollViewer.ExtentHeight - scrollViewer.ViewportHeight
+                        - BackupCalendarScrollExtent.ActualHeight;
+                    var requiredSpacerHeight = minimumPanelOffset > 0
+                        ? Math.Max(0, minimumPanelOffset - baseScrollableHeight)
+                        : 0;
+                    // The overlay and the scroll extent round independently. Reserve one device
+                    // pixel only when the calendar actually needs extra scroll space.
+                    if (requiredSpacerHeight > 0)
+                        requiredSpacerHeight += 1 / VisualTreeHelper.GetDpi(scrollViewer).DpiScaleY;
+                    if (Math.Abs(requiredSpacerHeight - BackupCalendarScrollExtent.Height) > 0.5)
+                    {
+                        BackupCalendarScrollExtent.Height = requiredSpacerHeight;
+                        SaveHistoryTableLayout.UpdateLayout();
+                        scrollViewer.UpdateLayout();
+                        if (pass == 0)
+                        {
+                            // A newly visible scrollbar may wrap the toolbar and move the anchor.
+                            // Settle and remeasure once without deferring the first scroll.
+                            UpdateBackupCalendarPanelPlacement();
+                            SaveHistoryFloatingOverlay.UpdateLayout();
+                            continue;
+                        }
+                    }
+
+                    // A rounded or constrained extent can still fall short.
+                    var reachableOffset = Math.Min(targetOffset, scrollViewer.ScrollableHeight);
+                    if (Math.Abs(reachableOffset - scrollViewer.VerticalOffset) > 0.5)
+                    {
+                        scrollViewer.ScrollToVerticalOffset(reachableOffset);
+                        scrollViewer.UpdateLayout();
+                    }
+                    break;
                 }
             }
             catch (InvalidOperationException)

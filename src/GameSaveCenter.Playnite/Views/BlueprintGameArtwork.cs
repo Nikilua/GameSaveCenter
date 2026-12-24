@@ -13,6 +13,8 @@ using GameSaveCenter.Playnite.ViewModels;
 
 namespace GameSaveCenter.Playnite.Views
 {
+    public enum BlueprintArtworkSource { BackgroundThenCover, BackgroundOnly, CoverOnly }
+
     // Rectangles with image brushes do not add the bitmap's natural size to layout.
     public sealed class BlueprintGameArtwork : Grid
     {
@@ -21,6 +23,16 @@ namespace GameSaveCenter.Playnite.Views
         public static readonly DependencyProperty OwnerProperty = DependencyProperty.Register(
             nameof(Owner), typeof(DashboardViewModel), typeof(BlueprintGameArtwork), new PropertyMetadata(null, OnSourceChanged));
 
+        public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
+            nameof(Source), typeof(BlueprintArtworkSource), typeof(BlueprintGameArtwork),
+            new PropertyMetadata(BlueprintArtworkSource.BackgroundThenCover, OnSourceChanged));
+        private static readonly DependencyPropertyKey HasVisibleArtworkPropertyKey =
+            DependencyProperty.RegisterReadOnly(nameof(HasVisibleArtwork), typeof(bool), typeof(BlueprintGameArtwork),
+                new PropertyMetadata(false));
+        public static readonly DependencyProperty HasVisibleArtworkProperty = HasVisibleArtworkPropertyKey.DependencyProperty;
+
+        public BlueprintArtworkSource Source { get => (BlueprintArtworkSource)GetValue(SourceProperty); set => SetValue(SourceProperty, value); }
+        public bool HasVisibleArtwork => (bool)GetValue(HasVisibleArtworkProperty);
         public GameStatusDto? Game { get => (GameStatusDto?)GetValue(GameProperty); set => SetValue(GameProperty, value); }
         public DashboardViewModel? Owner { get => (DashboardViewModel?)GetValue(OwnerProperty); set => SetValue(OwnerProperty, value); }
 
@@ -36,7 +48,8 @@ namespace GameSaveCenter.Playnite.Views
             var owner = Owner;
             var id = Game?.PlayniteId;
             return owner != null && !string.IsNullOrWhiteSpace(id)
-                && (owner.GetLibraryArtwork(id!, cover: false) != null || owner.GetLibraryArtwork(id!, cover: true) != null);
+                && ((Source != BlueprintArtworkSource.CoverOnly && owner.GetLibraryArtwork(id!, cover: false) != null)
+                    || (Source != BlueprintArtworkSource.BackgroundOnly && owner.GetLibraryArtwork(id!, cover: true) != null));
         }
 
         private readonly Rectangle previous = new Rectangle();
@@ -100,6 +113,7 @@ namespace GameSaveCenter.Playnite.Views
         private static void OnSourceChanged(DependencyObject target, DependencyPropertyChangedEventArgs e)
         {
             var artwork = (BlueprintGameArtwork)target;
+            if (e.Property == SourceProperty) artwork.ClearArtwork();
             artwork.ArtworkContextChanged?.Invoke(artwork, EventArgs.Empty);
             artwork.UpdateSource(true);
         }
@@ -118,6 +132,7 @@ namespace GameSaveCenter.Playnite.Views
             loading = null;
             StopFade();
             current.Fill = null;
+            SetValue(HasVisibleArtworkPropertyKey, false);
             gameId = null;
         }
 
@@ -168,7 +183,9 @@ namespace GameSaveCenter.Playnite.Views
                     if (request != generation || source.IsCancellationRequested) return;
                 }
 
-                for (var index = 0; index < 2; index++)
+                var first = Source == BlueprintArtworkSource.CoverOnly ? 1 : 0;
+                var count = Source == BlueprintArtworkSource.BackgroundOnly ? 1 : 2;
+                for (var index = first; index < count; index++)
                 {
                     var path = resolveArtwork != null
                         ? resolveArtwork(id!, index == 1)
@@ -184,6 +201,7 @@ namespace GameSaveCenter.Playnite.Views
                         existing.Viewport == GetViewport(isCover)) return;
                     previous.Fill = current.Fill;
                     current.Fill = CreateBrush(image, isCover);
+                    SetValue(HasVisibleArtworkPropertyKey, true);
                     if (!CanAnimate) { StopFade(); return; }
                     var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Slow))
                     {
@@ -196,6 +214,7 @@ namespace GameSaveCenter.Playnite.Views
                 }
                 current.Fill = null;
                 SetValue(ArtworkUnavailablePropertyKey, true);
+                SetValue(HasVisibleArtworkPropertyKey, false);
             }
             catch (OperationCanceledException) when (source.IsCancellationRequested) { }
             finally

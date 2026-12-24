@@ -19,6 +19,41 @@ namespace GameSaveCenter.Playnite.Views
             set => SetValue(SnapshotProperty, value);
         }
 
+        public static readonly DependencyProperty IsSnapshotLoadedProperty = RegisterSnapshotFlag(nameof(IsSnapshotLoaded));
+        public static readonly DependencyProperty IsSnapshotStaleProperty = RegisterSnapshotFlag(nameof(IsSnapshotStale));
+        public static readonly DependencyProperty IsWorkerOfflineProperty = RegisterSnapshotFlag(nameof(IsWorkerOffline));
+
+        public bool IsSnapshotLoaded
+        {
+            get => (bool)GetValue(IsSnapshotLoadedProperty);
+            set => SetValue(IsSnapshotLoadedProperty, value);
+        }
+
+        public bool IsSnapshotStale
+        {
+            get => (bool)GetValue(IsSnapshotStaleProperty);
+            set => SetValue(IsSnapshotStaleProperty, value);
+        }
+
+        public bool IsWorkerOffline
+        {
+            get => (bool)GetValue(IsWorkerOfflineProperty);
+            set => SetValue(IsWorkerOfflineProperty, value);
+        }
+
+        private static DependencyProperty RegisterSnapshotFlag(string name)
+            => DependencyProperty.Register(name, typeof(bool), typeof(OverviewLibraryPanel),
+                new PropertyMetadata(false, (owner, _) => ((OverviewLibraryPanel)owner).UpdatePresentation()));
+
+        internal void PlacePriorityAfterGame(FrameworkElement content)
+        {
+            if (ReferenceEquals(content.Parent, HeaderFlow)) return;
+            if (content.Parent is Panel previousOwner) previousOwner.Children.Remove(content);
+            Grid.SetRow(content, 1);
+            Grid.SetColumnSpan(content, 1);
+            HeaderFlow.Children.Add(content);
+        }
+
         private GameStatusDto[] recent = Array.Empty<GameStatusDto>();
         private int visibleRecentGames = 1;
 
@@ -44,13 +79,11 @@ namespace GameSaveCenter.Playnite.Views
         private void UpdateSnapshot()
         {
             var snapshot = Snapshot;
-            Visibility = snapshot == null ? Visibility.Collapsed : Visibility.Visible;
             var totals = snapshot?.LibraryBackupTotals;
-            const string unknown = "暂不可用";
-            BackedUpGames.Text = totals?.BackedUpGames.ToString("N0") ?? unknown;
-            Versions.Text = totals?.Versions.ToString("N0") ?? unknown;
-            IndexedBytes.Text = totals == null ? unknown : ByteSizeFormatter.Format(totals.IndexedBytes);
-            Candidates.Text = totals?.CandidatesToReview.ToString("N0") ?? unknown;
+            BackedUpGames.Text = totals?.BackedUpGames.ToString("N0") ?? string.Empty;
+            Versions.Text = totals?.Versions.ToString("N0") ?? string.Empty;
+            IndexedBytes.Text = totals == null ? string.Empty : ByteSizeFormatter.Format(totals.IndexedBytes);
+            Candidates.Text = totals?.CandidatesToReview.ToString("N0") ?? string.Empty;
             recent = snapshot?.Games?.Where(game => game.LastPlayedUtc.HasValue && !string.IsNullOrWhiteSpace(game.PlayniteId))
                 .OrderByDescending(game => game.LastPlayedUtc).ThenBy(game => game.PlayniteId, StringComparer.OrdinalIgnoreCase)
                 .Take(4).ToArray() ?? Array.Empty<GameStatusDto>();
@@ -58,14 +91,38 @@ namespace GameSaveCenter.Playnite.Views
             var events = snapshot == null ? null : LibraryActivity.Recent(snapshot);
             RecentEvents.ItemsSource = events;
             NoRecentEvents.Visibility = events?.Length > 0 ? Visibility.Collapsed : Visibility.Visible;
-            NoRecentEvents.Text = snapshot?.WorkerHealthy == true ? "暂无活动" : unknown;
+            UpdatePresentation();
+        }
+
+        private bool HasOfflineEvidence
+            => OverviewSnapshotDisplay.HasOfflineEvidence(IsSnapshotLoaded, IsWorkerOffline);
+
+        private void UpdatePresentation()
+        {
+            var state = OverviewSnapshotDisplay.TotalsState(Snapshot?.LibraryBackupTotals != null,
+                IsSnapshotLoaded, IsSnapshotStale, HasOfflineEvidence);
+            var hasTotals = state == OverviewTotalsState.Ready || state == OverviewTotalsState.Stale;
+            TotalsCard.Visibility = hasTotals ? Visibility.Visible : Visibility.Collapsed;
+            TotalsUnavailableCard.Visibility = hasTotals ? Visibility.Collapsed : Visibility.Visible;
+            RetryTotals.Visibility = state == OverviewTotalsState.Unavailable ? Visibility.Visible : Visibility.Collapsed;
+            TotalsStateLabel.Text = state == OverviewTotalsState.Loading
+                ? "正在读取全库统计…"
+                : OverviewSnapshotDisplay.TotalsUnavailableNotice(IsSnapshotLoaded, HasOfflineEvidence);
+            NoRecentGames.Text = EmptySectionText("暂无游玩记录", "上次快照无游玩记录");
+            NoRecentEvents.Text = EmptySectionText("暂无活动", "上次快照无活动");
+        }
+
+        private string EmptySectionText(string empty, string staleEmpty)
+        {
+            if (IsSnapshotStale || HasOfflineEvidence)
+                return IsSnapshotLoaded ? staleEmpty : "暂无可用快照";
+            return IsSnapshotLoaded || Snapshot?.WorkerHealthy == true ? empty : "正在读取…";
         }
 
         private void ShowRecentGames()
         {
             RecentGames.ItemsSource = recent.Take(visibleRecentGames).ToArray();
             NoRecentGames.Visibility = recent.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            NoRecentGames.Text = Snapshot?.WorkerHealthy == true ? "暂无游玩记录" : "暂不可用";
         }
     }
 }

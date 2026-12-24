@@ -595,6 +595,22 @@ namespace GameSaveCenter.Playnite.Diagnostics
 
             await CaptureHostedHistoryFixturesAsync(dashboard, outputRoot, metadata.ThemeMode);
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "embedded-current", metadata, manifest, session);
+            try
+            {
+                await CaptureV5NotificationActionsAsync(dashboard, outputRoot, metadata.ThemeMode);
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
+            {
+                Logger.Warn("Optional notification audit evidence was not available: " + ex.GetType().Name);
+            }
+            try
+            {
+                await CaptureV6TrainerDraftTransitionsAsync(dashboard, outputRoot, metadata.ThemeMode);
+            }
+            catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
+            {
+                Logger.Warn("Optional V6 draft action evidence was not available: " + ex.GetType().Name);
+            }
             if (verifySyntheticPicker && dashboard.ViewModelForAudit.IsOnboardingPending &&
                 string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE")))
                 await ProbeOnboardingRouteAsync(dashboard, outputRoot);

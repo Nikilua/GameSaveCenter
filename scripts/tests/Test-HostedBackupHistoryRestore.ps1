@@ -6,12 +6,14 @@ param(
     [switch]$Round3SavePaths,
     [switch]$Round3Settings,
     [switch]$Round3DualRestore,
-    [switch]$Round3ColdProcess
+    [switch]$Round3ColdProcess,
+    [switch]$Round4EqualCurrentRestore
 )
 
 $ErrorActionPreference = 'Stop'
-if (@($Round3SavePaths, $Round3Settings, $Round3DualRestore, $Round3ColdProcess).Where({ $_ }).Count -gt 1) { throw 'Select exactly one Round 3 fixture.' }
+if (@($Round3SavePaths, $Round3Settings, $Round3DualRestore, $Round3ColdProcess, $Round4EqualCurrentRestore).Where({ $_ }).Count -gt 1) { throw 'Select exactly one hosted fixture.' }
 $round3Phases = $Round3SavePaths -or $Round3Settings
+$dualNative = $Round3DualRestore -or $Round4EqualCurrentRestore
 if (-not $IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or
     $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'Nikilua/GameSaveCenter') {
     throw 'Only the project on ephemeral GitHub-hosted Windows may run this smoke.'
@@ -25,14 +27,14 @@ $commit = (& git -C $root rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') { throw 'No exact Git identity.' }
 $trackedChanges = (& git -C $root status --porcelain --untracked-files=no)
 if ($LASTEXITCODE -ne 0 -or $trackedChanges) { throw 'The verification requires a clean tracked checkout.' }
-if ($round3Phases -or $Round3DualRestore -or $Round3ColdProcess) {
+if ($round3Phases -or $dualNative -or $Round3ColdProcess) {
     if ($env:GITHUB_EVENT_NAME -ne 'pull_request' -or $env:GITHUB_HEAD_REF -ne 'dot/ui-blueprint-20261215' -or
         $env:GITHUB_BASE_REF -ne 'main' -or (-not (Test-Path -LiteralPath $env:GITHUB_EVENT_PATH -PathType Leaf))) {
-        throw 'Round 3 fixtures may only run on the existing same-repository acceptance PR.'
+        throw 'Hosted fixtures may only run on the existing same-repository acceptance PR.'
     }
     $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
     if ($event.pull_request.head.repo.full_name -ne $env:GITHUB_REPOSITORY -or $event.pull_request.head.sha -ne $commit) {
-        throw 'Wrong PR or checkout for the Round 3 fixture.'
+        throw 'Wrong PR or checkout for the hosted fixture.'
     }
 }
 
@@ -61,7 +63,35 @@ $profile = Join-Path $temp "backup-smoke-$runKey"
 $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $root -UserDataDir $profile -CreatedBy 'backup-smoke-ci'
 if (-not $marker.Created) { throw 'Not a fresh profile.' }
 $profile = $marker.Path
-$artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } elseif ($Round3DualRestore) { 'round3-dual-restore' } elseif ($Round3ColdProcess) { 'round3-cold-process' } else { 'backup-smoke' }
+if ($Round4EqualCurrentRestore -or $Round3ColdProcess -or (-not ($round3Phases -or $dualNative -or $Round3ColdProcess))) {
+    # Ordinary, equal-current and cold probes inspect the empty archive before Worker startup is guaranteed.
+    # Seed only the archive directory of this one disposable, already marked run.
+    $expectedProfile = [IO.Path]::GetFullPath((Join-Path $root ".tmp/backup-smoke-$runKey"))
+    $expectedMarker = [IO.Path]::GetFullPath((Join-Path $expectedProfile '.gsc-playnite-audit-profile.json'))
+    if (-not [string]::Equals($profile, $expectedProfile, [StringComparison]::OrdinalIgnoreCase) -or
+        -not [string]::Equals($marker.MarkerPath, $expectedMarker, [StringComparison]::OrdinalIgnoreCase) -or
+        [System.Management.Automation.WildcardPattern]::ContainsWildcardCharacters($profile)) {
+        throw 'Refusing to seed an unverified fixture archive profile.'
+    }
+    $verifiedMarker = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $expectedMarker -ScopeRootName '.tmp'
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+    $profileProof = Get-Content -LiteralPath $verifiedMarker -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($profileProof.SchemaVersion -ne 2 -or $profileProof.CreatedBy -cne 'backup-smoke-ci' -or
+        $profileProof.ProfileId -ne $marker.ProfileId -or $profileProof.ProfilePath -ne $expectedProfile -or
+        $profileProof.RepositoryRoot -ne $root) {
+        throw 'Refusing to seed an unverified fixture archive profile.'
+    }
+    $fixtureArchives = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path (Join-Path $profile 'fixture-saves') -ScopeRootName '.tmp'
+    if (@([IO.Directory]::GetFileSystemEntries($profile) | Where-Object { [IO.Path]::GetFileName($_) -ieq 'fixture-saves' }).Count -ne 0) {
+        throw 'Refusing to reuse a pre-existing fixture archive path.'
+    }
+    $createdArchive = New-Item -ItemType Directory -Path $profile -Name 'fixture-saves'
+    Assert-GscNoReparsePointsUnderPath -Path $profile
+    if ($createdArchive.FullName -ne $fixtureArchives -or [IO.Directory]::GetFileSystemEntries($fixtureArchives).Length -ne 0) {
+        throw 'The verified fixture archive directory must be new and empty.'
+    }
+}
+$artifactPrefix = if ($Round3Settings) { 'round3-settings' } elseif ($Round3SavePaths) { 'round3-path' } elseif ($Round4EqualCurrentRestore) { 'round4-equal-restore' } elseif ($Round3DualRestore) { 'round3-dual-restore' } elseif ($Round3ColdProcess) { 'round3-cold-process' } else { 'backup-smoke' }
 $evidence = (New-Item -ItemType Directory -Path (Join-Path $root "artifacts/$artifactPrefix-$runKey")).FullName
 $evidence = Resolve-GscRepositoryScopedPath -RepositoryRoot $root -Path $evidence -ScopeRootName 'artifacts'
 $staged = Join-Path $profile 'portable-host'
@@ -94,7 +124,7 @@ $gameB = Join-Path $b 'excluded.sav'
 'synthetic original A' | Set-Content -LiteralPath $gameA -Encoding utf8NoBOM -NoNewline
 'synthetic other game B' | Set-Content -LiteralPath $gameB -Encoding utf8NoBOM -NoNewline
 $nativeTargets = @($gameA.Replace('\','/'))
-if ($Round3DualRestore) {
+if ($dualNative) {
     $z = (New-Item -ItemType Directory -Path (Join-Path $profile 'source-z')).FullName
     $gameZ = Join-Path $z 'slot.sav'
     'synthetic original Z distinct' | Set-Content -LiteralPath $gameZ -Encoding utf8NoBOM -NoNewline
@@ -136,7 +166,16 @@ if (-not $round3Phases) {
     $found = (& $ludExe --no-manifest-update find --api 'GSC Audit Synthetic 001' | Out-String | ConvertFrom-Json)
     if ($LASTEXITCODE -ne 0 -or -not $found.games.'GSC Audit Synthetic 001') { throw 'The portable CLI did not resolve the synthetic game.' }
 }
-if ($Round3DualRestore) {
+if ($Round4EqualCurrentRestore) {
+    $bOutput = & $ludExe --no-manifest-update find --api --multiple --backup --steam-id '2147483647' 2> (Join-Path $seed 'unmatched-b-stderr.txt')
+    $bExit = $LASTEXITCODE
+    $bMatch = $bOutput | Out-String | ConvertFrom-Json -AsHashtable
+    if ($bExit -ne 1 -or $bMatch.games -isnot [Collections.IDictionary] -or $bMatch.games.Count -ne 0 -or
+        @($bMatch.errors.unknownGames).Count -ne 1 -or $bMatch.errors.unknownGames[0] -ne '2147483647') {
+        throw 'The pinned CLI did not specifically reject the separate synthetic Steam ID.'
+    }
+}
+if ($dualNative) {
     $previewArgs = @('--no-manifest-update', 'backup', '--preview', '--api', '--no-cloud-sync',
         '--path', (Join-Path $profile 'fixture-saves'), 'GSC Audit Synthetic 001')
     $preview = (& $ludExe @previewArgs | Out-String | ConvertFrom-Json -AsHashtable)
@@ -204,7 +243,7 @@ function New-PrivateProcessStartInfo([string]$Arguments) {
     foreach ($key in $settings.Keys) { $startInfo.EnvironmentVariables["GameSaveCenter__$key"] = [string]$settings[$key] }
     $startInfo.EnvironmentVariables['GSC_UI_AUDIT_PIPE_NAME'] = $pipe
     $startInfo.EnvironmentVariables['GSC_UI_AUDIT_EVENT_PIPE_NAME'] = "$pipe.Events"
-    foreach ($name in 'GSC_ROUND3_COLD_PHASE', 'GSC_ROUND3_COLD_LAUNCH_ID', 'GSC_ROUND3_COLD_START_TICKS') {
+    foreach ($name in 'GSC_ROUND3_COLD_PHASE', 'GSC_ROUND3_COLD_LAUNCH_ID', 'GSC_ROUND3_COLD_START_TICKS', 'GSC_ROUND4_EQUAL_RESTORE_PHASE', 'GSC_ROUND4_EQUAL_RESTORE_LAUNCH_ID') {
         $startInfo.EnvironmentVariables.Remove($name)
     }
     return $startInfo
@@ -216,7 +255,7 @@ $launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_RUN_ID'] = $runId
 $launch.EnvironmentVariables['GSC_UI_AUDIT_SEED_COUNT'] = '2'
 $launch.EnvironmentVariables['GSC_BACKUP_SMOKE_RUN'] = $runId
 $launch.EnvironmentVariables['GSC_BUILD_COMMIT'] = $commit
-if ($Round3DualRestore) { $launch.EnvironmentVariables['GSC_ROUND3_DUAL_RESTORE_RUN'] = $runId }
+if ($dualNative) { $launch.EnvironmentVariables['GSC_ROUND3_DUAL_RESTORE_RUN'] = $runId }
 $guard = [ordered]@{
     RunId = $runId; ProfileId = $marker.ProfileId; Commit = $commit
     ProductPluginSHA256 = (Get-FileHash -LiteralPath (Join-Path $installed 'GameSaveCenter.Playnite.dll')).Hash
@@ -339,10 +378,11 @@ if ($Round3ColdProcess) {
     }
     return
 }
-if ($round3Phases) {
-    $phaseVariable = if ($Round3Settings) { 'GSC_ROUND3_SETTINGS_PHASE' } else { 'GSC_ROUND3_SAVE_PHASE' }
-    $launchVariable = if ($Round3Settings) { 'GSC_ROUND3_SETTINGS_LAUNCH_ID' } else { 'GSC_ROUND3_SAVE_LAUNCH_ID' }
-    $expectedImageCount = if ($Round3Settings) { 4 } else { 5 }
+if ($round3Phases -or $Round4EqualCurrentRestore) {
+    $phaseVariable = if ($Round3Settings) { 'GSC_ROUND3_SETTINGS_PHASE' } elseif ($Round4EqualCurrentRestore) { 'GSC_ROUND4_EQUAL_RESTORE_PHASE' } else { 'GSC_ROUND3_SAVE_PHASE' }
+    $launchVariable = if ($Round3Settings) { 'GSC_ROUND3_SETTINGS_LAUNCH_ID' } elseif ($Round4EqualCurrentRestore) { 'GSC_ROUND4_EQUAL_RESTORE_LAUNCH_ID' } else { 'GSC_ROUND3_SAVE_LAUNCH_ID' }
+    $expectedImageCount = if ($Round3Settings) { 4 } elseif ($Round4EqualCurrentRestore) { 10 } else { 5 }
+    $resultBudgetSeconds = if ($Round4EqualCurrentRestore) { 180 } else { 105 }
     $guard['Phases'] = [ordered]@{}
     $guard['Images'] = @()
     $previous = $null
@@ -364,7 +404,7 @@ if ($round3Phases) {
                 $observed = Get-GscPlayniteProcessStartEvidence -StartedProcess $process -ExpectedExecutable $exe -ExpectedUserDataDir $profile
                 $phaseResult['Launch'] = $observed
                 Write-RunnerReport
-                $deadline = [DateTime]::UtcNow.AddSeconds(105)
+                $deadline = [DateTime]::UtcNow.AddSeconds($resultBudgetSeconds)
                 while (-not (Test-Path -LiteralPath $resultFile -PathType Leaf)) {
                     if ($process.HasExited -or [DateTime]::UtcNow -gt $deadline) { throw "No current Playnite phase result: $phase." }
                     Start-Sleep -Milliseconds 250
@@ -379,6 +419,29 @@ if ($round3Phases) {
                 if ($workers.Count -ne 1 -or $workers[0].Path -ne $worker -or
                     ($null -ne $previous -and ($previous.Launch.ProcessId -eq $process.Id -or $previous.Worker.ProcessId -eq $workers[0].ProcessId))) {
                     throw 'The exact private Worker and two different runtime PIDs were not verified.'
+                }
+                if ($Round4EqualCurrentRestore) {
+                    if ($result.Fixture -ne 'two-native-paths-equal-current-v2' -or
+                        $result.CanonicalZipCountBeforeUndo -ne 2 -or $result.ReusedProtectionLocked -ne $true -or
+                        $result.ReusedProtectionIsPreRestore -ne $false -or
+                        $result.ReusedProtectionId -ne $result.SecondBackupId -or
+                        $result.OtherGameSHA256 -ne $result.OtherGameFinalSHA256 -or
+                        (Get-FileHash -LiteralPath $gameB).Hash -ne $result.OtherGameSHA256) {
+                        throw 'Equal-current protection identity, archive count or sentinel mismatch.'
+                    }
+                    $expected = if ($phase -eq 'before') {
+                        if ($result.CancelWroteNothing -ne $true -or $result.V2EqualBeforeRestore -ne $true) {
+                            throw 'Unchanged-current and cancellation evidence is missing.'
+                        }
+                        @($result.OriginalFirstSHA256, $result.OriginalSecondSHA256)
+                    } else {
+                        if ($result.UndoThroughProductionUI -ne $true) { throw 'Real Undo did not run.' }
+                        @($result.VersionTwoFirstSHA256, $result.VersionTwoSecondSHA256)
+                    }
+                    if ((Get-FileHash -LiteralPath $gameA).Hash -ne $expected[0] -or
+                        (Get-FileHash -LiteralPath $gameZ).Hash -ne $expected[1]) {
+                        throw 'The independent runner hash did not match both restored files.'
+                    }
                 }
                 $phaseResult['Worker'] = $workers[0]
                 $phaseResult.Result = 'passed'

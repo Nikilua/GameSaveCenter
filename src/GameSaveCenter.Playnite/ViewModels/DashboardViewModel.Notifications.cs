@@ -213,11 +213,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         public bool HasSelectedNotificationScopeGame => !string.IsNullOrWhiteSpace(SelectedGame?.PlayniteId);
         public bool CanShowAllGamesFromNotificationEmptyState
             => string.Equals(NotificationGameScopeFilter, NotificationInboxFilter.CurrentGame, StringComparison.Ordinal);
-        public string NotificationGameScopeDescription => HasSelectedNotificationScopeGame
-            ? $"当前游戏：{SelectedGame.Name} · 使用 Playnite 游戏 ID 匹配"
-            : string.Equals(NotificationGameScopeFilter, NotificationInboxFilter.CurrentGame, StringComparison.Ordinal)
-                ? "当前没有已选游戏；此范围暂时为空。"
-                : "选择游戏后可以按稳定 ID 查看对应通知。";
+        public string NotificationGameScopeDescription
+            => NotificationInboxFilter.DescribeScope(NotificationGameScopeFilter, SelectedGame);
 
         partial void OnNotificationInboxInitialize()
         {
@@ -473,8 +470,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                     || ContainsNotificationSearchValue(item.GameId, search)
                     || ContainsNotificationSearchValue(item.TaskId, search);
             }).ToList();
-            NotificationInboxItems.ReplaceAll(filtered, (left, right) =>
-                string.Equals(left.NotificationId, right.NotificationId, StringComparison.Ordinal));
+            // The same record ID can carry new read state, text, or occurrence metadata.
+            // Keep selection by ID, but publish the current snapshot item to the grid.
+            NotificationInboxItems.ReplaceAll(filtered);
             SelectedNotification = filtered.FirstOrDefault(item =>
                 !string.IsNullOrWhiteSpace(selectedId)
                     && string.Equals(item.NotificationId, selectedId, StringComparison.Ordinal))

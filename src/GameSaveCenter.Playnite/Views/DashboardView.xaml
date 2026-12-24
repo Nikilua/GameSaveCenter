@@ -1197,7 +1197,7 @@
                     <Border x:Name="RestoreSafetyBanner" Grid.Row="1" Background="{DynamicResource GscRestoreInfoFillBrush}" BorderBrush="{DynamicResource GscRestoreInfoStrokeBrush}" BorderThickness="{StaticResource GscHairlineThickness}" CornerRadius="11" Padding="12" Margin="0,14,0,12">
                         <DockPanel>
                             <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="18" Height="18" Foreground="{DynamicResource GscInfoBrush}" Margin="0,0,9,0" DockPanel.Dock="Left"/>
-                            <TextBlock Text="自动恢复默认关闭。恢复前会创建并锁定当前快照，恢复后校验，失败时尝试回滚。" TextWrapping="Wrap"/>
+                            <TextBlock Text="自动恢复默认关闭。恢复前先核验并锁定保护版本，恢复后校验，失败时尝试回滚。" TextWrapping="Wrap"/>
                         </DockPanel>
                     </Border>
 

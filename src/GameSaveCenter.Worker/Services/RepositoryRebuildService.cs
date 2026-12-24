@@ -97,6 +97,27 @@ public sealed class RepositoryRebuildService
                 if (lease == null)
                     throw new WorkerOperationException("GAME_OPERATION_BUSY", "该游戏已有备份、恢复、媒体或保留清理操作正在执行，已跳过索引重建。", resolution.PlayniteId);
 
+                var current = await _store.GetBackupVersionsAsync(resolution.PlayniteId, token).ConfigureAwait(false);
+                var protection = await _store.GetLatestRestoreReuseAsync(resolution.PlayniteId, null, token).ConfigureAwait(false);
+                if (protection != null)
+                {
+                    // The fallback scanner infers version IDs / lock metadata from names alone.
+                    // A real canonical protection must not be reindexed under an inferred ID.
+                    var authoritative = await BackupCloudScope.ResolveLocalAsync(_store, resolution.PlayniteId,
+                        _options.LudusaviBackupDirectory, token).ConfigureAwait(false);
+                    var protectedRow = current.SingleOrDefault(row => row.BackupId == protection.BackupId);
+                    if (protectedRow == null || !authoritative.IsVersionNativelyLocked(protectedRow.BackupId)
+                        || await VerifiedExistingRestoreProtection.ArchiveDigestAsync(
+                            BackupCloudScope.SafeFile(_options.LudusaviBackupDirectory, authoritative.Folder + "/" + protectedRow.BackupId),
+                            token).ConfigureAwait(false) != protection.Digest)
+                        throw new InvalidDataException("现有恢复保护档无法核对；已保留原始索引供处理。");
+                    await _store.AppendAuditAsync("RepositoryRebuild", "复用保护版本的原生索引已核实并原样保留。",
+                        JsonSerializer.Serialize(new { resolution.PlayniteId, protectedRow.BackupId }), token).ConfigureAwait(false);
+                    versions += current.Count;
+                    rebuilt++;
+                    continue;
+                }
+
                 var activeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var artifact in group)
                 {
@@ -105,7 +126,6 @@ public sealed class RepositoryRebuildService
                     activeIds.Add(artifact.BackupId);
                 }
 
-                var current = await _store.GetBackupVersionsAsync(resolution.PlayniteId, token).ConfigureAwait(false);
                 foreach (var row in current)
                 {
                     if (!activeIds.Contains(row.BackupId) && (row.IsLocked || row.IsPreRestore))

@@ -334,17 +334,30 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <WrapPanel x:Name="OverviewHomeToolbarActions" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                         <ui:Button Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding RefreshCommand}" Content="刷新" MinWidth="72" AutomationProperties.Name="刷新概览"/>
-                        <ui:Button Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding BackupAllCommand}" Content="全部备份" Margin="8,0,0,0" MinWidth="92" AutomationProperties.Name="备份全部游戏"/>
+                        <ui:Button Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding BackupAllCommand}" Content="全部备份" Margin="8,0,0,0" MinWidth="92" AutomationProperties.Name="备份全部游戏"
+                                   ToolTip="全库操作：备份所有已匹配游戏。不是只备份当前游戏。"/>
                         <ui:Button Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding SyncMediaCommand}" Content="同步媒体" Margin="8,0,0,0" MinWidth="92" AutomationProperties.Name="同步媒体"/>
                     </WrapPanel>
                 </Grid>
             </Border>
-                <views:OverviewLibraryPanel x:Name="Library" Grid.Row="1" Snapshot="{Binding Snapshot}" Margin="0,0,0,18"/>
+                <views:OverviewLibraryPanel x:Name="Library" Grid.Row="1" Snapshot="{Binding Snapshot}"
+                                            IsSnapshotLoaded="{Binding IsDashboardSnapshotLoaded}"
+                                            IsSnapshotStale="{Binding IsLibrarySnapshotStale}"
+                                            IsWorkerOffline="{Binding IsWorkerOffline}" Margin="0,0,0,18"/>
             </Grid>
-             <Grid x:Name="OverviewHeroAndGameRow" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,14">
+             <Grid x:Name="OverviewHeroAndGameRow" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding OverviewPriorityKind}" Value="Healthy">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition x:Name="OverviewHeroGameCompactRow" Height="0"/></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition x:Name="OverviewHeroColumn" Width="1*"/><ColumnDefinition x:Name="OverviewHeroGameGutterColumn" Width="14"/><ColumnDefinition x:Name="OverviewCurrentGameColumn" Width="1*"/></Grid.ColumnDefinitions>
-                <Border x:Name="OverviewTodayHeroCard" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource GscRedesignSectionCard}" MinHeight="112">
+                <Border x:Name="OverviewTodayHeroCard" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource GscRedesignSectionCard}" MinHeight="64">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -360,7 +373,7 @@
                              makes the rounded card look like a panel inside another panel. -->
                         <StackPanel Grid.Row="0" Grid.Column="0" MinWidth="0" VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock x:Name="OverviewTodayHeroEyebrow" Style="{DynamicResource GscRedesignHeroEyebrow}" Text="当前状态"/>
-                            <TextBlock x:Name="OverviewPriorityTitleText" AutomationProperties.Name="{Binding OverviewPriorityTitle}" FontSize="28" FontWeight="SemiBold" Margin="0,5,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding OverviewPriorityTitle}">
+                            <TextBlock x:Name="OverviewPriorityTitleText" AutomationProperties.Name="{Binding OverviewPriorityTitle}" FontSize="19" FontWeight="SemiBold" Margin="0,2,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding OverviewPriorityTitle}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="{Binding OverviewPriorityTitle}"/><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
@@ -373,7 +386,7 @@
                             </TextBlock>
                             <TextBlock x:Name="OverviewTodayHeroDescription" Text="{Binding OverviewPriorityDescription}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,5,0,0"/>
                         </StackPanel>
-                        <ui:Button x:Name="OverviewPriorityActionButton" Grid.Row="0" Grid.Column="1" Style="{DynamicResource GscWpfUiPrimaryButton}" Command="{Binding OverviewPriorityActionCommand}" Content="{Binding OverviewPriorityActionText}" ToolTip="{Binding OverviewPriorityActionToolTip}" AutomationProperties.Name="{Binding OverviewPriorityActionText}" HorizontalAlignment="Left" VerticalAlignment="Center" MinWidth="132" Margin="16,0,0,0"/>
+                        <ui:Button x:Name="OverviewPriorityActionButton" Grid.Row="0" Grid.Column="1" Style="{DynamicResource GscWpfUiPrimaryButton}" Command="{Binding OverviewPriorityActionCommand}" Content="{Binding OverviewPriorityActionText}" ToolTip="{Binding OverviewPriorityActionToolTip}" AutomationProperties.Name="{Binding OverviewPriorityActionText}" AutomationProperties.HelpText="{Binding OverviewPriorityActionToolTip}" HorizontalAlignment="Left" VerticalAlignment="Center" MinWidth="132" Margin="16,0,0,0"/>
                         <WrapPanel x:Name="OverviewHeroStatusPills" Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,12,0,0" Visibility="Collapsed">
                             <WrapPanel.Style>
                                 <Style TargetType="WrapPanel">

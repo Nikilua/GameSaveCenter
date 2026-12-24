@@ -16,7 +16,12 @@ namespace GameSaveCenter.Playnite.ViewModels
     public sealed partial class DashboardViewModel
     {
         private const int BackupHistoryPageSize = 100;
+        private static readonly IReadOnlyList<KeyValuePair<BackupHistoryTypeFilter, string>> HistoryTypes =
+            Enum.GetValues(typeof(BackupHistoryTypeFilter)).Cast<BackupHistoryTypeFilter>()
+                .Select(type => new KeyValuePair<BackupHistoryTypeFilter, string>(type, BackupVersionDto.BackupHistoryTypeDisplay(type)))
+                .ToArray();
         private string backupHistoryRange = BackupHistoryDateRange.All;
+        private BackupHistoryTypeFilter backupHistoryType;
         private string backupHistorySearchText = string.Empty;
         private int backupHistoryTotalCount;
         private bool backupHistoryHasMore;
@@ -42,6 +47,31 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand SearchAllBackupHistoryCommand { get; private set; } = null!;
 
         public IReadOnlyList<string> BackupHistoryRangeOptions => BackupHistoryDateRange.Options;
+        public IReadOnlyList<KeyValuePair<BackupHistoryTypeFilter, string>> BackupHistoryTypeOptions => HistoryTypes;
+        public bool BackupHistoryCanSearchIndex => !string.IsNullOrWhiteSpace(BackupHistorySearchText)
+            || BackupHistoryType != BackupHistoryTypeFilter.All;
+
+        public BackupHistoryTypeFilter BackupHistoryType
+        {
+            get => backupHistoryType;
+            set
+            {
+                if (backupHistoryType == value || !HistoryTypes.Any(option => option.Key == value)) return;
+                var hadIndexedQuery = !IsShowingFocusedHistoryBackup
+                    && (backupSearchPage != null || backupSearchRequest != null);
+                backupHistoryType = value;
+                ResetBackupHistorySearch();
+                OnPropertyChanged(nameof(BackupHistoryType));
+                OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
+                RefreshBackupHistoryView();
+                OnPropertyChanged(nameof(BackupHistoryRangeSummary));
+                OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
+                OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
+                RaiseCommandStates();
+                if (backupHistoryCalendarDay.HasValue || (hadIndexedQuery && BackupHistoryCanSearchIndex))
+                    Observe(SearchBackupHistoryAsync(loadMore: false));
+            }
+        }
 
         public int BackupHistoryTotalCount => Math.Max(backupHistoryTotalCount, Backups?.Count ?? 0);
         public bool BackupHistoryHasMore => backupHistoryHasMore;
@@ -64,6 +94,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 backupHistorySearchText = normalized;
                 ResetBackupHistorySearch();
                 OnPropertyChanged(nameof(BackupHistorySearchText));
+                OnPropertyChanged(nameof(BackupHistoryCanSearchIndex));
                 RefreshBackupHistoryView();
                 OnPropertyChanged(nameof(BackupHistoryRangeSummary));
                 OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
@@ -82,6 +113,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                     ? value
                     : BackupHistoryDateRange.All;
                 if (string.Equals(backupHistoryRange, normalized, StringComparison.Ordinal)) return;
+                var hadIndexedQuery = !IsShowingFocusedHistoryBackup
+                    && (backupSearchPage != null || backupSearchRequest != null);
                 ClearBackupCalendarSelection();
 
                 backupHistoryRange = normalized;
@@ -93,6 +126,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 OnPropertyChanged(nameof(BackupHistoryHasActiveFilters));
                 OnPropertyChanged(nameof(BackupHistoryHasNoFilterResults));
                 RaiseCommandStates();
+                if (hadIndexedQuery && BackupHistoryCanSearchIndex)
+                    Observe(SearchBackupHistoryAsync(loadMore: false));
             }
         }
 
@@ -100,7 +135,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             => backupHistoryCalendarDay.HasValue || !string.Equals(BackupHistoryRange, BackupHistoryDateRange.All, StringComparison.Ordinal);
 
         public bool BackupHistoryHasActiveFilters
-            => !string.IsNullOrWhiteSpace(BackupHistorySearchText) || BackupHistoryHasActiveRange;
+            => BackupHistoryCanSearchIndex || BackupHistoryHasActiveRange;
 
         public bool BackupHistoryHasNoFilterResults
         {
@@ -124,10 +159,14 @@ namespace GameSaveCenter.Playnite.ViewModels
             get
             {
                 var calendarRange = backupHistoryCalendarDay.HasValue ? $"本地日期 {backupHistoryCalendarDay:yyyy-MM-dd}" : null;
-                var statusPrefix = calendarRange == null ? string.Empty : calendarRange + " · ";
+                var range = calendarRange ?? BackupHistoryDateRange.Describe(BackupHistoryRange, DateTime.Now);
+                var type = BackupHistoryType == BackupHistoryTypeFilter.All
+                    ? string.Empty : $" · {BackupVersionDto.BackupHistoryTypeDisplay(BackupHistoryType)}";
+                var search = BackupHistorySearchText.Trim();
+                var searchSummary = search.Length == 0 ? string.Empty : $" · 搜索“{TruncateSearchSummary(search)}”";
+                var statusPrefix = BackupHistoryHasActiveFilters ? range + type + searchSummary + " · " : string.Empty;
                 if (backupSearchWait is { Text.Length: > 0 }) return statusPrefix + backupSearchWait.Text;
                 if (!string.IsNullOrEmpty(backupSearchStatus)) return statusPrefix + backupSearchStatus;
-                var range = calendarRange ?? BackupHistoryDateRange.Describe(BackupHistoryRange, DateTime.Now);
                 if (backupSearchPage != null && backupSearchBounds.FromUtc is DateTime from &&
                     backupSearchBounds.BeforeUtc is DateTime before)
                 {
@@ -136,15 +175,14 @@ namespace GameSaveCenter.Playnite.ViewModels
                     var last = before.ToLocalTime().Date.AddDays(-1);
                     range = first == last ? $"本地日期 {first:yyyy-MM-dd}" : $"本地日期 {first:yyyy-MM-dd} 至 {last:yyyy-MM-dd}";
                 }
-                var search = BackupHistorySearchText.Trim();
                 if (backupSearchPage != null)
-                    return FormatHistorySummary(range, search, backupSearchResults.Count, backupSearchResults.Count,
+                    return FormatHistorySummary(range + type, search, backupSearchResults.Count, backupSearchResults.Count,
                         backupSearchPage.TotalCount, true);
 
                 var loaded = Backups.Count;
                 var visible = BackupHistoryView is CollectionView view ? view.Count
                     : BackupHistoryView?.Cast<BackupVersionDto>().Count() ?? loaded;
-                return FormatHistorySummary(range, search, visible, loaded, BackupHistoryTotalCount, false);
+                return FormatHistorySummary(range + type, search, visible, loaded, BackupHistoryTotalCount, false);
             }
         }
 
@@ -209,13 +247,14 @@ namespace GameSaveCenter.Playnite.ViewModels
             SearchAllBackupHistoryCommand = new RelayCommand(
                 _ => Observe(SearchBackupHistoryAsync(loadMore: false)),
                 _ => !IsBusy && CurrentWorkspace == WorkspaceKind.Saves && SelectedGame != null
-                    && !string.IsNullOrWhiteSpace(BackupHistorySearchText));
+                    && BackupHistoryCanSearchIndex);
             RefreshSelectedBackupLineage();
         }
 
         private bool FilterBackupHistory(object item)
         {
             if (!(item is BackupVersionDto backup)
+                || (BackupHistoryType != BackupHistoryTypeFilter.All && backup.BackupHistoryType != BackupHistoryType)
                 || !BackupHistoryDateRange.Matches(backup, BackupHistoryRange, DateTime.Now))
                 return false;
             if (backupHistoryCalendarDay.HasValue && (backup.CreatedUtc == DateTime.MinValue
@@ -286,7 +325,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             var gameId = SelectedGame?.PlayniteId;
             var term = BackupHistorySearchText.Trim();
-            if (string.IsNullOrWhiteSpace(gameId) || (term.Length == 0 && !backupHistoryCalendarDay.HasValue)) return;
+            var type = BackupHistoryType;
+            if (string.IsNullOrWhiteSpace(gameId) || (!BackupHistoryCanSearchIndex && !backupHistoryCalendarDay.HasValue)) return;
 
             backupSearchRequest?.Cancel();
             using var request = new CancellationTokenSource();
@@ -311,6 +351,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                         PlayniteId = gameId!,
                         Limit = BackupHistoryPageSize,
                         SearchText = term,
+                        VersionType = type,
                         CreatedFromUtc = bounds.FromUtc,
                         CreatedBeforeUtc = bounds.BeforeUtc,
                         BeforeCreatedUtcKey = cursor?.NextCreatedUtcKey ?? string.Empty,
@@ -378,16 +419,24 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void ClearBackupHistoryRange()
         {
+            var hadIndexedQuery = backupSearchPage != null || backupSearchRequest != null;
+            var hadExactDay = backupHistoryCalendarDay.HasValue;
             ClearBackupCalendarSelection();
             BackupHistoryRange = BackupHistoryDateRange.All;
-            StatusMessage = "已清空历史日期范围，恢复显示全部版本。";
+            if (hadExactDay && hadIndexedQuery && BackupHistoryCanSearchIndex)
+                Observe(SearchBackupHistoryAsync(loadMore: false));
+            StatusMessage = BackupHistoryCanSearchIndex
+                ? "已清空历史日期范围；搜索和类型条件仍保留。"
+                : "已清空历史日期范围，恢复显示全部版本。";
         }
 
         private void ClearBackupHistoryFilters()
         {
+            ResetBackupHistorySearch();
             ClearBackupCalendarSelection();
             BackupHistoryRange = BackupHistoryDateRange.All;
             BackupHistorySearchText = string.Empty;
+            BackupHistoryType = BackupHistoryTypeFilter.All;
         }
 
         private void SetBackupHistoryPageState(BackupVersionPageDto page)

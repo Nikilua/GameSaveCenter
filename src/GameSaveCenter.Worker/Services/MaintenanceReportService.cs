@@ -86,9 +86,6 @@ public sealed class MaintenanceReportService
         var automaticPolicies = games.Count(x => x.Policy.Enabled && (x.Policy.BackupDuringPlay || x.Policy.BackupOnGameStop));
         var attention = integrity.Findings.Count(x => x.Severity is "Warning" or "Error");
         var missingTools = integrity.Findings.Count(x => x.Code == "GAME_TOOL_FILE_MISSING");
-        var storagePercent = storage.VolumeTotalBytes > 0
-            ? storage.VolumeUsedBytes * 100d / storage.VolumeTotalBytes
-            : 0;
 
         var pending = new List<string>();
         foreach (var finding in integrity.Findings.Where(x => x.Severity is "Warning" or "Error").Take(20))
@@ -115,14 +112,26 @@ public sealed class MaintenanceReportService
             $"恢复点统计：Ready {ready}，Warning {warning}，Corrupted {corrupted}。",
             $"全库自动备份策略已开 {automaticPolicies}（不代表已有恢复点），需关注项 {attention}，已匹配存档 {counts.Matched}。",
             $"云端快照：{CloudDisplay()}；{cloudTransfers.SummaryDisplay}；{cloudTransfers.QueueControlDisplay}。",
-            $"本地镜像：{mirror.Message}",
-            $"存储卷：{storagePercent:0.#}% used（{storage.VolumeFreeDisplay} 剩余）。",
-            $"上次完整性自检：{integrity.Summary}",
-            $"恢复可用性巡检：{inspection.LastStatusDisplay}；最近成功验证：{inspection.LastSuccessfulLocalDisplay}；下次计划：{inspection.NextDueLocalDisplay}",
-            $"保留清理隔离区：{quarantine.PendingCount} 个条目，占用 {FormatBytes(quarantine.OccupancyBytes)}，待恢复 {quarantine.RecoveryRequiredCount}。"
+            $"本地镜像：{mirror.Message}"
         };
 
         var unknown = new List<string>();
+        if (storage.VolumeTotalBytes > 0)
+        {
+            var storagePercent = storage.VolumeUsedBytes * 100d / storage.VolumeTotalBytes;
+            verified.Add($"存储卷：{storagePercent:0.#}% used（{storage.VolumeFreeDisplay} 剩余）。");
+        }
+        else
+        {
+            unknown.Add("存储卷：容量或剩余空间未知，无法计算使用比例。");
+        }
+        verified.AddRange(new[]
+        {
+            $"上次完整性自检：{integrity.Summary}",
+            $"恢复可用性巡检：{inspection.LastStatusDisplay}；最近成功验证：{inspection.LastSuccessfulLocalDisplay}；下次计划：{inspection.NextDueLocalDisplay}",
+            $"保留清理隔离区：{quarantine.PendingCount} 个条目，占用 {FormatBytes(quarantine.OccupancyBytes)}，待恢复 {quarantine.RecoveryRequiredCount}。"
+        });
+
         if (!storage.BackupDirectoryAvailable)
             unknown.Add("备份仓库目录不可访问，路径状态未知，不能按 0 解释。");
         if (storage.MissingIndexedPathCount > 0)

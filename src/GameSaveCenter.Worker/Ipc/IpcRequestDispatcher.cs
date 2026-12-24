@@ -345,11 +345,12 @@ public sealed class IpcRequestDispatcher
         if (string.IsNullOrWhiteSpace(query.PlayniteId)) return new BackupVersionPageDto();
 
         if (!string.IsNullOrWhiteSpace(query.SearchText) || !string.IsNullOrWhiteSpace(query.ExactBackupId)
-            || query.CreatedFromUtc.HasValue || query.CreatedBeforeUtc.HasValue)
+            || query.CreatedFromUtc.HasValue || query.CreatedBeforeUtc.HasValue
+            || query.VersionType != BackupHistoryTypeFilter.All)
             return await _store.GetBackupVersionPageAsync(
                 query.PlayniteId, query.Limit, query.BeforeCreatedUtcKey, query.BeforeBackupId, token,
                 query.SearchText, query.CreatedFromUtc, query.CreatedBeforeUtc,
-                exactBackupId: query.ExactBackupId).ConfigureAwait(false);
+                exactBackupId: query.ExactBackupId, versionType: query.VersionType).ConfigureAwait(false);
 
         var page = await _store.GetBackupVersionPageAsync(
             query.PlayniteId,
@@ -718,6 +719,8 @@ public sealed class IpcRequestDispatcher
         using var lease = await AcquireGameOperationAsync(update.PlayniteId, token).ConfigureAwait(false);
         var matches=await _catalog.GetMatchesAsync(token).ConfigureAwait(false);
         if(!matches.TryGetValue(update.PlayniteId,out var match)||string.IsNullOrWhiteSpace(match.Name))throw new InvalidOperationException("Game is not matched to Ludusavi.");
+        if (update.Locked == false && await _store.GetLatestRestoreReuseAsync(update.PlayniteId, update.BackupId, token).ConfigureAwait(false) != null)
+            throw new WorkerOperationException("RESTORE_PROTECTION_PINNED", "该现有版本仍是已验证的恢复保护点，不能解锁。");
         var edited=await _ludusavi.EditBackupAsync(match.Name,update.BackupId,update.Comment,update.Locked,token).ConfigureAwait(false);
         if(!edited.Success)throw new InvalidOperationException(edited.ErrorMessage);
         await _backup.RefreshBackupHistoryAsync(update.PlayniteId,match.Name,token).ConfigureAwait(false);

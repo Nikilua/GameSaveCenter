@@ -56,7 +56,7 @@ public sealed partial class SqliteStateStore
             command.CommandText = @"SELECT COALESCE(p.policy_json,'') FROM games g
                 LEFT JOIN game_policies p ON p.playnite_id=g.playnite_id WHERE g.playnite_id=$id;";
             if (await command.ExecuteScalarAsync(token).ConfigureAwait(false) is not string json) return false;
-            var policy = string.IsNullOrWhiteSpace(json) ? new BackupPolicyDto()
+            var policy = string.IsNullOrWhiteSpace(json) ? CreateDefaultGamePolicy()
                 : JsonSerializer.Deserialize<BackupPolicyDto>(json, _json) ?? throw new JsonException("Invalid policy.");
             policy.Enabled = true;
             policy.BackupOnGameStop = true;

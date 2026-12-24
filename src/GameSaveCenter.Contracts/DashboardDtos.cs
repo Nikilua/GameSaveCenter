@@ -123,11 +123,12 @@ namespace GameSaveCenter.Contracts
         public string SourceDevice { get; set; } = string.Empty;
         public string OperatingSystem { get; set; } = string.Empty;
         public bool IsPreRestore { get; set; }
+        public bool IsReusedRestoreProtection { get; set; }
         /// <summary>Matches the retention planner's healthy restore-point safety floor.</summary>
         public bool IsHealthProtected => RestoreReadiness?.Status == RestoreReadinessStatus.Ready
             && FileCount > 0
             && TotalBytes > 0;
-        public bool IsRetentionProtected => IsLocked || IsPreRestore || IsHealthProtected;
+        public bool IsRetentionProtected => IsLocked || IsPreRestore || IsReusedRestoreProtection || IsHealthProtected;
         /// <summary>Resolved Ludusavi game backup directory plus this version's file name.</summary>
         public string ArchivePath { get; set; } = string.Empty;
         public RestoreReadinessDto? RestoreReadiness { get; set; }
@@ -136,7 +137,17 @@ namespace GameSaveCenter.Contracts
         public string CreatedFullDisplay => TimeDisplayFormatter.Full(CreatedUtc);
         public string CreatedRawUtcDisplay => TimeDisplayFormatter.RawUtc(CreatedUtc);
         public string SizeDisplay => FormatBytes(TotalBytes);
-        public string BackupTypeDisplay => IsPreRestore ? "恢复前快照" : "普通备份";
+        public BackupHistoryTypeFilter BackupHistoryType => IsPreRestore
+            ? BackupHistoryTypeFilter.PreRestore
+            : IsReusedRestoreProtection ? BackupHistoryTypeFilter.ReusedProtection : BackupHistoryTypeFilter.Ordinary;
+        public string BackupTypeDisplay => BackupHistoryTypeDisplay(BackupHistoryType);
+        public static string BackupHistoryTypeDisplay(BackupHistoryTypeFilter type) => type switch
+        {
+            BackupHistoryTypeFilter.PreRestore => "恢复前快照",
+            BackupHistoryTypeFilter.ReusedProtection => "复用保护版本",
+            BackupHistoryTypeFilter.Ordinary => "普通备份",
+            _ => "全部类型"
+        };
         public string ComparisonDisplay => $"{CreatedLocal:yyyy-MM-dd HH:mm} · {BackupTypeDisplay} · {BackupId}";
         public string ComparisonRelativeDisplay => $"{CreatedRelativeDisplay} · {BackupTypeDisplay} · {BackupId}";
         public string ComparisonFullDisplay => $"{CreatedFullDisplay} · {BackupTypeDisplay} · {BackupId}";
@@ -145,7 +156,14 @@ namespace GameSaveCenter.Contracts
         public string SourceDisplay => string.IsNullOrWhiteSpace(SourceDevice) ? "未知设备" : SourceDevice;
         public string OperatingSystemDisplay => string.IsNullOrWhiteSpace(OperatingSystem) ? "未知系统" : OperatingSystem;
         public string RestoreReadinessStatusDisplay => RestoreReadiness?.StatusDisplay ?? "未验证";
-        public string ProtectionAndReadinessDisplay => $"{LockStateDisplay} · {RestoreReadinessStatusDisplay}";
+        // A proven warning/failure must own the available space instead of being clipped
+        // after the lock state. Locking and restore readiness remain independent.
+        public string ProtectionAndReadinessDisplay => RestoreReadiness?.Status is RestoreReadinessStatus.Warning
+            or RestoreReadinessStatus.Corrupted or RestoreReadinessStatus.Unsupported or RestoreReadinessStatus.Failed
+            ? RestoreReadinessStatusDisplay
+            : $"{LockStateDisplay} · {RestoreReadinessStatusDisplay}";
+        public string ProtectionAndReadinessHelpDisplay =>
+            $"{LockStateDisplay} · {RestoreReadinessStatusDisplay}。{RestoreReadinessSummaryDisplay} {RetentionProtectionExplanationDisplay}";
         public string RetentionProtectionGlyphDisplay => IsRetentionProtected ? "✓" : "⚠";
         public string RetentionProtectionDisplay => IsLocked
             ? "已锁定保护"
@@ -154,7 +172,9 @@ namespace GameSaveCenter.Contracts
                 : IsHealthProtected
                     ? "健康恢复点保护"
                     : "未受保护";
-        public string RetentionProtectionExplanationDisplay => IsLocked
+        public string RetentionProtectionExplanationDisplay => IsReusedRestoreProtection
+            ? "此现有版本已核对字节并锁定用于恢复保护。不会作为新备份计数。"
+            : IsLocked
             ? "用户锁定：保留预览始终跳过；取消锁定并保存后，下一次预览才会按策略重新评估。"
             : IsPreRestore
                 ? "PreRestore 快照：由恢复保护流程保留，保留预览始终跳过。"
@@ -217,6 +237,7 @@ namespace GameSaveCenter.Contracts
     {
         public string PlayniteId { get; set; } = string.Empty;
         public string SearchText { get; set; } = string.Empty;
+        public BackupHistoryTypeFilter VersionType { get; set; } = BackupHistoryTypeFilter.All;
         public string ExactBackupId { get; set; } = string.Empty;
         public DateTime? CreatedFromUtc { get; set; }
         public DateTime? CreatedBeforeUtc { get; set; }

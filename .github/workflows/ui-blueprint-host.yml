@@ -413,11 +413,32 @@ jobs:
           Assert-GscNoActivePlayniteProcesses -Processes @(Get-GscPlayniteConflictingProcesses)
           $marker = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $PWD.Path -UserDataDir $profile -CreatedBy 'blueprint-host-ci'
           if (-not $marker.Created) { throw '验收配置必须是本次创建。' }
-          @{
+          $isolatedHostConfig = @{
             FirstTimeWizardComplete = $true
             DatabasePath = Join-Path $marker.Path 'library'
             AutoBackupEnabled = $false
-          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
+          }
+          if ($env:GSC_BLUEPRINT_STAGE -ceq 'after-wide') {
+            # Pinned Playnite 10.56 raises an administrator warning at startup on GitHub's
+            # elevated Windows VM; its modal owner blocks actual native mouse routing.
+            # Set the preference only in this freshly marked synthetic wide-audit profile.
+            if (-not $IsWindows -or $env:GITHUB_ACTIONS -cne 'true' -or
+                $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:GITHUB_REPOSITORY -cne 'Nikilua/GameSaveCenter' -or
+                $env:GITHUB_EVENT_NAME -cne 'pull_request' -or $env:GITHUB_HEAD_REF -cne 'dot/ui-blueprint-20261215' -or
+                $env:GITHUB_BASE_REF -cne 'main' -or $env:GSC_BLUEPRINT_EXPECTED_SHA -notmatch '^[0-9a-f]{40}$' -or
+                $env:GSC_UI_AUDIT_COMMIT -cne $env:GSC_BLUEPRINT_EXPECTED_SHA) {
+              throw '管理员提示偏好只适用于通过身份核验的一次性托管 Windows 宽屏隔离配置。'
+            }
+            $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+            try {
+              $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+              if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+                $isolatedHostConfig['ShowElevatedRightsWarning'] = $false
+                Write-Host '仅为本次隔离 Playnite 配置不显示已确认的管理员启动提示；没有点击弹窗或更改权限。'
+              }
+            } finally { $identity.Dispose() }
+          }
+          $isolatedHostConfig | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $marker.Path 'config.json') -Encoding utf8NoBOM
           if ($env:GSC_BLUEPRINT_STAGE -in 'before', 'before-light-reduced', 'after', 'after-light-reduced', 'after-wide') {
             # Seed appearance preferences only in this synthetic plugin data folder.
             # 1 = Light, 2 = Dark. The audit replaces the empty Worker path with the isolated copy.
@@ -437,6 +458,8 @@ jobs:
             throw '缺少隔离历史数据夹具，不能把空库截图记作历史基线。'
           }
           $fixture = @{ SeedHistoryFixture = $true; SeedMediaFixture = $true }
+          # Only the existing same-repository wide Playnite matrix may arm OS input.
+          if ($env:GSC_BLUEPRINT_STAGE -eq 'after-wide') { $env:GSC_UI_AUDIT_REAL_PICKER_POINTER = '1' }
           & ./scripts/real-host-audit.ps1 -Configuration Release -Output $evidence -UserDataDir $profile `
             -PlayniteExecutable $env:GSC_BLUEPRINT_HOST_EXE -TestTempRoot $temp -SeedSyntheticLibrary `
             -SyntheticLibraryCount 64 -SkipInstallTests @fixture
@@ -542,6 +565,61 @@ jobs:
           } finally {
             $proof | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $out -Encoding utf8
           }
+      - name: 核对隔离 Playnite 顶部选框的 Windows 输入
+        if: always() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $PWD 'artifacts/ui-qa/blueprint-host'
+          foreach ($size in '620x500','1280x800','1600x900') {
+            $report = Get-Content -LiteralPath (Join-Path $evidence "picker-native-$size.json") -Raw | ConvertFrom-Json
+            if ($report.Status -ne 'passed' -or $report.Commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or
+                $report.WindowHandle -eq 0 -or $report.Input -ne 'Windows SendInput; not physical hardware') {
+              throw "顶部选框真实 Windows 输入未通过：$size。"
+            }
+            $targets = @($report.Rows | Where-Object { $_.OpenCount -eq 1 -and $_.SearchFocused -and $_.EscapeRestoredFocus })
+            if (($targets.stage -join ',') -ne 'icon,title,platform,center-gap,arrow,left-edge,right-edge' -or
+                -not ($report.Rows | Where-Object CommandSearchFocused)) {
+              throw "真实输入点、Esc 回焦或独立命令搜索证据不足：$size。"
+            }
+            if ($size -eq '1600x900' -and -not ($report.Rows | Where-Object IndependentNavigation)) {
+              throw '宽屏独立通知入口未验。'
+            }
+            if ((Get-Item -LiteralPath (Join-Path $evidence "picker-native-$size-open.png")).Length -le 8) {
+              throw "选框实际绘制证据缺失：$size。"
+            }
+          }
+      # Reuse the two existing parallel theme jobs. Each art mode has one
+      # fresh serial profile; keep root/dual-SDK validation unchanged.
+      - name: 独立 Playnite 历史图片改后（游戏背景、封面及版本截图）
+        if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
+        shell: pwsh
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode full -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after
+      - name: 独立 Playnite 历史图片改后（只有游戏封面）
+        if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
+        shell: pwsh
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode cover-only -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after
+      - name: 独立 Playnite 历史图片改后（同一游戏无图）
+        if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
+        shell: pwsh
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode none -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after
+      - name: 独立 Playnite 历史图片改后（有图但关闭游戏背景偏好）
+        if: "!cancelled() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'"
+        shell: pwsh
+        run: ./scripts/tests/Test-HostedHistoryVisualArt.ps1 -Mode full -Theme $env:GSC_BLUEPRINT_WIDE_THEME -Phase after -DisableHistoryGameArtwork
+      - name: 单独保留历史图片改后证据（包括失败；不受选框门禁影响）
+        if: always() && env.GSC_BLUEPRINT_STAGE == 'after-wide' && steps.wide-display.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-history-v1-after-${{ matrix.stage }}-attempt-${{ github.run_attempt }}
+          path: |
+            artifacts/ui-qa/blueprint-history-art/full-after/
+            artifacts/ui-qa/blueprint-history-art/cover-only-after/
+            artifacts/ui-qa/blueprint-history-art/none-after/
+            artifacts/ui-qa/blueprint-history-art/full-after-art-disabled/
+            artifacts/ui-qa/blueprint-history-art/*-after*-startup-failure-*.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: 在全新配置运行仓库根目录一键构建安装入口
         if: matrix.stage == 'root-entry'
         shell: pwsh
@@ -971,6 +1049,47 @@ jobs:
         with:
           name: GameSaveCenter-blueprint-round3-dual-restore
           path: artifacts/round3-dual-restore-*/**
+          if-no-files-found: warn
+          retention-days: 7
+      - name: 两目录当前存档等于 v2 时安全恢复 v1，重启后撤销
+        if: ${{ !cancelled() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request' }}
+        timeout-minutes: 9
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $artifacts = Join-Path $PWD 'artifacts'
+          $package = Join-Path $artifacts 'GameSaveCenter_66e9f2d7-67bb-43ef-b62a-b8e60734fcec'
+          $ludusavi = Join-Path $env:RUNNER_TEMP 'gsc-blueprint-ludusavi-v0.31.0-win64.zip'
+          if (@(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round4-equal-restore-*').Count -ne 0) {
+            throw '等于 v2 的恢复探针需要全新隔离证据。'
+          }
+          & pwsh -NoProfile -File ./scripts/tests/Test-HostedBackupHistoryRestore.ps1 -Round4EqualCurrentRestore -PlayniteArchive $env:GSC_BLUEPRINT_HOST_ARCHIVE -LudusaviArchive $ludusavi -PackageDirectory $package
+          if ($LASTEXITCODE -ne 0) { throw '未实证 v2 相等时的恢复、重启及撤销，见两阶段原始结果。' }
+          $output = @(Get-ChildItem -LiteralPath $artifacts -Directory -Filter 'round4-equal-restore-*')
+          if ($output.Count -ne 1) { throw '等于 v2 的恢复没有唯一证据。' }
+          $runner = Get-Content -LiteralPath (Join-Path $output[0].FullName 'runner.json') -Raw | ConvertFrom-Json
+          $before = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round4-equal-restore-before.json') -Raw | ConvertFrom-Json
+          $after = Get-Content -LiteralPath (Join-Path $output[0].FullName 'round4-equal-restore-after.json') -Raw | ConvertFrom-Json
+          if ($runner.Commit -ne $env:GSC_BLUEPRINT_EXPECTED_SHA -or $runner.Result -ne 'passed' -or
+              $runner.Phases.before.Shutdown -ne 'graceful' -or $runner.Phases.after.Shutdown -ne 'graceful' -or
+              $runner.Phases.before.Launch.ProcessId -eq $runner.Phases.after.Launch.ProcessId -or
+              $runner.Phases.before.Worker.ProcessId -eq $runner.Phases.after.Worker.ProcessId -or
+              $before.A -ne $after.A -or $before.B -ne $after.B -or $before.A -eq $before.B -or
+              $before.Status -ne 'passed' -or $after.Status -ne 'passed' -or
+              $before.CanonicalZipCountBeforeUndo -ne 2 -or $after.CanonicalZipCountBeforeUndo -ne 2 -or
+              $before.ReusedProtectionId -ne $after.ReusedProtectionId -or
+              $before.BackupSHA256 -ne $after.BackupSHA256 -or $before.SecondBackupSHA256 -ne $after.SecondBackupSHA256 -or
+              $before.RestoredFirstSHA256 -ne $before.OriginalFirstSHA256 -or $before.RestoredSecondSHA256 -ne $before.OriginalSecondSHA256 -or
+              $before.VersionTwoFirstSHA256 -ne $after.UndoneFirstSHA256 -or $before.VersionTwoSecondSHA256 -ne $after.UndoneSecondSHA256 -or
+              $before.OtherGameSHA256 -ne $after.OtherGameFinalSHA256 -or $runner.Images.Count -ne 10) {
+            throw '缺少锁定复用、正常重启、原 ZIP、真实撤销或两个目录的字节证据。'
+          }
+      - name: 保留当前等于 v2 的恢复与重启证据（包括失败）
+        if: always() && matrix.stage == 'backup-smoke' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameSaveCenter-blueprint-round4-equal-restore
+          path: artifacts/round4-equal-restore-*/**
           if-no-files-found: warn
           retention-days: 7
       - name: 第三轮冷进程到首个可用动作（合成馆藏）

@@ -118,6 +118,11 @@ public sealed class MaintenanceActionItem
     public string LastAttemptFullDisplay { get; set; } = string.Empty;
     public string LedgerUpdatedFullDisplay { get; set; } = string.Empty;
     public string NextAttemptFullDisplay { get; set; } = string.Empty;
+    public bool IsRoutineHealthSummaryCompact { get; set; }
+    public bool HealthScheduleEnabled { get; set; } = true;
+    public string VisibleTimingDisplay => ActionKind == MaintenanceActionKind.HealthInspection && !HealthScheduleEnabled
+        ? $"最近完成：{LastAttemptDisplay} · 最近成功：{LastVerifiedDisplay} · 自动巡检已停用"
+        : TimingDisplay;
     public string TimingDisplay => ActionKind switch
     {
         MaintenanceActionKind.CloudTransfer => $"上次尝试：{LastAttemptDisplay} · 下次尝试：{NextAttemptDisplay}",
@@ -216,7 +221,10 @@ public sealed partial class DashboardViewModel
                 CloudTransferItems);
             var cloudCount = cloudMerge.GetEffectiveAttentionCount(Snapshot.CloudTransfers?.AttentionCount ?? 0);
             var quarantineCount = retentionQuarantineTotalCount;
-            return $"恢复巡检：{Snapshot.HealthInspection?.LastStatusDisplay ?? "尚未运行"} · 云端待处理：{cloudCount} · 隔离账本：{quarantineCount} 项";
+            var inspection = Snapshot.HealthInspection;
+            var inspectionActivity = inspection == null ? "尚未取得状态" : inspection.IsRunning ? "巡检中" : "当前未运行";
+            var schedule = inspection?.Enabled == false ? "（自动已停用）" : string.Empty;
+            return $"恢复巡检：{inspectionActivity}{schedule} · 云端待处理：{cloudCount} · 隔离账本：{quarantineCount} 项";
         }
     }
 
@@ -250,12 +258,22 @@ public sealed partial class DashboardViewModel
     internal static MaintenanceActionItem BuildHealthInspectionAction(HealthInspectionStateDto inspection)
     {
         const string scheduleDisabled = "巡检已停用";
+        // An active attempt and the preceding completed outcome are different.
+        // Some Worker snapshots only expose "Running" while retaining the completion time.
+        // That timestamp does not tell us whether the completed attempt succeeded.
+        var status = inspection.IsRunning && !inspection.LastCompletedUtc.HasValue
+            ? "巡检中"
+            : inspection.LastStatus == "Running"
+                ? "最近结果未提供"
+                : inspection.LastStatusDisplay;
         return new MaintenanceActionItem
         {
             ItemId = "health-inspection",
             CategoryDisplay = "恢复巡检",
             Title = "恢复可用性巡检",
-            StatusDisplay = inspection.LastStatusDisplay,
+            StatusDisplay = status,
+            HealthScheduleEnabled = inspection.Enabled,
+            IsRoutineHealthSummaryCompact = !inspection.IsRunning && inspection.LastStatus is "NeverRun" or "Ready" or "UpToDate" or "NoBackups",
             Detail = string.IsNullOrWhiteSpace(inspection.LastSummary) ? "尚未记录巡检摘要。" : inspection.LastSummary,
             LastVerifiedDisplay = inspection.LastSuccessfulRelativeDisplay,
             LastVerifiedFullDisplay = inspection.LastSuccessfulFullDisplay,
@@ -455,5 +473,7 @@ public sealed partial class DashboardViewModel
            && left.OriginalPathDisplay == right.OriginalPathDisplay
            && left.QuarantinePathDisplay == right.QuarantinePathDisplay
            && left.TimingDisplay == right.TimingDisplay
-           && left.TimingFullDisplay == right.TimingFullDisplay;
+           && left.TimingFullDisplay == right.TimingFullDisplay
+           && left.IsRoutineHealthSummaryCompact == right.IsRoutineHealthSummaryCompact
+           && left.HealthScheduleEnabled == right.HealthScheduleEnabled;
 }

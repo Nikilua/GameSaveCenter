@@ -61,7 +61,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
         internal RestoreConfirmationDetails(string gameName, BackupVersionDto backup, RestoreConfirmationPreviewDto? preview)
         {
             this.preview = preview ?? new RestoreConfirmationPreviewDto();
-            Current = $"{gameName}\n执行前会确认游戏已关闭，并创建和锁定当前存档的 PreRestore 快照。";
+            Current = $"{gameName}\n执行前会确认游戏已关闭，先创建并锁定 PreRestore 快照，或仅复用经核验一致且已锁定的现有版本。";
             Target = $"{backup.CreatedFullDisplay} · {backup.BackupTypeDisplay}\n{backup.BackupId}\n"
                 + $"{backup.SourceDisplay} · {backup.OperatingSystemDisplay} · {backup.LockStateDisplay}\n"
                 + $"可恢复性：{backup.RestoreReadinessStatusDisplay}\n{backup.RestoreReadinessSummaryDisplay}";

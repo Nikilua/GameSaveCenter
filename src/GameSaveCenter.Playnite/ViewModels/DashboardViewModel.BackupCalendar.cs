@@ -149,10 +149,10 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void SelectBackupCalendarDay(DateTime day)
         {
+            // An exact local day combines with the current text and type filters.
+            ResetBackupHistorySearch();
             ClearBackupCalendarSelection();
             BackupHistoryRange = BackupHistoryDateRange.All;
-            BackupHistorySearchText = string.Empty;
-            ResetBackupHistorySearch();
             backupHistoryCalendarDay = day.Date;
             UpdateBackupCalendarDayStates();
             OnPropertyChanged(nameof(BackupHistoryHasActiveRange));

@@ -172,8 +172,9 @@ namespace GameSaveCenter.Playnite.ViewModels
         private string pathRemapSummary = "尚未执行路径迁移。";
         private PathRemapPreviewDto pathRemapPreview = new PathRemapPreviewDto();
         private string taskReconcileSummary = "尚未协调中断任务。";
-        private StorageAnalysisDto storageAnalysis = new StorageAnalysisDto { Summary = "尚未分析备份存储。" };
+        private StorageAnalysisDto storageAnalysis = CreatePendingStorageAnalysis();
         private RetentionSimulationPreviewDto retentionSimulation = new RetentionSimulationPreviewDto { Summary = "尚未生成全局保留预览。" };
+        private bool retentionSimulationRefreshFailed;
         private RetentionScenarioComparisonDto retentionScenarioComparison = new RetentionScenarioComparisonDto();
         private RetentionScenarioGameSummaryDto? selectedRetentionScenarioGame;
         private CancellationTokenSource? retentionScenarioComparisonCancellation;
@@ -361,7 +362,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             ValidateCommand = new RelayCommand(_ => Run(ValidateAsync), _ => !IsBusy && SelectedGame != null && SelectedGame.LudusaviMatched);
             RestoreCommand = new RelayCommand(_ => Run(RestoreAsync), _ => !IsBusy && SelectedGame != null && SelectedBackup != null && Snapshot.LudusaviAvailable);
             ValidateRestoreReadinessCommand = new RelayCommand(_ => Run(ValidateRestoreReadinessAsync), _ => !IsBusy && SelectedGame != null && SelectedBackup != null);
-            UndoRestoreCommand = new RelayCommand(_ => Run(UndoRestoreAsync), _ => !IsBusy && SelectedGame != null && Backups.Any(x => x.IsPreRestore));
+            UndoRestoreCommand = new RelayCommand(_ => Run(UndoRestoreAsync), _ => !IsBusy
+                && RestoreProtectionUiPolicy.HasUndoCandidate(SelectedGame?.PlayniteId, Backups));
             LoadDetailsCommand = new RelayCommand(_ => Run(() => LoadDetailsAsync(true)), _ => !IsBusy && SelectedGame != null);
             SavePolicyCommand = new RelayCommand(_ => Run(SavePolicyAsync), _ => !IsBusy && SelectedGame != null);
             CancelPolicyDraftCommand = new RelayCommand(_ => CancelPolicyDraft(), _ => !IsBusy && HasSelectedGamePolicyChanges);
@@ -380,7 +382,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             SwapCompareBackupCommand = new RelayCommand(_ => Run(SwapAndCompareBackupAsync), _ => !IsBusy && SelectedGame != null && CanCompareSelectedBackups && LastBackupDiff != null);
             LoadMoreDiffPathsCommand = new RelayCommand(_ => LoadMoreDiffPaths(), _ => !IsBusy && DiffPathHasMore);
             ClearDiffPathFiltersCommand = new RelayCommand(_ => ClearDiffPathFilters(), _ => !IsBusy && (!string.IsNullOrWhiteSpace(DiffPathSearchText) || !string.Equals(DiffPathKindFilter, "全部", StringComparison.Ordinal)));
-            PreviewRetentionCommand = new RelayCommand(_ => Run(PreviewRetentionAsync), _ => !IsBusy && SelectedGame != null && Backups.Count > 0);
+            PreviewRetentionCommand = new RelayCommand(_ => Run(PreviewRetentionAsync), _ => CanRequestRetentionPreview());
             AddMediaSourceCommand = new RelayCommand(_ => Run(AddMediaSourceAsync), _ => !IsBusy && SelectedGame != null);
             PreviewMediaSourceCommand = new RelayCommand(_ => Run(PreviewMediaSourceAsync), _ => !IsBusy && !string.IsNullOrWhiteSpace(CustomMediaSourcePath));
             UpdateMediaSourceCommand = new RelayCommand(value => Run(() => UpdateMediaSourceAsync(value as MediaSourceRuleDto)), _ => !IsBusy);
@@ -1091,8 +1093,34 @@ namespace GameSaveCenter.Playnite.ViewModels
         public string PathRemapSummary { get => pathRemapSummary; private set => SetValue(ref pathRemapSummary, value); }
         public PathRemapPreviewDto PathRemapPreview { get => pathRemapPreview; private set => SetValue(ref pathRemapPreview, value ?? new PathRemapPreviewDto()); }
         public string TaskReconcileSummary { get => taskReconcileSummary; private set => SetValue(ref taskReconcileSummary, value); }
-        public StorageAnalysisDto StorageAnalysis { get => storageAnalysis; private set => SetValue(ref storageAnalysis, value ?? new StorageAnalysisDto()); }
-        public RetentionSimulationPreviewDto RetentionSimulation { get => retentionSimulation; private set => SetValue(ref retentionSimulation, value ?? new RetentionSimulationPreviewDto()); }
+        public StorageAnalysisDto StorageAnalysis { get => storageAnalysis; private set => SetValue(ref storageAnalysis, value ?? CreatePendingStorageAnalysis()); }
+        private static StorageAnalysisDto CreatePendingStorageAnalysis() => new StorageAnalysisDto
+        {
+            CheckedUtc = default,
+            Summary = "尚未分析备份存储。"
+        };
+        public RetentionSimulationPreviewDto RetentionSimulation
+        {
+            get => retentionSimulation;
+            private set
+            {
+                var next = value ?? new RetentionSimulationPreviewDto();
+                if (ReferenceEquals(retentionSimulation, next)) return;
+                SetValue(ref retentionSimulation, next);
+                OnPropertyChanged(nameof(SavePolicyLibraryReleaseDisplay));
+                OnPropertyChanged(nameof(HasMaintenanceRetentionSimulation));
+                OnPropertyChanged(nameof(MaintenanceRetentionSimulationStatus));
+            }
+        }
+
+        public bool HasMaintenanceRetentionSimulation => !string.IsNullOrWhiteSpace(RetentionSimulation.PreviewId);
+        public string MaintenanceRetentionSimulationStatus => retentionSimulationRefreshFailed
+            ? HasMaintenanceRetentionSimulation
+                ? "重新计算失败；下方仍是上次的全库预览，不是本次结果。"
+                : "全库清理预览读取失败。请重新计算。"
+            : HasMaintenanceRetentionSimulation
+                ? "全库估算 · 预览不清理归档。"
+                : "尚未生成全库清理预览。";
         public RetentionScenarioDraft RetentionScenarioInput { get; } = new RetentionScenarioDraft();
         public RetentionScenarioComparisonDto RetentionScenarioComparison { get => retentionScenarioComparison; private set => SetValue(ref retentionScenarioComparison, value ?? new RetentionScenarioComparisonDto()); }
         public bool IsRetentionScenarioComparisonRunning
@@ -1169,7 +1197,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                || !string.Equals(TaskStatusFilter, "全部", StringComparison.Ordinal)
                || !string.Equals(TaskTypeFilter, "全部", StringComparison.Ordinal)
                || !string.Equals(TaskGameFilter, "全部", StringComparison.Ordinal)
-               || !string.IsNullOrWhiteSpace(taskNavigationGameName)
+               || HasTaskNavigationTarget
                || !string.Equals(TaskHistoryRange, "全部时间", StringComparison.Ordinal);
 
         public bool TaskHasActiveFilters
@@ -1183,7 +1211,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 if (!string.Equals(TaskStatusFilter, "全部", StringComparison.Ordinal)) active.Add($"状态：{TaskStatusFilter}");
                 if (!string.Equals(TaskTypeFilter, "全部", StringComparison.Ordinal)) active.Add($"类型：{TaskTypeFilter}");
                 if (!string.Equals(TaskGameFilter, "全部", StringComparison.Ordinal)) active.Add($"游戏：{TaskGameFilter}");
-                if (!string.IsNullOrWhiteSpace(taskNavigationGameName)) active.Add($"诊断目标：{taskNavigationGameName}");
+                if (HasTaskNavigationTarget) active.Add($"诊断目标：{TaskNavigationDisplayName}");
                 if (!string.Equals(TaskHistoryScope, "最近任务", StringComparison.Ordinal)) active.Add(TaskHistoryScope);
                 if (!string.Equals(TaskHistoryRange, "全部时间", StringComparison.Ordinal)) active.Add(TaskHistoryRange);
                 return TaskHasActiveFilters ? "当前：" + string.Join(" · ", active) : "当前未设置额外条件";
@@ -1284,12 +1312,17 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
         }
 
-        public bool HasTaskNavigationTarget => !string.IsNullOrWhiteSpace(taskNavigationGameName);
+        public bool HasTaskNavigationTarget => TaskNavigationScope.IsActive(taskNavigationGameId, taskNavigationGameName);
+
+        private string TaskNavigationDisplayName
+            => string.IsNullOrWhiteSpace(taskNavigationGameName) ? taskNavigationGameId : taskNavigationGameName;
 
         public string TaskNavigationSourceSummary
-            => HasTaskNavigationTarget
-                ? $"已带入游戏“{taskNavigationGameName}”的诊断条件。清除后仅移除该条件，保留搜索、状态、类型和时间筛选。"
-                : string.Empty;
+            => !HasTaskNavigationTarget
+                ? string.Empty
+                : $"诊断目标：“{TaskNavigationDisplayName}”"
+                    + (string.IsNullOrWhiteSpace(taskNavigationGameId) ? " · 仅按诊断名称浏览，未核定游戏 ID。" : " · 仅匹配已核定的游戏 ID。")
+                    + "清除只移除此条件，保留其他筛选。";
 
         private void ClearTaskNavigationTargetIfUserChangedFilter()
         {
@@ -1413,6 +1446,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => selectedTrainerRelease;
             set { SetValue(ref selectedTrainerRelease,value); RaiseCommandStates(); }
         }
+        // Populated only by the verified hosted synthetic media probe and removed
+        // synchronously in its finally. Nothing is retained or logged in normal use.
+        internal Action<string>? HostedGameSelectionPhaseForAudit { get; set; }
+        private void TraceHostedGameSelectionPhase(string phase) => HostedGameSelectionPhaseForAudit?.Invoke(phase);
+
         public GameStatusDto SelectedGame
         {
             get => gamePicker.SelectedGame!;
@@ -1420,7 +1458,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 if (!string.Equals(gamePicker.SelectedGame?.PlayniteId, value?.PlayniteId, StringComparison.OrdinalIgnoreCase))
                     ResetRestorePlanMappingPreview();
+                TraceHostedGameSelectionPhase("setter-restore-plan-invalidated");
                 gamePicker.SelectGame(value);
+                TraceHostedGameSelectionPhase("setter-game-picker-returned");
             }
         }
         public ImageSource SelectedGameIcon
@@ -1431,17 +1471,33 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ImageSource? SelectedGameBackground
         {
             get => selectedGameBackground;
-            private set => SetValue(ref selectedGameBackground, value);
+            private set
+            {
+                if (!ReferenceEquals(selectedGameBackground, value))
+                    SetValue(ref selectedGameBackground, value);
+            }
         }
+        // The History-specific cover and background use independent SDK sources, but
+        // still respect the existing preference that stops decorative artwork decoding.
+        public bool IsHistoryGameArtworkEnabled => selectedGameBackgroundPreferenceApplied;
+
         public Brush? SelectedGameBackgroundAmbientBrush
         {
             get => selectedGameBackgroundAmbientBrush;
-            private set => SetValue(ref selectedGameBackgroundAmbientBrush, value);
+            private set
+            {
+                if (!ReferenceEquals(selectedGameBackgroundAmbientBrush, value))
+                    SetValue(ref selectedGameBackgroundAmbientBrush, value);
+            }
         }
         public bool HasSelectedGameBackgroundAmbientMaterial
         {
             get => hasSelectedGameBackgroundAmbientMaterial;
-            private set => SetValue(ref hasSelectedGameBackgroundAmbientMaterial, value);
+            private set
+            {
+                if (hasSelectedGameBackgroundAmbientMaterial != value)
+                    SetValue(ref hasSelectedGameBackgroundAmbientMaterial, value);
+            }
         }
 
         /// <summary>
@@ -1493,6 +1549,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                     SetDefaultComparisonSelection(value);
                 }
                 SyncBackupEditor(value, sameBackup);
+                OnPropertyChanged(nameof(CanEditSelectedBackupLock));
+                OnPropertyChanged(nameof(BackupProtectionExplanationDisplay));
                 if (!sameBackup) RefreshBackupCover();
                 OnPropertyChanged(nameof(RestoreAvailabilityHint));
                 OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));
@@ -1575,7 +1633,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
         }
         public bool HasBackupMetadataChanges => backupCommentDirty || backupLockDirty;
-        public string BackupProtectionExplanationDisplay => LockSelectedBackup
+        public bool CanEditSelectedBackupLock => SelectedBackup?.IsReusedRestoreProtection != true;
+        public string BackupProtectionExplanationDisplay => SelectedBackup is { IsReusedRestoreProtection: true } protection
+            ? protection.RetentionProtectionExplanationDisplay + " 仍用作恢复保护时不能解锁。"
+            : LockSelectedBackup
             ? "当前草稿已锁定：保留预览会始终跳过此版本；取消锁定并保存后，下一次预览才会按策略重新评估。"
             : "当前草稿未锁定：保留预览会按当前策略评估；如需长期保留，请勾选锁定并保存。";
         public MediaItemDto SelectedMedia
@@ -1624,7 +1685,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void SyncBackupEditor(BackupVersionDto? value, bool preserveDirtyFields)
         {
             var applyComment = !preserveDirtyFields || !backupCommentDirty;
-            var applyLock = !preserveDirtyFields || !backupLockDirty;
+            var applyLock = value?.IsReusedRestoreProtection == true || !preserveDirtyFields || !backupLockDirty;
             applyingEditorSelection = true;
             try
             {
@@ -1787,7 +1848,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         public bool DiffPathHasMore { get => diffPathHasMore; private set => SetValue(ref diffPathHasMore, value); }
         public string DiffPathFilterSummary { get => diffPathFilterSummary; private set => SetValue(ref diffPathFilterSummary, value); }
         public string DiffUnknownSummary { get => diffUnknownSummary; private set => SetValue(ref diffUnknownSummary, value); }
-        public string RetentionSummary { get => retentionSummary; private set => SetValue(ref retentionSummary, value); }
+        public string RetentionSummary
+        {
+            get => RetentionPreviewMatchesSelection && !string.IsNullOrWhiteSpace(retentionSummary)
+                ? retentionSummary : "尚未预览此游戏的保留策略。";
+            private set => SetValue(ref retentionSummary, value);
+        }
         public IReadOnlyList<BackupPolicyDiffEntry> SelectedGamePolicyDiffEntries
             => SelectedGame == null || selectedGamePolicyBaseline == null
                 ? Array.Empty<BackupPolicyDiffEntry>()
@@ -1923,7 +1989,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
         }
         public bool CanCompareSelectedBackups => IsValidComparisonSelection(CompareLeftBackup, CompareRightBackup);
-        public RetentionPreviewDto? LastRetentionPreview { get => lastRetentionPreview; private set => SetValue(ref lastRetentionPreview, value); }
+        public RetentionPreviewDto? LastRetentionPreview
+        {
+            get => RetentionPreviewMatchesSelection ? lastRetentionPreview : null;
+            private set => SetValue(ref lastRetentionPreview, value);
+        }
         public BackupPolicyTemplateDto SelectedPolicyTemplate
         {
             get => selectedPolicyTemplate;
@@ -3129,6 +3199,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     else
                     {
                         SubscribeSelectedGamePolicy(SelectedGame);
+                        NotifyV3SavePolicyContext();
                         OnPropertyChanged(nameof(SelectedGamePolicyDiffEntries));
                         OnPropertyChanged(nameof(HasSelectedGamePolicyChanges));
                         OnPropertyChanged(nameof(SelectedGamePolicyDiffSummary));
@@ -3360,13 +3431,14 @@ namespace GameSaveCenter.Playnite.ViewModels
             RaiseCommandStates();
         }
 
-        private void UpdateSelectedGamePolicyBaseline(GameStatusDto? game)
+        private void UpdateSelectedGamePolicyBaseline(GameStatusDto? game, BackupPolicyDto? savedPolicy = null)
         {
             selectedGamePolicyId = game?.PlayniteId;
             selectedGamePolicyBaseline = game == null
                 ? null
-                : GameSaveCenter.Core.Services.BackupPolicyTemplateCatalog.ClonePolicy(game.Policy);
+                : GameSaveCenter.Core.Services.BackupPolicyTemplateCatalog.ClonePolicy(savedPolicy ?? game.Policy);
             SubscribeSelectedGamePolicy(game);
+            NotifyV3SavePolicyContext();
             OnPropertyChanged(nameof(SelectedGamePolicyDiffEntries));
             OnPropertyChanged(nameof(HasSelectedGamePolicyChanges));
             OnPropertyChanged(nameof(SelectedGamePolicyDiffSummary));
@@ -3389,6 +3461,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                 LudusaviMatched = source.LudusaviMatched,
                 LudusaviName = source.LudusaviName,
                 LastBackupUtc = source.LastBackupUtc,
+                LastStartedBackupUtc = source.LastStartedBackupUtc,
+                LastStartedBackupState = source.LastStartedBackupState,
+                EnabledManagedSaveRuleCount = source.EnabledManagedSaveRuleCount,
+                HasExplicitBackupPolicy = source.HasExplicitBackupPolicy,
                 LastVerifiedBackupUtc = source.LastVerifiedBackupUtc,
                 ProtectionRule = source.ProtectionRule,
                 ProtectionRuleReason = source.ProtectionRuleReason,
@@ -3648,13 +3724,33 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private async Task RefreshRetentionSimulationAsync()
         {
-            var result = await plugin.RequestAsync<RetentionSimulationPreviewDto>(MessageTypes.PreviewRetentionSimulation, new { }, TimeSpan.FromMinutes(3));
+            RetentionSimulationPreviewDto result;
+            try
+            {
+                result = await plugin.RequestAsync<RetentionSimulationPreviewDto>(MessageTypes.PreviewRetentionSimulation, new { }, TimeSpan.FromMinutes(3));
+            }
+            catch (Exception ex) when (!(ex is OperationCanceledException))
+            {
+                ApplyOnUi(NoteRetentionSimulationRefreshFailure);
+                throw;
+            }
+
             ApplyOnUi(() =>
             {
+                var hadFailure = retentionSimulationRefreshFailed;
+                retentionSimulationRefreshFailed = false;
                 RetentionSimulation = result;
+                if (hadFailure) OnPropertyChanged(nameof(MaintenanceRetentionSimulationStatus));
                 StatusMessage = result.Summary;
                 RaiseCommandStates();
             });
+        }
+
+        private void NoteRetentionSimulationRefreshFailure()
+        {
+            if (retentionSimulationRefreshFailed) return;
+            retentionSimulationRefreshFailed = true;
+            OnPropertyChanged(nameof(MaintenanceRetentionSimulationStatus));
         }
 
         private async Task CompareRetentionScenarioAsync()
@@ -3898,12 +3994,6 @@ namespace GameSaveCenter.Playnite.ViewModels
                 Cursor = cursor ?? string.Empty,
                 Search = TaskSearchText,
                 ExactTaskId = restoringNavigationTaskSelection ? pendingNavigationTaskId : string.Empty,
-                // A finding route is an additional, transient target. Keep the user's
-                // visible game/search/type/time filters intact while narrowing the server
-                // query to the diagnostic game when its name is available.
-                GameName = !string.IsNullOrWhiteSpace(taskNavigationGameName)
-                    ? taskNavigationGameName
-                    : TaskGameFilter == "全部" ? string.Empty : TaskGameFilter,
                 TaskType = TaskTypeFilter == "全部" ? string.Empty : TaskTypeFilter switch
                 {
                     "存档备份" => "Backup",
@@ -3925,6 +4015,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                     _ => new List<TaskState>()
                 }
             };
+            // Match both pages and counts in the Worker, without constraining a
+            // verified game's historic rows to its current display name.
+            TaskNavigationScope.ApplyToQuery(query, taskNavigationGameId, taskNavigationGameName, TaskGameFilter);
             var today = DateTime.Today;
             DateTime? start = taskHistoryRange switch
             {
@@ -4418,11 +4511,16 @@ namespace GameSaveCenter.Playnite.ViewModels
                     });
                     try
                     {
+                        TraceHostedGameSelectionPhase("start-media-first-ipc-call");
                         var mediaLoadTimer = Stopwatch.StartNew();
                         var mediaTask = plugin.RequestAsync<MediaPageDto>(MessageTypes.ListMediaPage, BuildMediaQuery(id, string.Empty), cancellationToken: cancellationToken);
+                        TraceHostedGameSelectionPhase("media-page-request-returned");
                         var sourcesTask = plugin.RequestAsync<MediaSourceRuleDto[]>(MessageTypes.ListMediaSources, new GameQueryDto { PlayniteId = id }, cancellationToken: cancellationToken);
+                        TraceHostedGameSelectionPhase("media-sources-request-returned");
                         var summaryTask = plugin.RequestAsync<MediaStorageSummaryDto>(MessageTypes.GetMediaSummary, new GameQueryDto { PlayniteId = id }, cancellationToken: cancellationToken);
+                        TraceHostedGameSelectionPhase("media-summary-request-returned");
                         var duplicateTask = LoadMediaDuplicateGroupsAsync(id, cancellationToken);
+                        TraceHostedGameSelectionPhase("media-all-requests-started-before-await");
                         await Task.WhenAll(mediaTask, sourcesTask, summaryTask, duplicateTask);
                         mediaLoadTimer.Stop();
                         if (!IsCurrentDetailsLoad(id, cancellationToken, requestGeneration, requestWorkspace)) return;
@@ -4907,19 +5005,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             var tool=SelectedGameTool;
             var closeWasUnsafe=tool.CloseOnGameExit&&!tool.CanTrackProcess;
             var adminWasUnsupported=tool.RequiresAdmin&&tool.LaunchKind==GameToolLaunchKind.ShellDocument;
-            var closeOnExit=tool.CanTrackProcess&&tool.CloseOnGameExit;
-            var requiresAdmin=tool.LaunchKind==GameToolLaunchKind.ShellDocument?false:tool.RequiresAdmin;
-            await plugin.RequestAsync<object>(MessageTypes.UpdateGameTool,new UpdateGameToolRequestDto
-            {
-                ToolId=tool.ToolId,Enabled=tool.Enabled,AutoStart=tool.AutoStart,LaunchTiming=tool.LaunchTiming,
-                LaunchDelaySeconds=Math.Max(0,Math.Min(300,tool.LaunchDelaySeconds)),CloseOnGameExit=closeOnExit,
-                RequiresAdmin=requiresAdmin,ActiveVersionId=tool.ActiveVersionId,
-                IfAlreadyRunning=tool.IfAlreadyRunning,RiskCategory=tool.RiskCategory,
-                AllowUnknownToolWithAntiCheat=tool.AllowUnknownToolWithAntiCheat,
-                DisplayName=tool.DisplayName?.Trim()??string.Empty,
-                WorkingDirectory=tool.ActiveVersion.WorkingDirectory??string.Empty,
-                Arguments=tool.ActiveVersion.Arguments??string.Empty
-            });
+            await plugin.RequestAsync<object>(MessageTypes.UpdateGameTool,CreateGameToolSettingsUpdate(tool));
             await LoadDetailsAsync();
             ConfirmSuccess(closeWasUnsafe
                 ? "设置已保存；该类型无法可靠跟踪进程，已自动关闭“随游戏退出关闭”"
@@ -5319,7 +5405,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             var policy = GameSaveCenter.Core.Services.BackupPolicyTemplateCatalog.ClonePolicy(selected.Policy);
             await plugin.RequestAsync<object>(MessageTypes.UpdateGamePolicy, new GamePolicyUpdateDto { PlayniteId = playniteId, Policy = policy });
             if (IsSelectedGame(playniteId))
-                UpdateSelectedGamePolicyBaseline(SelectedGame);
+            {
+                SelectedGame.HasExplicitBackupPolicy = true;
+                UpdateSelectedGamePolicyBaseline(SelectedGame, policy);
+            }
             ConfirmSuccess($"已保存 {gameName} 的游戏策略");
         }
 
@@ -5487,14 +5576,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             var gameId = SelectedGame?.PlayniteId ?? throw new InvalidOperationException("请先选择游戏。");
             var backupId = SelectedBackup?.BackupId ?? throw new InvalidOperationException("请先选择备份版本。");
             var comment = BackupComment;
-            var locked = LockSelectedBackup;
+            // The currently pinned version allows note changes, not changing its lock state.
+            bool? locked = CanEditSelectedBackupLock ? LockSelectedBackup : (bool?)null;
             await plugin.RequestAsync<object>(MessageTypes.UpdateBackupMetadata, new BackupMetadataUpdateDto { PlayniteId = gameId, BackupId = backupId, Comment = comment, Locked = locked });
             if (CurrentWorkspace == WorkspaceKind.Saves && IsSelectedGame(gameId))
             {
                 if (string.Equals(SelectedBackup?.BackupId, backupId, StringComparison.OrdinalIgnoreCase))
                 {
                     if (string.Equals(BackupComment, comment, StringComparison.Ordinal)) backupCommentDirty = false;
-                    if (LockSelectedBackup == locked) backupLockDirty = false;
+                    if (!locked.HasValue || LockSelectedBackup == locked.Value) backupLockDirty = false;
                 }
                 ApplyOnUi(ResetBackupHistorySearch);
                 await LoadDetailsAsync();
@@ -5715,13 +5805,30 @@ namespace GameSaveCenter.Playnite.ViewModels
             DiffComparedSummary = "尚未选择可比较的版本。";
         }
 
+        // Maintenance does not load the history page's Backups collection, and
+        // asking the Worker for an actual empty preview is valid and read-only.
+        internal bool CanRequestRetentionPreview()
+            => !IsBusy && !string.IsNullOrWhiteSpace(SelectedGame?.PlayniteId)
+                && (CurrentWorkspace == WorkspaceKind.Maintenance
+                    || (CurrentWorkspace == WorkspaceKind.Saves && Backups.Count > 0));
+
+        internal bool CanPublishRetentionPreview(WorkspaceKind requestedWorkspace, string gameId)
+            => !string.IsNullOrWhiteSpace(gameId)
+                && (requestedWorkspace == WorkspaceKind.Saves || requestedWorkspace == WorkspaceKind.Maintenance)
+                && CurrentWorkspace == requestedWorkspace
+                && IsSelectedGame(gameId);
+
         private async Task PreviewRetentionAsync()
         {
+            var requestedWorkspace = CurrentWorkspace;
             var gameId = SelectedGame?.PlayniteId ?? throw new InvalidOperationException("请先选择游戏。");
+            if (!CanPublishRetentionPreview(requestedWorkspace, gameId)) return;
             var preview = await plugin.RequestAsync<RetentionPreviewDto>(MessageTypes.PreviewRetention, new GameQueryDto { PlayniteId = gameId });
-            if (CurrentWorkspace != WorkspaceKind.Saves || !IsSelectedGame(gameId)) return;
+            if (!CanPublishRetentionPreview(requestedWorkspace, gameId)) return;
+            retentionPreviewGameId = gameId;
             LastRetentionPreview = preview;
             RetentionSummary = preview.Summary;
+            NotifyV3SavePolicyRetention();
         }
 
         private async Task RejectCandidateAsync()
@@ -5739,7 +5846,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             var backupLockState = backup.LockStateDisplay;
             var readinessStatus = backup.RestoreReadinessStatusDisplay;
             var readinessSummary = backup.RestoreReadinessSummaryDisplay;
-            return $"游戏：{gameName}\n版本：{backupCreatedRelative}（{backupCreatedFull}） · {backupType}\n来源：{backupSource} · {backupOperatingSystem}\n状态：{backupLockState} · 可恢复性：{readinessStatus}\n{readinessSummary}\n\n恢复前会先创建并锁定当前存档的 PreRestore 快照。请确认游戏、启动器和 MOD 管理器均已关闭。\n\n继续恢复选中的历史版本？";
+            return $"游戏：{gameName}\n版本：{backupCreatedRelative}（{backupCreatedFull}） · {backupType}\n来源：{backupSource} · {backupOperatingSystem}\n状态：{backupLockState} · 可恢复性：{readinessStatus}\n{readinessSummary}\n\n恢复前会先创建并锁定当前存档的 PreRestore 快照；若现有版本与当前存档一致，只有核验并确认锁定后才可复用。请确认游戏、启动器和 MOD 管理器均已关闭。\n\n继续恢复选中的历史版本？";
         }
 
         private async Task RestoreAsync()
@@ -5820,12 +5927,22 @@ namespace GameSaveCenter.Playnite.ViewModels
             var game = SelectedGame ?? throw new InvalidOperationException("请先选择游戏。");
             var gameId = game.PlayniteId;
             var gameName = game.Name;
+            if (!RestoreProtectionUiPolicy.HasUndoCandidate(gameId, Backups))
+            {
+                StatusMessage = "当前游戏没有已识别的恢复保护版本。";
+                return;
+            }
             if (!await plugin.ConfirmAsync(
                     "撤销恢复",
-                    $"游戏：{gameName}\n撤销将恢复最近的 PreRestore 快照，并且仍会先保存当前状态。确认继续？",
+                    $"游戏：{gameName}\n撤销将使用该游戏最近可用的恢复保护版本，并先保护当前存档。确认继续？",
                     "撤销恢复",
                     "取消",
                     isDangerous: true)) return;
+            if (!IsSelectedGame(gameId) || !RestoreProtectionUiPolicy.HasUndoCandidate(gameId, Backups))
+            {
+                StatusMessage = "确认期间游戏或可用保护版本已变化，未执行撤销；请重新检查。";
+                return;
+            }
             var task = await plugin.RequestAsync<TaskStatusDto>(MessageTypes.UndoRestore, new GameQueryDto { PlayniteId = gameId }, TimeSpan.FromMinutes(30));
             await RefreshCoreAsync(false);
             NotifyTaskResults(new[] { task });
@@ -5851,6 +5968,8 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private sealed class RetryBatchCandidate
         {
+            private readonly List<TaskSourceReferenceDto> sourceReferences;
+
             public RetryBatchCandidate(TaskStatusDto task)
             {
                 TaskId = task.TaskId;
@@ -5860,6 +5979,13 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ErrorCode = task.ErrorCode;
                 CreatedUtc = task.CreatedUtc;
                 TaskTypeDisplay = task.TaskTypeDisplay;
+                NotificationIssueId = task.NotificationIssueId;
+                // The live row, its source list and its elements can all change
+                // while confirmation is open. Capture the typed routing metadata.
+                sourceReferences = task.SourceReferences?
+                    .Where(reference => reference != null)
+                    .Select(reference => reference!.Clone())
+                    .ToList() ?? new List<TaskSourceReferenceDto>();
             }
 
             public string TaskId { get; }
@@ -5869,6 +5995,11 @@ namespace GameSaveCenter.Playnite.ViewModels
             public string ErrorCode { get; }
             public DateTime CreatedUtc { get; }
             public string TaskTypeDisplay { get; }
+            public string NotificationIssueId { get; }
+
+            public string DisplayOperation => IsCloudRetryType(TaskType, ErrorCode)
+                ? (HasMediaCloudSource(sourceReferences) ? "媒体云端上传" : "存档云端上传")
+                : TaskTypeDisplay;
 
             public TaskStatusDto ToTaskSnapshot()
                 => new TaskStatusDto
@@ -5878,13 +6009,19 @@ namespace GameSaveCenter.Playnite.ViewModels
                     GameId = GameId,
                     GameName = GameName,
                     ErrorCode = ErrorCode,
-                    CreatedUtc = CreatedUtc
+                    CreatedUtc = CreatedUtc,
+                    NotificationIssueId = NotificationIssueId,
+                    SourceReferences = sourceReferences.Select(reference => reference.Clone()).ToList()
                 };
         }
 
-        private async Task RetryAllTasksAsync()
+        // The confirmation and execution consume one snapshot derived from
+        // exactly the current query result, including any verified navigation scope.
+        private static List<RetryBatchCandidate> CaptureRetryBatchCandidates(
+            IReadOnlyList<TaskStatusDto> currentResult,
+            out int duplicateCount,
+            out int notEligibleCount)
         {
-            var currentResult = TasksView.Cast<TaskStatusDto>().ToList();
             var retryable = currentResult
                 .Where(CanRetryTask)
                 .ToList();
@@ -5897,9 +6034,16 @@ namespace GameSaveCenter.Playnite.ViewModels
                 .Select(x => new RetryBatchCandidate(x))
                 .OrderByDescending(x => x.CreatedUtc)
                 .ToList();
-            var duplicateCount = retryableWithStableId.Count - candidates.Count;
+            duplicateCount = retryableWithStableId.Count - candidates.Count;
             var missingStableIdCount = retryable.Count - retryableWithStableId.Count;
-            var notEligibleCount = currentResult.Count - retryable.Count + missingStableIdCount;
+            notEligibleCount = currentResult.Count - retryable.Count + missingStableIdCount;
+            return candidates;
+        }
+
+        private async Task RetryAllTasksAsync()
+        {
+            var currentResult = TasksView.Cast<TaskStatusDto>().ToList();
+            var candidates = CaptureRetryBatchCandidates(currentResult, out var duplicateCount, out var notEligibleCount);
             if (candidates.Count == 0)
             {
                 StatusMessage = currentResult.Count == 0
@@ -5909,12 +6053,12 @@ namespace GameSaveCenter.Playnite.ViewModels
             }
 
             var preview = string.Join("\n", candidates.Take(8).Select(x =>
-                string.IsNullOrWhiteSpace(x.GameName) ? x.TaskTypeDisplay : $"{x.GameName} · {x.TaskTypeDisplay}"));
+                string.IsNullOrWhiteSpace(x.GameName) ? x.DisplayOperation : $"{x.GameName} · {x.DisplayOperation}"));
             if (candidates.Count > 8) preview += $"\n……以及另外 {candidates.Count - 8} 项";
             var skipped = $"当前结果 {currentResult.Count} 项：实际计划 {candidates.Count} 项；去重 {duplicateCount} 项；未纳入 {notEligibleCount} 项（状态/任务类型不支持，或缺少稳定任务 ID）。\n已捕获 {candidates.Count} 个稳定任务 ID；确认后按这批任务快照执行，列表随后变化不会改写计划。";
             if (!await plugin.ConfirmAsync(
                     "批量安全重试",
-                    $"{skipped}\n\n将按游戏和任务类型各重试一次。\n\n{preview}",
+                    $"{skipped}\n\n将按游戏和任务类型各重试一次，存档与媒体云端上传分别处理。\n\n{preview}",
                     "全部重试",
                     "取消"))
             {
@@ -5942,7 +6086,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     failed++;
                     var detail = failedResult?.ErrorMessage;
                     if (string.IsNullOrWhiteSpace(detail)) detail = failedResult?.DetailMessage;
-                    failures.Add($"{candidate.GameName} · {candidate.TaskTypeDisplay}（任务 {candidate.TaskId}）：{(string.IsNullOrWhiteSpace(detail) ? "未完成" : detail)}");
+                    failures.Add($"{candidate.GameName} · {candidate.DisplayOperation}（任务 {candidate.TaskId}）：{(string.IsNullOrWhiteSpace(detail) ? "未完成" : detail)}");
                 }
                 catch (OperationCanceledException)
                 {
@@ -5951,7 +6095,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 catch (Exception ex)
                 {
                     failed++;
-                    failures.Add($"{candidate.GameName} · {candidate.TaskTypeDisplay}（任务 {candidate.TaskId}）：{ex.Message}");
+                    failures.Add($"{candidate.GameName} · {candidate.DisplayOperation}（任务 {candidate.TaskId}）：{ex.Message}");
                 }
             }
 
@@ -5970,6 +6114,10 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private static string GetRetryGroupKey(TaskStatusDto task)
         {
+            // Save and media transfers may have the same Worker task type and GameId
+            // but are separate user operations and use distinct IPC endpoints.
+            if (IsCloudRetryType(task.TaskType, task.ErrorCode) && HasMediaCloudSource(task.SourceReferences))
+                return $"MediaCloudRetry:{task.TaskType}:{task.GameId}";
             if (string.Equals(task.TaskType, "BackupAll", StringComparison.OrdinalIgnoreCase)) return "BackupAll";
             if (string.Equals(task.TaskType, "MediaInbox", StringComparison.OrdinalIgnoreCase)) return "MediaInbox";
             return $"{task.TaskType}:{task.GameId}";
@@ -5985,14 +6133,20 @@ namespace GameSaveCenter.Playnite.ViewModels
             StatusMessage = "重试任务已完成";
         }
 
+        private static bool IsCloudRetryType(string? taskType, string? errorCode)
+            => string.Equals(taskType, "CloudUpload", StringComparison.OrdinalIgnoreCase)
+               || errorCode?.StartsWith("RCLONE_", StringComparison.OrdinalIgnoreCase) == true;
+
+        private static bool HasMediaCloudSource(IEnumerable<TaskSourceReferenceDto>? references)
+            => references?.Any(reference =>
+                reference?.Kind == TaskSourceReferenceKind.CloudTransfer
+                && reference.StableId?.StartsWith("Media:", StringComparison.OrdinalIgnoreCase) == true) == true;
+
         private async Task<List<TaskStatusDto>> RetryTaskCoreAsync(TaskStatusDto task)
         {
-            if (string.Equals(task.TaskType, "CloudUpload", StringComparison.OrdinalIgnoreCase)
-                || task.ErrorCode?.StartsWith("RCLONE_", StringComparison.OrdinalIgnoreCase) == true)
+            if (IsCloudRetryType(task.TaskType, task.ErrorCode))
             {
-                if (task.SourceReferences?.Any(reference =>
-                        reference?.Kind == TaskSourceReferenceKind.CloudTransfer
-                        && reference.StableId?.StartsWith("Media:", StringComparison.OrdinalIgnoreCase) == true) == true)
+                if (HasMediaCloudSource(task.SourceReferences))
                 {
                     var mediaRetry = await plugin.RequestAsync<MediaCloudRetryResultDto>(
                         MessageTypes.RetryMediaCloudUpload,
@@ -6333,9 +6487,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 && !ContainsTaskSearchValue(task.DetailMessage, search)
                 && !ContainsTaskSearchValue(task.ErrorMessage, search)) return false;
             if (TaskGameFilter != "全部" && !string.Equals(task.GameName, TaskGameFilter, StringComparison.OrdinalIgnoreCase)) return false;
-            if (!string.IsNullOrWhiteSpace(taskNavigationGameName)
-                && !string.Equals(task.GameId, taskNavigationGameId, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(task.GameName, taskNavigationGameName, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!MatchesTaskNavigationTarget(task)) return false;
             if (TaskTypeFilter != "全部" && !string.Equals(task.TaskTypeDisplay, TaskTypeFilter, StringComparison.OrdinalIgnoreCase)) return false;
             return TaskStatusFilter switch
             {
@@ -6355,20 +6507,22 @@ namespace GameSaveCenter.Playnite.ViewModels
             var restored = !string.IsNullOrWhiteSpace(selectedTaskId)
                 ? Tasks.FirstOrDefault(item => string.Equals(item.TaskId, selectedTaskId, StringComparison.OrdinalIgnoreCase))
                 : null;
+            if (restored != null && !MatchesTaskNavigationTarget(restored))
+                restored = null;
             if (restoringNavigationTaskSelection && !string.IsNullOrWhiteSpace(selectedTaskId) && restored == null)
             {
                 SelectedTask = null!;
                 StatusMessage = "返回任务时原任务已不在当前结果中，未替换为其他任务。筛选条件已恢复。";
                 return;
             }
-            if (restored == null && !string.IsNullOrWhiteSpace(taskNavigationGameName))
-                restored = Tasks.FirstOrDefault(MatchesTaskNavigationTarget);
             if (restored == null)
-                restored = SelectionAnchorResolver.Restore(Tasks, null, previousIndex, item => item.TaskId);
+                restored = HasTaskNavigationTarget
+                    ? Tasks.FirstOrDefault(MatchesTaskNavigationTarget)
+                    : SelectionAnchorResolver.Restore(Tasks, null, previousIndex, item => item.TaskId);
 
             SelectedTask = restored!;
-            if (!string.IsNullOrWhiteSpace(taskNavigationGameName) && restored == null)
-                StatusMessage = $"未找到“{taskNavigationGameName}”的失败任务记录；已保留当前筛选条件。";
+            if (HasTaskNavigationTarget && restored == null)
+                StatusMessage = "未找到诊断目标的失败任务记录；已保留当前筛选条件。";
         }
 
         private static string? BuildFindingSelectionKey(ValidationFindingDto? finding)
@@ -6385,9 +6539,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         }
 
         private bool MatchesTaskNavigationTarget(TaskStatusDto task)
-            => !string.IsNullOrWhiteSpace(taskNavigationGameName)
-               && (string.Equals(task.GameId, taskNavigationGameId, StringComparison.OrdinalIgnoreCase)
-                   || string.Equals(task.GameName, taskNavigationGameName, StringComparison.OrdinalIgnoreCase));
+            => TaskNavigationScope.Includes(task, taskNavigationGameId, taskNavigationGameName);
 
         private static bool ContainsTaskSearchValue(string? value, string search)
         {
@@ -6531,18 +6683,22 @@ namespace GameSaveCenter.Playnite.ViewModels
             gamePickerPersistenceCancellation = new CancellationTokenSource();
             var token = gamePickerPersistenceCancellation.Token;
             _ = PersistGamePickerStateAsync(token);
+            TraceHostedGameSelectionPhase("picker-persistence-scheduled");
         }
 
         private void OnGamePickerPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (string.Equals(e.PropertyName, nameof(GamePickerViewModel.SelectedGame), StringComparison.Ordinal))
             {
+                TraceHostedGameSelectionPhase("picker-selected-game-notification-start");
                 OnPropertyChanged(nameof(SelectedGame));
+                NotifyV3SavePolicyContext();
                 NotifySavePathSelectionDisplays();
                 NotifyOverviewSelectedGameDisplaysChanged();
                 OnPropertyChanged(nameof(HasSelectedNotificationScopeGame));
                 OnPropertyChanged(nameof(NotificationGameScopeDescription));
                 ApplyNotificationInboxFilters();
+                TraceHostedGameSelectionPhase("picker-notification-inbox-filtered");
                 OnPropertyChanged(nameof(RestoreAvailabilityHint));
                 OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));
                 OnPropertyChanged(nameof(MediaInboxAvailabilityHint));
@@ -6553,6 +6709,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             // to the source notification so a rapid keyboard/mouse selection does not enqueue
             // duplicate IPC requests for the same game.
             if (!string.Equals(e.PropertyName, nameof(GamePickerViewModel.SelectedItem), StringComparison.Ordinal)) return;
+            TraceHostedGameSelectionPhase("picker-selected-item-notification-start");
             var selected = gamePicker.SelectedGame;
             if (pinnedHistoryGameId != null && !string.Equals(pinnedHistoryGameId, selected?.PlayniteId, StringComparison.OrdinalIgnoreCase))
                 ClearHistoryComparisonPins(restoreDefault: false);
@@ -6562,6 +6719,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ResetBackupGallery();
                 ResetPlaySessionHistory();
             RecordRecentAccess();
+            TraceHostedGameSelectionPhase("picker-history-and-recent-access-updated");
             if (selected != null && !string.Equals(GameDiagnosticPlayniteId, selected.PlayniteId, StringComparison.OrdinalIgnoreCase))
                 GameDiagnosticPlayniteId = selected.PlayniteId;
             UpdateSelectedGamePolicyBaseline(selected);
@@ -6571,17 +6729,23 @@ namespace GameSaveCenter.Playnite.ViewModels
             OnPropertyChanged(nameof(RestoreAvailabilityHint));
             OnPropertyChanged(nameof(RestoreAvailabilityNeedsMaintenance));
             OnPropertyChanged(nameof(MediaInboxAvailabilityHint));
+            TraceHostedGameSelectionPhase("picker-selection-bindings-notified");
             if (!suppressSelectionLoad)
             {
                 RefreshSelectedGameIcon();
+                TraceHostedGameSelectionPhase("picker-icon-updated");
                 RefreshSelectedGameBackground();
+                TraceHostedGameSelectionPhase("picker-background-request-returned");
             }
             RaiseCommandStates();
             if (suppressSelectionLoad) return;
             ClearSelectedGameDetails();
+            TraceHostedGameSelectionPhase("picker-clear-details-returned");
             CancelDetailsLoad();
+            TraceHostedGameSelectionPhase("picker-cancel-old-load-returned");
             if (selected != null && IsGameScopedWorkspace(CurrentWorkspace))
                 Observe(LoadSelectionDetailsAsync(selected.PlayniteId));
+            TraceHostedGameSelectionPhase("picker-start-new-load-returned");
         }
 
         private void OnPlayniteGameStarted(Guid playniteId)
@@ -6632,7 +6796,12 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void RefreshSelectedGameBackground()
         {
-            selectedGameBackgroundPreferenceApplied = plugin.Settings.FollowSelectedGameBackground;
+            var followGameBackground = plugin.Settings.FollowSelectedGameBackground;
+            if (selectedGameBackgroundPreferenceApplied != followGameBackground)
+            {
+                selectedGameBackgroundPreferenceApplied = followGameBackground;
+                OnPropertyChanged(nameof(IsHistoryGameArtworkEnabled));
+            }
             if (!selectedGameBackgroundPreferenceApplied)
             {
                 CancelSelectedGameBackgroundLoad();
@@ -6896,6 +7065,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         {
             ApplyOnUi(() =>
             {
+                TraceHostedGameSelectionPhase("clear-details-ui-enter");
                 InvalidateMediaDetailsContext();
                 ResetBackupHistorySearch();
                 ResetBackupCalendar();
@@ -6905,7 +7075,9 @@ namespace GameSaveCenter.Playnite.ViewModels
                 ResetBackupArrivals();
                 ResetSaveDetailsState();
                 Backups.Clear();
+                TraceHostedGameSelectionPhase("clear-details-save-reset");
                 Media.Clear();
+                TraceHostedGameSelectionPhase("clear-details-media-collection-cleared");
                 mediaPageAccumulator.Clear();
                 MediaSources.Clear();
                 SaveCandidates.Clear();
@@ -6924,6 +7096,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 MediaDuplicateInspection = new MediaDuplicateInspectionDto();
                 SelectedMediaDuplicateGroup = null;
                 ResetMediaPageState();
+                TraceHostedGameSelectionPhase("clear-details-selection-and-collections-reset");
             });
         }
 

@@ -7,12 +7,20 @@ param(
     [string]$TestTempRoot = '',
     [switch]$SeedSyntheticLibrary,
     [switch]$SeedHistoryFixture,
+    [ValidateSet('none', 'cover-only', 'full')][string]$HistoryVisualArtMode = '',
+    [ValidateSet('before', 'after')][string]$HistoryVisualArtPhase = 'before',
+    [switch]$DisableHistoryGameArtwork,
     [switch]$SeedMediaFixture,
     [ValidateRange(1, 512)][int]$SyntheticLibraryCount = 64,
     [switch]$SkipInstallTests
 )
 
 $ErrorActionPreference = 'Stop'
+if ($HistoryVisualArtMode -and -not $SeedHistoryFixture) { throw '历史图片模式仅用于显式历史夹具。' }
+if (($HistoryVisualArtPhase -ceq 'after' -and -not $HistoryVisualArtMode) -or
+    ($DisableHistoryGameArtwork -and ($HistoryVisualArtPhase -cne 'after' -or $HistoryVisualArtMode -cne 'full'))) {
+    throw '历史改后模式须有显式夹具；关闭装饰图片的测试须保留完整真实图片源。'
+}
 if ($SeedMediaFixture -and -not $SeedHistoryFixture) { throw '带数据媒体验收必须使用托管历史夹具的同一隔离档。' }
 if ($SeedHistoryFixture -and (-not $SeedSyntheticLibrary -or $SyntheticLibraryCount -lt 2 -or
     $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
@@ -63,6 +71,9 @@ $previousSyntheticSeedDirectory = [Environment]::GetEnvironmentVariable('GSC_UI_
 $previousSyntheticSeedRunId = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_RUN_ID', 'Process')
 $previousSyntheticSeedCount = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_SEED_COUNT', 'Process')
 $previousHistoryFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_FIXTURE', 'Process')
+$previousHistoryVisualArtMode = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART', 'Process')
+$previousHistoryVisualArtPhase = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE', 'Process')
+$previousHistoryGameArtDisabled = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED', 'Process')
 $previousMediaFixture = [Environment]::GetEnvironmentVariable('GSC_UI_AUDIT_MEDIA_FIXTURE', 'Process')
 $previousHistoryEnvironment = @{}
 $isolatedWorkerDataDirectory = ''
@@ -481,6 +492,7 @@ try {
                     EnableSessionSavePathDetection = $false
                     HealthInspectionEnabled = $false
                 }
+                if ($HistoryVisualArtMode) { $fixtureSettings.FollowSelectedGameBackground = -not $DisableHistoryGameArtwork }
                 if ($SeedMediaFixture) {
                     $fixtureSettings.RcloneExecutable = ''
                     $fixtureSettings.RcloneDestination = ''
@@ -536,6 +548,14 @@ try {
         $playniteStartupArguments = New-GscPlayniteUserDataArguments -UserDataDir $UserDataDir
         if ($SeedHistoryFixture) {
             $env:GSC_UI_AUDIT_HISTORY_FIXTURE = $syntheticSeedRunId
+            [Environment]::SetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART', $HistoryVisualArtMode, 'Process')
+            [Environment]::SetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE', $HistoryVisualArtPhase, 'Process')
+            [Environment]::SetEnvironmentVariable('GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED', $(if ($DisableHistoryGameArtwork) { '1' } else { $null }), 'Process')
+            if ($HistoryVisualArtMode) {
+                & python (Join-Path $PSScriptRoot 'seed-history-host.py') $UserDataDir --prepare-art $HistoryVisualArtMode
+                if ($LASTEXITCODE -ne 0) { throw "历史图片准备失败：$LASTEXITCODE" }
+                $runnerMetadata.SyntheticLibrary.HistoryVisualArtMode = $HistoryVisualArtMode
+            }
             if ($SeedMediaFixture) { $env:GSC_UI_AUDIT_MEDIA_FIXTURE = $syntheticSeedRunId }
         }
         try {
@@ -592,7 +612,9 @@ try {
                 $runnerMetadata.SyntheticLibrary.CopiedManifest = Join-Path $Output 'synthetic-library-manifest.json'
                 if ($SeedHistoryFixture) {
                     try {
-                        & python (Join-Path $PSScriptRoot 'seed-history-host.py') $UserDataDir $syntheticSeedRunId
+                        $artArguments = @()
+                        if ($HistoryVisualArtMode) { $artArguments = @('--art-mode', $HistoryVisualArtMode) }
+                        & python (Join-Path $PSScriptRoot 'seed-history-host.py') $UserDataDir $syntheticSeedRunId @artArguments
                         if ($LASTEXITCODE -ne 0) { throw "历史数据夹具失败：$LASTEXITCODE" }
                         $fixtureEvidence = Join-Path $syntheticSeedDirectory 'history-fixture.json'
                         Copy-Item -LiteralPath $fixtureEvidence -Destination (Join-Path $Output 'history-fixture.json')
@@ -640,6 +662,9 @@ finally {
         @{ Name = 'GSC_UI_AUDIT_SEED_RUN_ID'; Value = $previousSyntheticSeedRunId },
         @{ Name = 'GSC_UI_AUDIT_SEED_COUNT'; Value = $previousSyntheticSeedCount },
         @{ Name = 'GSC_UI_AUDIT_HISTORY_FIXTURE'; Value = $previousHistoryFixture },
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_VISUAL_ART'; Value = $previousHistoryVisualArtMode },
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_VISUAL_ART_PHASE'; Value = $previousHistoryVisualArtPhase },
+        @{ Name = 'GSC_UI_AUDIT_HISTORY_GAME_ARTWORK_DISABLED'; Value = $previousHistoryGameArtDisabled },
         @{ Name = 'GSC_UI_AUDIT_MEDIA_FIXTURE'; Value = $previousMediaFixture }
     )) {
         if ($null -eq $entry.Value) {
@@ -1185,8 +1210,35 @@ catch {
     Save-HostedHistoryFailureLogTails
     throw
 }
+if ($HistoryVisualArtMode -and $summaryJson.EmbeddedDashboardCaptured) {
+    $observed = @()
+    try {
+        $artEvidence = Join-Path $Output 'history-fixture-embedded/v1-art-observations.json'
+        $directory = Split-Path -Parent $artEvidence
+        $observed = @(Get-Content -LiteralPath $artEvidence -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $invalid = @($observed | Where-Object {
+            $_.Status -cne 'verified' -or $_.Mode -cne $HistoryVisualArtMode -or $_.Commit -ne $commit -or
+                $_.Image -notmatch '^B7-[0-9]+x[0-9]+-requested-details-open\.png$' -or
+                -not (Test-Path -LiteralPath (Join-Path $directory $_.Image) -PathType Leaf)
+        })
+        if ($observed.Count -ne 4 -or $invalid.Count -gt 0 -or
+            @($observed | Where-Object RequestedSizeMatched).Count -lt 1 -or
+            $runnerMetadata.SyntheticLibrary.HistoryFixture -cne 'seeded' -or
+            $runnerMetadata.HistoryFixtureShutdown -cne 'graceful') {
+            throw '四组历史图片、真实选择及隔离宿主退出未完整验证。实际尺寸偏差仍须逐项单独判断。'
+        }
+    }
+    catch {
+        Save-HostedHistoryFailureLogTails
+        Write-Warning "Hosted history art fixture not verified: $($_.Exception.Message)"
+        exit 2
+    }
+}
 if ($SeedMediaFixture -and $summaryJson.EmbeddedDashboardCaptured) {
     $observed = @()
+    $wideMediaInteractionVerified = $true
+    $requiresWideMediaInteraction = $env:GSC_BLUEPRINT_STAGE -ceq 'after-wide'
+    if ($requiresWideMediaInteraction) { $wideMediaInteractionVerified = $false }
     try {
         $routeEvidence = Join-Path $Output 'workspaces-p2-embedded/workspace-captures.json'
         $routeRows = Get-Content -LiteralPath $routeEvidence -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -1197,12 +1249,33 @@ if ($SeedMediaFixture -and $summaryJson.EmbeddedDashboardCaptured) {
                     (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $routeEvidence) $_.Image) -PathType Leaf)
             }).Count -gt 0) { $observed += $route }
         }
+        if ($requiresWideMediaInteraction) {
+            $wideMediaInteractionVerified = $true
+            foreach ($target in @(@{ Width = 1600; Height = 900 }, @{ Width = 1280; Height = 800 })) {
+                $probe = @($routeRows | Where-Object {
+                    $_.Route -ceq 'media' -and $_.Commit -eq $commit -and
+                    $_.Requested.Width -eq $target.Width -and $_.Requested.Height -eq $target.Height -and
+                    $_.Status -ceq 'captured-exact-content-size' -and $_.FixtureGameSelected -eq $true -and
+                    $_.MediaFixture.Status -ceq 'verified' -and $_.MediaFixture.Interaction.Status -ceq 'verified' -and
+                    $_.Image -ceq "media-$($target.Width)x$($target.Height)-requested.png" -and
+                    (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $routeEvidence) $_.Image) -PathType Leaf)
+                })
+                if ($probe.Count -ne 1) {
+                    $wideMediaInteractionVerified = $false
+                    Write-Warning "实际宽窗媒体交互未通过：$($target.Width)x$($target.Height)；独立原图或只读阶段证据不能替代交互。"
+                }
+            }
+        }
     }
-    catch { Write-Warning "Hosted media route evidence unavailable: $($_.Exception.Message)" }
+    catch {
+        if ($requiresWideMediaInteraction) { $wideMediaInteractionVerified = $false }
+        Write-Warning "Hosted media route evidence unavailable: $($_.Exception.Message)"
+    }
     $runnerMetadata.SyntheticLibrary.MediaVerifiedRoutes = $observed
+    if ($requiresWideMediaInteraction) { $runnerMetadata.SyntheticLibrary.WideMediaInteractionVerified = $wideMediaInteractionVerified }
     $runnerMetadata | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $Output 'runner-metadata.json') -Encoding UTF8
     if ($runnerMetadata.SyntheticLibrary.MediaFixture -cne 'verified-private-worker-ipc' -or
-        $observed.Count -ne 2 -or $runnerMetadata.HistoryFixtureShutdown -cne 'graceful') {
+        $observed.Count -ne 2 -or -not $wideMediaInteractionVerified -or $runnerMetadata.HistoryFixtureShutdown -cne 'graceful') {
         Save-HostedHistoryFailureLogTails
         Write-Warning '带数据媒体补验未完成；请检查 Worker、实际媒体行及可见缩略证据。'
         exit 2

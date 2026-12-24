@@ -422,7 +422,13 @@ namespace GameSaveCenter.Playnite.Views
             if (e.Source is not ComboBox || !IsLoaded || DataContext is not DashboardViewModel viewModel)
                 return;
 
-            cloudTransferInspectorOpen = false;
+            if (cloudTransferInspectorOpen)
+            {
+                cloudTransferInspectorOpen = false;
+                ApplyResponsiveLayout(
+                    responsiveWidth > 0 ? responsiveWidth : ActualWidth,
+                    responsiveHeight > 0 ? responsiveHeight : ActualHeight);
+            }
             if (viewModel.RefreshCloudTransfersCommand.CanExecute(null))
                 viewModel.RefreshCloudTransfersCommand.Execute(null);
         }
@@ -812,6 +818,19 @@ namespace GameSaveCenter.Playnite.Views
                 : double.PositiveInfinity;
 
             var stackCloudTransfers = compact;
+            var shortCloudTransfers = width < 820 && height <= 540;
+            // Keep the grid as the only scrolling owner for queue rows. Short hosts
+            // reclaim shell depth instead of clipping the internal column headers.
+            CloudTransfersSurface.Margin = shortCloudTransfers ? new Thickness(0, 3, 0, 0) : new Thickness(0, 12, 0, 0);
+            CloudTransferSummaryCard.Padding = shortCloudTransfers ? new Thickness(10, 4, 10, 4) : new Thickness(12);
+            CloudTransferSummaryCard.Margin = shortCloudTransfers ? new Thickness(0, 0, 0, 4) : new Thickness(0, 0, 0, 10);
+            CloudTransferFilterActions.Margin = shortCloudTransfers ? new Thickness(0) : new Thickness(0, 0, 0, 4);
+            CloudTransfersLayout.Margin = shortCloudTransfers ? new Thickness(0, 0, 0, 4) : new Thickness(0, 0, 0, 12);
+            var queueMetricFontSize = shortCloudTransfers ? 16d : 24d;
+            CloudTransferPendingCount.FontSize = CloudTransferVerifyingCount.FontSize = CloudTransferAttentionCount.FontSize = queueMetricFontSize;
+            var queueMetricMargin = shortCloudTransfers ? new Thickness(0) : new Thickness(0, 3, 0, 0);
+            CloudTransferPendingCount.Margin = CloudTransferVerifyingCount.Margin = CloudTransferAttentionCount.Margin = queueMetricMargin;
+
             var hasCloudTransferSelection = CloudTransferGrid.SelectedItem != null;
             if (stackCloudTransfers)
             {
@@ -831,27 +850,33 @@ namespace GameSaveCenter.Playnite.Views
                 CloudTransferCompactDetailsButton.Visibility = Visibility.Collapsed;
             }
             var showCloudTransferInspector = CloudTransferInspector.Visibility == Visibility.Visible;
+            // On a very short host, explicit Details switches panes rather than
+            // stacking two unusable slits. Selection remains on the original grid.
+            var cloudDetailsReplaceTable = shortCloudTransfers && stackCloudTransfers && showCloudTransferInspector;
+            CloudTransferTableFrame.Visibility = cloudDetailsReplaceTable ? Visibility.Collapsed : Visibility.Visible;
             CloudTransfersLayout.ColumnDefinitions[1].Width = !stackCloudTransfers && showCloudTransferInspector
                 ? new GridLength(14)
                 : new GridLength(0);
             CloudTransfersLayout.ColumnDefinitions[2].Width = !stackCloudTransfers && showCloudTransferInspector
                 ? inspectorWidth
                 : new GridLength(0);
-            CloudTransfersLayout.RowDefinitions[1].Height = showCloudTransferInspector && stackCloudTransfers
+            CloudTransfersLayout.RowDefinitions[1].Height = showCloudTransferInspector && stackCloudTransfers && !cloudDetailsReplaceTable
                 ? new GridLength(1, GridUnitType.Auto)
                 : new GridLength(0);
             Grid.SetColumn(CloudTransferInspector, stackCloudTransfers ? 0 : 2);
             Grid.SetColumnSpan(CloudTransferInspector, stackCloudTransfers ? 3 : 1);
-            Grid.SetRow(CloudTransferInspector, stackCloudTransfers ? 1 : 0);
-            CloudTransferInspector.Margin = showCloudTransferInspector && stackCloudTransfers
+            Grid.SetRow(CloudTransferInspector, stackCloudTransfers && !cloudDetailsReplaceTable ? 1 : 0);
+            CloudTransferInspector.Margin = showCloudTransferInspector && stackCloudTransfers && !cloudDetailsReplaceTable
                 ? new Thickness(0, 10, 0, 0)
                 : new Thickness(0);
-            CloudTransferInspector.MaxHeight = showCloudTransferInspector && stackCloudTransfers
+            CloudTransferInspector.MaxHeight = showCloudTransferInspector && stackCloudTransfers && !cloudDetailsReplaceTable
                 ? Math.Max(180, height * 0.34)
                 : double.PositiveInfinity;
-            CloudTransferGrid.MinHeight = showCloudTransferInspector && stackCloudTransfers
-                ? 150
-                : width < 800 ? 280 : tableMinHeight;
+            CloudTransferGrid.MinHeight = shortCloudTransfers
+                ? 0
+                : showCloudTransferInspector && stackCloudTransfers
+                    ? 150
+                    : width < 800 ? 280 : tableMinHeight;
             CloudTransferGrid.Height = double.NaN;
             CloudTransferGrid.MaxHeight = double.PositiveInfinity;
 

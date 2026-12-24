@@ -312,7 +312,7 @@ public sealed class RetentionSimulationService
                     string.Equals(x.PlayniteId, group.PlayniteId, StringComparison.OrdinalIgnoreCase)
                     && string.Equals(x.BackupId, candidate.BackupId, StringComparison.OrdinalIgnoreCase));
                 var snapshot = ToSnapshot(current);
-                if (snapshot.IsLocked || snapshot.IsPreRestore || snapshot.IsHealthyRestorePoint)
+                if (current.IsReusedRestoreProtection || snapshot.IsLocked || snapshot.IsPreRestore || snapshot.IsHealthyRestorePoint)
                 {
                     result.SkippedProtectedCount++;
                     continue;
@@ -1012,12 +1012,13 @@ public sealed class RetentionSimulationService
         => versions.Sum(x => Math.Max(0, x.TotalBytes));
 
     private static bool IsRetentionProtected(BackupVersionDto version)
-        => version.IsLocked || version.IsPreRestore || version.IsHealthProtected;
+        => version.IsRetentionProtected;
 
     private static string GetProtectionReason(BackupVersionDto version)
     {
         var reasons = new List<string>();
-        if (version.IsLocked) reasons.Add("用户锁定");
+        if (version.IsReusedRestoreProtection) reasons.Add("已验证并复用的恢复保护版本");
+        else if (version.IsLocked) reasons.Add("用户锁定");
         if (version.IsPreRestore) reasons.Add("PreRestore 恢复前快照");
         if (version.IsHealthProtected) reasons.Add("健康恢复点安全底线");
         return reasons.Count == 0 ? "无额外保护标记" : string.Join("、", reasons);
@@ -1077,7 +1078,7 @@ public sealed class RetentionSimulationService
         CreatedUtc = version.CreatedUtc,
         TotalBytes = version.TotalBytes,
         FileCount = version.FileCount,
-        IsLocked = version.IsLocked,
+        IsLocked = version.IsLocked || version.IsReusedRestoreProtection,
         IsPreRestore = version.IsPreRestore,
         Comment = version.Comment,
         SourceDevice = version.SourceDevice,

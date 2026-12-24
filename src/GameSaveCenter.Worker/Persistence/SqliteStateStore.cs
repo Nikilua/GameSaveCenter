@@ -598,7 +598,17 @@ WHERE playnite_id=$id;",
         command.CommandText = "SELECT policy_json FROM game_policies WHERE playnite_id=$id;";
         command.Parameters.AddWithValue("$id", playniteId);
         var value = await command.ExecuteScalarAsync(token).ConfigureAwait(false) as string;
-        return string.IsNullOrWhiteSpace(value) ? new BackupPolicyDto() : JsonSerializer.Deserialize<BackupPolicyDto>(value, _json) ?? new BackupPolicyDto();
+        return ResolveGamePolicy(value).Policy;
+    }
+
+    private BackupPolicyDto CreateDefaultGamePolicy()
+        => new() { DuringPlayIntervalMinutes = Math.Clamp(_options.DefaultBackupIntervalMinutes, 1, 1440) };
+
+    private (BackupPolicyDto Policy, bool? Explicit) ResolveGamePolicy(string? persisted)
+    {
+        if (persisted == null) return (CreateDefaultGamePolicy(), false);
+        var policy = string.IsNullOrWhiteSpace(persisted) ? null : JsonSerializer.Deserialize<BackupPolicyDto>(persisted, _json);
+        return policy == null ? (CreateDefaultGamePolicy(), null) : (policy, true);
     }
 
     public async Task<Dictionary<string, BackupPolicyDto>> GetAllPoliciesAsync(CancellationToken token)
@@ -645,7 +655,8 @@ SELECT g.descriptor_json,COALESCE(o.title,g.ludusavi_name),CASE WHEN o.title IS 
        g.descriptor_synced_utc,
        EXISTS(SELECT 1 FROM save_candidates s WHERE s.playnite_id=g.playnite_id COLLATE NOCASE
               AND s.status IN ('Pending','Review','Accepted')),
-       b.last_verified_utc
+       b.last_verified_utc,bt.last_started_utc,bt.started_backup_state,
+       (SELECT COUNT(*) FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1)
 FROM games g
 LEFT JOIN managed_save_games o ON o.playnite_id=g.playnite_id AND
  (o.synthetic=0 OR EXISTS(SELECT 1 FROM managed_save_rules r WHERE r.playnite_id=g.playnite_id AND r.enabled=1))
@@ -661,6 +672,9 @@ LEFT JOIN (
     SELECT t.game_id,MAX(t.created_utc) AS last_backup_attempt_utc,
            (SELECT t2.state FROM tasks t2 WHERE t2.game_id=t.game_id AND t2.task_type='Backup'
             ORDER BY t2.created_utc DESC LIMIT 1) AS latest_backup_state,
+           MAX(t.started_utc) AS last_started_utc,
+           (SELECT t3.state FROM tasks t3 WHERE t3.game_id=t.game_id AND t3.task_type='Backup' AND t3.started_utc IS NOT NULL
+            ORDER BY t3.started_utc DESC,t3.created_utc DESC,t3.task_id DESC LIMIT 1) AS started_backup_state,
            SUM(CASE WHEN t.state=3 AND t.created_utc >= $backupFailureCutoff THEN 1 ELSE 0 END) AS recent_backup_failures
     FROM tasks t WHERE t.task_type='Backup' AND COALESCE(t.game_id,'')<>'' GROUP BY t.game_id
 ) bt ON bt.game_id=g.playnite_id
@@ -693,6 +707,7 @@ ORDER BY g.name COLLATE NOCASE;";
         {
             var descriptor = JsonSerializer.Deserialize<GameDescriptorDto>(reader.GetString(0), _json);
             if (descriptor == null) continue;
+            var (policy, hasExplicitPolicy) = ResolveGamePolicy(reader.IsDBNull(12) ? null : reader.GetString(12));
             result.Add(new DashboardGameRecord
             {
                 Descriptor = descriptor,
@@ -707,14 +722,16 @@ ORDER BY g.name COLLATE NOCASE;";
                 LastBackupTaskState = reader.IsDBNull(9) ? null : (TaskState?)reader.GetInt32(9),
                 MediaCount = reader.GetInt32(10),
                 LastMediaUtc = reader.IsDBNull(11) ? null : DateTime.Parse(reader.GetString(11)).ToUniversalTime(),
-                Policy = reader.IsDBNull(12)
-                    ? new BackupPolicyDto()
-                    : JsonSerializer.Deserialize<BackupPolicyDto>(reader.GetString(12), _json) ?? new BackupPolicyDto(),
+                Policy = policy,
+                HasExplicitBackupPolicy = hasExplicitPolicy,
                 OpenFindingWarningCount = reader.IsDBNull(13) ? 0 : reader.GetInt32(13),
                 OpenFindingErrorCount = reader.IsDBNull(14) ? 0 : reader.GetInt32(14),
                 LatestFindingTitle = reader.IsDBNull(15) ? string.Empty : reader.GetString(15),
                 HasSaveClues = reader.GetBoolean(17),
                 LastVerifiedBackupUtc = reader.IsDBNull(18) ? null : DateTime.Parse(reader.GetString(18)).ToUniversalTime(),
+                LastStartedBackupUtc = reader.IsDBNull(19) ? null : DateTime.Parse(reader.GetString(19)).ToUniversalTime(),
+                LastStartedBackupState = reader.IsDBNull(20) ? null : (TaskState?)reader.GetInt32(20),
+                EnabledManagedSaveRuleCount = reader.GetInt32(21),
                 DescriptorSyncedUtc = reader.IsDBNull(16) ? null : DateTime.Parse(reader.GetString(16)).ToUniversalTime()
             });
         }
@@ -1054,7 +1071,7 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         var result = new List<BackupVersionDto>();
         await using var connection=Open(); await connection.OpenAsync(token).ConfigureAwait(false);
         var command=connection.CreateCommand();
-        command.CommandText="SELECT backup_id,ludusavi_name,created_utc,total_bytes,file_count,is_locked,comment,source_device,operating_system,is_pre_restore,archive_path,restore_readiness_json,parent_backup_id FROM backup_versions WHERE playnite_id=$id ORDER BY created_utc DESC,backup_id ASC;";
+        command.CommandText=$"SELECT backup_id,ludusavi_name,created_utc,total_bytes,file_count,is_locked,comment,source_device,operating_system,is_pre_restore,archive_path,restore_readiness_json,parent_backup_id,{ReusedProtectionPredicate} FROM backup_versions WHERE playnite_id=$id ORDER BY created_utc DESC,backup_id ASC;";
         command.Parameters.AddWithValue("$id",playniteId);
         await using var reader=await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         while(await reader.ReadAsync(token).ConfigureAwait(false)) result.Add(new BackupVersionDto
@@ -1065,7 +1082,7 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
             ArchivePath=reader.IsDBNull(10)?string.Empty:reader.GetString(10),
             RestoreReadiness=reader.IsDBNull(11)||string.IsNullOrWhiteSpace(reader.GetString(11))||reader.GetString(11)=="{}"
                 ? null : TryDeserializeRestoreReadiness(reader.GetString(11))
-            ,ParentBackupId=reader.IsDBNull(12)?string.Empty:reader.GetString(12)
+            ,ParentBackupId=reader.IsDBNull(12)?string.Empty:reader.GetString(12), IsReusedRestoreProtection = reader.GetInt64(13) != 0
         });
         return result;
     }
@@ -1081,7 +1098,8 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         DateTime? createdBeforeUtc = null,
         string? coverMediaId = null,
         string? exactBackupId = null,
-        bool hasCoverOnly = false)
+        bool hasCoverOnly = false,
+        BackupHistoryTypeFilter versionType = BackupHistoryTypeFilter.All)
     {
         var page = new BackupVersionPageDto();
         if (string.IsNullOrWhiteSpace(playniteId)) return page;
@@ -1092,7 +1110,14 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         await using var connection = Open(string.IsNullOrEmpty(search) ? SqliteCacheMode.Shared : SqliteCacheMode.Private);
         await connection.OpenAsync(token).ConfigureAwait(false);
 
-        var filters = "playnite_id=$id";
+        var filters = "playnite_id=$id" + (versionType switch
+        {
+            BackupHistoryTypeFilter.All => string.Empty,
+            BackupHistoryTypeFilter.Ordinary => $" AND is_pre_restore=0 AND NOT {ReusedProtectionPredicate}",
+            BackupHistoryTypeFilter.PreRestore => " AND is_pre_restore=1",
+            BackupHistoryTypeFilter.ReusedProtection => $" AND is_pre_restore=0 AND {ReusedProtectionPredicate}",
+            _ => throw new ArgumentOutOfRangeException(nameof(versionType))
+        });
         if (!string.IsNullOrEmpty(search))
         {
             connection.CreateFunction<string?, string, bool>("history_contains",
@@ -1155,7 +1180,7 @@ ON CONFLICT(playnite_id,backup_id) DO UPDATE SET ludusavi_name=excluded.ludusavi
         var cursorFilter = string.IsNullOrWhiteSpace(beforeCreatedUtcKey)
             ? string.Empty
             : " AND (created_utc<$before OR (created_utc=$before AND backup_id>$beforeId))";
-        command.CommandText = $@"SELECT backup_id,ludusavi_name,created_utc,total_bytes,file_count,is_locked,comment,source_device,operating_system,is_pre_restore,archive_path,restore_readiness_json,parent_backup_id,manifest_json
+        command.CommandText = $@"SELECT backup_id,ludusavi_name,created_utc,total_bytes,file_count,is_locked,comment,source_device,operating_system,is_pre_restore,archive_path,restore_readiness_json,parent_backup_id,manifest_json,{ReusedProtectionPredicate}
 FROM backup_versions WHERE {filters}{cursorFilter}
 ORDER BY created_utc DESC,backup_id ASC LIMIT $limit;";
         BindFilters(command);
@@ -1183,7 +1208,8 @@ ORDER BY created_utc DESC,backup_id ASC LIMIT $limit;";
                     RestoreReadiness=reader.IsDBNull(11)||string.IsNullOrWhiteSpace(reader.GetString(11))||reader.GetString(11)=="{}"
                         ? null : TryDeserializeRestoreReadiness(reader.GetString(11)),
                     ParentBackupId=reader.IsDBNull(12)?string.Empty:reader.GetString(12),
-                    ContentFingerprint=ComputeContentFingerprint(reader.IsDBNull(13)?string.Empty:reader.GetString(13))
+                    ContentFingerprint=ComputeContentFingerprint(reader.IsDBNull(13)?string.Empty:reader.GetString(13)),
+                    IsReusedRestoreProtection = reader.GetInt64(14) != 0
                 });
                 cursorKeys.Add((createdUtcKey, backupId));
             }
@@ -1213,12 +1239,13 @@ ORDER BY created_utc DESC,backup_id ASC LIMIT $limit;";
         var result = new List<BackupVersionDto>();
         await using var connection=Open(); await connection.OpenAsync(token).ConfigureAwait(false);
         var command=connection.CreateCommand();
-        command.CommandText="SELECT backup_id,playnite_id,ludusavi_name,created_utc,total_bytes,file_count,is_locked,is_pre_restore,archive_path,restore_readiness_json FROM backup_versions ORDER BY created_utc ASC;";
+        command.CommandText=$"SELECT backup_id,playnite_id,ludusavi_name,created_utc,total_bytes,file_count,is_locked,is_pre_restore,archive_path,restore_readiness_json,{ReusedProtectionPredicate} FROM backup_versions ORDER BY created_utc ASC;";
         await using var reader=await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         while(await reader.ReadAsync(token).ConfigureAwait(false)) result.Add(new BackupVersionDto
         {
             BackupId=reader.GetString(0),PlayniteId=reader.GetString(1),LudusaviName=reader.GetString(2),CreatedUtc=DateTime.Parse(reader.GetString(3)).ToUniversalTime(),
             TotalBytes=reader.GetInt64(4),FileCount=reader.GetInt32(5),IsLocked=reader.GetInt32(6)==1,IsPreRestore=reader.GetInt32(7)==1,
+            IsReusedRestoreProtection = reader.GetInt64(10) != 0,
             ArchivePath=reader.IsDBNull(8)?string.Empty:reader.GetString(8),
             RestoreReadiness=reader.IsDBNull(9)||string.IsNullOrWhiteSpace(reader.GetString(9))||reader.GetString(9)=="{}"
                 ? null : TryDeserializeRestoreReadiness(reader.GetString(9))
@@ -1240,11 +1267,13 @@ ORDER BY created_utc DESC,backup_id ASC LIMIT $limit;";
         await connection.OpenAsync(token).ConfigureAwait(false);
         var command = connection.CreateCommand();
         command.CommandText = @"
-SELECT b.backup_id,b.playnite_id,b.ludusavi_name,b.created_utc,b.total_bytes,b.file_count,
-       b.is_locked,b.is_pre_restore,b.archive_path,b.restore_readiness_json,p.policy_json
-FROM backup_versions b
-LEFT JOIN game_policies p ON p.playnite_id=b.playnite_id
-ORDER BY b.created_utc ASC" + (maxVersionCount.HasValue ? "\nLIMIT $scenarioVersionLimit;" : ";");
+SELECT backup_versions.backup_id,backup_versions.playnite_id,backup_versions.ludusavi_name,
+       backup_versions.created_utc,backup_versions.total_bytes,backup_versions.file_count,backup_versions.is_locked,
+       backup_versions.is_pre_restore,backup_versions.archive_path,backup_versions.restore_readiness_json,p.policy_json,
+       " + ReusedProtectionPredicate + @"
+FROM backup_versions
+LEFT JOIN game_policies p ON p.playnite_id=backup_versions.playnite_id
+ORDER BY backup_versions.created_utc ASC" + (maxVersionCount.HasValue ? "\nLIMIT $scenarioVersionLimit;" : ";");
         if (maxVersionCount.HasValue)
         {
             command.Parameters.AddWithValue("$scenarioVersionLimit", (long)maxVersionCount.Value + 1);
@@ -1263,6 +1292,7 @@ ORDER BY b.created_utc ASC" + (maxVersionCount.HasValue ? "\nLIMIT $scenarioVers
                 FileCount = reader.GetInt32(5),
                 IsLocked = reader.GetInt32(6) == 1,
                 IsPreRestore = reader.GetInt32(7) == 1,
+                IsReusedRestoreProtection = reader.GetInt32(11) == 1,
                 ArchivePath = reader.IsDBNull(8) ? string.Empty : reader.GetString(8),
                 RestoreReadiness = reader.IsDBNull(9) || string.IsNullOrWhiteSpace(reader.GetString(9)) || reader.GetString(9) == "{}"
                     ? null
@@ -1384,13 +1414,13 @@ ORDER BY g.name COLLATE NOCASE, g.playnite_id;";
             var command = connection.CreateCommand();
             if (activeBackupIds.Count == 0)
             {
-                command.CommandText = "DELETE FROM backup_versions WHERE playnite_id=$game;";
+                command.CommandText = $"DELETE FROM backup_versions WHERE playnite_id=$game AND NOT {ReusedProtectionPredicate};";
                 command.Parameters.AddWithValue("$game", playniteId);
             }
             else
             {
                 var parameterNames = activeBackupIds.Select((_, index) => $"$id{index}").ToArray();
-                command.CommandText = $"DELETE FROM backup_versions WHERE playnite_id=$game AND backup_id NOT IN ({string.Join(",", parameterNames)});";
+                command.CommandText = $"DELETE FROM backup_versions WHERE playnite_id=$game AND backup_id NOT IN ({string.Join(",", parameterNames)}) AND NOT {ReusedProtectionPredicate};";
                 command.Parameters.AddWithValue("$game", playniteId);
                 var index = 0;
                 foreach (var id in activeBackupIds) command.Parameters.AddWithValue($"$id{index++}", id);
@@ -1637,6 +1667,8 @@ CREATE TABLE IF NOT EXISTS ipc_request_ledger(request_id TEXT PRIMARY KEY,type T
 CREATE TABLE IF NOT EXISTS findings(finding_id TEXT PRIMARY KEY,playnite_id TEXT,backup_id TEXT NOT NULL DEFAULT '',severity INTEGER NOT NULL,code TEXT NOT NULL,title TEXT NOT NULL,detail TEXT,suggested_action TEXT,created_utc TEXT NOT NULL,resolved INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS notification_records(notification_id TEXT PRIMARY KEY,deduplication_key TEXT NOT NULL UNIQUE,issue_key TEXT NOT NULL DEFAULT '',source TEXT NOT NULL DEFAULT '',task_id TEXT NOT NULL DEFAULT '',first_task_id TEXT NOT NULL DEFAULT '',game_id TEXT NOT NULL DEFAULT '',severity INTEGER NOT NULL DEFAULT 0,title TEXT NOT NULL DEFAULT '',summary TEXT NOT NULL DEFAULT '',created_utc TEXT NOT NULL,occurrence_count INTEGER NOT NULL DEFAULT 1,first_occurred_utc TEXT NOT NULL DEFAULT '',last_occurred_utc TEXT NOT NULL DEFAULT '',last_error TEXT NOT NULL DEFAULT '',is_resolved INTEGER NOT NULL DEFAULT 0,is_read INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS notification_issue_events(event_key TEXT PRIMARY KEY,issue_key TEXT NOT NULL,task_id TEXT NOT NULL DEFAULT '',occurred_utc TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS restore_reuse_events(operation_id TEXT PRIMARY KEY,playnite_id TEXT NOT NULL,backup_id TEXT NOT NULL,archive_sha TEXT NOT NULL,started_utc TEXT NOT NULL,state TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_restore_reuse_game_version ON restore_reuse_events(playnite_id,backup_id,started_utc);
 CREATE TABLE IF NOT EXISTS backup_versions(backup_id TEXT NOT NULL,playnite_id TEXT NOT NULL,ludusavi_name TEXT NOT NULL,created_utc TEXT NOT NULL,total_bytes INTEGER NOT NULL,file_count INTEGER NOT NULL,is_locked INTEGER NOT NULL DEFAULT 0,comment TEXT,source_device TEXT,operating_system TEXT,is_pre_restore INTEGER NOT NULL DEFAULT 0,manifest_json TEXT,archive_path TEXT,restore_readiness_json TEXT,parent_backup_id TEXT,PRIMARY KEY(playnite_id,backup_id));
 CREATE TABLE IF NOT EXISTS media(media_id TEXT PRIMARY KEY,playnite_id TEXT,kind INTEGER NOT NULL,source INTEGER NOT NULL,archive_path TEXT NOT NULL,original_path TEXT NOT NULL,captured_utc TEXT NOT NULL,size_bytes INTEGER NOT NULL,sha256 TEXT NOT NULL UNIQUE,is_favorite INTEGER NOT NULL DEFAULT 0,comment TEXT,cloud_state TEXT NOT NULL DEFAULT 'Pending',classification_state TEXT NOT NULL DEFAULT 'Assigned',classification_reason TEXT);
 CREATE TABLE IF NOT EXISTS media_sources(source_id TEXT PRIMARY KEY,playnite_id TEXT,source_kind INTEGER NOT NULL,root_path TEXT NOT NULL,include_pattern TEXT,enabled INTEGER NOT NULL DEFAULT 1,shared_directory INTEGER NOT NULL DEFAULT 0);
@@ -1723,6 +1755,10 @@ public sealed class DashboardGameRecord
     public int RecentBackupFailureCount { get; set; }
     public DateTime? LastBackupAttemptUtc { get; set; }
     public TaskState? LastBackupTaskState { get; set; }
+    public DateTime? LastStartedBackupUtc { get; set; }
+    public TaskState? LastStartedBackupState { get; set; }
+    public int EnabledManagedSaveRuleCount { get; set; }
+    public bool? HasExplicitBackupPolicy { get; set; }
     public int MediaCount { get; set; }
     public DateTime? LastMediaUtc { get; set; }
     public BackupPolicyDto Policy { get; set; } = new();

@@ -206,4 +206,30 @@ namespace GameSaveCenter.Playnite.ViewModels
                 : FindingGameTarget.Missing($"当前快照中找不到诊断对应的游戏（{playniteId}），无法定位失败任务。请先刷新面板。");
         }
     }
+
+    // The verified route identity is independent of the display-name filter. The
+    // older unverified diagnostic continues to be a browse by name, never an identity.
+    internal static class TaskNavigationScope
+    {
+        public static bool IsActive(string? gameId, string? diagnosticName)
+            => !string.IsNullOrWhiteSpace(gameId) || !string.IsNullOrWhiteSpace(diagnosticName);
+
+        public static void ApplyToQuery(TaskQueryDto query, string? gameId, string? diagnosticName, string? visibleGameFilter)
+        {
+            query.GameId = gameId?.Trim() ?? string.Empty;
+            var explicitFilter = string.Equals(visibleGameFilter, "全部", StringComparison.Ordinal)
+                ? string.Empty
+                : visibleGameFilter?.Trim() ?? string.Empty;
+            query.GameName = query.GameId.Length == 0 && !string.IsNullOrWhiteSpace(diagnosticName)
+                ? diagnosticName!.Trim()
+                : explicitFilter;
+        }
+
+        public static bool Includes(TaskStatusDto task, string? gameId, string? diagnosticName)
+            => !string.IsNullOrWhiteSpace(gameId)
+                ? string.Equals(task.GameId, gameId, StringComparison.OrdinalIgnoreCase)
+                : string.IsNullOrWhiteSpace(diagnosticName)
+                    || string.Equals(task.GameName, diagnosticName, StringComparison.OrdinalIgnoreCase);
+    }
+
 }

@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
@@ -50,6 +52,12 @@ namespace GameSaveCenter.Playnite.Views
         private bool commandSearchCompositionActive;
         private bool pickerKeyboardNavigationActive;
         private int pickerKeyboardNavigationGeneration;
+        private readonly TrainerDraftSwitchGuard trainerDraftSwitchGuard = new();
+        private TrainerToolSwitchDraft? trainerPickerDraft;
+        private BindingBase? originalTrainerPickerSelectionBinding;
+        private bool? originalTrainerPickerSynchronization;
+        private IInputElement? trainerPickerReturnFocus;
+        private bool updatingTrainerPickerSelection;
         private Action? settingsRequested;
         private Action? focusWorkspaceSearchRequested;
         private List<string> pinnedCommandIds = new List<string>();
@@ -137,8 +145,32 @@ namespace GameSaveCenter.Playnite.Views
 
         public void OpenGamePicker()
         {
-            if (viewModel == null || !GameContextButton.IsVisible)
+            if (viewModel == null || !GameContextButton.IsVisible || trainerDraftSwitchGuard.IsPending)
                 return;
+
+            if (!IsGamePickerOpen && viewModel.CurrentWorkspace == WorkspaceKind.Trainers
+                && GetWorkspaceView<TrainerCenterView>(WorkspaceKind.Trainers) is { } trainer
+                && trainer.CapturePendingGameSwitch() is { } draft)
+            {
+                var existing = BindingOperations.GetBindingBase(PickerList, Selector.SelectedItemProperty);
+                if (existing == null || !draft.Matches(viewModel.SelectedGame?.PlayniteId, viewModel.SelectedGameTool))
+                    return; // Cannot isolate the original selection; do not allow unsafe switching.
+
+                trainerPickerDraft = draft;
+                originalTrainerPickerSelectionBinding = existing;
+                originalTrainerPickerSynchronization = PickerList.IsSynchronizedWithCurrentItem;
+                trainerPickerReturnFocus = Keyboard.FocusedElement;
+                updatingTrainerPickerSelection = true;
+                try
+                {
+                    // This dirty Trainer picker alone stages its candidate locally.
+                    // The ordinary TwoWay binding would commit before SelectionChanged.
+                    BindingOperations.SetBinding(PickerList, Selector.SelectedItemProperty,
+                        new Binding("GamePicker.SelectedItem") { Source = viewModel, Mode = BindingMode.OneWay });
+                    PickerList.SetCurrentValue(Selector.IsSynchronizedWithCurrentItemProperty, false);
+                }
+                finally { updatingTrainerPickerSelection = false; }
+            }
 
             CloseCommandDirectory(restoreFocus: false);
             PickerOverlay.Visibility = Visibility.Visible;
@@ -149,6 +181,11 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnCommandDirectoryClick(object sender, RoutedEventArgs e)
         {
+            if (trainerDraftSwitchGuard.IsPending)
+            {
+                e.Handled = true;
+                return;
+            }
             if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
             {
                 CloseCommandDirectory(restoreFocus: true);
@@ -720,6 +757,11 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            if (trainerPickerDraft != null)
+            {
+                PickerOverlay.Visibility = Visibility.Collapsed;
+                RestoreTrainerPickerSelectionBinding();
+            }
             KeyboardShortcutHelpPopup.IsOpen = false;
             CloseCommandDirectory(restoreFocus: false);
             GscMotion.Normalize(PageHost);
@@ -1235,11 +1277,15 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnGameContextClick(object sender, RoutedEventArgs e)
         {
+            if (trainerDraftSwitchGuard.IsPending)
+            {
+                e.Handled = true;
+                return;
+            }
             var opening = PickerOverlay.Visibility != Visibility.Visible;
             if (!opening)
             {
-                PickerOverlay.Visibility = Visibility.Collapsed;
-                FocusGameContextButton();
+                ClosePickerAndRestoreFocus();
                 e.Handled = true;
                 return;
             }
@@ -1250,7 +1296,8 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnPickerScrimMouseDown(object sender, MouseButtonEventArgs e)
         {
-            ClosePickerAndRestoreFocus();
+            if (!trainerDraftSwitchGuard.IsPending)
+                ClosePickerAndRestoreFocus();
             e.Handled = true;
         }
 
@@ -1270,20 +1317,91 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnPickerListPreviewMouseDown(object sender, MouseButtonEventArgs e)
         {
+            if (trainerDraftSwitchGuard.IsPending)
+            {
+                e.Handled = true;
+                return;
+            }
             // A pointer selection is the explicit commit gesture. Reset the short-lived
             // keyboard guard first so a click arriving before the dispatcher cleanup can
             // still use the existing selection-and-close behavior.
             pickerKeyboardNavigationActive = false;
             pickerKeyboardNavigationGeneration++;
+            if (trainerPickerDraft != null && e.OriginalSource is DependencyObject source
+                && ItemsControl.ContainerFromElement(PickerList, source) is ListBoxItem
+                    { IsSelected: true, Content: GamePickerItem candidate })
+            {
+                // Clicking a candidate already previewed with the arrow keys would not
+                // raise SelectionChanged, but is still an explicit activation.
+                e.Handled = true;
+                CommitPickerCandidate(candidate);
+            }
         }
 
         private void OnPickerSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (viewModel == null || gameSearchCompositionActive || pickerKeyboardNavigationActive || e.AddedItems.Count == 0) return;
+            if (viewModel == null || gameSearchCompositionActive || pickerKeyboardNavigationActive
+                || updatingTrainerPickerSelection || trainerDraftSwitchGuard.IsPending || e.AddedItems.Count == 0) return;
             if (e.AddedItems[0] is GamePickerItem item)
             {
-                viewModel.SelectedGame = item.Game;
-                ClosePickerAndRestoreFocus();
+                if (trainerPickerDraft != null && ReferenceEquals(item, viewModel.GamePicker.SelectedItem))
+                    return; // A source refresh isn't an explicit choice of a candidate.
+                CommitPickerCandidate(item);
+            }
+        }
+
+        private void CommitPickerCandidate(GamePickerItem candidate)
+        {
+            var model = viewModel;
+            if (model == null || trainerDraftSwitchGuard.IsPending) return;
+            if (trainerPickerDraft is { } draft)
+            {
+                if (!IsGamePickerOpen || !model.GamePicker.ItemsView.Contains(candidate)) return;
+                if (string.Equals(candidate.Game.PlayniteId, draft.GameId, StringComparison.OrdinalIgnoreCase))
+                {
+                    ClosePickerAndRestoreFocus();
+                    return;
+                }
+                _ = CommitTrainerPickerCandidateAsync(model, draft, candidate);
+                return;
+            }
+
+            model.SelectedGame = candidate.Game;
+            ClosePickerAndRestoreFocus();
+        }
+
+        private async Task CommitTrainerPickerCandidateAsync(DashboardViewModel model, TrainerToolSwitchDraft draft,
+            GamePickerItem candidate)
+        {
+            var targetId = candidate.Game.PlayniteId;
+            bool IsCurrent() => IsLoaded && IsGamePickerOpen && ReferenceEquals(viewModel, model)
+                && ReferenceEquals(trainerPickerDraft, draft) && model.CurrentWorkspace == WorkspaceKind.Trainers
+                && draft.Matches(model.SelectedGame?.PlayniteId, model.SelectedGameTool)
+                && !string.IsNullOrWhiteSpace(targetId)
+                && string.Equals(candidate.Game.PlayniteId, targetId, StringComparison.Ordinal)
+                && ReferenceEquals(PickerList.SelectedItem, candidate)
+                && model.GamePicker.ItemsView.Contains(candidate)
+                && GetWorkspaceView<TrainerCenterView>(WorkspaceKind.Trainers)?.HasSameDraft(draft) == true;
+
+            try
+            {
+                if (await trainerDraftSwitchGuard.TryAllowAsync(IsCurrent,
+                    () => model.AskTrainerDraftSwitch(draft, candidate.Game),
+                    () => model.SaveTrainerDraftForGameSwitchAsync(draft, IsCurrent)))
+                {
+                    updatingTrainerPickerSelection = true;
+                    try { model.SelectedGame = candidate.Game; }
+                    finally { updatingTrainerPickerSelection = false; }
+                }
+            }
+            catch (Exception ex)
+            {
+                model.ReportTrainerDraftSwitchFailure(ex);
+            }
+            finally
+            {
+                if (ReferenceEquals(trainerPickerDraft, draft))
+                    ClosePickerAndRestoreFocus();
             }
         }
 
@@ -1306,6 +1424,12 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (PickerOverlay.Visibility != Visibility.Visible)
                 return;
+
+            if (trainerDraftSwitchGuard.IsPending)
+            {
+                e.Handled = true;
+                return;
+            }
 
             // An IME candidate confirmation is delivered as ImeProcessed. Let the
             // TextBox/IME consume it; closing here would commit the previously selected
@@ -1333,9 +1457,8 @@ namespace GameSaveCenter.Playnite.Views
             if (candidate == null || viewModel?.GamePicker == null || !viewModel.GamePicker.ItemsView.Contains(candidate))
                 return;
 
-            viewModel.SelectedGame = candidate.Game;
-            ClosePickerAndRestoreFocus();
             e.Handled = true;
+            CommitPickerCandidate(candidate);
         }
 
         private void BeginPickerKeyboardNavigationGuard()
@@ -1359,7 +1482,31 @@ namespace GameSaveCenter.Playnite.Views
         {
             gameSearchCompositionActive = false;
             PickerOverlay.Visibility = Visibility.Collapsed;
+            var origin = trainerPickerReturnFocus as FrameworkElement;
+            RestoreTrainerPickerSelectionBinding();
+            if (origin != null && origin.IsLoaded && origin.IsVisible && origin.IsEnabled && origin.Focusable
+                && ReferenceEquals(Window.GetWindow(origin), Window.GetWindow(this))
+                && ReferenceEquals(Keyboard.Focus(origin), origin))
+                return;
             FocusGameContextButton();
+        }
+
+        private void RestoreTrainerPickerSelectionBinding()
+        {
+            var original = originalTrainerPickerSelectionBinding;
+            var originalSynchronization = originalTrainerPickerSynchronization;
+            trainerPickerDraft = null;
+            originalTrainerPickerSelectionBinding = null;
+            originalTrainerPickerSynchronization = null;
+            trainerPickerReturnFocus = null;
+            if (original == null) return;
+            updatingTrainerPickerSelection = true;
+            try
+            {
+                PickerList.SetCurrentValue(Selector.IsSynchronizedWithCurrentItemProperty, originalSynchronization);
+                BindingOperations.SetBinding(PickerList, Selector.SelectedItemProperty, original);
+            }
+            finally { updatingTrainerPickerSelection = false; }
         }
 
         private void FocusGameContextButton()

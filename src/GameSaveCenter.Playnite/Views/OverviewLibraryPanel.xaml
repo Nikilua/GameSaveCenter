@@ -10,19 +10,24 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="22"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-            <Setter Property="Text" Value="暂不可用"/>
             <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
             <Setter Property="AutomationProperties.Name" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
         </Style>
     </UserControl.Resources>
     <StackPanel>
-        <views:BlueprintGameBanner x:Name="GameBanner" CompactWithoutArtwork="True"/>
-        <DockPanel Margin="0,16,0,8">
+        <Grid x:Name="HeaderFlow">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <views:BlueprintGameBanner x:Name="GameBanner" Grid.Row="0" CompactWithoutArtwork="True"/>
+        </Grid>
+        <DockPanel Margin="0,12,0,6">
             <TextBlock DockPanel.Dock="Left" Style="{DynamicResource GscBlueprintSectionTitle}" Text="全库概览"/>
             <TextBlock Style="{DynamicResource GscBlueprintSecondaryText}" Text="{Binding LibrarySnapshotCompactTime, FallbackValue={x:Null}}"
                        ToolTip="{Binding LibrarySnapshotTime}" AutomationProperties.HelpText="{Binding LibrarySnapshotTime}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </DockPanel>
-        <Border Style="{DynamicResource GscBlueprintCard}" Padding="8,4">
+        <Border x:Name="TotalsCard" Style="{DynamicResource GscBlueprintCard}" Padding="8,4" Visibility="Collapsed">
             <UniformGrid x:Name="Totals" Columns="4">
                 <!-- Metrics are read-only: no existing route has this exact, unfiltered scope. -->
                 <DockPanel Margin="10,8" ToolTip="有存档版本的游戏，按 Playnite ID 去重">
@@ -59,10 +64,23 @@
                 </DockPanel>
             </UniformGrid>
         </Border>
-        <DockPanel Margin="0,16,0,8">
+        <Border x:Name="TotalsUnavailableCard" Style="{DynamicResource GscBlueprintCard}" Padding="10,6">
+            <DockPanel>
+                <ui:Button x:Name="RetryTotals" DockPanel.Dock="Right" Style="{DynamicResource GscBlueprintSecondaryButton}"
+                           Content="重试" Command="{Binding RefreshCommand}" Margin="10,0,0,0"
+                           AutomationProperties.Name="重试读取全库统计" Visibility="Collapsed"/>
+                <TextBlock x:Name="TotalsStateLabel" Style="{DynamicResource GscBlueprintSecondaryText}"
+                           VerticalAlignment="Center" TextWrapping="Wrap"
+                           AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </DockPanel>
+        </Border>
+        <DockPanel Margin="0,12,0,6">
             <ui:Button DockPanel.Dock="Right" Style="{DynamicResource GscBlueprintSecondaryButton}"
                        Content="查看全部" AutomationProperties.Name="按最近游玩顺序查看全部游戏" Command="{Binding BrowseRecentGamesCommand}"/>
-            <TextBlock Text="最近游玩" VerticalAlignment="Center" Style="{DynamicResource GscBlueprintSectionTitle}"/>
+            <TextBlock DockPanel.Dock="Left" Text="最近游玩" VerticalAlignment="Center" Style="{DynamicResource GscBlueprintSectionTitle}"/>
+            <TextBlock x:Name="NoRecentGames" Style="{DynamicResource GscBlueprintSecondaryText}" Text="暂无游玩记录"
+                       Margin="8,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
         </DockPanel>
         <ItemsControl x:Name="RecentGames" HorizontalContentAlignment="Stretch">
             <ItemsControl.ItemsPanel>
@@ -96,8 +114,7 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock x:Name="NoRecentGames" Style="{DynamicResource GscBlueprintSecondaryText}" Text="暂无游玩记录"/>
-        <TextBlock Text="最近活动" Style="{DynamicResource GscBlueprintSectionTitle}" Margin="0,16,0,8"/>
+        <TextBlock Text="最近活动" Style="{DynamicResource GscBlueprintSectionTitle}" Margin="0,12,0,6"/>
         <Border Style="{DynamicResource GscBlueprintCard}" Padding="6,4">
             <Grid>
                 <ItemsControl x:Name="RecentEvents" HorizontalContentAlignment="Stretch">

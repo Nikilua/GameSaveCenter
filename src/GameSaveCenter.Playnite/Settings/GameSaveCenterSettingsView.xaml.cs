@@ -74,6 +74,7 @@ namespace GameSaveCenter.Playnite.Settings
         private ValidationFieldTarget? firstValidationTarget;
         private bool settingsSearchApplying;
         private int settingsSearchOriginCategory = -1;
+        private double settingsSearchOriginOffset;
         private string appliedSettingsSearchQuery = string.Empty;
 
         private sealed class ValidationFieldTarget
@@ -216,7 +217,10 @@ namespace GameSaveCenter.Playnite.Settings
                     SettingsMigrationPanel
                 };
                 if (query.Length > 0 && !wasSearching)
+                {
                     settingsSearchOriginCategory = Math.Max(0, Math.Min(panels.Length - 1, SettingsSectionTabs?.SelectedIndex ?? 0));
+                    settingsSearchOriginOffset = SettingsScroller?.VerticalOffset ?? 0;
+                }
                 if (query.Length == 0)
                 {
                     foreach (var target in settingsSearchTargets)
@@ -229,8 +233,13 @@ namespace GameSaveCenter.Playnite.Settings
                     summary.Visibility = Visibility.Collapsed;
                     appliedSettingsSearchQuery = string.Empty;
                     settingsSearchOriginCategory = -1;
-                    if (wasSearching && tabs.SelectedIndex != selectedIndex)
-                        tabs.SelectedIndex = selectedIndex;
+                    if (wasSearching)
+                    {
+                        if (tabs.SelectedIndex != selectedIndex)
+                            tabs.SelectedIndex = selectedIndex;
+                        SettingsScroller?.ScrollToVerticalOffset(settingsSearchOriginOffset);
+                        settingsSearchOriginOffset = 0;
+                    }
                     return;
                 }
 
@@ -257,6 +266,8 @@ namespace GameSaveCenter.Playnite.Settings
                 var firstCategory = matchingCategories.OrderBy(index => index).DefaultIfEmpty(-1).First();
                 if (firstCategory >= 0 && tabs.SelectedIndex != firstCategory)
                     tabs.SelectedIndex = firstCategory;
+                if (!string.Equals(appliedSettingsSearchQuery, query, StringComparison.Ordinal))
+                    SettingsScroller?.ScrollToTop();
                 appliedSettingsSearchQuery = query;
             }
             finally
@@ -466,6 +477,15 @@ namespace GameSaveCenter.Playnite.Settings
         private void OnSettingsFieldChanged(object sender, RoutedEventArgs e)
         {
             if (ReferenceEquals(sender, SettingsPathEditorComboBox)) return;
+
+            // The picker is initialized before settings bindings supply their values.
+            // Keep its passive feedback tied to the selected editor, without probing
+            // paths or discarding an explicit result when a different field changes.
+            if (e is TextChangedEventArgs
+                && TryGetCurrentPathEditor(out _, out var selectedField)
+                && ReferenceEquals(e.OriginalSource, selectedField))
+                RefreshSettingsPathEditorStatus(false);
+
             QueueValidationSummaryUpdate();
         }
 
@@ -549,8 +569,10 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsValidationLocateButton.Visibility = Visibility.Visible;
             RebuildValidationDetails(entries);
             SettingsValidationDetails.Visibility = Visibility.Visible;
+            // Targeted path errors already appear beside their own editor and in
+            // the header disclosure; do not repeat long paths above every field.
             var generalErrors = entries
-                .Where(entry => (entry.Target?.CategoryIndex ?? FindValidationCategoryIndex(new[] { entry.Message })) == 0)
+                .Where(entry => entry.Target == null && FindValidationCategoryIndex(new[] { entry.Message }) == 0)
                 .Select(entry => entry.Message)
                 .ToArray();
             SettingsGeneralValidationHint.Text = generalErrors.Length == 0
@@ -795,9 +817,8 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsPathEditorStatus.Text = fullMessage;
             AutomationProperties.SetHelpText(SettingsPathEditorStatus, fullMessage);
             AutomationProperties.SetName(SettingsPathEditorStatus, "当前路径编辑反馈：" + option.DisplayName);
-            SettingsPathEditorStatus.Foreground = isError
-                ? (Brush)FindResource("GscErrorBrush")
-                : (Brush)FindResource("GscSecondaryTextBrush");
+            SettingsPathEditorStatus.SetResourceReference(TextBlock.ForegroundProperty,
+                isError ? "GscErrorBrush" : "GscSecondaryTextBrush");
         }
 
         private static string GetPathDialogInitialDirectory(string value, bool allowDirectory)
@@ -1665,10 +1686,43 @@ namespace GameSaveCenter.Playnite.Settings
             UpdateLayout();
         }
 
+        private void OnSettingsPathFieldSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (!e.WidthChanged || sender is not Grid field
+                || field.Children.Count == 0 || field.Children[0] is not StackPanel row
+                || row.Children.Count != 2 || row.Children[0] is not TextBlock caption
+                || row.Children[1] is not FrameworkElement editor)
+                return;
+
+            // The outer Grid follows the finite form viewport. A horizontal
+            // StackPanel can report the total width of its previously sized
+            // children instead, feeding a wider layout back after a shrink.
+            var width = e.NewSize.Width;
+            var horizontal = SettingsEditorRow.CanArrangeHorizontally(width);
+            row.Orientation = horizontal ? Orientation.Horizontal : Orientation.Vertical;
+            if (horizontal)
+            {
+                var captionWidth = SettingsEditorRow.CaptionWidth(width);
+                caption.Width = captionWidth;
+                caption.VerticalAlignment = VerticalAlignment.Center;
+                editor.Width = Math.Max(0, width - captionWidth - SettingsEditorRow.SideBySideGap);
+                editor.Margin = new Thickness(SettingsEditorRow.SideBySideGap, 0, 0, 0);
+            }
+            else
+            {
+                caption.ClearValue(WidthProperty);
+                caption.ClearValue(VerticalAlignmentProperty);
+                editor.ClearValue(WidthProperty);
+                editor.ClearValue(MarginProperty);
+            }
+            if (field.Children.Count == 2 && field.Children[1] is TextBlock error)
+                error.Margin = new Thickness(horizontal ? SettingsEditorRow.CaptionWidth(width) + SettingsEditorRow.SideBySideGap : 0, 4, 0, 0);
+        }
+
         private void ApplyResponsiveLayout(double width, double height)
         {
             if (SettingsShell == null || SettingsHeaderGrid == null || SettingsHeaderHintRow == null
-                || SettingsSearchTextBox == null
+                || SettingsSearchTextBox == null || SettingsSearchField == null || SettingsPathEditorComboBox == null
                 || SettingsHeaderSubtitle == null || SettingsSaveHint == null || SettingsSectionTabs == null
                 || SettingsWorkspace == null || SettingsCategoryRail == null || SettingsScroller == null
                 || SettingsCompactContentRow == null || SettingsIntroDescription == null
@@ -1701,7 +1755,11 @@ namespace GameSaveCenter.Playnite.Settings
             }
             var horizontalMargin = narrow ? 10 : 18;
             var contentWidth = Math.Max(320, layoutWidth - horizontalMargin * 2 - 40);
-            var formWidth = compact ? contentWidth : Math.Max(320, contentWidth - 248);
+            var compactRail = !compact && layoutWidth < 820;
+            var formWidth = compact ? contentWidth : Math.Max(320, contentWidth - (compactRail ? 210 : 248));
+            SettingsWorkspace.ColumnDefinitions[0].Width = new GridLength(compactRail ? 156 : 190);
+            SettingsWorkspace.ColumnDefinitions[1].Width = new GridLength(compactRail ? 12 : 16);
+            SettingsPathEditorComboBox.Width = formWidth < 460 ? 200 : 260;
 
             // Compact/short headers stop competing with the settings body: the long
             // description and secondary hero text reduce to the essential title, and
@@ -1713,9 +1771,11 @@ namespace GameSaveCenter.Playnite.Settings
             var compactHeaderHeight = compact && shortHeight;
             SettingsHeader.Padding = compactHeaderHeight
                 ? new Thickness(12, 8, 12, 8)
-                : compact ? new Thickness(14, 10, 14, 10) : new Thickness(16);
+                : compact ? new Thickness(14, 10, 14, 10) : shortHeight ? new Thickness(14, 9, 14, 9) : new Thickness(16);
             SettingsHeader.MinHeight = compactHeaderHeight ? 56 : compact ? 68 : 76;
-            SettingsHeader.Margin = compact ? new Thickness(0, 0, 0, 8) : new Thickness(0, 0, 0, 12);
+            SettingsHeader.Margin = compact || shortHeight ? new Thickness(0, 0, 0, 8) : new Thickness(0, 0, 0, 12);
+            SettingsSearchField.Margin = shortHeight ? new Thickness(0, 6, 0, 0) : new Thickness(0, 10, 0, 0);
+            SettingsResetDefaultsToggleButton.Margin = shortHeight ? new Thickness(8, 6, 0, 0) : new Thickness(8, 10, 0, 0);
             var headerIconSize = narrow || shortHeight ? 34d : compact ? 40d : 46d;
             SettingsHeaderIcon.Width = headerIconSize;
             SettingsHeaderIcon.Height = headerIconSize;
@@ -1749,23 +1809,6 @@ namespace GameSaveCenter.Playnite.Settings
             SettingsSaveHint.Margin = stackHeaderHint
                 ? new Thickness(0, 12, 0, 0)
                 : new Thickness(14, 0, 0, 0);
-            // Keep the search and reset affordance in a single toolbar row. The
-            // status pill (when it occupies the right column) and the reset button
-            // both participate in that column's measured width, so reserve whichever
-            // is wider before sizing the TextBox. This keeps it inside its star column
-            // at compact widths instead of painting underneath the adjacent action.
-            var resetButtonWidth = Math.Max(SettingsResetDefaultsToggleButton.MinWidth,
-                SettingsResetDefaultsToggleButton.DesiredSize.Width);
-            var saveHintWidth = compact
-                ? 0
-                : SettingsSaveHint.DesiredSize.Width > 0
-                    ? SettingsSaveHint.DesiredSize.Width + SettingsSaveHint.Margin.Left
-                    : SettingsSaveHint.MaxWidth + SettingsSaveHint.Margin.Left;
-            var rightColumnWidth = Math.Max(resetButtonWidth + SettingsResetDefaultsToggleButton.Margin.Left, saveHintWidth);
-            var availableSearchWidth = Math.Max(140, layoutWidth - SettingsHeader.Padding.Left - SettingsHeader.Padding.Right
-                - headerIconSize - SettingsHeaderIcon.Margin.Right - rightColumnWidth - 4);
-            SettingsSearchTextBox.Width = Math.Min(520, availableSearchWidth);
-            SettingsSearchTextBox.MinWidth = Math.Min(260, SettingsSearchTextBox.Width);
             if (compact)
             {
                 Grid.SetRow(SettingsCategoryRail, 0);
