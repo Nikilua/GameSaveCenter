@@ -228,6 +228,8 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.True(historyScrollViewer.ExtentHeight <= openHistoryExtent + 1);
                 Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
                 model.IsBackupCalendarOpen = true;
+                // The bare model suppresses the host's scheduled RaiseCommandStatesCore.
+                CommandManager.InvalidateRequerySuggested();
                 PumpLayout(window);
 
                 var weekdayHeader = FindVisualChildren<UniformGrid>(calendarCard)
@@ -260,7 +262,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Contains(FindVisualChildren<TextBlock>(beforeCurrentButton), text => text.IsVisible && text.Text == "999+");
                 Assert.DoesNotContain(FindVisualChildren<Ellipse>(beforeEmptyButton), marker => marker.IsVisible);
                 Assert.True(beforeEmptyButton.Focusable);
-                Assert.True(beforeEmptyButton.IsEnabled);
+                Assert.True(beforeEmptyButton.IsEnabled, $"open={model.IsBackupCalendarOpen} day={emptyDay.Date} can={beforeEmptyButton.Command?.CanExecute(beforeEmptyButton.CommandParameter)} parameter={beforeEmptyButton.CommandParameter}");
                 Assert.Contains(FindVisualChildren<TextBlock>(calendarCard), text => text.IsVisible && text.Text == "筛选日期");
 
                 Invoke(model, "UpdateBackupCalendarDayStates");
