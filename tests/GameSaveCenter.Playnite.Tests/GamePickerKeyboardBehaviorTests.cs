@@ -79,6 +79,36 @@ public sealed class GamePickerKeyboardBehaviorTests
     }
 
     [Fact]
+    public void FilteringAnOpenPickerDoesNotClearTheCurrentGameBeforeConfirmation()
+    {
+        RunSta(() =>
+        {
+            var first = Game("a", "原游戏");
+            var other = Game("b", "新游戏");
+            using var picker = CreatePicker(first, other);
+            using var host = CreatePickerHost(picker, out var shell, out var overlay, out var search, out var list);
+            var dashboard = AttachPickerForInput(shell, picker);
+            shell.DataContext = dashboard;
+            dashboard.SelectedGame = first;
+            host.Window.UpdateLayout();
+            host.Window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            ((Button)shell.FindName("GameContextButton")!).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(Visibility.Visible, overlay.Visibility);
+            Assert.Same(first, dashboard.SelectedGame);
+            Assert.Single(list.Items.Cast<GamePickerItem>(), i => i.Game == first);
+            picker.SearchText = "新游戏";
+            picker.RefreshNow();
+            host.Window.UpdateLayout();
+            Assert.Same(first, dashboard.SelectedGame);
+            Assert.Same(first, picker.SelectedGame);
+            Assert.True(picker.SelectedGameHiddenByFilter);
+            Assert.Equal(Visibility.Visible, overlay.Visibility);
+            list.SelectedItem = picker.Items.Single(i => i.PlayniteId == "b");
+            Assert.Same(other, dashboard.SelectedGame);
+        });
+    }
+
+    [Fact]
     public void EnterWithNoVisibleResultKeepsThePreviouslySelectedGameAndPickerOpen()
     {
         RunSta(() =>

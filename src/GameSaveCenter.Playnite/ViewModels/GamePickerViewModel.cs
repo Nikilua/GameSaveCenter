@@ -37,6 +37,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private bool disposed;
         private readonly Dictionary<string, GamePickerItem> itemCache = new Dictionary<string, GamePickerItem>(StringComparer.OrdinalIgnoreCase);
         private int currentFilterEvaluationCount;
+        private bool refreshingFilter;
 
         internal GamePickerPerformanceDiagnostics PerformanceDiagnostics { get; } = new GamePickerPerformanceDiagnostics
         {
@@ -72,6 +73,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => selectedItem;
             set
             {
+                // WPF clears the bound ListBox selection when filtering hides its row.
+                // The game is still in the library and remains the target until confirmed.
+                if (refreshingFilter && value == null) return;
                 if (ReferenceEquals(selectedItem, value)) return;
                 selectedItem = value;
                 OnPropertyChanged(nameof(SelectedItem));
@@ -489,7 +493,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (disposed) return;
             var timer = Stopwatch.StartNew();
             currentFilterEvaluationCount = 0;
-            ItemsView.Refresh();
+            refreshingFilter = true;
+            try
+            {
+                ItemsView.Refresh();
+            }
+            finally
+            {
+                refreshingFilter = false;
+            }
             FilteredCount = ItemsView.Cast<object>().Count();
             OnPropertyChanged(nameof(SelectedGameHiddenByFilter));
             timer.Stop();
