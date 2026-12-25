@@ -77,6 +77,7 @@ namespace GameSaveCenter.Playnite.Views
             InitializeComponent();
             dialogMotion = new DialogOverlayMotion(DialogOverlay, DialogCard);
             viewModel = new DashboardViewModel(plugin);
+            ProductionShellView.InitializeWorkspaceAppearance = InitializeWorkspaceAppearance;
             DataContext = viewModel;
             ProductionShellView.FocusWorkspaceSearchRequested = FocusWorkspaceSearch;
             ProductionShellView.MotionEnabledProvider = () => MotionEnabled;
@@ -1917,6 +1918,26 @@ namespace GameSaveCenter.Playnite.Views
             translate.BeginAnimation(TranslateTransform.YProperty, animation);
         }
 
+        private void InitializeWorkspaceAppearance(UserControl page)
+        {
+            if (activePalette == null) return;
+            ApplyWorkspaceTheme(page, activePalette, activeGlassEnabled);
+            AdaptiveThemePaletteFactory.ApplyGameBackgroundGlassResources(
+                page.Resources, activePalette, viewModel.SelectedGameBackgroundAmbientBrush,
+                plugin.Settings.FollowSelectedGameBackground && viewModel.HasSelectedGameBackgroundAmbientMaterial, activeGlassEnabled);
+        }
+
+        private void ApplyWorkspaceTheme(UserControl workspaceView, AdaptiveThemePalette palette, bool glassEnabled)
+        {
+            AdaptiveThemePaletteFactory.SetHighContrastActive(workspaceView, palette.IsHighContrast);
+            AdaptiveThemePaletteFactory.SetMotionEnabledActive(workspaceView, MotionEnabled && !palette.IsHighContrast);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(workspaceView.Resources, palette, glassEnabled, MotionEnabled);
+            TableDensityPolicy.ApplyResources(workspaceView, plugin.Settings.DefaultTableDensityMode);
+            if (workspaceView is OverviewView overview) overview.UiAnimationsEnabled = MotionEnabled;
+            if (workspaceView is TaskCenterView tasks) tasks.UiAnimationsEnabled = MotionEnabled;
+            if (workspaceView is MediaCenterView media) media.UiAnimationsEnabled = MotionEnabled;
+        }
+
         private void ApplyAdaptiveTheme()
         {
             var glassEnabled = plugin.Settings.EnableGlassEffects && !SystemParameters.HighContrast;
@@ -1949,22 +1970,10 @@ namespace GameSaveCenter.Playnite.Views
             TableDensityPolicy.ApplyResources(ProductionShellView, plugin.Settings.DefaultTableDensityMode);
             foreach (var workspaceView in ProductionShellView.WorkspaceViews)
             {
-                AdaptiveThemePaletteFactory.SetHighContrastActive(workspaceView, palette.IsHighContrast);
-                AdaptiveThemePaletteFactory.SetMotionEnabledActive(workspaceView, MotionEnabled && !palette.IsHighContrast);
-                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(workspaceView.Resources, palette, glassEnabled, MotionEnabled);
-                TableDensityPolicy.ApplyResources(workspaceView, plugin.Settings.DefaultTableDensityMode);
+                ApplyWorkspaceTheme(workspaceView, palette, glassEnabled);
             }
             ApplySelectedGameGlassResources();
             OverviewWorkspaceView.UiAnimationsEnabled = MotionEnabled;
-            var productionOverview = ProductionShellView.GetWorkspaceView<OverviewView>(WorkspaceKind.Overview);
-            if (productionOverview != null)
-                productionOverview.UiAnimationsEnabled = MotionEnabled;
-            var productionTaskCenter = ProductionShellView.GetWorkspaceView<TaskCenterView>(WorkspaceKind.Tasks);
-            if (productionTaskCenter != null)
-                productionTaskCenter.UiAnimationsEnabled = MotionEnabled;
-            var productionMediaCenter = ProductionShellView.GetWorkspaceView<MediaCenterView>(WorkspaceKind.Media);
-            if (productionMediaCenter != null)
-                productionMediaCenter.UiAnimationsEnabled = MotionEnabled;
             ProductionShellView.NormalizeMotionIfDisabled();
             NormalizeDashboardMotionIfDisabled();
 

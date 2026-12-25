@@ -41,9 +41,8 @@ public sealed class R07ResizeStressBehaviorTests
             {
                 var shell = new AcrylicProductionShellView();
                 shell.SizeChanged += (_, __) => shellSizeChangedCount++;
-                typeof(AcrylicProductionShellView)
-                    .GetMethod("CreatePages", BindingFlags.Instance | BindingFlags.NonPublic)!
-                    .Invoke(shell, null);
+                foreach (WorkspaceKind workspaceToCache in Enum.GetValues(typeof(WorkspaceKind)))
+                    shell.GetPage(workspaceToCache);
 
                 var taskView = shell.GetWorkspaceView<TaskCenterView>(WorkspaceKind.Tasks)!;
                 var taskType = typeof(TaskCenterView);

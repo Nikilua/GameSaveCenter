@@ -665,7 +665,8 @@ namespace GameSaveCenter.Playnite.Views
             viewModel.Games.CollectionChanged += OnGamesCollectionChanged;
             viewModel.Tasks.CollectionChanged += OnTasksCollectionChanged;
             viewModelSubscribed = true;
-            CreatePages();
+            pages.Clear();
+            activatedWorkspaces.Clear();
             commandDirectoryItems = CommandDirectoryCatalog.Create(
                 viewModel,
                 NavigateWorkspaceCommand,
@@ -873,30 +874,34 @@ namespace GameSaveCenter.Playnite.Views
             QueueGamePickerFilterDefaults();
         }
 
-        private void CreatePages()
+        internal Action<UserControl>? InitializeWorkspaceAppearance { get; set; }
+
+        internal UserControl GetPage(WorkspaceKind workspace)
         {
+            if (pages.TryGetValue(workspace, out var cached)) return cached;
             var timer = Stopwatch.StartNew();
-            pages.Clear();
-            activatedWorkspaces.Clear();
-            pages[WorkspaceKind.Overview] = CreatePage(new OverviewView());
-            pages[WorkspaceKind.Saves] = CreatePage(new SaveCenterView());
-            pages[WorkspaceKind.Trainers] = CreatePage(new TrainerCenterView());
-            pages[WorkspaceKind.Media] = CreatePage(new MediaCenterView());
-            pages[WorkspaceKind.Tasks] = CreatePage(new TaskCenterView());
-            pages[WorkspaceKind.Notifications] = CreatePage(new NotificationInboxView());
-            pages[WorkspaceKind.Maintenance] = CreatePage(new MaintenanceView());
+            switch (workspace)
+            {
+                case WorkspaceKind.Overview: pages[WorkspaceKind.Overview] = CreatePage(new OverviewView()); break;
+                case WorkspaceKind.Saves: pages[WorkspaceKind.Saves] = CreatePage(new SaveCenterView()); break;
+                case WorkspaceKind.Trainers: pages[WorkspaceKind.Trainers] = CreatePage(new TrainerCenterView()); break;
+                case WorkspaceKind.Media: pages[WorkspaceKind.Media] = CreatePage(new MediaCenterView()); break;
+                case WorkspaceKind.Tasks: pages[WorkspaceKind.Tasks] = CreatePage(new TaskCenterView()); break;
+                case WorkspaceKind.Notifications: pages[WorkspaceKind.Notifications] = CreatePage(new NotificationInboxView()); break;
+                case WorkspaceKind.Maintenance: pages[WorkspaceKind.Maintenance] = CreatePage(new MaintenanceView()); break;
+                default: return GetPage(WorkspaceKind.Overview);
+            }
             timer.Stop();
-            Logger.Debug($"[PERF] WorkspacePages created={pages.Count} binding={timer.Elapsed.TotalMilliseconds:F3}ms");
+            Logger.Debug($"[PERF] WorkspacePages created={pages.Count} binding={timer.Elapsed.TotalMilliseconds:F3}ms workspace={workspace}");
+            return pages[workspace];
         }
 
         private UserControl CreatePage(UserControl page)
         {
+            InitializeWorkspaceAppearance?.Invoke(page);
             page.DataContext = viewModel;
             return page;
         }
-
-        private UserControl GetPage(WorkspaceKind workspace)
-            => pages.TryGetValue(workspace, out var page) ? page : pages[WorkspaceKind.Overview];
 
         private RadioButton GetNavigation(WorkspaceKind workspace)
             => workspace switch
