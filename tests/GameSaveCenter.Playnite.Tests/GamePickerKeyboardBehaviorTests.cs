@@ -18,6 +18,21 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class GamePickerKeyboardBehaviorTests
 {
+    [Fact]
+    public void DisabledBackupIconUsesTheHeaderButtonForeground()
+    {
+        RunSta(() =>
+        {
+            using var picker = CreatePicker("目标游戏");
+            using var host = CreatePickerHost(picker, out var shell, out _, out _, out _);
+            var backup = (Control)shell.FindName("HeaderBackupSelectedButton")!;
+            backup.IsEnabled = false;
+            host.Window.UpdateLayout();
+            var icon = GetVisualDescendants(backup).OfType<GameSaveCenter.Playnite.Controls.ThemeAwareIcon>().Single();
+            Assert.Same(backup.Foreground, icon.Foreground);
+        });
+    }
+
     [Theory]
     [InlineData(620)]
     [InlineData(1280)]

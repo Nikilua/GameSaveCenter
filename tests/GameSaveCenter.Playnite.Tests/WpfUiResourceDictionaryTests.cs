@@ -2298,7 +2298,7 @@ public sealed class WpfUiResourceDictionaryTests
             element.Name.LocalName == "DataGrid" && (string?)element.Attribute(xamlName) == "MaintenanceProcessGrid");
         Assert.Equal("{StaticResource MaintenanceDataGrid}", (string?)processGrid.Attribute("Style"));
         Assert.Contains(maintenance.Descendants(), element => (string?)element.Attribute(xamlName) == "MaintenanceProcessInspector");
-        Assert.Contains("MaintenanceProcessGrid.MinHeight = tableMinHeight", maintenanceCode);
+        Assert.Contains("MaintenanceProcessGrid.MinHeight = 0", maintenanceCode);
         Assert.Contains("<DataTrigger Binding=\"{Binding SelectedProcessMapping}\" Value=\"{x:Null}\">", maintenanceText);
         Assert.Contains("Command=\"{Binding DeleteProcessMappingCommand}\" CommandParameter=\"{Binding SelectedProcessMapping}\"", maintenanceText);
         Assert.Contains("CommandParameter=\"{Binding}\" AutomationProperties.Name=\"{Binding ExecutableName}\"", maintenanceText);

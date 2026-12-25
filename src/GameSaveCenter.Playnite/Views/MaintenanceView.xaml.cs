@@ -515,17 +515,11 @@ namespace GameSaveCenter.Playnite.Views
             MaintenanceAuditFindingsGrid.MinHeight = tableMinHeight;
             MaintenanceAuditFindingsGrid.Height = double.NaN;
             MaintenanceAuditFindingsGrid.MaxHeight = double.PositiveInfinity;
-            MaintenanceProcessGrid.MinHeight = tableMinHeight;
+            // The process editor shares a finite grid with the table. Only the
+            // DataGrid scrolls, so its minimum cannot force rows outside the tab.
+            MaintenanceProcessGrid.MinHeight = 0;
             MaintenanceProcessGrid.Height = double.NaN;
             MaintenanceProcessGrid.MaxHeight = double.PositiveInfinity;
-            if (width < 800)
-            {
-                // Narrow audit windows keep at least four readable rows even when the
-                // stacked device/process inspectors consume part of the finite workspace;
-                // the page-level scroll surface remains the overflow owner.
-                MaintenanceDeviceGrid.MinHeight = tableMinHeight;
-                MaintenanceProcessGrid.MinHeight = tableMinHeight;
-            }
             var wasWideDetailLayout = detailBreakpoint.IsInitialized && !detailBreakpoint.IsCompact;
             var compact = detailBreakpoint.Evaluate(width);
             // These action groups use WrapPanel so their real commands remain visible
@@ -718,24 +712,18 @@ namespace GameSaveCenter.Playnite.Views
             var processSideBySide = showProcessInspector && !stackProcess;
             MaintenanceProcessLayout.ColumnDefinitions[1].Width = processSideBySide ? new GridLength(14) : new GridLength(0);
             MaintenanceProcessLayout.ColumnDefinitions[2].Width = processSideBySide ? inspectorWidth : new GridLength(0);
-            MaintenanceProcessLayout.RowDefinitions[2].Height = showProcessInspector && stackProcess ? new GridLength(1, GridUnitType.Auto) : new GridLength(0);
+            var stackedInspector = showProcessInspector && stackProcess;
+            // Reclaim the editor's space on short hosts while reading details.
+            // Collapsing keeps the draft intact until the inspector closes.
+            ProcessMappingEditorSurface.Visibility = stackedInspector && height < 600
+                ? Visibility.Collapsed : Visibility.Visible;
+            var inspectorRow = MaintenanceProcessLayout.RowDefinitions[2];
+            inspectorRow.Height = stackedInspector ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            inspectorRow.MaxHeight = 370;
             Grid.SetColumn(MaintenanceProcessInspector, processSideBySide ? 2 : 0);
             Grid.SetColumnSpan(MaintenanceProcessInspector, stackProcess ? 3 : 1);
             Grid.SetRow(MaintenanceProcessInspector, stackProcess ? 2 : 1);
-            MaintenanceProcessInspector.Margin = showProcessInspector && stackProcess ? new Thickness(0, 10, 0, 0) : new Thickness(0);
-            var processAvailableHeight = MaintenanceProcessLayout.ActualHeight > 0
-                ? MaintenanceProcessLayout.ActualHeight - MaintenanceProcessLayout.RowDefinitions[0].ActualHeight
-                : Math.Max(320, height - 180);
-            var processInspectorHeight = Math.Max(150, Math.Min(360, processAvailableHeight - 150));
-            MaintenanceProcessInspector.MaxHeight = showProcessInspector && stackProcess
-                ? processInspectorHeight
-                : double.PositiveInfinity;
-            MaintenanceProcessInspectorScrollViewer.MaxHeight = showProcessInspector && stackProcess
-                ? processInspectorHeight
-                : double.PositiveInfinity;
-            MaintenanceProcessGrid.MinHeight = showProcessInspector && stackProcess
-                ? 150
-                : tableMinHeight;
+            MaintenanceProcessInspector.Margin = stackedInspector ? new Thickness(0, 10, 0, 0) : new Thickness(0);
 
             // Match the Demo process-mapping editor on wide workspaces: the EXE field
             // receives the flexible space, the game target stays readable at 240 DIP,

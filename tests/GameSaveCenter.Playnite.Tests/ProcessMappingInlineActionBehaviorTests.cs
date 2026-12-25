@@ -26,6 +26,52 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("R23ProductionResourcesWpf")]
 public sealed class ProcessMappingInlineActionBehaviorTests
 {
+    [Theory]
+    [InlineData(GameSaveCenterThemeMode.Light)]
+    [InlineData(GameSaveCenterThemeMode.Dark)]
+    public void NarrowProcessTableAndOpenDetailsFitThePage(GameSaveCenterThemeMode theme)
+    {
+        RunSta(() =>
+        {
+            var page = new MaintenanceView();
+            var tabs = Field<TabControl>(page, "MaintenanceTabControl");
+            var tab = tabs.Items.Cast<TabItem>().Single(item => Equals(item.Header, "进程映射"));
+            var rows = Enumerable.Range(1, 20).Select(i => Mapping($"app{i}.exe", $"game{i}", $"Game {i}")).ToArray();
+            page.DataContext = new ProcessMappingPageContext(rows, rows[0], new CapturingCommand(), tabs.Items.IndexOf(tab));
+            ApplyTheme(page, theme);
+            var window = new Window { Content = page, Width = 405, Height = 426, WindowStyle = WindowStyle.None,
+                ShowInTaskbar = false, ShowActivated = false, Opacity = 0.01 };
+            try
+            {
+                window.Show();
+                PumpLayout(window);
+                page.ApplyResponsiveLayout(page.ActualWidth, page.ActualHeight);
+                PumpLayout(window);
+                var grid = Field<DataGrid>(page, "MaintenanceProcessGrid");
+                var details = Field<GscButton>(page, "MaintenanceProcessCompactDetailsButton");
+                void AssertFits(FrameworkElement element)
+                {
+                    Assert.True(element.IsVisible && element.ActualHeight > 0);
+                    Assert.InRange(element.TranslatePoint(new Point(0, element.ActualHeight), page).Y, 0, page.ActualHeight + 1);
+                }
+                AssertFits(grid);
+                grid.ScrollIntoView(rows.Last());
+                PumpLayout(window);
+                Assert.NotNull(grid.ItemContainerGenerator.ContainerFromItem(rows.Last()));
+                Invoke(details);
+                PumpLayout(window);
+                AssertFits(grid);
+                AssertFits(Field<ScrollViewer>(page, "MaintenanceProcessInspectorScrollViewer"));
+                Assert.True(grid.ActualHeight >= 100);
+                Invoke(details);
+                PumpLayout(window);
+                AssertFits(Field<Border>(page, "ProcessMappingEditorSurface"));
+                AssertFits(grid);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void InlineDeleteTargetsTheHitRowInsteadOfASeparateSelectedRowInBothThemes()
     {
