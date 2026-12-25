@@ -194,6 +194,11 @@ public sealed class BlueprintHighContrastStaTests
                     var failureBadge = Children<Border>(row).Single(item => item.Name == "TaskStatusPill");
                     var label = Assert.IsType<TextBlock>(failureBadge.Child);
                     Assert.Contains("失败", label.Text);
+                    var viewport = Children<ScrollContentPresenter>(grid)
+                        .First(p => p.Name == "PART_ScrollContentPresenter");
+                    var badgeLeft = failureBadge.TranslatePoint(new Point(), viewport).X;
+                    Assert.InRange(badgeLeft, 0, viewport.ActualWidth - failureBadge.ActualWidth);
+                    Assert.True(label.ActualWidth > 0 && label.ActualWidth >= label.DesiredSize.Width);
                     var badgeContrast = Ratio(Solid(label.Foreground, "failure badge text"), Solid(failureBadge.Background, "failure badge fill"));
                     Assert.True(badgeContrast >= 4.5, $"Actual task failure status contrast was {badgeContrast:0.00}:1");
                     additionalEvidence = FormattableString.Invariant($"taskFailureBadgeContrast={badgeContrast:0.00}");
