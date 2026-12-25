@@ -152,6 +152,24 @@ public sealed class BlueprintHighContrastStaTests
                 Assert.True(focusContrast >= 3, $"{name}: focused row accent/background was {focusContrast:0.00}:1");
                 Capture(view, name, "selection-focused");
                 string? additionalEvidence = null;
+                if (name == "history")
+                {
+                    var timestamp = Assert.IsType<TextBlock>(grid.Columns[0].GetCellContent(row));
+                    var selectedText = Solid(timestamp.Foreground, "selected history timestamp");
+                    Assert.Equal(Solid((Brush)view.Resources["GscSelectionTextBrush"], "selection text"), selectedText);
+                    var background = Assert.IsType<Border>(row.Template.FindName("RowBackground", row));
+                    var contrast = Ratio(selectedText, Solid(background.Background, "selected history row"));
+                    additionalEvidence = FormattableString.Invariant($"selectedTimeContrast={contrast:0.00}");
+                    grid.SelectedItem = fixture.Rows[1];
+                    Pump(window);
+                    Assert.False(row.IsSelected);
+                    Assert.Equal(Solid((Brush)view.Resources["GscPrimaryTextBrush"], "normal text"),
+                        Solid(timestamp.Foreground, "unselected history timestamp"));
+                    grid.SelectedItem = fixture.Rows[0];
+                    Assert.Same(cell, Keyboard.Focus(cell));
+                    Pump(window);
+                    Assert.Equal(selectedText, Solid(timestamp.Foreground, "reselected history timestamp"));
+                }
                 if (inboxContrastBefore is { } before)
                 {
                     var selected = MeasureInboxLabels(view);
@@ -179,6 +197,21 @@ public sealed class BlueprintHighContrastStaTests
                 Pump(window);
                 Assert.True(row.IsKeyboardFocusWithin);
                 Assert.Same(fixture.Rows[0], grid.SelectedItem);
+                if (name == "history")
+                {
+                    grid.ItemsSource = Array.Empty<object>();
+                    view.DataContext = new LocalContext { SaveHistoryHasNoRecords = true };
+                    Pump(window);
+                    var empty = Find<Border>(view, "SaveHistoryEmptyStateSurface");
+                    Assert.True(empty.IsVisible && empty.ActualHeight > 0);
+                    var headerBottom = Children<DataGridColumnHeader>(grid)
+                        .Where(h => h.IsVisible && h.ActualHeight > 0)
+                        .Max(h => h.TranslatePoint(new Point(0, h.ActualHeight), view).Y);
+                    var gap = empty.TranslatePoint(new Point(), view).Y - headerBottom;
+                    Assert.True(gap >= 0, $"Empty history overlaps headers by {-gap:0.##} DIP");
+                    additionalEvidence += Environment.NewLine + FormattableString.Invariant($"emptyHeaderGapDip={gap:0.##}");
+                    Capture(view, name, "empty");
+                }
                 Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
                 Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast, useWindowsSystemTheme, additionalEvidence);
             }
@@ -231,6 +264,7 @@ public sealed class BlueprintHighContrastStaTests
     private sealed class LocalContext
     {
         public int SaveTabIndex { get; set; }
+        public bool SaveHistoryHasNoRecords { get; set; }
         public int MediaTabIndex { get; set; }
         public GameStatusDto SelectedGame { get; } = new GameStatusDto
         {
