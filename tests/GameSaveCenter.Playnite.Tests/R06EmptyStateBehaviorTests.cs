@@ -260,9 +260,24 @@ public sealed class R06EmptyStateBehaviorTests
                 PumpLayout(window);
                 var bottom = scan.TranslatePoint(new Point(0, scan.ActualHeight), page).Y;
                 Assert.InRange(bottom, scan.ActualHeight, page.ViewportHeight);
-                toggle.IsChecked = true;
+                DashboardView.FocusWorkspaceSearchTarget(GameSaveCenter.Playnite.ViewModels.WorkspaceKind.Saves,
+                    _ => view, new TextBox());
                 PumpLayout(window);
                 Assert.True(toolbar.IsVisible);
+                Assert.True(toggle.IsChecked);
+                var search = (TextBox)view.FindName("SaveHistorySearchTextBox")!;
+                Assert.Same(search, Keyboard.FocusedElement);
+                view.Width = 760;
+                view.ApplyResponsiveLayout(760, 380);
+                PumpLayout(window);
+                toggle.IsChecked = false;
+                Assert.Same(search, Keyboard.FocusedElement);
+                view.Width = 390;
+                view.ApplyResponsiveLayout(390, 380);
+                PumpLayout(window);
+                Assert.True(toolbar.IsVisible);
+                Assert.Same(search, Keyboard.FocusedElement);
+                toggle.Focus();
                 toggle.IsChecked = false;
                 state.Backups.Add(new BackupVersionDto { BackupId = "first" });
                 state.SetState("Ready", false, false);

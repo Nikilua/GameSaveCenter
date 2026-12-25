@@ -965,7 +965,11 @@ namespace GameSaveCenter.Playnite.Views
             SaveHistoryIdentityFacts.Margin = inlineFacts ? new Thickness(12, 0, 8, 0) : new Thickness(0, 3, 0, 0);
 
             var shortIdentity = width < 565;
-            HistoryCompactFilterHost.Visibility = width < 720 ? Visibility.Visible : Visibility.Collapsed;
+            var compactFilters = width < 720;
+            if (compactFilters && !HistoryCompactFilterHost.IsVisible
+                && SaveHistoryEmptyStateSurface.IsVisible && SaveHistoryToolbarSurface.IsKeyboardFocusWithin)
+                HistoryEmptyFilters.IsChecked = true;
+            HistoryCompactFilterHost.Visibility = compactFilters ? Visibility.Visible : Visibility.Collapsed;
             // The old top margin separated actions from the game title; that title is now
             // outside this card. Keep modest spacing at short widths without changing
             // enabled tools, filters or their interaction targets.
@@ -1466,6 +1470,16 @@ namespace GameSaveCenter.Playnite.Views
         }
 
         internal bool IsShowingHistory => SaveWorkspaceTabs.SelectedIndex == 0;
+
+        internal TextBox? PrepareHistorySearch()
+        {
+            if (IsShowingHistory && HistoryEmptyFilters.IsVisible && !SaveHistoryToolbarSurface.IsVisible)
+            {
+                HistoryEmptyFilters.IsChecked = true;
+                SaveHistoryToolbarSurface.UpdateLayout();
+            }
+            return HistorySearchTarget;
+        }
 
         internal TextBox? HistorySearchTarget
             => IsShowingHistory && SaveHistorySearchTextBox.IsVisible
