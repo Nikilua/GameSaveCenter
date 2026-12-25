@@ -19,8 +19,11 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("R11SaveWpf")]
 public sealed class P1HistoryFirstScreenBehaviorTests
 {
-    [Fact]
-    public void HistoryFitsOnFirstNavigationWithoutAWindowResize()
+    [Theory]
+    [InlineData(typeof(SaveCenterView), "SaveHistoryPageScrollViewer", "SaveHistoryGrid")]
+    [InlineData(typeof(MediaCenterView), "MediaCurrentPageScrollViewer", "MediaGrid")]
+    [InlineData(typeof(TaskCenterView), "TaskPageScrollViewer", "TaskGrid")]
+    public void WorkspaceFitsOnFirstNavigationWithoutAWindowResize(Type pageType, string viewerName, string gridName)
     {
         RunSta(() =>
         {
@@ -32,13 +35,33 @@ public sealed class P1HistoryFirstScreenBehaviorTests
             try
             {
                 window.Show();
-                var view = new SaveCenterView();
+                FrameworkElement view;
+                Action<double, double> layout;
+                if (pageType == typeof(MediaCenterView))
+                {
+                    var media = new MediaCenterView();
+                    ((TabControl)media.FindName("MediaTabControl")).SelectedIndex = 1;
+                    view = media;
+                    layout = media.ApplyResponsiveLayout;
+                }
+                else if (pageType == typeof(TaskCenterView))
+                {
+                    var tasks = new TaskCenterView();
+                    view = tasks;
+                    layout = tasks.ApplyResponsiveLayout;
+                }
+                else
+                {
+                    var saves = new SaveCenterView();
+                    view = saves;
+                    layout = saves.ApplyResponsiveLayout;
+                }
                 window.Content = view;
-                view.ApplyResponsiveLayout(window.ActualWidth, window.ActualHeight);
+                layout(window.ActualWidth, window.ActualHeight);
                 Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
                 window.UpdateLayout();
-                var page = (ScrollViewer)view.FindName("SaveHistoryPageScrollViewer");
-                var grid = (DataGrid)view.FindName("SaveHistoryGrid");
+                var page = (ScrollViewer)view.FindName(viewerName);
+                var grid = (FrameworkElement)view.FindName(gridName);
                 Assert.True(page.ViewportHeight > 0);
                 Assert.InRange(page.ScrollableHeight, 0, 2);
                 Assert.InRange(grid.ActualHeight, page.ViewportHeight * 0.6, page.ViewportHeight);

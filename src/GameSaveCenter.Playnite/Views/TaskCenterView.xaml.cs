@@ -170,6 +170,8 @@ namespace GameSaveCenter.Playnite.Views
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             SubscribeNavigationViewModel();
+            if (ReferenceEquals(e.OriginalSource, this) && responsiveWidth > 0 && ActualHeight > 0)
+                ApplyResponsiveLayout(responsiveWidth, ActualHeight);
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(TryRestoreTaskGridScroll));
             if (columnLayout != null || !(DataContext is DashboardViewModel viewModel)) return;
             columnLayout = new DataGridColumnLayoutController(
