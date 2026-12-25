@@ -112,7 +112,30 @@ namespace GameSaveCenter.Playnite.Ipc
         public WorkerIpcClient()
             : this(
                 ResolveEnvironmentPipeName("GSC_UI_AUDIT_PIPE_NAME", "GameSaveCenter__PipeName", ProtocolConstants.PipeName),
-                ResolveEnvironmentPipeName("GSC_UI_AUDIT_EVENT_PIPE_NAME", "GameSaveCenter__EventPipeName", ProtocolConstants.EventPipeName)) { }
+                ResolveEnvironmentPipeName("GSC_UI_AUDIT_EVENT_PIPE_NAME", "GameSaveCenter__EventPipeName", ProtocolConstants.EventPipeName))
+        {
+            ValidateIsolatedHost(typeof(WorkerIpcClient).Assembly.Location, Environment.GetEnvironmentVariable);
+        }
+
+        internal void ValidateIsolatedHost(string assemblyPath, Func<string, string?> readSetting)
+        {
+            // A manual Playnite restart can retain --userdatadir but lose the Worker's process environment.
+            if (string.IsNullOrEmpty(assemblyPath)) return;
+            var extensions = new FileInfo(assemblyPath).Directory?.Parent;
+            var profile = extensions?.Parent;
+            if (profile == null || !string.Equals(extensions!.Name, "Extensions", StringComparison.OrdinalIgnoreCase)
+                || !File.Exists(Path.Combine(profile.FullName, ".gsc-playnite-audit-profile.json"))) return;
+
+            var data = readSetting("GameSaveCenter__DataDirectory");
+            if (string.IsNullOrWhiteSpace(data) || !Path.IsPathRooted(data)
+                || !string.Equals(Path.GetFullPath(data).TrimEnd('\\', '/'), Path.Combine(profile.FullName, "GameSaveCenter"), StringComparison.OrdinalIgnoreCase)
+                || !(pipeName.StartsWith("GameSaveCenter.Worker.Isolated.", StringComparison.Ordinal)
+                    || pipeName.StartsWith("GameSaveCenter.Worker.Audit.", StringComparison.Ordinal))
+                || eventPipeName != pipeName + ".Events"
+                || readSetting("GameSaveCenter__PipeName") != pipeName
+                || readSetting("GameSaveCenter__EventPipeName") != eventPipeName)
+                throw new InvalidOperationException("测试配置缺少匹配的独立 Worker 目录或管道。请通过仓库的隔离启动脚本重新打开 Playnite。");
+        }
 
         internal WorkerIpcClient(string pipeName, string eventPipeName)
         {

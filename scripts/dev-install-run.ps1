@@ -598,7 +598,8 @@ if (-not [string]::IsNullOrWhiteSpace($IsolatedPlayniteUserDataDir)) {
     $isolatedProfile = Initialize-GscIsolatedPlayniteProfile `
         -RepositoryRoot $root `
         -UserDataDir $IsolatedPlayniteUserDataDir `
-        -CreatedBy 'scripts/dev-install-run.ps1'
+        -CreatedBy 'scripts/dev-install-run.ps1' `
+        -PrepareForUiVerification
     if (-not $isolatedProfile.Created) {
         throw 'Isolated Playnite profile must be newly created for each one-click verification.'
     }

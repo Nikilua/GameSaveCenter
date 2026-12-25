@@ -22,6 +22,47 @@ public sealed class WorkerIpcClientBehaviorTests : IAsyncLifetime
 
     public Task InitializeAsync() => Task.CompletedTask;
 
+    [Theory]
+    [InlineData("Isolated")]
+    [InlineData("Audit")]
+    public void MarkedPlayniteProfileRequiresMatchingWorkerDataAndBothPipes(string mode)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "gsc-host-" + Guid.NewGuid().ToString("N"));
+        var marker = Path.Combine(root, ".gsc-playnite-audit-profile.json");
+        var assembly = Path.Combine(root, "Extensions", "GameSaveCenter", "GameSaveCenter.Playnite.dll");
+        var normal = new WorkerIpcClient(ProtocolConstants.PipeName, ProtocolConstants.EventPipeName);
+        normal.ValidateIsolatedHost(assembly, _ => null);
+        Directory.CreateDirectory(root);
+        try
+        {
+            File.WriteAllText(marker, "{}");
+            Assert.Throws<InvalidOperationException>(() => normal.ValidateIsolatedHost(assembly, _ => null));
+            var pipe = $"GameSaveCenter.Worker.{mode}.{Guid.NewGuid():N}";
+            var settings = new Dictionary<string, string>
+            {
+                ["GameSaveCenter__DataDirectory"] = Path.Combine(root, "GameSaveCenter"),
+                ["GameSaveCenter__PipeName"] = pipe,
+                ["GameSaveCenter__EventPipeName"] = pipe + ".Events"
+            };
+            string? Read(string key) => settings.TryGetValue(key, out var value) ? value : null;
+            var client = new WorkerIpcClient(pipe, pipe + ".Events");
+            client.ValidateIsolatedHost(assembly, Read);
+            foreach (var key in settings.Keys.ToArray())
+            {
+                var previous = settings[key];
+                settings[key] = root;
+                Assert.Throws<InvalidOperationException>(() => client.ValidateIsolatedHost(assembly, Read));
+                settings[key] = previous;
+            }
+            Assert.Throws<InvalidOperationException>(() => normal.ValidateIsolatedHost(assembly, Read));
+        }
+        finally
+        {
+            File.Delete(marker);
+            Directory.Delete(root);
+        }
+    }
+
     public async Task DisposeAsync()
     {
         lock (servers)
