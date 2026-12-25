@@ -34,7 +34,7 @@
             </Style>
             <Style x:Key="SaveTableFrame" TargetType="Border" BasedOn="{StaticResource GscRedesignTableFrame}"/>
             <Style x:Key="SaveLongText" TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="TextWrapping" Value="NoWrap"/><Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style>
-            <Style x:Key="SavePathText" TargetType="TextBlock" BasedOn="{StaticResource GscPathText}"><Setter Property="ToolTip" Value="{Binding Path}"/></Style>
+            <Style x:Key="SavePathText" TargetType="TextBlock" BasedOn="{StaticResource GscPathCell}"><Setter Property="ToolTip" Value="{Binding Path}"/></Style>
             <Style x:Key="SaveHistoryTimeText" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyTimeCell}"><Setter Property="ToolTip" Value="{Binding CreatedFullDisplay, Mode=OneWay}"/><Setter Property="AutomationProperties.HelpText" Value="{Binding CreatedFullDisplay, Mode=OneWay}"/></Style>
             <Style x:Key="SaveCountValue" TargetType="TextBlock" BasedOn="{StaticResource GscTypographyNumericCell}"><Setter Property="FontWeight" Value="Normal"/></Style>
             <Style x:Key="SaveSizeValue" TargetType="TextBlock" BasedOn="{StaticResource SaveCountValue}"><Setter Property="TextTrimming" Value="None"/><Setter Property="Tag" Value="SaveHistorySize"/></Style>

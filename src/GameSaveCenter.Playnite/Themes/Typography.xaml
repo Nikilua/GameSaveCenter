@@ -149,6 +149,14 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
+    <Style x:Key="GscPathCell" TargetType="TextBlock" BasedOn="{StaticResource GscPathText}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource GscSelectionTextBrush}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Design-brief vocabulary. These aliases intentionally reuse the existing
          typography styles so there is one font and hierarchy source of truth. -->
     <Style x:Key="GscDisplayTitle" TargetType="TextBlock">

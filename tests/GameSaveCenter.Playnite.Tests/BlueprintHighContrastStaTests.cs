@@ -172,6 +172,16 @@ public sealed class BlueprintHighContrastStaTests
                 }
                 if (inboxContrastBefore is { } before)
                 {
+                    var item = Assert.IsType<MediaItemDto>(row.Item);
+                    var file = Children<TextBlock>(row).Single(t => t.Text == item.FileName);
+                    Assert.Equal(item.OriginalPath, file.ToolTip);
+                    Assert.Equal(Solid((Brush)view.Resources["GscSelectionTextBrush"], "selection text"),
+                        Solid(file.Foreground, "selected inbox filename"));
+                    var other = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(fixture.Rows[1]));
+                    Assert.False(other.IsSelected);
+                    var otherFile = Children<TextBlock>(other).Single(t => t.Text == ((MediaItemDto)other.Item).FileName);
+                    Assert.Equal(Solid((Brush)view.Resources["GscSecondaryTextBrush"], "path text"),
+                        Solid(otherFile.Foreground, "unselected inbox filename"));
                     var selected = MeasureInboxLabels(view);
                     var heading = Math.Min(before.Heading, selected.Heading);
                     var target = Math.Min(before.Target, selected.Target);
