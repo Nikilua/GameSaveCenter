@@ -4757,7 +4757,7 @@ Q06-06 的受控 Enter/Space 与 Q06-07 的 busy gate/动效逆转行为证据�
 
 ## 2026-08-15 UI-REAL-HOST-PARITY-CLOSURE 当前事实
 
-- 来源：`GameSaveCenter_RealHost_UI_Parity_Audit_Prompt.zip`，计划 `docs/ai/REAL_HOST_UI_PARITY_CLOSURE_PLAN.md`，报告 `docs/ai/REAL_HOST_UI_PARITY_CLOSURE_REPORT.md`。
+- 来源为 `GameSaveCenter_RealHost_UI_Parity_Audit_Prompt.zip`，原计划与报告见 Git `6acd897b7`。
 - Audit 定位：Tier A `capture-ui-audit.ps1` 是 Offscreen Regression Audit（几何/滚动/虚拟化/fidelity 门禁，不是视觉真值）；Tier B `real-host-audit.ps1` 才是真实 Playnite 视觉事实来源。
 - 插件内 `RealHostUiAuditService`：`GSC_REAL_HOST_AUDIT` 或 `%LOCALAPPDATA%\GameSaveCenter\real-host-audit.request` 触发；从真实 Dashboard/Settings 捕获截图、visual tree、resource snapshot、style fingerprint、真实 DPI/bounds；不触发备份/恢复/删除等业务命令。
 - `UiDiagnosticsExporters`：resource snapshot / style fingerprint / visual tree / PNG 导出；`AdaptiveThemePaletteContrastGuard`：palette 对比守卫。

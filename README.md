@@ -89,13 +89,15 @@ GameSaveCenter-一键构建安装运行.cmd
 
 说明：`capture-ui-audit` 是 **Offscreen Regression Audit（Tier A）**。它使用 RenderHarness + FakeDashboardData 在独立 WPF Application 中离屏渲染，用于 geometry、clipping、scroll、virtualization 与 fidelity 回归；它不是真实 Playnite 宿主截图，也不代表最终视觉真值。
 
-真实宿主视觉审计（Tier B）：
+真实宿主视觉审计（Tier B）会启动隔离的 Playnite。先退出正在运行的 Playnite，在仓库根目录打开 PowerShell，将示例路径换成实际安装位置。每次运行使用新的测试目录。
 
 ```powershell
-.\scripts\real-host-audit.ps1
+$exe = 'D:\software\Playnite\Playnite.DesktopApp.exe'
+$data = Join-Path $PWD ('.tmp\host-' + [guid]::NewGuid().ToString('N'))
+.\scripts\real-host-audit.ps1 -PlayniteExecutable $exe -UserDataDir $data
 ```
 
-脚本会设置 `GSC_REAL_HOST_AUDIT` 后启动 Playnite；插件在真实 `DashboardView` 已加载、`ApplyAdaptiveTheme` 已执行后，从实际视觉树捕获截图、DPI、bounds、runtime resource snapshot、style fingerprint 与 visual tree，输出到 `artifacts/ui-host-audit/` 并打包为 `GameSaveCenter-ui-host-audit.zip`。Tier B 才是真实 Playnite 视觉的事实来源。
+需要测试游戏切换时，可追加 `-SeedSyntheticLibrary -SyntheticLibraryCount 8`。结果保存在 `artifacts/ui-host-audit-*/` 和 `artifacts/GameSaveCenter-ui-host-audit.zip`。先查 `summary.json` 确认主页与设置页是否来自真实宿主。对比离屏截图时，先核对游戏状态、窗口尺寸和 DPI，再用 `resource-snapshot.json` 和 `style-fingerprints.json` 检查宿主主题对颜色、字体和控件样式的影响。
 
 ## Windows 构建
 
