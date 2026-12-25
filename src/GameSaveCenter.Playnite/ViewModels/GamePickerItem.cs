@@ -37,6 +37,8 @@ namespace GameSaveCenter.Playnite.ViewModels
         public string IconPath => Game.IconPath ?? string.Empty;
         public string PlatformDisplay => Game.PlatformDisplay;
         public string IdentityDisplay => Game.IdentityDisplay;
+        public string SelectionDetails => $"{Name}\n{PlatformDisplay} · {IdentityDisplay}";
+        public string SwitchGameHint => $"{SelectionDetails}\n切换整个插件的当前游戏；全局列表仍按各自的筛选范围显示";
         public string InstallStateDisplay => Game.InstallStateDisplay;
         public string MatchStateDisplay => Game.MatchStateDisplay;
         public string HealthState => Game.HealthState ?? string.Empty;

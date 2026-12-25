@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -24,12 +25,20 @@ public sealed class GamePickerKeyboardBehaviorTests
     {
         RunSta(() =>
         {
-            using var picker = CreatePicker("GameSaveCenter Test", "目标游戏");
+            var game = Game("long-title", string.Concat(Enumerable.Repeat("长标题与扩展内容 ", 12)) + "最终版");
+            using var picker = CreatePicker(game, Game("second", "目标游戏"));
             using var host = CreatePickerHost(picker, out var shell, out _, out _, out _);
             host.Window.Width = width;
             shell.DataContext = AttachPickerForInput(shell, picker);
+            Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
             host.Window.UpdateLayout();
+            Assert.Same(game, picker.SelectedGame);
             var button = (Button)shell.FindName("GameContextButton")!;
+            var hint = Assert.IsType<string>(button.ToolTip);
+            Assert.Contains(game.Name, hint);
+            Assert.Contains(game.PlatformDisplay, hint);
+            Assert.Contains(game.IdentityDisplay, hint);
+            Assert.Equal(hint, AutomationProperties.GetHelpText(button));
             var chrome = Assert.IsType<Border>(button.Template.FindName("Chrome", button));
             Assert.True(button.IsVisible && button.IsEnabled && button.ActualWidth > 80);
             foreach (var x in new[] { 5, 24, 58, button.ActualWidth / 2, button.ActualWidth - 36, button.ActualWidth - 14 })
@@ -61,6 +70,10 @@ public sealed class GamePickerKeyboardBehaviorTests
             Assert.Equal(Visibility.Visible, overlay.Visibility);
             Assert.Same(search, Keyboard.FocusedElement);
             var targetItem = picker.Items.Single(item => item.PlayniteId == "playnite-b");
+            host.Window.UpdateLayout();
+            var row = Assert.IsType<ListBoxItem>(list.ItemContainerGenerator.ContainerFromItem(targetItem));
+            Assert.Contains("playnite-b", Assert.IsType<string>(row.ToolTip));
+            Assert.Equal(row.ToolTip, AutomationProperties.GetHelpText(row));
             Assert.Equal("同名游戏", picker.Items.Single(item => item.PlayniteId == "playnite-a").Name);
             Assert.Equal(targetItem.Name, picker.Items.Single(item => item.PlayniteId == "playnite-b").Name);
 
@@ -70,6 +83,8 @@ public sealed class GamePickerKeyboardBehaviorTests
             Assert.Equal(Visibility.Collapsed, overlay.Visibility);
             Assert.Same(target, dashboard.SelectedGame);
             Assert.Equal("playnite-b", dashboard.SelectedGame.PlayniteId);
+            Assert.Contains("playnite-b", AutomationProperties.GetHelpText(contextButton));
+            Assert.DoesNotContain("playnite-a", AutomationProperties.GetHelpText(contextButton));
             Assert.Same(contextButton, Keyboard.FocusedElement);
             var displayedName = GetVisualDescendants(contextButton)
                 .OfType<TextBlock>()

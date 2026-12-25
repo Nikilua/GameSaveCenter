@@ -255,7 +255,8 @@
                         <Button x:Name="GameContextButton" Style="{DynamicResource GscRedesignGameContextButton}"
                                 Width="300" MinWidth="0" MaxWidth="300" Click="OnGameContextClick"
                                 WindowChrome.IsHitTestVisibleInChrome="True"
-                                ToolTip="切换整个插件的当前游戏；全局列表仍按各自的筛选范围显示"
+                                ToolTip="{Binding GamePicker.SelectedItem.SwitchGameHint, FallbackValue=切换整个插件的当前游戏；全局列表仍按各自的筛选范围显示}"
+                                AutomationProperties.HelpText="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                                 AutomationProperties.Name="选择当前游戏">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -685,6 +686,8 @@
                                      AutomationProperties.Name="游戏列表">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                        <Setter Property="ToolTip" Value="{Binding SelectionDetails}"/>
+                                        <Setter Property="AutomationProperties.HelpText" Value="{Binding SelectionDetails}"/>
                                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                         <Setter Property="Foreground" Value="{DynamicResource GscPrimaryTextBrush}"/>
                                         <Setter Property="TextElement.Foreground" Value="{DynamicResource GscPrimaryTextBrush}"/>
