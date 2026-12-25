@@ -125,6 +125,10 @@ namespace GameSaveCenter.Playnite.Views
             AttachColumnLayouts();
             AttachBackupArrivalModel();
             AttachProgressRecapOrder();
+            // The first ScrollChanged can precede Loaded when navigating into an
+            // existing window. Recalculate once the tab and its toolbar are measured.
+            if (responsiveWidth > 0 && ActualHeight > 0)
+                ApplyResponsiveLayout(responsiveWidth, ActualHeight);
         }
 
         private void OnBackupGalleryCardLayoutSizeChanged(object sender, SizeChangedEventArgs e)

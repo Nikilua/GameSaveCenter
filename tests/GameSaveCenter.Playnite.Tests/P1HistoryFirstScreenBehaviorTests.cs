@@ -20,6 +20,34 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class P1HistoryFirstScreenBehaviorTests
 {
     [Fact]
+    public void HistoryFitsOnFirstNavigationWithoutAWindowResize()
+    {
+        RunSta(() =>
+        {
+            var window = new Window
+            {
+                Width = 1000, Height = 802, WindowStyle = WindowStyle.None,
+                ShowInTaskbar = false, ShowActivated = false
+            };
+            try
+            {
+                window.Show();
+                var view = new SaveCenterView();
+                window.Content = view;
+                view.ApplyResponsiveLayout(window.ActualWidth, window.ActualHeight);
+                Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                window.UpdateLayout();
+                var page = (ScrollViewer)view.FindName("SaveHistoryPageScrollViewer");
+                var grid = (DataGrid)view.FindName("SaveHistoryGrid");
+                Assert.True(page.ViewportHeight > 0);
+                Assert.InRange(page.ScrollableHeight, 0, 2);
+                Assert.InRange(grid.ActualHeight, page.ViewportHeight * 0.6, page.ViewportHeight);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
     public void NormalSelectionIsNotAStaleDraftButRealPreviewStillInvalidates()
     {
         var vm = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
