@@ -42,7 +42,6 @@ namespace GameSaveCenter.Playnite.ViewModels
         private readonly GamePickerViewModel gamePicker;
         private readonly PlayniteGameIconProvider gameIconProvider;
         private readonly PlayniteGameBackgroundProvider gameBackgroundProvider;
-        private readonly SynchronizationContext? uiSynchronizationContext = SynchronizationContext.Current;
         private readonly Dictionary<string, TaskState> knownTaskStates = new Dictionary<string, TaskState>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, List<TaskChangeEventDto>> taskTimelineChanges = new Dictionary<string, List<TaskChangeEventDto>>(StringComparer.OrdinalIgnoreCase);
         private readonly TaskIndexedCollection taskIndex = new TaskIndexedCollection();
@@ -336,7 +335,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             mediaSearchRefresh = new DebouncedRefresh(() => ApplyOnUi(RefreshMediaView), TimeSpan.FromMilliseconds(180));
             mediaPageQueryRefresh = new DebouncedRefresh(() => Run(LoadFilteredMediaPageAsync), TimeSpan.FromMilliseconds(240));
             cloudTransferFilterRefresh = new DebouncedRefresh(() => Run(() => LoadCloudTransferPageAsync(true)), TimeSpan.FromMilliseconds(240));
-            uiStateSave = new DebouncedRefresh(SaveUiStateSettings, TimeSpan.FromMilliseconds(500));
+            // Both debounced writers persist the same Playnite config.json. Read the
+            // bound filters and serialize settings on the same dispatcher as the picker.
+            uiStateSave = new DebouncedRefresh(() => ApplyOnUi(SaveUiStateSettings), TimeSpan.FromMilliseconds(500));
             InitializeFilterPresets();
             InitializeRetentionScenarioDrafts();
             taskStatusFilter = TaskStatusFilterOptions.Contains(plugin.Settings.TaskStatusFilterState) ? plugin.Settings.TaskStatusFilterState : "全部";
@@ -7032,15 +7033,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 await Task.Delay(500, token).ConfigureAwait(false);
                 if (token.IsCancellationRequested) return;
-                if (uiSynchronizationContext == null)
-                {
-                    SaveGamePickerSettings();
-                    return;
-                }
-                uiSynchronizationContext.Post(_ =>
+                ApplyOnUi(() =>
                 {
                     if (!token.IsCancellationRequested) SaveGamePickerSettings();
-                }, null);
+                });
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) { Logger.Error(ex, "GameSaveCenter could not persist global game picker state."); }
