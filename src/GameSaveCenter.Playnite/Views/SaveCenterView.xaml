@@ -460,13 +460,41 @@
                                         <ui:Button Style="{StaticResource SaveHistoryQuietIcon}" Command="{Binding LoadDetailsCommand}" Margin="0,0,6,0" ToolTip="重新加载存档详情" AutomationProperties.Name="重新加载存档详情">
                                             <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" Width="16" Height="16" IconData="{StaticResource GscIconActionRefresh}"/>
                                         </ui:Button>
-                                        <TextBlock Text="{Binding BackupHistoryRangeSummary, Mode=OneWay}" Style="{DynamicResource GscCaptionStyle}"
+                                        <Grid x:Name="HistoryCompactFilterHost" Visibility="Collapsed" VerticalAlignment="Center">
+                                            <CheckBox x:Name="HistoryEmptyFilters" Style="{DynamicResource GscCheckBox}" Content="筛选"
+                                                      AutomationProperties.Name="显示历史筛选和表格设置"
+                                                      Visibility="{Binding Visibility, ElementName=SaveHistoryEmptyStateSurface}"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding BackupHistoryRangeSummary, Mode=OneWay}"
                                                    Margin="8,3,6,3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                                    MaxWidth="{Binding ActualWidth, ElementName=SaveHistorySummaryActions}"
                                                    ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                                   AutomationProperties.HelpText="历史版本日期范围和可见数量"/>
+                                                   AutomationProperties.HelpText="历史版本日期范围和可见数量">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsVisible, ElementName=HistoryEmptyFilters}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </WrapPanel>
                                     <Border x:Name="SaveHistoryToolbarSurface" Grid.Row="2" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,6,0,0" AutomationProperties.HelpText="{Binding BackupHistoryRangeSummary, Mode=OneWay}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsVisible, ElementName=HistoryEmptyFilters}" Value="True"/>
+                                                            <Condition Binding="{Binding IsChecked, ElementName=HistoryEmptyFilters}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
                                         <StackPanel>
                                         <WrapPanel x:Name="SaveHistoryToolbarActions" VerticalAlignment="Center" HorizontalAlignment="Stretch">
                                             <Grid x:Name="SaveHistorySearchBoxHost" Width="196" MinWidth="150" Margin="0,0,8,6">
@@ -719,6 +747,9 @@
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding SaveHistoryHasNoRecords}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsVisible, ElementName=HistoryEmptyFilters}" Value="True">
+                                                    <Setter Property="Padding" Value="10,6"/>
+                                                </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>

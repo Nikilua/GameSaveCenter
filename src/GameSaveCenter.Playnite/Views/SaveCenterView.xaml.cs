@@ -965,6 +965,7 @@ namespace GameSaveCenter.Playnite.Views
             SaveHistoryIdentityFacts.Margin = inlineFacts ? new Thickness(12, 0, 8, 0) : new Thickness(0, 3, 0, 0);
 
             var shortIdentity = width < 565;
+            HistoryCompactFilterHost.Visibility = width < 720 ? Visibility.Visible : Visibility.Collapsed;
             // The old top margin separated actions from the game title; that title is now
             // outside this card. Keep modest spacing at short widths without changing
             // enabled tools, filters or their interaction targets.

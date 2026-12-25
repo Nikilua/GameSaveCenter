@@ -247,6 +247,28 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.True(scan.IsEnabled && scan.IsTabStop);
                 Assert.True(firstEmpty.ActualWidth > 0 && firstEmpty.ActualWidth <= 480);
                 Assert.Contains("不创建备份", AutomationProperties.GetHelpText(scan));
+                view.Width = 390;
+                view.Height = 380;
+                view.ApplyResponsiveLayout(390, 380);
+                PumpLayout(window);
+                var toggle = (CheckBox)view.FindName("HistoryEmptyFilters")!;
+                var toolbar = (Border)view.FindName("SaveHistoryToolbarSurface")!;
+                Assert.True(toggle.IsVisible);
+                Assert.False(toolbar.IsVisible);
+                var page = (ScrollViewer)view.FindName("SaveHistoryPageScrollViewer")!;
+                page.ScrollToTop();
+                PumpLayout(window);
+                var bottom = scan.TranslatePoint(new Point(0, scan.ActualHeight), page).Y;
+                Assert.InRange(bottom, scan.ActualHeight, page.ViewportHeight);
+                toggle.IsChecked = true;
+                PumpLayout(window);
+                Assert.True(toolbar.IsVisible);
+                toggle.IsChecked = false;
+                state.Backups.Add(new BackupVersionDto { BackupId = "first" });
+                state.SetState("Ready", false, false);
+                PumpLayout(window);
+                Assert.False(toggle.IsVisible);
+                Assert.True(toolbar.IsVisible);
             }
             finally
             {
