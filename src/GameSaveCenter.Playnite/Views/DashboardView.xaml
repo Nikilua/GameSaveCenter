@@ -1219,7 +1219,9 @@
                         </WrapPanel>
                     </Border>
 
-                    <TabControl x:Name="DetailsTabControl" Grid.Row="3" MinHeight="0"
+                    <!-- Keep the compatibility tabs addressable without subscribing their
+                         hidden pages to live game, task and media collections. -->
+                    <TabControl x:Name="DetailsTabControl" Grid.Row="3" MinHeight="0" DataContext="{x:Null}"
                                 Style="{StaticResource GscTabControl}"
                                 Tag="HideHeaders"
                                 KeyboardNavigation.TabNavigation="Local"
