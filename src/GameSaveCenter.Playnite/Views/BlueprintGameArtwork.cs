@@ -106,6 +106,15 @@ namespace GameSaveCenter.Playnite.Views
         private void OnHostStateChanged(object? sender, EventArgs e) => UpdateSource(false);
         private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName != nameof(SystemParameters.HighContrast)
+                && e.PropertyName != nameof(SystemParameters.ClientAreaAnimation)) return;
+            if (!Dispatcher.CheckAccess())
+            {
+                if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+                    Dispatcher.InvokeAsync(() => OnSystemChanged(null, e));
+                return;
+            }
+            if (!IsLoaded) return;
             if (e.PropertyName == nameof(SystemParameters.HighContrast)) UpdateSource(true);
             if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation) && !CanAnimate) StopFade();
         }

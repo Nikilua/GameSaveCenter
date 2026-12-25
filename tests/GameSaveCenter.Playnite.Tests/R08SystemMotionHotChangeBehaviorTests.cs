@@ -9,6 +9,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using GameSaveCenter.Playnite.Infrastructure;
 using GameSaveCenter.Playnite.Settings;
+using GameSaveCenter.Playnite.Views;
 using Xunit;
 
 namespace GameSaveCenter.Playnite.Tests;
@@ -44,6 +45,8 @@ public sealed class R08SystemMotionHotChangeBehaviorTests
                 };
                 var root = new Grid();
                 root.Children.Add(view);
+                var artwork = new BlueprintGameArtwork { Width = 32, Height = 32 };
+                root.Children.Add(artwork);
                 root.Children.Add(motionProbe);
                 window = new Window
                 {
@@ -76,7 +79,22 @@ public sealed class R08SystemMotionHotChangeBehaviorTests
                     $"system-motion test did not start translation animation; y={probeTranslate.Y}; loaded={motionProbe.IsLoaded}");
 
                 systemAllowsMotion = false;
-                RaiseSystemParametersChanged(view);
+                // SystemParameters can publish from a different WPF window's dispatcher.
+                Exception? notificationFailure = null;
+                var publisher = new Thread(() =>
+                {
+                    try
+                    {
+                        RaiseSystemParametersChanged(view);
+                        typeof(BlueprintGameArtwork).GetMethod("OnSystemChanged", BindingFlags.Instance | BindingFlags.NonPublic)!
+                            .Invoke(artwork, new object?[] { null, new PropertyChangedEventArgs(nameof(SystemParameters.ClientAreaAnimation)) });
+                    }
+                    catch (Exception ex) { notificationFailure = ex.GetBaseException(); }
+                });
+                publisher.SetApartmentState(ApartmentState.STA);
+                publisher.Start();
+                Assert.True(publisher.Join(TimeSpan.FromSeconds(5)));
+                Assert.Null(notificationFailure);
                 DrainDispatcher();
                 window.UpdateLayout();
 
