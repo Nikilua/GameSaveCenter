@@ -13,13 +13,7 @@ GameSaveCenter 是一个面向 Windows PC 游戏的本地优先存档与媒体�
 
 ## AI/Codex 开发入口
 
-新的 AI/Codex 会话请先读：
-
-1. [`docs/ai/PROJECT_MEMORY.md`](docs/ai/PROJECT_MEMORY.md)
-2. [`docs/ai/WORKLOG.md`](docs/ai/WORKLOG.md)
-3. [`docs/DEVELOPMENT_HANDOFF.md`](docs/DEVELOPMENT_HANDOFF.md)
-4. `docs/design/APPLE_WPF_IMPLEMENTATION_PROMPT.md` 与 `docs/design/UI_CHANGE_GATE.md`
-5. 最近 15～30 个 commit 与 `git status`
+新会话按 [AGENTS.md](AGENTS.md) 的启动顺序接续工作，从[当前状态](docs/ai/CURRENT_STATE.md)开始，依次核对[项目记忆](docs/ai/PROJECT_MEMORY.md)、[工作日志](docs/ai/WORKLOG.md)、[开发交接](docs/DEVELOPMENT_HANDOFF.md)和 Git 状态。
 
 ## 核心原则
 
@@ -131,19 +125,11 @@ python scripts/validate-source.py
 
 该检查不能替代真实的 `dotnet restore/build/test` 和 Playnite 加载测试。
 
-## Git 与继续开发
+## 开发参考
 
-仓库从初始化开始按阶段提交。继续开发前请依次阅读：
-
-1. [`docs/PROJECT_MEMORY.md`](docs/PROJECT_MEMORY.md)
-2. [`docs/DEVELOPMENT_PROGRESS.md`](docs/DEVELOPMENT_PROGRESS.md)
-3. [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
-4. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-5. [`docs/CODEX_CONTINUATION_PROMPT.md`](docs/CODEX_CONTINUATION_PROMPT.md)
-6. [`docs/PUBLIC_REPOSITORY.md`](docs/PUBLIC_REPOSITORY.md)
-7. [`docs/design/APPLE_WPF_IMPLEMENTATION_PROMPT.md`](docs/design/APPLE_WPF_IMPLEMENTATION_PROMPT.md)
-8. [`docs/design/UI_CHANGE_GATE.md`](docs/design/UI_CHANGE_GATE.md)
-9. [`docs/FEATURE_COMPLETION_ASSESSMENT.md`](docs/FEATURE_COMPLETION_ASSESSMENT.md)
+- [需求](docs/REQUIREMENTS.md) · [架构](docs/ARCHITECTURE.md) · [进度](docs/DEVELOPMENT_PROGRESS.md) · [完成度评估](docs/FEATURE_COMPLETION_ASSESSMENT.md)
+- [WPF 实现指南](docs/design/APPLE_WPF_IMPLEMENTATION_PROMPT.md) · [界面验收](docs/design/UI_CHANGE_GATE.md)
+- [历史决策](docs/PROJECT_MEMORY.md) · [公开仓库约定](docs/PUBLIC_REPOSITORY.md)
 
 公开仓库默认使用英文笔名维护者 **Sable Drift**；Git 提交说明统一使用中文。
 
