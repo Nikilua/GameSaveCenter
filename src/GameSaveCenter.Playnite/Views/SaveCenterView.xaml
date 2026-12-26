@@ -328,12 +328,12 @@
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
                                                 <Setter Property="Text" Value="{Binding SelectedGame.LastBackupRelativeDisplay, StringFormat=上次本地备份 · {0}}"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding SelectedGame.LastBackupUtc}" Value="{x:Null}"><Setter Property="Text" Value="尚无本地备份记录"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding SelectedGame.LastBackupUtc}" Value="{x:Null}"><Setter Property="Text" Value="暂无本地备份"/></DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding SelectedGame.CloudStateDisplay, StringFormat=云端 · {0}}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0">
+                                    <TextBlock Text="{Binding SelectedGame.CloudStateDisplay, StringFormat=云端{0}}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource GscCaptionStyle}">
                                                 <Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/>
@@ -746,13 +746,15 @@
                             </ui:Button>
                             <StackPanel Grid.Row="2" VerticalAlignment="Top">
                                 <Border Height="{DynamicResource GscTableHeaderHeight}" IsHitTestVisible="False"/>
-                                <Border x:Name="SaveHistoryEmptyStateSurface" HorizontalAlignment="Center" Margin="8,14,8,0" MaxWidth="480" AutomationProperties.LabeledBy="{Binding ElementName=SaveHistoryEmptyStateText}">
+                                <Border x:Name="SaveHistoryEmptyStateSurface" HorizontalAlignment="Center" MaxWidth="480" AutomationProperties.LabeledBy="{Binding ElementName=SaveHistoryEmptyStateText}">
                                     <Border.Style>
                                         <Style TargetType="Border" BasedOn="{StaticResource GscRedesignEmptyStateSurface}">
+                                            <Setter Property="Margin" Value="8,14,8,0"/>
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding SaveHistoryHasNoRecords}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                                                 <DataTrigger Binding="{Binding IsVisible, ElementName=HistoryEmptyFilters}" Value="True">
+                                                    <Setter Property="Margin" Value="8,8,8,0"/>
                                                     <Setter Property="Padding" Value="10,6"/>
                                                 </DataTrigger>
                                             </Style.Triggers>

@@ -282,8 +282,16 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.Contains("不创建备份", AutomationProperties.GetHelpText(scan));
                 view.Width = 390;
                 view.Height = 380;
+                state.SelectGame(new GameStatusDto { Name = "B - Wesnoth Bowman", HealthState = "Unknown" });
+                var facts = (WrapPanel)view.FindName("SaveHistoryIdentityFacts")!;
+                // Reserve the space taken by a loaded cover and the card padding.
+                facts.MaxWidth = 320;
                 view.ApplyResponsiveLayout(390, 380);
                 PumpLayout(window);
+                var health = (TextBlock)view.FindName("SaveHistoryHealthText")!;
+                var match = (TextBlock)view.FindName("SaveHistoryMatchText")!;
+                Assert.True(match.TranslatePoint(new Point(), facts).Y < health.TranslatePoint(new Point(0, health.ActualHeight), facts).Y,
+                    $"The rule status wrapped below the health badge at {facts.ActualWidth} DIP.");
                 var toggle = (CheckBox)view.FindName("HistoryEmptyFilters")!;
                 var toolbar = (Border)view.FindName("SaveHistoryToolbarSurface")!;
                 Assert.True(toggle.IsVisible);
