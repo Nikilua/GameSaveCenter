@@ -293,7 +293,9 @@
                                     <TextBlock x:Name="SaveHistoryTargetGame" Margin="0,0,6,0" Text="{Binding SelectedGame.Name, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" Style="{StaticResource SaveHistoryGameTitle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}" AutomationProperties.Name="存档历史当前游戏" AutomationProperties.HelpText="{Binding SelectedGame.IdentityDisplay, Mode=OneWay, TargetNullValue=未选择游戏, FallbackValue=未选择游戏}"/>
                                 </DockPanel>
                                 <StackPanel x:Name="SaveHistoryIdentityActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button x:Name="SaveHistoryPreviewBackupButton" Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding PreviewBackupCommand}" MinWidth="100" Margin="0,0,8,0" ToolTip="只扫描当前游戏本次备份范围，不创建归档" AutomationProperties.Name="预览当前游戏备份范围">
+                                    <ui:Button x:Name="SaveHistoryPreviewBackupButton" Style="{DynamicResource GscWpfUiCompactButton}" Command="{Binding PreviewBackupCommand}" MinWidth="100" Margin="0,0,8,0"
+                                               ToolTip="{Binding PreviewBackupHint}" ToolTipService.ShowOnDisabled="True"
+                                               AutomationProperties.HelpText="{Binding PreviewBackupHint}" AutomationProperties.Name="预览当前游戏备份范围">
                                         <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionVerify}"/><TextBlock Text="预览备份" VerticalAlignment="Center"/></StackPanel>
                                     </ui:Button>
                                     <ui:Button x:Name="SaveHistoryCompactDetailsButton"
@@ -1630,7 +1632,8 @@
                                     </WrapPanel>
                                 </StackPanel>
                                 <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiPrimaryActionButton}" Command="{Binding BackupSelectedCommand}" Margin="10,0,0,0"
-                                           VerticalAlignment="Center" ToolTip="只备份当前选中的游戏" AutomationProperties.Name="立即备份当前游戏">
+                                           VerticalAlignment="Center" ToolTip="{Binding BackupSelectedHint}" ToolTipService.ShowOnDisabled="True"
+                                           AutomationProperties.HelpText="{Binding BackupSelectedHint}" AutomationProperties.Name="立即备份当前游戏">
                                     <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionBackup}"/><TextBlock Text="立即备份" VerticalAlignment="Center"/></StackPanel>
                                 </ui:Button>
                                 <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5,0,0"

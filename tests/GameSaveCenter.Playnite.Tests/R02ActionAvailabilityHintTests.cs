@@ -14,6 +14,58 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class R02ActionAvailabilityHintTests
 {
     [Fact]
+    public void BackupHintsExplainTheBlockingStepAndDistinguishPreview()
+    {
+        var game = new GameStatusDto();
+        foreach (var preview in new[] { false, true })
+        {
+            Assert.Contains("稍后", ViewModels.ActionAvailabilityHints.Backup(null, false, true, preview));
+            Assert.Contains("选择游戏", ViewModels.ActionAvailabilityHints.Backup(null, false, false, preview));
+            Assert.Contains("设置", ViewModels.ActionAvailabilityHints.Backup(game, false, false, preview));
+            Assert.Contains("路径与校验", ViewModels.ActionAvailabilityHints.Backup(game, true, false, preview));
+        }
+        game.LudusaviMatched = true;
+        Assert.Contains("不创建归档", ViewModels.ActionAvailabilityHints.Backup(game, true, false, true));
+        Assert.Contains("只备份当前", ViewModels.ActionAvailabilityHints.Backup(game, true, false, false));
+        Assert.Contains("稍后", ViewModels.ActionAvailabilityHints.BackupAll(true, true, true, true));
+        Assert.Contains("添加游戏", ViewModels.ActionAvailabilityHints.BackupAll(false, false, false, false));
+        Assert.Contains("设置", ViewModels.ActionAvailabilityHints.BackupAll(true, true, false, false));
+        Assert.Contains("路径与校验", ViewModels.ActionAvailabilityHints.BackupAll(true, false, true, false));
+        Assert.Contains("整个游戏库", ViewModels.ActionAvailabilityHints.BackupAll(true, true, true, false));
+    }
+
+    [Fact]
+    public void DisabledHeaderAndPreviewExposeTheSameHintToPointerAndAutomation()
+    {
+        RunSta(() =>
+        {
+            var shell = new AcrylicProductionShellView();
+            var save = new SaveCenterView();
+            var backup = (Button)shell.FindName("HeaderBackupSelectedButton")!;
+            var preview = (Button)save.FindName("SaveHistoryPreviewBackupButton")!;
+            var all = (Button)shell.FindName("HeaderBackupButton")!;
+            foreach (var button in new[] { backup, preview, all })
+            {
+                button.IsEnabled = false;
+                Assert.True(ToolTipService.GetShowOnDisabled(button));
+                foreach (var hint in new[] { "请先选择游戏", "请检查工具路径" })
+                {
+                    button.DataContext = new
+                    {
+                        BackupSelectedHint = button == backup ? hint : "备份",
+                        BackupAllHint = button == all ? hint : "全部备份",
+                        PreviewBackupHint = button == preview ? hint : "预览"
+                    };
+                    button.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(button.UpdateLayout));
+                    Assert.Equal(hint, button.ToolTip);
+                    Assert.Equal(hint, AutomationProperties.GetHelpText(button));
+                    Assert.False(button.IsEnabled);
+                }
+            }
+        });
+    }
+
+    [Fact]
     public void RestoreHintFollowsBlockingPrerequisitesWithoutEnablingDangerousAction()
     {
         Assert.Equal(

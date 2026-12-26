@@ -320,7 +320,8 @@
                         <ui:Button x:Name="HeaderMediaButton" Style="{DynamicResource GscRedesignHeaderButton}"
                                    Command="{Binding SyncMediaCommand}" Content="同步媒体" ToolTip="同步媒体" AutomationProperties.Name="同步媒体"/>
                         <ui:Button x:Name="HeaderBackupSelectedButton" Style="{DynamicResource GscRedesignPrimaryHeaderButton}"
-                                   Command="{Binding BackupSelectedCommand}" ToolTip="只备份当前选中的游戏" AutomationProperties.Name="立即备份当前游戏">
+                                   Command="{Binding BackupSelectedCommand}" ToolTip="{Binding BackupSelectedHint}" ToolTipService.ShowOnDisabled="True"
+                                   AutomationProperties.HelpText="{Binding BackupSelectedHint}" AutomationProperties.Name="立即备份当前游戏">
                             <StackPanel Orientation="Horizontal">
                                 <ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionBackup}"
                                                    Foreground="{Binding Foreground, ElementName=HeaderBackupSelectedButton}"/>
@@ -328,7 +329,8 @@
                             </StackPanel>
                         </ui:Button>
                         <ui:Button x:Name="HeaderBackupButton" Style="{DynamicResource GscRedesignPrimaryHeaderButton}"
-                                   Command="{Binding BackupAllCommand}" ToolTip="全部备份（整个游戏库）" ToolTipService.ShowOnDisabled="True"
+                                   Command="{Binding BackupAllCommand}" ToolTip="{Binding BackupAllHint}" ToolTipService.ShowOnDisabled="True"
+                                   AutomationProperties.HelpText="{Binding BackupAllHint}"
                                    AutomationProperties.Name="备份全部游戏">
                             <StackPanel Orientation="Horizontal">
                                 <ui:ThemeAwareIcon x:Name="HeaderBackupAllIcon" Style="{StaticResource GscActionIcon}"

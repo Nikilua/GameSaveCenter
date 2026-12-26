@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using GameSaveCenter.Contracts;
 
@@ -92,6 +93,14 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         public bool IsWorkerOffline => !Snapshot.WorkerHealthy;
         public bool IsCloudDegraded => Snapshot.WorkerHealthy && EffectiveSettings.EnableCloudUpload && !Snapshot.RcloneAvailable;
+        public string BackupAllHint => !IsDashboardSnapshotLoaded
+            ? "尚未读取游戏库，请稍后刷新游戏列表。"
+            : ActionAvailabilityHints.BackupAll(Games.Count != 0, Games.Any(game => game.LudusaviMatched),
+                Snapshot.LudusaviAvailable, IsBusy);
+        public string BackupSelectedHint => ActionAvailabilityHints.Backup(
+            SelectedGame, Snapshot.LudusaviAvailable, IsBusy, preview: false);
+        public string PreviewBackupHint => ActionAvailabilityHints.Backup(
+            SelectedGame, Snapshot.LudusaviAvailable, IsBusy, preview: true);
         public string RestoreAvailabilityHint => ActionAvailabilityHints.Restore(
             SelectedGame != null,
             SelectedBackup != null,

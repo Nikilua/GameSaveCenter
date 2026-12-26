@@ -7141,6 +7141,9 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void RaiseCommandStatesCore()
         {
             commandRefreshScheduled = false;
+            OnPropertyChanged(nameof(BackupSelectedHint));
+            OnPropertyChanged(nameof(BackupAllHint));
+            OnPropertyChanged(nameof(PreviewBackupHint));
             foreach (var command in new[]
             {
                 RefreshCommand, BackupSelectedCommand, BackupAllCommand, SyncMediaCommand,
