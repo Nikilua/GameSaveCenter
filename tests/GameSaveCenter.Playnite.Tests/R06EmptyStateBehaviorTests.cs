@@ -95,6 +95,28 @@ public sealed class R06EmptyStateBehaviorTests
                 view.ApplyResponsiveLayout(760, 540);
                 PumpLayout(window);
                 AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                state.SelectGame(new { Name = "已匹配游戏", LudusaviMatched = true });
+                PumpLayout(window);
+                Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
+                state.SetToolAvailable(true);
+                PumpLayout(window);
+                Assert.Equal("预览备份", historyScanButton.Content);
+                Assert.Same(state.PreviewBackupCommand, historyScanButton.Command);
+                Assert.Contains("预览", AutomationProperties.GetName(historyScanButton));
+                Assert.Contains("不创建备份", AutomationProperties.GetHelpText(historyScanButton));
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                var preview = (Border)view.FindName("SaveBackupPreviewCard")!;
+                Assert.False(preview.IsVisible);
+                historyScanButton.Command!.Execute(null);
+                PumpLayout(window);
+                Assert.True(preview.IsVisible);
+                Assert.Empty(state.Backups);
+                state.SelectGame(new { Name = "未匹配游戏", LudusaviMatched = false });
+                PumpLayout(window);
+                Assert.False(preview.IsVisible);
+                Assert.Equal("立即扫描存档路径", historyScanButton.Content);
+                Assert.Contains("扫描", AutomationProperties.GetName(historyScanButton));
+                Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
                 window.Width = 1440;
                 window.Height = 900;
                 view.ApplyResponsiveLayout(1440, 900);
@@ -320,6 +342,8 @@ public sealed class R06EmptyStateBehaviorTests
         public void SelectGame(object? game)
         {
             SelectedGame = game;
+            BackupPreview = new BackupPreviewDto();
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackupPreview)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedGame)));
         }
         public object? SelectedBackup { get; set; }
@@ -340,12 +364,25 @@ public sealed class R06EmptyStateBehaviorTests
         public int RetryCount { get; private set; }
         public int ClearHistoryFiltersCount { get; private set; }
         public ICommand DetectPathsCommand { get; }
+        public ICommand PreviewBackupCommand { get; }
+        public BackupPreviewDto BackupPreview { get; private set; } = new BackupPreviewDto();
+        public object Snapshot { get; private set; } = new { LudusaviAvailable = false };
+        public void SetToolAvailable(bool available)
+        {
+            Snapshot = new { LudusaviAvailable = available };
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Snapshot)));
+        }
         public ICommand ClearBackupHistoryFiltersCommand { get; }
 
         public SavePageState()
         {
             LoadDetailsCommand = new TestCommand(() => RetryCount++);
             DetectPathsCommand = new TestCommand(() => { });
+            PreviewBackupCommand = new TestCommand(() =>
+            {
+                BackupPreview = new BackupPreviewDto { State = "Ready", Summary = "预计备份 1 个文件。" };
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackupPreview)));
+            });
             ClearBackupHistoryFiltersCommand = new TestCommand(() =>
             {
                 ClearHistoryFiltersCount++;

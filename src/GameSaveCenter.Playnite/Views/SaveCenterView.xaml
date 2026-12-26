@@ -794,8 +794,29 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </StackPanel.Style>
-                                            <TextBlock Text="扫描只查找存档路径。首次备份后，版本会显示在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
-                                            <ui:Button x:Name="SaveHistoryEmptyStateScanButton" Content="立即扫描存档路径" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding DetectPathsCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.Name="扫描当前游戏的存档路径" AutomationProperties.HelpText="读取当前游戏的存档路径候选，不创建备份，也不会改动已有版本。"/>
+                                            <TextBlock Text="首次备份后，版本会显示在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            <ui:Button x:Name="SaveHistoryEmptyStateScanButton" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                                <ui:Button.Style>
+                                                    <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiActionButton}">
+                                                        <Setter Property="Content" Value="立即扫描存档路径"/>
+                                                        <Setter Property="Command" Value="{Binding DetectPathsCommand}"/>
+                                                        <Setter Property="AutomationProperties.Name" Value="扫描当前游戏的存档路径"/>
+                                                        <Setter Property="AutomationProperties.HelpText" Value="读取当前游戏的存档路径候选，不创建备份，也不会改动已有版本。"/>
+                                                        <Style.Triggers>
+                                                            <MultiDataTrigger>
+                                                                <MultiDataTrigger.Conditions>
+                                                                    <Condition Binding="{Binding SelectedGame.LudusaviMatched}" Value="True"/>
+                                                                    <Condition Binding="{Binding Snapshot.LudusaviAvailable}" Value="True"/>
+                                                                </MultiDataTrigger.Conditions>
+                                                                <Setter Property="Content" Value="预览备份"/>
+                                                                <Setter Property="Command" Value="{Binding PreviewBackupCommand}"/>
+                                                                <Setter Property="AutomationProperties.Name" Value="预览当前游戏的备份范围"/>
+                                                                <Setter Property="AutomationProperties.HelpText" Value="查看将要备份的文件和路径，不创建备份。"/>
+                                                            </MultiDataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:Button.Style>
+                                            </ui:Button>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
