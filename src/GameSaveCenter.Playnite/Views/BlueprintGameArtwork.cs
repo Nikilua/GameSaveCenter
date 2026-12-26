@@ -155,7 +155,9 @@ namespace GameSaveCenter.Playnite.Views
         internal ImageBrush CreateBrush(ImageSource image, bool cover)
             => new ImageBrush(image)
             {
-                Stretch = Stretch.UniformToFill,
+                // The banner reserves a wide slot. Cropping a portrait to fill it loses faces and titles.
+                Stretch = cover && CoverViewport.Width < 1 && image.Width <= image.Height
+                    ? Stretch.Uniform : Stretch.UniformToFill,
                 AlignmentX = cover && CoverViewport.Width < 1 ? AlignmentX.Center : AlignmentX.Right,
                 Viewport = GetViewport(cover)
             };
