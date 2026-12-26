@@ -19,6 +19,15 @@ namespace GameSaveCenter.Playnite.Controls
         public static readonly DependencyProperty IsLoadingFeedbackReadyProperty = IsLoadingFeedbackReadyPropertyKey.DependencyProperty;
         public bool IsLoadingFeedbackReady => (bool)GetValue(IsLoadingFeedbackReadyProperty);
 
+        public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
+            nameof(IsCompact), typeof(bool), typeof(WorkspaceStatePresenter), new PropertyMetadata(false));
+
+        public bool IsCompact
+        {
+            get => (bool)GetValue(IsCompactProperty);
+            set => SetValue(IsCompactProperty, value);
+        }
+
         public static readonly DependencyProperty StateProperty = DependencyProperty.Register(
             nameof(State), typeof(string), typeof(WorkspaceStatePresenter),
             new PropertyMetadata("Empty", (owner, _) => ((WorkspaceStatePresenter)owner).ShowCurrentState()));

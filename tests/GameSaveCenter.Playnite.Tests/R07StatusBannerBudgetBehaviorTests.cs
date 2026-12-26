@@ -23,6 +23,32 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R07StatusBannerBudgetBehaviorTests
 {
+    [Theory]
+    [InlineData("Empty")]
+    [InlineData("FilterEmpty")]
+    public void ShortTaskPageShowsStateTitleBelowTheHeaderBeforeScrolling(string state)
+    {
+        RunSta(() =>
+        {
+            var view = new TaskCenterView { DataContext = new TaskBannerContext { StateOverride = state } };
+            var window = Show(view, 405, 326);
+            try
+            {
+                view.ApplyResponsiveLayout(405, 326);
+                PumpLayout(window);
+                var presenter = FindVisualChildren<WorkspaceStatePresenter>(view).Single(item => item.State == state);
+                var title = FindVisualChildren<TextBlock>(presenter).Single(text => text.Text == presenter.Title);
+                var grid = (DataGrid)view.FindName("TaskGrid");
+                var header = FindVisualChildren<System.Windows.Controls.Primitives.DataGridColumnHeader>(grid)
+                    .First(column => column.IsVisible && column.ActualWidth > 0);
+                Assert.True(title.IsVisible && title.ActualHeight > 0);
+                Assert.InRange(title.TranslatePoint(new Point(), view).Y,
+                    header.TranslatePoint(new Point(0, header.ActualHeight), view).Y, view.ActualHeight - title.ActualHeight);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void TaskEmptyFilterEmptyAndErrorUseDistinctActionsWithoutRefreshingOnClear()
     {

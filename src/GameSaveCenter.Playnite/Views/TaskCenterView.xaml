@@ -426,7 +426,7 @@
                     <DataGridTextColumn HeaderStyle="{StaticResource TaskLastColumnHeader}" Header="详情" Binding="{Binding DetailMessage, Mode=OneWay}" Width="1.2*" MinWidth="128" ElementStyle="{StaticResource TaskLongTextCell}"/>
                 </DataGrid.Columns>
             </DataGrid>
-                <ui:WorkspaceStatePresenter State="Empty" Title="暂无任务记录" Message="完成备份、媒体同步或维护操作后，任务会显示在这里。" IsHitTestVisible="False">
+                <ui:WorkspaceStatePresenter x:Name="TaskEmptyState" State="Empty" Title="暂无任务记录" Message="完成备份、媒体同步或维护操作后，任务会显示在这里。" IsHitTestVisible="False">
                     <ui:WorkspaceStatePresenter.Style>
                         <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -438,7 +438,7 @@
                         </Style>
                     </ui:WorkspaceStatePresenter.Style>
                 </ui:WorkspaceStatePresenter>
-                <ui:WorkspaceStatePresenter State="FilterEmpty" Title="当前筛选没有任务" Message="没有任务符合当前条件。清除筛选后可重新查看。" RetryCommand="{Binding ClearTaskFiltersCommand}" RetryText="清除筛选">
+                <ui:WorkspaceStatePresenter x:Name="TaskFilterEmptyState" State="FilterEmpty" Title="当前筛选没有任务" Message="没有任务符合当前条件。清除筛选后可重新查看。" RetryCommand="{Binding ClearTaskFiltersCommand}" RetryText="清除筛选">
                     <ui:WorkspaceStatePresenter.Style>
                         <Style TargetType="ui:WorkspaceStatePresenter" BasedOn="{StaticResource GscWorkspaceStatePresenter}">
                             <Setter Property="Visibility" Value="Collapsed"/>

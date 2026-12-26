@@ -1079,7 +1079,7 @@
                                       Padding="0" VerticalContentAlignment="Center"
                                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
-                                <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
+                                <Border x:Name="StateGlyphFrame" Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
                                     <ui:ThemeAwareIcon x:Name="StateGlyphText" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="24" Height="24" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock x:Name="StateDisplayText" Text="暂无内容" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
@@ -1093,6 +1093,13 @@
                     <ControlTemplate.Triggers>
                         <Trigger SourceName="StateScroll" Property="ComputedVerticalScrollBarVisibility" Value="Visible">
                             <Setter TargetName="StateScroll" Property="Focusable" Value="True"/>
+                        </Trigger>
+                        <Trigger Property="IsCompact" Value="True">
+                            <Setter TargetName="StateGlyphFrame" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="StateDisplayText" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="StateSurface" Property="Padding" Value="10,4"/>
+                            <Setter TargetName="StateSurface" Property="MinHeight" Value="0"/>
+                            <Setter TargetName="StateScroll" Property="VerticalContentAlignment" Value="Top"/>
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>

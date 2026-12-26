@@ -440,6 +440,14 @@ namespace GameSaveCenter.Playnite.Views
                     requestedHeight,
                     TaskPageScrollViewer.ViewportHeight);
                 responsiveHeight = availableHeight;
+                var compactEmpty = availableHeight < 520;
+                var emptyMargin = compactEmpty
+                    ? new Thickness(0, (double)FindResource("GscTableHeaderHeight") + 4, 0, 0)
+                    : new Thickness(0);
+                TaskEmptyState.IsCompact = TaskFilterEmptyState.IsCompact = compactEmpty;
+                TaskEmptyState.Margin = TaskFilterEmptyState.Margin = emptyMargin;
+                TaskEmptyState.VerticalAlignment = TaskFilterEmptyState.VerticalAlignment =
+                    compactEmpty ? VerticalAlignment.Top : VerticalAlignment.Stretch;
                 if (wasWideDetailLayout && stack
                     && TaskGrid.SelectedItem != null
                     && TaskDetailScrollViewer.Visibility == Visibility.Visible)
