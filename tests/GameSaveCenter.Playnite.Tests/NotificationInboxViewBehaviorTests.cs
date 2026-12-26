@@ -24,6 +24,51 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("NotificationInboxWpf")]
 public sealed class NotificationInboxViewBehaviorTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NarrowInboxKeepsEmptyActionsBelowColumnHeaders(bool filtered)
+    {
+        RunSta(() =>
+        {
+            var data = new NotificationInboxData { NotificationInboxHasNoFilterResults = filtered };
+            data.NotificationInboxLoadStatus = "正在更新通知…";
+            if (filtered)
+            {
+                data.NotificationInboxItems.Add(new NotificationInboxItem(new NotificationRecordDto()));
+                data.NotificationInboxItems.Clear();
+            }
+            var view = new NotificationInboxView { DataContext = data };
+            var window = new Window { Content = view, Width = 405, Height = 426, WindowStyle = WindowStyle.None,
+                ShowInTaskbar = false, ShowActivated = false, Opacity = 0.01 };
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                var summary = (TextBlock)view.FindName("NotificationSummaryStatus");
+                Assert.Equal(data.NotificationInboxLoadStatus, summary.Text);
+                data.NotificationInboxLoadStatus = string.Empty;
+                window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                Assert.Equal(data.NotificationInboxCountSummary, summary.Text);
+                var grid = (DataGrid)view.FindName("NotificationGrid");
+                var card = (Border)view.FindName(filtered ? "NotificationNoResultsEmptyState" : "NotificationNoRecordsEmptyState");
+                var header = FindVisualChildren<System.Windows.Controls.Primitives.DataGridColumnHeader>(grid)
+                    .First(h => h.IsVisible && h.ActualWidth > 0);
+                var bottom = header.TranslatePoint(new Point(0, header.ActualHeight), view).Y;
+                Assert.True(summary.TranslatePoint(new Point(0, summary.ActualHeight), view).Y < bottom);
+                Assert.True(card.IsVisible && card.ActualHeight > 0);
+                Assert.True(card.TranslatePoint(new Point(), view).Y >= bottom + 4);
+                if (!filtered) return;
+                var clear = (Button)view.FindName("NotificationClearFiltersButton");
+                Assert.True(clear.Focus());
+                window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                window.UpdateLayout();
+                Assert.InRange(clear.TranslatePoint(new Point(), view).Y, bottom, view.ActualHeight - clear.ActualHeight);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void ClearFiltersResetsSearchAndScopeToCurrentGame()
     {
@@ -932,7 +977,16 @@ public sealed class NotificationInboxViewBehaviorTests
         public bool NotificationInboxHasNoFilterResults { get; set; }
         public string NotificationInboxErrorMessage => string.Empty;
         public bool HasNotificationInboxError => false;
-        public string NotificationInboxLoadStatus => string.Empty;
+        private string loadStatus = string.Empty;
+        public string NotificationInboxLoadStatus
+        {
+            get => loadStatus;
+            set
+            {
+                loadStatus = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NotificationInboxLoadStatus)));
+            }
+        }
         public bool HasSelectedNotificationGameId => !string.IsNullOrWhiteSpace(SelectedNotification?.GameId);
         public bool HasSelectedNotificationTaskId => !string.IsNullOrWhiteSpace(SelectedNotification?.TaskId);
         public bool HasSelectedNotificationFirstTaskId => SelectedNotification?.HasIssue == true
