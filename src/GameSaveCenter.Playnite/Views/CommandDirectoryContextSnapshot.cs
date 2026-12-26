@@ -81,6 +81,8 @@ namespace GameSaveCenter.Playnite.Views
                     : "当前工作区";
                 var gameName = snapshot.GameName;
                 var game = string.IsNullOrWhiteSpace(gameName) ? "未选择游戏" : gameName!;
+                if (commandId == CommandDirectoryCatalog.SavePathsId)
+                    return $"打开{workspace}的“路径与校验”，查看「{game}」的存档路径。";
                 if (string.Equals(commandId, CommandDirectoryCatalog.RestoreReviewId, StringComparison.Ordinal))
                     return $"目标工作区：{workspace} · 历史版本 · 游戏：{game}；仅打开审阅页，恢复仍需在目标页核对版本并确认。";
                 return $"目标工作区：{workspace} · 游戏：{game}";

@@ -30,7 +30,7 @@ namespace GameSaveCenter.Playnite.Settings
         private const int MaximumCommandIdLength = 128;
         private static readonly string[] GameShortcutIds =
         {
-            "workspace.saves", "workspace.media", "workspace.trainers", "review.restore", "game.session-history"
+            "workspace.saves", "workspace.media", "workspace.trainers", "review.restore", "game.session-history", "game.save-paths"
         };
 
         public static bool IsGameShortcut(string id)

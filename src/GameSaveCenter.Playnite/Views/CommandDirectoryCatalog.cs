@@ -11,6 +11,7 @@ namespace GameSaveCenter.Playnite.Views
     {
         internal const string RestoreReviewId = "review.restore";
         internal const string RetentionReviewId = "review.retention";
+        internal const string SavePathsId = "game.save-paths";
 
         private sealed class WorkspaceCommandDefinition
         {
@@ -132,7 +133,7 @@ namespace GameSaveCenter.Playnite.Views
             items.Add(CreateItem(
                 "settings.open",
                 "打开插件设置",
-                new[] { "设置", "偏好设置", "Settings", "Preferences", "Plugin settings" },
+                new[] { "设置", "偏好设置", "Ludusavi 可执行文件", "Settings", "Preferences", "Plugin settings" },
                 "设置",
                 CommandDirectoryScope.Global,
                 openSettingsCommand,
@@ -191,6 +192,17 @@ namespace GameSaveCenter.Playnite.Views
                 CreateReviewNavigation(WorkspaceKind.Maintenance, () => dashboard.MaintenanceTabIndex = 3),
                 WorkspaceKind.Maintenance,
                 unavailableReason: () => "当前无法打开保留与清理审阅页。"));
+
+            items.Add(CreateItem(
+                SavePathsId,
+                "查看当前游戏的路径与校验",
+                new[] { "存档路径", "存档规则", "路径校验", "Save paths", "Save rules" },
+                "页面导航",
+                CommandDirectoryScope.CurrentGame,
+                CreateReviewNavigation(WorkspaceKind.Saves, () => dashboard.SaveTabIndex = 1),
+                WorkspaceKind.Saves,
+                additionalCanExecute: () => !dashboard.IsBusy && dashboard.SelectedGame != null,
+                unavailableReason: () => dashboard.IsBusy ? "请等待当前操作结束。" : "请先选择当前游戏。"));
 
             items.Add(CreateItem(
                 "game.session-history",
