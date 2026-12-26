@@ -23,6 +23,38 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R07StatusBannerBudgetBehaviorTests
 {
+    [Fact]
+    public void FooterWaitsForTheFirstSnapshotBeforeReportingUnavailableServices()
+    {
+        RunSta(() =>
+        {
+            var shell = new AcrylicProductionShellView();
+            var footer = (StackPanel)shell.FindName("FooterStatusPanel");
+            var window = Show(shell, 760, 540);
+            try
+            {
+                string ReadStatus(bool loaded, bool stale, bool healthy)
+                {
+                    footer.DataContext = new
+                    {
+                        IsDashboardSnapshotLoaded = loaded,
+                        IsLibrarySnapshotStale = stale,
+                        Snapshot = new DashboardSnapshotDto { WorkerHealthy = healthy, LudusaviAvailable = healthy }
+                    };
+                    PumpLayout(window);
+                    return string.Join(" ", FindVisualChildren<TextBlock>(footer)
+                        .Where(text => text.IsVisible).Select(text => text.Text));
+                }
+
+                Assert.Equal("Worker 与 Ludusavi · 检查中", ReadStatus(false, false, false));
+                Assert.Equal("Worker 与 Ludusavi · 状态未确认", ReadStatus(false, true, false));
+                Assert.Equal("Worker · 正常 Ludusavi · 可用", ReadStatus(true, false, true));
+                Assert.Equal("Worker · 不可用 Ludusavi · 不可用", ReadStatus(true, true, false));
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData("Empty")]
     [InlineData("FilterEmpty")]

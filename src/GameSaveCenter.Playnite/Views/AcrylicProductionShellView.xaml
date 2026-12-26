@@ -801,7 +801,32 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="1" x:Name="FooterStatusPanel" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Worker 与 Ludusavi 运行状态" AutomationProperties.Name="Worker 与 Ludusavi 运行状态">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                        <StackPanel.Resources>
+                            <Style x:Key="ConfirmedServiceStatus" TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDashboardSnapshotLoaded}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Resources>
+                        <TextBlock FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Worker 与 Ludusavi · 检查中"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True">
+                                            <Setter Property="Text" Value="Worker 与 Ludusavi · 状态未确认"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDashboardSnapshotLoaded}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Style="{StaticResource ConfirmedServiceStatus}" Orientation="Horizontal" Margin="0,0,16,0">
                             <Ellipse Width="7" Height="7" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
@@ -824,7 +849,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Style="{StaticResource ConfirmedServiceStatus}" Orientation="Horizontal">
                             <Ellipse Width="7" Height="7" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
