@@ -51,6 +51,7 @@ namespace GameSaveCenter.Playnite.Views
         private bool gameSearchCompositionActive;
         private bool commandSearchCompositionActive;
         private bool pickerKeyboardNavigationActive;
+        private string? pickerOpeningGameId;
         private int pickerKeyboardNavigationGeneration;
         private readonly TrainerDraftSwitchGuard trainerDraftSwitchGuard = new();
         private TrainerToolSwitchDraft? trainerPickerDraft;
@@ -174,7 +175,11 @@ namespace GameSaveCenter.Playnite.Views
                 finally { updatingTrainerPickerSelection = false; }
             }
 
-            if (!IsGamePickerOpen) pickerReturnFocus = origin;
+            if (!IsGamePickerOpen)
+            {
+                pickerReturnFocus = origin;
+                pickerOpeningGameId = viewModel.SelectedGame?.PlayniteId;
+            }
             CloseCommandDirectory(restoreFocus: false);
             PickerOverlay.Visibility = Visibility.Visible;
             QueueGamePickerFilterDefaults();
@@ -1348,7 +1353,7 @@ namespace GameSaveCenter.Playnite.Views
                 e.Handled = true;
                 return;
             }
-            if (trainerPickerDraft != null && row.IsSelected)
+            if (row.IsSelected || string.Equals(candidate.PlayniteId, pickerOpeningGameId, StringComparison.OrdinalIgnoreCase))
             {
                 // Clicking a candidate already previewed with the arrow keys would not
                 // raise SelectionChanged, but is still an explicit activation.
@@ -1359,11 +1364,13 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnPickerSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (viewModel == null || gameSearchCompositionActive || pickerKeyboardNavigationActive
+            if (!IsGamePickerOpen || viewModel == null || viewModel.GamePicker.IsApplyingSnapshot
+                || gameSearchCompositionActive || pickerKeyboardNavigationActive
                 || updatingTrainerPickerSelection || trainerDraftSwitchGuard.IsPending || e.AddedItems.Count == 0) return;
             if (e.AddedItems[0] is GamePickerItem item)
             {
-                if (trainerPickerDraft != null && ReferenceEquals(item, viewModel.GamePicker.SelectedItem))
+                if (string.Equals(item.PlayniteId, pickerOpeningGameId, StringComparison.OrdinalIgnoreCase)
+                    || (trainerPickerDraft != null && ReferenceEquals(item, viewModel.GamePicker.SelectedItem)))
                     return; // A source refresh isn't an explicit choice of a candidate.
                 CommitPickerCandidate(item);
             }
@@ -1524,6 +1531,7 @@ namespace GameSaveCenter.Playnite.Views
             originalTrainerPickerSelectionBinding = null;
             originalTrainerPickerSynchronization = null;
             pickerReturnFocus = null;
+            pickerOpeningGameId = null;
             if (original == null) return;
             updatingTrainerPickerSelection = true;
             try

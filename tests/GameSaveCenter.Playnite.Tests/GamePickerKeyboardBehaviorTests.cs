@@ -67,6 +67,41 @@ public sealed class GamePickerKeyboardBehaviorTests
     }
 
     [Fact]
+    public void RefreshKeepsPickerOpenUntilCurrentRowIsClicked()
+    {
+        RunSta(() =>
+        {
+            using var picker = CreatePicker(Game("a", "原名称"));
+            using var host = CreatePickerHost(picker, out var shell, out var overlay, out var search, out var list);
+            var dashboard = AttachPickerForInput(shell, picker);
+            shell.DataContext = dashboard;
+            host.Window.UpdateLayout();
+            ((Button)shell.FindName("GameContextButton")!).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            host.Window.UpdateLayout();
+            Assert.True(shell.IsGamePickerOpen, "before refresh");
+
+            picker.SetItems(new[] { Game("b", "替换游戏") }, "b");
+            host.Window.UpdateLayout();
+            Assert.True(shell.IsGamePickerOpen, "replacement snapshot");
+            Assert.Same(search, Keyboard.FocusedElement);
+            picker.SetItems(new[] { Game("a", "新名称") }, "a");
+            Assert.True(shell.IsGamePickerOpen, "after refresh");
+            host.Window.UpdateLayout();
+            Assert.Equal(Visibility.Visible, overlay.Visibility);
+            Assert.Same(search, Keyboard.FocusedElement);
+            Assert.Same(picker.SelectedItem, list.SelectedItem);
+            var row = Assert.IsType<ListBoxItem>(list.ItemContainerGenerator.ContainerFromItem(list.SelectedItem));
+            var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                { RoutedEvent = Mouse.PreviewMouseDownEvent };
+            row.RaiseEvent(click);
+            Assert.True(click.Handled);
+            Assert.Equal(Visibility.Collapsed, overlay.Visibility);
+            Assert.Equal("新名称", dashboard.SelectedGame!.Name);
+            Assert.Same(shell.FindName("GameContextButton"), Keyboard.FocusedElement);
+        });
+    }
+
+    [Fact]
     public void ProductionGamePickerOpensAndSelectsTheExactDuplicateNameById()
     {
         RunSta(() =>

@@ -195,7 +195,17 @@ namespace GameSaveCenter.Playnite.ViewModels
             OnPropertyChanged(nameof(SelectedGameHiddenByFilter));
         }
 
+        internal bool IsApplyingSnapshot { get; private set; }
+
         public bool SetItems(IEnumerable<GameStatusDto> games, string? preferredGameId = null)
+        {
+            var previous = IsApplyingSnapshot;
+            IsApplyingSnapshot = true;
+            try { return ApplySnapshot(games, preferredGameId); }
+            finally { IsApplyingSnapshot = previous; }
+        }
+
+        private bool ApplySnapshot(IEnumerable<GameStatusDto> games, string? preferredGameId)
         {
             if (disposed) return false;
             var timer = Stopwatch.StartNew();
