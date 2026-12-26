@@ -1302,7 +1302,7 @@ namespace GameSaveCenter.Playnite.Views
                 OpenGamePickerCommand.Execute(null);
         }
 
-        private void OnPickerClearFiltersClick(object sender, RoutedEventArgs e)
+        private void OnPickerEmptyActionClick(object sender, RoutedEventArgs e)
         {
             GameSearchTextBox.Focus();
         }

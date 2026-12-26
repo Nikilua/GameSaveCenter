@@ -752,7 +752,7 @@
                                                             <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
                                                             <Condition Binding="{Binding IsWorkerOffline}" Value="True"/>
                                                         </MultiDataTrigger.Conditions>
-                                                        <Setter Property="Text" Value="后台服务未连接。请关闭选择器，刷新后再试。"/>
+                                                    <Setter Property="Text" Value="后台服务未连接。刷新游戏列表可重试。"/>
                                                     </MultiDataTrigger>
                                                     <MultiDataTrigger>
                                                         <MultiDataTrigger.Conditions>
@@ -765,9 +765,28 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
+                                    <ui:Button x:Name="PickerRefreshButton" Content="刷新游戏列表" Margin="0,8,0,0"
+                                               HorizontalAlignment="Center" Command="{Binding RefreshCommand}"
+                                               Click="OnPickerEmptyActionClick" AutomationProperties.Name="刷新游戏列表"
+                                               AutomationProperties.HelpText="重新读取 Playnite 游戏，保留搜索词和筛选条件。">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
+                                                            <Condition Binding="{Binding IsBusy}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
                                     <ui:Button x:Name="PickerClearFiltersButton" Content="清除筛选" Margin="0,8,0,0"
                                                HorizontalAlignment="Center" Command="{Binding GamePicker.ClearFiltersCommand}"
-                                               Click="OnPickerClearFiltersClick" AutomationProperties.Name="清除游戏搜索、状态和平台筛选">
+                                               Click="OnPickerEmptyActionClick" AutomationProperties.Name="清除游戏搜索、状态和平台筛选">
                                         <ui:Button.Style>
                                             <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
                                                 <Style.Triggers>
