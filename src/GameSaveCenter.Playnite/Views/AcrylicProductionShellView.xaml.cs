@@ -400,6 +400,9 @@ namespace GameSaveCenter.Playnite.Views
         private void OnCommandDirectoryItemExecuted(object? sender, EventArgs e)
         {
             if (!(sender is CommandDirectoryItem item)) return;
+            // WPF raises Button.Click before ICommand.Execute. Closing on Click would
+            // discard the captured game or task before the final CanExecute check.
+            CloseCommandDirectoryForItem(item);
             var knownIds = commandDirectoryItems.Select(command => command.Id).ToArray();
             var updatedRecent = CommandDirectoryPreferencePolicy.RecordRecent(recentCommandIds, item.Id, knownIds);
             if (CommandDirectoryPreferencePolicy.HaveSameIds(recentCommandIds, updatedRecent)) return;
@@ -512,19 +515,13 @@ namespace GameSaveCenter.Playnite.Views
             CloseCommandDirectoryForItem(item);
         }
 
-        private void CloseCommandDirectoryForItem(CommandDirectoryItem? item)
+        private void CloseCommandDirectoryForItem(CommandDirectoryItem item)
         {
-            var commandOwnsFocus = item?.Id == "game-picker.open"
-                || item?.Id == "workspace.focus-search"
-                || item?.Id == "settings.open";
+            if (CommandDirectoryOverlay.Visibility != Visibility.Visible) return;
+            var commandOwnsFocus = item.Id == "game-picker.open"
+                || item.Id == "workspace.focus-search"
+                || item.Id == "settings.open";
             CloseCommandDirectory(restoreFocus: !commandOwnsFocus);
-        }
-
-        private void OnCommandDirectoryResultClick(object sender, RoutedEventArgs e)
-        {
-            var item = (sender as FrameworkElement)?.DataContext as CommandDirectoryItem;
-            CloseCommandDirectoryForItem(item);
-            e.Handled = true;
         }
 
         private void OnGameShortcutSelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshGameShortcutActions();

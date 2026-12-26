@@ -567,7 +567,7 @@
                                     <ui:CommandDirectoryResultPanel x:Name="CommandResultRow">
                                         <ui:Button x:Name="CommandResultExecuteButton"
                                                    Style="{DynamicResource GscCommandDirectoryResultButton}"
-                                                   Command="{Binding}" Click="OnCommandDirectoryResultClick"
+                                                   Command="{Binding}"
                                                    ToolTip="{Binding FullDescription}" ToolTipService.ShowOnDisabled="True"
                                                    AutomationProperties.Name="{Binding AutomationDisplayName}"
                                                    AutomationProperties.HelpText="{Binding FullDescription}">

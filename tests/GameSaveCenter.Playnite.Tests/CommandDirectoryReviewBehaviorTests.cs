@@ -18,6 +18,64 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class CommandDirectoryReviewBehaviorTests
 {
     [Theory]
+    [InlineData("路径与校验", 1)]
+    [InlineData("恢复", 0)]
+    public void ResultButtonKeepsGameContextUntilNavigationCompletes(string query, int tab)
+    {
+        RunSta(() =>
+        {
+            var fixture = new ReviewFixture();
+            var shell = new AcrylicProductionShellView();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            SetField(shell, "viewModel", fixture.Dashboard);
+            SetField(shell, "commandDirectoryContextSnapshot", fixture.Snapshot!);
+            var snapshot = shell.GetType().GetField("commandDirectoryContextSnapshot", flags)!;
+            var items = CommandDirectoryCatalog.Create(fixture.Dashboard, fixture.Navigation,
+                new RecordingCommand(), new RecordingCommand(), new RecordingCommand(),
+                () => (CommandDirectoryContextSnapshot?)snapshot.GetValue(shell));
+            SetField(shell, "commandDirectoryItems", items);
+            var item = Assert.Single(CommandDirectorySearch.Filter(items, query));
+            SetField(shell, "recentCommandIds", new System.Collections.Generic.List<string> { item.Id });
+            item.Executed += (EventHandler)shell.GetType().GetMethod("OnCommandDirectoryItemExecuted", flags)!
+                .CreateDelegate(typeof(EventHandler), shell);
+            var window = new Window { Content = shell, Width = 900, Height = 640, ShowInTaskbar = false, Opacity = 0.01 };
+            try
+            {
+                window.Show();
+                var overlay = (Grid)shell.FindName("CommandDirectoryOverlay")!;
+                var results = (ListBox)shell.FindName("CommandDirectoryResultsListBox")!;
+                overlay.Visibility = Visibility.Visible;
+                ((TextBox)shell.FindName("CommandDirectorySearchTextBox")!).Text = query;
+                window.UpdateLayout();
+                var row = (ListBoxItem)results.ItemContainerGenerator.ContainerFromItem(item);
+                var button = FindExecuteButton(row);
+                Assert.NotNull(button);
+                Assert.True(button!.IsEnabled);
+                var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(button);
+                var invoke = Assert.IsAssignableFrom<System.Windows.Automation.Provider.IInvokeProvider>(
+                    peer!.GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke));
+                invoke.Invoke();
+                window.Dispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
+                Assert.Equal(1, fixture.Navigation.ExecutionCount);
+                Assert.Equal(WorkspaceKind.Saves, fixture.Navigation.LastParameter);
+                Assert.Equal(tab, fixture.Dashboard.SaveTabIndex);
+                Assert.Equal(Visibility.Collapsed, overlay.Visibility);
+                Assert.Null(snapshot.GetValue(shell));
+                fixture.AssertNoDangerousActionOrSelectionMutation();
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    private static Button? FindExecuteButton(DependencyObject root)
+    {
+        if (root is Button { Name: "CommandResultExecuteButton" } button) return button;
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+            if (FindExecuteButton(System.Windows.Media.VisualTreeHelper.GetChild(root, i)) is Button found) return found;
+        return null;
+    }
+
+    [Theory]
     [InlineData("恢复", "review.restore", WorkspaceKind.Saves)]
     [InlineData("cleanup", "review.retention", WorkspaceKind.Maintenance)]
     public void EnterOnARegisteredReviewOnlyNavigatesOnceAndKeepsTheProtectedVersion(
