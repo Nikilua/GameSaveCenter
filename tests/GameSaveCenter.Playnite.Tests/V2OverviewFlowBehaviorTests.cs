@@ -80,10 +80,8 @@ public sealed class V2OverviewFlowBehaviorTests
                 Assert.Equal(1, Grid.GetRow(priority));
                 Assert.Same(model.OverviewPriorityActionCommand, action.Command);
                 Assert.Equal(model.SelectedGame.Name, title.Text);
-                Assert.True(banner.TranslatePoint(new Point(0, banner.ActualHeight), library).Y
-                    <= priority.TranslatePoint(new Point(), library).Y);
-                Assert.True(priority.TranslatePoint(new Point(0, priority.ActualHeight), library).Y
-                    < unavailable.TranslatePoint(new Point(), library).Y);
+                Assert.Equal(Visibility.Collapsed, priority.Visibility);
+                Assert.False(action.IsVisible);
                 Assert.True(unavailable.IsVisible);
                 Assert.Equal(Visibility.Collapsed, totals.Visibility);
                 Assert.Contains("正在读取", notice.Text);
@@ -91,12 +89,19 @@ public sealed class V2OverviewFlowBehaviorTests
 
                 model.Apply(new DashboardSnapshotDto(), false, true, "Worker");
                 Settle();
+                Assert.False(action.IsVisible);
                 Assert.True(retry.IsVisible);
+                Assert.Same(model.RefreshCommand, retry.Command);
                 Assert.Contains("尚未取得快照", notice.Text);
                 Assert.DoesNotContain("后台服务离线", notice.Text);
 
                 model.Apply(new DashboardSnapshotDto { WorkerHealthy = true }, true, false, "Tasks");
                 Settle();
+                Assert.True(action.IsVisible);
+                Assert.True(banner.TranslatePoint(new Point(0, banner.ActualHeight), library).Y
+                    <= priority.TranslatePoint(new Point(), library).Y);
+                Assert.True(priority.TranslatePoint(new Point(0, priority.ActualHeight), library).Y
+                    < unavailable.TranslatePoint(new Point(), library).Y);
                 Assert.True(retry.IsVisible);
                 Assert.Same(model.RefreshCommand, retry.Command);
                 Assert.True(retry.Command.CanExecute(null));
@@ -126,6 +131,7 @@ public sealed class V2OverviewFlowBehaviorTests
                 }, true, true, "Worker");
                 Settle();
                 Assert.True(priority.IsVisible);
+                Assert.True(action.IsVisible);
                 Assert.True(totals.IsVisible);
                 Assert.Equal(37.ToString("N0", CultureInfo.CurrentCulture),
                     Assert.IsType<TextBlock>(library.FindName("BackedUpGames")).Text);

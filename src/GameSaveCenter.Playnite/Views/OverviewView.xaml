@@ -349,6 +349,10 @@
                 <Grid.Style>
                     <Style TargetType="Grid">
                         <Style.Triggers>
+                            <!-- Until the first snapshot, the library panel owns loading and retry. -->
+                            <DataTrigger Binding="{Binding IsDashboardSnapshotLoaded}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding OverviewPriorityKind}" Value="Healthy">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
