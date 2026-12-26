@@ -95,8 +95,14 @@ public sealed class R06EmptyStateBehaviorTests
                 view.ApplyResponsiveLayout(760, 540);
                 PumpLayout(window);
                 AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
-                state.SelectGame(new { Name = "已匹配游戏", LudusaviMatched = true });
+                var health = (TextBlock)view.FindName("SaveHistoryHealthText")!;
+                var match = (TextBlock)view.FindName("SaveHistoryMatchText")!;
+                state.SelectGame(new GameStatusDto { Name = "已匹配游戏", LudusaviMatched = true,
+                    HealthState = "Risk", HealthSummary = "最近游玩后没有备份" });
                 PumpLayout(window);
+                Assert.Equal("健康度：风险", health.Text);
+                Assert.Equal("最近游玩后没有备份", AutomationProperties.GetHelpText(health));
+                Assert.Equal("规则已匹配", match.Text);
                 Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
                 state.SetToolAvailable(true);
                 PumpLayout(window);
@@ -111,8 +117,13 @@ public sealed class R06EmptyStateBehaviorTests
                 PumpLayout(window);
                 Assert.True(preview.IsVisible);
                 Assert.Empty(state.Backups);
-                state.SelectGame(new { Name = "未匹配游戏", LudusaviMatched = false });
+                state.SelectGame(new GameStatusDto { Name = "未匹配游戏", LudusaviMatched = false,
+                    HealthSummary = "尚未识别存档规则" });
                 PumpLayout(window);
+                Assert.Equal("健康度：未知", health.Text);
+                Assert.Equal("尚未识别存档规则", AutomationProperties.GetHelpText(health));
+                Assert.Equal("规则未匹配", match.Text);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
                 Assert.False(preview.IsVisible);
                 Assert.Equal("立即扫描存档路径", historyScanButton.Content);
                 Assert.Contains("扫描", AutomationProperties.GetName(historyScanButton));

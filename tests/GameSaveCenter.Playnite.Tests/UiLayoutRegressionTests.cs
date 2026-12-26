@@ -310,7 +310,7 @@ namespace GameSaveCenter.Playnite.Tests
             var runs = badgeText.Elements().Where(element => element.Name.LocalName == "Run").ToList();
 
             Assert.Equal(2, runs.Count);
-            Assert.Equal("校验状态：", runs[0].Attribute("Text")?.Value);
+            Assert.Equal("健康度：", runs[0].Attribute("Text")?.Value);
             Assert.Contains("SelectedGame.HealthStateDisplay", runs[1].Attribute("Text")?.Value);
             var xamlKey = XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml");
             Assert.Contains("Value=\"Risk\"", save.Descendants()
