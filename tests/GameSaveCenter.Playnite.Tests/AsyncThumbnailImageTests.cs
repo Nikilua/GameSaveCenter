@@ -484,6 +484,66 @@ namespace GameSaveCenter.Playnite.Tests
             Assert.Null(error);
         }
 
+        [Fact]
+        public void ArtworkTracksRootDpiWithoutResizingAndRejectsSupersededGames()
+        {
+            var background = Path.Combine(root, "landscape.png");
+            var cover = Path.Combine(root, "portrait.png");
+            WritePng(background, 1024, 512, 42);
+            WritePng(cover, 512, 1024, 99);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                Window? window = null;
+                try
+                {
+                    var a = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    var b = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "B" };
+                    var art = new Views.BlueprintGameArtwork((id, isCover) =>
+                        id == "A" ? background : isCover ? cover : null) { Game = a, Width = 240 };
+                    art.SetValue(Infrastructure.AdaptiveThemePaletteFactory.MotionEnabledActiveProperty, false);
+                    window = CreateWindow(art);
+                    window.Width = 320;
+                    window.Show();
+                    window.UpdateLayout();
+                    var layer = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    void Expect(int width, int height)
+                    {
+                        bool Matches() => layer.Fill is System.Windows.Media.ImageBrush brush
+                            && brush.ImageSource is BitmapSource image
+                            && image.PixelWidth == width && image.PixelHeight == height;
+                        PumpUntil(art.Dispatcher, Matches, TimeSpan.FromSeconds(3));
+                        Assert.True(Matches(), $"Expected {width}x{height} at {System.Windows.Media.VisualTreeHelper.GetDpi(art).DpiScaleX}");
+                        Assert.Equal(240d, art.ActualWidth);
+                        Assert.Null(((System.Windows.Shapes.Rectangle)art.Children[0]).Fill);
+                    }
+                    void Scale(double scale) =>
+                        System.Windows.Media.VisualTreeHelper.SetRootDpi(window, new DpiScale(scale, scale));
+                    Scale(1);
+                    Expect(256, 128);
+                    Scale(1.5);
+                    Expect(384, 192);
+                    art.Game = b;
+                    Assert.Null(layer.Fill);
+                    Expect(192, 384);
+                    Scale(2);
+                    art.Game = a;
+                    art.Game = b;
+                    art.Game = a;
+                    Assert.Null(layer.Fill);
+                    Expect(512, 256);
+                    Scale(1);
+                    Expect(256, 128);
+                }
+                catch (Exception ex) { error = ex; }
+                finally { window?.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(25)));
+            Assert.Null(error);
+        }
+
         public void Dispose()
         {
             try { Directory.Delete(root, true); }

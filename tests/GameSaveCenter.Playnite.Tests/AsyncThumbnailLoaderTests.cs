@@ -52,6 +52,31 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public async Task CachedCoverSkipsHeaderReadButReplacementUsesNewOrientation()
+        {
+            var path = Path.Combine(root, "portrait.png");
+            WritePng(path, 60, 120, 15);
+            var first = await AsyncThumbnailLoader.LoadAsync(path, 384, CancellationToken.None, preserveSourceSize: true);
+            Assert.NotNull(first);
+            Assert.Equal(120, first!.PixelHeight);
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                var cached = await AsyncThumbnailLoader.LoadAsync(path, 512, CancellationToken.None, preserveSourceSize: true);
+                Assert.Same(first, cached);
+            }
+            var timestamp = File.GetLastWriteTimeUtc(path);
+            WritePng(path, 240, 80, 20);
+            File.SetLastWriteTimeUtc(path, timestamp.AddSeconds(5));
+            var replacement = await AsyncThumbnailLoader.LoadAsync(path, 128, CancellationToken.None, preserveSourceSize: true);
+            Assert.NotNull(replacement);
+            Assert.Equal(128, replacement!.PixelWidth);
+            Assert.True(replacement.PixelHeight < replacement.PixelWidth);
+            AsyncThumbnailLoader.ClearCache();
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.Null(await AsyncThumbnailLoader.LoadAsync(path, 128, CancellationToken.None, preserveSourceSize: true));
+        }
+
+        [Fact]
         public void CacheAccountsForHighBitDepthAndRowPadding()
         {
             long Estimate(PixelFormat format, int stride) => AsyncThumbnailLoader.EstimateCacheBytes(

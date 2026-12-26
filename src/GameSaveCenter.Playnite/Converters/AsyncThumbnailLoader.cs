@@ -118,6 +118,9 @@ namespace GameSaveCenter.Playnite.Converters
         private static readonly Dictionary<string, LinkedListNode<CacheEntry>> Cache =
             new Dictionary<string, LinkedListNode<CacheEntry>>(StringComparer.OrdinalIgnoreCase);
         private static readonly LinkedList<CacheEntry> Recency = new LinkedList<CacheEntry>();
+        private static readonly Dictionary<string, (int Width, int Height)> SourceSizes =
+            new Dictionary<string, (int Width, int Height)>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Queue<string> SourceOrder = new Queue<string>();
         private static long cachedBytes;
         private static long requestCount;
         private static long cacheHitCount;
@@ -282,36 +285,48 @@ namespace GameSaveCenter.Playnite.Converters
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || !IsImage(path)) return null;
+                if (string.IsNullOrWhiteSpace(path) || !IsImage(path)) return null;
                 var info = new FileInfo(path);
+                if (!info.Exists) return null;
+                var version = string.Concat(path, "|", info.Length.ToString(CultureInfo.InvariantCulture), "|",
+                    info.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture));
                 var maximumDimension = Math.Max(48, Math.Min(requestedDimension, MaximumDecodeDimension));
-                int sourceWidth;
-                int sourceHeight;
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                {
-                    var decoder = BitmapDecoder.Create(
-                        stream,
-                        BitmapCreateOptions.DelayCreation | BitmapCreateOptions.PreservePixelFormat,
-                        BitmapCacheOption.None);
-                    if (decoder.Frames.Count == 0) return null;
-                    sourceWidth = decoder.Frames[0].PixelWidth;
-                    sourceHeight = decoder.Frames[0].PixelHeight;
-                }
-
+                var (sourceWidth, sourceHeight) = GetSourceSize(path, version);
                 if (sourceWidth <= 0 || sourceHeight <= 0) return null;
                 var sourceLongEdge = Math.Max(sourceWidth, sourceHeight);
                 var decodeLongEdge = preserveSourceSize ? Math.Min(maximumDimension, sourceLongEdge) : maximumDimension;
                 var decodeWidth = sourceWidth >= sourceHeight ? decodeLongEdge : 0;
                 var decodeHeight = sourceHeight > sourceWidth ? decodeLongEdge : 0;
-                var key = string.Concat(path, "|", decodeWidth.ToString(CultureInfo.InvariantCulture), "x", decodeHeight.ToString(CultureInfo.InvariantCulture), "|",
-                    info.Length.ToString(CultureInfo.InvariantCulture), "|",
-                    info.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture));
+                var key = string.Concat(version, "|", decodeWidth.ToString(CultureInfo.InvariantCulture), "x", decodeHeight.ToString(CultureInfo.InvariantCulture));
                 return new LoadRequest(path, decodeWidth, decodeHeight, key, TryGetCached(key));
             }
             catch (Exception ex) when (IsExpectedLoadFailure(ex))
             {
                 return null;
             }
+        }
+
+        private static (int Width, int Height) GetSourceSize(string path, string version)
+        {
+            lock (CacheLock)
+                if (SourceSizes.TryGetValue(version, out var cached)) return cached;
+
+            // Different DPI buckets share the same header. Never hold the cache lock during file IO.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var decoder = BitmapDecoder.Create(stream,
+                BitmapCreateOptions.DelayCreation | BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.None);
+            if (decoder.Frames.Count == 0) return default;
+            var frame = decoder.Frames[0];
+            var size = (Width: frame.PixelWidth, Height: frame.PixelHeight);
+            if (size.Width <= 0 || size.Height <= 0) return default;
+            lock (CacheLock)
+            {
+                if (SourceSizes.ContainsKey(version)) return size;
+                if (SourceOrder.Count >= CacheLimit) SourceSizes.Remove(SourceOrder.Dequeue());
+                SourceSizes.Add(version, size);
+                SourceOrder.Enqueue(version);
+            }
+            return size;
         }
 
         private static BitmapSource? TryGetCached(string key)
@@ -375,6 +390,8 @@ namespace GameSaveCenter.Playnite.Converters
             {
                 Cache.Clear();
                 Recency.Clear();
+                SourceSizes.Clear();
+                SourceOrder.Clear();
                 cachedBytes = 0;
             }
         }
