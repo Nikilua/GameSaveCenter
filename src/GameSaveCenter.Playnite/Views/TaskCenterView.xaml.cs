@@ -471,8 +471,7 @@ namespace GameSaveCenter.Playnite.Views
                 TaskDetailActions.Orientation = width < 520 ? Orientation.Vertical : Orientation.Horizontal;
 
                 // The primary toolbar is a finite Grid rather than a WrapPanel.
-                // Compact layouts place secondary filters and view tools in the
-                // disclosure so search, status, and refresh keep a stable first row.
+                // Compact layouts move secondary filters and view tools into the disclosure.
                 // The full filter row needs enough room for its five fixed-width filters,
                 // the refresh action, and a 420 DIP search field.  At narrower host widths
                 // the Grid can still arrange its columns while the TextBox overflows its
@@ -495,13 +494,16 @@ namespace GameSaveCenter.Playnite.Views
                 // after every responsive pass; collapsing it would silently remove
                 // the save/apply controls on the compact host path.
                 TaskFiltersPanel.RowDefinitions[1].Height = GridLength.Auto;
-                Grid.SetRow(TaskSearchBoxHost, 0);
-                Grid.SetColumn(TaskSearchBoxHost, 0);
-                Grid.SetRow(TaskRefreshButton, 0);
+                // In the smallest workspaces the preset row has moved into the
+                // disclosure. Reuse that space so the clear button stays reachable.
+                var stackSearch = width < 480;
+                Grid.SetColumnSpan(TaskSearchBoxHost, stackSearch ? 3 : 1);
+                TaskSearchBoxHost.Margin = stackSearch ? new Thickness(0, 0, 0, 6) : new Thickness(0, 0, 10, 0);
+                Grid.SetRow(TaskStatusFilterGroup, stackSearch ? 1 : 0);
+                Grid.SetColumn(TaskStatusFilterGroup, stackSearch ? 0 : 1);
+                Grid.SetColumnSpan(TaskStatusFilterGroup, stackSearch ? 2 : 1);
+                Grid.SetRow(TaskRefreshButton, stackSearch ? 1 : 0);
                 Grid.SetColumn(TaskRefreshButton, compactFilters ? 2 : 6);
-
-                Grid.SetColumnSpan(TaskSearchBoxHost, 1);
-                Grid.SetRow(TaskSearchBoxHost, 0);
 
                 // Give the common desktop width a stable rhythm like the Demo's
                 // search/status/type toolbar.  The old WrapPanel relied on each
