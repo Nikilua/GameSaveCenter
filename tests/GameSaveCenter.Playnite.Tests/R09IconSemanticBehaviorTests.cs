@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Xml;
 using System.Xml.Linq;
 using GameSaveCenter.Playnite.Controls;
@@ -26,6 +27,42 @@ public sealed class R09IconSemanticBehaviorTests
             ["归类"] = "GscIconActionCategorize",
             ["忽略"] = "GscIconActionIgnore"
         };
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(24)]
+    [InlineData(32)]
+    public void StandaloneIconKeepsArrowAndBothGripsVisibleOnItsOwnTile(int size)
+    {
+        RunSta(() =>
+        {
+            var path = Path.Combine(TestRepositoryContext.Root, "src", "GameSaveCenter.Playnite", "icon.png");
+            using var stream = File.OpenRead(path);
+            var icon = new BitmapImage();
+            icon.BeginInit();
+            icon.CacheOption = BitmapCacheOption.OnLoad;
+            icon.StreamSource = stream;
+            icon.DecodePixelWidth = size;
+            icon.EndInit();
+            Assert.Equal(size, icon.PixelHeight);
+
+            var bitmap = new FormatConvertedBitmap(icon, PixelFormats.Bgra32, null, 0);
+            var pixels = new uint[size * size];
+            bitmap.CopyPixels(pixels, size * 4, 0);
+            Assert.Equal(0u, pixels[0] >> 24);
+            // The extension manager can draw the PNG over either theme, without a GlyphBrush.
+            var tile = pixels[size + size / 2];
+            Assert.Equal(255u, tile >> 24);
+            int Brightness(uint pixel) => (int)((pixel & 255) + ((pixel >> 8) & 255) + ((pixel >> 16) & 255));
+            bool HasStroke(int left, int top, int right, int bottom) =>
+                Enumerable.Range(top, bottom - top).Any(y =>
+                    Enumerable.Range(left, right - left).Any(x =>
+                        Brightness(pixels[y * size + x]) > Brightness(tile) + 200));
+            Assert.True(HasStroke(size / 3, 0, 2 * size / 3, size / 2));
+            Assert.True(HasStroke(0, 2 * size / 3, size / 3, size));
+            Assert.True(HasStroke(2 * size / 3, 2 * size / 3, size, size));
+        });
+    }
 
     [Fact]
     public void SemanticActionIconsAreNonEmptyVectorsWithOneSharedCompactSize()
