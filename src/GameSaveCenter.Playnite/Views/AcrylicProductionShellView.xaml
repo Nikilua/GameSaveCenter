@@ -145,6 +145,7 @@
                                               VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled"
                                               AutomationProperties.Name="工作区导航">
+                                    <Grid x:Name="NavigationTrack">
                                     <StackPanel>
                                         <RadioButton x:Name="NavOverview" GroupName="DemoWorkspaceNavigation"
                                                      Style="{StaticResource AcrylicNavItem}"
@@ -176,6 +177,10 @@
                                             <StackPanel x:Name="NavMaintenanceContent" Orientation="Horizontal" VerticalAlignment="Center"><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconNavMaintenance}" Width="18" Height="18" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/><TextBlock x:Name="NavMaintenanceLabel" Margin="10,0,0,0" Text="维护中心" VerticalAlignment="Center"/></StackPanel>
                                         </RadioButton>
                                     </StackPanel>
+                                    <Border x:Name="NavigationMarker" IsHitTestVisible="False" HorizontalAlignment="Left"
+                                            VerticalAlignment="Top" Width="3" Height="20" CornerRadius="1.5"
+                                            Background="{DynamicResource GscAccentBrush}" Visibility="Collapsed"/>
+                                    </Grid>
                                 </ScrollViewer>
                                 <StackPanel Grid.Row="1">
                                         <Rectangle Height="{StaticResource GscDividerThickness}" Fill="{DynamicResource GscDividerBrush}" Margin="4,8,4,12"/>

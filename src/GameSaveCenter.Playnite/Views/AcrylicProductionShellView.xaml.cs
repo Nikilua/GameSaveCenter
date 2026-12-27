@@ -70,6 +70,7 @@ namespace GameSaveCenter.Playnite.Views
         public AcrylicProductionShellView()
         {
             InitializeComponent();
+            NavigationTrack.SizeChanged += (_, __) => PositionNavigationMarker(false);
             InputBindings.Add(new KeyBinding(
                 OpenCommandDirectoryShortcutCommand,
                 new KeyGesture(Key.P, ModifierKeys.Control | ModifierKeys.Shift, "Ctrl+Shift+P")));
@@ -691,6 +692,27 @@ namespace GameSaveCenter.Playnite.Views
             QueueGamePickerFilterDefaults();
         }
 
+        private RadioButton? activeNavigation;
+
+        private int PositionNavigationMarker(bool animate)
+        {
+            if (activeNavigation == null || activeNavigation.ActualHeight <= 0) return 1;
+            var top = activeNavigation.TranslatePoint(new Point(), NavigationTrack).Y
+                + (activeNavigation.ActualHeight - NavigationMarker.Height) / 2;
+            var delta = NavigationMarker.Margin.Top - top;
+            var visible = NavigationMarker.IsVisible;
+            var current = GscMotion.GetMutableTranslateTransform(NavigationMarker).Y;
+            GscMotion.Normalize(NavigationMarker);
+            NavigationMarker.Margin = new Thickness(2, top, 0, 0);
+            NavigationMarker.Visibility = Visibility.Visible;
+            if (animate && visible && IsSidebarMotionEnabled)
+            {
+                GscMotion.GetMutableTranslateTransform(NavigationMarker).Y = delta + current;
+                GscMotion.AnimateTranslate(NavigationMarker, 0, 0, GscMotion.Selection);
+            }
+            return delta > 0 ? -1 : 1;
+        }
+
         public void NavigateTo(WorkspaceKind workspace)
         {
             if (viewModel == null) return;
@@ -723,7 +745,8 @@ namespace GameSaveCenter.Playnite.Views
             suppressNavigation = true;
             try
             {
-                GetNavigation(workspace).IsChecked = true;
+                activeNavigation = GetNavigation(workspace);
+                activeNavigation.IsChecked = true;
             }
             finally
             {
@@ -742,8 +765,9 @@ namespace GameSaveCenter.Playnite.Views
                 // current measure and arrange constraints even when its size agrees.
                 InvalidateMeasure();
                 InvalidateArrange();
+                var direction = PositionNavigationMarker(true);
                 if (IsSidebarMotionEnabled)
-                    GscMotion.AnimateEntrance(PageHost, 4, 0, GscMotion.Transition, GscMotion.Transition);
+                    GscMotion.AnimateEntrance(PageHost, 0, direction * 12, GscMotion.Transition, GscMotion.Normal);
                 else
                     GscMotion.Normalize(PageHost);
             }
@@ -778,6 +802,7 @@ namespace GameSaveCenter.Playnite.Views
             KeyboardShortcutHelpPopup.IsOpen = false;
             CloseCommandDirectory(restoreFocus: false);
             GscMotion.Normalize(PageHost);
+            GscMotion.Normalize(NavigationMarker);
             sidebarTransitionGeneration++;
             SidebarColumn.BeginAnimation(ColumnDefinition.WidthProperty, null);
             SidebarContentLayer.BeginAnimation(UIElement.OpacityProperty, null);
