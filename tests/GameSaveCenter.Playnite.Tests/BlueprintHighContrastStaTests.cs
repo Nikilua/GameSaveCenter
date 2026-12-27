@@ -154,7 +154,7 @@ public sealed class BlueprintHighContrastStaTests
                 string? additionalEvidence = null;
                 if (name == "history")
                 {
-                    var timestamp = Assert.IsType<TextBlock>(grid.Columns[0].GetCellContent(row));
+                    var timestamp = Children<TextBlock>(grid.Columns[0].GetCellContent(row)!).Single(text => text.Name == "VersionClock");
                     var selectedText = Solid(timestamp.Foreground, "selected history timestamp");
                     Assert.Equal(Solid((Brush)view.Resources["GscSelectionTextBrush"], "selection text"), selectedText);
                     var background = Assert.IsType<Border>(row.Template.FindName("RowBackground", row));

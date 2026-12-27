@@ -106,7 +106,7 @@ public sealed class CompactWorkspaceTableViewportBehaviorTests
 
                 var deviceCell = Assert.IsType<TextBlock>(device.GetCellContent(rows[0]));
                 var noteCell = Assert.IsType<TextBlock>(note.GetCellContent(rows[1]));
-                var timeCell = Assert.IsType<TextBlock>(time.GetCellContent(rows[0]));
+                var timeCell = FindVisualDescendant<Grid>(time.GetCellContent(rows[0])!);
                 var stateCell = state.GetCellContent(rows[0]);
                 Assert.NotNull(stateCell);
                 var stateLabels = FindVisualDescendant<StackPanel>(stateCell!).Children.OfType<TextBlock>().Select(label => label.Text).ToArray();

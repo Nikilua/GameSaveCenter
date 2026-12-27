@@ -685,8 +685,8 @@
                                                 <Rectangle x:Name="Rail" Width="1" Fill="{DynamicResource GscSecondaryTextBrush}" Opacity="0.4" Margin="0,-10"/>
                                                 <Ellipse x:Name="Point" Width="9" Height="9" Stroke="{DynamicResource GscAccentBrush}" StrokeThickness="1.5" Fill="{DynamicResource GscTableRowBrush}"/>
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
-                                                    <TextBlock Text="{Binding CreatedLocal, StringFormat={}{0:MM-dd}}" FontSize="11" Foreground="{DynamicResource GscSecondaryTextBrush}"/>
-                                                    <TextBlock Text="{Binding CreatedLocal, StringFormat={}{0:HH:mm}}" FontSize="13" FontWeight="SemiBold"/>
+                                                    <TextBlock Style="{StaticResource SaveHistoryTimeText}" Text="{Binding CreatedLocal, StringFormat={}{0:MM-dd}}" HorizontalAlignment="Left" FontSize="11"/>
+                                                    <TextBlock x:Name="VersionClock" Style="{StaticResource SaveHistoryTimeText}" HorizontalAlignment="Left" Text="{Binding CreatedLocal, StringFormat={}{0:HH:mm}}" FontSize="13" FontWeight="SemiBold"/>
                                                 </StackPanel>
                                             </Grid>
                                             <DataTemplate.Triggers>
