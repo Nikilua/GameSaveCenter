@@ -88,6 +88,7 @@ public sealed class R09IconSemanticBehaviorTests
                     Style = Assert.IsType<Style>(resources["GscActionIcon"])
                 };
                 var button = new System.Windows.Controls.Button { Content = icon, IsEnabled = false };
+                button.Foreground = SystemColors.GrayTextBrush;
                 var window = new Window
                 {
                     Content = button,
@@ -106,6 +107,14 @@ public sealed class R09IconSemanticBehaviorTests
                     Assert.Equal(Visibility.Visible, icon.Visibility);
                     Assert.Equal(18d, icon.ActualWidth, 0.1d);
                     Assert.Equal(18d, icon.ActualHeight, 0.1d);
+                    Assert.Same(button.Foreground, icon.Foreground);
+                    button.IsEnabled = true;
+                    foreach (var brush in new[] { Brushes.White, Brushes.Black, SystemColors.HighlightTextBrush })
+                    {
+                        button.Foreground = brush;
+                        window.UpdateLayout();
+                        Assert.Same(button.Foreground, icon.Foreground);
+                    }
                 }
                 finally
                 {

@@ -78,6 +78,7 @@
         </Setter>
     </Style>
     <Style x:Key="GscActionIcon" TargetType="{x:Type ui:ThemeAwareIcon}" BasedOn="{StaticResource GscLineIcon}">
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ButtonBase}}}"/>
         <Setter Property="Width" Value="{StaticResource GscIconSizeAction}"/>
         <Setter Property="Height" Value="{StaticResource GscIconSizeAction}"/>
         <Setter Property="Margin" Value="{StaticResource GscIconInlineGapThickness}"/>
