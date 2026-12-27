@@ -24,6 +24,10 @@ namespace GameSaveCenter.Playnite.Views
             // The risk card remains in this view's XAML namescope for focus, commands
             // and layout. Move that same instance once, before the first layout pass.
             Library.PlacePriorityAfterGame(OverviewHeroAndGameRow);
+            OverviewTodayHeroCard.SizeChanged += (_, change) =>
+            {
+                if (change.WidthChanged) LayoutPriorityAction(change.NewSize.Width);
+            };
             NumericChangeFeedback.SetMotionEnabled(this, true);
         }
 
@@ -163,19 +167,24 @@ namespace GameSaveCenter.Playnite.Views
                 var heroWidth = OverviewTodayHeroCard.ActualWidth > 0
                     ? OverviewTodayHeroCard.ActualWidth
                     : Math.Max(320d, primaryWidth);
-                var compactHero = heroWidth < 720d;
-                OverviewTodayHeroCard.Padding = heroWidth < 560
-                    ? new Thickness(12, 7, 12, 7)
-                    : new Thickness(14, 8, 14, 8);
-                OverviewPriorityActionButton.MinWidth = heroWidth < 560 ? 112 : 132;
-                Grid.SetRow(OverviewPriorityActionButton, compactHero ? 1 : 0);
-                Grid.SetColumn(OverviewPriorityActionButton, compactHero ? 0 : 1);
-                Grid.SetColumnSpan(OverviewPriorityActionButton, compactHero ? 2 : 1);
-                OverviewPriorityActionButton.Margin = compactHero
-                    ? new Thickness(0, 10, 0, 0)
-                    : new Thickness(16, 0, 0, 0);
-                Grid.SetRow(OverviewHeroStatusPills, compactHero ? 2 : 1);
+                LayoutPriorityAction(heroWidth);
             }
+        }
+
+        private void LayoutPriorityAction(double heroWidth)
+        {
+            var compactHero = heroWidth < 720d;
+            OverviewTodayHeroCard.Padding = heroWidth < 560
+                ? new Thickness(12, 7, 12, 7)
+                : new Thickness(14, 8, 14, 8);
+            OverviewPriorityActionButton.MinWidth = heroWidth < 560 ? 112 : 132;
+            Grid.SetRow(OverviewPriorityActionButton, compactHero ? 1 : 0);
+            Grid.SetColumn(OverviewPriorityActionButton, compactHero ? 0 : 1);
+            Grid.SetColumnSpan(OverviewPriorityActionButton, compactHero ? 2 : 1);
+            OverviewPriorityActionButton.Margin = compactHero
+                ? new Thickness(0, 10, 0, 0)
+                : new Thickness(16, 0, 0, 0);
+            Grid.SetRow(OverviewHeroStatusPills, compactHero ? 2 : 1);
         }
 
         public void ApplyResponsiveHeight(double height, bool stack)
