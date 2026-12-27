@@ -53,7 +53,9 @@ namespace GameSaveCenter.Playnite.Views
         }
 
         private readonly Rectangle previous = new Rectangle();
-        private readonly Rectangle current = new Rectangle();
+        private readonly Rectangle current = new Rectangle { RenderTransformOrigin = new Point(0.5, 0.5) };
+        private readonly ScaleTransform artworkScale = new ScaleTransform();
+        private string? presentedGame;
         private CancellationTokenSource? loading;
         private Window? host;
         private string? gameId;
@@ -69,6 +71,7 @@ namespace GameSaveCenter.Playnite.Views
             this.resolveArtwork = resolveArtwork;
             IsHitTestVisible = false;
             Children.Add(previous);
+            current.RenderTransform = artworkScale;
             Children.Add(current);
             Loaded += (_, __) =>
             {
@@ -130,6 +133,8 @@ namespace GameSaveCenter.Playnite.Views
         private void StopFade()
         {
             current.BeginAnimation(OpacityProperty, null);
+            artworkScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            artworkScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
             previous.Fill = null;
         }
 
@@ -176,7 +181,12 @@ namespace GameSaveCenter.Playnite.Views
 
             var pixels = DecodeWidth(ActualWidth, VisualTreeHelper.GetDpi(this).DpiScaleX);
             if (!refresh && gameId == id && decodeWidth == pixels) return;
-            if (gameId != id) ClearArtwork();
+            if (gameId != id)
+            {
+                ClearArtwork();
+                if (presentedGame != id) presentedGame = null;
+                SetValue(ArtworkUnavailablePropertyKey, true);
+            }
             gameId = id;
             decodeWidth = pixels;
             var request = ++generation;
@@ -213,13 +223,22 @@ namespace GameSaveCenter.Playnite.Views
                     previous.Fill = current.Fill;
                     current.Fill = CreateBrush(image, isCover);
                     SetValue(HasVisibleArtworkPropertyKey, true);
-                    if (!CanAnimate) { StopFade(); return; }
-                    var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Slow))
+                    var changedGame = presentedGame != id;
+                    presentedGame = id;
+                    if (!CanAnimate || !changedGame) { StopFade(); return; }
+                    var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Normal))
                     {
                         EasingFunction = GscMotion.CreateEaseOut(),
                         FillBehavior = FillBehavior.Stop
                     };
                     fade.Completed += (_, __) => { if (request == generation) StopFade(); };
+                    var settle = new DoubleAnimation(1.04, 1, fade.Duration)
+                    {
+                        EasingFunction = GscMotion.CreateEaseOut(),
+                        FillBehavior = FillBehavior.Stop
+                    };
+                    artworkScale.BeginAnimation(ScaleTransform.ScaleXProperty, settle);
+                    artworkScale.BeginAnimation(ScaleTransform.ScaleYProperty, settle);
                     current.BeginAnimation(OpacityProperty, fade, HandoffBehavior.SnapshotAndReplace);
                     return;
                 }
