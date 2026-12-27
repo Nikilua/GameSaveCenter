@@ -38,9 +38,23 @@
                              Stroke="{DynamicResource GscAccentBrush}" Opacity="0.18"/>
                     <Ellipse Canvas.Left="-49" Canvas.Top="-49" Width="98" Height="98"
                              Fill="{DynamicResource GscAccentBrush}" Opacity="0.14"/>
-                    <ui:ThemeAwareIcon Canvas.Left="-32" Canvas.Top="-32" Width="64" Height="64"
-                                       Style="{DynamicResource GscLineIcon}" IconData="{DynamicResource GscIconPluginMain}"
-                                       StrokeThickness="1.25" Foreground="{DynamicResource GscAccentBrush}"/>
+                    <Image x:Name="GameIcon" Canvas.Left="-32" Canvas.Top="-32" Width="64" Height="64"
+                           Stretch="Uniform" Source="{Binding SelectedGameIcon}"/>
+                    <Border Canvas.Left="-32" Canvas.Top="-32" Width="64" Height="64">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Source, ElementName=GameIcon}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <ui:ThemeAwareIcon Width="64" Height="64" Style="{DynamicResource GscLineIcon}"
+                                           IconData="{DynamicResource GscIconPluginMain}" StrokeThickness="1.25"
+                                           Foreground="{DynamicResource GscAccentBrush}"/>
+                    </Border>
                 </Canvas>
             </Grid>
             <Grid x:Name="Summary" Margin="22,16" VerticalAlignment="Center">

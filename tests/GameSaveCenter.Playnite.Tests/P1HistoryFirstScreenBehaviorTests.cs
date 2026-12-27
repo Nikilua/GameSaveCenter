@@ -224,7 +224,7 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 Settle(window, view);
                 Assert.False(frame.IsVisible || close.IsVisible || compactOpen.IsVisible);
                 Assert.True(open.IsVisible);
-                Assert.Same(open, Keyboard.FocusedElement);
+                Assert.True(Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(original)).IsKeyboardFocusWithin);
                 Assert.Same(original, grid.SelectedItem);
                 Assert.True(grid.ActualWidth > widthWithInspector);
 
@@ -242,7 +242,7 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 Settle(window, view);
                 Assert.True(escape.Handled);
                 Assert.False(frame.IsVisible);
-                Assert.Same(open, Keyboard.FocusedElement);
+                Assert.True(Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(original)).IsKeyboardFocusWithin);
                 Assert.Same(original, grid.SelectedItem);
 
                 grid.SetCurrentValue(DataGrid.SelectedItemProperty, state.Backups[1]);

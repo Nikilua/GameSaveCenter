@@ -66,7 +66,7 @@ namespace GameSaveCenter.Playnite.Views
         private void ApplyLayout()
         {
             var plain = (!compactWithoutArtwork && shortHost) || ActualWidth < (compactWithoutArtwork ? 400 : 540) || (compactWithoutArtwork
-                && (!hasArtworkReference || SystemParameters.HighContrast || AdaptiveThemePaletteFactory.GetHighContrastActive(this)));
+                && ((!hasArtworkReference && Art.Owner == null) || SystemParameters.HighContrast || AdaptiveThemePaletteFactory.GetHighContrastActive(this)));
             Art.Visibility = plain ? Visibility.Collapsed : Visibility.Visible;
             Scope.Visibility = compact || (plain && !compactWithoutArtwork) ? Visibility.Collapsed : Visibility.Visible;
             Actions.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;

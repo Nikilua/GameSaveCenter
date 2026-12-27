@@ -153,8 +153,6 @@ namespace GameSaveCenter.Playnite.Views
                 OverviewActivityTimelineList.Tag = compactActivity ? "Compact" : "Wide";
             }
 
-            // The summary row now spans the whole page. The selected game is already
-            // available through the shell's global picker and its dedicated workspaces.
             if (OverviewHeroAndGameRow != null)
             {
                 Grid.SetRow(OverviewTodayHeroCard, 0);

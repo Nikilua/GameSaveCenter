@@ -1659,7 +1659,7 @@ namespace GameSaveCenter.Playnite.Views
             {
                 frame.Opacity = 0;
                 var transform = GscMotion.GetMutableTranslateTransform(frame);
-                if (history) transform.X = offset;
+                if (history && !detailBreakpoint.IsCompact) transform.X = offset;
                 else transform.Y = offset;
             }
 
@@ -1684,7 +1684,8 @@ namespace GameSaveCenter.Playnite.Views
             {
                 var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
                 if (history)
-                    GscMotion.AnimateEntrance(frame, offset, 0, GscMotion.Transition, GscMotion.Normal);
+                    GscMotion.AnimateEntrance(frame, detailBreakpoint.IsCompact ? 0 : offset,
+                        detailBreakpoint.IsCompact ? offset : 0, GscMotion.Transition, GscMotion.Normal);
                 else
                     GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
             }
@@ -1704,10 +1705,15 @@ namespace GameSaveCenter.Playnite.Views
                 CancelHistoryInspectorTransition();
                 ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth,
                     lastRequestedHeight > 0 ? lastRequestedHeight : ActualHeight);
-                if (SaveHistoryGrid.ItemContainerGenerator.ContainerFromItem(SaveHistoryGrid.SelectedItem) is DataGridRow row)
-                    FocusElement(row);
-                else
-                    FocusElement(SaveHistoryGrid);
+                SaveHistoryGrid.UpdateLayout();
+                var selected = SaveHistoryGrid.SelectedItem;
+                var cell = SaveHistoryGrid.Columns.Where(column => column.Visibility == Visibility.Visible)
+                    .OrderBy(column => column.DisplayIndex)
+                    .Select(column => column.GetCellContent(selected))
+                    .Where(content => content != null)
+                    .Select(content => FindVisualParent<DataGridCell>(content))
+                    .FirstOrDefault(candidate => candidate?.IsVisible == true);
+                FocusElement((UIElement?)cell ?? SaveHistoryGrid);
                 return;
             }
 
