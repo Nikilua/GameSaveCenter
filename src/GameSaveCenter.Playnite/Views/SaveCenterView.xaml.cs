@@ -1683,9 +1683,10 @@ namespace GameSaveCenter.Playnite.Views
             else
             {
                 var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
-                if (history)
-                    GscMotion.AnimateEntrance(frame, detailBreakpoint.IsCompact ? 0 : offset,
-                        detailBreakpoint.IsCompact ? offset : 0, GscMotion.Transition, GscMotion.Normal);
+                if (history && !detailBreakpoint.IsCompact)
+                    GscMotion.AnimateEntrance(frame, offset, 0,
+                        GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Transition),
+                        GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Normal));
                 else
                     GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
             }
