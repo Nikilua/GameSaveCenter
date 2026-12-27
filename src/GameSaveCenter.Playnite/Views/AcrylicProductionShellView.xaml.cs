@@ -1655,7 +1655,10 @@ namespace GameSaveCenter.Playnite.Views
             var effectiveHeight = height > 0 ? height : ActualHeight;
             // Enter and leave the compact rail at different sizes to avoid reopening the
             // sidebar while the host rounds its layout across a DPI or pixel boundary.
-            var narrowViewport = sidebarInNarrowViewport ? effectiveWidth < 740 : effectiveWidth < 700;
+            // The expanded rail takes 270 DIP and MainPageHost margins take another 44.
+            // Leave the history toolbar its 565 DIP single-row budget before expanding.
+            const double compactThreshold = 880;
+            var narrowViewport = effectiveWidth < compactThreshold + (sidebarInNarrowViewport ? 40 : 0);
             if (effectiveWidth > 0 && sidebarInNarrowViewport != narrowViewport)
             {
                 sidebarInNarrowViewport = narrowViewport;

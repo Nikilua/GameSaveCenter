@@ -48,18 +48,32 @@ public sealed class BlueprintPaletteBehaviorTests
         {
             error = Record.Exception(() =>
             {
-                var shell = new AcrylicProductionShellView();
+                var shell = new AcrylicProductionShellView { MotionEnabledProvider = () => false };
                 var preferenceWrites = 0;
                 shell.SidebarCollapsedChanged = _ => preferenceWrites++;
+                shell.ApplyResponsiveLayout(713.33, 538);
+                Assert.Equal(72d, shell.SidebarWidthForAudit);
+                shell.SidebarCollapseButtonForAudit.RaiseEvent(
+                    new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                shell.ApplyResponsiveLayout(714, 538);
+                Assert.Equal(270d, shell.SidebarWidthForAudit);
                 shell.ApplyResponsiveLayout(1040, 700);
                 Assert.Equal(270d, shell.SidebarWidthForAudit);
 
+                shell.ApplyResponsiveLayout(880, 640);
+                Assert.Equal(270d, shell.SidebarWidthForAudit);
+                shell.ApplyResponsiveLayout(879, 640);
+                Assert.Equal(72d, shell.SidebarWidthForAudit);
                 shell.ApplyResponsiveLayout(620, 500);
                 Assert.Equal(72d, shell.SidebarWidthForAudit);
                 shell.ApplyResponsiveLayout(710, 600);
                 Assert.Equal(72d, shell.SidebarWidthForAudit);
 
                 shell.ApplyResponsiveLayout(740, 640);
+                Assert.Equal(72d, shell.SidebarWidthForAudit);
+                shell.ApplyResponsiveLayout(919, 640);
+                Assert.Equal(72d, shell.SidebarWidthForAudit);
+                shell.ApplyResponsiveLayout(920, 640);
                 Assert.Equal(270d, shell.SidebarWidthForAudit);
                 Assert.Equal(0, preferenceWrites);
             });
