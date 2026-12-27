@@ -152,10 +152,18 @@
                      alignment bindings can re-center a short realized item set after a
                      thumb drag or a short-height measure pass. -->
                 <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                x:Name="GridItems"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Top"/>
             </ScrollViewer>
         </Border>
+        <ControlTemplate.Triggers>
+            <!-- With no rows the virtualizing panel reports zero extent even when headers overflow. -->
+            <Trigger Property="HasItems" Value="False">
+                <Setter TargetName="DG_ScrollViewer" Property="CanContentScroll" Value="False"/>
+                <Setter TargetName="GridItems" Property="infra:EmptyGridExtent.Owner" Value="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <Style x:Key="GscRedesignShellSurface" TargetType="Border">

@@ -18,6 +18,56 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R06EmptyStateBehaviorTests
 {
+    [Fact]
+    public void EmptyHistoryCanReachLastHeaderAndRestoresVirtualizationWithRows()
+    {
+        RunSta(() =>
+        {
+            var state = new SavePageState();
+            var view = new SaveCenterView { DataContext = state };
+            var window = new Window { Width = 600, Height = 550, Content = view, ShowInTaskbar = false, WindowStyle = WindowStyle.None };
+            try
+            {
+                window.Show();
+                view.ApplyResponsiveLayout(600, 550);
+                PumpLayout(window);
+                var grid = (DataGrid)view.FindName("SaveHistoryGrid");
+                var scroll = Assert.IsType<ScrollViewer>(grid.Template.FindName("DG_ScrollViewer", grid));
+                var headers = Assert.IsType<DataGridColumnHeadersPresenter>(scroll.Template.FindName("PART_ColumnHeadersPresenter", scroll));
+                var last = grid.Columns.Single(column => Equals(column.Header, "大小"));
+                Assert.True(scroll.ScrollableWidth > 0);
+                scroll.ScrollToRightEnd();
+                PumpLayout(window);
+                var header = Assert.IsType<DataGridColumnHeader>(headers.ItemContainerGenerator.ContainerFromIndex(grid.Columns.IndexOf(last)));
+                Assert.InRange(header.TranslatePoint(new Point(), grid).X + header.ActualWidth, grid.ActualWidth - 2, grid.ActualWidth + 2);
+                var extent = scroll.ExtentWidth;
+                last.Visibility = Visibility.Collapsed;
+                PumpLayout(window);
+                Assert.True(scroll.ExtentWidth < extent);
+                last.Visibility = Visibility.Visible;
+                state.Backups.Add(new BackupVersionDto { BackupId = "loaded" });
+                PumpLayout(window);
+                Assert.True(scroll.CanContentScroll);
+                Assert.True(grid.EnableRowVirtualization && grid.EnableColumnVirtualization);
+                Assert.Equal(0, ((ItemsPresenter)scroll.Content).MinWidth);
+                state.Backups.Clear();
+                PumpLayout(window);
+                Assert.True(scroll.ScrollableWidth > 0);
+                var extra = new DataGridTextColumn { Header = "附加列", Width = new DataGridLength(120) };
+                grid.Columns.Add(extra);
+                PumpLayout(window);
+                Assert.Equal(extent + extra.ActualWidth, scroll.ExtentWidth, 1);
+                extra.Width = new DataGridLength(160);
+                PumpLayout(window);
+                Assert.Equal(extent + extra.ActualWidth, scroll.ExtentWidth, 1);
+                grid.Columns.Remove(extra);
+                PumpLayout(window);
+                Assert.Equal(extent, scroll.ExtentWidth, 1);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
