@@ -11,8 +11,8 @@
             <views:BlueprintGameArtwork x:Name="Art" Game="{Binding SelectedGame}" Owner="{Binding}">
                 <views:BlueprintGameArtwork.OpacityMask>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="Transparent" Offset="0.44"/>
-                        <GradientStop Color="Black" Offset="0.82"/>
+                        <GradientStop Color="Transparent" Offset="0.30"/>
+                        <GradientStop Color="Black" Offset="0.66"/>
                     </LinearGradientBrush>
                 </views:BlueprintGameArtwork.OpacityMask>
             </views:BlueprintGameArtwork>

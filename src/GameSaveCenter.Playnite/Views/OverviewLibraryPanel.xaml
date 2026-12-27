@@ -16,6 +16,10 @@
     </UserControl.Resources>
     <StackPanel>
         <Grid x:Name="HeaderFlow">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition x:Name="TodayColumn" Width="0"/>
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
