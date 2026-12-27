@@ -24,7 +24,8 @@ public sealed class Round5ToastBehaviorTests
     [InlineData(980, 720, 100, 88, 106, 870, 120, 234, 12)]
     [InlineData(620, 600, 240, 82, 132, 520, 154, 294, 12)]
     [InlineData(1600, 900, 110, 228, 106, 940, 120, 78, 22)]
-    [InlineData(980, 720, 88, 88, 180, 870, 120, 66, 12)]
+    [InlineData(980, 720, 88, 88, 180, 870, 120, 308, 12)]
+    [InlineData(713, 538, 106, 97, 202, 579, 221, 431, 12)]
     [InlineData(980, 520, 410, 88, 106, 870, 120, 110, 12)]
     [InlineData(1280, 520, 410, 400, 106, 850, 120, 66, 888)]
     public void VisibleToastStackAvoidsHistoryActionsWhenSpaceAllows(

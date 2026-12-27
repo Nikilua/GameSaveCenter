@@ -1634,6 +1634,9 @@ namespace GameSaveCenter.Playnite.Views
         internal static Thickness AvoidToastOverlap(Thickness margin, Size viewport, Size stack, Rect header, double actionLeft)
         {
             var left = viewport.Width - margin.Right - stack.Width;
+            // The space above the history toolbar contains the shell actions, tabs and game summary.
+            if (!header.IsEmpty && header.Top > 0)
+                header.Union(new Point(header.Left, 0));
             if (!header.IntersectsWith(new Rect(new Point(left, margin.Top), stack))) return margin;
 
             var below = Math.Ceiling(header.Bottom) + 8;

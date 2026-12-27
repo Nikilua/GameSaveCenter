@@ -73,6 +73,7 @@ internal static partial class RealHostUiAuditService
         var bounds = Bounds(target);
         var card = Bounds(toast);
         var toolbar = Bounds(header);
+        var overlapsHeaderActions = card.IntersectsWith(new Rect(toolbar.Left, 0, toolbar.Width, Math.Max(0, toolbar.Top)));
         var columns = FindVisualChildren<DataGridColumnHeadersPresenter>(history.SaveHistoryGrid)
             .FirstOrDefault(item => HasHostedViewportArea(item, dashboard));
         var empty = history.SaveHistoryEmptyStateSurface.IsVisible
@@ -87,7 +88,7 @@ internal static partial class RealHostUiAuditService
         var clear = target.IsEnabled && toast.IsVisible && close != null && hits.All(hit => hit)
             && (!empty.IsVisible || headerGap >= 8) && actionHit != false
             && columns != null && !card.IntersectsWith(columnBounds) && !card.IntersectsWith(emptyBounds)
-            && !card.IntersectsWith(bounds) && !card.IntersectsWith(toolbar);
+            && !card.IntersectsWith(bounds) && !card.IntersectsWith(toolbar) && !overlapsHeaderActions;
         UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "history-toast.png"), GetRenderScale(dashboard));
         var closeFocused = close != null && close.Focus() && close.IsKeyboardFocused;
         close?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -102,6 +103,7 @@ internal static partial class RealHostUiAuditService
                 && focusRetained && focusReturned && selectionStable ? "clear" : "review",
             BeforeHits = before, AfterHits = after,
             TargetFocused = focused, FocusRetained = focusRetained, CloseFocused = closeFocused,
+            OverlapsHeaderActions = overlapsHeaderActions,
             FocusReturned = focusReturned, SelectionStable = selectionStable, HadVersion = version != null,
             Target = string.IsNullOrEmpty(target.Name) ? AutomationProperties.GetName(target) : target.Name,
             ToolbarBounds = toolbar.ToString(), TargetBounds = bounds.ToString(),
