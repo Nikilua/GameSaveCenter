@@ -1060,11 +1060,16 @@ namespace GameSaveCenter.Playnite.Views
             UpdateBackupHistoryReadingPosition();
             if (!ReferenceEquals(historyWideInspectorCollapsedFor, SaveHistoryGrid.SelectedItem))
                 historyWideInspectorCollapsedFor = null;
-            historyInspectorOpen = false;
-            CancelHistoryInspectorTransition();
+            var wasVisible = SaveHistoryInspectorFrame.IsVisible;
+            if (SaveHistoryGrid.SelectedItem == null || historyInspectorClosing)
+            {
+                historyInspectorOpen = false;
+                CancelHistoryInspectorTransition();
+            }
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
                 ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
-            FadeSelection(HistorySelectionContent, e);
+            if (!wasVisible && SaveHistoryInspectorFrame.IsVisible && IsInspectorMotionEnabled)
+                GscMotion.AnimateEntrance(SaveHistoryInspectorFrame, 20, 0, GscMotion.Transition, GscMotion.Normal);
         }
 
         private void OnLineageGraphNodeChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -1636,7 +1641,8 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ShowInspector(Border frame, ScrollViewer target, Func<bool> isCurrent)
         {
-            const double offset = 8;
+            var history = ReferenceEquals(frame, SaveHistoryInspectorFrame);
+            var offset = history && !detailBreakpoint.IsCompact ? 20d : 8d;
             // Do the expensive first layout before starting the clocks. Keeping
             // this in the current operation avoids a delayed entrance behind
             // other render work; an active reversal must not re-layout or reset.
@@ -1645,7 +1651,9 @@ namespace GameSaveCenter.Playnite.Views
             if (fresh)
             {
                 frame.Opacity = 0;
-                GscMotion.GetMutableTranslateTransform(frame).Y = offset;
+                var transform = GscMotion.GetMutableTranslateTransform(frame);
+                if (history) transform.X = offset;
+                else transform.Y = offset;
             }
 
             frame.IsHitTestVisible = true;
@@ -1668,7 +1676,10 @@ namespace GameSaveCenter.Playnite.Views
             else
             {
                 var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
-                GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
+                if (history)
+                    GscMotion.AnimateEntrance(frame, offset, 0, GscMotion.Transition, GscMotion.Normal);
+                else
+                    GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
             }
 
             if (!fresh && isCurrent()) FocusElement(target);
@@ -1686,8 +1697,10 @@ namespace GameSaveCenter.Playnite.Views
                 CancelHistoryInspectorTransition();
                 ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth,
                     lastRequestedHeight > 0 ? lastRequestedHeight : ActualHeight);
-                SaveHistoryWideDetailsButton.BringIntoView();
-                FocusElement(SaveHistoryWideDetailsButton);
+                if (SaveHistoryGrid.ItemContainerGenerator.ContainerFromItem(SaveHistoryGrid.SelectedItem) is DataGridRow row)
+                    FocusElement(row);
+                else
+                    FocusElement(SaveHistoryGrid);
                 return;
             }
 

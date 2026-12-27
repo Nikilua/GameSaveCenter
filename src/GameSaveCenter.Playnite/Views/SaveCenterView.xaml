@@ -948,7 +948,11 @@
                                     <Grid Margin="0,0,8,0" VerticalAlignment="Center">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                        <TextBlock Text="版本详情" Style="{StaticResource SaveHistoryDetailSectionTitle}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.ColumnSpan="2" Style="{StaticResource SaveHistoryDetailSectionTitle}" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource GscAccentBrush}" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding SelectedBackup.ComparisonFullDisplay}">
+                                            <Run Text="{Binding SelectedBackup.CreatedLocal, StringFormat={}{0:MM-dd HH:mm}, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding SelectedBackup.BackupTypeDisplay, Mode=OneWay}"/>
+                                        </TextBlock>
                                         <TextBlock x:Name="SaveHistoryInspectorVersionId" Grid.Row="1" Grid.ColumnSpan="2"
                                                    Text="{Binding SelectedBackup.BackupId, TargetNullValue=选择一个存档版本查看详情}"
                                                    Style="{StaticResource GscPathText}" Margin="0,2,0,0" VerticalAlignment="Center"
