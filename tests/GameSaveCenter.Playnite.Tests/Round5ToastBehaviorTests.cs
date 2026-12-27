@@ -96,7 +96,15 @@ public sealed class Round5ToastBehaviorTests
                 {
                     showToast.Invoke(dashboard, new object[] { "新通知", "内容", UiNotificationKind.Information, "详情", false });
                     Assert.Same(focusProbe, Keyboard.FocusedElement);
-                    PumpDispatcherFor(TimeSpan.FromMilliseconds(300));
+                    // WPF starts the animation clock on a render pass, which may arrive
+                    // late on a busy runner. Observe both displacement and settlement.
+                    var timeout = System.Diagnostics.Stopwatch.StartNew();
+                    while (timeout.Elapsed < TimeSpan.FromSeconds(2))
+                    {
+                        PumpDispatcherFor(TimeSpan.FromMilliseconds(25));
+                        if (samples.Any(y => y < -2) && Math.Abs(samples.Last()) <= 0.5)
+                            break;
+                    }
                 }
                 finally
                 {
@@ -104,7 +112,6 @@ public sealed class Round5ToastBehaviorTests
                 }
 
                 motionEvidence.Track("settled", oldCard);
-                PumpDispatcherFor(TimeSpan.FromMilliseconds(40));
                 window.UpdateLayout();
                 Assert.Equal(new[] { "新通知", "旧通知" }, toastHost.Children.OfType<Border>().Select(GetToastTitle));
                 Assert.NotEmpty(samples);
