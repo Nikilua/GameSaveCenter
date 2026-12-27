@@ -22,7 +22,7 @@ internal static partial class RealHostUiAuditService
             .FirstOrDefault(view => HasHostedViewportArea(view.SaveHistorySummaryCard, dashboard));
         var header = history?.SaveHistorySummaryCard;
         var target = header == null ? null : FindVisualChildren<ButtonBase>(header)
-            .Where(button => button.IsEnabled && HasHostedViewportArea(button, dashboard))
+            .Where(button => button.IsEnabled && button.Focusable && HasHostedViewportArea(button, dashboard))
             .OrderByDescending(button => button.Name == "SaveHistoryCompactDetailsButton" ||
                                          button.Name == "SaveHistoryWideDetailsButton")
             .ThenByDescending(button => Bounds(button).Right)
@@ -43,16 +43,33 @@ internal static partial class RealHostUiAuditService
         Rect Bounds(FrameworkElement element) =>
             element.TransformToAncestor(dashboard).TransformBounds(new Rect(element.RenderSize));
 
+        bool[] SampleTarget()
+        {
+            var x = target.ActualWidth / 2;
+            var y = target.ActualHeight / 2;
+            return new[] { new Point(x, y), new Point(2, y), new Point(x * 2 - 2, y),
+                new Point(x, 2), new Point(x, y * 2 - 2) }
+                .Select(point => target.IsEnabled && HasHostedViewportArea(target, dashboard) && Hits(target, point)).ToArray();
+        }
+
+        var model = dashboard.ViewModelForAudit;
+        var game = model.SelectedGame?.PlayniteId;
+        var version = model.SelectedBackup?.BackupId;
+        bool SameSelection() => !string.IsNullOrEmpty(game)
+            && string.Equals(game, model.SelectedGame?.PlayniteId, StringComparison.OrdinalIgnoreCase)
+            && version == model.SelectedBackup?.BackupId;
+
+        var before = SampleTarget();
+        var focused = target.Focus() && target.IsKeyboardFocused;
         var toast = dashboard.ShowHistoryToastForAudit();
         await Task.Delay(400);
         await WaitForRenderAsync(dashboard.Dispatcher);
         var close = FindVisualChildren<ButtonBase>(toast).FirstOrDefault(button =>
             AutomationProperties.GetName(button) == "关闭通知提示" &&
             Hits(button, new Point(button.ActualWidth / 2, button.ActualHeight / 2)));
-        var x = target.ActualWidth / 2;
-        var y = target.ActualHeight / 2;
-        var hits = new[] { new Point(x, y), new Point(2, y), new Point(x * 2 - 2, y),
-            new Point(x, 2), new Point(x, y * 2 - 2) }.Select(point => Hits(target, point)).ToArray();
+        var hits = SampleTarget();
+        var focusRetained = focused && target.IsKeyboardFocused;
+        var selectionRetained = SameSelection();
         var bounds = Bounds(target);
         var card = Bounds(toast);
         var toolbar = Bounds(header);
@@ -72,12 +89,20 @@ internal static partial class RealHostUiAuditService
             && columns != null && !card.IntersectsWith(columnBounds) && !card.IntersectsWith(emptyBounds)
             && !card.IntersectsWith(bounds) && !card.IntersectsWith(toolbar);
         UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "history-toast.png"), GetRenderScale(dashboard));
+        var closeFocused = close != null && close.Focus() && close.IsKeyboardFocused;
         close?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-        await Task.Delay(400);
+        await WaitForHistoryToastExitAsync(toast);
         await WaitForRenderAsync(dashboard.Dispatcher);
+        var after = SampleTarget();
+        var focusReturned = closeFocused && target.IsKeyboardFocused;
+        var selectionStable = selectionRetained && SameSelection();
         UiDiagnosticsExporters.WriteJson(new
         {
-            Status = clear && !toast.IsLoaded ? "clear" : "review",
+            Status = clear && !toast.IsLoaded && before.All(hit => hit) && after.All(hit => hit)
+                && focusRetained && focusReturned && selectionStable ? "clear" : "review",
+            BeforeHits = before, AfterHits = after,
+            TargetFocused = focused, FocusRetained = focusRetained, CloseFocused = closeFocused,
+            FocusReturned = focusReturned, SelectionStable = selectionStable, HadVersion = version != null,
             Target = string.IsNullOrEmpty(target.Name) ? AutomationProperties.GetName(target) : target.Name,
             ToolbarBounds = toolbar.ToString(), TargetBounds = bounds.ToString(),
             ColumnBounds = columnBounds.ToString(), EmptyBounds = emptyBounds.ToString(),
@@ -85,6 +110,17 @@ internal static partial class RealHostUiAuditService
             ToastBounds = card.ToString(), CenterLeftRightTopBottom = hits, CloseHit = close != null,
             Closed = !toast.IsLoaded
         }, report);
+    }
+
+    private static async Task WaitForHistoryToastExitAsync(FeedbackToast toast)
+    {
+        var watch = Stopwatch.StartNew();
+        while (toast.IsLoaded && toast.IsVisible && watch.Elapsed < TimeSpan.FromSeconds(2))
+        {
+            await WaitForRenderAsync(toast.Dispatcher);
+            if (toast.IsLoaded && toast.IsVisible)
+                await Task.Delay(35);
+        }
     }
 
     // An isolated media fixture can create a real notification while this audit
@@ -118,15 +154,7 @@ internal static partial class RealHostUiAuditService
                 AutomationProperties.GetName(candidate) == "关闭通知提示" && CenterHits(candidate));
             close?.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 
-            var watch = Stopwatch.StartNew();
-            while (toast.IsLoaded && toast.IsVisible && watch.Elapsed < TimeSpan.FromSeconds(2))
-            {
-                // Yield during the real closing animation; script success still depends
-                // on the target's independent rendered center hit test afterward.
-                await WaitForRenderAsync(dashboard.Dispatcher);
-                if (toast.IsLoaded && toast.IsVisible)
-                    await Task.Delay(35);
-            }
+            await WaitForHistoryToastExitAsync(toast);
 
             var stillVisible = toast.IsLoaded && toast.IsVisible;
             var targetHitTestable = CenterHits(target);
