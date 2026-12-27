@@ -920,10 +920,10 @@ public sealed class WpfUiResourceDictionaryTests
 
         var saveDocument = XDocument.Parse(saves);
         var timeColumn = saveDocument.Descendants().Single(element =>
-            element.Name.LocalName == "DataGridTextColumn"
+            element.Name.LocalName == "DataGridTemplateColumn"
             && element.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))?.Value == "SaveHistoryTimeColumn");
         Assert.Equal("时间", timeColumn.Attribute("Header")?.Value);
-        Assert.Equal("{Binding CreatedRelativeDisplay, Mode=OneWay}", timeColumn.Attribute("Binding")?.Value);
+        Assert.Equal("{Binding CreatedRelativeDisplay, Mode=OneWay}", timeColumn.Attribute("ClipboardContentBinding")?.Value);
         Assert.Contains("CreatedFullDisplay", saves);
     }
 

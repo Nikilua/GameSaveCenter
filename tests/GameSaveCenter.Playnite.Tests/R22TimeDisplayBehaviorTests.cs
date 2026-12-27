@@ -86,7 +86,7 @@ public sealed class R22TimeDisplayBehaviorTests
         Assert.Equal(TimeDisplayFormatter.RawUtc(saveDto.CreatedUtc), saveDto.CreatedRawUtcDisplay);
         Assert.Equal(saveDto.CreatedFullDisplay, audit.CreatedFullDisplay);
         Assert.Equal(saveDto.CreatedRawUtcDisplay, audit.CreatedRawUtcDisplay);
-        Assert.Contains("Binding=\"{Binding CreatedRelativeDisplay, Mode=OneWay}\"", save, StringComparison.Ordinal);
+        Assert.Contains("ClipboardContentBinding=\"{Binding CreatedRelativeDisplay, Mode=OneWay}\"", save, StringComparison.Ordinal);
         Assert.Contains("SelectedBackup.CreatedFullDisplay", save, StringComparison.Ordinal);
         Assert.Contains("Binding=\"{Binding CreatedRelativeDisplay, Mode=OneWay}\"", maintenance, StringComparison.Ordinal);
         Assert.Contains("CreatedFullDisplay, Mode=OneWay", maintenance, StringComparison.Ordinal);
