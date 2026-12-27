@@ -37,7 +37,7 @@ internal static partial class RealHostUiAuditService
         bool Hits(FrameworkElement element, Point point)
         {
             var hit = dashboard.InputHitTest(element.TranslatePoint(point, dashboard)) as DependencyObject;
-            return hit != null && (hit == element || element.IsAncestorOf(hit));
+            return HistoryHitBelongsTo(element, hit);
         }
 
         Rect Bounds(FrameworkElement element) =>
@@ -185,7 +185,7 @@ internal static partial class RealHostUiAuditService
         bool CenterHits(FrameworkElement element)
         {
             var hit = CenterHit(element);
-            return hit != null && (ReferenceEquals(hit, element) || element.IsAncestorOf(hit));
+            return HistoryHitBelongsTo(element, hit);
         }
 
         FeedbackToast? ToastCovering(FrameworkElement element)
@@ -200,12 +200,21 @@ internal static partial class RealHostUiAuditService
             return null;
         }
 
-        static DependencyObject? ParentOf(DependencyObject child) => child switch
-        {
-            Visual or Visual3D => VisualTreeHelper.GetParent(child),
-            FrameworkContentElement content => content.Parent ?? ContentOperations.GetParent(content),
-            ContentElement content => ContentOperations.GetParent(content),
-            _ => null
-        };
     }
+
+    internal static bool HistoryHitBelongsTo(FrameworkElement target, DependencyObject? hit)
+    {
+        // InputHitTest can return a Run inside the button label, not just a Visual.
+        for (; hit != null; hit = ParentOf(hit))
+            if (ReferenceEquals(hit, target)) return true;
+        return false;
+    }
+
+    private static DependencyObject? ParentOf(DependencyObject child) => child switch
+    {
+        Visual or Visual3D => VisualTreeHelper.GetParent(child),
+        FrameworkContentElement content => content.Parent ?? ContentOperations.GetParent(content),
+        ContentElement content => ContentOperations.GetParent(content),
+        _ => null
+    };
 }

@@ -10,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Diagnostics;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
 using WorkspaceStatePresenter = GameSaveCenter.Playnite.Controls.WorkspaceStatePresenter;
@@ -18,6 +19,25 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R06EmptyStateBehaviorTests
 {
+    [Fact]
+    public void HistoryHitTestResolvesInlineTextOnlyToItsOwnButton()
+    {
+        RunSta(() =>
+        {
+            var run = new System.Windows.Documents.Run("选择游戏");
+            var label = new TextBlock(new System.Windows.Documents.Bold(run));
+            var owner = new Button { Content = label };
+            var sibling = new Button { Content = "刷新" };
+            var panel = new StackPanel { Children = { owner, sibling } };
+            panel.Measure(new Size(320, 200));
+            panel.Arrange(new Rect(0, 0, 320, 200));
+            Assert.True(RealHostUiAuditService.HistoryHitBelongsTo(owner, run));
+            Assert.True(RealHostUiAuditService.HistoryHitBelongsTo(owner, owner));
+            Assert.False(RealHostUiAuditService.HistoryHitBelongsTo(sibling, run));
+            Assert.False(RealHostUiAuditService.HistoryHitBelongsTo(owner, null));
+        });
+    }
+
     [Fact]
     public void EmptyHistoryCanReachLastHeaderAndRestoresVirtualizationWithRows()
     {

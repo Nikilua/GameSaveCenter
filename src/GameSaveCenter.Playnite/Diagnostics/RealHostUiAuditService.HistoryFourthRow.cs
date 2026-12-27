@@ -192,7 +192,7 @@ internal static partial class RealHostUiAuditService
                 return false;
             var center = element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), dashboard);
             var hit = dashboard.InputHitTest(center) as DependencyObject;
-            return hit != null && (ReferenceEquals(hit, element) || element.IsAncestorOf(hit));
+            return HistoryHitBelongsTo(element, hit);
         }
 
         async Task RevealAsync(FrameworkElement element)

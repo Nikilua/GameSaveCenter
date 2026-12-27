@@ -398,7 +398,7 @@ internal static partial class RealHostUiAuditService
                 return false;
             var center = candidate.TranslatePoint(new Point(candidate.ActualWidth / 2, candidate.ActualHeight / 2), dashboard);
             var hit = dashboard.InputHitTest(center) as DependencyObject;
-            return hit != null && (ReferenceEquals(hit, candidate) || candidate.IsAncestorOf(hit));
+            return HistoryHitBelongsTo(candidate, hit);
         }
 
         async Task<ButtonBase?> FindCloseAsync()
