@@ -512,16 +512,20 @@ namespace GameSaveCenter.Playnite.Views
                 || !item.TryExecute())
                 return;
 
-            CloseCommandDirectoryForItem(item);
+            if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
+                CloseCommandDirectoryForItem(item);
         }
 
         private void CloseCommandDirectoryForItem(CommandDirectoryItem item)
         {
-            if (CommandDirectoryOverlay.Visibility != Visibility.Visible) return;
             var commandOwnsFocus = item.Id == "game-picker.open"
                 || item.Id == "workspace.focus-search"
                 || item.Id == "settings.open";
-            CloseCommandDirectory(restoreFocus: !commandOwnsFocus);
+            // NavigateTo may already have dismissed the overlay while replacing the page.
+            if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
+                CloseCommandDirectory(restoreFocus: !commandOwnsFocus);
+            else if (!commandOwnsFocus)
+                RestoreCommandDirectoryFocus();
         }
 
         private void OnGameShortcutSelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshGameShortcutActions();
@@ -555,7 +559,8 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (CurrentShortcutGameId == null || viewModel?.IsBusy != false
                 || !(GameShortcutChoices.SelectedItem is CommandDirectoryItem item) || !item.TryExecute()) return;
-            CloseCommandDirectoryForItem(item);
+            if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
+                CloseCommandDirectoryForItem(item);
             e.Handled = true;
         }
 
@@ -587,9 +592,11 @@ namespace GameSaveCenter.Playnite.Views
             GscMotion.Normalize(CommandDirectoryPanel);
             commandDirectoryContextSnapshot = null;
             NotifyCommandDirectoryCanExecuteChanged();
-            if (!restoreFocus)
-                return;
+            if (restoreFocus) RestoreCommandDirectoryFocus();
+        }
 
+        private void RestoreCommandDirectoryFocus()
+        {
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (!IsLoaded || CommandDirectoryOverlay.Visibility == Visibility.Visible

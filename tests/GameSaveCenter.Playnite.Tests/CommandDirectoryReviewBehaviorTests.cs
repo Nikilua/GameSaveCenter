@@ -45,8 +45,12 @@ public sealed class CommandDirectoryReviewBehaviorTests
                 var overlay = (Grid)shell.FindName("CommandDirectoryOverlay")!;
                 var results = (ListBox)shell.FindName("CommandDirectoryResultsListBox")!;
                 overlay.Visibility = Visibility.Visible;
+                if (tab == 1)
+                    fixture.Navigation.OnNavigate = () => shell.GetType().GetMethod("CloseCommandDirectory", flags)!
+                        .Invoke(shell, new object[] { false });
                 ((TextBox)shell.FindName("CommandDirectorySearchTextBox")!).Text = query;
                 window.UpdateLayout();
+                Keyboard.Focus((TextBox)shell.FindName("CommandDirectorySearchTextBox")!);
                 var row = (ListBoxItem)results.ItemContainerGenerator.ContainerFromItem(item);
                 var button = FindExecuteButton(row);
                 Assert.NotNull(button);
@@ -61,6 +65,7 @@ public sealed class CommandDirectoryReviewBehaviorTests
                 Assert.Equal(tab, fixture.Dashboard.SaveTabIndex);
                 Assert.Equal(Visibility.Collapsed, overlay.Visibility);
                 Assert.Null(snapshot.GetValue(shell));
+                Assert.Same(shell.FindName("HeaderCommandDirectoryButton"), Keyboard.FocusedElement);
                 fixture.AssertNoDangerousActionOrSelectionMutation();
             }
             finally { window.Close(); }
@@ -241,7 +246,8 @@ public sealed class CommandDirectoryReviewBehaviorTests
         public int ExecutionCount { get; private set; }
         public object? LastParameter { get; private set; }
         public bool CanExecute(object? parameter) => Allowed;
-        public void Execute(object? parameter) { ExecutionCount++; LastParameter = parameter; }
+        public Action? OnNavigate { get; set; }
+        public void Execute(object? parameter) { ExecutionCount++; LastParameter = parameter; OnNavigate?.Invoke(); }
         public event EventHandler? CanExecuteChanged { add { } remove { } }
     }
 
