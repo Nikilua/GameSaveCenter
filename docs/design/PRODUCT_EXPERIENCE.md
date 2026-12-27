@@ -2,24 +2,11 @@
 
 分支 codex/product-experience。与 [V1–V8](ui-blueprint-20261214/VISUAL_FOLLOWUP_20261221.md) 并行，保留其页面、共享样式推广决策、选框、滚动条与恢复协议。先复用现有实现。进度查 Git 和[工作日志](../ai/WORKLOG.md)，这里仅维护范围和验收标准。
 
-## 2026-12-22 首轮核查（基线 9ff552e0d）
+## 复核条件
 
-- P15 进行中。[第三轮 R10](ui-blueprint-20261214/ROUND3_RESULTS.md) 的深色宽窗 20 对截图里有 13 对完全相同。标准窗曾出现通知挡住历史按钮，后续未复现遮挡时不能证明关闭可恢复。优先复现有通知和无通知两种输入，记录按钮实际命中、关闭后焦点、操作对象。12 月 21 日离屏图无真实美术，无法判定宿主取图质量。
-- P01 进行中。[BlueprintGameArtwork](../../src/GameSaveCenter.Playnite/Views/BlueprintGameArtwork.cs) 已按背景、封面顺序异步加载，宽度按 128 像素分档，上限 2048。切游戏清空旧图，以请求序号拒绝迟到结果，高对比清图。现有右对齐裁切对居中主体的竖封面是否合适需要样图验证。尺寸变化会重新计算 DPI，跨屏且逻辑宽度不变时需单独验证。
-- 下一步先查现有美术测试与宿主 DPI 通知链，在隔离 WPF 用带中心标记的横图、竖图、损坏背景加有效封面和无图样本，验证 A→B→A、同宽换 DPI、卸载重载。先补可复现缺口，再修组件。隔离 Playnite 使用已授权游戏图复核，合成图不计真实素材验收。
-
-## 现有回归覆盖与剩余实测
-
-9c05017f5 在应用更新时中断于第 32 组，入口退出 1073807364。重新隔离运行退出 0，2353 通过、78 跳过、0 失败。以下逐组核对本机 artifacts/build-diagnostics/20261222T090341133Z-ddde8041/tests 下的 TRX。每个类目录以 wpf. 开头。复用已有回归，避免重复补测。
-
-|编号|已核对的独立 WPF 组|通过|尚需复核|
-|---|---|---|---|
-|P02|R09IconSemantic、R09PixelStroke、R09HighContrast|8/8|实际主题中小图标与按钮的组合|
-|P03|TypographyDiagnostics、NumericCellReadability、Q24FractionalDpiTypography、R03 全五组|34/34|长游戏名与平台在宿主的截断。Q24 的 100/125/150/175/200% 是目标位图比例，未移动实体窗口|
-|P04|R08MotionHotChange、R08MotionReverse、R08SystemMotionHotChange|8/8|已覆盖按钮、侧栏和详情反向操作，仍需实体环境连续切换游戏|
-|P05|R08DialogOverlay、R22ConfirmationStructure|10/10|已核对危险确认默认取消、恢复禁用默认 Enter、长文本换行。真实保护点协议留给并行分支|
-|P08|R06EmptyState、WorkspaceStatePresenter、WorkspaceLoadingFeedback|14/14|已有加载拦截、空表、筛选空、重试命令检查。离线和部分失败仍需同数据复核|
-|P09/P14|R05PopupBoundary、R05PopupLifecycle、R02HitAreaSpacing、R21KeyboardNavigationTrace|9/9|鼠标和键盘右键菜单目标一致性仍需单独验证|
+- P01 用带中心标记的横图、竖封面、损坏背景加有效封面和无图游戏，检查 A→B→A、同宽换 DPI、卸载重载。隔离 Playnite 另用已授权的真实游戏图复核。
+- P03 分别记录位图缩放和实体窗口跨屏结果。
+- P15 同一窗口分别显示和关闭通知，核对历史按钮实际命中、操作对象和关闭后的焦点。
 
 ## P02 图标目录
 
