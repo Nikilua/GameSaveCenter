@@ -1056,6 +1056,11 @@ namespace GameSaveCenter.Playnite.ViewModels
         }
         public string StatusMessageFullDisplay { get => statusMessageFullDisplay; private set => SetValue(ref statusMessageFullDisplay, value); }
         public BackupPreviewDto BackupPreview { get => backupPreview; private set => SetValue(ref backupPreview, value ?? new BackupPreviewDto()); }
+        private bool manualBackupRunning;
+        public bool ManualBackupRunning { get => manualBackupRunning; private set => SetValue(ref manualBackupRunning, value); }
+        private bool manualBackupSucceeded;
+        public bool ManualBackupSucceeded { get => manualBackupSucceeded; private set => SetValue(ref manualBackupSucceeded, value); }
+
         public BackupResultDto BackupResult { get => backupResult; private set => SetValue(ref backupResult, value ?? new BackupResultDto()); }
         public string DiagnosticSummary { get => diagnosticSummary; private set => SetValue(ref diagnosticSummary, value); }
         public string IntegritySummary { get => integritySummary; private set => SetValue(ref integritySummary, value); }
@@ -4727,16 +4732,31 @@ namespace GameSaveCenter.Playnite.ViewModels
             var game = SelectedGame ?? throw new InvalidOperationException("请先选择游戏。");
             var gameId = game.PlayniteId;
             var gameName = game.Name;
-            ApplyOnUi(() => BackupPreview = new BackupPreviewDto
+            ManualBackupSucceeded = false;
+            BackupResult = new BackupResultDto();
+            ManualBackupRunning = true;
+            BackupPreview = new BackupPreviewDto { PlayniteId = gameId, GameName = gameName };
+            TaskStatusDto[] tasks;
+            try
             {
-                PlayniteId = gameId,
-                GameName = gameName,
-                State = "Loading",
-                Summary = "立即备份会重新扫描当前范围；不会使用旧预览作为安全依据。"
-            });
-            var tasks = await plugin.RequestAsync<TaskStatusDto[]>(MessageTypes.BackupGame, new BackupRequestDto { PlayniteIds = { gameId }, Force = true, Reason = "Manual" }, TimeSpan.FromMinutes(15));
-            NotifyTaskResults(tasks);
-            if (!IsSelectedGame(gameId)) return;
+                tasks = await plugin.RequestAsync<TaskStatusDto[]>(MessageTypes.BackupGame,
+                    new BackupRequestDto { PlayniteIds = { gameId }, Force = true, Reason = "Manual" }, TimeSpan.FromMinutes(15));
+                NotifyTaskResults(tasks);
+                if (!IsSelectedGame(gameId)) return;
+                ManualBackupSucceeded = tasks.Any(x => x.State == TaskState.Succeeded
+                    && string.Equals(x.GameId, gameId, StringComparison.OrdinalIgnoreCase)
+                    && x.BackupResult?.LocalBackupSucceeded == true && !x.BackupResult.IsPartialSuccess);
+            }
+            catch (Exception ex)
+            {
+                if (IsSelectedGame(gameId) && !BackupResult.HasResult)
+                    BackupResult = new BackupResultDto { LocalState = "Failed", Summary = ex.Message };
+                throw;
+            }
+            finally
+            {
+                ManualBackupRunning = false;
+            }
             BackupPreview = new BackupPreviewDto { PlayniteId = gameId, GameName = gameName, Summary = "执行已结束，请重新预览最新范围。" };
             await RefreshCoreAsync(false);
             if (!IsSelectedGame(gameId)) return;
@@ -6447,7 +6467,12 @@ namespace GameSaveCenter.Playnite.ViewModels
             var completed = tasks?.ToList() ?? new List<TaskStatusDto>();
             var backupResultTask = completed.FirstOrDefault(x => x.BackupResult != null);
             if (backupResultTask?.BackupResult != null)
-                ApplyOnUi(() => BackupResult = backupResultTask.BackupResult);
+                ApplyOnUi(() =>
+                {
+                    if (!IsSelectedGame(backupResultTask.GameId)) return;
+                    ManualBackupSucceeded = false;
+                    BackupResult = backupResultTask.BackupResult;
+                });
             foreach (var task in completed) plugin.ShowTaskNotification(task);
             var failed = completed.FirstOrDefault(x => x.State == TaskState.Failed && !x.HasPartialSuccess);
             if (failed != null) throw new NotifiedTaskException(failed.DetailMessage);
@@ -7108,6 +7133,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 SelectedBackup = null!;
                 SelectedCandidate = null!;
                 BackupPreview = new BackupPreviewDto();
+                ManualBackupSucceeded = false;
+                ManualBackupRunning = false;
                 BackupResult = new BackupResultDto();
                 SelectedMedia = null!;
                 MediaSummary = new MediaStorageSummaryDto();

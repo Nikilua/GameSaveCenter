@@ -1055,6 +1055,13 @@ namespace GameSaveCenter.Playnite.Views
             return fixedRowsHeight > 0 ? fixedRowsHeight : Math.Max(0, fallbackHeight);
         }
 
+        private void OnManualBackupResultUpdated(object sender, System.Windows.Data.DataTransferEventArgs e)
+        {
+            GscMotion.Normalize(SaveBackupResultCard);
+            if (sender is TextBlock title && title.Tag is true && IsLoaded && IsVisible && IsInspectorMotionEnabled)
+                GscMotion.AnimateEntrance(SaveBackupResultCard, 0, 6, GscMotion.Transition, GscMotion.Transition);
+        }
+
         private void OnSaveHistorySelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateBackupHistoryReadingPosition();
