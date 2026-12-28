@@ -30,7 +30,27 @@ namespace GameSaveCenter.Playnite.ViewModels
     /// </summary>
     public static class OverviewPriorityResolver
     {
+        internal static string DescribeEnvironmentCheck(EnvironmentCheckReportDto report, bool pending)
+        {
+            if (report.CheckedUtc != default(DateTime) && !report.IsReady)
+            {
+                if (report.Items?.Any(item => item.Key == "ludusavi" && item.State == EnvironmentCheckState.Failed) == true)
+                    return "请在设置中搜索“Ludusavi”，核对可执行文件路径，保存后再点“运行检查”。";
+                return "展开检查明细，处理未通过的项目后再点“运行检查”。";
+            }
+            if (!pending) return "可随时重新检查备份工具和目录。检查不会创建游戏备份。";
+            if (report.CheckedUtc == default(DateTime))
+                return "先检查备份工具和目录。也可以跳过，稍后在维护中心检查。";
+            return report.WarningCount > 0
+                ? "请先查看检查明细中的提醒，确认后可点“完成设置”。"
+                : "检查已通过。展开检查明细，点击“完成设置”即可结束首次设置。";
+        }
+
         public static OverviewPriorityState Resolve(DashboardSnapshotDto snapshot, bool isOnboardingPending)
+            => Resolve(snapshot, isOnboardingPending, null);
+
+        internal static OverviewPriorityState Resolve(DashboardSnapshotDto snapshot, bool isOnboardingPending,
+            EnvironmentCheckReportDto? check)
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
 
@@ -46,12 +66,25 @@ namespace GameSaveCenter.Playnite.ViewModels
 
             if (isOnboardingPending)
             {
+                if (check != null && check.CheckedUtc != default(DateTime))
+                {
+                    if (!check.IsReady)
+                        return new OverviewPriorityState("Onboarding", "EnvironmentCheck",
+                            $"{check.FailedCount} 项环境检查未通过",
+                            "在维护中心查看失败原因，处理后再点“运行检查”。", "查看检查结果");
+                    return new OverviewPriorityState("Onboarding", "EnvironmentCheck",
+                        "首次设置待确认",
+                        check.WarningCount > 0
+                            ? $"检查中有 {check.WarningCount} 项提醒。查看后可点“完成设置”。"
+                            : "请核对检查结果，再点“完成设置”。测试备份需单独启动。",
+                        "继续设置");
+                }
                 return new OverviewPriorityState(
                     "Onboarding",
-                    "Maintenance",
-                    "先完成环境准备",
-                    "首次使用先完成非破坏性环境检查，完成后再执行备份。",
-                    "开始环境检查");
+                    "EnvironmentCheck",
+                    "首次备份前检查环境",
+                    "在维护中心检查备份工具和存储目录。检查不会创建游戏备份。",
+                    "前往环境检查");
             }
 
             var cloud = snapshot.CloudTransfers ?? new CloudTransferSummaryDto();
@@ -85,6 +118,14 @@ namespace GameSaveCenter.Playnite.ViewModels
                     "刷新游戏库");
             }
 
+            if (!snapshot.LudusaviAvailable)
+            {
+                return new OverviewPriorityState(
+                    "BackupTool", "EnvironmentCheck", "备份工具暂不可用",
+                    "当前无法备份或恢复存档。请在设置中核对 Ludusavi 路径，再运行环境检查。",
+                    "前往环境检查");
+            }
+
             var games = snapshot.Games ?? new System.Collections.Generic.List<GameStatusDto>();
             var unmatchedCount = games.Count(game => game != null && !game.LudusaviMatched);
             if (unmatchedCount > 0)
@@ -97,12 +138,10 @@ namespace GameSaveCenter.Playnite.ViewModels
                     "查看未匹配游戏");
             }
 
-            var backupableCount = snapshot.LudusaviAvailable
-                ? games.Count(game => game != null
-                    && game.LudusaviMatched
-                    && game.BackupVersionCount <= 0
-                    && !game.LastBackupUtc.HasValue)
-                : 0;
+            var backupableCount = games.Count(game => game != null
+                && game.LudusaviMatched
+                && game.BackupVersionCount <= 0
+                && !game.LastBackupUtc.HasValue);
             if (backupableCount > 0)
             {
                 return new OverviewPriorityState(

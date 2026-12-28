@@ -109,6 +109,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             this.confirm = confirm ?? throw new ArgumentNullException(nameof(confirm));
             this.reportStatus = reportStatus ?? throw new ArgumentNullException(nameof(reportStatus));
             resetMenu = CreateResetMenu(out resetCurrentMenuItem, out resetAllMenuItem);
+            ContextMenuService.SetPlacement(this.resetLayoutButton, resetMenu.Placement);
             this.resetLayoutButton.ContextMenu = resetMenu;
             activeDensityMode = settings.DefaultTableDensityMode;
             columnWidthDescriptor = DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn));
@@ -130,12 +131,15 @@ namespace GameSaveCenter.Playnite.Infrastructure
             deleteButton.Click += OnDeleteClick;
             restoreButton.Click += OnRestoreClick;
             this.resetLayoutButton.Click += OnResetMenuButtonClick;
+            resetMenu.Opened += OnResetMenuOpened;
             resetCurrentMenuItem.Click += OnResetCurrentLayoutClick;
             resetAllMenuItem.Click += OnResetAllLayoutsClick;
             DataGridLayoutResetCoordinator.AllLayoutsReset += OnAllLayoutsReset;
-            AutomationProperties.SetName(selector, "表格视图");
+            if (string.IsNullOrWhiteSpace(AutomationProperties.GetName(selector)))
+                AutomationProperties.SetName(selector, "表格视图");
             AutomationProperties.SetName(this.resetLayoutButton, "预览表格布局重置范围");
             RestoreSelection(restoreAssociatedFilterOnAttach);
+            RefreshResetScope();
         }
 
         public void Dispose()
@@ -158,11 +162,15 @@ namespace GameSaveCenter.Playnite.Infrastructure
             restoreButton.Click -= OnRestoreClick;
             resetLayoutButton.Click -= OnResetMenuButtonClick;
             resetCurrentMenuItem.Click -= OnResetCurrentLayoutClick;
+            resetMenu.Opened -= OnResetMenuOpened;
             resetAllMenuItem.Click -= OnResetAllLayoutsClick;
             DataGridLayoutResetCoordinator.AllLayoutsReset -= OnAllLayoutsReset;
             resetMenu.IsOpen = false;
             if (ReferenceEquals(resetLayoutButton.ContextMenu, resetMenu))
+            {
                 resetLayoutButton.ContextMenu = null;
+                resetLayoutButton.ClearValue(ContextMenuService.PlacementProperty);
+            }
         }
 
         private ContextMenu CreateResetMenu(out MenuItem resetCurrent, out MenuItem resetAll)
@@ -178,24 +186,42 @@ namespace GameSaveCenter.Playnite.Infrastructure
             var itemStyle = resetLayoutButton.TryFindResource("GscColumnPickerMenuItemStyle") as Style;
             resetCurrent = new MenuItem
             {
-                Header = "重置当前表格布局…",
                 Style = itemStyle,
                 StaysOpenOnClick = false
             };
-            AutomationProperties.SetName(resetCurrent, "预览并重置当前表格布局");
-            AutomationProperties.SetHelpText(resetCurrent, "只影响当前表格或当前选中的已保存视图。");
             resetAll = new MenuItem
             {
-                Header = "重置全部工作视图…",
                 Style = itemStyle,
                 StaysOpenOnClick = false
             };
-            AutomationProperties.SetName(resetAll, "预览并重置全部工作视图布局");
-            AutomationProperties.SetHelpText(resetAll, "重置所有表格布局，保留筛选预设和业务设置。");
+            AutomationProperties.SetName(result, "预览表格布局重置范围");
             result.Items.Add(resetCurrent);
             result.Items.Add(new Separator());
             result.Items.Add(resetAll);
             return result;
+        }
+
+        // Other tables can add or remove named views while this menu is closed.
+        private void OnResetMenuOpened(object sender, RoutedEventArgs e) => RefreshResetScope();
+
+        private void RefreshResetScope()
+        {
+            var selected = SelectedConfiguration;
+            var count = settings.ViewConfigurations.Count;
+            SetResetScope(resetCurrentMenuItem,
+                selected == null ? "仅重置当前表格布局…" : "仅重置所选视图布局…",
+                ViewConfigurationCatalog.BuildCurrentLayoutResetImpact(settings, workspaceKey, selected));
+            SetResetScope(resetAllMenuItem,
+                count == 0 ? "重置全部表格布局…" : $"重置全部布局并删除 {count} 个已保存视图…",
+                "确认后清除所有表格的自定义列宽和列显示设置，恢复舒适密度。保留筛选预设和业务设置。");
+        }
+
+        private static void SetResetScope(MenuItem item, string title, string help)
+        {
+            item.Header = title;
+            item.ToolTip = help;
+            AutomationProperties.SetName(item, title);
+            AutomationProperties.SetHelpText(item, help);
         }
 
         private void OnResetMenuButtonClick(object sender, RoutedEventArgs e)
@@ -216,6 +242,12 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 var impact = ViewConfigurationCatalog.BuildCurrentLayoutResetImpact(settings, workspaceKey, selected);
                 if (!await confirm("确认重置当前表格布局", impact, "重置当前表格", "取消", true).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (!SelectionMatchesPreview(selected))
+                {
+                    reportStatus("当前视图已更改，未重置布局。请检查所选视图后重试。");
+                    return;
+                }
 
                 if (selected == null)
                     ResetDefaultTableLayout();
@@ -224,8 +256,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
                 resetMenu.IsOpen = false;
                 reportStatus(selected == null
-                    ? $"已重置“{workspaceKey}”表格布局；筛选预设和业务设置未更改。"
-                    : $"已重置视图“{selected.Name}”的表格布局；名称和筛选预设已保留。");
+                    ? $"已重置“{ViewConfigurationCatalog.GetWorkspaceDisplayName(workspaceKey)}”的默认表格布局。已保存的视图和筛选预设未更改。"
+                    : $"已重置视图“{selected.Name}”的表格布局。已保留视图名称和筛选预设。");
             }
             catch (Exception error)
             {
@@ -282,9 +314,18 @@ namespace GameSaveCenter.Playnite.Infrastructure
             if (disposed) return;
             try
             {
+                var preview = settings.ViewConfigurations.Select(view => view.Clone()).ToArray();
                 var impact = ViewConfigurationCatalog.BuildAllLayoutsResetImpact(settings);
                 if (!await confirm("确认重置全部工作视图", impact, "重置全部视图", "取消", true).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (preview.Length != settings.ViewConfigurations.Count ||
+                    preview.Any(saved => !settings.ViewConfigurations.Any(view => MatchesPreview(saved, view))))
+                {
+                    reportStatus("已保存的视图有变化，未重置布局或删除视图。请重新查看重置范围。");
+                    return;
+                }
+                var removedCount = settings.ViewConfigurations.Count;
                 if (!ViewConfigurationCatalog.ResetAllLayouts(settings))
                 {
                     resetMenu.IsOpen = false;
@@ -295,7 +336,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 persist();
                 resetMenu.IsOpen = false;
                 DataGridLayoutResetCoordinator.NotifyAllLayoutsReset();
-                reportStatus("已重置全部工作视图；所有筛选预设和业务设置均已保留。");
+                var result = removedCount == 0
+                    ? "已重置全部表格布局。"
+                    : $"已重置全部表格布局，并删除 {removedCount} 个已保存视图。";
+                reportStatus(result + "筛选预设和业务设置均已保留。");
             }
             catch (Exception error)
             {
@@ -364,7 +408,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
             SetSelection(option, apply: true, persistSelection: true);
         }
 
-        private void SetSelection(ViewConfigurationOption option, bool apply, bool persistSelection, bool applyAssociatedFilter = true)
+        private void SetSelection(ViewConfigurationOption option, bool apply, bool persistSelection,
+            bool applyAssociatedFilter = true, bool preserveFilterBaseline = false)
         {
             applyingSelection = true;
             try
@@ -377,9 +422,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
                     Apply(selected.Configuration, applyAssociatedFilter);
                 else
                     SetPersistenceMode(selected.Configuration == null);
-                baselineFilterStateFingerprint = selected.Configuration == null
-                    ? null
-                    : captureFilterStateFingerprint?.Invoke();
+                if (!preserveFilterBaseline)
+                    baselineFilterStateFingerprint = selected.Configuration == null
+                        ? null
+                        : captureFilterStateFingerprint?.Invoke();
                 if (persistSelection)
                 {
                     settings.SetActiveViewConfigurationId(workspaceKey, selected.Configuration?.Id);
@@ -448,6 +494,11 @@ namespace GameSaveCenter.Playnite.Infrastructure
             {
                 if (!CanSaveCurrentFilterState()) return;
                 var selected = SelectedConfiguration;
+                if (!SelectionMatchesPreview(selected))
+                {
+                    reportStatus("原视图已更改或删除，未覆盖保存。当前布局已保留，请输入新名称另存副本。");
+                    return;
+                }
                 var result = ViewConfigurationCatalog.SaveCurrent(
                     settings,
                     workspaceKey,
@@ -500,8 +551,14 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 if (string.Equals(name, selected.Name, StringComparison.Ordinal)) return;
                 if (!await confirm("重命名视图", $"是否将“{selected.Name}”重命名为“{name}”？", "重命名", "取消", false).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (!SelectionMatchesPreview(selected) || ViewConfigurationCatalog.NormalizeName(nameBox.Text) != name)
+                {
+                    reportStatus("所选视图或输入的名称已更改，未重命名。请核对后重试。");
+                    return;
+                }
                 var result = ViewConfigurationCatalog.Rename(settings, workspaceKey, selected.Id, name, out var renamed);
-                CompleteMutation(result, renamed, "已重命名视图");
+                CompleteMutation(result, renamed, "已重命名视图", preserveFilterBaseline: true);
             }
             catch (Exception error)
             {
@@ -517,6 +574,12 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 if (selected == null) return;
                 if (!await confirm("删除已保存视图", $"是否删除视图“{selected.Name}”？此操作不可自动恢复。", "删除", "取消", true).ConfigureAwait(true))
                     return;
+                if (disposed) return;
+                if (!SelectionMatchesPreview(selected))
+                {
+                    reportStatus("所选视图已更改，未删除。请核对后重试。");
+                    return;
+                }
                 var result = ViewConfigurationCatalog.Delete(settings, workspaceKey, selected.Id, out var deleted);
                 if (result != ViewConfigurationMutationResult.Success)
                 {
@@ -534,7 +597,8 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
         }
 
-        private void CompleteMutation(ViewConfigurationMutationResult result, ViewConfigurationDefinition? configuration, string successMessage)
+        private void CompleteMutation(ViewConfigurationMutationResult result, ViewConfigurationDefinition? configuration,
+            string successMessage, bool preserveFilterBaseline = false)
         {
             if (result != ViewConfigurationMutationResult.Success || configuration == null)
             {
@@ -543,12 +607,18 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
             RebuildOptions();
             var option = options.First(item => item.Configuration?.Id == configuration.Id);
-            SetSelection(option, apply: false, persistSelection: true);
+            SetSelection(option, apply: false, persistSelection: true, preserveFilterBaseline: preserveFilterBaseline);
             reportStatus($"{successMessage}“{configuration.Name}”。");
         }
 
         private void ReportMutationResult(ViewConfigurationMutationResult result)
         {
+            if (result == ViewConfigurationMutationResult.InvalidName ||
+                result == ViewConfigurationMutationResult.DuplicateName)
+            {
+                nameBox.Focus();
+                nameBox.SelectAll();
+            }
             reportStatus(result switch
             {
                 ViewConfigurationMutationResult.InvalidName => $"请输入 1 至 {ViewConfigurationCatalog.MaximumNameLength} 个字符的视图名称。",
@@ -561,21 +631,42 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         private void UpdateButtons()
         {
-            var hasSavedView = SelectedConfiguration != null;
-            renameButton.IsEnabled = hasSavedView;
-            deleteButton.IsEnabled = hasSavedView;
+            var selected = SelectedConfiguration;
+            var hasSavedView = selected != null;
+            AutomationProperties.SetHelpText(selector, hasSavedView
+                ? "可重命名或删除当前视图。"
+                : "默认视图不能重命名或删除。请先保存为命名视图，或选择已保存的视图。");
+            SetViewAction(renameButton, hasSavedView, selected == null
+                ? "默认视图不能重命名。请先保存为命名视图，或选择已保存的视图。"
+                : $"输入新名称后，确认重命名视图“{selected.Name}”。");
+            SetViewAction(deleteButton, hasSavedView, selected == null
+                ? "默认视图不能删除。请选择要删除的已保存视图。"
+                : $"确认后删除视图“{selected.Name}”并切回默认视图，不删除表格中的数据。");
             saveButton.ToolTip = hasSavedView ? "将当前布局更新到已选视图" : "将当前默认布局保存为命名视图";
             copyButton.ToolTip = hasSavedView ? "以新名称另存当前布局" : "以新名称保存当前默认布局副本";
             var isDirty = IsSelectedViewDirty(out var filterChanged);
-            dirtyStatus.Text = filterChanged
+            var needsPreset = filterChanged && RequiresFilterPresetSave();
+            dirtyStatus.Text = needsPreset
                 ? "筛选条件有未保存更改"
-                : "视图有未保存更改";
-            dirtyStatus.ToolTip = filterChanged
-                ? "先保存并应用此筛选为筛选预设，再保存视图；也可以恢复已保存视图。"
-                : "当前排列与已保存视图不同。恢复会放弃这些临时改动。";
+                : filterChanged ? "视图的筛选设置已更改" : "视图有未保存更改";
+            var help = needsPreset
+                ? "请先保存并应用筛选预设，再保存视图。"
+                : filterChanged
+                    ? "保存视图即可记住当前筛选设置，无需另存筛选预设。"
+                    : "当前排列与已保存视图不同。恢复会放弃这些临时改动。";
+            dirtyStatus.ToolTip = help;
+            AutomationProperties.SetHelpText(dirtyStatus, help);
             dirtyStatus.Visibility = isDirty ? Visibility.Visible : Visibility.Collapsed;
             restoreButton.Visibility = isDirty ? Visibility.Visible : Visibility.Collapsed;
             restoreButton.IsEnabled = isDirty;
+        }
+
+        private static void SetViewAction(Button button, bool enabled, string help)
+        {
+            button.IsEnabled = enabled;
+            ToolTipService.SetShowOnDisabled(button, true);
+            button.ToolTip = help;
+            AutomationProperties.SetHelpText(button, help);
         }
 
         private bool IsSelectedViewDirty(out bool filterChanged)
@@ -593,14 +684,17 @@ namespace GameSaveCenter.Playnite.Infrastructure
             return viewChanged || filterChanged;
         }
 
-        private bool CanSaveCurrentFilterState()
+        private bool RequiresFilterPresetSave()
         {
-            if (captureFilterStateFingerprint == null || filterPresetFingerprint == null) return true;
+            if (captureFilterStateFingerprint == null || filterPresetFingerprint == null) return false;
             var current = captureFilterStateFingerprint();
             var preset = filterPresetFingerprint(captureFilterPresetId());
-            if (current == null || preset == null || string.Equals(current, preset, StringComparison.Ordinal))
-                return true;
+            return current != null && preset != null && !string.Equals(current, preset, StringComparison.Ordinal);
+        }
 
+        private bool CanSaveCurrentFilterState()
+        {
+            if (!RequiresFilterPresetSave()) return true;
             reportStatus("当前筛选尚未保存在所选筛选预设中。请先保存并应用筛选预设，或恢复已保存视图。");
             return false;
         }
@@ -628,6 +722,14 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 || e.PropertyName.StartsWith("Task", StringComparison.Ordinal))
                 UpdateButtons();
         }
+
+        private bool SelectionMatchesPreview(ViewConfigurationDefinition? selected)
+            => selected?.Id == SelectedConfiguration?.Id &&
+                (selected == null || settings.ViewConfigurations.Any(view => MatchesPreview(selected, view)));
+
+        private static bool MatchesPreview(ViewConfigurationDefinition saved, ViewConfigurationDefinition current)
+            => saved.Id == current.Id && saved.WorkspaceKey == current.WorkspaceKey &&
+                saved.Name == current.Name && AreEquivalent(saved, current);
 
         private static bool AreEquivalent(ViewConfigurationDefinition saved, ViewConfigurationDefinition current)
         {

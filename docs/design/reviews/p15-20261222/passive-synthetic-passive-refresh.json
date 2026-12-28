@@ -1,0 +1,92 @@
+[
+  {
+    "ElapsedMs": 0,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 253,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 514,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 776,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 1042,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 1299,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 1554,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 1826,
+    "SnapshotGames": 0,
+    "PickerItems": 0,
+    "SnapshotMatch": false,
+    "PickerMatch": false,
+    "DashboardMatch": false,
+    "SelectedTarget": false,
+    "HasSelection": false
+  },
+  {
+    "ElapsedMs": 5393,
+    "SnapshotGames": 8,
+    "PickerItems": 8,
+    "SnapshotMatch": true,
+    "PickerMatch": true,
+    "DashboardMatch": true,
+    "SelectedTarget": true,
+    "HasSelection": true
+  }
+]

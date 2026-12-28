@@ -64,6 +64,8 @@ public sealed class Q14ToolbarAlignmentBehaviorTests
                 }
                 foreach (var scenario in new[]
                 {
+                    (GameSaveCenterThemeMode.Light, Width: 405d),
+                    (GameSaveCenterThemeMode.Dark, Width: 405d),
                     (GameSaveCenterThemeMode.Light, Width: 760d),
                     (GameSaveCenterThemeMode.Dark, Width: 760d),
                     (GameSaveCenterThemeMode.Light, Width: 979d),
@@ -140,7 +142,7 @@ public sealed class Q14ToolbarAlignmentBehaviorTests
         thread.Join();
 
         Assert.Null(exception);
-        Assert.Equal(68, reports.Count);
+        Assert.Equal(70, reports.Count);
         foreach (var report in reports)
             output.WriteLine(report);
     }
@@ -332,8 +334,17 @@ public sealed class Q14ToolbarAlignmentBehaviorTests
             Assert.True(searchBounds.Left >= searchCell.Left - GeometryTolerance
                         && searchBounds.Right <= searchCell.Right + GeometryTolerance,
                 $"{theme} {width:0} DIP search box {searchBounds} escapes its cell {searchCell}.");
-            Assert.True(searchCell.Right <= statusBounds.Left + GeometryTolerance,
-                $"{theme} requested={width:0} DIP, arranged={arrangedWidth:0.###}, filters={filters.ActualWidth:0.###}, DPI={VisualTreeHelper.GetDpi(view).DpiScaleX:0.###}; search cell right={searchCell.Right:0.###} overlaps status group left={statusBounds.Left:0.###}.");
+            Assert.True(searchCell.Right <= filters.ActualWidth + GeometryTolerance);
+            if (width == 405d)
+            {
+                Assert.True(searchCell.Bottom + 4 <= statusBounds.Top);
+                Assert.True(searchCell.Bottom + 4 <= refreshBounds.Top);
+            }
+            else
+            {
+                Assert.True(searchCell.Right <= statusBounds.Left + GeometryTolerance,
+                    $"{theme} requested={width:0} DIP, arranged={arrangedWidth:0.###}, filters={filters.ActualWidth:0.###}, DPI={VisualTreeHelper.GetDpi(view).DpiScaleX:0.###}; search cell right={searchCell.Right:0.###} overlaps status group left={statusBounds.Left:0.###}.");
+            }
             Assert.True(statusBounds.Right <= refreshBounds.Left + GeometryTolerance,
                 $"{theme} {width:0} DIP status filter right={statusBounds.Right:0.###} overlaps refresh left={refreshBounds.Left:0.###}.");
             Assert.True(refreshBounds.Right <= filters.ActualWidth + GeometryTolerance,

@@ -348,7 +348,10 @@ namespace GameSaveCenter.Playnite.Diagnostics
             var isEmbedded = IsGenuinelyEmbeddedDashboard(dashboard);
             if (kind == AuditHostKind.EmbeddedPlaynite && !isEmbedded)
                 Logger.Warn("Audit origin hint is EmbeddedPlaynite but the dashboard is not hosted by Playnite; classified as controlled.");
-            var fixtureGameSelected = isEmbedded && await SelectSyntheticGameForCaptureAsync(dashboard);
+            var selection = new SyntheticSelectionTrace();
+            var fixtureGameSelected = isEmbedded && await SelectSyntheticGameForCaptureAsync(dashboard, selection);
+            if (selection.Attempts > 0)
+                UiDiagnosticsExporters.WriteJson(selection, Path.Combine(outputRoot, "synthetic-selection.json"));
             var mode = isEmbedded ? CaptureModeKind.EmbeddedCurrent : CaptureModeKind.ControlledHostWindow;
             var metadata = new UiHostMetadata
             {
@@ -390,7 +393,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
             if (isEmbedded)
             {
                 session.EmbeddedDashboardCaptured = true;
-                await CaptureEmbeddedCurrentAsync(dashboard, outputRoot, metadata, session.EmbeddedDashboard, session);
+                await CaptureEmbeddedCurrentAsync(dashboard, outputRoot, metadata, session.EmbeddedDashboard, session, selection);
             }
             else
             {
@@ -419,7 +422,27 @@ namespace GameSaveCenter.Playnite.Diagnostics
             TryDeleteSentinel();
         }
 
-        private static async System.Threading.Tasks.Task<bool> SelectSyntheticGameForCaptureAsync(DashboardView dashboard)
+        internal sealed class SyntheticSelectionTrace
+        {
+            public int Attempts { get; set; }
+            public bool LibraryMatch { get; set; }
+            public bool SnapshotLoaded { get; set; }
+            public int SnapshotGames { get; set; }
+            public bool SnapshotMatch { get; set; }
+            public int PickerItems { get; set; }
+            public bool PickerMatch { get; set; }
+            public bool DashboardMatch { get; set; }
+            public bool? SelectedImmediately { get; set; }
+            public bool? SelectedAfterRender { get; set; }
+            [JsonIgnore]
+            internal Guid? Target { get; set; }
+            internal bool NeedsPassiveObservation => LibraryMatch && Target.HasValue && Target.Value != Guid.Empty
+                && SelectedImmediately == null && !PickerMatch && !DashboardMatch;
+            internal bool Matches(string? id) => Target.HasValue && Target.Value != Guid.Empty
+                && Guid.TryParse(id, out var actual) && actual == Target.Value;
+        }
+
+        private static async System.Threading.Tasks.Task<bool> SelectSyntheticGameForCaptureAsync(DashboardView dashboard, SyntheticSelectionTrace trace)
         {
             // Only the repository's isolated host runner sets an active seeder run ID.
             // Never change a real profile's selection merely because it requested audit output.
@@ -445,19 +468,25 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     string.Equals(candidate.GameId, syntheticSourceId, StringComparison.Ordinal));
                 if (seeded == null && candidates.Length == 1)
                     seeded = candidates[0];
-                if (seeded != null)
+                trace.Attempts++;
+                trace.Target = seeded?.Id;
+                trace.LibraryMatch = seeded != null;
+                trace.SnapshotLoaded = viewModel.IsDashboardSnapshotLoaded;
+                trace.SnapshotGames = viewModel.Snapshot.Games.Count;
+                trace.SnapshotMatch = viewModel.Snapshot.Games.Any(game => trace.Matches(game.PlayniteId));
+                trace.PickerItems = viewModel.GamePicker.Items.Count;
+                var pickerGame = viewModel.GamePicker.Items.FirstOrDefault(item => trace.Matches(item.PlayniteId))?.Game;
+                var dashboardGame = viewModel.Games.FirstOrDefault(item => trace.Matches(item.PlayniteId));
+                trace.PickerMatch = pickerGame != null;
+                trace.DashboardMatch = dashboardGame != null;
+                var game = pickerGame ?? dashboardGame;
+                if (game != null)
                 {
-                    // The Worker summary contains managed games only. The real picker
-                    // also exposes imported Playnite games that have not been managed yet.
-                    var game = viewModel.GamePicker.Items.Select(item => item.Game).Concat(viewModel.Games)
-                        .FirstOrDefault(candidate =>
-                            Guid.TryParse(candidate.PlayniteId, out var identity) && identity == seeded.Id);
-                    if (game != null)
-                    {
-                        viewModel.SelectedGame = game;
-                        await WaitForRenderAsync(dashboard.Dispatcher);
-                        return true;
-                    }
+                    viewModel.SelectedGame = game;
+                    trace.SelectedImmediately = trace.Matches(viewModel.SelectedGame?.PlayniteId);
+                    await WaitForRenderAsync(dashboard.Dispatcher);
+                    trace.SelectedAfterRender = trace.Matches(viewModel.SelectedGame?.PlayniteId);
+                    return trace.SelectedAfterRender == true;
                 }
                 await System.Threading.Tasks.Task.Delay(160);
             } while (DateTime.UtcNow < deadline);
@@ -469,7 +498,8 @@ namespace GameSaveCenter.Playnite.Diagnostics
             string outputRoot,
             UiHostMetadata metadata,
             List<CaptureManifestEntry> manifest,
-            AuditCaptureSession session)
+            AuditCaptureSession session,
+            SyntheticSelectionTrace selection)
         {
             // Embedded contract: capture exactly what Playnite hosts right now. Do not resize
             // the Dashboard, do not override the theme, and do not resize any host window.
@@ -501,7 +531,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                         PickerVisible = picker.IsVisible,
                         PickerFocusable = picker.Focusable && picker.IsEnabled,
                         SameInstance = ReferenceEquals(picker, dashboard.SharedGamePickerForAudit),
-                        SelectedGamePreserved = !string.IsNullOrEmpty(expectedGameId)
+                        HadInitialSelection = !string.IsNullOrEmpty(expectedGameId),
+                        HasCurrentSelection = !string.IsNullOrEmpty(gameId),
+                        SelectedGamePreserved = metadata.SyntheticGameSelected && !string.IsNullOrEmpty(expectedGameId)
                             && string.Equals(expectedGameId, gameId, StringComparison.OrdinalIgnoreCase)
                     });
                 }
@@ -515,6 +547,9 @@ namespace GameSaveCenter.Playnite.Diagnostics
                     metadata,
                     manifest);
                 CaptureScrollSurfaces(dashboard, scrollDir, outputRoot, "workspace-" + safe, workspace.ToString(), string.Empty, metadata.CaptureOrigin, manifest, "Dashboard");
+                if (verifySyntheticPicker && workspace == WorkspaceKind.Saves &&
+                    string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE")))
+                    await ProbeHistoryToastAsync(dashboard, outputRoot);
                 UiDiagnosticsExporters.WriteJson(
                     new Dictionary<string, double>
                     {
@@ -524,6 +559,35 @@ namespace GameSaveCenter.Playnite.Diagnostics
                         ["detailsTabHeight"] = dashboard.DetailsTabControlForAudit?.ActualHeight ?? 0
                     },
                     Path.Combine(layoutDir, $"workspace-{safe}.json"));
+                // Keep the first frame and its selection checks intact. While still on
+                // Overview, observe normal synchronization without invoking refresh.
+                if (workspace == WorkspaceKind.Overview && selection.NeedsPassiveObservation)
+                {
+                    var vm = dashboard.ViewModelForAudit;
+                    var watch = Stopwatch.StartNew();
+                    var samples = new List<object>();
+                    do
+                    {
+                        if (dashboard.Dispatcher.HasShutdownStarted) break;
+                        var snapshot = vm.Snapshot.Games.Any(g => selection.Matches(g.PlayniteId));
+                        var pickerMatch = vm.GamePicker.Items.Any(g => selection.Matches(g.PlayniteId));
+                        var dashboardMatch = vm.Games.Any(g => selection.Matches(g.PlayniteId));
+                        samples.Add(new
+                        {
+                            ElapsedMs = watch.ElapsedMilliseconds,
+                            SnapshotGames = vm.Snapshot.Games.Count,
+                            PickerItems = vm.GamePicker.Items.Count,
+                            SnapshotMatch = snapshot,
+                            PickerMatch = pickerMatch,
+                            DashboardMatch = dashboardMatch,
+                            SelectedTarget = selection.Matches(vm.SelectedGame?.PlayniteId),
+                            HasSelection = vm.SelectedGame != null
+                        });
+                        if ((snapshot && pickerMatch && dashboardMatch) || watch.Elapsed >= TimeSpan.FromSeconds(15)) break;
+                        await System.Threading.Tasks.Task.Delay(250);
+                    } while (true);
+                    UiDiagnosticsExporters.WriteJson(samples, Path.Combine(outputRoot, "synthetic-passive-refresh.json"));
+                }
             }
 
             if (verifySyntheticPicker)
@@ -547,6 +611,46 @@ namespace GameSaveCenter.Playnite.Diagnostics
             {
                 Logger.Warn("Optional V6 draft action evidence was not available: " + ex.GetType().Name);
             }
+            if (verifySyntheticPicker && dashboard.ViewModelForAudit.IsOnboardingPending &&
+                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GSC_UI_AUDIT_HISTORY_FIXTURE")))
+                await ProbeOnboardingRouteAsync(dashboard, outputRoot);
+        }
+
+        private static async System.Threading.Tasks.Task ProbeOnboardingRouteAsync(DashboardView dashboard, string outputRoot)
+        {
+            var model = dashboard.ViewModelForAudit;
+            var previousTab = model.MaintenanceTabIndex;
+            dashboard.ApplyWorkspaceForAudit(WorkspaceKind.Overview);
+            await WaitForRenderAsync(dashboard.Dispatcher);
+            var button = FindVisualChildren<ButtonBase>(dashboard).FirstOrDefault(item =>
+                item.Name == "OverviewPriorityActionButton" && item.IsVisible);
+            var report = Path.Combine(outputRoot, "onboarding-route.json");
+            if (model.OverviewPriorityKind != "Onboarding" || button == null || !button.IsEnabled ||
+                !ReferenceEquals(button.Command, model.OverviewPriorityActionCommand) ||
+                UIElementAutomationPeer.CreatePeerForElement(button)?.GetPattern(PatternInterface.Invoke) is not IInvokeProvider invoke)
+            {
+                UiDiagnosticsExporters.WriteJson(new { Status = "not-invoked", model.OverviewPriorityKind }, report);
+                return;
+            }
+
+            var action = model.OverviewPriorityActionText;
+            invoke.Invoke();
+            await WaitForRenderAsync(dashboard.Dispatcher);
+            await dashboard.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var disclosure = FindVisualChildren<Expander>(dashboard).FirstOrDefault(item =>
+                item.Name == "EnvironmentCheckDisclosure" && item.IsVisible);
+            var expanded = disclosure?.IsExpanded == true;
+            var focused = disclosure?.IsKeyboardFocusWithin == true;
+            var toggle = disclosure == null ? null : FindVisualChildren<ToggleButton>(disclosure).FirstOrDefault();
+            var inView = toggle != null && HasHostedViewportArea(toggle, dashboard);
+            UiDiagnosticsExporters.SavePng(dashboard, Path.Combine(outputRoot, "onboarding-route.png"), GetRenderScale(dashboard));
+            UiDiagnosticsExporters.WriteJson(new
+            {
+                Status = model.CurrentWorkspace == WorkspaceKind.Maintenance && model.MaintenanceTabIndex == 0 &&
+                    expanded && focused && inView && model.IsOnboardingPending ? "ready" : "review",
+                Action = action, PreviousTab = previousTab, model.MaintenanceTabIndex, Expanded = expanded,
+                Focused = focused, InView = inView, model.IsOnboardingPending
+            }, report);
         }
 
         private static async System.Threading.Tasks.Task CaptureControlledAtSizeAsync(
@@ -643,6 +747,7 @@ namespace GameSaveCenter.Playnite.Diagnostics
                         ["detailsTabHeight"] = dashboard.DetailsTabControlForAudit?.ActualHeight ?? 0
                     },
                     Path.Combine(layoutDir, $"workspace-{safe}.json"));
+
             }
 
             await CaptureAllInnerTabs(dashboard, viewportDir, scrollDir, outputRoot, "controlled-" + size.Key + "-" + themeKey, metadata, manifest, null);

@@ -77,6 +77,7 @@ namespace GameSaveCenter.Playnite.Views
             InitializeComponent();
             dialogMotion = new DialogOverlayMotion(DialogOverlay, DialogCard);
             viewModel = new DashboardViewModel(plugin);
+            ProductionShellView.InitializeWorkspaceAppearance = InitializeWorkspaceAppearance;
             DataContext = viewModel;
             ProductionShellView.FocusWorkspaceSearchRequested = FocusWorkspaceSearch;
             ProductionShellView.MotionEnabledProvider = () => MotionEnabled;
@@ -296,6 +297,12 @@ namespace GameSaveCenter.Playnite.Views
         internal TabControl? DetailsTabControlForAudit => DetailsTabControl;
         internal FrameworkElement SharedGamePickerForAudit => ProductionShellView.GameContextButtonForAudit;
 
+        internal Controls.FeedbackToast ShowHistoryToastForAudit()
+        {
+            ShowToast("存档中心", "正在检查通知与版本详情按钮的间距。", UiNotificationKind.Information, "", false);
+            return (Controls.FeedbackToast)ToastHost.Children[0];
+        }
+
         internal void ApplyWorkspaceForAudit(WorkspaceKind workspace)
         {
             if (viewModel == null)
@@ -312,6 +319,7 @@ namespace GameSaveCenter.Playnite.Views
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
             viewModel.UiNotificationRequested += OnUiNotificationRequested;
             viewModel.AttentionCenterRequested += OnAttentionCenterRequested;
+            viewModel.EnvironmentCheckRequested += OnEnvironmentCheckRequested;
             viewModel.GamePickerRequested += OnGamePickerRequested;
             viewModel.GamePicker.PlatformFilterOptions.CollectionChanged += OnGamePickerPlatformOptionsChanged;
             viewModelSubscribed = true;
@@ -323,6 +331,7 @@ namespace GameSaveCenter.Playnite.Views
             viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             viewModel.UiNotificationRequested -= OnUiNotificationRequested;
             viewModel.AttentionCenterRequested -= OnAttentionCenterRequested;
+            viewModel.EnvironmentCheckRequested -= OnEnvironmentCheckRequested;
             viewModel.GamePickerRequested -= OnGamePickerRequested;
             viewModel.GamePicker.PlatformFilterOptions.CollectionChanged -= OnGamePickerPlatformOptionsChanged;
             viewModelSubscribed = false;
@@ -359,6 +368,17 @@ namespace GameSaveCenter.Playnite.Views
                 viewModel.GamePicker.PlatformFilter = value;
             else if (ReferenceEquals(combo, GamePickerSortComboBox))
                 viewModel.GamePicker.SortMode = value;
+        }
+
+        private void OnEnvironmentCheckRequested(object? sender, EventArgs e)
+        {
+            BeginUiSafely(() =>
+            {
+                if (!IsLoaded || viewModel.CurrentWorkspace != WorkspaceKind.Maintenance ||
+                    viewModel.MaintenanceTabIndex != 0) return;
+                UpdateWorkspacePresentation();
+                ProductionShellView.GetWorkspaceView<MaintenanceView>(WorkspaceKind.Maintenance)?.ShowEnvironmentCheck();
+            }, DispatcherPriority.Loaded);
         }
 
         private void OnAttentionCenterRequested(object? sender, EventArgs e)
@@ -529,7 +549,8 @@ namespace GameSaveCenter.Playnite.Views
             SidebarColumn.Width = new GridLength(layout.SidebarWidth);
             SidebarGutterColumn.Width = new GridLength(layout.SidebarGutterWidth);
             TopChromeSafetyColumn.Width = new GridLength(0);
-            ToastHost.Margin = new Thickness(0, layout.ToastTopMargin, layout.ToastRightMargin, 0);
+            defaultToastMargin = new Thickness(0, layout.ToastTopMargin, layout.ToastRightMargin, 0);
+            ToastHost.Margin = defaultToastMargin;
             SetSidebarLabelsVisible(!iconSidebar);
             SetToolbarLabelsVisible(layout.IsToolbarLabelsVisible);
 
@@ -1518,7 +1539,7 @@ namespace GameSaveCenter.Playnite.Views
                     compactGameBrowserOpen,
                     ProductionShellView.FocusWorkspaceSearchCommand))
                 return;
-            if (e.Key == Key.Escape && compactGameBrowserOpen)
+            if (e.Key == Key.Escape && compactGameBrowserOpen && DialogOverlay.Visibility != Visibility.Visible)
             {
                 CloseGameBrowser();
                 e.Handled = true;
@@ -1570,7 +1591,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             FrameworkElement? target = workspace switch
             {
-                WorkspaceKind.Saves => (getWorkspaceView(WorkspaceKind.Saves) as SaveCenterView)?.HistorySearchTarget,
+                WorkspaceKind.Saves => (getWorkspaceView(WorkspaceKind.Saves) as SaveCenterView)?.PrepareHistorySearch(),
                 WorkspaceKind.Trainers => getWorkspaceView(WorkspaceKind.Trainers)?.FindName("TrainerSearchTextBox") as FrameworkElement,
                 WorkspaceKind.Tasks => getWorkspaceView(WorkspaceKind.Tasks)?.FindName("TaskSearchTextBox") as FrameworkElement,
                 WorkspaceKind.Notifications => getWorkspaceView(WorkspaceKind.Notifications)?.FindName("NotificationInboxSearchTextBox") as FrameworkElement,
@@ -1581,6 +1602,51 @@ namespace GameSaveCenter.Playnite.Views
             if (target == null) target = defaultTarget;
             target.Focus();
             if (target is TextBox textBox) textBox.SelectAll();
+        }
+
+        private Thickness defaultToastMargin = new Thickness(0, 78, 22, 0);
+
+        private void PositionVisibleToasts(object? sender, EventArgs e)
+        {
+            var history = ProductionShellView.GetWorkspaceView<SaveCenterView>(WorkspaceKind.Saves);
+            var header = history?.SaveHistorySummaryCard;
+            var margin = defaultToastMargin;
+            if (history != null && header != null && header.IsVisible && IsAncestorOf(header))
+            {
+                var bounds = header.TransformToAncestor(this).TransformBounds(new Rect(header.RenderSize));
+                var table = history.SaveHistoryGrid;
+                if (table.IsVisible && table.TryFindResource("GscTableHeaderHeight") is double rowHeight)
+                    bounds.Union(table.TransformToAncestor(this).TransformBounds(new Rect(0, 0, table.ActualWidth, rowHeight)));
+                var empty = history.SaveHistoryEmptyStateSurface.IsVisible
+                    ? history.SaveHistoryEmptyStateSurface : history.SaveHistoryNoResultsEmptyState;
+                if (empty.IsVisible)
+                    bounds.Union(empty.TransformToAncestor(this).TransformBounds(new Rect(empty.RenderSize)));
+                var height = ToastHost.Children.OfType<Border>().Sum(card => card.DesiredSize.Height);
+                var details = history.SaveHistoryCompactDetailsButton.IsVisible
+                    ? history.SaveHistoryCompactDetailsButton : history.SaveHistoryWideDetailsButton;
+                var actionLeft = details.IsVisible && IsAncestorOf(details)
+                    ? details.TranslatePoint(new Point(), this).X : bounds.Left;
+                margin = AvoidToastOverlap(margin, RenderSize, new Size(ToastHost.ActualWidth, height), bounds, actionLeft);
+            }
+            if (ToastHost.Margin != margin) ToastHost.Margin = margin;
+        }
+
+        internal static Thickness AvoidToastOverlap(Thickness margin, Size viewport, Size stack, Rect header, double actionLeft)
+        {
+            var left = viewport.Width - margin.Right - stack.Width;
+            // The space above the history toolbar contains the shell actions, tabs and game summary.
+            if (!header.IsEmpty && header.Top > 0)
+                header.Union(new Point(header.Left, 0));
+            if (!header.IntersectsWith(new Rect(new Point(left, margin.Top), stack))) return margin;
+
+            var below = Math.Ceiling(header.Bottom) + 8;
+            if (below + stack.Height <= viewport.Height)
+                margin.Top = below;
+            else if (actionLeft >= stack.Width + 16)
+                margin.Right = Math.Max(margin.Right, Math.Ceiling(viewport.Width - actionLeft) + 8);
+            else
+                margin.Top = Math.Max(margin.Top, Math.Floor(viewport.Height - stack.Height));
+            return margin;
         }
 
         private void ShowToast(string title, string message, UiNotificationKind kind, string detailMessage, bool isCopyFeedback)
@@ -1633,7 +1699,11 @@ namespace GameSaveCenter.Playnite.Views
             }
             layout.Children.Add(textPanel);
 
-            var close = new Button { Content = "×", Width = 28, Height = 28, MinHeight = 28, Padding = new Thickness(0), Margin = new Thickness(2, -3, -2, 0), VerticalAlignment = VerticalAlignment.Top };
+            var closeIcon = new Controls.ThemeAwareIcon { Width = 20, Height = 20, IsHitTestVisible = false, Focusable = false };
+            closeIcon.SetResourceReference(StyleProperty, "GscLineIcon");
+            closeIcon.SetResourceReference(Controls.ThemeAwareIcon.IconDataProperty, "GscIconActionRemove");
+            var close = new Button { Content = closeIcon, Width = 28, Height = 28, MinHeight = 28, Padding = new Thickness(0), Margin = new Thickness(2, -3, -2, 0), VerticalAlignment = VerticalAlignment.Top };
+            closeIcon.SetBinding(ForegroundProperty, new System.Windows.Data.Binding(nameof(Foreground)) { Source = close });
             close.Style = (Style)Resources["GscButtonBase"];
             AutomationProperties.SetName(close, "关闭通知提示");
             Grid.SetColumn(close, 2);
@@ -1644,7 +1714,28 @@ namespace GameSaveCenter.Playnite.Views
             toastTimers[card] = timer;
             Action dismiss = () => DismissToast(card, timer);
             timer.Tick += (_, __) => dismiss();
-            close.Click += (_, __) => dismiss();
+            WeakReference<UIElement>? returnFocus = null;
+            card.PreviewGotKeyboardFocus += (_, e) =>
+            {
+                if (e.OldFocus is UIElement prior && IsAncestorOf(prior) && !card.IsAncestorOf(prior))
+                    returnFocus = new WeakReference<UIElement>(prior);
+            };
+            void DismissFromInput()
+            {
+                if (!toastTimers.ContainsKey(card)) return;
+                if (card.IsKeyboardFocusWithin && DialogOverlay.Visibility != Visibility.Visible &&
+                    returnFocus != null && returnFocus.TryGetTarget(out var prior) &&
+                    prior.IsVisible && prior.IsEnabled && prior.Focusable && IsAncestorOf(prior))
+                    prior.Focus();
+                dismiss();
+            }
+            close.Click += (_, __) => DismissFromInput();
+            card.KeyDown += (_, e) =>
+            {
+                if (e.Key != Key.Escape || Keyboard.Modifiers != ModifierKeys.None || !card.IsKeyboardFocusWithin) return;
+                e.Handled = true;
+                DismissFromInput();
+            };
             card.MouseEnter += (_, __) => timer.Stop();
             card.MouseLeave += (_, __) => { if (toastTimers.ContainsKey(card) && !card.IsKeyboardFocusWithin) timer.Start(); };
             card.IsKeyboardFocusWithinChanged += (_, __) =>
@@ -1657,13 +1748,17 @@ namespace GameSaveCenter.Playnite.Views
             card.Measure(new Size(availableWidth, double.PositiveInfinity));
             var insertedHeight = card.DesiredSize.Height + card.Margin.Top + card.Margin.Bottom;
             ToastHost.Children.Insert(0, card);
+            if (ToastHost.Children.Count == 1 && ProductionShellView != null)
+                ToastHost.LayoutUpdated += PositionVisibleToasts;
             if (MotionEnabled && insertedHeight > 0)
             {
                 foreach (var existingCard in existingCards)
                     AnimateToastReflow(existingCard, -insertedHeight);
             }
-            while (ToastHost.Children.Count > 4 && ToastHost.Children[ToastHost.Children.Count - 1] is Border expired)
+            while (ToastHost.Children.Count > 4)
             {
+                var expired = ToastHost.Children.OfType<Border>().LastOrDefault(item => !item.IsKeyboardFocusWithin);
+                if (expired == null) break;
                 RemoveToast(expired);
             }
             timer.Start();
@@ -1708,6 +1803,8 @@ namespace GameSaveCenter.Playnite.Views
         {
             StopToastTimer(card, timer);
             if (!ToastHost.Children.Contains(card)) return;
+            card.IsHitTestVisible = false;
+            card.IsEnabled = false;
             if (!MotionEnabled)
             {
                 RemoveToast(card);
@@ -1776,6 +1873,11 @@ namespace GameSaveCenter.Playnite.Views
                 translate.Y = 0;
             }
             ToastHost.Children.Remove(card);
+            if (ToastHost.Children.Count == 0 && ProductionShellView != null)
+            {
+                ToastHost.LayoutUpdated -= PositionVisibleToasts;
+                ToastHost.Margin = defaultToastMargin;
+            }
             toastReflowGenerations.Remove(card);
 
             if (!animateStackReflow || !MotionEnabled || reflowDistance <= 0)
@@ -1819,6 +1921,26 @@ namespace GameSaveCenter.Playnite.Views
             translate.BeginAnimation(TranslateTransform.YProperty, animation);
         }
 
+        private void InitializeWorkspaceAppearance(UserControl page)
+        {
+            if (activePalette == null) return;
+            ApplyWorkspaceTheme(page, activePalette, activeGlassEnabled);
+            AdaptiveThemePaletteFactory.ApplyGameBackgroundGlassResources(
+                page.Resources, activePalette, viewModel.SelectedGameBackgroundAmbientBrush,
+                plugin.Settings.FollowSelectedGameBackground && viewModel.HasSelectedGameBackgroundAmbientMaterial, activeGlassEnabled);
+        }
+
+        private void ApplyWorkspaceTheme(UserControl workspaceView, AdaptiveThemePalette palette, bool glassEnabled)
+        {
+            AdaptiveThemePaletteFactory.SetHighContrastActive(workspaceView, palette.IsHighContrast);
+            AdaptiveThemePaletteFactory.SetMotionEnabledActive(workspaceView, MotionEnabled && !palette.IsHighContrast);
+            AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(workspaceView.Resources, palette, glassEnabled, MotionEnabled);
+            TableDensityPolicy.ApplyResources(workspaceView, plugin.Settings.DefaultTableDensityMode);
+            if (workspaceView is OverviewView overview) overview.UiAnimationsEnabled = MotionEnabled;
+            if (workspaceView is TaskCenterView tasks) tasks.UiAnimationsEnabled = MotionEnabled;
+            if (workspaceView is MediaCenterView media) media.UiAnimationsEnabled = MotionEnabled;
+        }
+
         private void ApplyAdaptiveTheme()
         {
             var glassEnabled = plugin.Settings.EnableGlassEffects && !SystemParameters.HighContrast;
@@ -1851,22 +1973,10 @@ namespace GameSaveCenter.Playnite.Views
             TableDensityPolicy.ApplyResources(ProductionShellView, plugin.Settings.DefaultTableDensityMode);
             foreach (var workspaceView in ProductionShellView.WorkspaceViews)
             {
-                AdaptiveThemePaletteFactory.SetHighContrastActive(workspaceView, palette.IsHighContrast);
-                AdaptiveThemePaletteFactory.SetMotionEnabledActive(workspaceView, MotionEnabled && !palette.IsHighContrast);
-                AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(workspaceView.Resources, palette, glassEnabled, MotionEnabled);
-                TableDensityPolicy.ApplyResources(workspaceView, plugin.Settings.DefaultTableDensityMode);
+                ApplyWorkspaceTheme(workspaceView, palette, glassEnabled);
             }
             ApplySelectedGameGlassResources();
             OverviewWorkspaceView.UiAnimationsEnabled = MotionEnabled;
-            var productionOverview = ProductionShellView.GetWorkspaceView<OverviewView>(WorkspaceKind.Overview);
-            if (productionOverview != null)
-                productionOverview.UiAnimationsEnabled = MotionEnabled;
-            var productionTaskCenter = ProductionShellView.GetWorkspaceView<TaskCenterView>(WorkspaceKind.Tasks);
-            if (productionTaskCenter != null)
-                productionTaskCenter.UiAnimationsEnabled = MotionEnabled;
-            var productionMediaCenter = ProductionShellView.GetWorkspaceView<MediaCenterView>(WorkspaceKind.Media);
-            if (productionMediaCenter != null)
-                productionMediaCenter.UiAnimationsEnabled = MotionEnabled;
             ProductionShellView.NormalizeMotionIfDisabled();
             NormalizeDashboardMotionIfDisabled();
 

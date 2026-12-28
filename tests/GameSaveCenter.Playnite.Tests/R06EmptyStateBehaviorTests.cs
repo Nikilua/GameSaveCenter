@@ -10,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using GameSaveCenter.Contracts;
+using GameSaveCenter.Playnite.Diagnostics;
 using GameSaveCenter.Playnite.Views;
 using Xunit;
 using WorkspaceStatePresenter = GameSaveCenter.Playnite.Controls.WorkspaceStatePresenter;
@@ -18,6 +19,75 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class R06EmptyStateBehaviorTests
 {
+    [Fact]
+    public void HistoryHitTestResolvesInlineTextOnlyToItsOwnButton()
+    {
+        RunSta(() =>
+        {
+            var run = new System.Windows.Documents.Run("选择游戏");
+            var label = new TextBlock(new System.Windows.Documents.Bold(run));
+            var owner = new Button { Content = label };
+            var sibling = new Button { Content = "刷新" };
+            var panel = new StackPanel { Children = { owner, sibling } };
+            panel.Measure(new Size(320, 200));
+            panel.Arrange(new Rect(0, 0, 320, 200));
+            Assert.True(RealHostUiAuditService.HistoryHitBelongsTo(owner, run));
+            Assert.True(RealHostUiAuditService.HistoryHitBelongsTo(owner, owner));
+            Assert.False(RealHostUiAuditService.HistoryHitBelongsTo(sibling, run));
+            Assert.False(RealHostUiAuditService.HistoryHitBelongsTo(owner, null));
+        });
+    }
+
+    [Fact]
+    public void EmptyHistoryCanReachLastHeaderAndRestoresVirtualizationWithRows()
+    {
+        RunSta(() =>
+        {
+            var state = new SavePageState();
+            var view = new SaveCenterView { DataContext = state };
+            var window = new Window { Width = 600, Height = 550, Content = view, ShowInTaskbar = false, WindowStyle = WindowStyle.None };
+            try
+            {
+                window.Show();
+                view.ApplyResponsiveLayout(600, 550);
+                PumpLayout(window);
+                var grid = (DataGrid)view.FindName("SaveHistoryGrid");
+                var scroll = Assert.IsType<ScrollViewer>(grid.Template.FindName("DG_ScrollViewer", grid));
+                var headers = Assert.IsType<DataGridColumnHeadersPresenter>(scroll.Template.FindName("PART_ColumnHeadersPresenter", scroll));
+                var last = grid.Columns.Single(column => Equals(column.Header, "大小"));
+                Assert.True(scroll.ScrollableWidth > 0);
+                scroll.ScrollToRightEnd();
+                PumpLayout(window);
+                var header = Assert.IsType<DataGridColumnHeader>(headers.ItemContainerGenerator.ContainerFromIndex(grid.Columns.IndexOf(last)));
+                Assert.InRange(header.TranslatePoint(new Point(), grid).X + header.ActualWidth, grid.ActualWidth - 2, grid.ActualWidth + 2);
+                var extent = scroll.ExtentWidth;
+                last.Visibility = Visibility.Collapsed;
+                PumpLayout(window);
+                Assert.True(scroll.ExtentWidth < extent);
+                last.Visibility = Visibility.Visible;
+                state.Backups.Add(new BackupVersionDto { BackupId = "loaded" });
+                PumpLayout(window);
+                Assert.True(scroll.CanContentScroll);
+                Assert.True(grid.EnableRowVirtualization && grid.EnableColumnVirtualization);
+                Assert.Equal(0, ((ItemsPresenter)scroll.Content).MinWidth);
+                state.Backups.Clear();
+                PumpLayout(window);
+                Assert.True(scroll.ScrollableWidth > 0);
+                var extra = new DataGridTextColumn { Header = "附加列", Width = new DataGridLength(120) };
+                grid.Columns.Add(extra);
+                PumpLayout(window);
+                Assert.Equal(extent + extra.ActualWidth, scroll.ExtentWidth, 1);
+                extra.Width = new DataGridLength(160);
+                PumpLayout(window);
+                Assert.Equal(extent + extra.ActualWidth, scroll.ExtentWidth, 1);
+                grid.Columns.Remove(extra);
+                PumpLayout(window);
+                Assert.Equal(extent, scroll.ExtentWidth, 1);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -48,6 +118,10 @@ public sealed class R06EmptyStateBehaviorTests
                 var historyEmptySurface = (Border)view.FindName("SaveHistoryEmptyStateSurface")!;
                 var historyEmpty = (TextBlock)view.FindName("SaveHistoryEmptyStateText")!;
                 var historyScanButton = (Button)view.FindName("SaveHistoryEmptyStateScanButton")!;
+                var footer = (Grid)view.FindName("SaveHistoryFooterGrid")!;
+                var jumps = ((WrapPanel)view.FindName("SaveHistoryFooterActions")!).Children.OfType<Button>()
+                    .Where(button => button.Content is "最近版本" or "较早版本").ToArray();
+                Assert.Equal(2, jumps.Length);
                 var historyNoResults = (Border)view.FindName("SaveHistoryNoResultsEmptyState")!;
                 var clearHistoryFilters = (Button)view.FindName("SaveHistoryClearFiltersButton")!;
                 var candidateEmpty = (TextBlock)view.FindName("SaveCandidateEmptyStateText")!;
@@ -61,6 +135,7 @@ public sealed class R06EmptyStateBehaviorTests
 
                 state.SetState("Loading", historyOverlay: true, candidateOverlay: true);
                 PumpLayout(window);
+                AssertBelowHeaders(history, historyPresenter);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Visible, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
@@ -71,7 +146,77 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.Equal(Visibility.Collapsed, historyPresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Visible, historyEmptySurface.Visibility);
+                Assert.Equal(Visibility.Collapsed, footer.Visibility);
+                state.SelectGame(null);
+                PumpLayout(window);
+                Assert.Contains("选择游戏", historyEmpty.Text);
+                Assert.Same(historyEmpty, AutomationProperties.GetLabeledBy(historyEmptySurface));
+                Assert.False(historyScanButton.IsVisible);
+                Assert.All(jumps, button => Assert.Equal(Visibility.Collapsed, button.Visibility));
+                Assert.False(historyScanButton.Focus());
+                AssertBelowHeaders(history, historyEmptySurface);
+                state.SelectGame(new { Name = "测试游戏" });
+                PumpLayout(window);
+                Assert.True(historyScanButton.IsVisible);
                 Assert.Contains("暂无存档历史", historyEmpty.Text);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                window.Width = 760;
+                window.Height = 540;
+                view.ApplyResponsiveLayout(760, 540);
+                PumpLayout(window);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                var health = (TextBlock)view.FindName("SaveHistoryHealthText")!;
+                var match = (TextBlock)view.FindName("SaveHistoryMatchText")!;
+                state.SelectGame(new GameStatusDto { Name = "已匹配游戏", LudusaviMatched = true,
+                    HealthState = "Risk", HealthSummary = "最近游玩后没有备份" });
+                PumpLayout(window);
+                Assert.Equal("健康度：风险", health.Text);
+                Assert.Equal("最近游玩后没有备份", AutomationProperties.GetHelpText(health));
+                Assert.Equal("规则已匹配", match.Text);
+                Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
+                state.SetToolAvailable(true);
+                PumpLayout(window);
+                Assert.Equal("预览备份", historyScanButton.Content);
+                Assert.Same(state.PreviewBackupCommand, historyScanButton.Command);
+                Assert.Contains("预览", AutomationProperties.GetName(historyScanButton));
+                Assert.Contains("不创建备份", AutomationProperties.GetHelpText(historyScanButton));
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                var preview = (Border)view.FindName("SaveBackupPreviewCard")!;
+                Assert.False(preview.IsVisible);
+                historyScanButton.Command!.Execute(null);
+                PumpLayout(window);
+                Assert.True(preview.IsVisible);
+                Assert.Empty(state.Backups);
+                state.SelectGame(new GameStatusDto { Name = "未匹配游戏", LudusaviMatched = false,
+                    HealthSummary = "尚未识别存档规则" });
+                PumpLayout(window);
+                Assert.Equal("健康度：未知", health.Text);
+                Assert.Equal("尚未识别存档规则", AutomationProperties.GetHelpText(health));
+                Assert.Equal("规则未匹配", match.Text);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                Assert.False(preview.IsVisible);
+                Assert.Equal("立即扫描存档路径", historyScanButton.Content);
+                Assert.Contains("扫描", AutomationProperties.GetName(historyScanButton));
+                Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
+                window.Width = 1440;
+                window.Height = 900;
+                view.ApplyResponsiveLayout(1440, 900);
+                PumpLayout(window);
+                AssertBelowHeaders(history, historyEmptySurface, historyScanButton);
+                var count = history.Columns.Single(column => Equals(column.Header, "文件数"));
+                count.Width = new DataGridLength(64);
+                PumpLayout(window);
+                var label = FindCountLabel(history);
+                Assert.NotNull(label);
+                var measure = new TextBlock { Text = label!.Text, FontFamily = label.FontFamily,
+                    FontWeight = label.FontWeight, FontSize = label.FontSize };
+                measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Assert.True(label.ActualWidth + 0.5 >= measure.DesiredSize.Width,
+                    $"文件数 header: available={label.ActualWidth}, required={measure.DesiredSize.Width}");
+                window.Width = 1040;
+                window.Height = 700;
+                view.ApplyResponsiveLayout(1040, 700);
+                PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyScanButton.Visibility);
                 Assert.Same(state.DetectPathsCommand, historyScanButton.Command);
                 Assert.Contains("不创建备份", AutomationProperties.GetHelpText(historyScanButton));
@@ -85,7 +230,15 @@ public sealed class R06EmptyStateBehaviorTests
 
                 state.SetState("Error", historyOverlay: true, candidateOverlay: true);
                 PumpLayout(window);
+                AssertBelowHeaders(history, historyPresenter, RetryButton(historyPresenter));
+                var tabs = (TabControl)view.FindName("SaveWorkspaceTabs")!;
+                tabs.SelectedIndex = 1;
+                PumpLayout(window);
+                AssertBelowHeaders(candidates, candidatePresenter, RetryButton(candidatePresenter));
+                tabs.SelectedIndex = 0;
+                PumpLayout(window);
                 Assert.Equal(Visibility.Visible, historyPresenter.Visibility);
+                Assert.Equal(Visibility.Collapsed, footer.Visibility);
                 Assert.Equal(Visibility.Visible, candidatePresenter.Visibility);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Collapsed, candidateEmpty.Visibility);
@@ -119,8 +272,11 @@ public sealed class R06EmptyStateBehaviorTests
 
                 state.SetHistoryFilterEmpty(true);
                 PumpLayout(window);
+                Assert.Equal(Visibility.Collapsed, footer.Visibility);
                 Assert.Equal(Visibility.Collapsed, historyEmptySurface.Visibility);
                 Assert.Equal(Visibility.Visible, historyNoResults.Visibility);
+                Assert.All(jumps, button => Assert.Equal(Visibility.Collapsed, button.Visibility));
+                AssertBelowHeaders(history, historyNoResults, clearHistoryFilters);
                 Assert.Equal(Visibility.Visible, clearHistoryFilters.Visibility);
                 Assert.Same(state.ClearBackupHistoryFiltersCommand, clearHistoryFilters.Command);
                 Assert.Equal("清除存档历史筛选", AutomationProperties.GetName(clearHistoryFilters));
@@ -138,6 +294,8 @@ public sealed class R06EmptyStateBehaviorTests
                 clearHistoryFilters.Command!.Execute(null);
                 PumpLayout(window);
                 Assert.Equal(1, state.ClearHistoryFiltersCount);
+                Assert.Equal(Visibility.Visible, footer.Visibility);
+                Assert.All(jumps, button => Assert.Equal(Visibility.Visible, button.Visibility));
                 Assert.Equal(Visibility.Collapsed, historyNoResults.Visibility);
                 Assert.True(history.IsKeyboardFocusWithin);
             }
@@ -192,6 +350,51 @@ public sealed class R06EmptyStateBehaviorTests
                 Assert.True(scan.IsEnabled && scan.IsTabStop);
                 Assert.True(firstEmpty.ActualWidth > 0 && firstEmpty.ActualWidth <= 480);
                 Assert.Contains("不创建备份", AutomationProperties.GetHelpText(scan));
+                view.Width = 390;
+                view.Height = 380;
+                state.SelectGame(new GameStatusDto { Name = "B - Wesnoth Bowman", HealthState = "Unknown" });
+                var facts = (WrapPanel)view.FindName("SaveHistoryIdentityFacts")!;
+                // Reserve the space taken by a loaded cover and the card padding.
+                facts.MaxWidth = 320;
+                view.ApplyResponsiveLayout(390, 380);
+                PumpLayout(window);
+                var health = (TextBlock)view.FindName("SaveHistoryHealthText")!;
+                var match = (TextBlock)view.FindName("SaveHistoryMatchText")!;
+                Assert.True(match.TranslatePoint(new Point(), facts).Y < health.TranslatePoint(new Point(0, health.ActualHeight), facts).Y,
+                    $"The rule status wrapped below the health badge at {facts.ActualWidth} DIP.");
+                var toggle = (CheckBox)view.FindName("HistoryEmptyFilters")!;
+                var toolbar = (Border)view.FindName("SaveHistoryToolbarSurface")!;
+                Assert.True(toggle.IsVisible);
+                Assert.False(toolbar.IsVisible);
+                var page = (ScrollViewer)view.FindName("SaveHistoryPageScrollViewer")!;
+                page.ScrollToTop();
+                PumpLayout(window);
+                var bottom = scan.TranslatePoint(new Point(0, scan.ActualHeight), page).Y;
+                Assert.InRange(bottom, scan.ActualHeight, page.ViewportHeight);
+                DashboardView.FocusWorkspaceSearchTarget(GameSaveCenter.Playnite.ViewModels.WorkspaceKind.Saves,
+                    _ => view, new TextBox());
+                PumpLayout(window);
+                Assert.True(toolbar.IsVisible);
+                Assert.True(toggle.IsChecked);
+                var search = (TextBox)view.FindName("SaveHistorySearchTextBox")!;
+                Assert.Same(search, Keyboard.FocusedElement);
+                view.Width = 760;
+                view.ApplyResponsiveLayout(760, 380);
+                PumpLayout(window);
+                toggle.IsChecked = false;
+                Assert.Same(search, Keyboard.FocusedElement);
+                view.Width = 390;
+                view.ApplyResponsiveLayout(390, 380);
+                PumpLayout(window);
+                Assert.True(toolbar.IsVisible);
+                Assert.Same(search, Keyboard.FocusedElement);
+                toggle.Focus();
+                toggle.IsChecked = false;
+                state.Backups.Add(new BackupVersionDto { BackupId = "first" });
+                state.SetState("Ready", false, false);
+                PumpLayout(window);
+                Assert.False(toggle.IsVisible);
+                Assert.True(toolbar.IsVisible);
             }
             finally
             {
@@ -224,7 +427,14 @@ public sealed class R06EmptyStateBehaviorTests
         public int SaveTabIndex { get; set; }
         public ObservableCollection<BackupVersionDto> Backups { get; } = new ObservableCollection<BackupVersionDto>();
         public ObservableCollection<SavePathCandidateDto> SaveCandidates { get; } = new ObservableCollection<SavePathCandidateDto>();
-        public object? SelectedGame => null;
+        public object? SelectedGame { get; private set; } = new { Name = "测试游戏" };
+        public void SelectGame(object? game)
+        {
+            SelectedGame = game;
+            BackupPreview = new BackupPreviewDto();
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackupPreview)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedGame)));
+        }
         public object? SelectedBackup { get; set; }
         public object? SelectedCandidate { get; set; }
         public ICommand LoadDetailsCommand { get; }
@@ -243,12 +453,25 @@ public sealed class R06EmptyStateBehaviorTests
         public int RetryCount { get; private set; }
         public int ClearHistoryFiltersCount { get; private set; }
         public ICommand DetectPathsCommand { get; }
+        public ICommand PreviewBackupCommand { get; }
+        public BackupPreviewDto BackupPreview { get; private set; } = new BackupPreviewDto();
+        public object Snapshot { get; private set; } = new { LudusaviAvailable = false };
+        public void SetToolAvailable(bool available)
+        {
+            Snapshot = new { LudusaviAvailable = available };
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Snapshot)));
+        }
         public ICommand ClearBackupHistoryFiltersCommand { get; }
 
         public SavePageState()
         {
             LoadDetailsCommand = new TestCommand(() => RetryCount++);
             DetectPathsCommand = new TestCommand(() => { });
+            PreviewBackupCommand = new TestCommand(() =>
+            {
+                BackupPreview = new BackupPreviewDto { State = "Ready", Summary = "预计备份 1 个文件。" };
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BackupPreview)));
+            });
             ClearBackupHistoryFiltersCommand = new TestCommand(() =>
             {
                 ClearHistoryFiltersCount++;
@@ -301,6 +524,41 @@ public sealed class R06EmptyStateBehaviorTests
 
     private static string FindRepositoryRoot()
         => TestRepositoryContext.Root;
+
+    private static ButtonBase RetryButton(WorkspaceStatePresenter presenter) =>
+        Assert.IsAssignableFrom<ButtonBase>(presenter.Template.FindName("RetryButton", presenter));
+
+    private static void AssertBelowHeaders(DataGrid grid, FrameworkElement surface, ButtonBase? action = null)
+    {
+        Assert.True(surface.IsVisible, surface.Name);
+        var scroll = FindScroll(grid);
+        var headers = Assert.IsType<DataGridColumnHeadersPresenter>(
+            scroll.Template.FindName("PART_ColumnHeadersPresenter", scroll));
+        Assert.True(headers.ActualHeight > 0);
+        var bottom = headers.TranslatePoint(new Point(0, headers.ActualHeight), grid).Y;
+        var top = surface.TranslatePoint(new Point(), grid).Y;
+        Assert.True(top >= bottom + 8, $"{surface.Name}: top={top}, header bottom={bottom}");
+        if (action != null)
+        {
+            Assert.True(action.IsVisible);
+            var center = action.TranslatePoint(new Point(action.ActualWidth / 2, action.ActualHeight / 2), grid);
+            Assert.InRange(center.Y, bottom, grid.ActualHeight);
+            var root = Window.GetWindow(grid);
+            var hit = root.InputHitTest(grid.TranslatePoint(center, root)) as DependencyObject;
+            Assert.True(hit != null && (hit == action || action.IsAncestorOf(hit)), action.Name);
+        }
+    }
+
+    private static TextBlock? FindCountLabel(DependencyObject root)
+    {
+        if (root is TextBlock text && text.Text == "文件数") return text;
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var label = FindCountLabel(System.Windows.Media.VisualTreeHelper.GetChild(root, index));
+            if (label != null) return label;
+        }
+        return null;
+    }
 
     private static ScrollViewer FindScroll(DependencyObject root)
     {

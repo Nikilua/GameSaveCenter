@@ -624,7 +624,8 @@ public sealed class R23ProductionResourceStateBehaviorTests
                     Assert.Equal(2, tabs.SelectedIndex);
                     FlushLayout(window);
 
-                    PumpDispatcherFor(TimeSpan.FromMilliseconds(300));
+                    // A dispatcher timer can expire before WPF has advanced the animation clock.
+                    WaitForRenderedInterval(TimeSpan.FromMilliseconds(300), mode.ToString());
                     FlushLayout(window);
                     Assert.Equal(0, indicators[0].Opacity, 2);
                     Assert.Equal(0, indicators[1].Opacity, 2);
@@ -1645,6 +1646,31 @@ public sealed class R23ProductionResourceStateBehaviorTests
         window.UpdateLayout();
         window.Dispatcher.Invoke(DispatcherPriority.Render, new Action(() => { }));
         window.UpdateLayout();
+    }
+
+    private static void WaitForRenderedInterval(TimeSpan duration, string theme)
+    {
+        TimeSpan? first = null;
+        var elapsed = TimeSpan.Zero;
+        var frames = 0;
+        void OnRendering(object? sender, EventArgs args)
+        {
+            var now = ((RenderingEventArgs)args).RenderingTime;
+            first ??= now;
+            elapsed = now - first.Value;
+            frames++;
+        }
+
+        CompositionTarget.Rendering += OnRendering;
+        try
+        {
+            Assert.True(PumpDispatcherUntilFast(() => elapsed >= duration, TimeSpan.FromSeconds(3)),
+                $"Tab animation clock stalled in {theme}: {frames} frames, {elapsed.TotalMilliseconds:F0} ms rendered.");
+        }
+        finally
+        {
+            CompositionTarget.Rendering -= OnRendering;
+        }
     }
 
     private static void PumpDispatcherFor(TimeSpan duration)

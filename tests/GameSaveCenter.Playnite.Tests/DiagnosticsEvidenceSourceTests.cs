@@ -8,6 +8,32 @@ namespace GameSaveCenter.Playnite.Tests;
 public sealed class DiagnosticsEvidenceSourceTests
 {
     [Fact]
+    public void SyntheticSelectionRequiresTheSeededIdentityAndOmitsItFromTheReport()
+    {
+        var trace = new GameSaveCenter.Playnite.Diagnostics.RealHostUiAuditService.SyntheticSelectionTrace();
+        var id = Guid.NewGuid();
+        Assert.False(trace.Matches(null));
+        trace.Target = Guid.Empty;
+        Assert.False(trace.Matches(Guid.Empty.ToString()));
+        trace.Target = id;
+        Assert.False(trace.Matches("invalid"));
+        Assert.False(trace.Matches(Guid.NewGuid().ToString()));
+        Assert.True(trace.Matches(id.ToString("D").ToUpperInvariant()));
+        Assert.Null(trace.SelectedAfterRender);
+        Assert.False(trace.NeedsPassiveObservation);
+        trace.LibraryMatch = true;
+        Assert.True(trace.NeedsPassiveObservation);
+        trace.PickerMatch = true;
+        Assert.False(trace.NeedsPassiveObservation);
+        trace.PickerMatch = false;
+        trace.SelectedImmediately = false;
+        Assert.False(trace.NeedsPassiveObservation);
+        var report = Newtonsoft.Json.JsonConvert.SerializeObject(trace);
+        Assert.DoesNotContain(id.ToString(), report);
+        Assert.Contains("SelectedAfterRender", report);
+    }
+
+    [Fact]
     public void IsolatedHostAuditFailsClosedAndNeverShutsDownTheUserHost()
     {
         var root = FindRepositoryRoot();
@@ -88,6 +114,10 @@ public sealed class DiagnosticsEvidenceSourceTests
         Assert.Contains("playnite-process-without-top-level-window", hostScript);
         Assert.Contains("top-level-window-observed-ui-automation-not-confirmed", hostScript);
         Assert.Contains("SidebarAutomationFound", hostScript);
+        Assert.Contains("$playniteConfig.AccessibilityInterface = 1", hostScript);
+        Assert.Contains("::HelpTextProperty, 'GameSaveCenter'", hostScript);
+        Assert.Contains("::IsOffscreenProperty, $false", hostScript);
+        Assert.Contains("SidebarElementHelpText", hostScript);
         Assert.Contains("SkipInstallTests", hostScript);
         Assert.Contains("skipped-by-explicit-audit-switch", hostScript);
         Assert.Contains("Initialize-IsolatedPlayniteConfig", hostScript);

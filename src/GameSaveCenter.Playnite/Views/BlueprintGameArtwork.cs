@@ -36,6 +36,11 @@ namespace GameSaveCenter.Playnite.Views
         public GameStatusDto? Game { get => (GameStatusDto?)GetValue(GameProperty); set => SetValue(GameProperty, value); }
         public DashboardViewModel? Owner { get => (DashboardViewModel?)GetValue(OwnerProperty); set => SetValue(OwnerProperty, value); }
 
+        private static readonly DependencyPropertyKey ArtworkUnavailablePropertyKey = DependencyProperty.RegisterReadOnly(
+            nameof(ArtworkUnavailable), typeof(bool), typeof(BlueprintGameArtwork), new PropertyMetadata(false));
+        public static readonly DependencyProperty ArtworkUnavailableProperty = ArtworkUnavailablePropertyKey.DependencyProperty;
+        public bool ArtworkUnavailable => (bool)GetValue(ArtworkUnavailableProperty);
+
         internal event EventHandler? ArtworkContextChanged;
 
         internal bool HasLocalArtworkReference()
@@ -48,17 +53,25 @@ namespace GameSaveCenter.Playnite.Views
         }
 
         private readonly Rectangle previous = new Rectangle();
-        private readonly Rectangle current = new Rectangle();
+        private readonly Rectangle current = new Rectangle { RenderTransformOrigin = new Point(0.5, 0.5) };
+        private readonly ScaleTransform artworkScale = new ScaleTransform();
+        private string? presentedGame;
         private CancellationTokenSource? loading;
         private Window? host;
         private string? gameId;
         private int decodeWidth;
         private int generation;
 
-        public BlueprintGameArtwork()
+        private readonly Func<string, bool, string?>? resolveArtwork;
+
+        public BlueprintGameArtwork() : this(null) { }
+
+        internal BlueprintGameArtwork(Func<string, bool, string?>? resolveArtwork)
         {
+            this.resolveArtwork = resolveArtwork;
             IsHitTestVisible = false;
             Children.Add(previous);
+            current.RenderTransform = artworkScale;
             Children.Add(current);
             Loaded += (_, __) =>
             {
@@ -96,6 +109,15 @@ namespace GameSaveCenter.Playnite.Views
         private void OnHostStateChanged(object? sender, EventArgs e) => UpdateSource(false);
         private void OnSystemChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName != nameof(SystemParameters.HighContrast)
+                && e.PropertyName != nameof(SystemParameters.ClientAreaAnimation)) return;
+            if (!Dispatcher.CheckAccess())
+            {
+                if (!Dispatcher.HasShutdownStarted && !Dispatcher.HasShutdownFinished)
+                    Dispatcher.InvokeAsync(() => OnSystemChanged(null, e));
+                return;
+            }
+            if (!IsLoaded) return;
             if (e.PropertyName == nameof(SystemParameters.HighContrast)) UpdateSource(true);
             if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation) && !CanAnimate) StopFade();
         }
@@ -111,11 +133,14 @@ namespace GameSaveCenter.Playnite.Views
         private void StopFade()
         {
             current.BeginAnimation(OpacityProperty, null);
+            artworkScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            artworkScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
             previous.Fill = null;
         }
 
         private void ClearArtwork()
         {
+            SetValue(ArtworkUnavailablePropertyKey, false);
             generation++;
             loading?.Cancel();
             loading = null;
@@ -125,11 +150,28 @@ namespace GameSaveCenter.Playnite.Views
             gameId = null;
         }
 
+        internal static int DecodeWidth(double width, double scale)
+            => (int)Math.Min(AsyncThumbnailLoader.MaximumDecodeDimension, Math.Ceiling(width * scale / 128) * 128);
+
+        internal Rect CoverViewport { get; set; } = new Rect(0, 0, 1, 1);
+
+        private Rect GetViewport(bool cover) => cover ? CoverViewport : new Rect(0, 0, 1, 1);
+
+        internal ImageBrush CreateBrush(ImageSource image, bool cover)
+            => new ImageBrush(image)
+            {
+                // The banner reserves a wide slot. Cropping a portrait to fill it loses faces and titles.
+                Stretch = cover && CoverViewport.Width < 1 && image.Width <= image.Height
+                    ? Stretch.Uniform : Stretch.UniformToFill,
+                AlignmentX = cover && CoverViewport.Width < 1 ? AlignmentX.Center : AlignmentX.Right,
+                Viewport = GetViewport(cover)
+            };
+
         private async void UpdateSource(bool refresh)
         {
             var owner = Owner;
             var id = Game?.PlayniteId;
-            if (owner == null || string.IsNullOrWhiteSpace(id) || !IsLoaded || !IsVisible || ActualWidth <= 0 ||
+            if ((owner == null && resolveArtwork == null) || string.IsNullOrWhiteSpace(id) || !IsLoaded || !IsVisible || ActualWidth <= 0 ||
                 host?.WindowState == WindowState.Minimized || SystemParameters.HighContrast ||
                 AdaptiveThemePaletteFactory.GetHighContrastActive(this))
             {
@@ -137,9 +179,14 @@ namespace GameSaveCenter.Playnite.Views
                 return;
             }
 
-            var pixels = (int)Math.Min(2048, Math.Ceiling(ActualWidth * VisualTreeHelper.GetDpi(this).DpiScaleX / 128) * 128);
+            var pixels = DecodeWidth(ActualWidth, VisualTreeHelper.GetDpi(this).DpiScaleX);
             if (!refresh && gameId == id && decodeWidth == pixels) return;
-            if (gameId != id) ClearArtwork();
+            if (gameId != id)
+            {
+                ClearArtwork();
+                if (presentedGame != id) presentedGame = null;
+                SetValue(ArtworkUnavailablePropertyKey, true);
+            }
             gameId = id;
             decodeWidth = pixels;
             var request = ++generation;
@@ -149,30 +196,54 @@ namespace GameSaveCenter.Playnite.Views
             loading = source;
             try
             {
+                // A game change can arrive on the UI thread outside a dispatcher callback.
+                // Enter its synchronization context before awaiting background decoding.
+                if (!(SynchronizationContext.Current is System.Windows.Threading.DispatcherSynchronizationContext))
+                {
+                    await System.Windows.Threading.Dispatcher.Yield();
+                    if (request != generation || source.IsCancellationRequested) return;
+                }
+
                 var first = Source == BlueprintArtworkSource.CoverOnly ? 1 : 0;
                 var count = Source == BlueprintArtworkSource.BackgroundOnly ? 1 : 2;
                 for (var index = first; index < count; index++)
                 {
-                    var path = owner.GetLibraryArtwork(id!, cover: index == 1);
+                    var path = resolveArtwork != null
+                        ? resolveArtwork(id!, index == 1)
+                        : owner!.GetLibraryArtwork(id!, cover: index == 1);
                     if (path == null) continue;
                     var image = await AsyncThumbnailLoader.LoadAsync(path, pixels, source.Token, preserveSourceSize: true);
                     if (request != generation || source.IsCancellationRequested || gameId != id) return;
                     if (image == null) continue;
-                    if ((current.Fill as ImageBrush)?.ImageSource == image) return;
+                    SetValue(ArtworkUnavailablePropertyKey, false);
+                    // A library edit can reuse the same cached bitmap in a different crop.
+                    var isCover = index == 1;
+                    if (current.Fill is ImageBrush existing && existing.ImageSource == image &&
+                        existing.Viewport == GetViewport(isCover)) return;
                     previous.Fill = current.Fill;
-                    current.Fill = new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Right };
+                    current.Fill = CreateBrush(image, isCover);
                     SetValue(HasVisibleArtworkPropertyKey, true);
-                    if (!CanAnimate) { StopFade(); return; }
-                    var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Slow))
+                    var changedGame = presentedGame != id;
+                    presentedGame = id;
+                    if (!CanAnimate || !changedGame) { StopFade(); return; }
+                    var fade = new DoubleAnimation(0, 1, GscMotion.GetDuration(this, GscMotion.MotionDurationKind.Normal))
                     {
                         EasingFunction = GscMotion.CreateEaseOut(),
                         FillBehavior = FillBehavior.Stop
                     };
                     fade.Completed += (_, __) => { if (request == generation) StopFade(); };
+                    var settle = new DoubleAnimation(1.04, 1, fade.Duration)
+                    {
+                        EasingFunction = GscMotion.CreateEaseOut(),
+                        FillBehavior = FillBehavior.Stop
+                    };
+                    artworkScale.BeginAnimation(ScaleTransform.ScaleXProperty, settle);
+                    artworkScale.BeginAnimation(ScaleTransform.ScaleYProperty, settle);
                     current.BeginAnimation(OpacityProperty, fade, HandoffBehavior.SnapshotAndReplace);
                     return;
                 }
                 current.Fill = null;
+                SetValue(ArtworkUnavailablePropertyKey, true);
                 SetValue(HasVisibleArtworkPropertyKey, false);
             }
             catch (OperationCanceledException) when (source.IsCancellationRequested) { }

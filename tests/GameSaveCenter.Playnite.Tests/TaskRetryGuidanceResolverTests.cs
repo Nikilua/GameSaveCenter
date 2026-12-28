@@ -23,6 +23,21 @@ public sealed class TaskRetryGuidanceResolverTests
         Assert.Contains(nextStep, guidance);
     }
 
+    [Theory]
+    [InlineData("BackupAll", TaskState.Failed, "全库备份", "已成功的游戏")]
+    [InlineData("mediaInbox", TaskState.Cancelled, "共享来源", "云端上传")]
+    [InlineData("MediaSync", TaskState.Failed, "该游戏", "云端上传")]
+    public void RetryGuidanceNamesTheActualResubmissionScope(string type, TaskState state, string scope, string impact)
+    {
+        var task = new TaskStatusDto { TaskType = type, State = state };
+        var guidance = TaskRetryGuidanceResolver.Resolve(task, true);
+        Assert.Contains(scope, guidance);
+        Assert.Contains(impact, guidance);
+        Assert.Contains("不支持安全重试", TaskRetryGuidanceResolver.Resolve(task, false));
+        task.ErrorCode = "RCLONE_NETWORK_FAILED";
+        Assert.Contains("网络或远端暂不可达", TaskRetryGuidanceResolver.Resolve(task, true));
+    }
+
     [Fact]
     public void UnknownCloudFailureDoesNotEncourageBlindResubmission()
     {

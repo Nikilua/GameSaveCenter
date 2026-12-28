@@ -19,6 +19,57 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("R11SaveWpf")]
 public sealed class P1HistoryFirstScreenBehaviorTests
 {
+    [Theory]
+    [InlineData(typeof(SaveCenterView), "SaveHistoryPageScrollViewer", "SaveHistoryGrid")]
+    [InlineData(typeof(MediaCenterView), "MediaCurrentPageScrollViewer", "MediaGrid")]
+    [InlineData(typeof(TaskCenterView), "TaskPageScrollViewer", "TaskGrid")]
+    public void WorkspaceFitsOnFirstNavigationWithoutAWindowResize(Type pageType, string viewerName, string gridName)
+    {
+        RunSta(() =>
+        {
+            var window = new Window
+            {
+                Width = 1000, Height = 802, WindowStyle = WindowStyle.None,
+                ShowInTaskbar = false, ShowActivated = false
+            };
+            try
+            {
+                window.Show();
+                FrameworkElement view;
+                Action<double, double> layout;
+                if (pageType == typeof(MediaCenterView))
+                {
+                    var media = new MediaCenterView();
+                    ((TabControl)media.FindName("MediaTabControl")).SelectedIndex = 1;
+                    view = media;
+                    layout = media.ApplyResponsiveLayout;
+                }
+                else if (pageType == typeof(TaskCenterView))
+                {
+                    var tasks = new TaskCenterView();
+                    view = tasks;
+                    layout = tasks.ApplyResponsiveLayout;
+                }
+                else
+                {
+                    var saves = new SaveCenterView();
+                    view = saves;
+                    layout = saves.ApplyResponsiveLayout;
+                }
+                window.Content = view;
+                layout(window.ActualWidth, window.ActualHeight);
+                Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                window.UpdateLayout();
+                var page = (ScrollViewer)view.FindName(viewerName);
+                var grid = (FrameworkElement)view.FindName(gridName);
+                Assert.True(page.ViewportHeight > 0);
+                Assert.InRange(page.ScrollableHeight, 0, 2);
+                Assert.InRange(grid.ActualHeight, page.ViewportHeight * 0.6, page.ViewportHeight);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void NormalSelectionIsNotAStaleDraftButRealPreviewStillInvalidates()
     {
@@ -173,7 +224,7 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 Settle(window, view);
                 Assert.False(frame.IsVisible || close.IsVisible || compactOpen.IsVisible);
                 Assert.True(open.IsVisible);
-                Assert.Same(open, Keyboard.FocusedElement);
+                Assert.True(Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(original)).IsKeyboardFocusWithin);
                 Assert.Same(original, grid.SelectedItem);
                 Assert.True(grid.ActualWidth > widthWithInspector);
 
@@ -191,7 +242,7 @@ public sealed class P1HistoryFirstScreenBehaviorTests
                 Settle(window, view);
                 Assert.True(escape.Handled);
                 Assert.False(frame.IsVisible);
-                Assert.Same(open, Keyboard.FocusedElement);
+                Assert.True(Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(original)).IsKeyboardFocusWithin);
                 Assert.Same(original, grid.SelectedItem);
 
                 grid.SetCurrentValue(DataGrid.SelectedItemProperty, state.Backups[1]);

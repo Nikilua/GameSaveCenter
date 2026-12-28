@@ -10,6 +10,24 @@ namespace GameSaveCenter.Playnite.ViewModels;
 /// </summary>
 internal static class ActionAvailabilityHints
 {
+    public static string BackupAll(bool hasGames, bool hasMatch, bool ludusaviAvailable, bool isBusy)
+    {
+        if (isBusy) return "正在处理其他操作，请稍后再试。";
+        if (!hasGames) return "游戏库为空。请在 Playnite 中添加游戏，再刷新游戏列表。";
+        if (!ludusaviAvailable) return "备份工具不可用。请在设置中检查 Ludusavi 可执行文件路径。";
+        if (!hasMatch) return "没有游戏匹配存档规则。请先选择游戏，再到存档中心的“路径与校验”检查存档路径。";
+        return "备份整个游戏库中已匹配存档规则的游戏。";
+    }
+
+    public static string Backup(GameStatusDto? game, bool ludusaviAvailable, bool isBusy, bool preview)
+    {
+        if (isBusy) return "正在处理其他操作，请稍后再试。";
+        if (game == null) return "请先在页面顶部选择游戏。";
+        if (!ludusaviAvailable) return "备份工具不可用。请在设置中检查 Ludusavi 可执行文件路径。";
+        if (!game.LudusaviMatched) return "当前游戏尚未匹配存档规则。请到存档中心的“路径与校验”检查存档路径。";
+        return preview ? "只扫描当前游戏本次备份范围，不创建归档。" : "只备份当前选中的游戏。";
+    }
+
     public static string Restore(bool hasGame, bool hasBackup, bool ludusaviAvailable, bool isBusy)
     {
         if (isBusy)

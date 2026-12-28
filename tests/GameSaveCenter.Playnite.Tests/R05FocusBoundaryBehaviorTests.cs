@@ -106,8 +106,10 @@ public sealed class R05FocusBoundaryBehaviorTests
         });
     }
 
-    [Fact]
-    public void DashboardConfirmationKeepsTabFocusInsideAndRestoresItsTriggerAfterClose()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DashboardConfirmationKeepsTabFocusInsideAndRestoresItsTriggerAfterClose(bool browserWasOpen)
     {
         RunSta(() =>
         {
@@ -127,7 +129,8 @@ public sealed class R05FocusBoundaryBehaviorTests
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(16)
             };
-            Panel.SetZIndex(trigger, 50);
+            // The minimal fixture omits the production mask's ZIndex. Keep the
+            // synthetic trigger behind it, as it would be in the dashboard.
             dialogHost.Children.Insert(0, trigger);
             var card = (Border)dashboard.FindName("DialogCard")!;
             var cancel = (Button)dashboard.FindName("DialogCancelButton")!;
@@ -155,6 +158,8 @@ public sealed class R05FocusBoundaryBehaviorTests
                 Assert.True(trigger.Focus());
                 Assert.Same(trigger, Keyboard.Focus(trigger));
 
+                var triggerPoint = trigger.TranslatePoint(new Point(80, 18), dialogHost);
+                Assert.True(IsDescendantOf(dialogHost.InputHitTest(triggerPoint), trigger));
                 var reducedMotionRequest = new UiConfirmationEventArgs("确认", "合成测试", "继续", "取消", true);
                 RaiseConfirmationRequest(dashboard, plugin, reducedMotionRequest);
 
@@ -162,6 +167,16 @@ public sealed class R05FocusBoundaryBehaviorTests
                 Assert.True(WaitFor(host, () => ReferenceEquals(Keyboard.FocusedElement, cancel)));
                 Assert.Equal(Visibility.Visible, overlay.Visibility);
                 Assert.Same(cancel, Keyboard.FocusedElement);
+                Assert.Same(overlay, dialogHost.InputHitTest(triggerPoint));
+                foreach (var button in new[] { cancel, confirm })
+                {
+                    var middle = button.ActualHeight / 2;
+                    foreach (var x in new[] { 2, button.ActualWidth / 2, button.ActualWidth - 2 })
+                    {
+                        var point = button.TranslatePoint(new Point(x, middle), dialogHost);
+                        Assert.True(IsDescendantOf(dialogHost.InputHitTest(point), button));
+                    }
+                }
 
                 Assert.True(cancel.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
                 Assert.Same(confirm, Keyboard.FocusedElement);
@@ -183,6 +198,9 @@ public sealed class R05FocusBoundaryBehaviorTests
                 typeof(DashboardView).GetField("ProductionShellView", BindingFlags.Instance | BindingFlags.NonPublic)!
                     .SetValue(dashboard, new AcrylicProductionShellView());
                 Assert.True(trigger.Focus());
+                var browserOpen = typeof(DashboardView).GetField("compactGameBrowserOpen",
+                    BindingFlags.Instance | BindingFlags.NonPublic)!;
+                browserOpen.SetValue(dashboard, browserWasOpen);
                 var escapeRequest = new UiConfirmationEventArgs("确认", "合成测试", "继续", "取消", true);
                 RaiseConfirmationRequest(dashboard, plugin, escapeRequest);
                 Assert.True(WaitFor(host, () => ReferenceEquals(Keyboard.FocusedElement, cancel)));
@@ -191,7 +209,10 @@ public sealed class R05FocusBoundaryBehaviorTests
                 typeof(DashboardView).GetMethod("OnPreviewKeyDown", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)!
                     .Invoke(dashboard, new object[] { dashboard, escape });
                 Assert.True(escape.Handled);
+                Assert.True(escapeRequest.Completion.Task.IsCompleted);
                 Assert.False(escapeRequest.Completion.Task.Result);
+                Assert.Equal(browserWasOpen, (bool)browserOpen.GetValue(dashboard)!);
+                browserOpen.SetValue(dashboard, false);
                 Assert.True(WaitFor(host, () => ReferenceEquals(Keyboard.FocusedElement, trigger)));
 
                 animationsEnabled = true;
@@ -207,6 +228,7 @@ public sealed class R05FocusBoundaryBehaviorTests
 
                 cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.Equal(Visibility.Visible, overlay.Visibility);
+                Assert.Same(overlay, dialogHost.InputHitTest(triggerPoint));
                 Assert.True(IsDescendantOf(Keyboard.FocusedElement, overlay));
                 // A second click and a new request during the exit must not turn the
                 // already-cancelled decision into confirmation or replace its content.
@@ -220,6 +242,7 @@ public sealed class R05FocusBoundaryBehaviorTests
                 Assert.True(WaitFor(host, () =>
                     overlay.Visibility == Visibility.Collapsed
                     && ReferenceEquals(Keyboard.FocusedElement, trigger)));
+                Assert.True(IsDescendantOf(dialogHost.InputHitTest(triggerPoint), trigger));
                 Assert.False(animatedRequest.Completion.Task.Result);
             }
             finally

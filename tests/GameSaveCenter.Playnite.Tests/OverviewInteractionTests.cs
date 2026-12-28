@@ -42,7 +42,7 @@ public sealed class OverviewInteractionTests
                 {
                     WorkerHealthy = true,
                     ManagedGames = 1,
-                    LudusaviAvailable = matched,
+                    LudusaviAvailable = true,
                     Games = new List<GameStatusDto>
                     {
                         new GameStatusDto { LudusaviMatched = matched }
@@ -109,7 +109,7 @@ public sealed class OverviewInteractionTests
     [Theory]
     [InlineData(680d, 0, 1, 2)]
     [InlineData(744d, 1, 0, 1)]
-    [InlineData(1280d, 1, 0, 1)]
+    [InlineData(1280d, 0, 1, 2)] // 双栏时优先事项只占页面的三分之一。
     public void PriorityHeroKeepsItsPrimaryActionOutOfTheTitleColumn(
         double width,
         int expectedActionColumn,

@@ -1438,6 +1438,12 @@ namespace GameSaveCenter.Playnite.Settings
         // local palette and WPF-UI resources. Keep only the latest settings state pending.
         private void QueueAdaptiveThemeUpdate()
         {
+            // SystemParameters is process-wide. Even IsLoaded belongs to this view's dispatcher.
+            if (!Dispatcher.CheckAccess())
+            {
+                BeginUiSafely(QueueAdaptiveThemeUpdate, DispatcherPriority.Background);
+                return;
+            }
             if (!IsLoaded || adaptiveThemePending) return;
             adaptiveThemePending = true;
             if (BeginUiSafely(() =>

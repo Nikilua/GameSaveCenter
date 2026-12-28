@@ -33,6 +33,17 @@ try {
     $profilePath = Join-Path $testRoot 'profile with spaces'
     $profile = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $repoRoot -UserDataDir $profilePath
     Assert-True $profile.Created 'A new empty profile should receive an audit marker.'
+    Assert-True (-not (Test-Path (Join-Path $profilePath 'config.json'))) 'Ordinary profile initialization must not change host settings.'
+    $uiPath = Join-Path $testRoot 'fresh ui profile'
+    $uiProfile = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $repoRoot -UserDataDir $uiPath -PrepareForUiVerification
+    $uiConfigPath = Join-Path $uiProfile.Path 'config.json'
+    $uiConfig = Get-Content -LiteralPath $uiConfigPath -Raw | ConvertFrom-Json
+    Assert-True ($uiConfig.FirstTimeWizardComplete -and $uiConfig.AccessibilityInterface -eq 1) 'The UI test profile must open the accessible dashboard host.'
+    Assert-True ($uiConfig.DatabasePath -eq (Join-Path $uiPath 'library') -and $uiConfig.AutoBackupEnabled -eq $false) 'The verification library must stay local to its profile.'
+    $uiConfig.AccessibilityInterface = 0
+    $uiConfig | ConvertTo-Json | Set-Content -LiteralPath $uiConfigPath
+    $null = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $repoRoot -UserDataDir $uiPath -PrepareForUiVerification
+    Assert-True ((Get-Content -LiteralPath $uiConfigPath -Raw | ConvertFrom-Json).AccessibilityInterface -eq 0) 'Reopening must not rewrite existing settings.'
     Assert-True (Test-Path -LiteralPath $profile.MarkerPath -PathType Leaf) 'The audit marker should be written under the profile root.'
 
     $reopened = Initialize-GscIsolatedPlayniteProfile -RepositoryRoot $repoRoot -UserDataDir $profilePath

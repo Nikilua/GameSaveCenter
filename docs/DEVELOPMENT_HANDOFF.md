@@ -1,4 +1,8 @@
-## 当前继续点（2026-12-14 Task18 40×20 候选）
+# GameSaveCenter 开发交接
+
+产品体验分支按[验收计划](design/PRODUCT_EXPERIENCE.md)接续。先核对当前分支、上游和最近提交，再查[工作日志](ai/WORKLOG.md)中的跨会话事项。以下历史记录中的待办和验证结果仅适用于对应版本。
+
+## 历史继续点（2026-12-14 Task18 40×20 候选）
 
 最新产品候选位于 `main`，上游 `origin/main`。日历圆点共享偏移已是X=-32/Y=12（右40/上20 DIP）。cc63根入口因R11错误检查“底边20 DIP”失败；测试已修正为检查右40/顶部20及至少1 DIP底边，SDK8定向5/5和render-qa通过。不要跳过剩余测试：下一步只暂存本批测试与文档，按中文风格提交并push；在该提交SHA运行根目录 `GameSaveCenter-一键构建安装运行.cmd`（确认调用`GameSaveCenter-Run.cmd`），等完整exit 0并核对发布/ZIP/PEXT/隔离安装/六程序集/Playnite/Worker私有管道及TRX计数，同时跟踪该SHA工作流基线、SDK10两个job到success。成功安装后用Windows-MCP快速检查深浅主题、当前日标记、窄窗/键盘/减少动效，自己完成任何Playnite首次配置向导；若当前屏仍黑帧，记录宿主缺口并继续可执行的1–3或其它视觉批次。Task15按钮沿用唯一9项合成实机图，Task13最后。
 
@@ -55,7 +59,7 @@ Windows-MCP在Task18隔离profile内看到了当前SHA日历和Worker正常状�
 
 下一步执行Task1–3：创建独立的合成profile/Worker数据/pipe，补足同名游戏差异、备份数据操作和后台GameStopped新档提示。先核对旧[Task1–3唯一README](design/reviews/ui-comfort-20261127/evidence/task-01-03-current-host-a457-20261210/README.md)，只复用未变化产品源的门禁证据，不沿用ID不匹配或无数据的旧宿主结论。用户真实库/账号/存档不触碰。
 
-# 最新接续：Round 6 C05进度列裁切修复（2026-11-16）
+## 历史接续：Round 6 C05进度列裁切修复（2026-11-16）
 
 此前产品候选 `9880c81be09365d02b9335a633be95506095c8d9`、最终门禁Harness SHA `15f82b650fde8cbe370a48f8fbd6ba8978bf4dc3` 的结果仍是Round6旧候选记录。新增C05确认任务表进度数字被右侧单元格边界裁切，已修复生产列宽并增加定向WPF回归与同数据证据。修复提交 `1b462d7302d90d5bdbd3195fbf64d7a2e2d22c06` 已通过本地两种完整入口及精确SHA GitHub双SDK jobs；门禁身份见[C05证据](design/ui-redesign-round6-20261113/evidence/C05-task-progress-20261116/README.md)。
 
@@ -245,116 +249,6 @@ U04-05～08现按冻结源`5c0c57b06aed27dc46c41ef3d655ec20dafa5ec7`记录：完
 
 Computer Use依仓库Skill使用node_repl/@oai/sky，本轮初始化返回kernel assets路径不存在(os error 3)，此前也出现同错；停止自动化。插件可视页面/外部UIA/物理输入DPI未验，相关项继续标代码完成待验收；真实恢复、媒体删除、云写入未执行。required-check接口下一步为有权限维护者执行`gh api repos/Nikilua/GameSaveCenter/branches/main/protection/required_status_checks`。
 
-## 2026-10-29 U09-01补U04-06/08中断与复用对照
-
-两侧历史生产src逐字节核对未改，SDK8.0.423单节点编译退出0（NU1900网络审计警告保留）。真实披露卡双主题：旧版中途禁用仍保留动画时钟，新版立即回到合法展开角度且无时钟；重新启用不重播。主题重应用前后都替换Transform，因此100次开合按主题完成后的新基准测量，两侧Header/Path/Transform身份均稳定，不虚构复用改善。最新20图及三轮CSV、源码与探针身份已归档；真实取消/窗口失活、Playnite及物理输入DPI仍待验，当前生产源码未改，U09-01保持进行中。
-
-## 2026-10-29 U09 Worker soak失败待定因
-
-2c4ad8c3冻结中文根链在Worker原子移动时访问拒绝，退出1：Core157 pass、Worker400 pass/1 fail，未进入Playnite测试、独立build.cmd及新安装。原夹具已清理且异常缺少路径；同DLL同临时目录定向1/1通过，不能宣称根因已修复。只补路径/轮次/属性/HRESULT诊断，原异常继续抛出，未重试或放宽门禁。补诊断后完整Worker400 pass/1动态Named Pipe受限skip/0 fail，该skip不计通过。生产源码未改；新候选仍需冻结完整链及双SDK CI。当前5已满足、71代码完成待验收、3进行中、1远端待验。
-
-## 2026-10-29 U09渲染帧取样修正候选
-
-392854b3完整根链通过对话框类后，R08首次hover未采到中间值，退出1；局部1445 pass/1 fail/19 skip，独立build.cmd未启动。改用Rendering回调观察实际计算帧，保留原谓词、500/250ms超时及已有fixture时长；finally回收事件/timer，宿主补UIA名称。SDK8类4/4、0 skip，进入/退出/重入2/2/3帧、重置0。本轮未复现旧失败，不宣称已证明唯一根因；生产源码与392/388相同。新候选仍须独立冻结全链及双SDK CI，旧失败不擦除。当前5已满足、71代码完成待验收、3进行中、1远端待验。
-
-## 2026-10-29 U09对话框计时断言修正候选
-
-388c46ea中文根链退出1，失败于R08对话框进入动画的UTC耗时下限；局部1440 pass/1 fail/19 skip（73/155 WPF类），独立build.cmd未启动。原失败缺少实际耗时，未确定唯一根因。只把测试经过时间/1500ms期限改用Stopwatch，保留100ms下限与所有断言/skip，增加1秒资源校验和双时钟诊断；为宿主补UIA名称。最终类3/3、0 skip。生产源码与388相同，不重做已有394图Render QA；新测试候选仍须提交后冻结全链及双SDK CI，不以旧通过或定向通过冒充。当前5已满足、71代码完成待验收、3进行中、1远端待验。
-
-## 2026-10-29 U04页签提示条避让与状态保持候选
-
-U09-01补齐U04-01/04/07原始生产快照的同数据双主题图与实际时间采样，发现提示条覆盖标题；当前e6基线的共同坐标几何断言也准确失败。共享Redesign模板将提示条移入既有左留白，保留旧7×16 DIP测量下限，内部页签也保留至少3 DIP读区间距；禁用0.42透明度改在共同视觉根层生效，保持旧整体变暗而不令提示条全亮。新增状态回归先捕获初版透明度偏差，再修正。最终聚焦2/2、完整R23类12/12、0 skip；源码校验通过，生产26 XAML静态0 error，最新Render QA394图/0 PROBLEM/退出0。前后样图已复核。本候选仍未提交冻结及跑自身完整门禁，不能以e6通过替代。
-
-此前e6e7f3b9冻结中文根链和独立build.cmd均退出0，各1961 pass/58既有skip；六个安装DLL与PEXT字节一致，Playnite新进程及加载日志已核。run40851428895的SDK8 job123371589585及SDK10 job123371590197均success，三artifact同SHA与digest已归档。两轮重建补测分配约8.88GB，比未优化后快照低29.1%，比历史前快照低20.2%；不代表实体输入/呈现帧，也不替代缺失的U00原始基线。旧Q06间歇失败仍不作唯一根因断言。
-
-新候选提交后必须重新冻结跑中文根链、独立build.cmd与双SDK CI；真实宿主/物理输入DPI及required-check既有403边界保留，不重复权限拒绝。当前5已满足、71代码完成待验收、3进行中、1远端待验；U09-01其它批次配对、U09-04实际宿主性能和U09-05新源门禁仍未结项。已删除470张本阶段旧PNG，保留当前394图、有效配对、全部TRX/日志及未知文件，哈希/字节/空间清单已归档。
-
-## 2026-10-29 U09主题资源发布优化候选
-
-性能拆分确认主题重应用是主成本（前10.572GB、后11.754GB）；新增DynamicResource回归旧代码4/4失败，证实每次2～3次重复通知。生产管线改为无宿主字典归并后逐键发布最终值；修复首版漏空值导致的高对比阴影回归，七个可空效果键显式保留。最终五类150 pass/0 fail，39既有撤销架构skip；源码与WPF静态通过（0 error），补建真实Worker后render-qa退出0、394图、0 PROBLEM。缺构建身份/缺Worker和首版高对比失败均归档，没有改断言或门禁。此为候选，尚未性能复测或冻结全链/双SDK CI；U09-04/05保持进行中，Q06间歇失败不宣称已修复。当前5已满足、71代码完成待验收、3进行中、1远端待验。
-
-## 2026-10-29 U09性能重建补测发现分配回退
-
-固定Fake时钟的历史0447237a→acebe07d生产快照，双主题七页1040×700 DIP、70周期297操作、30秒settle，前/后/后/前四轮及一对逐页诊断均退出0。后快照活动期托管分配约12.52GB，前约11.12GB，稳定增加约12.58%；七页都增加，任务页增量最大。U09-04仍进行中，下一步拆分主题资源重应用与布局成本；不能把Rendering回调间隔当物理呈现帧、把重建数据充当原始U00或把退出0充当性能通过。当前生产源码未改。Q06三次定向诊断通过但未复现旧失败，U09-05仍进行中；不追绿重跑整链。当前5已满足、71代码完成待验收、3进行中、1远端待验。
-
-## 2026-10-29 Q06按压恢复待诊断
-
-2d248548中文根链退出1：已通过媒体滚动类，但第30类Q06按钮五态的按压恢复断言失败；部分1321项为1302 pass/1 fail/18 skip，独立build.cmd未启动。失败TRX和根诊断已归档。仅给原断言补状态、缩放、覆盖层、焦点、窗口激活信息，所有谓词不变；一次有明确目的的定向复现通过，但未复现原失败，不能视为修复或完整链通过。下一步区分合成Space、原生捕获与焦点干扰，不无依据重跑整链。U09-05仍进行中，源码/完整链/CI门禁均不以旧通过替代。
-
-## 2026-10-29 U09-02/03媒体STA清理候选
-
-f1eb8f8f在C盘真实中文根链退出1：MediaInboxScrollBehaviorTests的WPF TextStore窗口移动回调跨STA访问导致宿主崩溃。该类没有发布用例结果，Sequence标记outputScale1.25未完成；已完成部分1227 pass/18 skip不能代表完整通过，独立build.cmd未启动。诊断及Sequence已用短路径归档。
-
-新增保留IME启用的真实TextBox生命周期回归，旧夹具因Dispatcher未关闭准确失败。仅在共享RunSta finally中于所有者线程InvokeShutdown，清理异常亦返回失败，未关闭IME或改滚动/锚点/虚拟化断言、三种输出缩放或skip。按正式隔离配置连续三轮7/7，共21/21、0 skip。缺失清理已被直接证明，旧崩溃唯一因果不作过度归因；新候选仍须中文根链、独立build.cmd及双SDK CI，U09-05继续进行中。
-
-## 2026-10-29 U09归档路径兼容修正
-
-隔离工作树首次检出因两批归档路径过长失败：长WPF类名在目录及TRX文件名重复。已改为每个run内trx/短编号.trx，清单保留原路径、原始SHA、旧副本SHA及新副本SHA；逐份校验测试名称/结果相同，文本仅归一换行及行尾空白。未修改Git全局配置、源码、workflow或SDK。首次检出失败不记构建通过；下一候选仍需完整链与双SDK CI。旧清理权限拒绝未重试，旧构建发现测试数据库后保留未删。
-
-## 2026-10-29 U04-02/03采样截止修正候选
-
-acebe07d中文根链SDK8.0.423退出0，157份TRX为1955 pass/58既有skip，六个安装DLL与PEXT逐字节相同；新宿主进程68964及14:07:12日志确认加载GameSaveCenter0.6.73，但未验真实页面或运行时模块SHA。独立build.cmd在第75类R08 hover重新进入未采到中间帧失败（局部1463项：1443 pass/1 fail/19 skip），完整交付门禁未通过；原始诊断归档，未追绿重跑旧链。
-
-新增有限Render队列复现：旧1ms采样截止等到40次Render全部结束才返回，准确失败。仅将测试采样截止计时器改为Send优先级，保留生产时长、所有原断言、超时和skip。三轮直接运行12/12断言通过，但额外Test AppDomain有既有COM卸载异常，日志保留、不记为无异常门禁；按仓库正式DisableAppDomain=true复核4/4、0 skip且无该异常。此复现证明采样器可被饿死，旧hover失败未记录迟到耗时，不宣称回溯了唯一根因。
-
-生产资源未改。新候选提交后须重新完整构建安装链、独立build.cmd和双SDK CI；D盘空间不足时以同SHA的C盘隔离工作树执行，不降低空间预算或替换SDK，不重试旧权限拒绝。当前5项已满足、71项代码完成待验收、3项进行中、1项远端待验；U09-05重新进行中，U09-01其它配对及U09-04重建补测继续。required-check名单仍按既有403远端待验，不复探。
-
-## 2026-10-29 U03-04禁用原生文字修正候选
-
-清理说明：当前保留SDK位于 .tmp/round5-u09-01-03/dotnet-sdk8；已删除逐文件SHA相同的旧SDK副本、四份已由cd062531构建1a593ccc替代的Round5输出及四份过期渲染副本。旧文字中的当前输出仅代表当时状态，现以本条和清理清单为准。原始失败诊断、最新包/构建与当前审计继续保留；D盘由约2.32GB恢复至4.33GB，未降低门禁。
-
-历史同状态对照发现共享TextBox只改变PART_ContentHost附加Foreground，原生编辑文字仍读取控件Foreground；新增实际属性断言在修改前准确失败（预期#FF9AA4B5、实际#FFF2F4F8）。共享模板改为设置TextBox本身Foreground，沿原TemplateBinding传给内容宿主；补重新启用恢复主文字色断言，错误描边/HelpText和尺寸语义保留。
-
-SDK8.0.423 Release定向8/8、0 skip；首次扩展运行因未传构建身份导致6个源码测试被门禁拦截，补真实HEAD元数据后通过，失败TRX保留。双主题同状态图片已检查；源码校验、XAML26/26、WPF静态42文件/0 errors（既有26 warning/179 info）及完整Render QA394 PNG/0 PROBLEM/exit0通过。当前为源码候选；提交冻结后还须本候选中文根入口完整链、独立build.cmd及双SDK CI，不能沿用cd062531通过结果。真实Playnite、实体输入/IME/UIA及物理DPI继续待验。
-
-## 2026-10-29 U09-01补U03-04/05输入状态对照
-
-重建f59fe4c8→d1fc1308（实际父88e1e8f3与f59生产src树相同），Fake固定UTC且源码相同，src逐文件与ZIP核对未改。SDK8.0.423 Release Worker/Harness及探针重编译均0警告0错误，两侧原RunThemeQa补充矩阵0 problems/exit0；双主题六种输入组合尺寸均480×42，After错误HelpText可读，输入探针两版均exit0。v1说明文字资源键错误导致标签不可见，v2已修正探针并保留首轮诊断；两侧双主题状态图及任务/媒体搜索页图已保存。
-
-视觉复核发现禁用态原生文字仍接近启用态主文字色；现有“PART_ContentHost附加Foreground”断言不能证明原生编辑文字实际前景色。本批只补历史证据，不将这一点记为验收通过，下一批核查当前共享TextBox。未改当前生产源码；真实Playnite、实体输入/IME/UIA及物理DPI仍待验，U09-01保持进行中。
-
-## 2026-10-29 U09-01补U02-05/06圆角与线宽对照
-
-以已归档504562a7为前图（与实际父提交3f710530的src树相同），重建417bed51圆角/裁切与f59fe4c8线宽令牌两侧，分别保存两个变化边界。Fake源码无差异，时钟固定为2026-10-28T09:00:00Z；ZIP注释/哈希及src逐文件核对证明生产源码未改。两侧SDK8.0.423 Release Worker/Harness编译均0警告0错误，原RunThemeQa补充矩阵和四次双主题finesseprobe均exit0，矩阵0 problems。共享控件双主题图已视觉检查；线宽令牌收敛允许终态外观相同，不虚构视觉差异。
-
-本批只补历史静态证据，不改当前生产资源，不冒充完整Render QA、安装链或物理DPI验收。U02-07/08原批只有专项复核、无生产资源变化，继续引用其原行为证据。U09-01仍进行中，真实Playnite、实体输入/IME/UIA、U00性能原始基线及required-check权限边界保留。
-
-## 2026-10-29 U09-01补U02-01～04主题/状态对照
-
-原始813adb09→504562a7源码快照，Fake时间固定2026-10-28T09:00:00Z；实际父提交4448b718与813的src树完全相同。ZIP注释/哈希及src逐文件核对证明生产源码未改。两侧SDK8.0.423 Release编译0警告0错误，调用原RunThemeQa均exit0/0 problems，After双主题finesseprobe均exit0。此为补充主题矩阵，不冒充新完整394图Render QA或安装链。
-
-生产ListBox模板/容器样式的受控投影完整展示六状态，两主题共12行均实现；After图标前景色与对应语义资源一致。真实“最近访问”按钮验证卡片Visible、任务卡片Collapsed（实际是卡片切换，不是浮层）；两侧同数据卡片图展示普通图标由强调色改为次级文字色，命令为无业务副作用的夹具。初轮整页夹具未填充无关摘要，因此最终只捕获实际卡片，初轮状态CSV作为方法诊断保留。六状态和最近访问双主题均已视觉检查。
-
-历史“今日工作台”只存在原始源码对照，当前生产架构未回退。当前生产源码未改，物理DPI、高对比实机、Playnite、实体输入/IME/UIA及真实恢复/媒体删除/云端写入未验；不据此宣称性能验收。U09-01其它视觉批次仍缺配对，保持进行中。
-
-## 2026-10-29 U09-01补U01四项历史对照
-
-重建0447237a→7e61bba3→813adb09三个源码快照，分别补U01-01/02标题/混排及U01-05/06禁用文字/图标批次。Fake时间同为2026-10-28T09:00:00Z，生产wall-clock未改；src逐文件与原始ZIP核对未改。三侧SDK8.0.423 Release Worker/Harness编译均0警告0错误，各394 PNG；标题和禁用文字两侧完整Render QA exit0。最早Before因Sidebar rapid-toggle未收敛exit1，失败报告保留，未重跑追绿；它只用于静态前图，不记整体验证通过。
-
-六次原有finesseprobe双主题exit0；Shell标题和控件禁用态样图已视觉检查。42个页面/控件主题引用以内容哈希去重保存，包含存档、任务、媒体、工具、通知及Shell；两组变更边界分开记录。仓库Git报告会读取父仓库，历史身份以ZIP注释/哈希及源码核对证明。本批不改当前生产源码，不新增真实恢复/媒体删除/云写入；实际Playnite、物理DPI、缺失可选字体、实体输入/IME/UIA仍待验。U09-01其它视觉批次对照仍缺，保持进行中。
-
-## 2026-10-29 U09-01补U06-07/08候选表配对
-
-原始3ecacdc0→ac0afe72隔离快照，固定Fake数据UTC为2026-10-28T09:00:00Z；ZIP注释/哈希及src逐文件核对证明生产源码未改。SDK8.0.423 Release两侧编译0警告0错误，补充截图探针exit0。复用历史RenderTabs/SavePng路径，保存1040×700及3840×2160逻辑窗口双主题候选页前后配对；实际内容744×460与3544×1920。两主题窄窗表高310 DIP不变，高窗由560扩展至1664.67 DIP，8条同样本候选。主题、表格、详情和滚动区域已视觉检查。
-
-首两轮原生Window探针虽然尺寸断言通过，但图片有未呈现区域，因此不作为验收图；诊断CSV/示例图保留。复用原始独立Grid捕获后完整呈现，具体原生窗口/DPI根因未证明。本批只补静态候选页对照，不冒充新的完整394图Render QA、大列表性能或真实Playnite/物理4K验证。U06-08行为证据仍按原批次范围引用；U09-01其它批次配对仍缺，继续进行中。
-
-## 2026-10-29 U05-01/02动态时间采样补齐
-
-在原始前后源码隔离快照中加入同一诊断探针，通过生产NavigateTo和详情按钮采样；逐文件核对src/与原始git archive完全一致，未修改生产动画时长。两侧SDK8.0.423 Release编译0警告0错误、探针双主题exit0。CSV分开记录同步action_ms和返回后实际时间；调度目标不等于实际时间，包含布局/截图开销，不用于p95、长帧或累计分配验收。v1/v2方法诊断和首次页面进入数据保留。
-
-After双主题缓存页及详情进/退均采到中间透明度/位移，1600ms时归一并释放时钟；详情退出可见期间关闭命中，随后折叠。首入浅色页面因布局开销未充分采到中间帧，不隐去。已检查缓存页和详情退出指定时点截图。U09-01中的U05-01/02已具有同数据双主题静态配对及动态时间样本，整项仍因其它批次配对缺口进行中；真实Playnite、实体输入、物理DPI仍待验。
-
-## 2026-10-29 U09-01补U05-01/02历史配对
-
-从原始提交48f69413与237e993f重建隔离快照，ZIP注释SHA与文件哈希证明源码身份；仅Fake夹具时钟固定为2026-10-28T09:00:00Z，生产资源未改。两侧SDK8.0.423 Release Worker/Harness编译均0警告0错误，完整Render各394 PNG、0 PROBLEM、exit0。1040×700双主题任务页前后文件SHA相同，已视觉检查；每主题仅存一份图并由两侧引用。历史报告Commit字段沿父目录读取当前仓库，不能作为历史源码身份，详见新证据pair.json。
-
-首次快照渲染因未先编译Worker.exe导致4项SettingsState失败；补齐真实历史Worker编译依赖后通过，未改断言或校验。保留失败报告。该证据只补静态终态配对，不证明页面/详情动画中间状态；U09-01仍进行中，下一步补U05时间采样。历史快照仍在使用，后续归档核对后清理冗余渲染目录；未执行真实恢复/媒体删除/云端写入。
-
-## 2026-10-29 通知来源批次产物清理
-
-核对321份归档SHA全部一致后，仅删除本批`.tmp/round5-u07-05-source-20261029/`下10个明确目录，共323,762,007 bytes；路径边界、重解析链接及独占打开检查均通过，D盘前后实测增加330,719,232 bytes。保留标准根构建、根诊断、最新包、SDK及其它任务TRX/TestResults；清单见Round5通知来源证据`final-gates/cleanup.json`。U07-05代码完成待验收，U09-01配对/U09-04基线/U09-06保护名单边界继续保留。
-
 ## 2026-10-29 U07-05冻结候选门禁
 
 源码提交 `cd06253158c0e35d43de84e037548a764629749a` 已推送main。SDK8.0.423 Release中文根入口完整构建、测试、发布、打包、安装身份核验及启动调用退出0（run `20261028T235825476Z-d43f8012`）；独立 `scripts/build.cmd` 规范输出树全套退出0。两次各2013项、1955通过、0失败、58个既有skip（57个撤销架构断言、1个opt-in系统指针测试），skip不计通过。
@@ -380,34 +274,6 @@ SDK8.0.423 Release定向Worker通知13/13，Playnite通知/UIA 7/7；`validate-s
 键盘/焦点/通知/UIA候选组合SDK8.0.423为16/16、0 skip。R07失败根因是测试`SaveBannerContext`漏了`SaveTabIndex`，页签内容未选中；补属性并断言按钮实际可见、已排列、UIA Invoke后R07 5/5。组合和R07都需在修复提交精确SHA重跑。CI run40660226413的baseline job122721119895、SDK10 job122721119553都失败于该夹具断言；artifact身份见`evidence/U09-01-03/ci-failure.json`。推送修复后检查所有适用job及artifact，并读取任何新失败原始日志。
 
 MoveFocus轨迹和WPF UIA Peer不等于实体键盘、真实IME、外部UIA客户端或Playnite验收。接续先完成测试夹具提交/精确SHA测试/双SDK CI，再补稳定时间样本与U09-04动画采样；U09-05整轮中文入口完整安装启动链、独立`scripts/build.cmd`、U09-07清理和U09-08交付审查仍未开始。不要碰真实存档恢复、媒体删除、云写入；保留旧S/T等待状态且不重复探测权限。
-
-## 2026-10-28 Round5 U08-07/08 局部推进
-
-基线 `9181700f`：通知筛选无结果增加清除搜索/级别/时间并回焦搜索的入口，空态文字复用共享标题与说明样式，保留已读和导航命令。八类页面完成共享资源引用首轮盘点；静态计数不能替代状态和视觉比较。SDK8.0.423 定向 15/15、0 skip；源码/XAML/WPF 静态及双主题 394 图离屏回归通过，基于未提交工作树。真实跳转、键盘/UIA、跨页逐控件及宿主待验，两项仍在进行；见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U08-07-08/BASELINE.md`。新提交 CI 和整轮完整构建安装启动待验。
-
-## 2026-10-28 Round5 U08-05/06 与概览 CI 断言修正
-
-基线 `fd2d1316`：工具进程不可追踪时允许禁用控件显示原因并提供 UIA；维护诊断复制入口说明复制完整摘要。用户规则和命令不变，两项仍在进行，来源/启动、细节展开及短窗宿主待验。前一提交 run `40657403310` 双 SDK 因概览旧眉题断言失败，已按控件名验证新文字并保留其他断言；run/job/artifact 身份和原始诊断见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U08-05-06/ci-failure.json`。SDK8 定向组合 48/48、0 skip，源码/XAML/WPF 静态及双主题 394 图离屏通过，属于未提交工作树；证据见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U08-05-06/BASELINE.md`。修复提交 CI 与整轮完整构建安装启动待验。
-
-## 2026-10-28 Round5 U08-01/02 局部推进
-
-基线 `18481e6d`：概览优先状态眉题由固定“待处理”改为“当前状态”，存档历史摘要增加当前游戏名称和完整身份提示；原命令与恢复前置检查保留。SDK8.0.423 组合 31 通过、1 既有旧架构 skip、0 失败；源码/XAML/WPF 静态和双主题 394 图离屏回归通过，基于未提交工作树。三次夹具绑定失败与修正留存；整页阅读路径、窄窗及真实宿主待验，两项仍进行中。详见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U08-01-02/BASELINE.md`。新提交 CI 及整轮完整构建安装启动待验。
-
-## 2026-10-28 Round5 U08-03/04 局部推进
-
-基线 `c5b03e57`：任务长文本的 UIA HelpText 保留完整内容；修复媒体预览占位文字属性未连接到实际 TextBlock，缺图/损坏/视频等状态不再空白。原固定槽、裁切、异步解码、任务行高和虚拟化保留。SDK8.0.423 定向 6/6、0 skip；源码/XAML/WPF 静态与双主题 394 图离屏渲染通过，基于未提交工作树。运行中行高、媒体选中边界及真实宿主待验，两项仍在进行；证据见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U08-03-04/BASELINE.md`。新提交 CI 和整轮完整构建安装启动待验。
-
-## 2026-10-28 Round5 U07-07/08 局部推进
-
-基线 `a76de89f`：巡检间隔旁新增开关依赖与关闭保留值说明；任务重试提示明确按任务类型和对象提交，并提醒确认上次结果。保留设置错误定位、取消和现有命令。SDK8.0.423 定向 11/11、0 skip；源码/XAML/WPF 静态和双主题 394 图离屏回归通过，均为未提交工作树。其他设置依赖、权限/离线/未知结果分类和真实宿主待验，两项仍在进行；见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U07-07-08/BASELINE.md`。新提交 CI 及整轮完整构建安装启动待验。
-
-## 2026-10-28 Round5 U07-05/06 局部推进
-
-基线 `7c4d0775`：通知详情增加相对时间；Toast 非空摘要或详情可完整查看，焦点在 Toast 内时暂停自动关闭，并给关闭/详情按钮增加 UIA 名称。原四条上限、退出动画、虚拟化表格和业务安全语义保留。SDK8.0.423 定向 5/5、0 skip；源码/XAML/WPF 静态检查与双主题 394 图离屏渲染通过，均为未提交工作树验证。多条覆盖及退出重排、来源契约、真实宿主/物理输入仍待验，两项保持进行中。见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U07-05-06/BASELINE.md`；新提交 CI 和整轮完整入口链未完成。
-
-## 2026-10-28 Round5 U07-03/04 局部推进
-
-基线 `2aba614f`：生产文本编辑器的默认提示改为锚定控件下方，保留显式位置；表格列菜单必要列的禁用原因同时提供鼠标提示及原有 UIA HelpText。两项仍为进行中：屏幕边缘、真实 IME、弹出层宿主和快捷键/图标/子菜单及键盘路径未完成核验。SDK8.0.423 Release 5/5、0 skip，源码/XAML/WPF 静态检查和双主题 394 图离屏渲染通过；工作树渲染不是精确提交证据。前后、结果和清理边界见 `docs/design/reviews/ui-polish-round5-20261027/evidence/U07-03-04/BASELINE.md`。最终完整入口构建安装启动及双 SDK CI 仍待验。
 
 ## 2026-10-28 Round5 U04-06/08 最新交接
 
@@ -460,34 +326,6 @@ T03-05的生产文件事务回放仍绑定23cf1c6e。检查时正常Playnite PID
 ## 2026-10-25 T03-05 当前包回退事务复验
 
 旧包02119729651ae687f2f1e5316ba4e48a3da69045与23cf1c6e标准成功链当前包已在仓库`.tmp`完成生产原子安装回放：239个文件树逐项SHA匹配；注入当前包提升失败后旧包恢复完整，当前包重试通过，六程序集身份/SHA一致。Playnite PID 47380、Worker PID 50376前后保持原进程；没有启动、关闭或操作它们。自有临时目录和脚本已清理。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T03-05/rollback-replay-23cf1c6e.json`。T03-05仍需隔离Playnite配置下的旧包插件加载、设置兼容/迁移；该步骤未做，真实配置/存档未触碰。
-
-## 2026-10-25 23cf1c6e标准完整链成功
-
-外机Q06输入重置修复提交 `23cf1c6e136d9c1551ad1aad5179249ccad9b14d` 的默认 `GameSaveCenter-Run.cmd` 完整退出0，build run `20261025T071958125Z-8a088839`、install run `20261025T071955792Z-606d204b`。SDK8.0.423、Release0警告/0错误，1968项1911通过/57撤销Today架构的既有skip/0失败，149TRX一致、146WPF类全部结束。Q06双主题强制输入重置通过；发布、ZIP/PEXT、安装六程序集独立SHA/完整身份及Playnite/Worker新进程启动通过。未核验本次进程内插件实际加载路径。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/standard-23cf1c6e/README.md`。
-
-两批共清理15个本轮自有输出目录、5600文件、1310756993逻辑字节；最新构建/包、所有原失败与成功诊断和用户Round3 TRX/TestResults保留。归档文本按LF规范化后重算SHA。T00-01本机标准链已验收；32项整体未完成，外机完整重跑及真实宿主/物理输入/权限边界继续保留。外机新日志未附HEAD；保留原stash，拉取含23cf1c6e的main后运行 `cmd.exe /d /c "GameSaveCenter-Run.cmd < nul"`，不要提前stash pop。
-
-## 2026-10-25 标准完整链成功后收到外机Q06输入重置证据
-
-576b689b默认根入口完整退出0：构建run `20261025T063456418Z-21cff7b5`、安装run `20261025T063454422Z-7a7fb984`，SDK8.0.423 Release0/0，1968项1911通过/57既有skip/0失败、149TRX一致、146WPF类；发布、ZIP/PEXT、六程序集独立SHA/完整身份校验、安装及Playnite/Worker新进程启动均成功，未核验进程内实际加载路径。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/standard-576b689b/README.md`。已归档后清理11个本轮自有输出目录，3788文件860738000逻辑字节，D空闲10168287232→11038715904；当前成功包/构建、所有原失败诊断及用户TRX/TestResults保留。证据文本统一LF并重算本轮SHA清单，避免Git换行转换使归档哈希不一致。
-
-随后用户新日志run `20261025T040600037Z-ec604b91`（未附HEAD）在第29/145类Q06 Light hover报mouseOver=False、opacity0，证明固定等待不能保持合成输入。当前Q06夹具以有界条件循环保持合成hover，并在每个主题注入一次Dispatcher重置来覆盖该失败；生产样式和原阈值断言不变。Release0/0、五轮5/5，十个hover报告均mouseOver=True且原阈值通过；源码校验通过。新候选默认根入口仍须复跑，不能沿用576b成功替代。新证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/q06-input-resync-20261025/README.md`。外机stash继续保留。
-
-## 2026-10-25 Tooltip指针测试驱动时序修正
-
-118ce65c默认根入口run `20261025T061639270Z-46bad3c2` Release0/0、Core157/157、Worker400/400，Compact及Q06通过；第55/146类Tooltip快速掠过用例出现一次意外打开事件，未发布安装。测试驱动将短停留计时器从Background改为Send，避免布局/自动化积压延长80ms停留；指针进入检查同时确认Mouse.DirectlyOver等于目标点InputHitTest，避免父容器IsMouseOver误判离开子按钮。产品350ms延迟、快速掠过0打开、停留1打开及全部断言保留。SDK8.0.423 Release0/0，同桌面上下文真实指针五轮15/15通过、0跳过；源码校验见本轮。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/tooltip-driver-priority-20261025/README.md`。新候选标准完整链待跑。
-
-## 2026-10-25 测试窗口UIA名称统一初始化
-
-c7640d1f标准根入口run `20261025T060407085Z-304dd11f` 在第8/145类Compact再次发生WindowAutomationPeer原生标题读取参数错误；Release0/0、Core157/157、Worker400/400，1193项1174通过/18跳过/1失败，未发布安装。跨类重复证据确认需统一处理测试窗口：测试程序集Loaded时仅为未显式命名的Window提供标题或稳定测试名称，保留标准WindowAutomationPeer。新增真实窗口关闭后Peer.GetName生命周期测试，包含空标题、标题和显式名称。按标准逐类隔离方式六类三轮18进程共78/78通过；曾合并六类的非标准进程因Application跨STA所有权失败，不计通过并保留。SDK8.0.423 Release0/0、源码校验通过。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/window-automation-lifecycle-20261025/README.md`。新候选须重新默认根入口完整验证。
-
-## 2026-10-25 R06详情窗口自动化时序修正
-
-0832aca8默认根入口run `20261025T054600655Z-8ab0ccc5` 编译0/0、Core157/157、Worker400/400、Q06通过；第59/145类R06在布局中由WindowAutomationPeer读取旧HWND标题触发Win32参数错误，1395项1376通过/18跳过/1失败，未发布安装。窗口明确UIA名称并在Close后排空ApplicationIdle；保留UIA及全部布局断言。SDK8.0.423 Release0/0，R06五轮25/25通过，源码校验通过。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/r06-window-automation-20261025/README.md`。新修复提交须立即默认根入口完整复跑，跟踪文件冻结。
-
-## 2026-10-25 标准根入口R08合成悬停复核
-
-`8e517cb4` 默认根入口run `20261025T052254336Z-9c3bdb7b` 的Release编译0警告/0错误、Core157/157、Worker400/400，Q06已通过；第74/145个WPF类R08因hover动画采样始终0而失败，累计1437项1418通过/18跳过/1失败，未发布安装。夹具现在采样前保持所请求的合成IsMouseOver状态，避免Dispatcher真实指针同步替换输入；生产资源和所有动画断言保留。隔离Release0/0，R08五轮15/15通过；新提交默认根入口完整链待立即复跑。失败及定向证据见 `docs/design/reviews/build-ui-reliability-20261022/evidence/T00-01/r08-input-state-20261025/README.md`。标准安装器的正常关闭及重启Playnite流程属于用户已授权的完整链验收范围，不能仅以已有Playnite进程为由永久停止验收。
 
 ## 2026-10-25 外机Q06失败后的测试时序补丁
 
@@ -548,110 +386,6 @@ T01-07包/截图审计与去重进度：双宿主包保留和重复预览通过�
 
 批量选择断点测试现在使用真实WPF键盘焦点：Light/Dark可见激活窗口内验证DataGrid获焦，三轮900/1400 DIP往返保留同一 `Keyboard.FocusedElement`、焦点范围及选中状态。定向2/2、所在类11/11。首次受限沙箱的完整入口在写Playnite用户目录时退出1，构建与测试无失败；提交51641d06在获准本机上下文重跑后默认完整根.cmd退出0：SDK8.0.423，Release0警告/0错误，1967项1910通过/57既有跳过/0失败、148份TRX一致、145个WPF类；Worker发布、ZIP/PEXT、安装及Playnite启动成功。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T02-03/standard-verification.json`。不声称物理键盘输入、IME、实际加载路径或宿主DPI已验。
 
-## 2026-10-24 外机WPF失败日志比对
-
-用户附R09失败的line151/Expected2/Actual1与历史3f7d0b30断言Chrome.BorderThickness=2完全吻合；f13b9e05已令Chrome维持1 DIP，独立ValidationStroke绘制2 DIP。当前130cd307完整全链R09类2/2，整体1967项1910通过/57既有skip/0失败，安装和启动也成功。故外机日志测试输入与当前main不一致；日志缺HEAD/dirty source/test DLL/PDB身份，旧checkout与旧二进制无法区分。详细边界见T00-04/standard-130cd307及CI-R09复核包。
-
-## 2026-10-24 130cd307标准完整链与路径验收通过
-
-默认根.cmd退出0，run20261024T071312317Z-8b9a34fd，SDK8.0.423、XAML25/25、Release0/0，1967项1910通过/57与190bbaea同名既有跳过/0失败，148TRX一致、145WPF类，前次崩溃R12本轮5/5。发布/包/安装六程序集SHA与完整身份匹配，新Playnite/Worker进程及插件实际加载路径已核验；无新增页面/物理输入/DPI结论。T00-04结合真实中文空格长路径与双宿主入口各9/9记已验收。克隆6211文件独占复查无占用、无链接，证据归档后删除；当前构建/包/诊断及用户旧TRX保留。证据T00-04/standard-130cd307。32项尚未整体完成，下一批补实际键盘焦点与SDK恢复等剩余条件。
-
-## 2026-10-24 T00-04 CMD模块环境修复
-
-共享build.cmd在setlocal内让Desktop初始化自己的PSModulePath，保留调用者环境和原生退出码。双宿主三入口各9/9（含真实Get-FileHash与父环境不变）；原失败中文空格长根中新输出真实Release0/0、SDK8.0.423、退出0（SkipTests）。证据actual-path/fixed-summary标明05072195加build.cmd唯一dirty，修复提交后冻结标准全链待跑。45个自有启动器夹具文件归档后删除；克隆17个分析器占用，保留不强删。
-
-## 2026-10-24 T00-04真实中文空格长路径构建
-
-隔离克隆05072195根138字符、最长跟踪路径324字符；直接build.ps1及正常Desktop环境scripts/build.cmd均SDK8.0.423、Release0警告0错误、退出0（SkipTests）。PowerShell7经CMD继承混合PSModulePath时Get-FileHash不可用，原仓库亦复现；不误判为路径失败，入口修复待做。证据T00-04/actual-path，克隆暂留.tmp供复核；产品完整验收身份仍190bbaea，未替代完整测试/安装。
-
-## 2026-10-24 190bbaea完整链与实际身份核验通过
-
-默认根.cmd退出0，SDK8.0.423、XAML25/25、Release0/0、1967项1910通过/57同名既有skip/0失败，148TRX一致、145WPF类。前次崩溃R12本轮5/5。包/安装六程序集与新报告SHA/身份一致；11:44启动日志保留，14:13无进程后另通过computer-use重开，真实诊断显示插件/Worker完整190bbaea及实际加载路径，运行缓存WorkerDLL与安装SHA一致。三旧定向build已移除，原失败DLL/诊断/当前包与截图保留，用户旧TRX未动。证据T03-04/standard-190bbaea；32项仍未整体完成。
-
-## 2026-10-24 T00-06 Desktop进程树回归通过
-
-Desktop超时分支改用本次Process对象PID的系统树终止，非零清理结果不再因父进程退出被吞掉。Core7.6.2/标准执行环境Desktop5.1均通过5步骤真实夹具：子PID加启动时刻消失、根退出、124、无关进程保留、重试/UTF8/持管负例；沙箱taskkill退出1的原失败保留且不推断原生原因。证据T00-06/desktop-tree；新最终候选标准全链待执行，期间冻结跟踪文件。
-
-## 2026-10-24 标准链UIA窗口标题崩溃与夹具修正
-
-aefbddfa标准链在101/145类R12远端隔离进度testhost因WindowAutomationPeer原生标题读取Win32Exception退出1；未安装，原生码未知，乱码不推断具体错误码。原DLL独立5/5；为夹具设置明确UIA名称并验证正常WindowAutomationPeer，命名后独立三次5/5，编译0/0。保留原失败，不禁用UIA/吞异常/扩大skip；新完整链待跑，最后完整成功仍b8eedc47。证据T03-04/uia-title-failure。
-
-## 2026-10-24 T03-04 安装与加载身份候选
-
-安装报告新增六关键程序集实际磁盘路径、构建身份和SHA；插件诊断新增实际加载路径，明确磁盘身份不等于进程加载。双PowerShell事务3/3，目标Release0/0、身份/诊断4/4；真实既有安装读取仍正确返回b8eedc47，没有用HEAD伪造。本批提交后完整标准入口待跑，最后完整成功仍b8eedc47。
-
-## 2026-10-24 T03-03 构建摘要首屏改进
-
-只读预览前12行保留运行/诊断入口、源码工作树、SDK、结果范围、失败步骤退出码与测试总数；明细完整保留。100改动/程序集/TRX压力、running不升级、旧TRX重算/脱敏在PowerShell7与5.1均通过。两份真实诊断预览已归档；不以solution-build的passed冒充完整安装成功。本批不改产品或标准入口，最后完整链仍b8eedc47，最终候选统一完整复验待执行。
-
-## 2026-10-24 当前标准全链与真实宿主初步验证
-
-b8eedc47默认根.cmd完整退出0，SDK8.0.423、Release0/0、1967项1910通过/57既有skip/0失败，148TRX一致、145WPF类；包/安装六程序集身份与实际进程/插件加载路径通过。真实首页与存档页已显示，注入列表/详情滚动分别保持另一侧位置；完整双主题/窄短窗/物理DPI、IME仍待验。证据专项T02-08。前次f25文档改动触发打包拒绝保留，不覆盖失败。25个本阶段结果文件先归档验证再移除原临时目录，原始诊断/当前包/截图/构建与用户旧TRX保留。
-
-## 2026-10-24 T03审查与标准入口打包拒绝
-
-f25be527标准入口run20261024T011955949Z-373356e8：Release0警告/0错误、1967项1910通过/57既有skip/0失败，145WPF类全部结束；运行期间修正两份跟踪文档触发打包身份保护，根入口退出1，未安装/启动。失败原摘要与脱敏控制台见专项T03-01，最后完整成功仍b55d8d1d。T03审查复用S07能力，修正33处相对链接、13处标注历史输出当前不可用；750链接复核0失效，失败历史未删。先提交再重跑默认完整链，期间冻结所有跟踪文件。真实宿主/DPI等未验边界保留。
-
-## 2026-10-24 T02-07 详情内容预算回归通过
-
-既有生产任务详情夹具扩展1120/1400 DIP×Light/Dark四种组合，长诊断文本实际非空、横向不越出详情卡，独立详情滚动与至少四行主表可读通过；详情类5/5。复用960×540横图/720×1200竖图比较工具栏、适配/1:1/归一化平移1/1通过。Release0警告/0错误，专项T02-07 TRX已脱敏；最终标准全链及宿主DPI仍待验。
-
-## 2026-10-24 T02-06 空错缓存恢复布局回归通过
-
-扩展生产SaveCenter状态夹具：80行滚到底→Empty释放旧滚动范围→Error不显示空提示→Stale保留一行缓存→Ready视口有限。Light/Dark和源码契约所在类3/3，既有Error/Offline重试命中与命令绑定2/2，Release0警告/0错误。证据专项T02-06已脱敏；受控状态夹具不等同业务故障端到端，最终标准完整链待验。
-
-## 2026-10-24 T02-05 生产媒体数据变化回归通过
-
-扩展既有2000项媒体虚拟化夹具：追加移窗后同ID状态刷新替换对象并恢复选择，归类移出锚点后旧选择清除、提示可见、恢复守卫释放；继续检查无空白视口、末行可达及容器上限。三种渲染比例3/3、媒体滚动类6/6，Release0警告/0错误、源码校验通过。专项T02-05 TRX已脱敏。渲染比例不是DPI；操作直接调用生产锚点方法，不等同业务服务或物理输入端到端。最终完整链待验。
-
-## 2026-10-24 T02-04 长短表头数据交叉矩阵通过
-
-生产SaveCenter历史表格与SaveLongText样式，Light/Dark覆盖长表头短数据、短表头长路径4/4，完整Tooltip/UIA说明、省略/不换行和字号保持通过；表头类6/6，既有数字2/2、路径3/3。SDK8.0.423 Release0警告/0错误，源码身份4577f199。证据专项T02-04，未改生产布局。最终标准全链及真实输入/DPI待验，T02-04代码完成待验收。
-
-## 2026-10-24 T02-03 批量选择断点往返通过
-
-生产SaveCenter页面120行选40项，Light/Dark各三轮900/1400 DIP往返，详情可见、选择ID/计数/当前项及逻辑焦点稳定，根Height未固化。定向2/2、所在类11/11，SDK8.0.423 Release0警告/0错误、源码校验通过。专项T02-03 TRX已脱敏归档；不证明物理键盘焦点/输入或宿主DPI，最终标准全链待跑。
-
-## 2026-10-24 T02-02 生产长详情交叉滚动回归通过
-
-新增SaveCenter生产页面长详情夹具，32行、900×600 DIP，Light/Dark分别验证列表→页面→详情偏移独立、滚动末端与底部可见动作可达、表格滚动条边界。双主题2/2、所在类9/9，SDK8.0.423 Release编译0警告/0错误。初始失败来自夹具只读SelectedBackup及缺失SaveTabIndex，已修复，未改生产布局。证据专项T02-02 TRX；受控WPF不代表物理滚轮/宿主DPI，最终根.cmd完整链待跑。
-
-## 2026-10-23 T01-08 清理序列双宿主受控回归
-
-抽取并运行生产Invoke-PlayniteTestProcess函数，命令结果注入7/124/0/0/0；失败与超时模型保留现场，连续成功不累积shadow副本，未知文件哈希不变。真实FileShare.None占用使清理失败可见，释放后明确重试成功。Core7.6.2/Desktop5.1与源码校验通过；124为超时模型，不证明真实用户取消，T01-08实施中。证据在专项T01-08双宿主JSON。
-
-## 2026-10-23 T01-07 真实截图清单审查
-
-只读扫描artifacts中2432张PNG、314143014字节，237组相同SHA。重复路径完整相对路径引用0命中，目录/文件名保守引用766命中；未确认归属，不收编、不删除，0文件移除。清单及引用映射见T01-07/actual-screenshot-audit.json。不能以无精确引用推断可删，既有审计图仍保留。T01-07继续实施中。
-
-## 2026-10-23 T01-07 截图去重受控回归通过
-
-复用Get-GscDuplicateArtifactPreview补截图相同SHA分组、文档引用保留、未知图片不收编且字节不变的双PowerShell回归，均通过。当前ZIP/PEXT实际SHA均EFFCDF4278F50348909101283B323601405360472A1EA93360B767BCA7AFBB9B，仍是必要交付副本。没有自动删除重复证据，真实截图归属清单与最终完整链仍待核对；T01-07继续实施中。
-
-## 2026-10-23 T01-06 受控清理顺序通过
-
-Test-DiagnosticRetention双宿主新增源内容变化拒绝、归档校验后清理隔离原件、归档副本再次校验通过；真实303文件诊断原件保持保留。源码校验通过。T01-06记代码完成待验收：只读清单/实际导出/保留断言已具备，未启用通用自动删除，最终候选标准全链仍须按计划执行。下一项T01-07复用实际hash去重与引用检查。
-
-## 2026-10-23 T01-06 归档保留断言候选
-
-新增Assert-GscEvidenceArchived：归档必须独立于源，源文件集及哈希须仍与清单一致，副本缺件或内容变化则抛错。双PowerShell完整归档/篡改拒绝回归及源码校验通过；不替代所有权、活动进程、引用、路径与占用检查，不授权删除。仍待接入实际清理，T01-06保持实施中。
-
-## 2026-10-23 T01-06 实际诊断导出候选
-
-archive-diagnostics.ps1仅导出到仓库artifacts/.tmp新目录，拒绝覆盖和链接目标，逐文件哈希校验并复核源未变；保留原件、CanDelete=false。两PowerShell宿主隔离测试直接调用导出入口并验证覆盖拒绝，均通过；实际首轮诊断303文件已归档并验证，索引见T01-06/actual-archive.json。清理授权集成仍未完成，T01-06保持实施中。源码校验通过；未重跑标准全链，最后全链仍为b55d8d1d。
-
-## 2026-10-23 T01-06 归档校验候选双宿主通过
-
-新增只读 diagnostic-retention.ps1：SHA256/字节清单、必需上下文/转储/视觉证据分级、相同截图索引及归档逐文件校验。Core7.6.2/Desktop5.1隔离测试验证完整副本通过、缺件/篡改/空清单/越界拒绝、原件未变。所有CanDelete=false；尚未接入实际清理或标准入口，T01-06继续实施中。最后标准全链仍绑定b55d8d1d，本次未宣称新脚本经过完整链。证据在专项T01-06 verification双宿主JSON。
-
-## 2026-10-23 T01-06 失败证据保留审查
-
-已核查 b55d8d1d 两轮标准入口诊断：各148TRX、154控制台日志，摘要包含源码身份，原始诊断仍保留。首轮构建摘要passed只证明构建，安装权限失败须结合独立安装记录；第二轮标准全链退出0。当前无转储/截图；大转储/重复截图分级及归档完整性校验后的原件清理负例仍待补，T01-06实施中。证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T01-06/`。本阶段仅文档审查，最后完整链仍绑定b55d8d1d，不重复打包。
-
-## 2026-10-23 T01-05 标准完整链成功
-
-提交 `b55d8d1d` 的 `GameSaveCenter-Run.cmd` 完整退出0；SDK8.0.423、Release0警告/0错误，1955项测试1898通过/57既有skip/0失败，148TRX计数一致、145WPF隔离类。发布、六程序集构建身份、打包、安装验证与Playnite启动完成。run `20261023T150002369Z-f20509ae`，证据 `docs/design/reviews/build-ui-reliability-20261022/evidence/T01-05/standard-verification.json`。此前沙箱安装写入失败 run `20261023T140636880Z-f7f6571e` 保留，受控权限同入口重跑成功。受控测试不证明真实页面/物理输入/DPI；继续T01-06。
-
 ## 2026-10-23 T01-05 活跃运行保护已实现，待完整链
 
 产物预览返回 run ID、进程身份和占用状态；活跃或身份未知时跳过独占探测，退出后只读检查锁文件并报告，始终 `CanDelete=false`。UI 审计现在与构建/安装共享 checkout mutex；真实 `capture-ui-audit.ps1` 子进程在锁被持有时非零退出，既有输出哨兵保留。Core/7.6.2 与 Desktop/5.1 的活跃进程、PID 启动时间、锁占用、释放和并发审计测试通过；共享预览回归两边均9/9。证据见 `docs/design/reviews/build-ui-reliability-20261022/evidence/T01-05/`。脚本变更后的 `GameSaveCenter-Run.cmd` 标准完整链尚待重跑；通过后继续 T01-06。
@@ -676,10 +410,6 @@ PowerShell7.6.2 与 Windows PowerShell5.1 各有13项路径边界断言通过：
 
 当前验证源码版本的 SDK8.0.423 Release 编译为 0/0；测试 1954 项，1886 通过、68 跳过、0 失败，144 WPF 隔离类。默认安装链被打包前的未提交源码身份保护拒绝；代码和文档提交后应完整重跑标准一键链。真实 Playnite 首次启动未显示可自动化的主窗口，只能记为宿主启动审计受阻，不能声称已验证真实页面。用户旧 Round3 TRX/TestResults 不要加入提交。
 
-## 2026-10-23 剩余验收边界校正
-
-复核当前4d3541eb及既有02119729完整链，发现S00-02、S01-02～08、S02-02～08边界仍沿用“完整WPF/安装未验证”的旧描述。统一链接既有最终验收，校正为完整受控链/安装身份/进程启动已通过，剩余实际页面、物理输入、物理DPI、设置交互/读屏等按本项验收；不复制新CI记录、不重跑构建、不更改状态计数。Round4仍40已验收、2已满足、21代码完成待验收、1外部阻塞；S07-03权限未变化，未重试被拒探测。当前无可独立推进的实现，目标保持未完成。
-
 ## 2026-10-23 S00-06～08最终默认全链通过
 
 源码02119729651ae687f2f1e5316ba4e48a3da69045干净固定工作树，默认中文.cmd→根.cmd完整退出0；SDK8.0.423 Release，XAML25/25、solution0警告0错误，1951项1894 pass/57原有skip/0 fail/error/timeout/abort，143个WPF类、146TRX复算一致。真实登记命令36/36、排版12组、R09 2/2、截图工作区54/54。发布/包/安装四DLL SHA/产品版本核对成功，Playnite12948、Worker85492新进程启动。发现阶段长路径已由同DLL对照修复；另一次Worker夹具清理IOException保留，同DLL三次12/12及全链复跑通过，偶发占用根因未证明修复。
@@ -688,10 +418,6 @@ S00-06/07/08独立实现完成，当前Round4为40已验收、2已满足、21代
 
 归档工作树前1308文件逐SHA保存全部失败/成功诊断、最新构建与包；工作树已归档且目录不存在。成功进程查询后清理7个旧目录逻辑524855827字节，归档工作树逻辑1041870303字节另计，物理卷前后量见JSON；当前bin/包、当前截图、历史TRX/诊断/SHA保留。用户旧未跟踪Round3 TRX/TestResults未动。证据：[最终标准验收](design/reviews/ui-finesse-round4-20261018/evidence/S00-08/STANDARD_BUILD_20261023.md)。
 
-## 2026-10-23 默认链测试发现路径修复
-
-f08b85be默认中文.cmd在SDK8 Release0/0、Core157/157、Worker400/400后，Playnite发现adapter AppDomain shadow-copy路径过长而零用例，根退出1。相同DLL增加现有执行阶段的DisableAppDomain设置后发现1390项；发现脚本同步该设置，零用例拒绝/隔离/过滤器不变，修复提交全链待跑。原始失败与对照见S00-08/discovery-failure；不把发现成功称为全链成功。
-
 ## 2026-10-23 S00-08 目录行为候选通过
 
 补齐13项真实factory命令逐项搜索/唯一执行、撤销底层可用性双入口拒绝、失效游戏/任务/页面、默认8项与注册表覆盖检查。SDK8 Release0/0，36/36、0 skip/fail，危险哨兵0次，版本锁/PreRestore保留。产品源码70e42163未变；候选d3dfad89加新测试哈希，精确提交最终默认.cmd待运行。真实Playnite页面/物理输入未验，用户旧TRX/TestResults未动。[证据](design/reviews/ui-finesse-round4-20261018/evidence/S00-08/README.md)。
@@ -699,8 +425,6 @@ f08b85be默认中文.cmd在SDK8 Release0/0、Core157/157、Worker400/400后，Pl
 ## 2026-10-23 S00-07 排版精确提交复核
 
 名称、类别/范围、真实快捷键、稳定作用对象与独立禁用原因分层；窄窗大字体固定按钮换行，长原因/预览可完整滚动。SDK8 Release0/0，10进程215项176 pass/39原有skip，12组双主题/字体/宽度通过。强化裁切断言的原型失败保留，修复后通过；70e42163精确提交复核215项176 pass/39原有skip/0 fail；最终默认.cmd待运行，真实宿主/物理输入未验。证据：[S00-07](design/reviews/ui-finesse-round4-20261018/evidence/S00-07/README.md)。用户旧TRX/TestResults未动。
-
-# GameSaveCenter 当前交接
 
 ## 2026-10-22 S00-06 审阅转交已受控复核
 
@@ -1371,21 +1095,6 @@ R13-08 行为测试使用合成 DTO、fake context 和隔离 STA；未启动真�
 - 公共 Actions 页最新可见仍为 #979 queued；#971/run `38393317198` 页面仍 In progress；#978/run `38509928015` 为 Failure，完整 logs 需登录。没有 `gh` CLI；匿名浏览拿不到新提交 SDK8/SDK10 终态。用户至 2026-10-15 09:00 无法回复，不等新材料，继续独立任务并在有访问权限时再查 CI；不因 SDK9 本机通过称 CI 收口。
 - 本轮生成的 `.tmp/r08-04-current-main-sdk9302` 在脱敏 TRX/程序集身份校验并归档后清理；只清理已确认归属本轮的 R08 `.tmp`，保留其他任务未跟踪证据与 WPF 临时项目。下一项 R08-05 页面切换轻量化；先复用现有页面 transition/绑定/滚动实现，分析布局与容器重建行为后再补小批行为验证。
 
-## 2026-10-14 R09-05 外机失败当前 main 复核
-
-- 当前 main 552b8168 的隔离 SDK 9.0.302 Release solution build 为 0 warning/0 error，R09FocusOutlineBehaviorTests 2/2。用户所附 SDK10.0.401 ZIP（commit 983fee5）与 SDK8.0.423 ZIP（commit c9f9179）内对应 R09 结果也为 2/2；commit 5a6647c 的另一 ZIP 不含 R09 TRX。
-- 当前 test source SHA 为 A5AAB9E…B2CBC98；插件/测试 DLL SHA、MVID、ProductVersion 以及脱敏 TRX 已记录在 CI-R09-OTHER-MACHINE-FAILURE-RECHECK-20261014。没有更改生产模板或降低断言。
-- 外机日志第 151 行、Expected 2/Actual 1 对应历史 Chrome 2 DIP 断言；当前第 151 行是错误色、第 154 行读取 ValidationStroke 2 DIP。旧测试程序集/分支或 PDB 与源码错配是推断，缺少外机 HEAD/DLL/PDB 身份，不能确认。libpng iCCP 与该断言无关；TextServices COM 异常发生在失败后的 WPF 收尾。
-- #971/run 38393317198 公开页仍为 In progress，日志需登录；#978/run 38509928015 为 Failure，完整日志需登录。Actions 列表仅到 #979（ae3c565），未显示当前 HEAD run；SDK9 本机结果不替代 SDK8/SDK10.0.401 CI。
-- 用户暂时不可回复，所需的外机提交、工作树、测试 DLL SHA/ProductVersion 与源码 145–160 行记录为待验，不阻塞当前 R08-05。
-## 2026-10-14 R08-05 页面切换当前 main 复核
-
-- 现有生产页缓存与 PageHost 行为已满足任务方向，没有重建页面服务或动画体系。本次没有生产代码/XAML 改动，只复核真实 shell/page 行为并刷新当前 main 证据。
-- 隔离 SDK 9.0.302 Release solution build 0 warning/0 error；R08PageSwitch 4/4、ProductionShellChrome 22/22、UiFinesseFoundation 9/9、R02 Busy 5/5、R08 business feedback 4/4，共 44/44。source validation 通过，XAML 结构 24/24，文档同步后的 diff check 另行校验。详细 SHA/MVID/TRX 在 R08-05-CURRENT-MAIN-RECHECK-20261014。
-- 真实 WPF 页面切换保留 DataGrid offset 10→10、任务引用、选中项与 DataContext；两次不同页面切换各 Measure/Arrange 1/1，同页重入 0/0；96 项集合和筛选/页签状态恢复，refresh command 0 次。七次快速路由后导航标题/焦点一致；PageHost 无 Blur/整页入场动画。
-- ShellChrome 22 项均通过、TRX exit 0；testhost 收尾出现 TextServices COM 异常输出，根因未知。误用类名的零测试筛选器未计入 44/44。
-- 本机 SDK9 不替代仓库 SDK8.0.423 或 CI SDK10.0.401。公开 Actions 仍只显示 #979（ae3c565），#971 In progress，#978 Failure 且日志需登录；推送的 R09 文档提交 8dda9995 尚未显示 run。真实 Playnite、物理 DPI/跨屏、presented frame、UIA/读屏、ETW/宿主性能仍待验。
-- R08-05 当前 main 受控条件已满足，视觉不适用，不生成截图。下一可执行任务 R07-08 当前 main resize 复核；先查现有实现/测试及 #960/#968 的提交边界，不凭旧失败摘要猜修。
 ## 2026-10-14 R07-08 当前 main 复核与继续点
 
 - d7f6fc42 已推送到 main；R08-05 SDK9 隔离 solution 0/0、行为 44/44，CI 公共页尚未列出该提交 run。R07-08 复用同源码基线 552b8168 的 Release test assembly，当前精确 R07 行为 1/1，TRX、DLL SHA/MVID/ProductVersion、源 SHA 和实际 PageHost 尺寸见 docs/design/reviews/ui-finesse-round3-20260915/evidence/R07-08-CURRENT-MAIN-RECHECK-20261014/README.md。
@@ -1617,46 +1326,6 @@ CI：runs `40560233057`（1324）至`40567683673`（1328）均已完成；每个
 源码/测试提交`237e993f9e03541f5e8056c30cab8fdb029c0a77`已推送；本地SDK8.0.423行为5/5、0 skip，Source Validation、XAML26/26、WPF静态37文件/0 errors及精确SHA Render QA 394 PNG/0 PROBLEM已通过。run `40623449222`基线job `122602679724`(SDK8.0.423)与SDK10.0.401 job `122602679492`均成功，各1982总/1924通过/0失败/58既有skip；基线扩展包生成及三个artifact的ID/大小/SHA见`docs/design/reviews/ui-polish-round5-20261027/evidence/U05-01-02/ci-run-40623449222.json`。完整证据和边界见`evidence/U05-01-02/BASELINE.md`。Required-checks API既有403仍使分支保护状态待验，不推断required checks。
 
 继续U05-03/04时保持当前游戏选框、滚动条、命令/Binding、键盘/UIA、虚拟化、Reduced Motion与安全/取消语义；真实Playnite待验不阻断其它独立项。U05-01/02精确提交的双SDK GitHub job已闭合成功。最终硬门禁仍是中文`GameSaveCenter-一键构建安装运行.cmd`完整构建/测试/发布/打包/安装身份/启动，以及独立`scripts/build.cmd`实际职责；二者不能互相替代。保留Round3用户TRX和共享TestResults；本轮Render QA当前报告和精简前后图已归档，临时全量图清理需边界/引用核对后仅用PowerShell定点处理。
-
-## 2026-10-28 Round5 U05-03/04 当前接续
-
-本批只补充详情对象与弹层退出行为证据，生产实现继承237e993f。SDK8.0.423 Release定向9/9、0 skip，source/WPF静态通过；U05-03代码完成待验收，U05-04仍需菜单和所有抽屉实际开闭/回焦证据。失败夹具及缺构建身份诊断保留，详见docs/design/reviews/ui-polish-round5-20261027/evidence/U05-03-04/BASELINE.md。最终根入口完整链、独立scripts/build.cmd及当前提交CI仍待完成；不重复旧权限探测。
-
-提交后复核：实现/测试提交18d73836e58946eb85c8db1c50a85519d14e1b3d已推送；冻结跟踪文件后SDK8.0.423 Release精确身份9/9、0 skip、退出0，见tests/u05-03-04-exact-18d73836.trx。GitHub run40638353451的baseline job122650472010及SDK10 job122650471976均仍在运行，无终态或artifact，见ci-run-40638353451.json。required-checks既有403不重试。
-
-## 2026-10-28 Round5 U05-04说明弹层接续
-
-生产键盘说明Popup由硬编码Fade/透明改用共享资源，增加打开焦点、Escape关闭和触发器回焦及UIA名称。SDK8.0.423 Release组合16/16、0 skip；source/XAML26/WPF静态0 error，scripts/render-qa.ps1退出0、双主题394 PNG/0 PROBLEM。证据见docs/design/reviews/ui-polish-round5-20261027/evidence/U05-04-help/BASELINE.md；U05-04代码完成待验收，提交后CI待查。继续U05-05/06加载与进度小批；整轮最终中文根入口完整链/独立scripts/build.cmd及真实宿主边界保留。
-
-## 2026-10-28 Round5 U05-05/06当前接续
-
-共享WorkspaceStatePresenter延迟180ms显示Loading视觉提示（Hidden保留测量槽），错误/内容状态立即切换，退出/隐藏/卸载停止计时器。生产进度语义去重保留，新增实际进度列未知/0/73/取消/成功五态宽度与右边界检查。SDK8.0.423 Release组合13/13、0 skip；source、XAML26、WPF静态0 error、scripts/render-qa.ps1退出0/双主题394图/0 PROBLEM。证据见docs/design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/BASELINE.md。两项代码完成待验收；新提交CI待查询，旧S/T边界不变。已安全清理本批一份无引用中间成功TRX，保留最终/失败诊断和当前渲染。接续U05-07/08；整轮中文根入口完整安装启动链与独立scripts/build.cmd仍待最终候选执行。
-
-## 2026-10-28 Round5 U05-07/08当前接续
-
-生产Shell换页/卸载清理说明Popup、命令层和PageHost动画；TaskCenterView卸载取消详情退出代次/时钟。31次切页×主题×弹层×详情中断及Shell卸载组合通过，缓存/筛选/选中/滚动3项和隐藏/最小化进度1项通过，合计SDK8.0.423 Release7/7、0 skip。source/XAML26/WPF静态0 error、scripts/render-qa.ps1退出0/双主题394图0 PROBLEM。证据见docs/design/reviews/ui-polish-round5-20261027/evidence/U05-07-08/BASELINE.md。两项代码完成待验收，真实宿主及新提交CI待验；接续U06-01/02共享表格小批。最终中文根入口完整安装启动链与独立scripts/build.cmd仍是硬门禁。当前审计和有价值失败诊断保留，删除清单为空，未碰用户/其他阶段输出。
-
-## 2026-10-28 Round5 U06-01/02当前接续
-
-本批去重复用共享表格节奏与S01密度，无生产资源变更。补表头未排序/升/降序文字几何与箭头槽位、四页双主题三态叠加及失焦选择，并在302对象滚动后核对行容器实例承载不同Item、无旧状态串色；媒体Standard例外保留。初轮组合16/16，强化滚动专项1/1、0 skip；独立页夹具补真实Shell的有限视口调用，原失败保留。source/XAML26/WPF静态0 error；Render QA继承同生产源码U05-07/08，未制造截图副本。证据docs/design/reviews/ui-polish-round5-20261027/evidence/U06-01-02/BASELINE.md。两项代码完成待验收；提交后双SDK CI待查，真实Playnite/物理输入/UIA/DPI与最终中文完整链、独立scripts/build.cmd未验。接续U06-03/04行内动作与工具栏。
-
-## 2026-10-28 Round5 U06-03/04当前接续
-
-复用行内常显删除文字与目标绑定，补实际焦点、受控悬停列宽和安全对象检查；复核窄宽工具栏换行、筛选摘要和多选选择往返。SDK8.0.423 Release 7+9项通过、0 skip；source/XAML26/WPF静态0错误，生产视觉未变，Render QA继承同源码U05-07/08。证据docs/design/reviews/ui-polish-round5-20261027/evidence/U06-03-04/BASELINE.md。bca60704的run40639378202双SDK job成功，原始日志及3个artifact身份见该证据CI清单；required checks既有403不推断。U06-03/04代码完成待验收，接续U06-05/06。最终根入口完整链、独立scripts/build.cmd和真实宿主仍待验。
-
-## 2026-10-28 Round5 U06-05/06当前接续
-
-生产代码未改。存档历史非零滚动起点进入/清除40项多选保持偏移，Escape保留选择，双主题断点往返保持选择和焦点；实际任务页空/筛选无结果/错误区分，清筛选合成命令不触发刷新。SDK8.0.423 Release最终17/17、0 skip；首次锚点夹具缺有限视口失败已保留，修正后原断言通过。source/XAML26/WPF静态0错误，Render QA继承同生产代码。证据docs/design/reviews/ui-polish-round5-20261027/evidence/U06-05-06/BASELINE.md；两项代码完成待验收，真实宿主和新提交CI未验。未采集阶段开始前磁盘快照，证据中明确记录该限制；未删除其他任务输出。接续U06-07/08，最终中文根入口完整链及独立scripts/build.cmd仍待验。
-
-2026-10-28 CI新失败：run40644355886 SDK10及run40645391789双SDK在ProcessMappingInlineActionBehaviorTests第87行受控IsMouseOver断言失败；原始job日志与artifact身份见ci-hover-failures.json。生产命令未执行失败；测试在注入状态后泵送后台消息，可能先收到真实桌面指针更新。夹具改为同步UpdateLayout后立即检查进入/退出悬停，保留可见性、焦点、列宽与目标断言。SDK8.0.423本地1/1、0 skip，TRX见tests/ci-hover-synchronous.trx；当时工作树另含U06-07/08候选，SDK10和新提交CI仍待验。假设尚待远端验证，不声称CI已修复。
-
-## 2026-10-28 Round5 U06-07/08当前接续
-
-候选路径表移除560 DIP上限，沿用有限剩余高度预算；同条件3840×2160逻辑DIP由1747×560增至1741×1665，窄短窗回缩/内部滚动通过。SDK8.0.423 Release组合4/4、0 skip；R18 2千/1万/2万夹具任务最多10实现行、媒体最多7，保留媒体Standard例外；实现行和变换无活动动画、模板无逐行Storyboard。source/XAML26/WPF静态0 error、双主题Render QA394图/0 PROBLEM。报告、前后图、失败诊断和安全清理见docs/design/reviews/ui-polish-round5-20261027/evidence/U06-07-08/BASELINE.md。969bfc20的run40640556766双SDK均成功、三个artifact身份已登记；U06-03受控悬停失败修正3ecacdc0的run40647037308尚在运行。真实Playnite/物理DPI和最终中文根入口完整链及独立scripts/build.cmd仍待验；下一批U07-01/02。
-
-## 2026-10-28 Round5 U07-01/02当前接续
-
-生产DialogOverlay动作区从水平StackPanel改为WrapPanel，非末项统一8 DIP间距；标题/真实对象与影响文本、独立正文滚动、危险确认安全策略保留。SDK8.0.423 Release10/10、0 skip，含220 DIP受控按钮换行、合成Escape取消回焦、重复确认保护；一次反射重载歧义失败已修正并保留。source/XAML26/WPF静态0 error，Render QA双主题394图/0 PROBLEM；证据docs/design/reviews/ui-polish-round5-20261027/evidence/U07-01-02/BASELINE.md。真实Playnite长正文/物理输入/UIA/DPI待验。悬停修正3ecacdc0的SDK10 job成功，baseline仍在运行，artifact身份已记录；最终完整中文根入口链、独立scripts/build.cmd和本批CI仍待验。接续U07-03/04。
 
 ## 2026-10-29 Round5 U09-05～08 最终门禁与接续状态
 

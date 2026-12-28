@@ -25,6 +25,81 @@ public sealed class R09ThumbnailPlaceholderBehaviorTests : IDisposable
     }
 
     [Fact]
+    public void HiddenPreviewReleasesReadyAndLoadingStatesAndResumesWithLatestPath()
+    {
+        RunSta(() =>
+        {
+            var path = Path.Combine(root, "visible.png");
+            WritePng(path, 64, 64, 61);
+            var preview = new MediaThumbnailPreview { Kind = MediaKind.Screenshot, SourcePath = path };
+            var image = Assert.IsType<AsyncThumbnailImage>(preview.Children[0]);
+            var window = CreateWindow(preview, 128, 128);
+            try
+            {
+                window.Show();
+                PumpUntil(window.Dispatcher, () => preview.PreviewState == "Ready", TimeSpan.FromSeconds(3));
+                Assert.NotNull(image.Source);
+                preview.Visibility = Visibility.Collapsed;
+                Assert.Null(image.Source);
+                Assert.Equal("Unavailable", preview.PreviewState);
+                Assert.Empty(preview.PlaceholderText);
+
+                preview.Visibility = Visibility.Visible;
+                Assert.Equal("Loading", preview.PreviewState);
+                preview.Visibility = Visibility.Hidden;
+                Assert.Equal("Unavailable", preview.PreviewState);
+                Assert.False(image.IsLoadingFeedbackReady);
+                preview.SourcePath = Path.Combine(root, "missing.png");
+                preview.Visibility = Visibility.Visible;
+                PumpUntil(window.Dispatcher, () => preview.PreviewState == "Missing", TimeSpan.FromSeconds(3));
+                Assert.Equal("媒体文件不存在", preview.PlaceholderText);
+                Assert.Null(image.Source);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
+    public void LoadingTextWaitsForSlowDecodeAndResetsOnReplacement()
+    {
+        RunSta(() =>
+        {
+            var path = Path.Combine(root, "slow.png");
+            WritePng(path, 64, 64, 61);
+            var preview = new MediaThumbnailPreview { Kind = MediaKind.Screenshot };
+            var image = Assert.IsType<AsyncThumbnailImage>(preview.Children[0]);
+            var release = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            image.BeforePublishAsyncForTest = () => release.Task;
+            image.LoadingFeedbackDelayForTest = TimeSpan.FromMilliseconds(80);
+            var label = Assert.IsType<TextBlock>(Assert.IsType<Border>(preview.Children[1]).Child);
+            var window = CreateWindow(preview, 128, 128);
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                preview.SourcePath = path;
+                Assert.Equal("Loading", preview.PreviewState);
+                Assert.Empty(preview.PlaceholderText);
+                PumpUntil(window.Dispatcher, () => label.Text.Length > 0, TimeSpan.FromSeconds(3));
+                Assert.Equal("正在载入缩略图…", label.Text);
+                Assert.Equal(label.Text, System.Windows.Automation.AutomationProperties.GetName(label));
+
+                image.LoadingFeedbackDelayForTest = TimeSpan.FromSeconds(5);
+                preview.SourcePath = Path.Combine(root, "missing.png");
+                Assert.Empty(preview.PlaceholderText);
+                release.SetResult(true);
+                PumpUntil(window.Dispatcher, () => preview.PreviewState == "Missing", TimeSpan.FromSeconds(3));
+                Assert.Equal("媒体文件不存在", label.Text);
+            }
+            finally
+            {
+                release.TrySetResult(true);
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
     public void FixedPreviewSlotUsesDistinctFallbackTextForEveryMediaState()
     {
         RunSta(() =>

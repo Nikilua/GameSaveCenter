@@ -39,6 +39,11 @@ public sealed class UiStatePersistenceSourceTests
         Assert.DoesNotContain("plugin.Settings.LastWorkspace = CurrentWorkspace.ToString()", viewModel);
         Assert.Contains("private void SaveUiStateSettings()", viewModel);
         Assert.Contains("uiStateSave?.Schedule()", viewModel);
+        Assert.Contains("new DebouncedRefresh(() => ApplyOnUi(SaveUiStateSettings)", viewModel);
+        var pickerSave = viewModel.Substring(viewModel.IndexOf("private async Task PersistGamePickerStateAsync", System.StringComparison.Ordinal));
+        pickerSave = pickerSave.Substring(0, pickerSave.IndexOf("private void SaveGamePickerSettings", System.StringComparison.Ordinal));
+        Assert.Contains("ApplyOnUi(() =>", pickerSave);
+        Assert.Contains("if (!token.IsCancellationRequested) SaveGamePickerSettings();", pickerSave);
     }
 
     private static string FindRepositoryRoot()

@@ -246,6 +246,9 @@ namespace GameSaveCenter.Playnite.Infrastructure
             }
             if (column.Width.UnitType != DataGridLengthUnitType.Pixel) return;
             if (!TryNormalizeWidth(column, column.Width.Value, out var normalizedWidth)) return;
+            // WPF can recompute DisplayValue after a reset without changing the requested width.
+            if (preferredWidths[index].UnitType == DataGridLengthUnitType.Pixel &&
+                preferredWidths[index].Value == normalizedWidth) return;
             preferredWidths[index] = new DataGridLength(normalizedWidth, DataGridLengthUnitType.Pixel);
             if (!settingsPersistenceEnabled) return;
 

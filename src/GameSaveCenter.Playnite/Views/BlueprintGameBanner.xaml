@@ -11,11 +11,52 @@
             <views:BlueprintGameArtwork x:Name="Art" Game="{Binding SelectedGame}" Owner="{Binding}">
                 <views:BlueprintGameArtwork.OpacityMask>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="Transparent" Offset="0.44"/>
-                        <GradientStop Color="Black" Offset="0.82"/>
+                        <GradientStop Color="Transparent" Offset="0.30"/>
+                        <GradientStop Color="Black" Offset="0.66"/>
                     </LinearGradientBrush>
                 </views:BlueprintGameArtwork.OpacityMask>
             </views:BlueprintGameArtwork>
+            <Grid x:Name="ArtworkFallback" IsHitTestVisible="False" ClipToBounds="True">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ArtworkUnavailable, ElementName=Art}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+                <Canvas Grid.Column="1" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Canvas.Left="-102" Canvas.Top="-102" Width="204" Height="204"
+                             Stroke="{DynamicResource GscAccentBrush}" Opacity="0.10"/>
+                    <Ellipse Canvas.Left="-72" Canvas.Top="-72" Width="144" Height="144"
+                             Stroke="{DynamicResource GscAccentBrush}" Opacity="0.18"/>
+                    <Ellipse Canvas.Left="-49" Canvas.Top="-49" Width="98" Height="98"
+                             Fill="{DynamicResource GscAccentBrush}" Opacity="0.14"/>
+                    <Image x:Name="GameIcon" Canvas.Left="-32" Canvas.Top="-32" Width="64" Height="64"
+                           Stretch="Uniform" Source="{Binding SelectedGameIcon}"/>
+                    <Border Canvas.Left="-32" Canvas.Top="-32" Width="64" Height="64">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Source, ElementName=GameIcon}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <ui:ThemeAwareIcon Width="64" Height="64" Style="{DynamicResource GscLineIcon}"
+                                           IconData="{DynamicResource GscIconPluginMain}" StrokeThickness="1.25"
+                                           Foreground="{DynamicResource GscAccentBrush}"/>
+                    </Border>
+                </Canvas>
+            </Grid>
             <Grid x:Name="Summary" Margin="22,16" VerticalAlignment="Center">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -81,6 +122,7 @@
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding SelectedGame.LudusaviMatched}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Visibility, ElementName=CheckBackupTool}" Value="Visible"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                     <DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -97,6 +139,28 @@
                                 </Style.Triggers>
                             </Style>
                         </Grid.Resources>
+                        <Border x:Name="CheckBackupTool">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding SelectedGame.LudusaviMatched}" Value="True"/>
+                                                <Condition Binding="{Binding IsDashboardSnapshotLoaded}" Value="True"/>
+                                                <Condition Binding="{Binding Snapshot.WorkerHealthy}" Value="True"/>
+                                                <Condition Binding="{Binding Snapshot.LudusaviAvailable}" Value="False"/>
+                                                <Condition Binding="{Binding IsLibrarySnapshotStale}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <ui:Button Style="{DynamicResource GscBlueprintPrimaryButton}" Content="检查备份工具" Command="{Binding OpenEnvironmentCheckCommand}"
+                                   ToolTip="Ludusavi 不可用，前往维护中心检查备份环境。"
+                                   AutomationProperties.HelpText="Ludusavi 不可用，打开环境检查，不会启动备份。"/>
+                        </Border>
                         <Border Style="{StaticResource ForBackup}">
                             <ui:Button Style="{DynamicResource GscBlueprintPrimaryButton}" MinWidth="112" Command="{Binding BackupSelectedCommand}" Content="立即备份"
                                        AutomationProperties.Name="备份当前游戏" ToolTip="{Binding SelectedGame.HealthReasonDisplay}" ToolTipService.ShowOnDisabled="True"/>

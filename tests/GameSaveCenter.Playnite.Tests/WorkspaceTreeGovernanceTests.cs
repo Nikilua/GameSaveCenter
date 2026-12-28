@@ -53,6 +53,10 @@ public sealed class WorkspaceTreeGovernanceTests
 
         Assert.Contains("<views:OverviewView x:Name=\"OverviewWorkspaceView\"/>", dashboard);
         Assert.Contains("<views:TaskCenterView x:Name=\"TaskWorkspaceView\"/>", dashboard);
+        var xaml = System.Xml.Linq.XDocument.Parse(dashboard);
+        var legacyTabs = Assert.Single(xaml.Descendants(), element =>
+            (string?)element.Attribute(System.Xml.Linq.XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml")) == "DetailsTabControl");
+        Assert.Equal("{x:Null}", (string?)legacyTabs.Attribute("DataContext"));
         Assert.Contains("GetLegacyCompatibilityWorkspaceViews", dashboardCode);
         Assert.Contains("The visible production PageHost is the only responsive page coordinator", dashboardCode);
         Assert.Contains("The collapsed Dashboard tree remains as a compatibility surface", dashboardCode);

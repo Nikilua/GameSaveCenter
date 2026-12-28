@@ -30,6 +30,7 @@ public sealed class CommandDirectoryRegisteredRouteTests
         yield return new object[] { "review.restore", "Review restore", 0, WorkspaceKind.Saves };
         yield return new object[] { "review.retention", "Review cleanup", 0, WorkspaceKind.Maintenance };
         yield return new object[] { "game.session-history", "Session history", 0, WorkspaceKind.Saves };
+        yield return new object[] { "game.save-paths", "Save paths", 0, WorkspaceKind.Saves };
     }
 
     [Theory]
@@ -49,7 +50,7 @@ public sealed class CommandDirectoryRegisteredRouteTests
         Assert.Equal(1, fixture.Commands.Sum(command => command.Count));
         Assert.Equal(1, fixture.Commands[commandIndex].Count);
         Assert.Equal(commandIndex == 0 ? (object)target : null, fixture.Commands[commandIndex].Parameter);
-        Assert.Equal(id switch { "review.restore" => 0, "game.session-history" => DashboardViewModel.PlaySessionHistoryTabIndex, _ => 2 },
+        Assert.Equal(id switch { "review.restore" => 0, "game.save-paths" => 1, "game.session-history" => DashboardViewModel.PlaySessionHistoryTabIndex, _ => 2 },
             fixture.Dashboard.SaveTabIndex);
         Assert.Equal(id == "review.retention" ? 3 : 1, fixture.Dashboard.MaintenanceTabIndex);
         fixture.AssertProtectedState();
@@ -79,6 +80,23 @@ public sealed class CommandDirectoryRegisteredRouteTests
     }
 
     [Fact]
+    public void BackupHintKeywordsFindTheMatchingDestination()
+    {
+        var fixture = new Fixture();
+        foreach (var query in new[] { "路径", "路径与校验", "存档路径", "存档规则", "路径校验" })
+        {
+            var item = Assert.Single(CommandDirectorySearch.Filter(fixture.Items, query));
+            Assert.Equal("game.save-paths", item.Id);
+            Assert.Contains("路径与校验", item.ContextPreview);
+            Assert.Contains(fixture.Dashboard.SelectedGame.Name, item.ContextPreview);
+        }
+        foreach (var query in new[] { "ludusavi", "Ludusavi 设置", "可执行文件" })
+            Assert.Equal("settings.open", Assert.Single(CommandDirectorySearch.Filter(fixture.Items, query)).Id);
+        Assert.Equal(0, fixture.Commands.Sum(command => command.Count));
+        fixture.AssertProtectedState();
+    }
+
+    [Fact]
     public void ActualRegistryHasNoUntestedRouteAndPreservesTheDefaultEight()
     {
         var fixture = new Fixture();
@@ -97,6 +115,7 @@ public sealed class CommandDirectoryRegisteredRouteTests
     [InlineData("workspace.media")]
     [InlineData("review.restore")]
     [InlineData("game.session-history")]
+    [InlineData("game.save-paths")]
     public void RemovedCapturedGameNeverFallsThroughToAnotherGame(string id)
     {
         var fixture = new Fixture();

@@ -15,6 +15,8 @@ namespace GameSaveCenter.Playnite.Views
         public BlueprintGameBanner()
         {
             InitializeComponent();
+            // The mask is transparent over the summary. Center fallback covers in the remaining region.
+            Art.CoverViewport = new Rect(0.44, 0, 0.56, 1);
             SizeChanged += (_, __) => ApplyLayout();
             Art.ArtworkContextChanged += (_, __) => UpdateArtworkLayout();
         }
@@ -32,7 +34,8 @@ namespace GameSaveCenter.Playnite.Views
             set
             {
                 compactWithoutArtwork = value;
-                UpdateArtworkLayout();
+                if (value) UpdateArtworkLayout();
+                else ApplyLayout();
             }
         }
 
@@ -62,8 +65,8 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ApplyLayout()
         {
-            var plain = shortHost || ActualWidth < 540 || (compactWithoutArtwork
-                && (!hasArtworkReference || SystemParameters.HighContrast || AdaptiveThemePaletteFactory.GetHighContrastActive(this)));
+            var plain = (!compactWithoutArtwork && shortHost) || ActualWidth < (compactWithoutArtwork ? 400 : 540) || (compactWithoutArtwork
+                && ((!hasArtworkReference && Art.Owner == null) || SystemParameters.HighContrast || AdaptiveThemePaletteFactory.GetHighContrastActive(this)));
             Art.Visibility = plain ? Visibility.Collapsed : Visibility.Visible;
             Scope.Visibility = compact || (plain && !compactWithoutArtwork) ? Visibility.Collapsed : Visibility.Visible;
             Actions.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
@@ -76,9 +79,10 @@ namespace GameSaveCenter.Playnite.Views
             Actions.Margin = inlineHomeAction ? new Thickness(16, 0, 0, 0)
                 : plain && compactWithoutArtwork ? new Thickness(0, 6, 0, 0) : new Thickness(0, 14, 0, 0);
             Title.FontSize = plain ? 17 : compact ? 22 : 26;
-            Surface.MinHeight = plain ? 0 : compact ? 112 : 192;
+            Surface.MinHeight = plain ? 0 : compact ? 112 :
+                compactWithoutArtwork ? (shortHost || ActualWidth < 580 ? 144 : 232) : 192;
             Summary.Margin = plain ? new Thickness(12, 8, 12, 8) :
-                new Thickness(22, 14, Math.Max(16, ActualWidth * 0.53), 14);
+                new Thickness(22, 14, Math.Max(16, ActualWidth * (compactWithoutArtwork ? 0.46 : 0.53)), 14);
         }
     }
 }

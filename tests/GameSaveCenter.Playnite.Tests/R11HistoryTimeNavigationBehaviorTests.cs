@@ -228,6 +228,8 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.True(historyScrollViewer.ExtentHeight <= openHistoryExtent + 1);
                 Assert.Equal(0, Assert.IsType<Border>(view.FindName("BackupCalendarScrollExtent")).Height);
                 model.IsBackupCalendarOpen = true;
+                // The bare model suppresses the host's scheduled RaiseCommandStatesCore.
+                CommandManager.InvalidateRequerySuggested();
                 PumpLayout(window);
 
                 var weekdayHeader = FindVisualChildren<UniformGrid>(calendarCard)
@@ -260,7 +262,7 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Contains(FindVisualChildren<TextBlock>(beforeCurrentButton), text => text.IsVisible && text.Text == "999+");
                 Assert.DoesNotContain(FindVisualChildren<Ellipse>(beforeEmptyButton), marker => marker.IsVisible);
                 Assert.True(beforeEmptyButton.Focusable);
-                Assert.True(beforeEmptyButton.IsEnabled);
+                Assert.True(beforeEmptyButton.IsEnabled, $"open={model.IsBackupCalendarOpen} day={emptyDay.Date} can={beforeEmptyButton.Command?.CanExecute(beforeEmptyButton.CommandParameter)} parameter={beforeEmptyButton.CommandParameter}");
                 Assert.Contains(FindVisualChildren<TextBlock>(calendarCard), text => text.IsVisible && text.Text == "筛选日期");
 
                 Invoke(model, "UpdateBackupCalendarDayStates");
@@ -1163,6 +1165,90 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void CalendarTypingFiltersImmediatelyAndCancelsPendingIndexReadsOnResetOrNavigation()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel(
+                new BackupVersionDto { BackupId = "alpha", CreatedUtc = DateTime.UtcNow },
+                new BackupVersionDto { BackupId = "beta", CreatedUtc = DateTime.UtcNow });
+            using var picker = new GamePickerViewModel();
+            picker.SetItems(new[] { new GameStatusDto { PlayniteId = "calendar-game" } }, "calendar-game");
+            SetField(model, "gamePicker", picker);
+            SetField(model, "currentWorkspace", WorkspaceKind.Saves);
+            SetField(model, "saveDetailsState", WorkspaceDataState.Ready);
+            SetField(model, "backupHistoryCalendarDay", DateTime.Today);
+
+            model.BackupHistorySearchText = "alp";
+            var first = GetField<CancellationTokenSource>(model, "backupSearchRequest").Token;
+            Assert.Equal("alpha", model.BackupHistoryView.Cast<BackupVersionDto>().Single().BackupId);
+            model.BackupHistorySearchText = "alpine";
+            Assert.True(first.IsCancellationRequested);
+            var second = GetField<CancellationTokenSource>(model, "backupSearchRequest").Token;
+            Assert.False(second.IsCancellationRequested);
+            Assert.Empty(model.BackupHistoryView.Cast<BackupVersionDto>());
+            Assert.False(model.BackupHistoryHasNoFilterResults);
+            Assert.Null(GetField<ReadWaitFeedback?>(model, "backupSearchWait"));
+
+            model.ClearBackupHistoryFiltersCommand.Execute(null);
+            Assert.True(second.IsCancellationRequested);
+            Assert.Equal(2, model.BackupHistoryView.Cast<BackupVersionDto>().Count());
+            SetField(model, "backupHistoryCalendarDay", DateTime.Today);
+            model.BackupHistorySearchText = "missing";
+            var third = GetField<CancellationTokenSource>(model, "backupSearchRequest").Token;
+            model.SaveTabIndex = 1;
+            Assert.True(third.IsCancellationRequested);
+            model.SaveTabIndex = 0;
+            Assert.Contains("按原条件重试", model.BackupHistoryRangeSummary);
+            Assert.False(model.BackupHistoryHasNoFilterResults);
+            Assert.True(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            Assert.Null(GetField<CancellationTokenSource?>(model, "backupSearchRequest"));
+            Assert.Null(GetField<ReadWaitFeedback?>(model, "backupSearchWait"));
+        });
+    }
+
+    [Fact]
+    public void CancelledCalendarSearchKeepsDayAvailableForRetryWithoutReportingNoMatches()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel(new BackupVersionDto { BackupId = "older", CreatedUtc = DateTime.UtcNow.AddDays(-5) });
+            using var picker = new GamePickerViewModel();
+            SetField(model, "gamePicker", picker);
+            SetField(model, "currentWorkspace", WorkspaceKind.Saves);
+            SetField(model, "saveDetailsState", WorkspaceDataState.Ready);
+            var day = DateTime.Today;
+            Invoke(model, "SelectBackupCalendarDay", day);
+            picker.SetItems(new[] { new GameStatusDto { PlayniteId = "calendar-game" } }, "calendar-game");
+            Assert.True(model.BackupHistoryCanSearchIndex);
+            Assert.True(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            Assert.True(model.BackupHistoryHasNoFilterResults);
+
+            var wait = new ReadWaitFeedback(() => { }, TimeSpan.FromMilliseconds(10));
+            SetField(model, "backupSearchWait", wait);
+            using var request = new CancellationTokenSource();
+            wait.Begin("正在查询", "已停止等待", request.Cancel);
+            var frame = new DispatcherFrame();
+            var guard = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            guard.Tick += (_, _) => frame.Continue = false;
+            wait.PropertyChanged += (_, _) => { if (wait.ShowCancel) frame.Continue = false; };
+            try { guard.Start(); Dispatcher.PushFrame(frame); }
+            finally { guard.Stop(); }
+            wait.CancelCommand.Execute(null);
+            Assert.True(request.IsCancellationRequested);
+            wait.End();
+            Assert.Contains("已停止等待", model.BackupHistoryRangeSummary);
+            Assert.False(model.BackupHistoryHasNoFilterResults);
+            Assert.Equal(day, GetField<DateTime?>(model, "backupHistoryCalendarDay"));
+            Assert.True(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            model.ClearBackupHistoryRangeCommand.Execute(null);
+            Assert.False(model.BackupHistoryCanSearchIndex);
+            Assert.False(model.SearchAllBackupHistoryCommand.CanExecute(null));
+            Assert.Single(model.BackupHistoryView.Cast<BackupVersionDto>());
+        });
+    }
+
+    [Fact]
     public void ClearingNoMatchHistoryFiltersRestoresTheCurrentGameListAndSuppressesTransientStates()
     {
         RunSta(() =>
@@ -1177,13 +1263,26 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
             Assert.Empty(viewModel.BackupHistoryView.Cast<BackupVersionDto>());
 
             viewModel.BackupHistoryRange = BackupHistoryDateRange.Last30Days;
+            viewModel.BackupHistoryType = viewModel.BackupHistoryTypeOptions.First(option => option.Key != BackupHistoryTypeFilter.All).Key;
             SetField(viewModel, "backupHistoryCalendarDay", DateTime.Now.Date.AddDays(-10));
             Invoke(viewModel, "RefreshBackupHistoryView");
             Assert.True(viewModel.BackupHistoryHasNoFilterResults);
             Assert.True(viewModel.ClearBackupHistoryFiltersCommand.CanExecute(null));
 
+            var resets = 0;
+            void CountReset(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs change)
+            {
+                if (change.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Reset) return;
+                Assert.False(viewModel.BackupHistoryHasActiveFilters);
+                resets++;
+            }
+            viewModel.BackupHistoryView.CollectionChanged += CountReset;
             viewModel.ClearBackupHistoryFiltersCommand.Execute(null);
+            viewModel.BackupHistoryView.CollectionChanged -= CountReset;
 
+            Assert.Equal(1, resets);
+            Assert.False(viewModel.ClearBackupHistoryFiltersCommand.CanExecute(null));
+            Assert.Equal(BackupHistoryTypeFilter.All, viewModel.BackupHistoryType);
             Assert.Equal(string.Empty, viewModel.BackupHistorySearchText);
             Assert.Equal(BackupHistoryDateRange.All, viewModel.BackupHistoryRange);
             Assert.Null(GetField<DateTime?>(viewModel, "backupHistoryCalendarDay"));
@@ -1444,6 +1543,27 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
     }
 
     [Fact]
+    public void HistoryCountsDistinguishLoadedRowsFromFullSearchAndKeepOriginalDates()
+    {
+        RunSta(() =>
+        {
+            var model = CreateBareDashboardViewModel();
+            Assert.Equal("全部时间 · 共 0 个版本", model.BackupHistoryRangeSummary);
+            SetField(model, "backupHistoryTotalCount", 200);
+            model.Backups.Add(Backup("first", DateTime.UtcNow));
+            Assert.Equal("全部时间 · 已载入 1/200 个版本", model.BackupHistoryRangeSummary);
+            model.BackupHistorySearchText = "不存在";
+            Assert.Equal("全部时间 · 搜索“不存在” · 已载入 1/200 个版本，其中匹配 0 个", model.BackupHistoryRangeSummary);
+            var day = DateTime.Today.AddDays(-2);
+            SetField(model, "backupSearchBounds", ((DateTime?)day.ToUniversalTime(), (DateTime?)day.AddDays(1).ToUniversalTime()));
+            SetField(model, "backupSearchPage", new BackupVersionPageDto { TotalCount = 0 });
+            Assert.Equal($"本地日期 {day:yyyy-MM-dd} · 搜索“不存在” · 匹配 0 个版本", model.BackupHistoryRangeSummary);
+            SetField(model, "backupHistorySearchText", new string('甲', 26) + "🎮长标题");
+            Assert.Contains("🎮…", model.BackupHistoryRangeSummary);
+        });
+    }
+
+    [Fact]
     public void ProductionSaveHistoryRangeAndNavigationControlsFilterRestoreAndSelectVersions()
     {
         RunSta(() =>
@@ -1519,7 +1639,10 @@ public sealed class R11HistoryTimeNavigationBehaviorTests
                 Assert.Equal(BackupHistoryDateRange.All, viewModel.BackupHistoryRange);
                 Assert.Equal(3, history.Items.Count);
                 Assert.False(clearRange.IsEnabled);
-                Assert.Contains("共 3 个版本", viewModel.BackupHistoryRangeSummary);
+                Assert.Equal("全部时间 · 共 3 个版本", viewModel.BackupHistoryRangeSummary);
+                var summary = FindVisualChildren<TextBlock>(view)
+                    .Single(text => text.Text == viewModel.BackupHistoryRangeSummary);
+                Assert.Equal(summary.Text, summary.ToolTip);
 
                 InvokeClick(jumpRecent);
                 PumpLayout(window);

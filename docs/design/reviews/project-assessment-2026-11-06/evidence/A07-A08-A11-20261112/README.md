@@ -22,7 +22,7 @@
 ## A11：提交前证据路径检查
 
 - 当前入口：`scripts/archive-diagnostics.ps1` 和 `diagnostic-retention.ps1` 已做归档所有权、SHA-256 与原件保留检查。
-- 缺口：原有流程没有检查本次暂存证据在 GitHub Windows checkout 下的投影路径长度，也没有阻止再次提交相同的大型证据 blob。Round5 U06-02 的旧 TRX 嵌套路径曾导致 run #1451（`41681642551`）在 checkout 失败；证据见[既有记录](../../../ui-polish-round5-20261027/evidence/U06-02-3aa-20261104/BASELINE.md)。
+- 缺口：原有流程没有检查本次暂存证据在 GitHub Windows checkout 下的投影路径长度，也没有阻止再次提交相同的大型证据 blob。Round5 U06-02 的旧 TRX 嵌套路径曾导致 run #1451（`41681642551`）在 checkout 失败；证据见[既有记录](https://github.com/Nikilua/GameSaveCenter/blob/9d2108cecc6f927e31009803920ce4811ffbad62/docs/design/reviews/ui-polish-round5-20261027/evidence/U06-02-3aa-20261104/BASELINE.md)。
 - 实现：[`check-evidence-paths.ps1`](../../../../../../scripts/check-evidence-paths.ps1) 仅检查暂存证据路径，默认投影到 `GITHUB_WORKSPACE`（本地回退至 Windows runner 路径），上限 240 字符；对大于等于 1 MiB 的暂存证据 blob 与索引内其他证据比对 Git object ID。历史未改动文件不作为阻断项，未改变 workflow、required checks 或触发器。提交前执行 `pwsh -NoProfile -File scripts/check-evidence-paths.ps1`。
 - 验证：[`Test-EvidencePathPreflight.ps1`](../../../../../../scripts/tests/Test-EvidencePathPreflight.ps1) 4/4：短路径通过、305 字符投影路径拒绝、重复 1,048,577-byte blob 拒绝、不同内容的大文件通过。UTF-8 BOM 修正后的最终报告含脚本 SHA、清理清单与 D 盘空间前后值：[测试报告](preflight-tests-attempt-05.json)。前三次报告和日志保留，记录进程查询权限/过宽快照导致的清理误判；attempt-04 是加 BOM 前的相同夹具复跑。所有 `.tmp` 夹具均经路径、链接、索引锁和独占文件检查后清理。[清理复核](cleanup-recovery.json)。
 - 收益：在提交前挡住会让 Windows runner 无法 checkout 的新证据路径和重复大证据，同时保留有诊断价值的历史记录。

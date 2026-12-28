@@ -472,11 +472,20 @@ public sealed class R21KeyboardNavigationTraceTests
             var stop = Describe(current, scope);
             trace.Add(stop);
 
-            if (!currentElement.MoveFocus(new TraversalRequest(direction)))
-                break;
+            var moved = currentElement.MoveFocus(new TraversalRequest(direction));
+            var immediate = Keyboard.FocusedElement;
             Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Input, new Action(() => { }));
             current = Keyboard.FocusedElement;
-            if (current == null || !IsDescendantOf(current as DependencyObject, scope))
+            if (!IsDescendantOf(current as DependencyObject, scope))
+            {
+                // Keep the first escape in the failure instead of reporting the next tab stop as missing.
+                throw new Xunit.Sdk.XunitException(
+                    $"{entryName} {direction} lost focus after {stop.AutomationName} at step {trace.Count}. " +
+                    $"MoveFocus={moved}, immediate={Describe(immediate, scope).AutomationName}, " +
+                    $"settled={Describe(current, scope).AutomationName}, windowActive={Window.GetWindow(scope)?.IsActive}, " +
+                    $"focusWithin={scope.IsKeyboardFocusWithin}");
+            }
+            if (!moved)
                 break;
         }
 

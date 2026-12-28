@@ -1233,7 +1233,7 @@ CLOSE-IPC-01已完成：生产IOException/EOF取消分类、独立管道握手�
 | Git 仓库与分阶段提交 | ✅ | `main` 分支，完整 `.git`；历史提交已改为中文，作者统一为“Sable Drift” |
 | 项目记忆文件 | ✅ | `PROJECT_MEMORY.md` |
 | 需求、架构、安全与 UI 文档 | ✅ | 新增完整 Apple-inspired WPF 实施提示词与 UI 变更门禁；后续 UI 提交必须遵守 |
-| Codex 延续开发提示词 | ✅ | `CODEX_CONTINUATION_PROMPT.md` |
+| 会话接续 | ✅ | [启动顺序和交付约定](../AGENTS.md) |
 | Windows 构建/测试/打包/安装脚本 | ✅ | 用户已在 Windows/.NET 9.0.302 完成 build、test、publish、package 与开发安装 |
 | 含 `.git` 的源码打包脚本 | ✅ | `scripts/package-source.ps1` 使用 ZipFile，包含隐藏目录 |
 | 跨平台源码结构校验 | ✅ | `scripts/validate-source.py` 已通过 |

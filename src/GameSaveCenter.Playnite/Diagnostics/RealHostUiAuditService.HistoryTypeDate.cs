@@ -189,8 +189,8 @@ internal static partial class RealHostUiAuditService
             await WaitForRenderAsync(dashboard.Dispatcher);
             var center = element.TranslatePoint(new Point(element.ActualWidth / 2, element.ActualHeight / 2), dashboard);
             var hit = dashboard.InputHitTest(center) as DependencyObject;
-            RequireFilter(HasHostedViewportArea(element, dashboard) && hit != null
-                && (ReferenceEquals(hit, element) || element.IsAncestorOf(hit)), "The real filter control is not in the viewport or is obstructed.");
+            RequireFilter(HasHostedViewportArea(element, dashboard) && HistoryHitBelongsTo(element, hit),
+                "The real filter control is not in the viewport or is obstructed.");
         }
 
         async Task SelectOptionAsync(ComboBox combo, object item)

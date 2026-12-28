@@ -2181,7 +2181,7 @@ Q06-08 已追加生产按钮 normal/hover/pressed/focus/disabled 五态双主题
 
 ## 2026-08-15 UI-REAL-HOST-PARITY-CLOSURE 实施完成
 
-- 计划：`docs/ai/REAL_HOST_UI_PARITY_CLOSURE_PLAN.md`；报告：`docs/ai/REAL_HOST_UI_PARITY_CLOSURE_REPORT.md`。
+- 原计划与报告见 Git `6acd897b7`。
 - Tier A 离屏审计与 Tier B 真实宿主审计分层；`scripts/real-host-audit.ps1` 从真实 Dashboard 捕获证据。
 - `RealHostUiAuditService`、`UiDiagnosticsExporters`、`AdaptiveThemePaletteContrastGuard` 已加入。
 - 本机真实宿主证据已生成；离屏更漂亮的根因是 fallback vs runtime adaptive palette 等环境差异。

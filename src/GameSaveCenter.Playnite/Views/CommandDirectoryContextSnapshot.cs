@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using GameSaveCenter.Contracts;
 using GameSaveCenter.Playnite.ViewModels;
 
 namespace GameSaveCenter.Playnite.Views
@@ -43,10 +44,15 @@ namespace GameSaveCenter.Playnite.Views
 
             var game = dashboard.SelectedGame;
             var task = dashboard.SelectedTask;
+            var gameLabel = Normalize(game?.Name);
+            if (gameLabel == null && !string.IsNullOrWhiteSpace(game?.PlayniteId))
+                gameLabel = "未命名游戏";
+            if (game != null && gameLabel != null && game.Platform != GamePlatformKind.Unknown)
+                gameLabel += " · " + game.PlatformDisplay;
             return new CommandDirectoryContextSnapshot(
                 dashboard.CurrentWorkspace,
                 Normalize(game?.PlayniteId),
-                Normalize(game?.Name),
+                gameLabel,
                 Normalize(task?.TaskId),
                 Normalize(task?.TaskType),
                 Normalize(task?.GameId),
@@ -75,6 +81,8 @@ namespace GameSaveCenter.Playnite.Views
                     : "当前工作区";
                 var gameName = snapshot.GameName;
                 var game = string.IsNullOrWhiteSpace(gameName) ? "未选择游戏" : gameName!;
+                if (commandId == CommandDirectoryCatalog.SavePathsId)
+                    return $"打开{workspace}的“路径与校验”，查看「{game}」的存档路径。";
                 if (string.Equals(commandId, CommandDirectoryCatalog.RestoreReviewId, StringComparison.Ordinal))
                     return $"目标工作区：{workspace} · 历史版本 · 游戏：{game}；仅打开审阅页，恢复仍需在目标页核对版本并确认。";
                 return $"目标工作区：{workspace} · 游戏：{game}";
@@ -139,7 +147,7 @@ namespace GameSaveCenter.Playnite.Views
                     return "请关闭并重新打开命令搜索，以确认目标游戏。";
                 var gameId = snapshot.GameId;
                 if (string.IsNullOrWhiteSpace(gameId))
-                    return "打开命令搜索时没有选择当前游戏；请先选择游戏，再重新打开。";
+                    return "没有选择游戏。请选择游戏后重新打开命令搜索。";
                 if (!ContainsGame(dashboard, gameId!))
                     return "目标游戏已不在当前游戏列表中，请重新选择游戏。";
                 if (!string.Equals(dashboard.SelectedGame?.PlayniteId, gameId, StringComparison.OrdinalIgnoreCase))
@@ -157,7 +165,7 @@ namespace GameSaveCenter.Playnite.Views
                     return "当前工作区已变化，请打开任务中心后重新选择任务。";
                 var taskId = snapshot.TaskId;
                 if (string.IsNullOrWhiteSpace(taskId))
-                    return "打开命令搜索时没有选择任务；请先选择任务，再重新打开。";
+                    return "没有选择任务。请选择任务后重新打开命令搜索。";
                 if (!ContainsTask(dashboard, taskId!))
                     return "目标任务已不在当前任务列表中，请重新选择任务。";
 

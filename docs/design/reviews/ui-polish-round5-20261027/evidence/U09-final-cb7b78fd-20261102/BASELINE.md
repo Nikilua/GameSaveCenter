@@ -12,7 +12,7 @@
 
 - SDK 8.0.423 Release解决方案编译：0 warning / 0 error；`R10RecentAccessBehaviorTests`：3/3，0失败、0 skip。
 - Source Validation通过；WPF静态审查218 XAML / 0 errors；双主题 Render QA 精确cb7 SHA为394 PNG / 0 `PROBLEM`。
-- 选中行图标位置回归及成对图证据见[U06-02批次](../U06-02-selection-overlay-20261102/BASELINE.md)。
+- 选中行图标位置回归及成对图证据见[U06-02批次](https://github.com/Nikilua/GameSaveCenter/blob/9d2108cecc6f927e31009803920ce4811ffbad62/docs/design/reviews/ui-polish-round5-20261027/evidence/U06-02-selection-overlay-20261102/BASELINE.md)。
 
 ## 生产源码候选 GitHub CI
 

@@ -1,3 +1,7 @@
+## 2026-12-22 产品体验精修独立分支
+
+开发以代码和测试为主。会话接续见 [工作日志](WORKLOG.md)，并行分工见 [产品体验计划](../design/PRODUCT_EXPERIENCE.md)。常规修复不重复写入长期记忆。
+
 ## 2026-12-24 V8 b742 真实主题修复及最终交付门禁
 
 `b742efd` 四真普通698×529设置：7条路径/搜索边界与已纠正非空提示保持，两浅色行真实对比度6.51784:1（旧1.83012），只1911个像素同一文字；两暗色9.00243且原图全等。独立原生647×512真实取消79保持30、实际存47重开/重启仍47。普通验收空目录初始化用户授权严格范围下，正常普通/R1/settings/dual/Equal/Cold实际全部过，中文根一键Exit0、独立实际同包Worker二次验收已真实通过；SDK10终态2417通过0失败81条件跳过，5个 V8 fact 已过；标准 SDK8 亦终态成功，两个完整 scope 各2417通过0失败81条件跳过，5个 V8 两轮均过。阶段产品门槛已齐；V6 真弹窗时间护栏仍未执行，系统 HC 无主题方案，受控 HC 不是系统；不把物理 DPI、实体键鼠、真实用户存档或真实远端说成已验。最终 main 精确根、同包 Worker、双SDK终态须实际另签。
@@ -1504,7 +1508,7 @@ GitHub run `40541712897`（`504562a7`）与纯文档run `40543778584`（`0f21ac7
 
 ## 2026-10-27 新授权：第五轮 UI 与动画精修 80 项
 
-用户明确要求新增界面与动画优化任务，新增[80项计划](../design/UI_POLISH_ROUND5_80_TASKS_2026-10-27.md)与[进度账本](../design/reviews/ui-polish-round5-20261027/PROGRESS.md)。U00-01完成；U00-02/U00-03生产改动提交`58872f2c`，标题断言修正`20be8073`的run `40462741496`两job均失败于`WideInboxKeepsRoundedInspectorFixedWhileTableFooterAndDetailsScroll`：测试窗口请求1400 DIP但runner实际视口1014 DIP，低于1334 DIP宽屏门槛，故测试意外进入窄屏抽屉分支。Core 157/157、Worker 400/400；Playnite 1233项1214通过/1失败/18既有skip。夹具现固定布局1360 DIP并验证实际宽度门槛，本机SDK8该类6/6通过，待精确提交CI。证据与两个artifact身份见[run记录](../design/reviews/ui-polish-round5-20261027/evidence/U00-02-03/ci-run-40462741496.json)。required-checks端点403不可读；`.tmp`历史清理遭拒仍保留；旧S/T宿主/权限/物理输入状态不变，接续U00-04/05。
+用户明确要求新增界面与动画优化任务，新增[80项计划](../design/UI_POLISH_ROUND5_80_TASKS_2026-10-27.md)与[进度账本](../design/reviews/ui-polish-round5-20261027/PROGRESS.md)。U00-01完成；U00-02/U00-03生产改动提交`58872f2c`，标题断言修正`20be8073`的run `40462741496`两job均失败于`WideInboxKeepsRoundedInspectorFixedWhileTableFooterAndDetailsScroll`：测试窗口请求1400 DIP但runner实际视口1014 DIP，低于1334 DIP宽屏门槛，故测试意外进入窄屏抽屉分支。Core 157/157、Worker 400/400；Playnite 1233项1214通过/1失败/18既有skip。夹具现固定布局1360 DIP并验证实际宽度门槛，本机SDK8该类6/6通过，待精确提交CI。证据与两个artifact身份见[run记录](https://github.com/Nikilua/GameSaveCenter/blob/9d2108cecc6f927e31009803920ce4811ffbad62/docs/design/reviews/ui-polish-round5-20261027/evidence/U00-02-03/ci-run-40462741496.json)。required-checks端点403不可读；`.tmp`历史清理遭拒仍保留；旧S/T宿主/权限/物理输入状态不变，接续U00-04/05。
 
 提示词明确标准中文一键入口转英文根入口的完整构建/测试/发布/打包/安装身份/启动验收，以及scripts/build.cmd职责、GitHub精确提交所有适用job（含SDK基线与SDK10）通过、每阶段安全清理自有无用产物。无远端权限不得称CI成功；不改保护/跳过测试求绿。本次仅新增本地文档，未重跑全链或查询远端CI；产品全链事实仍以90bf0405证据为准。按源码结构、80项计数、链接与diff校验交付，不创建新对话，不清理用户旧TRX/TestResults。
 
@@ -2323,7 +2327,7 @@ Actions #1054/run `38944728502` 已在当前文档 HEAD `79748216` 终态成功�
 6. `docs/AUTONOMOUS_BACKLOG.md` 活动队列和目标任务的证据。
 7. UI 任务另读仓库 `.codex/skills/wpf-apple-desktop-ui/SKILL.md`、相关 references、`docs/design/APPLE_WPF_IMPLEMENTATION_PROMPT.md` 和 `docs/design/UI_CHANGE_GATE.md`。
 
-事实来源为当前代码、证据、Git 和用户指令。每阶段按变更范围验证，同步文档，检查暂存范围并单独用中文 commit，由 Agent push 当前分支的上游（默认 `origin/main`），再核对远端分支是否包含提交。禁止提交 artifacts、.tmp、bin/obj、用户配置、凭据和可再生大包。
+事实来源为当前代码、证据、Git 和用户指令。每阶段按变更范围验证，按 AGENTS.md 判断是否需要更新文档，检查暂存范围并单独用中文 commit，由 Agent push 当前分支的上游（默认 `origin/main`），再核对远端分支是否包含提交。禁止提交 artifacts、.tmp、bin/obj、用户配置、凭据和可再生大包。
 
 源码交付按 [AGENTS.md 的构建门禁](../../AGENTS.md#一键构建与-github-交付门禁)核对中文一键入口完整链及最终推送提交的 GitHub Windows 基线 SDK、SDK 10 两项 job。构建或 CI 失败保留原始诊断，同步修复后对新提交验收。
 

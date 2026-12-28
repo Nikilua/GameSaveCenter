@@ -843,7 +843,6 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var summary = (TextBlock)maintenanceType.GetField("EnvironmentCheckSummaryText", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(maintenance)!;
                 var items = (ItemsControl)maintenanceType.GetField("EnvironmentCheckItems", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(maintenance)!;
                 var disclosure = (Expander)maintenanceType.GetField("EnvironmentCheckDisclosure", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(maintenance)!;
-                disclosure.IsExpanded = true;
                 var checkStatePresenter = new ContentPresenter { ContentTemplate = items.ItemTemplate };
                 foreach (var dictionary in maintenance.Resources.MergedDictionaries)
                     checkStatePresenter.Resources.MergedDictionaries.Add(dictionary);
@@ -853,6 +852,33 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 maintenanceWindow = CreateWindow(maintenance, 1280, 760);
                 maintenanceWindow.Show();
                 FlushLayout(maintenanceWindow);
+                maintenance.ShowEnvironmentCheck();
+                FlushLayout(maintenanceWindow);
+                Assert.True(disclosure.IsExpanded && disclosure.IsVisible);
+                Assert.True(disclosure.IsKeyboardFocusWithin);
+                Assert.True(summary.IsVisible);
+                var viewer = (ScrollViewer)maintenance.FindName("MaintenanceDiagnosticsOverviewScrollSurface");
+                var focused = Assert.IsAssignableFrom<FrameworkElement>(Keyboard.FocusedElement);
+                var top = focused.TranslatePoint(new Point(), viewer).Y;
+                Assert.InRange(top, 0, viewer.ViewportHeight - focused.ActualHeight);
+                var onboarding = (WrapPanel)maintenance.FindName("MaintenanceOnboardingActions");
+                Assert.True(onboarding.IsVisible);
+                maintenanceProbe.FinishSetup();
+                FlushLayout(maintenanceWindow);
+                Assert.Equal(Visibility.Collapsed, onboarding.Visibility);
+                Assert.True(disclosure.IsExpanded && summary.IsVisible);
+                var checks = new List<EnvironmentCheckItemDto>
+                {
+                    new() { Key = "first", State = EnvironmentCheckState.Passed },
+                    new() { Key = "warning", State = EnvironmentCheckState.Warning },
+                    new() { Key = "failed", State = EnvironmentCheckState.Failed },
+                    new() { Key = "second", State = EnvironmentCheckState.Passed }
+                };
+                maintenanceProbe.EnvironmentCheck = new EnvironmentCheckReportDto { Items = checks };
+                FlushLayout(maintenanceWindow);
+                Assert.Equal(new[] { "failed", "warning", "first", "second" },
+                    items.Items.Cast<EnvironmentCheckItemDto>().Select(item => item.Key));
+                Assert.Equal("first", checks[0].Key);
 
                 var secondary = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscSecondaryTextBrush")).Color;
                 var info = Assert.IsType<SolidColorBrush>(maintenance.TryFindResource("GscInfoBrush")).Color;
@@ -889,6 +915,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                     checkStatePresenter.Content = item;
                     FlushLayout(checkStateWindow);
                     var glyph = FindVisualChildren<TextBlock>(checkStatePresenter).Single(text => text.Text == item.StateGlyph);
+                    Assert.Contains(FindVisualChildren<TextBlock>(checkStatePresenter), text => text.Text == item.StateDisplay);
                     itemStateTones.Add(ReadForeground(glyph));
                     Assert.Equal(expectedColor, itemStateTones[itemStateTones.Count - 1]);
                 }
@@ -1205,11 +1232,14 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 var saveActions = (WrapPanel)typeof(SaveCenterView)
                     .GetField("SaveHistoryToolbarActions", BindingFlags.Instance | BindingFlags.NonPublic)!
                     .GetValue(saveView)!;
-                saveWindow = CreateWindow(saveView, 1100, 720);
+                // Compact mode moves view management into the footer. Constrain the
+                // remaining actions so this test always exercises a real line break.
+                saveActions.MaxWidth = 320;
+                saveWindow = CreateWindow(saveView, 520, 720);
                 saveWindow.Show();
-                saveView.ApplyResponsiveLayout(1100, 720);
+                saveView.ApplyResponsiveLayout(520, 720);
                 FlushLayout(saveWindow);
-                saveView.ApplyResponsiveLayout(1100, 720);
+                saveView.ApplyResponsiveLayout(520, 720);
                 FlushLayout(saveWindow);
                 (saveCompactRows, saveCompactGap) = MeasureWrapRows(saveActions, saveView);
 
@@ -1220,6 +1250,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
                 // Hosted Windows runners may clamp the HWND to their desktop work area.
                 // Pin the page's logical layout width so this assertion exercises a wide
                 // page even when the test window itself extends beyond the visible desktop.
+                saveActions.ClearValue(FrameworkElement.MaxWidthProperty);
                 saveView.Width = 1800;
                 saveWindow.Width = 1800;
                 saveView.ApplyResponsiveLayout(1800, 720);
@@ -2465,6 +2496,7 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
     [Theory]
     [InlineData(GameSaveCenterThemeMode.Light)]
     [InlineData(GameSaveCenterThemeMode.Dark)]
+    [InlineData(GameSaveCenterThemeMode.FollowPlaynite)]
     public void SettingsSectionHeadersUseThemeAccentWithoutChangingTheirActions(GameSaveCenterThemeMode theme)
     {
         Exception? exception = null;
@@ -3287,6 +3319,13 @@ public sealed class ReportedWorkspaceLayoutBehaviorTests
 
     private sealed class SemanticStatusProbe : INotifyPropertyChanged
     {
+        public bool IsOnboardingPending { get; private set; } = true;
+        public void FinishSetup()
+        {
+            IsOnboardingPending = false;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsOnboardingPending)));
+        }
+
         private EnvironmentCheckReportDto environmentCheck = new();
         private BackupDiffDto? lastBackupDiff;
 

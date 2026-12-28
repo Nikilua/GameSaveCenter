@@ -20,7 +20,8 @@ namespace GameSaveCenter.Playnite.Controls
             nameof(PreviewState), typeof(string), typeof(AsyncThumbnailImage),
             new PropertyMetadata("Idle", OnPreviewStateChanged));
         private static readonly DependencyPropertyKey IsLoadingFeedbackReadyPropertyKey = DependencyProperty.RegisterReadOnly(
-            nameof(IsLoadingFeedbackReady), typeof(bool), typeof(AsyncThumbnailImage), new PropertyMetadata(false));
+            nameof(IsLoadingFeedbackReady), typeof(bool), typeof(AsyncThumbnailImage),
+            new PropertyMetadata(false, (d, _) => ((AsyncThumbnailImage)d).LoadingFeedbackChanged?.Invoke(d, EventArgs.Empty)));
         public static readonly DependencyProperty IsLoadingFeedbackReadyProperty = IsLoadingFeedbackReadyPropertyKey.DependencyProperty;
         public static readonly DependencyProperty SourcePathProperty = DependencyProperty.Register(
             nameof(SourcePath), typeof(string), typeof(AsyncThumbnailImage),
@@ -112,6 +113,7 @@ namespace GameSaveCenter.Playnite.Controls
         public bool IsLoadingFeedbackReady => (bool)GetValue(IsLoadingFeedbackReadyProperty);
 
         public event EventHandler? PreviewStateChanged;
+        internal event EventHandler? LoadingFeedbackChanged;
 
         internal Func<Task>? BeforePublishAsyncForTest { get; set; }
         internal TimeSpan? LoadingFeedbackDelayForTest { get; set; }
@@ -211,6 +213,8 @@ namespace GameSaveCenter.Playnite.Controls
                 PreviewDimensions = string.Empty;
                 SourceDimensions = string.Empty;
                 GscMotion.Normalize(this);
+                if (PreviewState == "Ready" || PreviewState == "Loading")
+                    PreviewState = "Unavailable";
             }
         }
 
@@ -294,6 +298,7 @@ namespace GameSaveCenter.Playnite.Controls
                 if (expected == Volatile.Read(ref generation))
                     await Dispatcher.InvokeAsync(() =>
                     {
+                        if (expected != Volatile.Read(ref generation) || token.IsCancellationRequested) return;
                         PreviewDimensions = string.Empty;
                         SourceDimensions = string.Empty;
                         PreviewState = "Failed";

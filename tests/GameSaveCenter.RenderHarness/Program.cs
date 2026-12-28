@@ -2784,7 +2784,7 @@ public static partial class Program
                 {
                     SelectTab(view, 0);
                     SelectInnerTab(view, "诊断概览");
-                    SetExpanderByHeader(view, "首次环境检查", true);
+                    SetExpanderByHeader(view, "检查明细", true);
                 });
             CaptureV3Shot(
                 new MaintenanceView { DataContext = new FakeDashboardData() },
@@ -2972,7 +2972,7 @@ public static partial class Program
                 {
                     SelectTab(view, 0);
                     SelectInnerTab(view, "诊断概览");
-                    SetExpanderByHeader(view, "首次环境检查", true);
+                    SetExpanderByHeader(view, "检查明细", true);
                 });
             CaptureV3Shot(
                 new MaintenanceView { DataContext = new FakeDashboardData() },

@@ -145,6 +145,7 @@
                                               VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled"
                                               AutomationProperties.Name="工作区导航">
+                                    <Grid x:Name="NavigationTrack">
                                     <StackPanel>
                                         <RadioButton x:Name="NavOverview" GroupName="DemoWorkspaceNavigation"
                                                      Style="{StaticResource AcrylicNavItem}"
@@ -176,6 +177,10 @@
                                             <StackPanel x:Name="NavMaintenanceContent" Orientation="Horizontal" VerticalAlignment="Center"><ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconNavMaintenance}" Width="18" Height="18" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/><TextBlock x:Name="NavMaintenanceLabel" Margin="10,0,0,0" Text="维护中心" VerticalAlignment="Center"/></StackPanel>
                                         </RadioButton>
                                     </StackPanel>
+                                    <Border x:Name="NavigationMarker" IsHitTestVisible="False" HorizontalAlignment="Left"
+                                            VerticalAlignment="Top" Width="3" Height="20" CornerRadius="1.5"
+                                            Background="{DynamicResource GscAccentBrush}" Visibility="Collapsed"/>
+                                    </Grid>
                                 </ScrollViewer>
                                 <StackPanel Grid.Row="1">
                                         <Rectangle Height="{StaticResource GscDividerThickness}" Fill="{DynamicResource GscDividerBrush}" Margin="4,8,4,12"/>
@@ -255,7 +260,8 @@
                         <Button x:Name="GameContextButton" Style="{DynamicResource GscRedesignGameContextButton}"
                                 Width="300" MinWidth="0" MaxWidth="300" Click="OnGameContextClick"
                                 WindowChrome.IsHitTestVisibleInChrome="True"
-                                ToolTip="切换整个插件的当前游戏；全局列表仍按各自的筛选范围显示"
+                                ToolTip="{Binding GamePicker.SelectedItem.SwitchGameHint, FallbackValue=切换整个插件的当前游戏；全局列表仍按各自的筛选范围显示}"
+                                AutomationProperties.HelpText="{Binding ToolTip, RelativeSource={RelativeSource Self}}"
                                 AutomationProperties.Name="选择当前游戏">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -319,11 +325,17 @@
                         <ui:Button x:Name="HeaderMediaButton" Style="{DynamicResource GscRedesignHeaderButton}"
                                    Command="{Binding SyncMediaCommand}" Content="同步媒体" ToolTip="同步媒体" AutomationProperties.Name="同步媒体"/>
                         <ui:Button x:Name="HeaderBackupSelectedButton" Style="{DynamicResource GscRedesignPrimaryHeaderButton}"
-                                   Command="{Binding BackupSelectedCommand}" ToolTip="只备份当前选中的游戏" AutomationProperties.Name="立即备份当前游戏">
-                            <StackPanel Orientation="Horizontal"><ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionBackup}" Foreground="{DynamicResource GscOnAccentTextBrush}"/><TextBlock Text="立即备份" VerticalAlignment="Center"/></StackPanel>
+                                   Command="{Binding BackupSelectedCommand}" ToolTip="{Binding BackupSelectedHint}" ToolTipService.ShowOnDisabled="True"
+                                   AutomationProperties.HelpText="{Binding BackupSelectedHint}" AutomationProperties.Name="立即备份当前游戏">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:ThemeAwareIcon Style="{StaticResource GscActionIcon}" IconData="{StaticResource GscIconActionBackup}"
+                                                   Foreground="{Binding Foreground, ElementName=HeaderBackupSelectedButton}"/>
+                                <TextBlock Text="立即备份" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </ui:Button>
                         <ui:Button x:Name="HeaderBackupButton" Style="{DynamicResource GscRedesignPrimaryHeaderButton}"
-                                   Command="{Binding BackupAllCommand}" ToolTip="全部备份（整个游戏库）" ToolTipService.ShowOnDisabled="True"
+                                   Command="{Binding BackupAllCommand}" ToolTip="{Binding BackupAllHint}" ToolTipService.ShowOnDisabled="True"
+                                   AutomationProperties.HelpText="{Binding BackupAllHint}"
                                    AutomationProperties.Name="备份全部游戏">
                             <StackPanel Orientation="Horizontal">
                                 <ui:ThemeAwareIcon x:Name="HeaderBackupAllIcon" Style="{StaticResource GscActionIcon}"
@@ -412,7 +424,7 @@
                             <StackPanel>
                                 <TextBlock Text="命令搜索" FontSize="{DynamicResource GscBodyFontSize}" FontWeight="SemiBold"
                                            Margin="0,0,0,12" TextWrapping="Wrap"
-                                           ToolTip="按名称、别名或分类查找工作区操作。"
+                                           ToolTip="按命令、当前游戏或所选任务查找操作。"
                                            AutomationProperties.Name="命令搜索标题"/>
                             </StackPanel>
                             <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiContextButton}"
@@ -423,9 +435,9 @@
                         <TextBox x:Name="CommandDirectorySearchTextBox" Grid.Row="1"
                                  Style="{DynamicResource GscWpfUiTextBox}"
                                  TextChanged="OnCommandDirectorySearchTextChanged"
-                                 ToolTip="按命令名称、别名或分类搜索"
+                                 ToolTip="按命令名称、别名、分类、当前游戏或所选任务搜索"
                                  AutomationProperties.Name="搜索命令"
-                                 AutomationProperties.HelpText="输入中文或英文名称、别名或分类。按向上或向下选择命令，按 Enter 执行，按 Escape 关闭命令搜索。"
+                                 AutomationProperties.HelpText="输入中文或英文名称、别名或分类，也可以加上当前游戏名、平台或所选任务 ID。按向上或向下选择命令，按 Enter 执行，按 Escape 关闭命令搜索。"
                                  Margin="0,0,0,10"/>
                         <StackPanel Grid.Row="2">
                         <TextBlock x:Name="CommandDirectoryResultsSummaryText"
@@ -433,7 +445,7 @@
                                    FontSize="{DynamicResource GscCaptionFontSize}"
                                    Foreground="{DynamicResource GscSecondaryTextBrush}"
                                    Margin="2,0,0,6"
-                                   AutomationProperties.Name="命令搜索结果数量"/>
+                                   AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                             <Expander x:Name="GameShortcutsPanel" Header="当前游戏常用操作" Visibility="Collapsed" Margin="0,0,0,6">
                                 <StackPanel Margin="2,4,0,0">
                                     <ComboBox x:Name="GameShortcutChoices" Style="{DynamicResource GscWpfUiComboBox}"
@@ -525,6 +537,8 @@
                             </ListBox.ItemsPanel>
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding AutomationDisplayName}"/>
+                                    <Setter Property="AutomationProperties.HelpText" Value="{Binding FullDescription}"/>
                                     <Setter Property="Padding" Value="0"/>
                                     <Setter Property="Margin" Value="0"/>
                                     <Setter Property="BorderThickness" Value="0"/>
@@ -558,7 +572,7 @@
                                     <ui:CommandDirectoryResultPanel x:Name="CommandResultRow">
                                         <ui:Button x:Name="CommandResultExecuteButton"
                                                    Style="{DynamicResource GscCommandDirectoryResultButton}"
-                                                   Command="{Binding}" Click="OnCommandDirectoryResultClick"
+                                                   Command="{Binding}"
                                                    ToolTip="{Binding FullDescription}" ToolTipService.ShowOnDisabled="True"
                                                    AutomationProperties.Name="{Binding AutomationDisplayName}"
                                                    AutomationProperties.HelpText="{Binding FullDescription}">
@@ -636,8 +650,9 @@
                                 <TextBox x:Name="GameSearchTextBox" Style="{DynamicResource GscWpfUiTextBox}"
                                          Text="{Binding GamePicker.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          Padding="12,3,38,3"
-                                         AutomationProperties.Name="搜索游戏" ToolTip="搜索游戏、平台或状态"/>
-                                <TextBlock Text="搜索游戏" Foreground="{DynamicResource GscMutedTextBrush}"
+                                         AutomationProperties.Name="搜索游戏" AutomationProperties.HelpText="搜索游戏、平台或状态"/>
+                                <TextBlock Text="搜索游戏、平台或状态" Foreground="{DynamicResource GscMutedTextBrush}"
+                                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Stretch"
                                            IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=GameSearchTextBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                  </TextBlock>
@@ -682,6 +697,8 @@
                                      AutomationProperties.Name="游戏列表">
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                        <Setter Property="ToolTip" Value="{Binding SelectionDetails}"/>
+                                        <Setter Property="AutomationProperties.HelpText" Value="{Binding SelectionDetails}"/>
                                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                         <Setter Property="Foreground" Value="{DynamicResource GscPrimaryTextBrush}"/>
                                         <Setter Property="TextElement.Foreground" Value="{DynamicResource GscPrimaryTextBrush}"/>
@@ -715,6 +732,80 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                            <ScrollViewer Grid.Row="2" Margin="0,10,0,0" VerticalContentAlignment="Center"
+                                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer.Style>
+                                    <Style TargetType="ScrollViewer" BasedOn="{StaticResource GscPageScrollViewer}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasItems, ElementName=PickerList}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ScrollViewer.Style>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock x:Name="PickerEmptyMessage" TextWrapping="Wrap" TextAlignment="Center"
+                                               Foreground="{DynamicResource GscSecondaryTextBrush}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="没有符合当前筛选条件的游戏"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GamePicker.Items.Count}" Value="0">
+                                                        <Setter Property="Text" Value="暂无可选游戏。请先在 Playnite 中添加游戏，再刷新游戏列表。"/>
+                                                    </DataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
+                                                            <Condition Binding="{Binding IsWorkerOffline}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Text" Value="后台服务未连接。刷新游戏列表可重试。"/>
+                                                    </MultiDataTrigger>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
+                                                            <Condition Binding="{Binding IsBusy}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Text" Value="正在读取游戏列表…"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ui:Button x:Name="PickerRefreshButton" Content="刷新游戏列表" Margin="0,8,0,0"
+                                               HorizontalAlignment="Center" Command="{Binding RefreshCommand}"
+                                               Click="OnPickerEmptyActionClick" AutomationProperties.Name="刷新游戏列表"
+                                               AutomationProperties.HelpText="重新读取 Playnite 游戏，保留搜索词和筛选条件。">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding GamePicker.Items.Count}" Value="0"/>
+                                                            <Condition Binding="{Binding IsBusy}" Value="False"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                    <ui:Button x:Name="PickerClearFiltersButton" Content="清除筛选" Margin="0,8,0,0"
+                                               HorizontalAlignment="Center" Command="{Binding GamePicker.ClearFiltersCommand}"
+                                               Click="OnPickerEmptyActionClick" AutomationProperties.Name="清除游戏搜索、状态和平台筛选">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource GscWpfUiCompactButton}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GamePicker.Items.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                </StackPanel>
+                            </ScrollViewer>
                         </Grid>
                     </Border>
                 </Grid>
@@ -736,7 +827,32 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="1" x:Name="FooterStatusPanel" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="Worker 与 Ludusavi 运行状态" AutomationProperties.Name="Worker 与 Ludusavi 运行状态">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                        <StackPanel.Resources>
+                            <Style x:Key="ConfirmedServiceStatus" TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDashboardSnapshotLoaded}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Resources>
+                        <TextBlock FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Worker 与 Ludusavi · 检查中"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsLibrarySnapshotStale}" Value="True">
+                                            <Setter Property="Text" Value="Worker 与 Ludusavi · 状态未确认"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDashboardSnapshotLoaded}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Style="{StaticResource ConfirmedServiceStatus}" Orientation="Horizontal" Margin="0,0,16,0">
                             <Ellipse Width="7" Height="7" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
@@ -759,7 +875,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Style="{StaticResource ConfirmedServiceStatus}" Orientation="Horizontal">
                             <Ellipse Width="7" Height="7" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">

@@ -11,12 +11,98 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using System.Xml.Linq;
 using GameSaveCenter.Playnite.Views;
+using GameSaveCenter.Playnite.ViewModels;
 using Xunit;
 
 namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class Round5ToolMaintenanceHelpTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ActionMenusUseTheirOwnerAndExplainDisabledCommands(bool dark)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            var window = new Window { Width = 1180, Height = 760, ShowInTaskbar = false };
+            try
+            {
+                var disabled = new RelayCommand(_ => { }, _ => false);
+                var trainer = new TrainerCenterView();
+                var more = Show(trainer, "MoreImportsButton");
+                more.DataContext = new { SelectedGame = (object?)null, ImportCustomLaunchItemCommand = disabled };
+                var add = Open(more, "添加启动项");
+                CheckReason(add, "选择游戏");
+                more.ContextMenu.IsOpen = false;
+                var command = new CommandProbe();
+                more.DataContext = new { SelectedGame = new object(), ImportCustomLaunchItemCommand = command };
+                add = Open(more, "添加启动项");
+                Assert.Same(command, add.Command);
+                Assert.True(add.IsEnabled);
+                add.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, add));
+                Assert.Same(more, typeof(TrainerCenterView).GetField("importOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(trainer));
+                more.ContextMenu.IsOpen = false;
+
+                var maintenance = new MaintenanceView();
+                var quick = Show(maintenance, "DiagnosticsQuickMenu");
+                Assert.Equal(nameof(DashboardViewModel.IsCheckingEnvironment), ((GameSaveCenter.Playnite.Controls.Button)maintenance.FindName("EnvironmentCheckToolbarButton")).GetBindingExpression(GameSaveCenter.Playnite.Controls.Button.IsBusyProperty)!.ParentBinding.Path.Path);
+                quick.DataContext = new { IsBusy = false, CreateDiagnosticsPackageCommand = disabled };
+                CheckReason(Open(quick, "导出诊断包…"), "数据目录");
+                quick.ContextMenu.IsOpen = false;
+                quick.DataContext = new { IsBusy = true, RunEnvironmentCheckCommand = disabled };
+                CheckReason(Open(quick, "检查环境"), "等待");
+                quick.ContextMenu.IsOpen = false;
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                quick.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+                quick.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, quick));
+                Assert.True(quick.ContextMenu.IsOpen);
+                Assert.Same(quick, quick.ContextMenu.PlacementTarget);
+                Assert.Equal(ContextMenuService.GetPlacement(quick), quick.ContextMenu.Placement);
+                quick.ContextMenu.IsOpen = false;
+
+                Button Show(UserControl view, string name)
+                {
+                    var mode = dark ? GameSaveCenter.Playnite.Settings.GameSaveCenterThemeMode.Dark : GameSaveCenter.Playnite.Settings.GameSaveCenterThemeMode.Light;
+                    GameSaveCenter.Playnite.Infrastructure.AdaptiveThemePaletteFactory.ApplyRuntimeThemeResources(view.Resources,
+                        GameSaveCenter.Playnite.Infrastructure.AdaptiveThemePaletteFactory.CreateWithHighContrastOverride(view, true, 78, mode, false), true, true);
+                    window.Content = view;
+                    window.Show();
+                    window.UpdateLayout();
+                    return (Button)view.FindName(name)!;
+                }
+
+                MenuItem Open(Button button, string header)
+                {
+                    var menu = button.ContextMenu;
+                    Assert.Equal(System.Windows.Controls.Primitives.PlacementMode.Bottom, ContextMenuService.GetPlacement(button));
+                    menu.PlacementTarget = button;
+                    menu.IsOpen = true;
+                    Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    Assert.Equal(ContextMenuService.GetPlacement(button), menu.Placement);
+                    Assert.Same(button.DataContext, menu.DataContext);
+                    return menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
+                }
+
+                void CheckReason(MenuItem item, string reason)
+                {
+                    Assert.False(item.IsEnabled);
+                    Assert.True(ToolTipService.GetShowOnDisabled(item));
+                    Assert.Contains(reason, AutomationProperties.GetHelpText(item));
+                    Assert.Equal(item.ToolTip, AutomationProperties.GetHelpText(item));
+                }
+            }
+            catch (Exception ex) { failure = ex; }
+            finally { window.Close(); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(30)));
+        Assert.Null(failure);
+    }
+
     [Fact]
     public void DisabledTrackingAndDiagnosticCopyExplainTheirActualScope()
     {
@@ -168,6 +254,24 @@ public sealed class Round5ToolMaintenanceHelpTests
                 window.UpdateLayout();
                 Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
                 scrollsToBottom = overviewScroll.ScrollableHeight > 0;
+                var run = (GameSaveCenter.Playnite.Controls.Button)view.FindName("EnvironmentCheckRunButton");
+                Assert.True(run.IsLoaded);
+                var idle = new { IsBusy = true, IsCheckingEnvironment = false };
+                var running = new { IsBusy = true, IsCheckingEnvironment = true };
+                run.DataContext = idle;
+                Assert.False(run.IsBusy);
+                run.DataContext = running;
+                Assert.True(run.IsBusy);
+                Assert.False(run.IsBusyIndicatorVisible);
+                var frame = new DispatcherFrame();
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+                timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+                timer.Start();
+                Dispatcher.PushFrame(frame);
+                Assert.True(run.IsBusyIndicatorVisible);
+                run.DataContext = idle;
+                Assert.False(run.IsBusyIndicatorVisible);
+                run.ClearValue(FrameworkElement.DataContextProperty);
 
                 overviewScroll.ScrollToHome();
                 window.UpdateLayout();

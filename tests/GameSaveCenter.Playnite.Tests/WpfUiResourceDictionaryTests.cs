@@ -920,10 +920,10 @@ public sealed class WpfUiResourceDictionaryTests
 
         var saveDocument = XDocument.Parse(saves);
         var timeColumn = saveDocument.Descendants().Single(element =>
-            element.Name.LocalName == "DataGridTextColumn"
+            element.Name.LocalName == "DataGridTemplateColumn"
             && element.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))?.Value == "SaveHistoryTimeColumn");
         Assert.Equal("时间", timeColumn.Attribute("Header")?.Value);
-        Assert.Equal("{Binding CreatedRelativeDisplay, Mode=OneWay}", timeColumn.Attribute("Binding")?.Value);
+        Assert.Equal("{Binding CreatedRelativeDisplay, Mode=OneWay}", timeColumn.Attribute("ClipboardContentBinding")?.Value);
         Assert.Contains("CreatedFullDisplay", saves);
     }
 
@@ -2298,7 +2298,7 @@ public sealed class WpfUiResourceDictionaryTests
             element.Name.LocalName == "DataGrid" && (string?)element.Attribute(xamlName) == "MaintenanceProcessGrid");
         Assert.Equal("{StaticResource MaintenanceDataGrid}", (string?)processGrid.Attribute("Style"));
         Assert.Contains(maintenance.Descendants(), element => (string?)element.Attribute(xamlName) == "MaintenanceProcessInspector");
-        Assert.Contains("MaintenanceProcessGrid.MinHeight = tableMinHeight", maintenanceCode);
+        Assert.Contains("MaintenanceProcessGrid.MinHeight = 0", maintenanceCode);
         Assert.Contains("<DataTrigger Binding=\"{Binding SelectedProcessMapping}\" Value=\"{x:Null}\">", maintenanceText);
         Assert.Contains("Command=\"{Binding DeleteProcessMappingCommand}\" CommandParameter=\"{Binding SelectedProcessMapping}\"", maintenanceText);
         Assert.Contains("CommandParameter=\"{Binding}\" AutomationProperties.Name=\"{Binding ExecutableName}\"", maintenanceText);
@@ -5126,7 +5126,7 @@ public sealed class WpfUiResourceDictionaryTests
         var views = new[]
         {
             ("TaskCenterView.xaml", "TaskPageState"),
-            ("SaveCenterView.xaml", "Backups.Count"),
+            ("SaveCenterView.xaml", "SaveHistoryHasNoRecords"),
             ("SaveCenterView.xaml", "SaveCandidates.Count"),
             ("MediaCenterView.xaml", "MediaView.IsEmpty"),
             ("MediaCenterView.xaml", "MediaInboxItems.Count"),

@@ -47,7 +47,7 @@ public sealed class CommandDirectoryPreferencePolicyTests
             GameCommandShortcuts = new()
             {
                 ["game-a"] = new() { "workspace.saves", "WORKSPACE.MEDIA", "workspace.media", "settings.open" },
-                ["game-b"] = new() { "game.session-history" }
+                ["game-b"] = new() { "game.session-history", "game.save-paths" }
             },
             PinnedCommandIds = new() { "settings.open" }
         };
@@ -59,7 +59,7 @@ public sealed class CommandDirectoryPreferencePolicyTests
 
         var restored = JsonConvert.DeserializeObject<GameSaveCenterSettings>(JsonConvert.SerializeObject(settings))!;
         Assert.Equal(new[] { "workspace.media", "workspace.saves" }, restored.GameCommandShortcuts["GAME-A"]);
-        Assert.Equal("game.session-history", Assert.Single(restored.GameCommandShortcuts["game-b"]));
+        Assert.Equal(new[] { "game.session-history", "game.save-paths" }, restored.GameCommandShortcuts["game-b"]);
         Assert.Equal("settings.open", Assert.Single(restored.PinnedCommandIds));
     }
 

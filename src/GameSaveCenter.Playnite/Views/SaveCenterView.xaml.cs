@@ -119,11 +119,16 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
+            SaveHistoryChooseGameButton.Command = FindVisualParent<AcrylicProductionShellView>(this)?.OpenGamePickerCommand;
             GscMotion.Normalize(SaveHistoryInspectorFrame);
             GscMotion.Normalize(SaveCandidateInspectorFrame);
             AttachColumnLayouts();
             AttachBackupArrivalModel();
             AttachProgressRecapOrder();
+            // The first ScrollChanged can precede Loaded when navigating into an
+            // existing window. Recalculate once the tab and its toolbar are measured.
+            if (responsiveWidth > 0 && ActualHeight > 0)
+                ApplyResponsiveLayout(responsiveWidth, ActualHeight);
         }
 
         private void OnBackupGalleryCardLayoutSizeChanged(object sender, SizeChangedEventArgs e)
@@ -182,6 +187,7 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
+            SaveHistoryChooseGameButton.Command = null;
             StopSelectionFades();
             CancelHistoryInspectorTransition();
             CancelCandidateInspectorTransition();
@@ -623,6 +629,19 @@ namespace GameSaveCenter.Playnite.Views
 
         private void PageScrollViewerChanged(object sender, ScrollChangedEventArgs e)
         {
+            if (ReferenceEquals(sender, e.OriginalSource) && sender is ScrollViewer page
+                && (e.ViewportHeightChange != 0 || e.ViewportWidthChange != 0 || e.ExtentHeightChange != 0)
+                && Keyboard.FocusedElement is ButtonBase action
+                && (action == SaveHistoryChooseGameButton || action == SaveHistoryEmptyStateScanButton
+                    || action == SaveHistoryClearFiltersButton || SaveHistoryStatePresenter.IsAncestorOf(action)
+                    || SaveCandidateStatePresenter.IsAncestorOf(action))
+                && page.IsAncestorOf(action))
+            {
+                var top = action.TranslatePoint(new Point(), page).Y;
+                if (page.ViewportHeight >= action.ActualHeight && (top < 0 || top + action.ActualHeight > page.ViewportHeight))
+                    action.BringIntoView();
+            }
+
             if (isApplyingLayout || !IsLoaded || responsiveWidth <= 0
                 || !(sender is ScrollViewer viewer) || !viewer.IsVisible || viewer.ViewportHeight <= 0)
                 return;
@@ -950,6 +969,11 @@ namespace GameSaveCenter.Playnite.Views
             SaveHistoryIdentityFacts.Margin = inlineFacts ? new Thickness(12, 0, 8, 0) : new Thickness(0, 3, 0, 0);
 
             var shortIdentity = width < 565;
+            var compactFilters = width < 720;
+            if (compactFilters && !HistoryCompactFilterHost.IsVisible
+                && SaveHistoryEmptyStateSurface.IsVisible && SaveHistoryToolbarSurface.IsKeyboardFocusWithin)
+                HistoryEmptyFilters.IsChecked = true;
+            HistoryCompactFilterHost.Visibility = compactFilters ? Visibility.Visible : Visibility.Collapsed;
             // The old top margin separated actions from the game title; that title is now
             // outside this card. Keep modest spacing at short widths without changing
             // enabled tools, filters or their interaction targets.
@@ -1031,16 +1055,28 @@ namespace GameSaveCenter.Playnite.Views
             return fixedRowsHeight > 0 ? fixedRowsHeight : Math.Max(0, fallbackHeight);
         }
 
+        private void OnManualBackupResultUpdated(object sender, System.Windows.Data.DataTransferEventArgs e)
+        {
+            GscMotion.Normalize(SaveBackupResultCard);
+            if (sender is TextBlock title && title.Tag is true && IsLoaded && IsVisible && IsInspectorMotionEnabled)
+                GscMotion.AnimateEntrance(SaveBackupResultCard, 0, 6, GscMotion.Transition, GscMotion.Transition);
+        }
+
         private void OnSaveHistorySelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateBackupHistoryReadingPosition();
             if (!ReferenceEquals(historyWideInspectorCollapsedFor, SaveHistoryGrid.SelectedItem))
                 historyWideInspectorCollapsedFor = null;
-            historyInspectorOpen = false;
-            CancelHistoryInspectorTransition();
+            var wasVisible = SaveHistoryInspectorFrame.IsVisible;
+            if (SaveHistoryGrid.SelectedItem == null || historyInspectorClosing)
+            {
+                historyInspectorOpen = false;
+                CancelHistoryInspectorTransition();
+            }
             if (IsLoaded && responsiveWidth > 0 && responsiveHeight > 0)
                 ApplyResponsiveLayout(responsiveWidth, lastRequestedHeight > 0 ? lastRequestedHeight : responsiveHeight);
-            FadeSelection(HistorySelectionContent, e);
+            if (!wasVisible && SaveHistoryInspectorFrame.IsVisible && IsInspectorMotionEnabled)
+                GscMotion.AnimateEntrance(SaveHistoryInspectorFrame, 20, 0, GscMotion.Transition, GscMotion.Normal);
         }
 
         private void OnLineageGraphNodeChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -1223,6 +1259,15 @@ namespace GameSaveCenter.Playnite.Views
         }
 
         private void EnsureBackupCalendarPanelVisible()
+        {
+            // A new vertical scrollbar can wrap the toolbar and move the calendar.
+            var width = SaveHistoryTableLayout.ActualWidth;
+            FitBackupCalendarToViewport();
+            if (Math.Abs(width - SaveHistoryTableLayout.ActualWidth) > 0.5)
+                FitBackupCalendarToViewport();
+        }
+
+        private void FitBackupCalendarToViewport()
         {
             var scrollViewer = SaveHistoryPageScrollViewer;
             if (!BackupCalendarPanel.IsVisible
@@ -1442,6 +1487,16 @@ namespace GameSaveCenter.Playnite.Views
 
         internal bool IsShowingHistory => SaveWorkspaceTabs.SelectedIndex == 0;
 
+        internal TextBox? PrepareHistorySearch()
+        {
+            if (IsShowingHistory && HistoryEmptyFilters.IsVisible && !SaveHistoryToolbarSurface.IsVisible)
+            {
+                HistoryEmptyFilters.IsChecked = true;
+                SaveHistoryToolbarSurface.UpdateLayout();
+            }
+            return HistorySearchTarget;
+        }
+
         internal TextBox? HistorySearchTarget
             => IsShowingHistory && SaveHistorySearchTextBox.IsVisible
                 ? SaveHistorySearchTextBox : null;
@@ -1593,7 +1648,8 @@ namespace GameSaveCenter.Playnite.Views
 
         private void ShowInspector(Border frame, ScrollViewer target, Func<bool> isCurrent)
         {
-            const double offset = 8;
+            var history = ReferenceEquals(frame, SaveHistoryInspectorFrame);
+            var offset = history && !detailBreakpoint.IsCompact ? 20d : 8d;
             // Do the expensive first layout before starting the clocks. Keeping
             // this in the current operation avoids a delayed entrance behind
             // other render work; an active reversal must not re-layout or reset.
@@ -1602,7 +1658,9 @@ namespace GameSaveCenter.Playnite.Views
             if (fresh)
             {
                 frame.Opacity = 0;
-                GscMotion.GetMutableTranslateTransform(frame).Y = offset;
+                var transform = GscMotion.GetMutableTranslateTransform(frame);
+                if (history && !detailBreakpoint.IsCompact) transform.X = offset;
+                else transform.Y = offset;
             }
 
             frame.IsHitTestVisible = true;
@@ -1625,7 +1683,12 @@ namespace GameSaveCenter.Playnite.Views
             else
             {
                 var duration = GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Selection);
-                GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
+                if (history && !detailBreakpoint.IsCompact)
+                    GscMotion.AnimateEntrance(frame, offset, 0,
+                        GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Transition),
+                        GscMotion.GetDuration(frame, GscMotion.MotionDurationKind.Normal));
+                else
+                    GscMotion.AnimateEntrance(frame, 0, offset, duration, duration);
             }
 
             if (!fresh && isCurrent()) FocusElement(target);
@@ -1643,8 +1706,15 @@ namespace GameSaveCenter.Playnite.Views
                 CancelHistoryInspectorTransition();
                 ApplyResponsiveLayout(responsiveWidth > 0 ? responsiveWidth : ActualWidth,
                     lastRequestedHeight > 0 ? lastRequestedHeight : ActualHeight);
-                SaveHistoryWideDetailsButton.BringIntoView();
-                FocusElement(SaveHistoryWideDetailsButton);
+                SaveHistoryGrid.UpdateLayout();
+                var selected = SaveHistoryGrid.SelectedItem;
+                var cell = SaveHistoryGrid.Columns.Where(column => column.Visibility == Visibility.Visible)
+                    .OrderBy(column => column.DisplayIndex)
+                    .Select(column => column.GetCellContent(selected))
+                    .Where(content => content != null)
+                    .Select(content => FindVisualParent<DataGridCell>(content))
+                    .FirstOrDefault(candidate => candidate?.IsVisible == true);
+                FocusElement((UIElement?)cell ?? SaveHistoryGrid);
                 return;
             }
 

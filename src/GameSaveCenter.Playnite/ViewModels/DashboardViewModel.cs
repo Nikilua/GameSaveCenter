@@ -42,7 +42,6 @@ namespace GameSaveCenter.Playnite.ViewModels
         private readonly GamePickerViewModel gamePicker;
         private readonly PlayniteGameIconProvider gameIconProvider;
         private readonly PlayniteGameBackgroundProvider gameBackgroundProvider;
-        private readonly SynchronizationContext? uiSynchronizationContext = SynchronizationContext.Current;
         private readonly Dictionary<string, TaskState> knownTaskStates = new Dictionary<string, TaskState>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, List<TaskChangeEventDto>> taskTimelineChanges = new Dictionary<string, List<TaskChangeEventDto>>(StringComparer.OrdinalIgnoreCase);
         private readonly TaskIndexedCollection taskIndex = new TaskIndexedCollection();
@@ -51,6 +50,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private readonly BusyOperationCoordinator busyOperationCoordinator = new BusyOperationCoordinator();
         private readonly DateTime dashboardOpenedUtc = DateTime.UtcNow;
         private bool isBusy;
+        private bool isCheckingEnvironment;
         private bool isBackgroundRefreshing;
         private bool isCancellingTask;
         private bool taskSnapshotInitialized;
@@ -335,7 +335,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             mediaSearchRefresh = new DebouncedRefresh(() => ApplyOnUi(RefreshMediaView), TimeSpan.FromMilliseconds(180));
             mediaPageQueryRefresh = new DebouncedRefresh(() => Run(LoadFilteredMediaPageAsync), TimeSpan.FromMilliseconds(240));
             cloudTransferFilterRefresh = new DebouncedRefresh(() => Run(() => LoadCloudTransferPageAsync(true)), TimeSpan.FromMilliseconds(240));
-            uiStateSave = new DebouncedRefresh(SaveUiStateSettings, TimeSpan.FromMilliseconds(500));
+            // Both debounced writers persist the same Playnite config.json. Read the
+            // bound filters and serialize settings on the same dispatcher as the picker.
+            uiStateSave = new DebouncedRefresh(() => ApplyOnUi(SaveUiStateSettings), TimeSpan.FromMilliseconds(500));
             InitializeFilterPresets();
             InitializeRetentionScenarioDrafts();
             taskStatusFilter = TaskStatusFilterOptions.Contains(plugin.Settings.TaskStatusFilterState) ? plugin.Settings.TaskStatusFilterState : "全部";
@@ -464,6 +466,12 @@ namespace GameSaveCenter.Playnite.ViewModels
                 value => !IsBusy && value is string path && !string.IsNullOrWhiteSpace(path));
             OpenAttentionCenterCommand = new RelayCommand(_ => OpenAttentionCenter());
             OpenMaintenanceCommand = new RelayCommand(_ => OpenMaintenance());
+            OpenEnvironmentCheckCommand = new RelayCommand(_ =>
+            {
+                MaintenanceTabIndex = 0;
+                CurrentWorkspace = WorkspaceKind.Maintenance;
+                EnvironmentCheckRequested?.Invoke(this, EventArgs.Empty);
+            });
             OpenCloudQueueCommand = new RelayCommand(_ => OpenCloudQueue());
             OpenMediaWorkspaceCommand = new RelayCommand(_ => OpenMediaWorkspace());
             OpenFailedTasksCommand = new RelayCommand(_ => OpenFailedTasks());
@@ -510,7 +518,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             CopyMaintenanceReportCommand = new RelayCommand(_ => Run(CopyMaintenanceReportAsync), _ => !IsBusy);
             ExportMaintenanceReportCommand = new RelayCommand(_ => Run(ExportMaintenanceReportAsync), _ => !IsBusy);
             ExitSafeModeCommand = new RelayCommand(_ => Run(ExitSafeModeAsync), _ => !IsBusy);
-            RunEnvironmentCheckCommand = new RelayCommand(_ => Run(() => RunEnvironmentCheckAsync(true)), _ => !IsBusy);
+            RunEnvironmentCheckCommand = new RelayCommand(_ => Observe(RunManualEnvironmentCheckAsync()), _ => !IsBusy);
             SkipOnboardingCommand = new RelayCommand(_ => SkipOnboarding(), _ => !IsBusy && IsOnboardingPending);
             CompleteOnboardingCommand = new RelayCommand(_ => CompleteOnboarding(), _ => !IsBusy && IsOnboardingPending && EnvironmentCheck.IsReady && EnvironmentCheck.CheckedUtc != default(DateTime));
             OnboardingTestBackupCommand = new RelayCommand(_ => Run(BackupSelectedAsync), _ => !IsBusy && IsOnboardingPending && SelectedGame != null && SelectedGame.LudusaviMatched && Snapshot.LudusaviAvailable);
@@ -929,6 +937,8 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 SetValue(ref environmentCheck, value ?? new EnvironmentCheckReportDto());
                 OnPropertyChanged(nameof(EnvironmentCheckTone));
+                OnPropertyChanged(nameof(OnboardingDescription));
+                NotifyOverviewPriorityChanged();
                 RaiseCommandStates();
             }
         }
@@ -941,14 +951,12 @@ namespace GameSaveCenter.Playnite.ViewModels
         internal void PersistUiPreference() => plugin.SavePluginSettings(plugin.Settings);
 
         public string OnboardingTitle => IsOnboardingPending ? "首次使用：准备环境" : "环境检查";
-        public string OnboardingDescription => IsOnboardingPending
-            ? "先确认 Worker、目录、SQLite 与备份工具可用。所有检查都是非破坏性的；你可以跳过，之后随时在维护中心重新运行。"
-            : "重新运行非破坏性环境检查，确认备份链路仍然可用。";
+        public string OnboardingDescription => OverviewPriorityResolver.DescribeEnvironmentCheck(EnvironmentCheck, IsOnboardingPending);
         private OverviewPriorityState OverviewPriority => libraryRefreshFailed
             ? new OverviewPriorityState("Worker", "Refresh", "本次刷新未完成", LibrarySnapshotTime, "重新读取")
             : !IsDashboardSnapshotLoaded
             ? new OverviewPriorityState("Loading", "Refresh", "正在读取概览数据", "全库快照尚未成功返回；数字显示为 —，不把未加载当成 0。", "重新读取")
-            : OverviewPriorityResolver.Resolve(Snapshot, IsOnboardingPending);
+            : OverviewPriorityResolver.Resolve(Snapshot, IsOnboardingPending, EnvironmentCheck);
         public string OverviewPriorityKind => OverviewPriority.Kind;
         public string OverviewPriorityTitle => OverviewPriority.Title;
         public string OverviewPriorityDescription => OverviewPriority.Description;
@@ -957,6 +965,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand OverviewPriorityActionCommand => OverviewPriority.ActionKind switch
         {
             "Maintenance" => OpenMaintenanceCommand,
+            "EnvironmentCheck" => OpenEnvironmentCheckCommand,
             "CloudQueue" => OpenCloudQueueCommand,
             "Media" => OpenMediaWorkspaceCommand,
             "Tasks" => OpenFailedTasksCommand,
@@ -1047,6 +1056,11 @@ namespace GameSaveCenter.Playnite.ViewModels
         }
         public string StatusMessageFullDisplay { get => statusMessageFullDisplay; private set => SetValue(ref statusMessageFullDisplay, value); }
         public BackupPreviewDto BackupPreview { get => backupPreview; private set => SetValue(ref backupPreview, value ?? new BackupPreviewDto()); }
+        private bool manualBackupRunning;
+        public bool ManualBackupRunning { get => manualBackupRunning; private set => SetValue(ref manualBackupRunning, value); }
+        private bool manualBackupSucceeded;
+        public bool ManualBackupSucceeded { get => manualBackupSucceeded; private set => SetValue(ref manualBackupSucceeded, value); }
+
         public BackupResultDto BackupResult { get => backupResult; private set => SetValue(ref backupResult, value ?? new BackupResultDto()); }
         public string DiagnosticSummary { get => diagnosticSummary; private set => SetValue(ref diagnosticSummary, value); }
         public string IntegritySummary { get => integritySummary; private set => SetValue(ref integritySummary, value); }
@@ -1281,11 +1295,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                     pendingTaskDynamicFilterRestore = false;
                 ClearTaskNavigationTargetIfUserChangedFilter();
                 SetValue(ref taskGameFilter, string.IsNullOrWhiteSpace(value) ? "全部" : value);
-                RefreshTasksView();
-                RequestTaskHistoryRefresh(immediate: false, force: false);
-                uiStateSave?.Schedule();
-                OnPropertyChanged(nameof(TaskHasActiveFilters));
-                OnPropertyChanged(nameof(TaskActiveFiltersSummary));
+                if (!synchronizingTaskFilterOptions) ApplyDynamicTaskFilters();
             }
         }
         public string TaskTypeFilter
@@ -1297,12 +1307,17 @@ namespace GameSaveCenter.Playnite.ViewModels
                     pendingTaskDynamicFilterRestore = false;
                 ClearTaskNavigationTargetIfUserChangedFilter();
                 SetValue(ref taskTypeFilter, string.IsNullOrWhiteSpace(value) ? "全部" : value);
-                RefreshTasksView();
-                RequestTaskHistoryRefresh(immediate: false, force: false);
-                uiStateSave?.Schedule();
-                OnPropertyChanged(nameof(TaskHasActiveFilters));
-                OnPropertyChanged(nameof(TaskActiveFiltersSummary));
+                if (!synchronizingTaskFilterOptions) ApplyDynamicTaskFilters();
             }
+        }
+
+        private void ApplyDynamicTaskFilters()
+        {
+            RefreshTasksView();
+            RequestTaskHistoryRefresh(immediate: false, force: false);
+            uiStateSave?.Schedule();
+            OnPropertyChanged(nameof(TaskHasActiveFilters));
+            OnPropertyChanged(nameof(TaskActiveFiltersSummary));
         }
 
         public bool HasTaskNavigationTarget => TaskNavigationScope.IsActive(taskNavigationGameId, taskNavigationGameName);
@@ -2124,6 +2139,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         public ICommand CopyPathCommand { get; }
         public ICommand OpenAttentionCenterCommand { get; }
         public ICommand OpenMaintenanceCommand { get; }
+        public ICommand OpenEnvironmentCheckCommand { get; }
         public ICommand OpenCloudQueueCommand { get; }
         public ICommand OpenMediaWorkspaceCommand { get; }
         public ICommand OpenFailedTasksCommand { get; }
@@ -2617,6 +2633,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         }
 
         public event EventHandler? AttentionCenterRequested;
+        internal event EventHandler? EnvironmentCheckRequested;
         public event EventHandler? GamePickerRequested;
 
         /// <summary>Starts the Playnite game-started subscription once for the visible Dashboard.</summary>
@@ -3480,6 +3497,26 @@ namespace GameSaveCenter.Playnite.ViewModels
             await plugin.RequestAsync<object>(MessageTypes.UpdateSettings, plugin.Settings.ToWorkerSettings());
             await LoadDiagnosticsAsync();
             StatusMessage = "已恢复正常模式";
+        }
+
+        public bool IsCheckingEnvironment
+        {
+            get => isCheckingEnvironment;
+            private set => SetValue(ref isCheckingEnvironment, value);
+        }
+
+        private async Task RunManualEnvironmentCheckAsync()
+        {
+            if (IsBusy || IsCheckingEnvironment) return;
+            IsCheckingEnvironment = true;
+            try
+            {
+                await RunAsync(() => RunEnvironmentCheckAsync(true));
+            }
+            finally
+            {
+                IsCheckingEnvironment = false;
+            }
         }
 
         private async Task RunEnvironmentCheckAsync(bool includeFullProbes)
@@ -4695,16 +4732,31 @@ namespace GameSaveCenter.Playnite.ViewModels
             var game = SelectedGame ?? throw new InvalidOperationException("请先选择游戏。");
             var gameId = game.PlayniteId;
             var gameName = game.Name;
-            ApplyOnUi(() => BackupPreview = new BackupPreviewDto
+            ManualBackupSucceeded = false;
+            BackupResult = new BackupResultDto();
+            ManualBackupRunning = true;
+            BackupPreview = new BackupPreviewDto { PlayniteId = gameId, GameName = gameName };
+            TaskStatusDto[] tasks;
+            try
             {
-                PlayniteId = gameId,
-                GameName = gameName,
-                State = "Loading",
-                Summary = "立即备份会重新扫描当前范围；不会使用旧预览作为安全依据。"
-            });
-            var tasks = await plugin.RequestAsync<TaskStatusDto[]>(MessageTypes.BackupGame, new BackupRequestDto { PlayniteIds = { gameId }, Force = true, Reason = "Manual" }, TimeSpan.FromMinutes(15));
-            NotifyTaskResults(tasks);
-            if (!IsSelectedGame(gameId)) return;
+                tasks = await plugin.RequestAsync<TaskStatusDto[]>(MessageTypes.BackupGame,
+                    new BackupRequestDto { PlayniteIds = { gameId }, Force = true, Reason = "Manual" }, TimeSpan.FromMinutes(15));
+                NotifyTaskResults(tasks);
+                if (!IsSelectedGame(gameId)) return;
+                ManualBackupSucceeded = tasks.Any(x => x.State == TaskState.Succeeded
+                    && string.Equals(x.GameId, gameId, StringComparison.OrdinalIgnoreCase)
+                    && x.BackupResult?.LocalBackupSucceeded == true && !x.BackupResult.IsPartialSuccess);
+            }
+            catch (Exception ex)
+            {
+                if (IsSelectedGame(gameId) && !BackupResult.HasResult)
+                    BackupResult = new BackupResultDto { LocalState = "Failed", Summary = ex.Message };
+                throw;
+            }
+            finally
+            {
+                ManualBackupRunning = false;
+            }
             BackupPreview = new BackupPreviewDto { PlayniteId = gameId, GameName = gameName, Summary = "执行已结束，请重新预览最新范围。" };
             await RefreshCoreAsync(false);
             if (!IsSelectedGame(gameId)) return;
@@ -6415,7 +6467,12 @@ namespace GameSaveCenter.Playnite.ViewModels
             var completed = tasks?.ToList() ?? new List<TaskStatusDto>();
             var backupResultTask = completed.FirstOrDefault(x => x.BackupResult != null);
             if (backupResultTask?.BackupResult != null)
-                ApplyOnUi(() => BackupResult = backupResultTask.BackupResult);
+                ApplyOnUi(() =>
+                {
+                    if (!IsSelectedGame(backupResultTask.GameId)) return;
+                    ManualBackupSucceeded = false;
+                    BackupResult = backupResultTask.BackupResult;
+                });
             foreach (var task in completed) plugin.ShowTaskNotification(task);
             var failed = completed.FirstOrDefault(x => x.State == TaskState.Failed && !x.HasPartialSuccess);
             if (failed != null) throw new NotifiedTaskException(failed.DetailMessage);
@@ -6577,7 +6634,6 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 taskGameNames = taskGameNames.Concat(new[] { selectedGame });
             }
-            TaskFilterOptionsSync.Sync(TaskGameFilterOptions, taskGameNames);
             var taskTypeNames = Tasks.Select(x => x.TaskTypeDisplay);
             if (restoringDynamicFilters
                 && !string.IsNullOrWhiteSpace(selectedType)
@@ -6585,13 +6641,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 taskTypeNames = taskTypeNames.Concat(new[] { selectedType });
             }
-            TaskFilterOptionsSync.Sync(TaskTypeFilterOptions, taskTypeNames);
 
             // Restore saved dynamic values only after the options are rebuilt. If a game or
             // task type disappeared since the last run, the safe default is "全部".
             synchronizingTaskFilterOptions = true;
             try
             {
+                // ComboBox can write a temporary empty selection while options change.
+                TaskFilterOptionsSync.Sync(TaskGameFilterOptions, taskGameNames);
+                TaskFilterOptionsSync.Sync(TaskTypeFilterOptions, taskTypeNames);
                 TaskGameFilter = !string.IsNullOrEmpty(selectedGame)
                     && Games.Any(x => string.Equals(x.Name, selectedGame, StringComparison.OrdinalIgnoreCase))
                     && TaskGameFilterOptions.Contains(selectedGame)
@@ -6606,7 +6664,7 @@ namespace GameSaveCenter.Playnite.ViewModels
                 synchronizingTaskFilterOptions = false;
                 pendingTaskDynamicFilterRestore = false;
             }
-            RefreshTasksView();
+            ApplyDynamicTaskFilters();
         }
 
         private long lastTaskFilterFingerprint;
@@ -7000,15 +7058,10 @@ namespace GameSaveCenter.Playnite.ViewModels
             {
                 await Task.Delay(500, token).ConfigureAwait(false);
                 if (token.IsCancellationRequested) return;
-                if (uiSynchronizationContext == null)
-                {
-                    SaveGamePickerSettings();
-                    return;
-                }
-                uiSynchronizationContext.Post(_ =>
+                ApplyOnUi(() =>
                 {
                     if (!token.IsCancellationRequested) SaveGamePickerSettings();
-                }, null);
+                });
             }
             catch (OperationCanceledException) { }
             catch (Exception ex) { Logger.Error(ex, "GameSaveCenter could not persist global game picker state."); }
@@ -7080,6 +7133,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 SelectedBackup = null!;
                 SelectedCandidate = null!;
                 BackupPreview = new BackupPreviewDto();
+                ManualBackupSucceeded = false;
+                ManualBackupRunning = false;
                 BackupResult = new BackupResultDto();
                 SelectedMedia = null!;
                 MediaSummary = new MediaStorageSummaryDto();
@@ -7113,6 +7168,9 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void RaiseCommandStatesCore()
         {
             commandRefreshScheduled = false;
+            OnPropertyChanged(nameof(BackupSelectedHint));
+            OnPropertyChanged(nameof(BackupAllHint));
+            OnPropertyChanged(nameof(PreviewBackupHint));
             foreach (var command in new[]
             {
                 RefreshCommand, BackupSelectedCommand, BackupAllCommand, SyncMediaCommand,

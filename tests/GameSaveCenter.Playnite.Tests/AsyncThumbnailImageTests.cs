@@ -195,6 +195,59 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public void ClearingPathRejectsAnAlreadyQueuedPreviewFailure()
+        {
+            var path = Path.Combine(root, "late-failure.png");
+            WritePng(path, 96, 96, 73);
+            Exception? exception = null;
+            var thread = new Thread(() =>
+            {
+                var image = new AsyncThumbnailImage();
+                var window = CreateWindow(image);
+                try
+                {
+                    window.Show();
+                    window.UpdateLayout();
+                    var dispatcher = window.Dispatcher;
+                    var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    var ready = new TaskCompletionSource<bool>();
+                    image.BeforePublishAsyncForTest = () =>
+                    {
+                        ready.TrySetResult(true);
+                        return release.Task;
+                    };
+                    image.SourcePath = path;
+                    PumpUntil(dispatcher, () => ready.Task.IsCompleted, TimeSpan.FromSeconds(5));
+                    Assert.True(ready.Task.IsCompleted);
+
+                    // Hold the UI thread until the worker has queued its failure callback.
+                    using var queued = new ManualResetEventSlim();
+                    void Posted(object? sender, DispatcherHookEventArgs args)
+                    {
+                        if (args.Operation.Priority == DispatcherPriority.Background) queued.Set();
+                    }
+                    dispatcher.Hooks.OperationPosted += Posted;
+                    try
+                    {
+                        release.SetException(new IOException("Preview failed"));
+                        Assert.True(queued.Wait(TimeSpan.FromSeconds(5)));
+                    }
+                    finally { dispatcher.Hooks.OperationPosted -= Posted; }
+                    image.SourcePath = string.Empty;
+                    dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    Assert.Equal("NoImage", image.PreviewState);
+                    Assert.False(image.IsLoadingFeedbackReady);
+                }
+                catch (Exception caught) { exception = caught; }
+                finally { window.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(exception);
+        }
+
+        [Fact]
         public void UnloadedImageRejectsACompletedDecodeQueuedForUiAndReleasesItsSource()
         {
             var path = Path.Combine(root, "unloaded.png");
@@ -258,6 +311,243 @@ namespace GameSaveCenter.Playnite.Tests
             thread.Start();
             thread.Join();
             Assert.Null(exception);
+        }
+
+        [Fact]
+        public void ArtworkFallsBackToCoverAndClearsWhenSwitchingGames()
+        {
+            var broken = Path.Combine(root, "broken.png");
+            File.WriteAllText(broken, "invalid");
+            var cover = Path.Combine(root, "cover.png");
+            WritePng(cover, 64, 96, 42);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                Window? window = null;
+                try
+                {
+                    var game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    var art = new Views.BlueprintGameArtwork((id, isCover) =>
+                        id == "A" ? (isCover ? cover : broken) : null) { Game = game };
+                    window = CreateWindow(art);
+                    window.Show();
+                    var current = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    void ExpectCover()
+                    {
+                        PumpUntil(art.Dispatcher, () => current.Fill != null, TimeSpan.FromSeconds(5));
+                        Assert.False(art.ArtworkUnavailable);
+                        Assert.True(art.HasVisibleArtwork);
+                        var brush = Assert.IsType<System.Windows.Media.ImageBrush>(current.Fill);
+                        var bitmap = Assert.IsAssignableFrom<BitmapSource>(brush.ImageSource);
+                        Assert.Equal(bitmap.PixelWidth * 3, bitmap.PixelHeight * 2);
+                    }
+                    ExpectCover();
+                    Infrastructure.AdaptiveThemePaletteFactory.SetHighContrastActive(art, true);
+                    Assert.False(art.HasVisibleArtwork);
+                    Assert.False(art.ArtworkUnavailable);
+                    foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
+                    Infrastructure.AdaptiveThemePaletteFactory.SetHighContrastActive(art, false);
+                    ExpectCover();
+                    art.Source = Views.BlueprintArtworkSource.BackgroundOnly;
+                    PumpUntil(art.Dispatcher, () => art.ArtworkUnavailable, TimeSpan.FromSeconds(2));
+                    Assert.True(art.ArtworkUnavailable);
+                    Assert.False(art.HasVisibleArtwork);
+                    foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
+                    art.Source = Views.BlueprintArtworkSource.CoverOnly;
+                    ExpectCover();
+                    art.Source = Views.BlueprintArtworkSource.BackgroundThenCover;
+                    ExpectCover();
+                    art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "B" };
+                    PumpUntil(art.Dispatcher, () => art.ArtworkUnavailable, TimeSpan.FromSeconds(2));
+                    Assert.True(art.ArtworkUnavailable);
+                    foreach (System.Windows.Shapes.Rectangle layer in art.Children) Assert.Null(layer.Fill);
+                    art.Game = game;
+                    ExpectCover();
+                    window.Content = null;
+                    PumpUntil(art.Dispatcher, () => current.Fill == null, TimeSpan.FromSeconds(2));
+                    Assert.Null(current.Fill);
+                    window.Content = art;
+                    ExpectCover();
+                }
+                catch (Exception ex) { error = ex; }
+                finally { window?.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(error);
+        }
+
+        [Theory]
+        [InlineData(true, 300)]
+        [InlineData(true, 200)]
+        [InlineData(false, 300)]
+        public void BannerCoverKeepsTheSubjectInTheVisibleHalf(bool isCover, int height)
+        {
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var banner = new Views.BlueprintGameBanner();
+                    var art = Assert.IsType<Views.BlueprintGameArtwork>(banner.FindName("Art"));
+                    art.Visibility = Visibility.Visible;
+                    var pixels = new byte[200 * height * 4];
+                    for (int y = 0; y < height; y++)
+                    for (int x = 0; x < 200; x++)
+                    {
+                        var i = (y * 200 + x) * 4;
+                        pixels[i + 1] = (byte)(y < 20 || y >= height - 20 ? 255 : 0);
+                        pixels[i + 2] = (byte)(x >= 95 && x < 105 ? 255 : 0);
+                        pixels[i + 3] = 255;
+                    }
+                    var cover = BitmapSource.Create(200, height, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, pixels, 800);
+                    var layer = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    layer.Fill = art.CreateBrush(cover, isCover);
+                    art.Measure(new Size(800, 192));
+                    art.Arrange(new Rect(0, 0, 800, 192));
+                    var frame = new RenderTargetBitmap(800, 192, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    frame.Render(art);
+                    byte Sample(int y, int channel)
+                    {
+                        var sample = new byte[4];
+                        frame.CopyPixels(new Int32Rect(576, y, 1, 1), sample, 4, 0);
+                        return sample[channel];
+                    }
+                    if (isCover)
+                    {
+                        Assert.True(Sample(96, 2) > 150, "The red center stripe should be visible at 72% of banner width.");
+                        Assert.True(Sample(5, 1) > 150 && Sample(186, 1) > 150, "Cover lost its top or bottom edge.");
+                    }
+                    else Assert.Equal(0, Sample(96, 2));
+                    Assert.Equal(new Rect(0, 0, 1, 1), art.CreateBrush(cover, false).Viewport);
+                    Assert.Equal(new Rect(0, 0, 1, 1), new Views.BlueprintGameArtwork().CreateBrush(cover, true).Viewport);
+                }
+                catch (Exception ex) { error = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(error);
+        }
+
+        [Theory]
+        [InlineData(640, 1, 640)]
+        [InlineData(640, 1.25, 896)]
+        [InlineData(640, 1.5, 1024)]
+        [InlineData(1280, 2, 2048)]
+        public void ArtworkDecodeTracksPhysicalWidth(double width, double scale, int expected)
+            => Assert.Equal(expected, Views.BlueprintGameArtwork.DecodeWidth(width, scale));
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void CachedArtworkUsesTheLatestRoleForTheSameGame(bool motion)
+        {
+            var path = Path.Combine(root, "shared.png");
+            WritePng(path, 64, 96, 42);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                Window? window = null;
+                try
+                {
+                    var coverOnly = true;
+                    var art = new Views.BlueprintGameArtwork((_, cover) => cover == coverOnly ? path : null)
+                    {
+                        CoverViewport = new Rect(.44, 0, .56, 1),
+                        Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" }
+                    };
+                    art.SetValue(Infrastructure.AdaptiveThemePaletteFactory.MotionEnabledActiveProperty, motion);
+                    window = CreateWindow(art);
+                    window.Show();
+                    var layer = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    System.Windows.Media.ImageBrush Expect(Rect viewport)
+                    {
+                        PumpUntil(art.Dispatcher, () => layer.Fill is System.Windows.Media.ImageBrush brush &&
+                            brush.Viewport == viewport, TimeSpan.FromSeconds(3));
+                        var result = Assert.IsType<System.Windows.Media.ImageBrush>(layer.Fill);
+                        Assert.Equal(viewport, result.Viewport);
+                        return result;
+                    }
+                    var bitmap = Expect(art.CoverViewport).ImageSource;
+                    coverOnly = false;
+                    art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    Assert.Same(bitmap, Expect(new Rect(0, 0, 1, 1)).ImageSource);
+                    coverOnly = true;
+                    art.Game = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    Assert.Same(bitmap, Expect(art.CoverViewport).ImageSource);
+                    art.SetValue(Infrastructure.AdaptiveThemePaletteFactory.MotionEnabledActiveProperty, false);
+                    Assert.Equal(1d, layer.Opacity);
+                    Assert.Null(((System.Windows.Shapes.Rectangle)art.Children[0]).Fill);
+                }
+                catch (Exception ex) { error = ex; }
+                finally { window?.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(15)));
+            Assert.Null(error);
+        }
+
+        [Fact]
+        public void ArtworkTracksRootDpiWithoutResizingAndRejectsSupersededGames()
+        {
+            var background = Path.Combine(root, "landscape.png");
+            var cover = Path.Combine(root, "portrait.png");
+            WritePng(background, 1024, 512, 42);
+            WritePng(cover, 512, 1024, 99);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                Window? window = null;
+                try
+                {
+                    var a = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "A" };
+                    var b = new GameSaveCenter.Contracts.GameStatusDto { PlayniteId = "B" };
+                    var art = new Views.BlueprintGameArtwork((id, isCover) =>
+                        id == "A" ? background : isCover ? cover : null) { Game = a, Width = 240 };
+                    art.SetValue(Infrastructure.AdaptiveThemePaletteFactory.MotionEnabledActiveProperty, false);
+                    window = CreateWindow(art);
+                    window.Width = 320;
+                    window.Show();
+                    window.UpdateLayout();
+                    var layer = (System.Windows.Shapes.Rectangle)art.Children[1];
+                    void Expect(int width, int height)
+                    {
+                        bool Matches() => layer.Fill is System.Windows.Media.ImageBrush brush
+                            && brush.ImageSource is BitmapSource image
+                            && image.PixelWidth == width && image.PixelHeight == height;
+                        PumpUntil(art.Dispatcher, Matches, TimeSpan.FromSeconds(3));
+                        Assert.True(Matches(), $"Expected {width}x{height} at {System.Windows.Media.VisualTreeHelper.GetDpi(art).DpiScaleX}");
+                        Assert.Equal(240d, art.ActualWidth);
+                        Assert.Null(((System.Windows.Shapes.Rectangle)art.Children[0]).Fill);
+                    }
+                    void Scale(double scale) =>
+                        System.Windows.Media.VisualTreeHelper.SetRootDpi(window, new DpiScale(scale, scale));
+                    Scale(1);
+                    Expect(256, 128);
+                    Scale(1.5);
+                    Expect(384, 192);
+                    art.Game = b;
+                    Assert.Null(layer.Fill);
+                    Expect(192, 384);
+                    Scale(2);
+                    art.Game = a;
+                    art.Game = b;
+                    art.Game = a;
+                    Assert.Null(layer.Fill);
+                    Expect(512, 256);
+                    Scale(1);
+                    Expect(256, 128);
+                }
+                catch (Exception ex) { error = ex; }
+                finally { window?.Close(); }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(25)));
+            Assert.Null(error);
         }
 
         public void Dispose()

@@ -48,9 +48,17 @@ public sealed class R08PageSwitchBehaviorTests
                 var shell = new AcrylicProductionShellView();
                 shell.MotionEnabledProvider = () => false;
                 shell.SystemMotionEnabledProviderForAudit = () => true;
-                typeof(AcrylicProductionShellView)
-                    .GetMethod("CreatePages", BindingFlags.Instance | BindingFlags.NonPublic)!
-                    .Invoke(shell, null);
+                var initialized = 0;
+                shell.InitializeWorkspaceAppearance = _ => initialized++;
+                Assert.Empty(shell.WorkspaceViews);
+                var firstPage = shell.GetPage(WorkspaceKind.Overview);
+                Assert.Same(firstPage, Assert.Single(shell.WorkspaceViews));
+                Assert.Null(shell.GetWorkspaceView(WorkspaceKind.Tasks));
+                Assert.Same(firstPage, shell.GetPage(WorkspaceKind.Overview));
+                Assert.Equal(1, initialized);
+                foreach (WorkspaceKind workspaceToCache in Enum.GetValues(typeof(WorkspaceKind)))
+                    shell.GetPage(workspaceToCache);
+                Assert.Equal(7, initialized);
 
                 var viewModel = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
                 typeof(DashboardViewModel)
@@ -188,9 +196,8 @@ public sealed class R08PageSwitchBehaviorTests
             try
             {
                 var shell = new AcrylicProductionShellView();
-                typeof(AcrylicProductionShellView)
-                    .GetMethod("CreatePages", BindingFlags.Instance | BindingFlags.NonPublic)!
-                    .Invoke(shell, null);
+                foreach (WorkspaceKind workspaceToCache in Enum.GetValues(typeof(WorkspaceKind)))
+                    shell.GetPage(workspaceToCache);
 
                 foreach (var page in shell.WorkspaceViews)
                     page.DataContext = new object();
@@ -254,9 +261,8 @@ public sealed class R08PageSwitchBehaviorTests
             try
             {
                 var shell = new AcrylicProductionShellView();
-                typeof(AcrylicProductionShellView)
-                    .GetMethod("CreatePages", BindingFlags.Instance | BindingFlags.NonPublic)!
-                    .Invoke(shell, null);
+                foreach (WorkspaceKind workspaceToCache in Enum.GetValues(typeof(WorkspaceKind)))
+                    shell.GetPage(workspaceToCache);
 
                 var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
                 typeof(DashboardViewModel)
@@ -525,9 +531,8 @@ public sealed class R08PageSwitchBehaviorTests
                 var shell = new AcrylicProductionShellView();
                 shell.MotionEnabledProvider = () => true;
                 shell.SystemMotionEnabledProviderForAudit = () => true;
-                typeof(AcrylicProductionShellView)
-                    .GetMethod("CreatePages", BindingFlags.Instance | BindingFlags.NonPublic)!
-                    .Invoke(shell, null);
+                foreach (WorkspaceKind workspaceToCache in Enum.GetValues(typeof(WorkspaceKind)))
+                    shell.GetPage(workspaceToCache);
 
                 var plugin = (GameSaveCenterPlugin)FormatterServices.GetUninitializedObject(typeof(GameSaveCenterPlugin));
                 var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
@@ -751,7 +756,7 @@ public sealed class R08PageSwitchBehaviorTests
         Assert.Contains("var contentChanged = !ReferenceEquals(PageHost.Content, page);", source);
         Assert.Contains("if (contentChanged)", source);
         Assert.Contains("PageHost.Content = page;", source);
-        Assert.Contains("GscMotion.AnimateEntrance(PageHost, 4, 0, GscMotion.Transition, GscMotion.Transition);", source);
+        Assert.Contains("GscMotion.AnimateEntrance(PageHost, 0, direction * 12, GscMotion.Transition, GscMotion.Normal);", source);
         Assert.Contains("GscMotion.Normalize(PageHost);", source);
         Assert.DoesNotContain("BlurEffect", markup);
         Assert.DoesNotContain("PageHost.Effect", source);

@@ -133,10 +133,15 @@ public sealed class DataGridColumnVisibilityBehaviorTests
                     Assert.True(button.Focus());
                     Assert.Same(button, Keyboard.FocusedElement);
                     window.UpdateLayout();
+                    Assert.Equal(System.Windows.Controls.Primitives.PlacementMode.Bottom, ContextMenuService.GetPlacement(button));
                     controller.Menu.IsOpen = true;
                     window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
 
                     var menuItems = controller.Menu.Items.OfType<MenuItem>().ToArray();
+                    Assert.Equal("选择显示的列", AutomationProperties.GetName(controller.Menu));
+                    Assert.Contains("时间、任务、状态始终显示", AutomationProperties.GetHelpText(controller.Menu));
+                    Assert.All(menuItems.Where(item => item.IsCheckable), item =>
+                        Assert.Equal(AutomationProperties.GetName(item), item.Header));
                     Assert.Equal(
                         new[] { "时间（必要列）", "任务（必要列）", "阶段", "游戏", "备注", "状态（必要列）", "恢复默认列显示" },
                         menuItems.Select(AutomationProperties.GetName));
@@ -154,6 +159,17 @@ public sealed class DataGridColumnVisibilityBehaviorTests
                         Assert.True(item.Focusable);
                         Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(item)));
                     });
+                    // A popup on a non-input desktop cannot always acquire native keyboard
+                    // focus. Verify its own focus scope as well as the owning window's focus.
+                    FocusManager.SetFocusedElement(controller.Menu, menuItems[2]);
+                    Assert.Same(menuItems[2], FocusManager.GetFocusedElement(controller.Menu));
+                    if (controller.Menu.IsKeyboardFocusWithin)
+                        Assert.Same(menuItems[2], Keyboard.FocusedElement);
+                    else
+                        Assert.Same(button, Keyboard.FocusedElement);
+                    controller.Menu.IsOpen = false;
+                    window.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
+                    Assert.Same(button, Keyboard.FocusedElement);
                 }
                 finally
                 {

@@ -19,9 +19,18 @@ namespace GameSaveCenter.Playnite.Controls
         public static readonly DependencyProperty IsLoadingFeedbackReadyProperty = IsLoadingFeedbackReadyPropertyKey.DependencyProperty;
         public bool IsLoadingFeedbackReady => (bool)GetValue(IsLoadingFeedbackReadyProperty);
 
+        public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
+            nameof(IsCompact), typeof(bool), typeof(WorkspaceStatePresenter), new PropertyMetadata(false));
+
+        public bool IsCompact
+        {
+            get => (bool)GetValue(IsCompactProperty);
+            set => SetValue(IsCompactProperty, value);
+        }
+
         public static readonly DependencyProperty StateProperty = DependencyProperty.Register(
             nameof(State), typeof(string), typeof(WorkspaceStatePresenter),
-            new PropertyMetadata("Empty", (owner, _) => ((WorkspaceStatePresenter)owner).UpdateLoadingFeedback()));
+            new PropertyMetadata("Empty", (owner, _) => ((WorkspaceStatePresenter)owner).ShowCurrentState()));
 
         public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
             nameof(Title), typeof(string), typeof(WorkspaceStatePresenter), new PropertyMetadata(string.Empty));
@@ -49,7 +58,14 @@ namespace GameSaveCenter.Playnite.Controls
         {
             Loaded += (_, __) => UpdateLoadingFeedback();
             Unloaded += (_, __) => StopLoadingFeedback();
-            IsVisibleChanged += (_, __) => UpdateLoadingFeedback();
+            IsVisibleChanged += (_, __) => ShowCurrentState();
+        }
+
+        private void ShowCurrentState()
+        {
+            if (IsVisible && GetTemplateChild("StateScroll") is ScrollViewer scroll && scroll.VerticalOffset > 0)
+                scroll.ScrollToTop();
+            UpdateLoadingFeedback();
         }
 
         private void UpdateLoadingFeedback()
@@ -141,10 +157,11 @@ namespace GameSaveCenter.Playnite.Controls
         {
             "Loading" => "加载中",
             "Error" => "错误",
-            "Degraded" => "降级",
+            "Degraded" => "部分可用",
+            "FilterEmpty" => "无结果",
             "Offline" => "离线",
             "Disabled" => "已禁用",
-            _ => "空"
+            _ => "暂无内容"
         };
     }
 }

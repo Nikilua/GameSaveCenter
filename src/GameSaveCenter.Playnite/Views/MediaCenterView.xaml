@@ -356,7 +356,7 @@
                                                     </Border>
                                                     <TextBlock Text="{Binding FileName, Mode=OneWay}" VerticalAlignment="Center">
                                                         <TextBlock.Style>
-                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MediaPathText}">
+                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource GscPathCell}">
                                                                 <Setter Property="ToolTip" Value="{Binding OriginalPath}"/>
                                                             </Style>
                                                         </TextBlock.Style>

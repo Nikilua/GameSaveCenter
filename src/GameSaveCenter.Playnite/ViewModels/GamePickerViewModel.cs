@@ -37,6 +37,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private bool disposed;
         private readonly Dictionary<string, GamePickerItem> itemCache = new Dictionary<string, GamePickerItem>(StringComparer.OrdinalIgnoreCase);
         private int currentFilterEvaluationCount;
+        private bool refreshingFilter;
 
         internal GamePickerPerformanceDiagnostics PerformanceDiagnostics { get; } = new GamePickerPerformanceDiagnostics
         {
@@ -72,6 +73,9 @@ namespace GameSaveCenter.Playnite.ViewModels
             get => selectedItem;
             set
             {
+                // WPF clears the bound ListBox selection when filtering hides its row.
+                // The game is still in the library and remains the target until confirmed.
+                if (refreshingFilter && value == null) return;
                 if (ReferenceEquals(selectedItem, value)) return;
                 selectedItem = value;
                 OnPropertyChanged(nameof(SelectedItem));
@@ -191,7 +195,17 @@ namespace GameSaveCenter.Playnite.ViewModels
             OnPropertyChanged(nameof(SelectedGameHiddenByFilter));
         }
 
+        internal bool IsApplyingSnapshot { get; private set; }
+
         public bool SetItems(IEnumerable<GameStatusDto> games, string? preferredGameId = null)
+        {
+            var previous = IsApplyingSnapshot;
+            IsApplyingSnapshot = true;
+            try { return ApplySnapshot(games, preferredGameId); }
+            finally { IsApplyingSnapshot = previous; }
+        }
+
+        private bool ApplySnapshot(IEnumerable<GameStatusDto> games, string? preferredGameId)
         {
             if (disposed) return false;
             var timer = Stopwatch.StartNew();
@@ -265,10 +279,7 @@ namespace GameSaveCenter.Playnite.ViewModels
         private void ShowSelectedGame()
         {
             if (SelectedItem == null) return;
-            SearchText = string.Empty;
-            StatusFilter = "全部";
-            PlatformFilter = "全部";
-            RefreshNow();
+            ClearFilters();
         }
 
         public void RefreshNow()
@@ -317,8 +328,8 @@ namespace GameSaveCenter.Playnite.ViewModels
                 reasons.Add($"平台筛选为“{PlatformFilter}”，游戏平台为“{game.PlatformDisplay}”。");
 
             var query = normalizedSearchText;
-            if (query.Length > 0 && game.SearchText.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) < 0)
-                reasons.Add($"搜索“{query}”未命中名称、匹配名、平台、健康或云端状态。");
+            if (!game.MatchesSearch(query))
+                reasons.Add($"搜索“{query}”未命中名称、匹配名、平台、健康或云端状态，也不匹配完整 Playnite ID。");
 
             switch (StatusFilter)
             {
@@ -366,8 +377,7 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (!string.Equals(PlatformFilter, "全部", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(game.PlatformDisplay, PlatformFilter, StringComparison.OrdinalIgnoreCase))
                 return false;
-            if (normalizedSearchText.Length > 0
-                && game.SearchText.IndexOf(normalizedSearchText, StringComparison.CurrentCultureIgnoreCase) < 0)
+            if (!game.MatchesSearch(normalizedSearchText))
                 return false;
 
             switch (StatusFilter)
@@ -385,10 +395,16 @@ namespace GameSaveCenter.Playnite.ViewModels
 
         private void ClearFilters()
         {
-            SearchText = string.Empty;
-            StatusFilter = "全部";
-            PlatformFilter = "全部";
+            if (searchText.Length == 0 && !HasActiveFilters) return;
+            searchText = normalizedSearchText = string.Empty;
+            statusFilter = platformFilter = "全部";
+            OnPropertyChanged(nameof(SearchText));
+            OnPropertyChanged(nameof(StatusFilter));
+            OnPropertyChanged(nameof(PlatformFilter));
+            OnPropertyChanged(nameof(HasActiveFilters));
+            OnPropertyChanged(nameof(ActiveFiltersSummary));
             RefreshNow();
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void RebuildSortDescriptions()
@@ -487,7 +503,15 @@ namespace GameSaveCenter.Playnite.ViewModels
             if (disposed) return;
             var timer = Stopwatch.StartNew();
             currentFilterEvaluationCount = 0;
-            ItemsView.Refresh();
+            refreshingFilter = true;
+            try
+            {
+                ItemsView.Refresh();
+            }
+            finally
+            {
+                refreshingFilter = false;
+            }
             FilteredCount = ItemsView.Cast<object>().Count();
             OnPropertyChanged(nameof(SelectedGameHiddenByFilter));
             timer.Stop();

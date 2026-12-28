@@ -1,3 +1,87 @@
+## 2026-12-22 产品体验精修独立分支
+
+9d2108cec 隔离验收通过。历史 UI 资料清理前版本见 Git 9d2108cec，保留第五轮进度、待验性能与协作记录。后续只在有跨会话事项时更新交接。
+
+P05 单个视图删除、重命名和重置共用确认后校验。名称输入变化或原视图已更新时保留新内容，页面已释放则停止操作。SDK 8 视图组 3/3，含拦截后重试及写入次数。32a915f22 一键入口 exit 0，2371 通过、78 跳过，报告 p05-guard-20261223-report.txt。下一步核对视图保存失败时的反馈。
+
+P05/P09 重置确认后复核命名视图标识、所属表格、名称和布局，目标变化时保留新内容并提示重新预览。SDK 8 视图组 3/3，含等待期间改名、新增和同名替换。16a6636bd 一键入口 exit 0，2371 通过、78 跳过，报告 p13-result-20261223-report.txt。下一步核对删除单个视图的确认时效。
+
+P13 重置当前表格后显示中文表名，重置全部后仅在确实移除命名视图时报告删除数量。隔离 SDK 8 视图组 3/3，覆盖无命名视图和重复重置不额外写入。64af777b3 中文一键入口 exit 0，2371 通过、78 跳过，报告 p09-reset-20261223-report.txt。下一步复核重置确认范围在等待期间发生变化的情况。
+
+P09/P13 重置菜单打开时更新即将删除的命名视图数量，当前布局提示指出保留项。隐藏桌面打开菜单后复现默认宽度 90 被写回自定义列宽；忽略像素首选值未变的布局通知。SDK 8 视图组 2/3 到 3/3，关闭回焦、取消及列宽拖动、持久化和响应式回归共 13/13。下一步检查重置完成提示。
+
+P15 在隔离 Playnite 10.56 空库复核 86ca37a18。[深色存档历史截图](../design/reviews/product-experience-20261223/history-empty-86ca37a18.png) 中表头分隔线约在 y=465，卡片上沿约在 y=487，间隔约 22 像素。未选择游戏时仍提示扫描，文件数列标题仍截断，交给存档页分支继续处理。中文一键入口 exit 0，2371 通过、78 跳过，报告 history-header-retry-20261223-report.txt。下一步核对共享布局重置菜单。
+
+用户截图复现存档历史表头被遮挡，深浅主题卡片顶边 14 DIP、表头底边 42 DIP。空历史和筛选无匹配共用表头高度资源预留区，保留其下 14 DIP 间距。R06 隔离 WPF 由 3/5 到 5/5，覆盖 1040×700、1440×900 和真实列头边界。仅调整指定历史空状态。bcd39147f 一键入口 exit 0，2371 通过、78 跳过，报告 p09-focus-20261223-report.txt。
+
+b6c15d306 中文入口隐藏桌面列菜单 4/5，诊断 20261223T005033702Z-40807aa9。复现弹出窗口可见且宿主激活，但键盘焦点仍在显示列按钮。改为检查菜单逻辑焦点和实际键盘焦点归属，关闭后必须回到按钮。普通与隐藏桌面各 5/5，隐藏桌面无法证明原生键盘焦点转移。
+
+P09 列菜单将原有辅助名称中的“必要列”同步到可见标题，菜单辅助说明按实际列序列出始终显示的列。生产资源 WPF 窗口验证可选项聚焦、关闭后回到触发按钮，SDK 8 列组 5/5，另三个独立进程均通过。f711c46a2 一键入口 exit 0，2371 通过、78 跳过，报告 p09-help-20261223-report.txt。下一步核对共享布局重置菜单范围说明和回焦。
+
+P09/P13 表格视图选择器保留页面辅助名称，默认视图提示为何不能改名或删除，已保存视图提示当前对象与删除范围。只改共享控制器。组合测试 15 项后停滞，结束本轮宿主后 SDK 8 分类隔离 3+5+8 全通过。核验并移除八个旧隔离 build 子目录，文件合计 2,040,711,753 字节，保留诊断。下一步核对列菜单必要列的键盘说明。
+
+01964808c 修复后中文一键入口调用 GameSaveCenter-Run.cmd，exit 0，2371 通过、78 跳过、171 组隔离 WPF，发布打包、隔离安装及启动通过，报告 artifacts/p14-open-20261223-report.txt。独立分支未触发双 SDK 检查。下一步 P09 核对共享菜单禁用原因和键盘可达性，避开并行页面。
+
+70abd0221 一键门禁 R08 打开阶段 Assert.True 失败，诊断 20261222T230241271Z-8a2b7f08，未安装。现为进入过程复用退出已有的时长加 50 ms 保护，忽略已完成或已换代的回调，保留原始时间断言并增加超时诊断。SDK 8 R08/R05 10/10。原失败未捕获动画时钟，不能确认根因。
+
+P14/P05 调整精简测试宿主，移除把合成触发按钮放到遮罩上方的 ZIndex。取消和确认按钮左右边缘与中心、减少动效下遮罩、退场防穿透及回焦后的底层命中均通过。R05 和 R08 10/10，未验证实体鼠标。5c6674edc 一键入口 exit 0，2371 通过、78 跳过，报告 p14-mask-20261223-report.txt。下一步核对 P09 菜单的可用性说明。
+
+P14/P04 带缩放的弹窗复现组合变换中位移动画残留，改为清理当次位移对象，保留缩放。合成 WPF 窗口验证打开与关闭期间遮罩边缘命中、卡片中心及关闭后底层命中，R08 和 R05 焦点组 10/10。未改页面和恢复逻辑。cb035c8a2 一键入口 exit 0，2370 通过、78 跳过，报告 p04-clock-20261223-report.txt。下一步核对 P14 快速换向和减少动效。
+
+P04 R23 用首帧后的 WPF 渲染时间测量 300 ms，另设 3 秒超时报告主题、帧数和渲染时长。保留生产时长、透明度精度、稳定性与减少动效断言，未改生产动画。SDK 8 R23 12/12，独立进程重复 4/4，不能据此认定上次失败根因。1035edbfb 一键入口 exit 0，2370 通过、78 跳过，报告 p08-hide-20261223-report.txt。下一步核对 P14 弹层命中与焦点。
+
+P08/P04 缩略图折叠后位图已释放但状态仍为 Ready。现在隐藏或卸载时结束就绪和加载状态，暂停期间不显示缺图提示，再显示只读取最新路径。SDK 8 图像、R09 和 R18 由 24/25 到 25/25。下一步复核 R23 动效测试的计时方式。
+
+79271cf3c 首轮 R23 标签指示器 300 ms 后透明度 0.279，期望 1，诊断 20261222T194721342Z-6cad82a8。原断言单测通过，同提交中文入口调用 GameSaveCenter-Run.cmd 全量重跑 exit 0，2369 通过、78 跳过、171 组隔离 WPF，隔离安装启动通过（artifacts/p04-cue-recheck-20261223-report.txt）。未触发双 SDK，R23 偶发原因待查。
+
+P04/P08 固定缩略图占位沿用图像控件的延迟反馈，快速切换时不闪加载文字，慢请求同步更新文字与辅助名称，换图后重新计时。SDK 8 图像和 R09 占位 21/21。bb9889955 一键入口 exit 0，2368 通过、78 跳过，报告 p08-late-20261223-report.txt。下一步复核缩略图隐藏再显示时的状态。
+
+P08/P04 清空缩略图路径后，已排队的旧异常会把 NoImage 改写为 Failed。回调在 UI 线程重新核对请求代次和取消状态，SDK 8 图像组由 13/14 到 14/14。下一步核对快速切换时的加载反馈。1f3837de5 一键入口 exit 0，2367 通过、78 跳过，隔离宿主启动通过，报告 p04-cached-20261223-report.txt。
+
+P01/P04 同游戏将同一缓存位图从封面切到背景时，两档动效均复现残留 0.44,0,0.56,1 的封面裁切。现在同时检查位图和视口，复用解码结果并恢复全幅，反向切换和关闭动效清理旧层通过。SDK 8 图像组 13/13。cc4eeb301 一键入口 exit 0，2365 通过、78 跳过，报告 p08-retry-20261223-report.txt。
+
+P08/P13 重试提示按请求范围区分全库备份、共享来源和单游戏媒体，明确全库重试可能处理成功项及媒体同步后的上传条件。云端错误说明优先，未改页面和执行逻辑。SDK 8 重试定向 13/13。P05 df47f7a46 一键入口 exit 0，2362 通过、78 跳过，报告 p05-escape-20261223-report.txt。
+
+P05 确认弹窗可见时 Esc 优先交给弹窗，保留底层紧凑游戏选框状态。旧路由误进 CloseGameBrowser，精简夹具未构造其工具提示而失败，不能据此推断真宿主崩溃。SDK 8 独立 WPF 焦点组 6/6，含底层选框开关两种情况、取消结果和回焦。
+
+2026-12-23 P08 产品候选 6975cab87 中文一键入口调用 GameSaveCenter-Run.cmd，SDK 8.0.423 Release 2361 通过、78 跳过、0 失败，171 组隔离 WPF，发布打包、隔离安装及启动 exit 0，报告 artifacts/p08-spacing-20261223-report.txt。独立分支未触发双 SDK。下一步核对 P08 部分失败的重试范围和 P05 确认弹窗焦点，保留并行分支的页面和恢复协议。
+
+P08 9481f92c1 中文入口 R11 日历 40/42，诊断 20261222T154037725Z-5d5ae495。620×500 深色及高对比面板底部 412 DIP 超过 410 DIP 视口。独立复现 3/5，保留共享说明字号并将状态标签上间距从 8 调为 6 DIP 后 5/5，未改页面和断言。
+
+P08 共享状态提示区分“部分可用”“离线”“暂无内容”“无结果”，标签和详情使用共享说明字号。深浅、跟随及高对比模拟切换含无重试命令，SDK 8 独立 WPF 12/12。未变更工作区页面、命令或数据状态判定。
+
+P15 0cedb91ba 同一进程停留首页，未手动刷新或赋值选择，首页初始采样后 5393 ms 观察到 8 项和目标已选中。非冷启动总时长。中文入口 exit 0，2357 通过、78 跳过。下一步 P08 离线与部分失败。
+
+P15 合成游戏在初始采样时已入 Playnite 但列表尚无目标时，保留首页首帧，再独立观察至多 15 秒。仅记录计数和目标匹配，不触发手动刷新或选择。SDK 8 诊断回归 9/9。
+
+P15 86bd1e0f8 新库采样时 Playnite 已命中，快照和选框均为 0，记录同步时间晚于采样。再次打开同一隔离档命中 8 款游戏，审计选中后 7/7 工作区保留。下一步单独观察首进程同步后是否自动刷新。中文入口 exit 0，2357 通过、78 跳过。
+
+P15 合成库审计新增 synthetic-selection.json，分开记录 Playnite 命中、快照加载、选框与列表匹配、赋值即刻及渲染后的目标一致性。仅记录计数和状态，未尝试赋值保留 null。切页同时记录起始和当前选择是否存在。SDK 8 诊断定向 9/9，待新宿主报告核对。
+
+P15 [隔离宿主实测](../design/reviews/p15-20261222/README.md) 68f826f77 两轮均成功捕获 150% 首页和设置。合成 8/8，首次未选中，七页保留待验。下一步分段记录选中链路。
+
+P07/P12 选择器为空名称显示未命名游戏，支持完整 Playnite ID 忽略大小写搜索，不匹配任意 ID 片段。保留源名称和实际筛选条件，诊断与列表共用匹配逻辑。SDK 8 选框四组 39/39，首页布局 1/1。P15 上轮隔离宿主停在首次启动向导，UIA 仅报告 EmptyWindowAutomationPeer，未验收真实插件画面。
+
+2026-12-22 产品候选 93b0e5668 已推送 codex/product-experience。中文一键入口调用 GameSaveCenter-Run.cmd，SDK 8.0.423 Release 2355 通过、78 跳过、0 失败，171 组 WPF，发布打包、隔离安装和启动核验 exit 0。报告 artifacts/p11-93b0e5668-report.txt，诊断 20261222T101838959Z-2547fbdf。分支无 GitHub 双 SDK 运行。已清理旧 build/tests 1345623394 字节与已合入临时工作树 649981402 字节。下一批 P15 优先在隔离环境验证实际横幅、同名游戏、通知遮挡恢复和实体 DPI，缺可用桌面时先推进 P12 首用及 P08 离线与部分失败。P11 已完成无图占位，品牌其他素材未完成。
+
+P11 横幅无可用图片时显示主题手柄标识，不占用布局或命中区域。紧凑首页无图仍按原规则收起。图片加载 11/11，首页布局与深浅主题像素 1/1。样本仅截取 WPF 占位层并合成到对比底色，未验证实体宿主美术。
+
+2026-12-22 最新产品提交 8ad58e180，中文一键入口调用 GameSaveCenter-Run.cmd，隔离启动 exit 0，2355 通过、78 跳过、0 失败。报告 artifacts/p13-8ad58e180-report.txt，诊断 20261222T093830732Z-8093882e。分支推送未触发双 SDK。下一步优先 P11 无图占位与 P15 隔离素材对照，保留并行分支 V1–V8 页面。
+
+P02 [图标目录](../design/PRODUCT_EXPERIENCE.md) 对照 49 个键、42 条不同路径，使用 WPF 96 DPI 合成绘制。未调整共享图形。
+
+P07/P13 命令目标和预览显示已知平台，保留完整 ID。已选择但名称为空时显示未命名游戏，同名跨平台切换后旧目标不可执行。精简无选择提示时保留明确原因，审阅页 4/4、命令目录七组总计 73/73。P06 b2c35e8e6 隔离入口 exit 0，2351 通过、78 跳过，报告 p06-b2c35e8e6-report.txt。
+
+P07 命令搜索支持空格、全角空格和制表符分词，名称、分类与别名须在同一命令内满足所有词。原连续短语结果在前，组内保留固定与最近顺序。SDK 8 七个独立命令目录测试进程 71/71。未改变执行、禁用、确认和游戏匹配规则。P01 e88253000 隔离入口 exit 0，2347 通过、78 跳过，报告 p01-e88253000-report.txt。旧 d6f0b092a 的 build/tests 已核对清除 290711896 字节。
+
+P06/P14 通知关闭按钮复用 GscIconActionRemove，支持焦点在卡片内按 Esc，关闭后返回仍有效的原操作。SDK 8 独立 WPF 通知 7/7，动画开关与 Esc/关闭按钮四种组合均检查中心和四边命中、关闭后原按钮命中与焦点。合成窗口使用生产按钮画刷，输入为路由事件，实体 Playnite 遮挡及高对比仍待验。P10 冷进程脚本限定原同仓 PR 与 GitHub 临时宿主，当前分支不改限制。
+
+P01 横幅回退封面只在遮罩可见的右侧 56% 内裁切，保留卡片和原始背景。合成竖图中心标记在 72% 处由不可见变为可见。100/125/150/200% 解码分档均通过。首页与美术合进程曾有 5 项失败，按仓库独立进程分别通过 1 和 11 项。实体跨屏和真实封面仍待验。前一版 d6f0b092a 隔离入口 exit 0，2341 通过、78 跳过，报告 p01-d6f0b092a-report.txt。
+
+P01 游戏美术回归在独立 STA 窗口复现解码后跨线程读取 Fill。缺少调度上下文时先返回 WPF 调度器，复核请求代次。损坏背景回退、A→无图 B→A、卸载重载与原有图片测试合计 SDK 8.0.423 Release 5/5。OnDpiChanged 已调用 UpdateSource，实体跨屏、真实游戏与宿主门禁待验。
+
+[计划与进度](../design/PRODUCT_EXPERIENCE.md) 已核对 R10 和游戏美术加载链。下一步验证同宽换 DPI 与封面回退，实体宿主待验。V1–V8 由并行分支负责。
+
 ## 2026-12-24 V8 b742 真对比度复验与最终交付依据
 
 **精确源码和真实设置。** `b742efddddc1809f42f7b428813458fd16486484`／树 `5d89ed206adabc87fe6303fe0d82fc9c1dc7b589`，真实 [暗窄](https://github.com/Nikilua/GameSaveCenter/actions/runs/51484319006/artifacts/17727480667)／[浅窄](https://github.com/Nikilua/GameSaveCenter/actions/runs/51484319006/artifacts/17726916112)／[暗宽](https://github.com/Nikilua/GameSaveCenter/actions/runs/51484319006/artifacts/17727627194)／[浅宽](https://github.com/Nikilua/GameSaveCenter/actions/runs/51484319006/artifacts/17727251344)四普通实际子控件698×529 DIP、100%，不是四个原生设置外窗。延续现成7路径各240×36、右622、Worker 首行y424–460、搜索317/317和真实非空“可浏览、校验、打开或复制当前字段”。两实际浅色状态行对比度 6.51784:1（此前 1.83012:1），同一文字区域各仅1911像素不同；两暗色实际9.00243:1且整个对应 PNG 不变。正常两主题中实际状态色问题定点修复，不外推至系统主题或读屏。[最终 b742 真普通/原生三阶段配对与颜色实测](../design/ui-blueprint-20261214/evidence/20261224-v8-b742-settings-host/README.md) 和 `settings-pairs.tsv` 记录原图对应与边界；README blob `d96ee39651695bff24ca7b936f6fa6803f9b6baa`、TSV `4abcf1de2b5f4cf0dae2b4aeb68517e8eb2cb417`。
@@ -114,7 +198,7 @@
 
 **窄窗仅新增夹具第二处初始化纠正。** 仍只用既有对本轮新增 V7 测试初始化的明确授权。单路径 `tests/GameSaveCenter.Playnite.Tests/V7MaintenancePresentationTests.cs`，blob `e4b95a2b897e3dec7d42bf4baa7e9a262dbc20c6`→`c3793ad2eb430a8153cfb10ee3045b1f666b1826`，补丁 SHA-256 `b25e9cad726124c3751d5ccfcb1f3679790257fcd5708e93f4febeef669abaf2`；源树 `d94c41483120c86be08352d17935bb67a3f0263a`。改为受控宿主固定内容 Grid 620×500、让实际 WPF 窗口 `SizeToContent` 适配系统边框；三个额外检查核对确切真实客户区、同一内容，而非放大生产层、手调 Measure/Arrange 或改变原队列条件。91 原断言行／96 次调用、原 509–511 和 341–343 阈值、原选择/滚动/命令动作与既有各测试保持，未改生产、流程或工作流。官方 SDK 8.0.423 Linux Windows 目标 Release 8 项目、net462/net472，62.17 秒退出 0、0 错误、2 条既有 xUnit2031 警告，源码校验和差异检查通过。原构建日志 SHA-256 `f71e4cd1b828fb84a2d92dda712af45115d3a4e944b993658af489ff73609af0`，可复查补丁证据包 SHA-256 `4d37279b38b12ed863741dbb8135764db2a8ad6a17623496631a09fc7e711c36`。巡检方法起到文件尾逐字节不变。 Windows 真 STA 仍待下一精确 SHA；不得以真实普通宿主画面代替。
 
-**V8 真设置改前重复。** 普通设置子控件 698×529（浅色缩减图与 678 像素一致）；真实原生 [AddonsWindow 设置 17638031550](https://github.com/Nikilua/GameSaveCenter/actions/runs/51274281157/artifacts/17638031550) 四幅 647×512 的插件子视图 PNG 与 678 四张对应原图逐字节相同。独立 Playnite PID 4340→1560：实际初始 30、无效数字拒绝、取消草稿79后真正配置摘要与 Worker 30 不变、有效确认47且关闭重开、新实际进程重启后同为47，两次实际正常退出。同一验证安装、profile 与原 IPC 收据按工件；画面只实拍到草稿79，其他图的持久值47以原配置和 Worker 为准，不能把截图或主窗口请求宽度当外层设置窗口宽度。相应 678 前测 [V8 改前原件](../design/ui-blueprint-20261214/evidence/20261223-v8-before-678/README.md)。重复基线也在 [4c 真宿主清单](../design/ui-blueprint-20261214/evidence/20261223-v7-4c-host-recheck/README.md)；四张普通子视图均为 698×529，不把主工作区四档推为 Settings 四档。
+**V8 真设置改前重复。** 普通设置子控件 698×529（浅色缩减图与 678 像素一致）；真实原生 [AddonsWindow 设置 17638031550](https://github.com/Nikilua/GameSaveCenter/actions/runs/51274281157/artifacts/17638031550) 四幅 647×512 的插件子视图 PNG 与 678 四张对应原图逐字节相同。独立 Playnite PID 4340→1560：实际初始 30、无效数字拒绝、取消草稿79后真正配置摘要与 Worker 30 不变、有效确认47且关闭重开、新实际进程重启后同为47，两次实际正常退出。同一验证安装、profile 与原 IPC 收据按工件；画面只实拍到草稿79，其他图的持久值47以原配置和 Worker 为准，不能把截图或主窗口请求宽度当外层设置窗口宽度。相应 678 前测 `V8 改前原件`。重复基线也在 [4c 真宿主清单](../design/ui-blueprint-20261214/evidence/20261223-v7-4c-host-recheck/README.md)；四张普通子视图均为 698×529，不把主工作区四档推为 Settings 四档。
 
 **尚未验收。** 这是 V7 自身定向纠正，V8 不推进、不将改前当成改后。下一精确 SHA 需再次验实际 Windows 中文一键及真实安装、启动和独立同包 Worker、标准双 SDK、真实宿主及相关行为；最终 main 两标准均要求终态。系统高对比、物理 DPI 和实体按键仍单列。
 
@@ -130,7 +214,7 @@
 
 **授权的仅新增夹具纠正。** 用户明确授权范围仅本轮新增的 V7 夹具初始化，不改旧测试、产品或阈值。唯一文件 `tests/GameSaveCenter.Playnite.Tests/V7MaintenancePresentationTests.cs`（100644），blob `ed0852a3e6586e2350888db39081e6476f17969b` → `e4b95a2b897e3dec7d42bf4baa7e9a262dbc20c6`（内容 SHA-256 `6083ae13d8734c3e2fc0cf036f8448de9751aefe22267946aaf90facccabcc27`），精确测试文件单改源码树 `e8f50e31c77fa73bb35f07eb11368899ea80f754`。两例改用现有共享 STA Dispatcher 和真实 WPF Application，引入既有宿主测试同样的 `BaseTextBlockStyle` 初始化、正常窗口 Show；夹具给真实外层双向绑定所需的索引，巡检在挂载后在原内层选中概览。保留原 81 行断言（共 82 处 `Assert.` 调用）：其中 80 行字节相同，其余 1 行仍检查同一真实 `TabControl` 类型，只把原同一行上的直接赋索引移至夹具绑定；原断言顺序保持。增加 10 行实际挂载/可见、页签/有界完成断言（共 14 处新调用）；原第三例 RunSta 不改。失败原类 TRX SHA-256 `41a362daf04f80459dcd0b693b108c52e56e17e9bee8474b1767cbc9f5711748`。官方 SDK8.0.423 冷 Release Rebuild（含还原）8 项目、net462/net472，128.49 秒、退出 0、0 错误、2 条既有 xUnit2031 警告，源码校验通过；构建原日志 SHA-256 `613d515d5a8f92f2ad2de4a88addea991c8cc6b22ef76690d0a38dd28ed4ce62`，证据包 SHA-256 `2dd87ff1288fddd19a9c535fbf80888078bfca53321936232545c42a443a8625`。 两个 Windows STA 真运行仍待，不从源码准备或正向真宿主普通截图倒推通过。
 
-**V8 真实改前留档，不启动。** [V8 改前证据](../design/ui-blueprint-20261214/evidence/20261223-v8-before-678/README.md)四张普通真设置子视图实际均 698×529，不把主工作区 620/980/1280/1600 请求尺寸当设置子视图宽度。独立真实 [AddonsWindow 设置 17634970704](https://github.com/Nikilua/GameSaveCenter/actions/runs/51264728230/artifacts/17634970704) 四 PNG 是 647×512 的子视图；测试真实初始 30、错误数字被真实验证阻止、录入草稿79后取消（真实配置摘要和 Worker 仍30）、合法确认47、复开与重启实际47，隔离 PIDs 1676→6372；已有设置搜索匹配、无结果、清空回原分类也通过，尚非 V8 非零滚动回位。首张画面有79，另几张在上方其他字段，不能当全部视觉可见47，实际持久值来自原配置/Worker 收据，`round3-settings-after.json` SHA-256 `d8ad57cda17293680c8d6e1020dbb33c8038f7f34b7fba95793df9cb28e3d32a`。未采外层窗口几何、不以改前声称改后。V7 后与 V8 前原件共 43 PNG 的归档 SHA-256 `938e4b6afb178893a72694eb238104f807f21b95b9db954bae7328dff244e09b`，清单解释子视图、普通与真实隔离配置来源；无用户常用设置目录。
+**V8 真实改前留档，不启动。** `V8 改前证据`四张普通真设置子视图实际均 698×529，不把主工作区 620/980/1280/1600 请求尺寸当设置子视图宽度。独立真实 [AddonsWindow 设置 17634970704](https://github.com/Nikilua/GameSaveCenter/actions/runs/51264728230/artifacts/17634970704) 四 PNG 是 647×512 的子视图；测试真实初始 30、错误数字被真实验证阻止、录入草稿79后取消（真实配置摘要和 Worker 仍30）、合法确认47、复开与重启实际47，隔离 PIDs 1676→6372；已有设置搜索匹配、无结果、清空回原分类也通过，尚非 V8 非零滚动回位。首张画面有79，另几张在上方其他字段，不能当全部视觉可见47，实际持久值来自原配置/Worker 收据，`round3-settings-after.json` SHA-256 `d8ad57cda17293680c8d6e1020dbb33c8038f7f34b7fba95793df9cb28e3d32a`。未采外层窗口几何、不以改前声称改后。V7 后与 V8 前原件共 43 PNG 的归档 SHA-256 `938e4b6afb178893a72694eb238104f807f21b95b9db954bae7328dff244e09b`，清单解释子视图、普通与真实隔离配置来源；无用户常用设置目录。
 
 **尚未验收。** 这是 V7 当前阶段的定向纠正，不引入 V8 源码或公布改后。新精确 SHA 仍须实际中文一键（安装、启动和独立同包 Worker）、实际标准双 SDK、现有真宿主场景；最终 main 的一键全链与两标准 SDK 仍需终态。受控 WPF 高对比不替代 OS 高对比、物理 DPI 和实体键鼠。
 
@@ -1200,7 +1284,7 @@ Release 候选构建 0 警告/错误。第一版完整构建脚本在 158 个隔
 
 对照[1–30 清单 Task18 场景](../design/UI_COMFORT_AND_RESPONSIVENESS_2026-11-27.md)：跨本地午夜、切月、空日期、清除日期和仅键盘返回原日期。已有 `R11HistoryTimeNavigationBehaviorTests` 覆盖日期范围、夏令时、清筛和版本定位；先前日历只有日期数字和计数，今天与当前过滤日期没有独立标记，旧卡在 980 DIP 页中只占约 176 DIP。产品保留原游戏选框、滚动、日期命令、筛选与清空语义。
 
-本批将共享日历卡伸展到 320 DIP 上限，使用点标记“今天”、轮廓框标记筛选日期，保留有档日期数量；按钮 UIA 名称包括日期/版本数/今天/筛选状态。空日期仍可聚焦及选择，日期摘要在等待、错误和无结果时继续包含本地日期。通过既有 Enter 命令选择日期，再按 Tab 顺序回到今天，最后用“清空范围”原命令清除过滤。增加跨 Mar 31→Apr 1 的本地日期状态回归，不重建日期按钮、不增加行高。变化前图为 [calendar-before-light.png](../../artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-7/images/calendar-before-light.png)，最终离屏图为 [calendar-after-light-980.png](../../artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-12/images/calendar-after-light-980.png)：卡片由约 176 DIP 增至 320 DIP，今天点与日期轮廓清晰，月份完整展开。另有 Dark 620 和高对比度 620 前后图在 `artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-12/images/`。这些图由 WPF `RenderTargetBitmap` 生成，属于离屏证据，不是真实 Playnite 截图；三组控件均用减少动效配置。
+本批将共享日历卡伸展到 320 DIP 上限，使用点标记“今天”、轮廓框标记筛选日期，保留有档日期数量；按钮 UIA 名称包括日期/版本数/今天/筛选状态。空日期仍可聚焦及选择，日期摘要在等待、错误和无结果时继续包含本地日期。通过既有 Enter 命令选择日期，再按 Tab 顺序回到今天，最后用“清空范围”原命令清除过滤。增加跨 Mar 31→Apr 1 的本地日期状态回归，不重建日期按钮、不增加行高。变化前图为 `calendar-before-light.png`，最终离屏图为 `calendar-after-light-980.png`：卡片由约 176 DIP 增至 320 DIP，今天点与日期轮廓清晰，月份完整展开。另有 Dark 620 和高对比度 620 前后图在 `artifacts/comfort-task18-calendar-f4a32c95/calendar-visual-12/images/`。这些图由 WPF `RenderTargetBitmap` 生成，属于离屏证据，不是真实 Playnite 截图；三组控件均用减少动效配置。
 
 测试时发现 R11 既有 `DiskFullAfterPartialRecapWritePreservesTheTargetAndCanRetryTheSamePreview` 的同路径重试会落入 `File.Replace(temp, target, null)`。本机 .NET Framework 4.8 同目录直接复测 100/100 返回 `UnauthorizedAccessException` (`0x80070005`)，同卷 `MoveFileEx(REPLACE_EXISTING | WRITE_THROUGH)` 探针 20/20 成功。回顾图继续先写私有临时文件并 `Flush(true)`；成功提交改为同目录 WriteThrough 移动，失败以 `IOException` 保持原错误契约和临时文件清理。未更改磁盘满断言。工作树候选 Release 测试项目构建 0 警告/错误，日历定向 5/5，完整 R11 隐藏 WPF 桌面回归 33/33、0 失败/跳过；运行于 `WinSta0\GscWpfTest_38db7aa8c0e84727a93ae4685ae69b09`，输入桌面前后均为 `Default`。有效 TRX `artifacts/comfort-task18-calendar-f4a32c95/r11-full-fixed-3/r11-full.trx`，控制台与桌面身份在同目录；失败复现原始 TRX `r11-full-15/r11-full.trx` 仍保留。首次坏参数/缺失隔离 restore 的原始输出分别保留在 `r11-full-13/`、`r11-full-14/` 与 `build-r11-movefileex.log`；它们没有被计作测试结果。上述成功 build 仍绑定旧 HEAD `f4a32c95dfc35d301e5f65448943aa407e99069a` 且源码含未提交改动，仅作为工作树诊断。
 
@@ -9568,12 +9652,11 @@ f08b85be默认中文.cmd在SDK8 Release0/0、Core157/157、Worker400/400后，Pl
 
 ## 2026-08-15 UI-REAL-HOST-PARITY-CLOSURE 实施完成
 
-- 来源：`GameSaveCenter_RealHost_UI_Parity_Audit_Prompt.zip`；计划 `docs/ai/REAL_HOST_UI_PARITY_CLOSURE_PLAN.md`；报告 `docs/ai/REAL_HOST_UI_PARITY_CLOSURE_REPORT.md`。
+- 来源为 `GameSaveCenter_RealHost_UI_Parity_Audit_Prompt.zip`，当时的计划、报告和样式清单见 Git `6acd897b7`。
 - 建立 Tier A（Offscreen Regression Audit）与 Tier B（Real Playnite Host Fidelity Audit）双审计链路；README 已明确离屏截图不是 production pixel truth。
 - 插件新增 `RealHostUiAuditService`：`GSC_REAL_HOST_AUDIT`/sentinel 触发，从真实 Dashboard 捕获截图、visual tree、resource snapshot、style fingerprint、DPI、bounds，并自动打开 Settings 捕获设置页；不触发业务命令。
 - 新增 `UiDiagnosticsExporters` 与 `AdaptiveThemePaletteContrastGuard` 及单测。
 - 本机真实宿主捕获成功：DPI 1.5、Dashboard 1264×868、6 个 workspace 证据；发现离屏“更漂亮”主因是 fallback palette vs runtime adaptive palette + 真实 DPI/host bounds/data。
-- 新增 `docs/HOST_STYLE_DEPENDENCY_REPORT.md` 与 `docs/HOST_VISUAL_PARITY_REPORT.md`。
 - AGENTS.md / DEVELOPMENT_HANDOFF 新增“每轮完成后由 Agent 自己 commit 并 push”项目协定。
 - 验证：Release 0 warning/0 error；Core 59/59、Worker 190/190、Playnite 281/281；render-qa 全绿；Offscreen UI Audit 0 HIGH/0 MEDIUM/0 fidelity/0 failed routes。
 - 剩余：真实 125-200% DPI、第三方主题、连续缩放与 Settings paired evidence 仍需人工/下次脚本运行确认。
@@ -14855,7 +14938,7 @@ GitHub已确认commit，但当前combined-status返回空、可用workflow-run�
 ## 2026-10-30 Round5 U09-01补U05-05/06历史配对
 
 只读快照 `bca60704cc9eaffdc78b1154e4dfe5873cef10b8`→`969bfc203dc66ec21fe1718b9eae5a7cdfd1fb7c`，SDK8.0.423下RenderHarness Release构建/采样两侧均exit0，分别有4条保留的NU1900警告、0错误。短Loading起始由Visible变Hidden，槽位660×220 DIP固定；慢加载在后续采样可见，Error不延迟。进度未知/0/73/取消73/成功100共10个主题/状态点匹配DTO，52 DIP条宽与100 DIP标签右界稳定。只改临时探针，无生产源码或资源差异。精选PNG、两版CSV、源快照ZIP身份及首次探针失败/修正记录已归档：`docs/design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/historical-render-pair-20261030/`。真实Playnite、外部UIA/IME/物理DPI保持待验；U09-01还有其他历史视觉配对待盘点。
-纯文档源码校验exit0；六份变更Markdown本地相对链接707 checked/0 missing；配对清单19个文件SHA-256/长度复核一致。文档批次不重复运行完整产品链。阶段`.tmp`仅清理本批路径：2252文件/72,113,511字节，C盘可用空间净增77,299,712字节；未发现reparse、引用、占用或运行中的RenderHarness，详见[清理记录](../design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/cleanup-historical-pair-20261030.json)。
+纯文档源码校验exit0；六份变更Markdown本地相对链接707 checked/0 missing；配对清单19个文件SHA-256/长度复核一致。文档批次不重复运行完整产品链。阶段`.tmp`仅清理本批路径：2252文件/72,113,511字节，C盘可用空间净增77,299,712字节；未发现reparse、引用、占用或运行中的RenderHarness，详见[清理记录](https://github.com/Nikilua/GameSaveCenter/blob/9d2108cecc6f927e31009803920ce4811ffbad62/docs/design/reviews/ui-polish-round5-20261027/evidence/U05-05-06/cleanup-historical-pair-20261030.json)。
 
 ## 2026-10-30 Round5 U09-01补U07-07/08历史配对
 

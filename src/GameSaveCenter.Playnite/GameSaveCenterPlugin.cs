@@ -1410,12 +1410,38 @@ namespace GameSaveCenter.Playnite
             }
         }
 
+        internal static async Task<List<GameDescriptorDto>?> CaptureLibraryAsync(
+            int? startupCount, Func<Task> waitForStartup, Func<List<GameDescriptorDto>> capture,
+            CancellationToken cancellation)
+        {
+            // An unpopulated database has nothing to upsert. The startup readiness probe
+            // and library callbacks will retry while the dashboard can read its cache now.
+            if (startupCount == 0 || cancellation.IsCancellationRequested) return null;
+            if (startupCount.HasValue)
+            {
+                // Keep the coalesced request alive so first-run libraries eventually synchronize
+                // even if no further event arrives. Importers may change games during the wait.
+                await waitForStartup().ConfigureAwait(false);
+                if (cancellation.IsCancellationRequested) return null;
+            }
+            return capture();
+        }
+
         private async Task SynchronizeOnceAsync()
         {
             if (lifetimeCancellation.IsCancellationRequested) return;
-            // Playnite's database is captured before asynchronous continuations leave the UI context.
-            var games = PlayniteApi.Database.Games.Select(adapter.Convert).ToList();
-            if (lifetimeCancellation.IsCancellationRequested) return;
+            var quietDelay = largeLibraryStartupSyncNotBeforeUtc - DateTime.UtcNow;
+            int? startupCount = quietDelay > TimeSpan.Zero ? GetPlayniteGameCount("startup synchronization") : (int?)null;
+            if (startupCount.HasValue) ObserveGameCount(startupCount.Value);
+            async Task WaitForStartupAsync()
+            {
+                logger.Debug($"Waiting {quietDelay.TotalSeconds:F1}s for Playnite to settle before capturing its library.");
+                await Task.Delay(quietDelay, lifetimeCancellation.Token).ConfigureAwait(false);
+            }
+
+            var games = await CaptureLibraryAsync(startupCount, WaitForStartupAsync,
+                () => PlayniteApi.Database.Games.Select(adapter.Convert).ToList(), lifetimeCancellation.Token).ConfigureAwait(false);
+            if (games == null || lifetimeCancellation.IsCancellationRequested) return;
             // The first library callback may still arrive after the extension was loaded while
             // the host is importing games.  Re-check the actual captured snapshot here: if it is
             // a very large library and the user has not opened GameSaveCenter, abort before
@@ -1429,24 +1455,6 @@ namespace GameSaveCenter.Playnite
                 return;
             }
             var fingerprint = CreateLibraryFingerprint(games);
-            // A large Playnite library should be allowed to finish its own startup before we
-            // submit a full descriptor refresh.  Dashboard and library-update callbacks during
-            // this grace period can still render durable cached data; the scheduled startup
-            // sync will submit the snapshot once the host is idle.
-            if (DateTime.UtcNow < largeLibraryStartupSyncNotBeforeUtc)
-            {
-                var quietDelay = largeLibraryStartupSyncNotBeforeUtc - DateTime.UtcNow;
-                logger.Debug($"Deferring large-library synchronization until {largeLibraryStartupSyncNotBeforeUtc:O}; waiting {quietDelay.TotalSeconds:F1}s for Playnite to become idle ({games.Count} games captured).");
-                // Do not simply return here. An empty-cache Dashboard intentionally releases
-                // its first sync after 10 seconds, which can still fall inside the host's
-                // 25-second startup quiet window. Waiting inside the coalesced background task
-                // guarantees that first-run libraries eventually synchronize without requiring
-                // another Playnite library event, while never blocking the UI thread.
-                await Task.Delay(quietDelay, lifetimeCancellation.Token).ConfigureAwait(false);
-            }
-
-            if (lifetimeCancellation.IsCancellationRequested) return;
-
             // Avoid even starting Worker/IPC work for duplicate Playnite library events.  The
             // old order performed EnsureWorker and UpdateSettings before checking the fingerprint,
             // so a burst of import notifications still woke the Worker repeatedly.

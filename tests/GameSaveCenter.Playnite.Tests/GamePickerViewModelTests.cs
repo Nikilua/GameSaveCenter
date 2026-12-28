@@ -126,8 +126,13 @@ namespace GameSaveCenter.Playnite.Tests
             picker.PlatformFilter = "Steam";
             picker.SearchText = "ring";
 
+            var before = picker.PerformanceDiagnostics.RefreshCount;
+            var changes = 0;
+            picker.StateChanged += (_, _) => changes++;
             picker.ClearFiltersCommand.Execute(null);
 
+            Assert.Equal(before + 1, picker.PerformanceDiagnostics.RefreshCount);
+            Assert.Equal(1, changes);
             Assert.Equal(string.Empty, picker.SearchText);
             Assert.Equal("全部", picker.StatusFilter);
             Assert.Equal("全部", picker.PlatformFilter);
@@ -342,6 +347,28 @@ namespace GameSaveCenter.Playnite.Tests
 
             Assert.Equal(1, notifications);
             Assert.Equal("New", picker.SelectedGame!.Name);
+        }
+
+        [Fact]
+        public void FullIdDistinguishesUnnamedGamesWithoutMatchingShortGuidFragments()
+        {
+            using var picker = new GamePickerViewModel();
+            var first = Game("aabbccdd-aaaa-4444-aaaa-000000000001");
+            var second = Game("aabbccdd-aaaa-4444-aaaa-000000000002");
+            first.Name = second.Name = "  ";
+            picker.SetItems(new[] { first, second });
+            picker.SearchText = "未命名游戏";
+            picker.RefreshNow();
+            Assert.Equal(2, picker.FilteredCount);
+            picker.SearchText = "  " + second.PlayniteId.ToUpperInvariant() + "  ";
+            picker.RefreshNow();
+            Assert.Equal(1, picker.FilteredCount);
+            Assert.Empty(picker.GetFilterExclusionReasons(second));
+            Assert.Single(picker.GetFilterExclusionReasons(first));
+            picker.SearchText = "aabbccdd";
+            picker.RefreshNow();
+            Assert.Equal(0, picker.FilteredCount);
+            Assert.Equal("  ", second.Name);
         }
 
         private static GameStatusDto Game(string name, bool installed = true, bool matched = true,

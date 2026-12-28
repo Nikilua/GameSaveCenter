@@ -337,7 +337,8 @@ function Initialize-GscIsolatedPlayniteProfile {
     param(
         [Parameter(Mandatory = $true)][string]$RepositoryRoot,
         [Parameter(Mandatory = $true)][string]$UserDataDir,
-        [string]$CreatedBy = 'scripts/real-host-audit.ps1'
+        [string]$CreatedBy = 'scripts/real-host-audit.ps1',
+        [switch]$PrepareForUiVerification
     )
 
     $repositoryPath = [System.IO.Path]::GetFullPath($RepositoryRoot)
@@ -403,6 +404,17 @@ function Initialize-GscIsolatedPlayniteProfile {
     $encoding = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($markerPath, ($marker | ConvertTo-Json -Depth 4), $encoding)
     Assert-GscNoReparsePointsUnderPath -Path $profilePath
+    if ($PrepareForUiVerification) {
+        # A first-run wizard prevents the packaged plugin from loading in the verification process.
+        $config = [pscustomobject]@{
+            FirstTimeWizardComplete = $true
+            DatabasePath = Join-Path $profilePath 'library'
+            AutoBackupEnabled = $false
+            AccessibilityInterface = 1
+        }
+        $null = Assert-GscPlayniteProfileDatabaseIsolation -UserDataDir $profilePath -Configuration $config
+        [System.IO.File]::WriteAllText((Join-Path $profilePath 'config.json'), ($config | ConvertTo-Json), $encoding)
+    }
 
     return [pscustomobject]@{
         Path = $profilePath

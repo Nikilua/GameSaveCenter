@@ -81,9 +81,46 @@ namespace GameSaveCenter.Playnite.Converters
         private const long CacheByteLimit = 64L * 1024 * 1024;
         private static readonly SemaphoreSlim Gate = new SemaphoreSlim(MaxConcurrency, MaxConcurrency);
         private static readonly object CacheLock = new object();
-        private static readonly Dictionary<string, BitmapSource> Cache = new Dictionary<string, BitmapSource>(StringComparer.OrdinalIgnoreCase);
-        private static readonly Dictionary<string, long> CacheEntryBytes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        private static readonly LinkedList<string> Recency = new LinkedList<string>();
+        private static readonly Dictionary<string, DecodeQueue> Pending = new Dictionary<string, DecodeQueue>(StringComparer.OrdinalIgnoreCase);
+
+        private sealed class DecodeQueue
+        {
+            public readonly SemaphoreSlim Turn = new SemaphoreSlim(1, 1);
+            public int Users;
+        }
+
+        internal static int PendingDecodeRequests
+        {
+            get
+            {
+                lock (CacheLock)
+                {
+                    var count = 0;
+                    foreach (var queue in Pending.Values) count += queue.Users;
+                    return count;
+                }
+            }
+        }
+        private sealed class CacheEntry
+        {
+            public CacheEntry(string key, BitmapSource image)
+            {
+                Key = key;
+                Image = image;
+                Bytes = EstimateCacheBytes(image);
+            }
+
+            public string Key { get; }
+            public BitmapSource Image { get; }
+            public long Bytes { get; }
+        }
+
+        private static readonly Dictionary<string, LinkedListNode<CacheEntry>> Cache =
+            new Dictionary<string, LinkedListNode<CacheEntry>>(StringComparer.OrdinalIgnoreCase);
+        private static readonly LinkedList<CacheEntry> Recency = new LinkedList<CacheEntry>();
+        private static readonly Dictionary<string, (int Width, int Height)> SourceSizes =
+            new Dictionary<string, (int Width, int Height)>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Queue<string> SourceOrder = new Queue<string>();
         private static long cachedBytes;
         private static long requestCount;
         private static long cacheHitCount;
@@ -106,6 +143,7 @@ namespace GameSaveCenter.Playnite.Converters
                 // thread (normally the WPF Dispatcher), even when the semaphore is
                 // immediately available.
                 var request = await Task.Run(() => PrepareRequest(path, width, preserveSourceSize), token).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
                 if (request == null)
                 {
                     Interlocked.Increment(ref failureCount);
@@ -118,42 +156,41 @@ namespace GameSaveCenter.Playnite.Converters
                     return request.Cached;
                 }
 
-                await Gate.WaitAsync(token).ConfigureAwait(false);
+                // Wait outside the global decode budget. A cancelled owner hands the
+                // next caller its turn without cancelling that caller's request.
+                DecodeQueue queue;
+                lock (CacheLock)
+                {
+                    if (!Pending.TryGetValue(request.Key, out queue))
+                        Pending.Add(request.Key, queue = new DecodeQueue());
+                    queue.Users++;
+                }
                 try
                 {
-                    var cached = await Task.Run(() => TryGetCached(request.Key), token).ConfigureAwait(false);
-                    if (cached != null)
-                    {
-                        Interlocked.Increment(ref cacheHitCount);
-                        return cached;
-                    }
-
-                    Interlocked.Increment(ref decodeStartCount);
-                    var active = Interlocked.Increment(ref activeDecodes);
-                    UpdatePeak(active);
+                    await queue.Turn.WaitAsync(token).ConfigureAwait(false);
                     try
                     {
-                        var image = await Task.Run(() => Decode(request.Path, request.DecodePixelWidth, request.DecodePixelHeight, request.Key, token), token).ConfigureAwait(false);
-                        Interlocked.Increment(ref decodeSuccessCount);
-                        return image;
+                        token.ThrowIfCancellationRequested();
+                        var cached = TryGetCached(request.Key);
+                        if (cached != null)
+                        {
+                            Interlocked.Increment(ref cacheHitCount);
+                            return cached;
+                        }
+                        return await DecodeAsync(request, token).ConfigureAwait(false);
                     }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (Exception ex) when (IsExpectedLoadFailure(ex))
-                    {
-                        Interlocked.Increment(ref failureCount);
-                        return null;
-                    }
-                    finally
-                    {
-                        Interlocked.Decrement(ref activeDecodes);
-                    }
+                    finally { queue.Turn.Release(); }
                 }
                 finally
                 {
-                    Gate.Release();
+                    lock (CacheLock)
+                    {
+                        if (--queue.Users == 0)
+                        {
+                            Pending.Remove(request.Key);
+                            queue.Turn.Dispose();
+                        }
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -248,30 +285,19 @@ namespace GameSaveCenter.Playnite.Converters
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path) || !IsImage(path)) return null;
+                if (string.IsNullOrWhiteSpace(path) || !IsImage(path)) return null;
                 var info = new FileInfo(path);
+                if (!info.Exists) return null;
+                var version = string.Concat(path, "|", info.Length.ToString(CultureInfo.InvariantCulture), "|",
+                    info.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture));
                 var maximumDimension = Math.Max(48, Math.Min(requestedDimension, MaximumDecodeDimension));
-                int sourceWidth;
-                int sourceHeight;
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                {
-                    var decoder = BitmapDecoder.Create(
-                        stream,
-                        BitmapCreateOptions.DelayCreation | BitmapCreateOptions.PreservePixelFormat,
-                        BitmapCacheOption.None);
-                    if (decoder.Frames.Count == 0) return null;
-                    sourceWidth = decoder.Frames[0].PixelWidth;
-                    sourceHeight = decoder.Frames[0].PixelHeight;
-                }
-
+                var (sourceWidth, sourceHeight) = GetSourceSize(path, version);
                 if (sourceWidth <= 0 || sourceHeight <= 0) return null;
                 var sourceLongEdge = Math.Max(sourceWidth, sourceHeight);
                 var decodeLongEdge = preserveSourceSize ? Math.Min(maximumDimension, sourceLongEdge) : maximumDimension;
                 var decodeWidth = sourceWidth >= sourceHeight ? decodeLongEdge : 0;
                 var decodeHeight = sourceHeight > sourceWidth ? decodeLongEdge : 0;
-                var key = string.Concat(path, "|", decodeWidth.ToString(CultureInfo.InvariantCulture), "x", decodeHeight.ToString(CultureInfo.InvariantCulture), "|",
-                    info.Length.ToString(CultureInfo.InvariantCulture), "|",
-                    info.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture));
+                var key = string.Concat(version, "|", decodeWidth.ToString(CultureInfo.InvariantCulture), "x", decodeHeight.ToString(CultureInfo.InvariantCulture));
                 return new LoadRequest(path, decodeWidth, decodeHeight, key, TryGetCached(key));
             }
             catch (Exception ex) when (IsExpectedLoadFailure(ex))
@@ -280,14 +306,59 @@ namespace GameSaveCenter.Playnite.Converters
             }
         }
 
+        private static (int Width, int Height) GetSourceSize(string path, string version)
+        {
+            lock (CacheLock)
+                if (SourceSizes.TryGetValue(version, out var cached)) return cached;
+
+            // Different DPI buckets share the same header. Never hold the cache lock during file IO.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var decoder = BitmapDecoder.Create(stream,
+                BitmapCreateOptions.DelayCreation | BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.None);
+            if (decoder.Frames.Count == 0) return default;
+            var frame = decoder.Frames[0];
+            var size = (Width: frame.PixelWidth, Height: frame.PixelHeight);
+            if (size.Width <= 0 || size.Height <= 0) return default;
+            lock (CacheLock)
+            {
+                if (SourceSizes.ContainsKey(version)) return size;
+                if (SourceOrder.Count >= CacheLimit) SourceSizes.Remove(SourceOrder.Dequeue());
+                SourceSizes.Add(version, size);
+                SourceOrder.Enqueue(version);
+            }
+            return size;
+        }
+
         private static BitmapSource? TryGetCached(string key)
         {
             lock (CacheLock)
             {
                 if (!Cache.TryGetValue(key, out var cached)) return null;
-                Recency.Remove(key);
-                Recency.AddFirst(key);
-                return cached;
+                if (cached != Recency.First)
+                {
+                    Recency.Remove(cached);
+                    Recency.AddFirst(cached);
+                }
+                return cached.Value.Image;
+            }
+        }
+
+        private static async Task<BitmapSource> DecodeAsync(LoadRequest request, CancellationToken token)
+        {
+            await Gate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                Interlocked.Increment(ref decodeStartCount);
+                UpdatePeak(Interlocked.Increment(ref activeDecodes));
+                var image = await Task.Run(() => Decode(request.Path, request.DecodePixelWidth,
+                    request.DecodePixelHeight, request.Key, token), token).ConfigureAwait(false);
+                Interlocked.Increment(ref decodeSuccessCount);
+                return image;
+            }
+            finally
+            {
+                Interlocked.Decrement(ref activeDecodes);
+                Gate.Release();
             }
         }
 
@@ -305,6 +376,7 @@ namespace GameSaveCenter.Playnite.Converters
                 image.DecodePixelHeight = decodeHeight;
             image.StreamSource = stream;
             image.EndInit();
+            token.ThrowIfCancellationRequested();
             timer.Stop();
             Logger.Debug($"[PERF] Thumbnail decode={timer.ElapsedMilliseconds}ms bound={decodeWidth}x{decodeHeight} path={path}");
             image.Freeze();
@@ -317,8 +389,9 @@ namespace GameSaveCenter.Playnite.Converters
             lock (CacheLock)
             {
                 Cache.Clear();
-                CacheEntryBytes.Clear();
                 Recency.Clear();
+                SourceSizes.Clear();
+                SourceOrder.Clear();
                 cachedBytes = 0;
             }
         }
@@ -341,27 +414,28 @@ namespace GameSaveCenter.Playnite.Converters
                 || exception is NotSupportedException
                 || exception is InvalidOperationException;
 
+        internal static long EstimateCacheBytes(BitmapSource image)
+        {
+            // Budget at least a 32-bit display surface and align each scanline to a DWORD.
+            var bits = Math.Max(32, image.Format.BitsPerPixel);
+            return ((long)image.PixelWidth * bits + 31) / 32 * 4 * image.PixelHeight;
+        }
+
         private static void AddToCache(string key, BitmapSource image)
         {
             lock (CacheLock)
             {
                 if (Cache.ContainsKey(key)) return;
-                var imageBytes = Math.Max(1L, (long)image.PixelWidth * image.PixelHeight * 4L);
-                if (imageBytes > CacheByteLimit) return;
-                Recency.AddFirst(key);
-                Cache[key] = image;
-                CacheEntryBytes[key] = imageBytes;
-                cachedBytes += imageBytes;
+                var entry = new CacheEntry(key, image);
+                if (entry.Bytes > CacheByteLimit) return;
+                Cache.Add(key, Recency.AddFirst(entry));
+                cachedBytes += entry.Bytes;
                 while ((Cache.Count > CacheLimit || cachedBytes > CacheByteLimit) && Recency.Last != null)
                 {
-                    var expired = Recency.Last;
+                    var expired = Recency.Last.Value;
                     Recency.RemoveLast();
-                    Cache.Remove(expired.Value);
-                    if (CacheEntryBytes.TryGetValue(expired.Value, out var expiredBytes))
-                    {
-                        cachedBytes = Math.Max(0, cachedBytes - expiredBytes);
-                        CacheEntryBytes.Remove(expired.Value);
-                    }
+                    Cache.Remove(expired.Key);
+                    cachedBytes -= expired.Bytes;
                 }
             }
         }

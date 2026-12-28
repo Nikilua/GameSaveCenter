@@ -1660,4 +1660,18 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <Style x:Key="GscActionMenuItem" TargetType="MenuItem" BasedOn="{StaticResource GscColumnPickerMenuItemStyle}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="ToolTip" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}, TargetNullValue=''}"/>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="ToolTip" Value="请等待当前操作完成。"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="GscActionMenu" TargetType="ContextMenu" BasedOn="{StaticResource GscColumnPickerContextMenuStyle}">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource GscActionMenuItem}"/>
+        <Setter Property="Placement" Value="Bottom"/>
+    </Style>
 </ResourceDictionary>

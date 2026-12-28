@@ -51,12 +51,13 @@ namespace GameSaveCenter.Playnite.Views
         private bool gameSearchCompositionActive;
         private bool commandSearchCompositionActive;
         private bool pickerKeyboardNavigationActive;
+        private string? pickerOpeningGameId;
         private int pickerKeyboardNavigationGeneration;
         private readonly TrainerDraftSwitchGuard trainerDraftSwitchGuard = new();
         private TrainerToolSwitchDraft? trainerPickerDraft;
         private BindingBase? originalTrainerPickerSelectionBinding;
         private bool? originalTrainerPickerSynchronization;
-        private IInputElement? trainerPickerReturnFocus;
+        private FrameworkElement? pickerReturnFocus;
         private bool updatingTrainerPickerSelection;
         private Action? settingsRequested;
         private Action? focusWorkspaceSearchRequested;
@@ -69,6 +70,7 @@ namespace GameSaveCenter.Playnite.Views
         public AcrylicProductionShellView()
         {
             InitializeComponent();
+            NavigationTrack.SizeChanged += (_, __) => PositionNavigationMarker(false);
             InputBindings.Add(new KeyBinding(
                 OpenCommandDirectoryShortcutCommand,
                 new KeyGesture(Key.P, ModifierKeys.Control | ModifierKeys.Shift, "Ctrl+Shift+P")));
@@ -88,7 +90,7 @@ namespace GameSaveCenter.Playnite.Views
                 _ => SettingsRequested?.Invoke(),
                 _ => viewModel != null && SettingsRequested != null);
             OpenGamePickerCommand = new RelayCommand(
-                _ => OpenGamePicker(),
+                origin => OpenGamePickerFrom(origin as FrameworkElement),
                 _ => viewModel != null && GameContextButton.IsVisible);
             TextCompositionManager.AddPreviewTextInputStartHandler(GameSearchTextBox, OnGameSearchCompositionStarted);
             TextCompositionManager.AddPreviewTextInputUpdateHandler(GameSearchTextBox, OnGameSearchCompositionUpdated);
@@ -143,7 +145,9 @@ namespace GameSaveCenter.Playnite.Views
 
         public TextBox GameSearchBoxForFocus => GameSearchTextBox;
 
-        public void OpenGamePicker()
+        public void OpenGamePicker() => OpenGamePickerFrom(null);
+
+        private void OpenGamePickerFrom(FrameworkElement? origin)
         {
             if (viewModel == null || !GameContextButton.IsVisible || trainerDraftSwitchGuard.IsPending)
                 return;
@@ -159,7 +163,7 @@ namespace GameSaveCenter.Playnite.Views
                 trainerPickerDraft = draft;
                 originalTrainerPickerSelectionBinding = existing;
                 originalTrainerPickerSynchronization = PickerList.IsSynchronizedWithCurrentItem;
-                trainerPickerReturnFocus = Keyboard.FocusedElement;
+                origin = Keyboard.FocusedElement as FrameworkElement;
                 updatingTrainerPickerSelection = true;
                 try
                 {
@@ -172,6 +176,11 @@ namespace GameSaveCenter.Playnite.Views
                 finally { updatingTrainerPickerSelection = false; }
             }
 
+            if (!IsGamePickerOpen)
+            {
+                pickerReturnFocus = origin;
+                pickerOpeningGameId = viewModel.SelectedGame?.PlayniteId;
+            }
             CloseCommandDirectory(restoreFocus: false);
             PickerOverlay.Visibility = Visibility.Visible;
             QueueGamePickerFilterDefaults();
@@ -272,9 +281,18 @@ namespace GameSaveCenter.Playnite.Views
                     break;
                 }
             }
-            CommandDirectoryResultsListBox.SelectedIndex = selectedIndex >= 0
-                ? selectedIndex
-                : results.Count == 0 ? -1 : 0;
+            if (selectedIndex < 0 && results.Count > 0)
+            {
+                // Keep the first explanation visible if nothing can run.
+                selectedIndex = 0;
+                for (var index = 0; index < results.Count; index++)
+                {
+                    if (!results[index].IsAvailable) continue;
+                    selectedIndex = index;
+                    break;
+                }
+            }
+            CommandDirectoryResultsListBox.SelectedIndex = selectedIndex;
             if (CommandDirectoryResultsListBox.SelectedItem != null)
                 CommandDirectoryResultsListBox.ScrollIntoView(CommandDirectoryResultsListBox.SelectedItem);
             CommandDirectoryResultsSummaryText.Text = string.IsNullOrWhiteSpace(query)
@@ -383,6 +401,9 @@ namespace GameSaveCenter.Playnite.Views
         private void OnCommandDirectoryItemExecuted(object? sender, EventArgs e)
         {
             if (!(sender is CommandDirectoryItem item)) return;
+            // WPF raises Button.Click before ICommand.Execute. Closing on Click would
+            // discard the captured game or task before the final CanExecute check.
+            CloseCommandDirectoryForItem(item);
             var knownIds = commandDirectoryItems.Select(command => command.Id).ToArray();
             var updatedRecent = CommandDirectoryPreferencePolicy.RecordRecent(recentCommandIds, item.Id, knownIds);
             if (CommandDirectoryPreferencePolicy.HaveSameIds(recentCommandIds, updatedRecent)) return;
@@ -492,22 +513,20 @@ namespace GameSaveCenter.Playnite.Views
                 || !item.TryExecute())
                 return;
 
-            CloseCommandDirectoryForItem(item);
+            if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
+                CloseCommandDirectoryForItem(item);
         }
 
-        private void CloseCommandDirectoryForItem(CommandDirectoryItem? item)
+        private void CloseCommandDirectoryForItem(CommandDirectoryItem item)
         {
-            var commandOwnsFocus = item?.Id == "game-picker.open"
-                || item?.Id == "workspace.focus-search"
-                || item?.Id == "settings.open";
-            CloseCommandDirectory(restoreFocus: !commandOwnsFocus);
-        }
-
-        private void OnCommandDirectoryResultClick(object sender, RoutedEventArgs e)
-        {
-            var item = (sender as FrameworkElement)?.DataContext as CommandDirectoryItem;
-            CloseCommandDirectoryForItem(item);
-            e.Handled = true;
+            var commandOwnsFocus = item.Id == "game-picker.open"
+                || item.Id == "workspace.focus-search"
+                || item.Id == "settings.open";
+            // NavigateTo may already have dismissed the overlay while replacing the page.
+            if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
+                CloseCommandDirectory(restoreFocus: !commandOwnsFocus);
+            else if (!commandOwnsFocus)
+                RestoreCommandDirectoryFocus();
         }
 
         private void OnGameShortcutSelectionChanged(object sender, SelectionChangedEventArgs e) => RefreshGameShortcutActions();
@@ -541,7 +560,8 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (CurrentShortcutGameId == null || viewModel?.IsBusy != false
                 || !(GameShortcutChoices.SelectedItem is CommandDirectoryItem item) || !item.TryExecute()) return;
-            CloseCommandDirectoryForItem(item);
+            if (CommandDirectoryOverlay.Visibility == Visibility.Visible)
+                CloseCommandDirectoryForItem(item);
             e.Handled = true;
         }
 
@@ -573,9 +593,11 @@ namespace GameSaveCenter.Playnite.Views
             GscMotion.Normalize(CommandDirectoryPanel);
             commandDirectoryContextSnapshot = null;
             NotifyCommandDirectoryCanExecuteChanged();
-            if (!restoreFocus)
-                return;
+            if (restoreFocus) RestoreCommandDirectoryFocus();
+        }
 
+        private void RestoreCommandDirectoryFocus()
+        {
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 if (!IsLoaded || CommandDirectoryOverlay.Visibility == Visibility.Visible
@@ -653,7 +675,8 @@ namespace GameSaveCenter.Playnite.Views
             viewModel.Games.CollectionChanged += OnGamesCollectionChanged;
             viewModel.Tasks.CollectionChanged += OnTasksCollectionChanged;
             viewModelSubscribed = true;
-            CreatePages();
+            pages.Clear();
+            activatedWorkspaces.Clear();
             commandDirectoryItems = CommandDirectoryCatalog.Create(
                 viewModel,
                 NavigateWorkspaceCommand,
@@ -667,6 +690,27 @@ namespace GameSaveCenter.Playnite.Views
             NavigateTo(viewModel.CurrentWorkspace);
             RestoreSidebarState();
             QueueGamePickerFilterDefaults();
+        }
+
+        private RadioButton? activeNavigation;
+
+        private int PositionNavigationMarker(bool animate)
+        {
+            if (activeNavigation == null || activeNavigation.ActualHeight <= 0) return 1;
+            var top = activeNavigation.TranslatePoint(new Point(), NavigationTrack).Y
+                + (activeNavigation.ActualHeight - NavigationMarker.Height) / 2;
+            var delta = NavigationMarker.Margin.Top - top;
+            var visible = NavigationMarker.IsVisible;
+            var current = GscMotion.GetMutableTranslateTransform(NavigationMarker).Y;
+            GscMotion.Normalize(NavigationMarker);
+            NavigationMarker.Margin = new Thickness(2, top, 0, 0);
+            NavigationMarker.Visibility = Visibility.Visible;
+            if (animate && visible && IsSidebarMotionEnabled)
+            {
+                GscMotion.GetMutableTranslateTransform(NavigationMarker).Y = delta + current;
+                GscMotion.AnimateTranslate(NavigationMarker, 0, 0, GscMotion.Selection);
+            }
+            return delta > 0 ? -1 : 1;
         }
 
         public void NavigateTo(WorkspaceKind workspace)
@@ -701,7 +745,8 @@ namespace GameSaveCenter.Playnite.Views
             suppressNavigation = true;
             try
             {
-                GetNavigation(workspace).IsChecked = true;
+                activeNavigation = GetNavigation(workspace);
+                activeNavigation.IsChecked = true;
             }
             finally
             {
@@ -720,8 +765,9 @@ namespace GameSaveCenter.Playnite.Views
                 // current measure and arrange constraints even when its size agrees.
                 InvalidateMeasure();
                 InvalidateArrange();
+                var direction = PositionNavigationMarker(true);
                 if (IsSidebarMotionEnabled)
-                    GscMotion.AnimateEntrance(PageHost, 4, 0, GscMotion.Transition, GscMotion.Transition);
+                    GscMotion.AnimateEntrance(PageHost, 0, direction * 12, GscMotion.Transition, GscMotion.Normal);
                 else
                     GscMotion.Normalize(PageHost);
             }
@@ -756,6 +802,7 @@ namespace GameSaveCenter.Playnite.Views
             KeyboardShortcutHelpPopup.IsOpen = false;
             CloseCommandDirectory(restoreFocus: false);
             GscMotion.Normalize(PageHost);
+            GscMotion.Normalize(NavigationMarker);
             sidebarTransitionGeneration++;
             SidebarColumn.BeginAnimation(ColumnDefinition.WidthProperty, null);
             SidebarContentLayer.BeginAnimation(UIElement.OpacityProperty, null);
@@ -861,30 +908,34 @@ namespace GameSaveCenter.Playnite.Views
             QueueGamePickerFilterDefaults();
         }
 
-        private void CreatePages()
+        internal Action<UserControl>? InitializeWorkspaceAppearance { get; set; }
+
+        internal UserControl GetPage(WorkspaceKind workspace)
         {
+            if (pages.TryGetValue(workspace, out var cached)) return cached;
             var timer = Stopwatch.StartNew();
-            pages.Clear();
-            activatedWorkspaces.Clear();
-            pages[WorkspaceKind.Overview] = CreatePage(new OverviewView());
-            pages[WorkspaceKind.Saves] = CreatePage(new SaveCenterView());
-            pages[WorkspaceKind.Trainers] = CreatePage(new TrainerCenterView());
-            pages[WorkspaceKind.Media] = CreatePage(new MediaCenterView());
-            pages[WorkspaceKind.Tasks] = CreatePage(new TaskCenterView());
-            pages[WorkspaceKind.Notifications] = CreatePage(new NotificationInboxView());
-            pages[WorkspaceKind.Maintenance] = CreatePage(new MaintenanceView());
+            switch (workspace)
+            {
+                case WorkspaceKind.Overview: pages[WorkspaceKind.Overview] = CreatePage(new OverviewView()); break;
+                case WorkspaceKind.Saves: pages[WorkspaceKind.Saves] = CreatePage(new SaveCenterView()); break;
+                case WorkspaceKind.Trainers: pages[WorkspaceKind.Trainers] = CreatePage(new TrainerCenterView()); break;
+                case WorkspaceKind.Media: pages[WorkspaceKind.Media] = CreatePage(new MediaCenterView()); break;
+                case WorkspaceKind.Tasks: pages[WorkspaceKind.Tasks] = CreatePage(new TaskCenterView()); break;
+                case WorkspaceKind.Notifications: pages[WorkspaceKind.Notifications] = CreatePage(new NotificationInboxView()); break;
+                case WorkspaceKind.Maintenance: pages[WorkspaceKind.Maintenance] = CreatePage(new MaintenanceView()); break;
+                default: return GetPage(WorkspaceKind.Overview);
+            }
             timer.Stop();
-            Logger.Debug($"[PERF] WorkspacePages created={pages.Count} binding={timer.Elapsed.TotalMilliseconds:F3}ms");
+            Logger.Debug($"[PERF] WorkspacePages created={pages.Count} binding={timer.Elapsed.TotalMilliseconds:F3}ms workspace={workspace}");
+            return pages[workspace];
         }
 
         private UserControl CreatePage(UserControl page)
         {
+            InitializeWorkspaceAppearance?.Invoke(page);
             page.DataContext = viewModel;
             return page;
         }
-
-        private UserControl GetPage(WorkspaceKind workspace)
-            => pages.TryGetValue(workspace, out var page) ? page : pages[WorkspaceKind.Overview];
 
         private RadioButton GetNavigation(WorkspaceKind workspace)
             => workspace switch
@@ -1285,6 +1336,11 @@ namespace GameSaveCenter.Playnite.Views
                 OpenGamePickerCommand.Execute(null);
         }
 
+        private void OnPickerEmptyActionClick(object sender, RoutedEventArgs e)
+        {
+            GameSearchTextBox.Focus();
+        }
+
         private void OnPickerScrimMouseDown(object sender, MouseButtonEventArgs e)
         {
             if (!trainerDraftSwitchGuard.IsPending)
@@ -1318,9 +1374,15 @@ namespace GameSaveCenter.Playnite.Views
             // still use the existing selection-and-close behavior.
             pickerKeyboardNavigationActive = false;
             pickerKeyboardNavigationGeneration++;
-            if (trainerPickerDraft != null && e.OriginalSource is DependencyObject source
-                && ItemsControl.ContainerFromElement(PickerList, source) is ListBoxItem
-                    { IsSelected: true, Content: GamePickerItem candidate })
+            if (e.OriginalSource is not DependencyObject source
+                || ItemsControl.ContainerFromElement(PickerList, source) is not ListBoxItem
+                    { Content: GamePickerItem candidate } row) return;
+            if (gameSearchCompositionActive || viewModel?.GamePicker.MatchesCurrentFilter(candidate) != true)
+            {
+                e.Handled = true;
+                return;
+            }
+            if (row.IsSelected || string.Equals(candidate.PlayniteId, pickerOpeningGameId, StringComparison.OrdinalIgnoreCase))
             {
                 // Clicking a candidate already previewed with the arrow keys would not
                 // raise SelectionChanged, but is still an explicit activation.
@@ -1331,11 +1393,13 @@ namespace GameSaveCenter.Playnite.Views
 
         private void OnPickerSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (viewModel == null || gameSearchCompositionActive || pickerKeyboardNavigationActive
+            if (!IsGamePickerOpen || viewModel == null || viewModel.GamePicker.IsApplyingSnapshot
+                || gameSearchCompositionActive || pickerKeyboardNavigationActive
                 || updatingTrainerPickerSelection || trainerDraftSwitchGuard.IsPending || e.AddedItems.Count == 0) return;
             if (e.AddedItems[0] is GamePickerItem item)
             {
-                if (trainerPickerDraft != null && ReferenceEquals(item, viewModel.GamePicker.SelectedItem))
+                if (string.Equals(item.PlayniteId, pickerOpeningGameId, StringComparison.OrdinalIgnoreCase)
+                    || (trainerPickerDraft != null && ReferenceEquals(item, viewModel.GamePicker.SelectedItem)))
                     return; // A source refresh isn't an explicit choice of a candidate.
                 CommitPickerCandidate(item);
             }
@@ -1428,6 +1492,10 @@ namespace GameSaveCenter.Playnite.Views
             if (gameSearchCompositionActive || e.Key == Key.ImeProcessed || e.ImeProcessedKey != Key.None)
                 return;
 
+            if (PickerFilterRow.IsKeyboardFocusWithin && (GamePickerStatusComboBox.IsDropDownOpen
+                || GamePickerPlatformComboBox.IsDropDownOpen || GamePickerSortComboBox.IsDropDownOpen))
+                return;
+
             if (IsPickerKeyboardNavigationKey(e.Key))
             {
                 BeginPickerKeyboardNavigationGuard();
@@ -1441,14 +1509,16 @@ namespace GameSaveCenter.Playnite.Views
                 return;
             }
 
-            if (e.Key != Key.Enter)
+            if (e.Key != Key.Enter || (!GameSearchTextBox.IsKeyboardFocusWithin && !PickerList.IsKeyboardFocusWithin))
                 return;
 
             var candidate = PickerList.SelectedItem as GamePickerItem;
             if (candidate == null || viewModel?.GamePicker == null || !viewModel.GamePicker.ItemsView.Contains(candidate))
                 return;
 
+            // ItemsView can still contain the old selection until the search debounce expires.
             e.Handled = true;
+            if (!viewModel.GamePicker.MatchesCurrentFilter(candidate)) return;
             CommitPickerCandidate(candidate);
         }
 
@@ -1473,7 +1543,7 @@ namespace GameSaveCenter.Playnite.Views
         {
             gameSearchCompositionActive = false;
             PickerOverlay.Visibility = Visibility.Collapsed;
-            var origin = trainerPickerReturnFocus as FrameworkElement;
+            var origin = pickerReturnFocus;
             RestoreTrainerPickerSelectionBinding();
             if (origin != null && origin.IsLoaded && origin.IsVisible && origin.IsEnabled && origin.Focusable
                 && ReferenceEquals(Window.GetWindow(origin), Window.GetWindow(this))
@@ -1489,7 +1559,8 @@ namespace GameSaveCenter.Playnite.Views
             trainerPickerDraft = null;
             originalTrainerPickerSelectionBinding = null;
             originalTrainerPickerSynchronization = null;
-            trainerPickerReturnFocus = null;
+            pickerReturnFocus = null;
+            pickerOpeningGameId = null;
             if (original == null) return;
             updatingTrainerPickerSelection = true;
             try
@@ -1609,7 +1680,10 @@ namespace GameSaveCenter.Playnite.Views
             var effectiveHeight = height > 0 ? height : ActualHeight;
             // Enter and leave the compact rail at different sizes to avoid reopening the
             // sidebar while the host rounds its layout across a DPI or pixel boundary.
-            var narrowViewport = sidebarInNarrowViewport ? effectiveWidth < 740 : effectiveWidth < 700;
+            // The expanded rail takes 270 DIP and MainPageHost margins take another 44.
+            // Leave the history toolbar its 565 DIP single-row budget before expanding.
+            const double compactThreshold = 880;
+            var narrowViewport = effectiveWidth < compactThreshold + (sidebarInNarrowViewport ? 40 : 0);
             if (effectiveWidth > 0 && sidebarInNarrowViewport != narrowViewport)
             {
                 sidebarInNarrowViewport = narrowViewport;

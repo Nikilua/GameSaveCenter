@@ -152,8 +152,36 @@ public sealed class BlueprintHighContrastStaTests
                 Assert.True(focusContrast >= 3, $"{name}: focused row accent/background was {focusContrast:0.00}:1");
                 Capture(view, name, "selection-focused");
                 string? additionalEvidence = null;
+                if (name == "history")
+                {
+                    var timestamp = Children<TextBlock>(grid.Columns[0].GetCellContent(row)!).Single(text => text.Name == "VersionClock");
+                    var selectedText = Solid(timestamp.Foreground, "selected history timestamp");
+                    Assert.Equal(Solid((Brush)view.Resources["GscSelectionTextBrush"], "selection text"), selectedText);
+                    var background = Assert.IsType<Border>(row.Template.FindName("RowBackground", row));
+                    var contrast = Ratio(selectedText, Solid(background.Background, "selected history row"));
+                    additionalEvidence = FormattableString.Invariant($"selectedTimeContrast={contrast:0.00}");
+                    grid.SelectedItem = fixture.Rows[1];
+                    Pump(window);
+                    Assert.False(row.IsSelected);
+                    Assert.Equal(Solid((Brush)view.Resources["GscPrimaryTextBrush"], "normal text"),
+                        Solid(timestamp.Foreground, "unselected history timestamp"));
+                    grid.SelectedItem = fixture.Rows[0];
+                    Assert.Same(cell, Keyboard.Focus(cell));
+                    Pump(window);
+                    Assert.Equal(selectedText, Solid(timestamp.Foreground, "reselected history timestamp"));
+                }
                 if (inboxContrastBefore is { } before)
                 {
+                    var item = Assert.IsType<MediaItemDto>(row.Item);
+                    var file = Children<TextBlock>(row).Single(t => t.Text == item.FileName);
+                    Assert.Equal(item.OriginalPath, file.ToolTip);
+                    Assert.Equal(Solid((Brush)view.Resources["GscSelectionTextBrush"], "selection text"),
+                        Solid(file.Foreground, "selected inbox filename"));
+                    var other = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(fixture.Rows[1]));
+                    Assert.False(other.IsSelected);
+                    var otherFile = Children<TextBlock>(other).Single(t => t.Text == ((MediaItemDto)other.Item).FileName);
+                    Assert.Equal(Solid((Brush)view.Resources["GscSecondaryTextBrush"], "path text"),
+                        Solid(otherFile.Foreground, "unselected inbox filename"));
                     var selected = MeasureInboxLabels(view);
                     var heading = Math.Min(before.Heading, selected.Heading);
                     var target = Math.Min(before.Target, selected.Target);
@@ -166,6 +194,11 @@ public sealed class BlueprintHighContrastStaTests
                     var failureBadge = Children<Border>(row).Single(item => item.Name == "TaskStatusPill");
                     var label = Assert.IsType<TextBlock>(failureBadge.Child);
                     Assert.Contains("失败", label.Text);
+                    var viewport = Children<ScrollContentPresenter>(grid)
+                        .First(p => p.Name == "PART_ScrollContentPresenter");
+                    var badgeLeft = failureBadge.TranslatePoint(new Point(), viewport).X;
+                    Assert.InRange(badgeLeft, 0, viewport.ActualWidth - failureBadge.ActualWidth);
+                    Assert.True(label.ActualWidth > 0 && label.ActualWidth >= label.DesiredSize.Width);
                     var badgeContrast = Ratio(Solid(label.Foreground, "failure badge text"), Solid(failureBadge.Background, "failure badge fill"));
                     Assert.True(badgeContrast >= 4.5, $"Actual task failure status contrast was {badgeContrast:0.00}:1");
                     additionalEvidence = FormattableString.Invariant($"taskFailureBadgeContrast={badgeContrast:0.00}");
@@ -179,6 +212,21 @@ public sealed class BlueprintHighContrastStaTests
                 Pump(window);
                 Assert.True(row.IsKeyboardFocusWithin);
                 Assert.Same(fixture.Rows[0], grid.SelectedItem);
+                if (name == "history")
+                {
+                    grid.ItemsSource = Array.Empty<object>();
+                    view.DataContext = new LocalContext { SaveHistoryHasNoRecords = true };
+                    Pump(window);
+                    var empty = Find<Border>(view, "SaveHistoryEmptyStateSurface");
+                    Assert.True(empty.IsVisible && empty.ActualHeight > 0);
+                    var headerBottom = Children<DataGridColumnHeader>(grid)
+                        .Where(h => h.IsVisible && h.ActualHeight > 0)
+                        .Max(h => h.TranslatePoint(new Point(0, h.ActualHeight), view).Y);
+                    var gap = empty.TranslatePoint(new Point(), view).Y - headerBottom;
+                    Assert.True(gap >= 0, $"Empty history overlaps headers by {-gap:0.##} DIP");
+                    additionalEvidence += Environment.NewLine + FormattableString.Invariant($"emptyHeaderGapDip={gap:0.##}");
+                    Capture(view, name, "empty");
+                }
                 Assert.Equal(actualSystemHighContrast, SystemParameters.HighContrast);
                 Record(view, name, fixture.AccessibleName, textContrast, focusContrast, actualSystemHighContrast, useWindowsSystemTheme, additionalEvidence);
             }
@@ -231,6 +279,7 @@ public sealed class BlueprintHighContrastStaTests
     private sealed class LocalContext
     {
         public int SaveTabIndex { get; set; }
+        public bool SaveHistoryHasNoRecords { get; set; }
         public int MediaTabIndex { get; set; }
         public GameStatusDto SelectedGame { get; } = new GameStatusDto
         {

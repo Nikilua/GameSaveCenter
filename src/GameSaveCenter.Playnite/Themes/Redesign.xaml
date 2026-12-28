@@ -152,10 +152,18 @@
                      alignment bindings can re-center a short realized item set after a
                      thumb drag or a short-height measure pass. -->
                 <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                x:Name="GridItems"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Top"/>
             </ScrollViewer>
         </Border>
+        <ControlTemplate.Triggers>
+            <!-- With no rows the virtualizing panel reports zero extent even when headers overflow. -->
+            <Trigger Property="HasItems" Value="False">
+                <Setter TargetName="DG_ScrollViewer" Property="CanContentScroll" Value="False"/>
+                <Setter TargetName="GridItems" Property="infra:EmptyGridExtent.Owner" Value="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <Style x:Key="GscRedesignShellSurface" TargetType="Border">
@@ -1075,18 +1083,32 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ui:WorkspaceStatePresenter">
                     <Border x:Name="StateSurface" Style="{DynamicResource GscRedesignSubCard}" Padding="18" MinHeight="96">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
-                            <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
-                                <ui:ThemeAwareIcon x:Name="StateGlyphText" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="24" Height="24" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock x:Name="StateDisplayText" Text="空" FontSize="11" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                            <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
-                            <TextBlock Text="{TemplateBinding Message}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
-                            <TextBlock Text="{TemplateBinding Detail}" Foreground="{DynamicResource GscMutedTextBrush}" FontSize="11" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
-                            <ui:Button x:Name="RetryButton" Content="{TemplateBinding RetryText}" AutomationProperties.Name="{TemplateBinding RetryText}" Command="{TemplateBinding RetryCommand}" Style="{DynamicResource GscWpfUiActionButton}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                        </StackPanel>
+                        <ScrollViewer x:Name="StateScroll" Style="{DynamicResource GscPageScrollViewer}"
+                                      Padding="0" VerticalContentAlignment="Center"
+                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                                <Border x:Name="StateGlyphFrame" Width="40" Height="40" CornerRadius="12" Background="{DynamicResource GscAccentIconFillBrush}" HorizontalAlignment="Center">
+                                    <ui:ThemeAwareIcon x:Name="StateGlyphText" Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconStatusInfo}" Width="24" Height="24" Foreground="{DynamicResource GscAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock x:Name="StateDisplayText" Text="暂无内容" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                                <TextBlock Text="{TemplateBinding Message}" Foreground="{DynamicResource GscSecondaryTextBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                                <ui:Button x:Name="RetryButton" Content="{TemplateBinding RetryText}" AutomationProperties.Name="{TemplateBinding RetryText}" Command="{TemplateBinding RetryCommand}" Style="{DynamicResource GscWpfUiActionButton}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                <TextBlock Text="{TemplateBinding Detail}" Foreground="{DynamicResource GscMutedTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger SourceName="StateScroll" Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+                            <Setter TargetName="StateScroll" Property="Focusable" Value="True"/>
+                        </Trigger>
+                        <Trigger Property="IsCompact" Value="True">
+                            <Setter TargetName="StateGlyphFrame" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="StateDisplayText" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="StateSurface" Property="Padding" Value="10,4"/>
+                            <Setter TargetName="StateSurface" Property="MinHeight" Value="0"/>
+                            <Setter TargetName="StateScroll" Property="VerticalContentAlignment" Value="Top"/>
+                        </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="State" Value="Loading"/>
@@ -1111,7 +1133,7 @@
                         <Trigger Property="State" Value="Degraded">
                             <Setter TargetName="StateGlyphText" Property="IconData" Value="{StaticResource GscIconStatusWarning}"/>
                             <Setter TargetName="StateGlyphText" Property="Foreground" Value="{DynamicResource GscWarningBrush}"/>
-                            <Setter TargetName="StateDisplayText" Property="Text" Value="降级"/>
+                            <Setter TargetName="StateDisplayText" Property="Text" Value="部分可用"/>
                         </Trigger>
                         <Trigger Property="State" Value="Offline">
                             <Setter TargetName="StateGlyphText" Property="IconData" Value="{StaticResource GscIconStatusInfo}"/>

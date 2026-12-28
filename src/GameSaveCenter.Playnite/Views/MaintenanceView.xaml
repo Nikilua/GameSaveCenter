@@ -5,6 +5,7 @@
              xmlns:infra="clr-namespace:GameSaveCenter.Playnite.Infrastructure"
              xmlns:ui="clr-namespace:GameSaveCenter.Playnite.Controls"
              xmlns:vm="clr-namespace:GameSaveCenter.Playnite.ViewModels"
+             xmlns:converters="clr-namespace:GameSaveCenter.Playnite.Converters"
              xmlns:contracts="clr-namespace:GameSaveCenter.Contracts;assembly=GameSaveCenter.Contracts"
              FontFamily="{DynamicResource GscUiFontFamily}"
              Foreground="{DynamicResource GscPrimaryTextBrush}"
@@ -18,6 +19,7 @@
                 <ResourceDictionary Source="/GameSaveCenter.Playnite;component/Themes/Redesign.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="DiagnosticsBooleanVisibility"/>
+            <converters:EnvironmentCheckOrderConverter x:Key="EnvironmentCheckOrder"/>
             <Style x:Key="MaintenanceRetentionFieldError" TargetType="TextBlock" BasedOn="{StaticResource GscFormFieldHelper}">
                 <Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/>
                 <Setter Property="Margin" Value="0,4,0,0"/>
@@ -173,7 +175,8 @@
                                             </UniformGrid>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <ui:Button Content="检查环境" Command="{Binding RunEnvironmentCheckCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" Margin="0,0,8,0" ToolTip="检查依赖、目录和已配置的云端"/>
+                                            <ui:Button x:Name="EnvironmentCheckToolbarButton" Content="检查环境" Command="{Binding RunEnvironmentCheckCommand}"
+                                                       IsBusy="{Binding IsCheckingEnvironment}" Style="{DynamicResource GscWpfUiToolbarButton}" Margin="0,0,8,0" ToolTip="检查依赖、目录和已配置的云端"/>
                                             <ui:Button Content="导出诊断包" Command="{Binding CreateDiagnosticsPackageCommand}" Style="{DynamicResource GscWpfUiToolbarButton}" ToolTip="先预览类别和脱敏范围；确认后生成，不包含存档、媒体和凭据"/>
                                         </StackPanel>
                                     </Grid>
@@ -208,14 +211,28 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <ui:Button x:Name="MaintenanceDiagnosticsCompactDetailsButton" Style="{DynamicResource GscWpfUiSecondaryButton}" Content="查看详情 ›" Visibility="Collapsed" Click="OnMaintenanceDiagnosticsCompactDetailsClick" AutomationProperties.Name="查看或收起所选诊断详情" Margin="0,0,8,0"/>
-                                                <ui:Button x:Name="DiagnosticsQuickMenu" Style="{DynamicResource GscIconOnlyToolbarButton}" Click="OnDiagnosticsQuickMenuClick" ToolTip="常用维护操作" AutomationProperties.Name="常用维护操作" Margin="0,0,6,0">
+                                                <ui:Button x:Name="DiagnosticsQuickMenu" ContextMenuService.Placement="Bottom" Style="{DynamicResource GscIconOnlyToolbarButton}" Click="OnDiagnosticsQuickMenuClick" ToolTip="常用维护操作" AutomationProperties.Name="常用维护操作" Margin="0,0,6,0">
                                                     <ui:Button.ContextMenu>
-                                                        <ContextMenu Placement="Bottom" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                        <ContextMenu Style="{StaticResource GscActionMenu}" AutomationProperties.Name="常用维护操作" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                                                             <MenuItem Header="检查环境" Command="{Binding RunEnvironmentCheckCommand}"/>
                                                             <MenuItem Header="完整性自检" Command="{Binding RunIntegrityCheckCommand}"/>
-                                                            <MenuItem Header="运行恢复巡检" Command="{Binding RunHealthInspectionCommand}" ToolTip="只在隔离目录解包并核对，不会覆盖真实存档"/>
+                                                            <MenuItem Header="运行恢复巡检" Command="{Binding RunHealthInspectionCommand}" Tag="只在隔离目录解包并核对，不会覆盖真实存档"/>
                                                             <MenuItem Header="复制健康报告" Command="{Binding CopyMaintenanceReportCommand}"/>
-                                                            <MenuItem Header="导出诊断包…" Command="{Binding CreateDiagnosticsPackageCommand}" ToolTip="先预览类别和脱敏范围，确认后生成"/>
+                                                            <MenuItem Header="导出诊断包…" Command="{Binding CreateDiagnosticsPackageCommand}" Tag="先预览类别和脱敏范围，确认后生成">
+                                                                <MenuItem.Style>
+                                                                    <Style TargetType="MenuItem" BasedOn="{StaticResource GscActionMenuItem}">
+                                                                        <Style.Triggers>
+                                                                            <MultiDataTrigger>
+                                                                                <MultiDataTrigger.Conditions>
+                                                                                    <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False"/>
+                                                                                    <Condition Binding="{Binding IsBusy}" Value="False"/>
+                                                                                </MultiDataTrigger.Conditions>
+                                                                                <Setter Property="ToolTip" Value="请先在设置中指定数据目录。"/>
+                                                                            </MultiDataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </MenuItem.Style>
+                                                            </MenuItem>
                                                         </ContextMenu>
                                                     </ui:Button.ContextMenu>
                                                     <ui:ThemeAwareIcon Style="{StaticResource GscLineIcon}" IconData="{StaticResource GscIconBtnMore}" Width="18" Height="18"/>
@@ -405,7 +422,7 @@
                             </Grid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="诊断概览">
+                        <TabItem Header="诊断概览" x:Name="DiagnosticsOverviewTab">
                             <ScrollViewer x:Name="MaintenanceDiagnosticsOverviewScrollSurface" Style="{DynamicResource GscPageScrollViewer}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,6,0,12">
                                     <Border x:Name="MaintenanceNextStepsCard" Style="{DynamicResource GscReadingCardStyle}" Padding="12,10" Margin="0,0,0,10">
@@ -550,17 +567,18 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" MinWidth="0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding OnboardingTitle}" Style="{DynamicResource GscSectionTitleStyle}"/>
-                                                <TextBlock Text="{Binding OnboardingDescription}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding OnboardingDescription}"/>
+                                                <TextBlock Text="{Binding OnboardingDescription}" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0" TextWrapping="Wrap" ToolTip="{Binding OnboardingDescription}"/>
                                             </StackPanel>
-                                            <ui:Button Grid.Column="1" Style="{DynamicResource GscWpfUiToolbarPrimaryButton}" Command="{Binding RunEnvironmentCheckCommand}" Content="运行检查" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                            <ui:Button x:Name="EnvironmentCheckRunButton" Grid.Column="1" Style="{DynamicResource GscWpfUiToolbarPrimaryButton}" Command="{Binding RunEnvironmentCheckCommand}"
+                                                       IsBusy="{Binding IsCheckingEnvironment}" Content="运行检查" Margin="12,0,0,0" VerticalAlignment="Center"/>
                                             <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                 <TextBlock x:Name="EnvironmentCheckSummaryText" Text="{Binding EnvironmentCheck.Summary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding EnvironmentCheck.Summary}" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource GscSecondaryTextBrush}"/><Style.Triggers><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Info"><Setter Property="Foreground" Value="{DynamicResource GscInfoBrush}"/></DataTrigger><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Success"><Setter Property="Foreground" Value="{DynamicResource GscSuccessBrush}"/></DataTrigger><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Warning"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger><DataTrigger Binding="{Binding EnvironmentCheckTone}" Value="Error"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                                                 <TextBlock Grid.Column="1" Text="{Binding EnvironmentCheck.CheckedRelativeDisplay, StringFormat=最近检查：{0}}" ToolTip="{Binding EnvironmentCheck.CheckedFullDisplay, StringFormat=最近检查：{0}}" AutomationProperties.HelpText="{Binding EnvironmentCheck.CheckedFullDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </Grid>
-                                            <Expander x:Name="EnvironmentCheckDisclosure" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource GscDisclosureCard}" Header="首次环境检查" Margin="0,10,0,0">
+                                            <Expander x:Name="EnvironmentCheckDisclosure" Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource GscDisclosureCard}" Header="检查明细" Margin="0,10,0,0">
                                                 <StackPanel Margin="0,6,0,0">
-                                                    <ItemsControl x:Name="EnvironmentCheckItems" ItemsSource="{Binding EnvironmentCheck.Items}" HorizontalContentAlignment="Stretch">
+                                                    <ItemsControl x:Name="EnvironmentCheckItems" ItemsSource="{Binding EnvironmentCheck.Items, Converter={StaticResource EnvironmentCheckOrder}}" HorizontalContentAlignment="Stretch">
                                                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
@@ -569,22 +587,22 @@
                                                                         <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                                                         <TextBlock Text="{Binding StateGlyph}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Top" HorizontalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource GscMutedStatusBrush}"/><Style.Triggers><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Checking}"><Setter Property="Foreground" Value="{DynamicResource GscInfoBrush}"/></DataTrigger><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Passed}"><Setter Property="Foreground" Value="{DynamicResource GscSuccessBrush}"/></DataTrigger><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Warning}"><Setter Property="Foreground" Value="{DynamicResource GscWarningBrush}"/></DataTrigger><DataTrigger Binding="{Binding State}" Value="{x:Static contracts:EnvironmentCheckState.Failed}"><Setter Property="Foreground" Value="{DynamicResource GscErrorBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                                                                         <StackPanel Grid.Column="1" Margin="8,0,8,0">
-                                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                                                            <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,3,0,0"/>
+                                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                                            <TextBlock Text="{Binding Summary}" FontWeight="Normal" Foreground="{DynamicResource GscSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                                            <TextBlock Text="{Binding Detail}" FontWeight="Normal" Foreground="{DynamicResource GscSecondaryTextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" FontSize="{DynamicResource GscCaptionFontSize}" Margin="0,3,0,0"/>
                                                                         </StackPanel>
-                                                                        <TextBlock Grid.Column="2" Text="{Binding StateDisplay, Converter={StaticResource GscStatusGlyphConverter}}" Foreground="{DynamicResource GscSecondaryTextBrush}" VerticalAlignment="Top"/>
+                                                                        <TextBlock Grid.Column="2" Text="{Binding StateDisplay}" Foreground="{DynamicResource GscSecondaryTextBrush}" VerticalAlignment="Top"/>
                                                                     </Grid>
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                <WrapPanel x:Name="MaintenanceOnboardingActions" Margin="0,2,0,0">
+                                                    <WrapPanel x:Name="MaintenanceOnboardingActions" Margin="0,2,0,0" Visibility="{Binding IsOnboardingPending, Converter={StaticResource DiagnosticsBooleanVisibility}}">
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding OnboardingTestBackupCommand}" Content="对当前游戏做测试备份" Margin="0,0,8,8"/>
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding CompleteOnboardingCommand}" Content="完成设置" Margin="0,0,8,8"/>
                                                         <ui:Button Style="{DynamicResource GscWpfUiToolbarButton}" Command="{Binding SkipOnboardingCommand}" Content="跳过首次检查" Margin="0,0,0,8"/>
                                                     </WrapPanel>
-                                                    <TextBlock Text="测试备份不会自动执行；请先选择一个已匹配的当前游戏。若当前没有可用于测试的已识别存档游戏，可稍后在存档中心手动执行备份。" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    <TextBlock Text="测试备份会为当前游戏创建一个版本。没有已匹配的游戏时，可稍后在存档中心备份。" Visibility="{Binding Visibility, ElementName=MaintenanceOnboardingActions}" Style="{DynamicResource GscCaptionStyle}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                                 </StackPanel>
                                             </Expander>
                                         </Grid>
@@ -1664,11 +1682,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <StackPanel Grid.Row="0">
-                                <TextBlock Text="映射编辑器" Style="{DynamicResource GscSectionTitleStyle}"/>
-                                <TextBlock Text="无法识别的游戏进程 EXE 名映射" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <Grid x:Name="ProcessMappingEditor" Grid.Row="1" Margin="0,10,0,0">
+                            <WrapPanel Grid.Row="0">
+                                <TextBlock Text="映射编辑器" Style="{DynamicResource GscSectionTitleStyle}" Margin="0,0,12,0"/>
+                                <TextBlock Text="无法识别的游戏进程 EXE 名映射" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center"/>
+                            </WrapPanel>
+                            <Grid x:Name="ProcessMappingEditor" Grid.Row="1" Margin="0,6,0,0">
                                 <Grid.RowDefinitions><RowDefinition x:Name="ProcessMappingEditorPrimaryRow" Height="Auto"/><RowDefinition x:Name="ProcessMappingEditorCompactRow" Height="0"/></Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions><ColumnDefinition x:Name="ProcessMappingExecutableColumn" Width="*"/><ColumnDefinition x:Name="ProcessMappingEditorGutterColumn" Width="8"/><ColumnDefinition x:Name="ProcessMappingTargetColumn" Width="240"/><ColumnDefinition x:Name="ProcessMappingActionGutterColumn" Width="8"/><ColumnDefinition x:Name="ProcessMappingActionColumn" Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBox x:Name="ProcessMappingExecutableTextBox" Grid.Column="0" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding ProcessMappingExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="输入 EXE 文件名，例如 skse64.exe" Margin="0,0,0,8"/>

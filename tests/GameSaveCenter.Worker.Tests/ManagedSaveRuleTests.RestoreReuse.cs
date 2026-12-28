@@ -80,6 +80,20 @@ public sealed partial class ManagedSaveRuleTests
         output.WriteLine($"Canonical v1={v1.BackupId}, unchanged exact-current v2={v2.BackupId}, promoted locked v2 (no third version); restored v1 file SHA-256={firstBytes[0]}/{firstBytes[1]}, restarted undo v2 SHA-256={secondBytes[0]}/{secondBytes[1]}, B={secondBytes[2]} unchanged, v2 ZIP SHA-256={archives[1]} preserved with metadata/rebuild after restart.");
     }
 
+    private static async Task<FileStream> OpenFixtureForCorruptionAsync(string path, CancellationToken token)
+    {
+        // A newly created ZIP can still have a reader. Retry only the exclusive
+        // open on ERROR_SHARING_VIOLATION, never a mutation or a verification.
+        for (var attempt = 0; ; attempt++)
+        {
+            try { return File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None); }
+            catch (IOException ex) when (ex.HResult == unchecked((int)0x80070020) && attempt < 20)
+            {
+                await Task.Delay(50, token);
+            }
+        }
+    }
+
     [RealCli]
     public async Task CorruptCanonicalMemberWithSameLengthCannotBecomeAProtectionPoint()
     {
@@ -96,7 +110,8 @@ public sealed partial class ManagedSaveRuleTests
         var v2 = Assert.Single(await store.GetBackupVersionsAsync(Id, token), row => row.BackupId != v1.BackupId);
         string originalMember;
         long originalLength;
-        using (var zip = ZipFile.Open(v2.ArchivePath, ZipArchiveMode.Update))
+        using (var archive = await OpenFixtureForCorruptionAsync(v2.ArchivePath, token))
+        using (var zip = new ZipArchive(archive, ZipArchiveMode.Update))
         {
             var entry = Assert.Single(zip.Entries);
             originalMember = entry.FullName;

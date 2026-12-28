@@ -148,7 +148,8 @@ namespace GameSaveCenter.Playnite.Tests
             Assert.Contains("Reason = \"Manual\"", viewModel);
             Assert.DoesNotContain("TestBackupService", viewModel);
             Assert.Contains("Command=\"{Binding OnboardingTestBackupCommand}\"", maintenance);
-            Assert.Contains("若当前没有可用于测试的已识别存档游戏", maintenance);
+            Assert.Contains("测试备份会为当前游戏创建一个版本", maintenance);
+            Assert.Contains("没有已匹配的游戏时，可稍后在存档中心备份", maintenance);
         }
 
         [Fact]

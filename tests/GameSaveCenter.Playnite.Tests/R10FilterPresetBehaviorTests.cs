@@ -287,6 +287,19 @@ public sealed class R10FilterPresetBehaviorTests
                 Assert.Equal(withNamedView ? "失败" : "等待中", dashboard.TaskStatusFilter);
                 Assert.Equal(withNamedView ? configuration.Id : string.Empty, settings.GetActiveViewConfigurationId("tasks"));
 
+                var resets = 0;
+                dashboard.TasksView.CollectionChanged += (_, change) =>
+                {
+                    if (change.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset) resets++;
+                };
+                SetField(dashboard, "pendingTaskDynamicFilterRestore", true);
+                typeof(DashboardViewModel).GetMethod("RebuildTaskFilters", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .Invoke(dashboard, null);
+                Assert.Equal(1, resets);
+                dashboard.TaskGameFilter = "星界边境";
+                Assert.Equal(2, resets);
+                dashboard.TaskGameFilter = "全部";
+
                 dashboard.TaskSearchText = "live-unsaved-task";
                 dashboard.TaskStatusFilter = "已完成";
                 dashboard.TaskHistoryScope = "全部历史";
@@ -343,6 +356,161 @@ public sealed class R10FilterPresetBehaviorTests
         Assert.Contains("Command=\"{Binding DeleteTaskFilterPresetCommand}\"", taskXaml, StringComparison.Ordinal);
         Assert.Contains("Command=\"{Binding ApplyMediaFilterPresetCommand}\"", mediaXaml, StringComparison.Ordinal);
         Assert.Contains("MediaInboxMode = preset.MediaInboxMode", implementation, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Task")]
+    [InlineData("Media")]
+    public async Task SavingNeverTruncatesSearchBeforeOverwrite(string workspace)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var original = new FilterPresetDefinition { Name = "常用" };
+        var items = new ObservableCollection<FilterPresetDefinition> { original };
+        SetAutoPropertyBackingField(dashboard, workspace + "FilterPresets", items);
+        var prefix = workspace.ToLowerInvariant();
+        SetField(dashboard, prefix + "FilterPresetNameDraft", original.Name);
+        var search = new string('甲', 200);
+        SetField(dashboard, prefix + "SearchText", search + "乙");
+        var confirmations = 0;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, _, _, _, _) =>
+        {
+            confirmations++;
+            return Task.FromResult(false);
+        };
+        var save = typeof(DashboardViewModel).GetMethod("Save" + workspace + "FilterPresetAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Contains("200", dashboard.StatusMessage);
+        Assert.Equal(search + "乙", GetField(dashboard, prefix + "SearchText"));
+        Assert.Equal(0, confirmations);
+        SetField(dashboard, prefix + "SearchText", " " + search + " ");
+        if (workspace == "Task")
+        {
+            SetField(dashboard, "taskGameFilter", new string('游', 129));
+            await (Task)save.Invoke(dashboard, null)!;
+            Assert.Contains("128", dashboard.StatusMessage);
+            Assert.Equal(0, confirmations);
+            SetField(dashboard, "taskGameFilter", new string('游', 128));
+        }
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Equal(1, confirmations);
+        Assert.Same(original, Assert.Single(items));
+    }
+
+    [Theory]
+    [InlineData("Task")]
+    [InlineData("Media")]
+    public async Task SharedLimitRejectsOnlyNewPresetsAndKeepsBothLists(string workspace)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var tasks = new ObservableCollection<FilterPresetDefinition>();
+        var media = new ObservableCollection<FilterPresetDefinition>();
+        SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.TaskFilterPresets), tasks);
+        SetAutoPropertyBackingField(dashboard, nameof(DashboardViewModel.MediaFilterPresets), media);
+        for (var i = 0; i < 32; i++)
+        {
+            var list = i < 12 ? tasks : media;
+            list.Add(new FilterPresetDefinition
+            {
+                Name = $"预设{i}",
+                Workspace = i < 12 ? FilterPresetDefinition.TasksWorkspace : FilterPresetDefinition.MediaWorkspace
+            });
+        }
+        var before = tasks.Concat(media).ToArray();
+        var draft = workspace.ToLowerInvariant() + "FilterPresetNameDraft";
+        var save = typeof(DashboardViewModel).GetMethod("Save" + workspace + "FilterPresetAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var confirmations = 0;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, _, _, _, _) =>
+        {
+            confirmations++;
+            return Task.FromResult(false);
+        };
+        SetField(dashboard, draft, "新筛选");
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Contains("合计最多保存 32 个", dashboard.StatusMessage);
+        Assert.Equal("新筛选", GetField(dashboard, draft));
+        Assert.Equal(0, confirmations);
+        Assert.Equal(before, tasks.Concat(media));
+
+        SetField(dashboard, draft, workspace == "Task" ? tasks.First().Name : media.Last().Name);
+        await (Task)save.Invoke(dashboard, null)!;
+        Assert.Equal(1, confirmations);
+        Assert.Equal(before, tasks.Concat(media));
+    }
+
+    [Theory]
+    [InlineData("Task")]
+    [InlineData("Media")]
+    public async Task LongPresetNamesNeverOverwriteTheMatchingPrefix(string workspace)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var original = new FilterPresetDefinition { Name = new string('甲', 48) };
+        var items = new ObservableCollection<FilterPresetDefinition> { original };
+        SetAutoPropertyBackingField(dashboard, workspace + "FilterPresets", items);
+        SetField(dashboard, "selected" + workspace + "FilterPreset", original);
+        var draft = workspace.ToLowerInvariant() + "FilterPresetNameDraft";
+        var longName = original.Name + "乙";
+        SetField(dashboard, draft, longName);
+        var confirmations = 0;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, _, _, _, _) =>
+        {
+            confirmations++;
+            SetField(dashboard, draft, "新输入");
+            return Task.FromResult(true);
+        };
+        Task Invoke(string action) => (Task)typeof(DashboardViewModel)
+            .GetMethod(action + workspace + "FilterPresetAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(dashboard, null)!;
+        await Invoke("Save");
+        Assert.Contains("最多 48", dashboard.StatusMessage);
+        await Invoke("Rename");
+        Assert.Contains("最多 48", dashboard.StatusMessage);
+        Assert.Equal(longName, GetField(dashboard, draft));
+        Assert.Equal(0, confirmations);
+
+        SetField(dashboard, draft, original.Name);
+        await Invoke("Save");
+        Assert.Equal(1, confirmations);
+        Assert.Contains("未覆盖", dashboard.StatusMessage);
+        Assert.Equal("新输入", GetField(dashboard, draft));
+        Assert.Same(original, Assert.Single(items));
+    }
+
+    [Theory]
+    [InlineData("Task", "Delete")]
+    [InlineData("Task", "Rename")]
+    [InlineData("Media", "Delete")]
+    [InlineData("Media", "Rename")]
+    public async Task ChangingPresetWhileConfirmingKeepsTheNewSelection(string workspace, string action)
+    {
+        var dashboard = (DashboardViewModel)FormatterServices.GetUninitializedObject(typeof(DashboardViewModel));
+        var original = new FilterPresetDefinition { Name = "原预设" };
+        var other = new FilterPresetDefinition { Name = "另一预设" };
+        var items = new ObservableCollection<FilterPresetDefinition> { original, other };
+        SetAutoPropertyBackingField(dashboard, workspace + "FilterPresets", items);
+        var selection = "selected" + workspace + "FilterPreset";
+        SetField(dashboard, selection, original);
+        SetField(dashboard, workspace.ToLowerInvariant() + "FilterPresetNameDraft", "新名称");
+        var confirmation = new TaskCompletionSource<bool>();
+        var prompt = string.Empty;
+        dashboard.FilterPresetConfirmationOverrideForAudit = (_, message, _, _, _) =>
+        {
+            prompt = message;
+            return confirmation.Task;
+        };
+        var mutation = typeof(DashboardViewModel).GetMethod(action + workspace + "FilterPresetAsync",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        var pending = (Task)mutation!.Invoke(dashboard, null)!;
+        Assert.False(pending.IsCompleted);
+        Assert.Equal(workspace == "Task" && action == "Delete", prompt.Contains("默认视图的筛选条件"));
+        SetField(dashboard, selection, other);
+        confirmation.SetResult(true);
+        await pending;
+        Assert.Same(other, GetField(dashboard, selection));
+        Assert.Equal(2, items.Count);
+        Assert.Same(original, items[0]);
+        Assert.Contains(action == "Delete" ? "未删除" : "未重命名", dashboard.StatusMessage);
     }
 
     private static async Task AssertCancelledPresetMutationIsUnchanged(string methodName, string expectedTitle, string expectedConfirmText, bool expectedDangerous, string draft)

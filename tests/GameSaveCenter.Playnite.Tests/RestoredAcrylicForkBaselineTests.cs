@@ -100,7 +100,7 @@ public sealed class RestoredAcrylicForkBaselineTests
         Assert.Contains("Style=\"{StaticResource SaveHistoryGameTitle}\"", save);
         Assert.Contains("x:Name=\"SaveHistoryToolbarSurface\"", save);
         Assert.Contains("BackupHistorySearchText", save);
-        Assert.Contains("Text=\"{Binding Backups.Count, Mode=OneWay, StringFormat={}{0} 个版本}\"", save);
+        Assert.Contains("Text=\"{Binding BackupHistoryRangeSummary, Mode=OneWay}\"", save);
         Assert.Contains("Command=\"{Binding DetectPathsCommand}\"", save);
         Assert.Contains("Command=\"{Binding ValidateCommand}\"", save);
         Assert.Contains("Command=\"{Binding LoadDetailsCommand}\"", save);

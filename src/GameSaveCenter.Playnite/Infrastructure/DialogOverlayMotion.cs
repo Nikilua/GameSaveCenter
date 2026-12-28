@@ -19,6 +19,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
         private Action? completion;
         private bool closing;
         private DispatcherTimer? completionWatchdog;
+        private TranslateTransform? activeSlide;
 
         internal DialogOverlayMotion(Grid overlay, Border card)
         {
@@ -35,7 +36,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             ClearMotion();
             overlay.Visibility = Visibility.Visible;
             card.Opacity = animated ? 0 : 1;
-            var translate = GscMotion.GetMutableTranslateTransform(card);
+            var translate = activeSlide = GscMotion.GetMutableTranslateTransform(card);
             translate.Y = animated ? 14 : 0;
 
             if (!animated)
@@ -59,6 +60,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
             slide.Completed += (_, __) => CompleteOpen(currentGeneration);
             card.BeginAnimation(UIElement.OpacityProperty, fade);
             translate.BeginAnimation(TranslateTransform.YProperty, slide);
+            StartCompletionWatchdog(currentGeneration, duration);
         }
 
         internal void BeginClose(bool animated, Action completed)
@@ -74,7 +76,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
                 return;
             }
 
-            var translate = GscMotion.GetMutableTranslateTransform(card);
+            var translate = activeSlide = GscMotion.GetMutableTranslateTransform(card);
             var currentOpacity = card.Opacity;
             var currentY = translate.Y;
             card.BeginAnimation(UIElement.OpacityProperty, null);
@@ -151,7 +153,7 @@ namespace GameSaveCenter.Playnite.Infrastructure
 
         private void CompleteOpen(int currentGeneration)
         {
-            if (currentGeneration != generation || closing || overlay.Visibility != Visibility.Visible)
+            if (currentGeneration != generation || completion == null || closing || overlay.Visibility != Visibility.Visible)
                 return;
 
             var callback = completion;
@@ -180,8 +182,10 @@ namespace GameSaveCenter.Playnite.Infrastructure
         private void ClearMotion()
         {
             card.BeginAnimation(UIElement.OpacityProperty, null);
-            if (card.RenderTransform is TranslateTransform translate)
+            // The slide can be nested alongside a scale supplied by the card template.
+            if (activeSlide is TranslateTransform translate)
             {
+                activeSlide = null;
                 translate.BeginAnimation(TranslateTransform.YProperty, null);
                 translate.Y = 0;
             }
@@ -196,10 +200,13 @@ namespace GameSaveCenter.Playnite.Infrastructure
             watchdog.Tick += (_, __) =>
             {
                 watchdog.Stop();
-                if (ReferenceEquals(completionWatchdog, watchdog))
-                    completionWatchdog = null;
-                if (currentGeneration == generation && closing)
+                if (!ReferenceEquals(completionWatchdog, watchdog) || currentGeneration != generation)
+                    return;
+                completionWatchdog = null;
+                if (closing)
                     CompleteClose(currentGeneration);
+                else
+                    CompleteOpen(currentGeneration);
             };
             completionWatchdog = watchdog;
             watchdog.Start();

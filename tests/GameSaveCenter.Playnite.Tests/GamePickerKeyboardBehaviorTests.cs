@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -17,6 +18,21 @@ namespace GameSaveCenter.Playnite.Tests;
 
 public sealed class GamePickerKeyboardBehaviorTests
 {
+    [Fact]
+    public void DisabledBackupIconUsesTheHeaderButtonForeground()
+    {
+        RunSta(() =>
+        {
+            using var picker = CreatePicker("目标游戏");
+            using var host = CreatePickerHost(picker, out var shell, out _, out _, out _);
+            var backup = (Control)shell.FindName("HeaderBackupSelectedButton")!;
+            backup.IsEnabled = false;
+            host.Window.UpdateLayout();
+            var icon = GetVisualDescendants(backup).OfType<GameSaveCenter.Playnite.Controls.ThemeAwareIcon>().Single();
+            Assert.Same(backup.Foreground, icon.Foreground);
+        });
+    }
+
     [Theory]
     [InlineData(620)]
     [InlineData(1280)]
@@ -24,12 +40,20 @@ public sealed class GamePickerKeyboardBehaviorTests
     {
         RunSta(() =>
         {
-            using var picker = CreatePicker("GameSaveCenter Test", "目标游戏");
+            var game = Game("long-title", string.Concat(Enumerable.Repeat("长标题与扩展内容 ", 12)) + "最终版");
+            using var picker = CreatePicker(game, Game("second", "目标游戏"));
             using var host = CreatePickerHost(picker, out var shell, out _, out _, out _);
             host.Window.Width = width;
             shell.DataContext = AttachPickerForInput(shell, picker);
+            Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, new Action(() => { }));
             host.Window.UpdateLayout();
+            Assert.Same(game, picker.SelectedGame);
             var button = (Button)shell.FindName("GameContextButton")!;
+            var hint = Assert.IsType<string>(button.ToolTip);
+            Assert.Contains(game.Name, hint);
+            Assert.Contains(game.PlatformDisplay, hint);
+            Assert.Contains(game.IdentityDisplay, hint);
+            Assert.Equal(hint, AutomationProperties.GetHelpText(button));
             var chrome = Assert.IsType<Border>(button.Template.FindName("Chrome", button));
             Assert.True(button.IsVisible && button.IsEnabled && button.ActualWidth > 80);
             foreach (var x in new[] { 5, 24, 58, button.ActualWidth / 2, button.ActualWidth - 36, button.ActualWidth - 14 })
@@ -39,6 +63,41 @@ public sealed class GamePickerKeyboardBehaviorTests
                 var hit = host.Window.InputHitTest(point);
                 Assert.True(ReferenceEquals(chrome, hit), $"Picker at {point} hit {hit?.GetType().Name}");
             }
+        });
+    }
+
+    [Fact]
+    public void RefreshKeepsPickerOpenUntilCurrentRowIsClicked()
+    {
+        RunSta(() =>
+        {
+            using var picker = CreatePicker(Game("a", "原名称"));
+            using var host = CreatePickerHost(picker, out var shell, out var overlay, out var search, out var list);
+            var dashboard = AttachPickerForInput(shell, picker);
+            shell.DataContext = dashboard;
+            host.Window.UpdateLayout();
+            ((Button)shell.FindName("GameContextButton")!).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            host.Window.UpdateLayout();
+            Assert.True(shell.IsGamePickerOpen, "before refresh");
+
+            picker.SetItems(new[] { Game("b", "替换游戏") }, "b");
+            host.Window.UpdateLayout();
+            Assert.True(shell.IsGamePickerOpen, "replacement snapshot");
+            Assert.Same(search, Keyboard.FocusedElement);
+            picker.SetItems(new[] { Game("a", "新名称") }, "a");
+            Assert.True(shell.IsGamePickerOpen, "after refresh");
+            host.Window.UpdateLayout();
+            Assert.Equal(Visibility.Visible, overlay.Visibility);
+            Assert.Same(search, Keyboard.FocusedElement);
+            Assert.Same(picker.SelectedItem, list.SelectedItem);
+            var row = Assert.IsType<ListBoxItem>(list.ItemContainerGenerator.ContainerFromItem(list.SelectedItem));
+            var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                { RoutedEvent = Mouse.PreviewMouseDownEvent };
+            row.RaiseEvent(click);
+            Assert.True(click.Handled);
+            Assert.Equal(Visibility.Collapsed, overlay.Visibility);
+            Assert.Equal("新名称", dashboard.SelectedGame!.Name);
+            Assert.Same(shell.FindName("GameContextButton"), Keyboard.FocusedElement);
         });
     }
 
@@ -61,6 +120,10 @@ public sealed class GamePickerKeyboardBehaviorTests
             Assert.Equal(Visibility.Visible, overlay.Visibility);
             Assert.Same(search, Keyboard.FocusedElement);
             var targetItem = picker.Items.Single(item => item.PlayniteId == "playnite-b");
+            host.Window.UpdateLayout();
+            var row = Assert.IsType<ListBoxItem>(list.ItemContainerGenerator.ContainerFromItem(targetItem));
+            Assert.Contains("playnite-b", Assert.IsType<string>(row.ToolTip));
+            Assert.Equal(row.ToolTip, AutomationProperties.GetHelpText(row));
             Assert.Equal("同名游戏", picker.Items.Single(item => item.PlayniteId == "playnite-a").Name);
             Assert.Equal(targetItem.Name, picker.Items.Single(item => item.PlayniteId == "playnite-b").Name);
 
@@ -70,11 +133,43 @@ public sealed class GamePickerKeyboardBehaviorTests
             Assert.Equal(Visibility.Collapsed, overlay.Visibility);
             Assert.Same(target, dashboard.SelectedGame);
             Assert.Equal("playnite-b", dashboard.SelectedGame.PlayniteId);
+            Assert.Contains("playnite-b", AutomationProperties.GetHelpText(contextButton));
+            Assert.DoesNotContain("playnite-a", AutomationProperties.GetHelpText(contextButton));
             Assert.Same(contextButton, Keyboard.FocusedElement);
             var displayedName = GetVisualDescendants(contextButton)
                 .OfType<TextBlock>()
                 .First(block => block.GetBindingExpression(TextBlock.TextProperty)?.ParentBinding.Path?.Path == "SelectedGame.Name");
             Assert.Equal("同名游戏", displayedName.Text);
+        });
+    }
+
+    [Fact]
+    public void FilteringAnOpenPickerDoesNotClearTheCurrentGameBeforeConfirmation()
+    {
+        RunSta(() =>
+        {
+            var first = Game("a", "原游戏");
+            var other = Game("b", "新游戏");
+            using var picker = CreatePicker(first, other);
+            using var host = CreatePickerHost(picker, out var shell, out var overlay, out var search, out var list);
+            var dashboard = AttachPickerForInput(shell, picker);
+            shell.DataContext = dashboard;
+            dashboard.SelectedGame = first;
+            host.Window.UpdateLayout();
+            host.Window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            ((Button)shell.FindName("GameContextButton")!).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal(Visibility.Visible, overlay.Visibility);
+            Assert.Same(first, dashboard.SelectedGame);
+            Assert.Single(list.Items.Cast<GamePickerItem>(), i => i.Game == first);
+            picker.SearchText = "新游戏";
+            picker.RefreshNow();
+            host.Window.UpdateLayout();
+            Assert.Same(first, dashboard.SelectedGame);
+            Assert.Same(first, picker.SelectedGame);
+            Assert.True(picker.SelectedGameHiddenByFilter);
+            Assert.Equal(Visibility.Visible, overlay.Visibility);
+            list.SelectedItem = picker.Items.Single(i => i.PlayniteId == "b");
+            Assert.Same(other, dashboard.SelectedGame);
         });
     }
 

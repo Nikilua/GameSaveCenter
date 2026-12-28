@@ -20,6 +20,35 @@ namespace GameSaveCenter.Playnite.Tests;
 [Collection("NotificationInboxWpf")]
 public sealed class Round5ToastBehaviorTests
 {
+    [Theory]
+    [InlineData(980, 720, 100, 88, 106, 870, 120, 234, 12)]
+    [InlineData(620, 600, 240, 82, 132, 520, 154, 294, 12)]
+    [InlineData(1600, 900, 110, 228, 106, 940, 120, 78, 22)]
+    [InlineData(980, 720, 88, 88, 180, 870, 120, 308, 12)]
+    [InlineData(713, 538, 106, 97, 202, 579, 221, 431, 12)]
+    [InlineData(980, 520, 410, 88, 106, 870, 120, 110, 12)]
+    [InlineData(1280, 520, 410, 400, 106, 850, 120, 66, 888)]
+    public void VisibleToastStackAvoidsHistoryActionsWhenSpaceAllows(
+        double width, double height, double stackHeight, double x, double y, double w, double h,
+        double top, double right)
+    {
+        var layout = new ResponsiveLayoutState(width, height);
+        var margin = new Thickness(0, layout.ToastTopMargin, layout.ToastRightMargin, 0);
+        var result = DashboardView.AvoidToastOverlap(margin, new Size(width, height),
+            new Size(360, stackHeight), new Rect(x, y, w, h), x);
+        Assert.Equal(new Thickness(0, top, right, 0), result);
+        Assert.True(result.Top + stackHeight <= height);
+    }
+
+    [Fact]
+    public void ShortWindowLeavesDetailsClickableBesideFourNotifications()
+    {
+        var result = DashboardView.AvoidToastOverlap(new Thickness(0, 66, 12, 0), new Size(620, 520),
+            new Size(360, 410), new Rect(82, 106, 520, 120), 450);
+        Assert.Equal(442, 620 - result.Right);
+        Assert.Equal(66, result.Top);
+    }
+
     [Fact]
     public void ToastBurstReflowsTheVisibleStackWithoutTakingKeyboardFocus()
     {
@@ -39,7 +68,7 @@ public sealed class Round5ToastBehaviorTests
                 root.Children.Insert(0, toastHost);
                 typeof(DashboardView).GetField("ToastHost", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(dashboard, toastHost);
                 var production = new NotificationInboxView();
-                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase" })
+                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase", "GscLineIcon", "GscIconActionRemove" })
                     dashboard.Resources[key] = production.FindResource(key);
 
                 var focusProbe = new Button { Content = "保留焦点" };
@@ -67,7 +96,15 @@ public sealed class Round5ToastBehaviorTests
                 {
                     showToast.Invoke(dashboard, new object[] { "新通知", "内容", UiNotificationKind.Information, "详情", false });
                     Assert.Same(focusProbe, Keyboard.FocusedElement);
-                    PumpDispatcherFor(TimeSpan.FromMilliseconds(300));
+                    // WPF starts the animation clock on a render pass, which may arrive
+                    // late on a busy runner. Observe both displacement and settlement.
+                    var timeout = System.Diagnostics.Stopwatch.StartNew();
+                    while (timeout.Elapsed < TimeSpan.FromSeconds(2))
+                    {
+                        PumpDispatcherFor(TimeSpan.FromMilliseconds(25));
+                        if (samples.Any(y => y < -2) && Math.Abs(samples.Last()) <= 0.5)
+                            break;
+                    }
                 }
                 finally
                 {
@@ -75,7 +112,6 @@ public sealed class Round5ToastBehaviorTests
                 }
 
                 motionEvidence.Track("settled", oldCard);
-                PumpDispatcherFor(TimeSpan.FromMilliseconds(40));
                 window.UpdateLayout();
                 Assert.Equal(new[] { "新通知", "旧通知" }, toastHost.Children.OfType<Border>().Select(GetToastTitle));
                 Assert.NotEmpty(samples);
@@ -127,7 +163,7 @@ public sealed class Round5ToastBehaviorTests
                 root.Children.Insert(0, toastHost);
                 typeof(DashboardView).GetField("ToastHost", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(dashboard, toastHost);
                 var production = new NotificationInboxView();
-                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase" })
+                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase", "GscLineIcon", "GscIconActionRemove" })
                     dashboard.Resources[key] = production.FindResource(key);
                 window = new Window { Content = dashboard, Width = 800, Height = 600, ShowInTaskbar = false, WindowStyle = WindowStyle.None, Opacity = 0.01 };
                 window.Show();
@@ -207,7 +243,7 @@ public sealed class Round5ToastBehaviorTests
                 root.Children.Insert(0, toastHost);
                 typeof(DashboardView).GetField("ToastHost", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(dashboard, toastHost);
                 var production = new NotificationInboxView();
-                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase" })
+                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase", "GscLineIcon", "GscIconActionRemove" })
                     dashboard.Resources[key] = production.FindResource(key);
                 var window = new Window { Content = dashboard, Width = 800, Height = 600, ShowInTaskbar = false, WindowStyle = WindowStyle.None, Opacity = 0.01 };
                 try
@@ -252,6 +288,89 @@ public sealed class Round5ToastBehaviorTests
         thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
         if (failure != null) throw new Xunit.Sdk.XunitException(failure.ToString());
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void DismissingFocusedToastRestoresTheCoveredAction(bool animate, bool viaEscape)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            Window? window = null;
+            try
+            {
+                var plugin = (GameSaveCenterPlugin)FormatterServices.GetUninitializedObject(typeof(GameSaveCenterPlugin));
+                var dashboard = new DashboardView(plugin, () => animate, useMinimalDialogBehaviorFixture: true);
+                var root = (Grid)dashboard.Content;
+                var action = new Button { Content = "历史操作" };
+                root.Children.Add(action);
+                var host = new StackPanel { Width = 360, VerticalAlignment = VerticalAlignment.Top };
+                root.Children.Add(host);
+                typeof(DashboardView).GetField("ToastHost", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(dashboard, host);
+                var resources = new NotificationInboxView();
+                dashboard.Resources["GscButtonGlassBrush"] = resources.FindResource("GscButtonGlassBrush");
+                foreach (var key in new[] { "GscRedesignFeedbackToastCard", "GscRedesignFeedbackToastTitle", "GscRedesignFeedbackToastMessage", "GscButtonBase", "GscLineIcon", "GscIconActionRemove" })
+                    dashboard.Resources[key] = resources.FindResource(key);
+                window = new Window { Content = dashboard, Width = 800, Height = 600, ShowInTaskbar = false, WindowStyle = WindowStyle.None, Opacity = 0.01 };
+                window.Show();
+                Assert.True(action.Focus());
+                typeof(DashboardView).GetMethod("ShowToast", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .Invoke(dashboard, new object[] { "通知", "测试", UiNotificationKind.Information, "详情", false });
+                PumpDispatcherFor(TimeSpan.FromMilliseconds(400));
+                var card = Assert.Single(host.Children.OfType<Border>());
+                var close = Assert.Single(((Grid)card.Child).Children.OfType<Button>());
+                var icon = Assert.IsType<Controls.ThemeAwareIcon>(close.Content);
+                Assert.NotNull(icon.IconData);
+                Assert.NotNull(icon.Template);
+                Assert.False(icon.IsHitTestVisible);
+                Assert.Same(close.Foreground, icon.Foreground);
+                var center = close.TranslatePoint(new Point(close.ActualWidth / 2, close.ActualHeight / 2), root);
+                bool Hits(UIElement target, Point point) => root.InputHitTest(point) is DependencyObject hit &&
+                    (hit == target || target.IsAncestorOf(hit));
+                foreach (var offset in new[] { new Vector(), new Vector(11, 0), new Vector(-11, 0), new Vector(0, 11), new Vector(0, -11) })
+                    Assert.True(Hits(close, center + offset), $"Close button missed offset {offset}.");
+                Assert.True(close.Focus());
+                var details = Assert.Single(((Grid)card.Child).Children.OfType<StackPanel>().Single().Children.OfType<Button>());
+                Assert.True(details.Focus());
+                Assert.True(close.Focus());
+                if (viaEscape)
+                {
+                    var escape = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(close), 0, Key.Escape)
+                        { RoutedEvent = Keyboard.KeyDownEvent };
+                    close.RaiseEvent(escape);
+                    Assert.True(escape.Handled);
+                }
+                else close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, close));
+                Assert.Same(action, Keyboard.FocusedElement);
+                Assert.True(Hits(action, center));
+                Assert.False(close.IsEnabled);
+                PumpDispatcherFor(TimeSpan.FromMilliseconds(450));
+                Assert.True(Hits(action, center));
+                Assert.Empty(host.Children);
+                Assert.Same(action, Keyboard.FocusedElement);
+
+                var show = typeof(DashboardView).GetMethod("ShowToast", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                void Notify(int i) => show.Invoke(dashboard, new object[] { $"通知 {i}", "测试", UiNotificationKind.Information, "", false });
+                Notify(1);
+                host.UpdateLayout();
+                var first = Assert.Single(host.Children.OfType<Border>());
+                var firstClose = Assert.Single(((Grid)first.Child).Children.OfType<Button>());
+                Assert.True(firstClose.Focus());
+                for (int i = 2; i <= 5; i++) Notify(i);
+                Assert.Equal(new[] { "通知 5", "通知 4", "通知 3", "通知 1" }, host.Children.OfType<Border>().Select(GetToastTitle));
+                Assert.Same(firstClose, Keyboard.FocusedElement);
+            }
+            catch (Exception ex) { failure = ex; }
+            finally { window?.Close(); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        Assert.Null(failure);
     }
 
     private static string GetToastTitle(Border card)

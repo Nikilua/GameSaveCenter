@@ -79,7 +79,19 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                         <TextBlock Text="通知记录" Style="{DynamicResource GscSectionTitleStyle}" HorizontalAlignment="Right"/>
-                        <TextBlock Text="{Binding NotificationInboxCountSummary, Mode=OneWay}" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}" Margin="0,5,0,0" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="NotificationSummaryStatus" FontSize="{DynamicResource GscCaptionFontSize}" Foreground="{DynamicResource GscSecondaryTextBrush}"
+                                   Margin="0,5,0,0" HorizontalAlignment="Right">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding NotificationInboxLoadStatus, Mode=OneWay}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding NotificationInboxLoadStatus}" Value="">
+                                            <Setter Property="Text" Value="{Binding NotificationInboxCountSummary, Mode=OneWay}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                     <TextBlock x:Name="NotificationGameScopeDescription" Grid.Row="1" Grid.ColumnSpan="2"
                                Text="{Binding NotificationGameScopeDescription, Mode=OneWay}" Margin="0,3,0,0"
@@ -207,22 +219,42 @@
                     </Grid>
                 </Border>
 
-                <Border x:Name="NotificationNoRecordsEmptyState" Grid.Column="0" Grid.ColumnSpan="1" Grid.Row="0" Grid.RowSpan="2" Style="{DynamicResource GscRedesignEmptyStateSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" Visibility="{Binding NotificationInboxHasNoRecords, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="还没有通知" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
-                        <TextBlock Text="任务完成、失败或退出摘要会出现在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
-                        <ui:Button x:Name="NotificationViewAllGamesFromNoRecordsButton" Content="查看全部游戏" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ShowAllNotificationGamesCommand}" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="{Binding CanShowAllGamesFromNotificationEmptyState, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="查看全部游戏的通知" AutomationProperties.HelpText="返回当前可查询的全部游戏通知范围，不会修改记录或已读状态。"/>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="NotificationNoResultsEmptyState" Grid.Column="0" Grid.ColumnSpan="1" Grid.Row="0" Grid.RowSpan="2" Style="{DynamicResource GscRedesignEmptyStateSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" Visibility="{Binding NotificationInboxHasNoFilterResults, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="没有匹配的通知" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
-                        <TextBlock Text="调整级别、时间或搜索条件后重试。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
-                        <ui:Button x:Name="NotificationViewAllGamesButton" Content="查看全部游戏" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ShowAllNotificationGamesCommand}" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="{Binding CanShowAllGamesFromNotificationEmptyState, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="查看全部游戏的通知" AutomationProperties.HelpText="返回最近 30 天最多 500 条通知中的全部游戏范围；不会修改记录或已读状态。"/>
-                        <ui:Button x:Name="NotificationClearFiltersButton" Content="清除筛选" Style="{DynamicResource GscWpfUiActionButton}" Click="OnClearFiltersClick" HorizontalAlignment="Center" Margin="0,10,0,0" AutomationProperties.Name="清除通知筛选" AutomationProperties.HelpText="清除搜索、级别和时间筛选并回到当前游戏范围；不会修改通知记录或已读状态。"/>
-                    </StackPanel>
-                </Border>
-                <TextBlock Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="0" Grid.RowSpan="2" Text="{Binding NotificationInboxLoadStatus, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" IsHitTestVisible="False"/>
+                <DockPanel Grid.Column="0" Grid.Row="0" Margin="10,12,10,6">
+                    <Border DockPanel.Dock="Top" Height="{DynamicResource GscTableHeaderHeight}" IsHitTestVisible="False"/>
+                    <ScrollViewer x:Name="NotificationEmptyScrollViewer" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" VerticalContentAlignment="Center" Focusable="False">
+                        <ScrollViewer.Style>
+                            <Style TargetType="ScrollViewer" BasedOn="{StaticResource GscPageScrollViewer}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding NotificationInboxHasNoRecords}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding NotificationInboxHasNoFilterResults}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ScrollViewer.Style>
+                        <Grid>
+                            <Border x:Name="NotificationNoRecordsEmptyState" Padding="12,6" Style="{DynamicResource GscRedesignEmptyStateSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" Visibility="{Binding NotificationInboxHasNoRecords, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="还没有通知" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
+                                    <TextBlock Text="任务完成、失败或退出摘要会出现在这里。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                    <ui:Button x:Name="NotificationViewAllGamesFromNoRecordsButton" Content="查看全部游戏" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ShowAllNotificationGamesCommand}" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="{Binding CanShowAllGamesFromNotificationEmptyState, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="查看全部游戏的通知" AutomationProperties.HelpText="返回当前可查询的全部游戏通知范围，不会修改记录或已读状态。"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="NotificationNoResultsEmptyState" Padding="12,6" Style="{DynamicResource GscRedesignEmptyStateSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" Visibility="{Binding NotificationInboxHasNoFilterResults, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="没有匹配的通知" Style="{DynamicResource GscSectionTitleStyle}" TextAlignment="Center"/>
+                                    <TextBlock Text="调整级别、时间或搜索条件后重试。" Style="{DynamicResource GscCaptionStyle}" Margin="0,7,0,0" Foreground="{DynamicResource GscSecondaryTextBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                    <ui:Button x:Name="NotificationViewAllGamesButton" Content="查看全部游戏" Style="{DynamicResource GscWpfUiActionButton}" Command="{Binding ShowAllNotificationGamesCommand}" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="{Binding CanShowAllGamesFromNotificationEmptyState, Converter={StaticResource BooleanToVisibilityConverter}}" AutomationProperties.Name="查看全部游戏的通知" AutomationProperties.HelpText="返回最近 30 天最多 500 条通知中的全部游戏范围；不会修改记录或已读状态。"/>
+                                    <ui:Button x:Name="NotificationClearFiltersButton" Content="清除筛选" Style="{DynamicResource GscWpfUiActionButton}" Click="OnClearFiltersClick" HorizontalAlignment="Center" Margin="0,10,0,0" AutomationProperties.Name="清除通知筛选" AutomationProperties.HelpText="清除搜索、级别和时间筛选并回到当前游戏范围；不会修改通知记录或已读状态。"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
             </Grid>
         </Grid>
     </Grid>

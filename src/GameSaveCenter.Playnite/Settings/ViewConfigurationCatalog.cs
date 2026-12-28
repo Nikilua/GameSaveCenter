@@ -222,7 +222,7 @@ namespace GameSaveCenter.Playnite.Settings
                 item.Id == selectedId && item.WorkspaceKey == workspaceKey);
         }
 
-        private static string GetWorkspaceDisplayName(string workspaceKey)
+        internal static string GetWorkspaceDisplayName(string workspaceKey)
             => workspaceKey switch
             {
                 "tasks" => "任务队列",

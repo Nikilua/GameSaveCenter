@@ -37,6 +37,54 @@ namespace GameSaveCenter.Playnite.Tests
         }
 
         [Fact]
+        public void MultipleTermsCanMatchDifferentFieldsOfTheSameCommand()
+        {
+            var items = new[]
+            {
+                Item("media.open", "打开媒体中心", new[] { "截图", "Screenshots" }, "当前游戏"),
+                Item("tasks.open", "查看任务", new[] { "Tasks" }, "页面导航"),
+            };
+
+            Assert.Same(items[0], Assert.Single(CommandDirectorySearch.Filter(items, " 当前游戏　 截图 ")));
+            Assert.Same(items[0], Assert.Single(CommandDirectorySearch.Filter(items, "SCREEN\t媒体")));
+            Assert.Empty(CommandDirectorySearch.Filter(items, "任务 截图"));
+        }
+
+        [Fact]
+        public void TargetTermsDisambiguateNamesWithoutDisplacingDirectCommandMatches()
+        {
+            CommandDirectoryItem Target(string id, CommandDirectoryScope scope, string label)
+                => new CommandDirectoryItem(id, "查看详情", new[] { "details" }, "导航", scope,
+                    new RelayCommand(_ => { }), targetDisplay: () => label);
+            var steam = Target("steam", CommandDirectoryScope.CurrentGame, "游戏：星空 · Steam · ABC123");
+            var other = Target("other", CommandDirectoryScope.CurrentGame, "游戏：星空 · Xbox · ABC456");
+            var task = Target("task", CommandDirectoryScope.SelectedTask, "任务：备份 · job-42");
+            var direct = Item("direct", "星空", Array.Empty<string>(), "导航");
+            var items = new[] { steam, other, task, direct };
+
+            Assert.Equal(new[] { direct, steam, other }, CommandDirectorySearch.Filter(items, "星空"));
+            Assert.Same(steam, Assert.Single(CommandDirectorySearch.Filter(items, "详情　星空 steam")));
+            Assert.Same(other, Assert.Single(CommandDirectorySearch.Filter(items, "abc456 DETAILS")));
+            Assert.Same(task, Assert.Single(CommandDirectorySearch.Filter(items, "备份 JOB-42")));
+            Assert.Empty(CommandDirectorySearch.Filter(items, "steam abc456"));
+        }
+
+        [Fact]
+        public void PhraseMatchesStayAheadOfAdditionalResultsInPreferenceOrder()
+        {
+            var items = new[]
+            {
+                Item("mixed.1", "Save", new[] { "History" }, "当前游戏"),
+                Item("phrase.1", "存档中心", new[] { "Save history" }, "当前游戏"),
+                Item("mixed.2", "History", new[] { "Save" }, "当前游戏"),
+                Item("phrase.2", "Save history", Array.Empty<string>(), "当前游戏"),
+            };
+
+            Assert.Equal(new[] { "phrase.1", "phrase.2", "mixed.1", "mixed.2" },
+                CommandDirectorySearch.Filter(items, "save HISTORY").Select(item => item.Id));
+        }
+
+        [Fact]
         public void EmptyQueryShowsOnlyTheFirstEightCommonItems()
         {
             var items = Enumerable.Range(0, 12)

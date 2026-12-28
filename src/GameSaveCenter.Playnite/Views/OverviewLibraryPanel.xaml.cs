@@ -49,7 +49,16 @@ namespace GameSaveCenter.Playnite.Views
         {
             if (ReferenceEquals(content.Parent, HeaderFlow)) return;
             if (content.Parent is Panel previousOwner) previousOwner.Children.Remove(content);
-            Grid.SetRow(content, 1);
+            void ArrangeHeader()
+            {
+                var wide = ActualWidth >= 1000;
+                TodayColumn.Width = new GridLength(wide ? 1 : 0, GridUnitType.Star);
+                Grid.SetColumn(content, wide ? 1 : 0);
+                Grid.SetRow(content, wide ? 0 : 1);
+                content.Margin = wide ? new Thickness(14, 0, 0, 0) : new Thickness(0, 8, 0, 0);
+            }
+            SizeChanged += (_, __) => ArrangeHeader();
+            ArrangeHeader();
             Grid.SetColumnSpan(content, 1);
             HeaderFlow.Children.Add(content);
         }

@@ -115,6 +115,8 @@ namespace GameSaveCenter.Playnite.Views
             MediaSelectedPreviewImage.UiAnimationsEnabled = uiAnimationsEnabled;
             AttachColumnLayout();
             UpdateMediaSelectionSummary();
+            if (responsiveWidth > 0 && ActualHeight > 0)
+                ApplyResponsiveLayout(responsiveWidth, ActualHeight);
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
