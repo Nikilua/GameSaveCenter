@@ -1682,11 +1682,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <StackPanel Grid.Row="0">
-                                <TextBlock Text="映射编辑器" Style="{DynamicResource GscSectionTitleStyle}"/>
-                                <TextBlock Text="无法识别的游戏进程 EXE 名映射" Style="{DynamicResource GscCaptionStyle}" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <Grid x:Name="ProcessMappingEditor" Grid.Row="1" Margin="0,10,0,0">
+                            <WrapPanel Grid.Row="0">
+                                <TextBlock Text="映射编辑器" Style="{DynamicResource GscSectionTitleStyle}" Margin="0,0,12,0"/>
+                                <TextBlock Text="无法识别的游戏进程 EXE 名映射" Style="{DynamicResource GscCaptionStyle}" VerticalAlignment="Center"/>
+                            </WrapPanel>
+                            <Grid x:Name="ProcessMappingEditor" Grid.Row="1" Margin="0,6,0,0">
                                 <Grid.RowDefinitions><RowDefinition x:Name="ProcessMappingEditorPrimaryRow" Height="Auto"/><RowDefinition x:Name="ProcessMappingEditorCompactRow" Height="0"/></Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions><ColumnDefinition x:Name="ProcessMappingExecutableColumn" Width="*"/><ColumnDefinition x:Name="ProcessMappingEditorGutterColumn" Width="8"/><ColumnDefinition x:Name="ProcessMappingTargetColumn" Width="240"/><ColumnDefinition x:Name="ProcessMappingActionGutterColumn" Width="8"/><ColumnDefinition x:Name="ProcessMappingActionColumn" Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBox x:Name="ProcessMappingExecutableTextBox" Grid.Column="0" Style="{DynamicResource GscWpfUiTextBox}" Text="{Binding ProcessMappingExecutable, UpdateSourceTrigger=PropertyChanged}" ToolTip="输入 EXE 文件名，例如 skse64.exe" Margin="0,0,0,8"/>
